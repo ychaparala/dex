@@ -44,13 +44,18 @@ def model_path() -> str:
         if not os.path.isfile(path):
             raise ModelError(f"DEX_MODEL points at {path}, which isn't a file")
         return path
-    from importlib.util import find_spec
-
-    spec = find_spec(MODEL_PACKAGE)
-    for location in (spec.submodule_search_locations or []) if spec else []:
-        path = os.path.join(location, MODEL_FILE)
-        if os.path.isfile(path):
-            return path
+    # importlib.util.find_spec for a top-level name, without importing importlib.util
+    for finder in sys.meta_path:
+        if not hasattr(finder, "find_spec"):
+            continue
+        spec = finder.find_spec(MODEL_PACKAGE, None, None)
+        if spec is None:
+            continue
+        for location in spec.submodule_search_locations or []:
+            path = os.path.join(location, MODEL_FILE)
+            if os.path.isfile(path):
+                return path
+        break
     raise ModelError("no model is installed: install dex-model, or set DEX_MODEL to a GGUF file")
 
 

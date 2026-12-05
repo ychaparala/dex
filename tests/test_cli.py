@@ -389,10 +389,24 @@ def test_stop(monkeypatch: pytest.MonkeyPatch, runtime: Path) -> None:
     assert sent == ["a.sock", "b.sock"]
 
 
-def test_request_path_imports_stay_light(dirs: Dirs, model: Path) -> None:
+@pytest.mark.parametrize("from_env", [True, False], ids=["DEX_MODEL", "dex_model package"])
+def test_request_path_imports_stay_light(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, from_env: bool
+) -> None:
     """Startup time is a feature: keep slow modules off the request path."""
     import subprocess
     import sys
+
+    if from_env:
+        expected = dirs.write("model.gguf", "not a real model")
+        monkeypatch.setenv("DEX_MODEL", str(expected))
+    else:  # the default path: find dex.gguf in the installed dex_model package
+        package = dirs.home / "site" / "dex_model"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text("")
+        expected = package / "dex.gguf"
+        expected.write_text("not a real model")
+        monkeypatch.setenv("PYTHONPATH", str(package.parent))
 
     slow = (
         "pathlib",
@@ -409,13 +423,20 @@ def test_request_path_imports_stay_light(dirs: Dirs, model: Path) -> None:
         f"for m in {slow!r}: sys.modules.pop(m, None)\n"
         "from dex import cli, client\n"
         # a CLI nobody has, so the install table is read too
-        "client.call = lambda *a, **k: {'text': 'no-such-cli x', 'truncated': False}\n"
+        "used = []\n"
+        "def call(path, payload, command):\n"
+        "    used.append(command[command.index('--model') + 1])\n"
+        "    return {'text': 'no-such-cli x', 'truncated': False}\n"
+        "client.call = call\n"
         "cli.main(['--', 'first', 'rows', 'of', 'a.parquet', 'in', 's3', 'and', 'kafka'])\n"
+        "print(' '.join(used))\n"
         "print(' '.join(sorted(sys.modules)))\n"
     )
     out = subprocess.run(  # nosec B603
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     ).stdout
-    loaded = set(out.splitlines()[-1].split())
+    lines = out.splitlines()
+    assert lines[-2] == str(expected)
+    loaded = set(lines[-1].split())
     for module in slow:
         assert module not in loaded, module
