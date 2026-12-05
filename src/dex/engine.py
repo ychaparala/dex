@@ -44,9 +44,17 @@ def model_path() -> str:
         if not os.path.isfile(path):
             raise ModelError(f"DEX_MODEL points at {path}, which isn't a file")
         return path
-    from importlib.util import find_spec
-
-    spec = find_spec(MODEL_PACKAGE)
+    # importlib.util.find_spec for a top-level name, without importing importlib.util;
+    # a cached module without a spec (find_spec raises ValueError) counts as no model
+    spec = None
+    if MODEL_PACKAGE in sys.modules:
+        spec = getattr(sys.modules[MODEL_PACKAGE], "__spec__", None)
+    else:
+        for finder in sys.meta_path:
+            if hasattr(finder, "find_spec"):
+                spec = finder.find_spec(MODEL_PACKAGE, None, None)
+                if spec is not None:
+                    break
     for location in (spec.submodule_search_locations or []) if spec else []:
         path = os.path.join(location, MODEL_FILE)
         if os.path.isfile(path):

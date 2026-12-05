@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import importlib
 import os
 import sys
 import types
+from importlib.machinery import ModuleSpec
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -21,16 +22,96 @@ def test_model_from_env(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
         engine.model_path()
 
 
-def test_model_from_package(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
+def _package(dirs: Dirs, name: str, gguf: bool = True, init: bool = True) -> Path:
+    """Make a ``dex_model`` package under ``home/name``; returns its directory."""
+    package = dirs.home / name / "dex_model"
+    package.mkdir(parents=True)
+    if init:
+        (package / "__init__.py").write_text("")
+    if gguf:
+        (package / "dex.gguf").write_text("x")
+    return package
+
+
+def _spec(location: Path) -> ModuleSpec:
+    spec = ModuleSpec("dex_model", None, is_package=True)
+    spec.submodule_search_locations = [str(location)]
+    return spec
+
+
+def _finder(location: Path) -> Any:
+    """A meta path finder, like a PEP 660 editable install's, finding dex_model at ``location``."""
+
+    class Finder:
+        @staticmethod
+        def find_spec(name: str, path: Any, target: Any) -> ModuleSpec | None:
+            return _spec(location) if name == "dex_model" else None
+
+    return Finder()
+
+
+@pytest.mark.parametrize("init", [True, False], ids=["package", "namespace package"])
+def test_model_from_package(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch, init: bool
+) -> None:
+    package = _package(dirs, "site", init=init)
+    monkeypatch.setattr(sys, "path", [str(package.parent)])
+    assert engine.model_path() == str(package / "dex.gguf")
+
+
+def test_model_package_missing(dirs: Dirs, no_model_package: None) -> None:
     with pytest.raises(engine.ModelError, match="no model is installed"):
         engine.model_path()
-    package = dirs.home / "site" / "dex_model"
-    package.mkdir(parents=True)
-    (package / "__init__.py").write_text("")
-    (package / "dex.gguf").write_text("x")
-    monkeypatch.syspath_prepend(str(package.parent))
-    importlib.invalidate_caches()
+
+
+def test_model_package_without_gguf(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = _package(dirs, "site", gguf=False)
+    monkeypatch.setattr(sys, "path", [str(package.parent)])
+    with pytest.raises(engine.ModelError, match="no model is installed"):
+        engine.model_path()
+
+
+def test_model_from_meta_path_finder(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = _package(dirs, "editable")
+    # a finder without find_spec is skipped, as importlib skips it
+    monkeypatch.setattr(sys, "meta_path", [object(), *sys.meta_path, _finder(package)])
     assert engine.model_path() == str(package / "dex.gguf")
+
+
+def test_model_first_finder_wins(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    empty = _package(dirs, "editable", gguf=False)
+    full = _package(dirs, "site")
+    monkeypatch.setattr(sys, "path", [str(full.parent)])
+    monkeypatch.setattr(sys, "meta_path", [_finder(empty), *sys.meta_path])
+    # import would load the first finder's package, which has no model: don't look further
+    with pytest.raises(engine.ModelError, match="no model is installed"):
+        engine.model_path()
+
+
+def test_model_from_imported_package(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    imported = _package(dirs, "imported")
+    site = _package(dirs, "site")
+    monkeypatch.setattr(sys, "path", [str(site.parent)])
+    module = types.ModuleType("dex_model")
+    module.__spec__ = _spec(imported)
+    # an imported dex_model wins over the finders, as with importlib.util.find_spec
+    monkeypatch.setitem(sys.modules, "dex_model", module)
+    assert engine.model_path() == str(imported / "dex.gguf")
+    # find_spec returns None for a None entry and raises for a missing spec: no model
+    module.__spec__ = None
+    with pytest.raises(engine.ModelError, match="no model is installed"):
+        engine.model_path()
+    monkeypatch.setitem(sys.modules, "dex_model", None)
+    with pytest.raises(engine.ModelError, match="no model is installed"):
+        engine.model_path()
 
 
 def _logical() -> int:

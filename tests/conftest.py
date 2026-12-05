@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import importlib
+import sys
 import tempfile
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from importlib.machinery import PathFinder
 from pathlib import Path
 
 import pytest
 
+# the model lookup's modules, loaded before no_model_package empties sys.path
+import dex.engine
+import dex.prompt  # noqa: F401
 from dex.safety import RESERVED
 
 # Every variable dex reads, so a test never sees the developer's own setup.
@@ -66,3 +72,16 @@ class FakeEngine:
     def complete(self, prompt: str, max_tokens: int, stop: Sequence[str]) -> tuple[str, bool]:
         self.prompts.append(prompt)
         return self.text, self.truncated
+
+
+@pytest.fixture
+def no_model_package(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hide any installed dex_model: no cached module, empty sys.path, only PathFinder.
+
+    A test adds the packages or finders it wants. dex.engine and dex.prompt, which the
+    model lookup needs, are already imported above.
+    """
+    monkeypatch.delitem(sys.modules, "dex_model", raising=False)
+    monkeypatch.setattr(sys, "path", [])
+    monkeypatch.setattr(sys, "meta_path", [PathFinder])
+    importlib.invalidate_caches()

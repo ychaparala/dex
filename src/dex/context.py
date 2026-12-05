@@ -191,8 +191,9 @@ def kubernetes() -> list[str]:
     """The current kubectl context and its namespace.
 
     Reads the first file in ``KUBECONFIG`` (or ``~/.kube/config``) that sets
-    ``current-context``. JSON kubeconfigs are skipped (a shortcut: they are rare).
+    ``current-context``.
     """
+    # shortcut: JSON kubeconfigs are skipped, parse them if users report missing contexts
     files = [f for f in _env("KUBECONFIG").split(os.pathsep) if f] or [_home(".kube", "config")]
     for name in files:
         text = _read(os.path.expanduser(name))
@@ -227,10 +228,8 @@ def dbt() -> list[str]:
 
 
 def airflow() -> list[str]:
-    """DAG file names under ``$AIRFLOW_HOME/dags`` or ``./dags``.
-
-    A shortcut: file names stand in for DAG ids, which usually match.
-    """
+    """DAG file names under ``$AIRFLOW_HOME/dags`` or ``./dags``."""
+    # shortcut: file names stand in for DAG ids, read dag_id from the files if they differ
     home = _env("AIRFLOW_HOME")
     for directory in ([os.path.join(os.path.expanduser(home), "dags")] if home else []) + ["dags"]:
         try:
