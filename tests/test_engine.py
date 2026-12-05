@@ -127,18 +127,59 @@ def test_threads(monkeypatch: pytest.MonkeyPatch) -> None:
     assert 1 <= engine.default_threads() <= _logical()
 
 
-def test_threads_on_macos(monkeypatch: pytest.MonkeyPatch) -> None:
+def _sysctl(monkeypatch: pytest.MonkeyPatch, answers: dict[str, int]) -> list[bytes]:
+    """Run as macOS, with sysctlbyname answering from ``answers`` and failing on other keys."""
+    import ctypes
+
     monkeypatch.delenv("DEX_THREADS", raising=False)
     monkeypatch.setattr(sys, "platform", "darwin")
-    answers = iter(["", "4"])
+    asked: list[bytes] = []
 
-    def run(cmd: list[str], **kwargs: Any) -> Any:
-        return types.SimpleNamespace(stdout=next(answers))
+    def sysctlbyname(name: bytes, oldp: Any, oldlenp: Any, newp: Any, newlen: Any) -> int:
+        asked.append(name)
+        assert newp is None
+        assert newlen.value == 0
+        assert oldlenp._obj.value == ctypes.sizeof(ctypes.c_int)
+        if name.decode() not in answers:
+            return -1
+        oldp._obj.value = answers[name.decode()]
+        return 0
 
-    import subprocess
+    libc = types.SimpleNamespace(sysctlbyname=sysctlbyname)
+    monkeypatch.setattr(ctypes, "CDLL", lambda name: libc)
+    return asked
 
-    monkeypatch.setattr(subprocess, "run", run)
+
+def test_threads_on_macos(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = _sysctl(monkeypatch, {"hw.perflevel0.physicalcpu": 4, "hw.physicalcpu": 10})
     assert engine.default_threads() == min(4, _logical())
+    assert asked == [b"hw.perflevel0.physicalcpu"]
+
+
+def test_threads_on_intel_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = _sysctl(monkeypatch, {"hw.physicalcpu": 2})
+    assert engine.default_threads() == min(2, _logical())
+    assert asked == [b"hw.perflevel0.physicalcpu", b"hw.physicalcpu"]
+
+
+@pytest.mark.parametrize("answers", [{}, {"hw.perflevel0.physicalcpu": 0, "hw.physicalcpu": 0}])
+def test_threads_on_macos_when_sysctl_fails(
+    monkeypatch: pytest.MonkeyPatch, answers: dict[str, int]
+) -> None:
+    _sysctl(monkeypatch, answers)
+    assert engine.default_threads() == _logical()
+
+
+def test_threads_on_macos_without_libc(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ctypes
+
+    _sysctl(monkeypatch, {})
+
+    def fail(name: None) -> Any:
+        raise OSError("no libc")
+
+    monkeypatch.setattr(ctypes, "CDLL", fail)
+    assert engine.default_threads() == _logical()
 
 
 class FakeServer:
