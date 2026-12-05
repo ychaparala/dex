@@ -160,9 +160,27 @@ DESTRUCTIVE = [
     'rclone --config "./a\\";b.conf" rmdir remote:tmp',
     "meltano --environment 'prod;eu' state clear job",
     'prefect --profile "a|b" server database reset -y',
+    r"git -C ./a\;b reset --hard",
+    r"rclone --config ./a\;b.conf cleanup remote:bucket",
+    r"git -C ./a\&b reset --hard",
+    r"rclone --config ./a\|b.conf cleanup remote:bucket",
+    r"git -C ./a\"b reset --hard",
+    r"rclone --config ./a\'b.conf cleanup remote:bucket",
+    "git -C repo \\\n reset --hard",
+    "rclone --config c \\\n cleanup r:",
+    "git -C repo \\\nreset --hard",
+    "rclone --config c \\\ncleanup r:",
+    "prefect --profile p \\\nserver database reset",
+    "docker -H h \\\nrm x",
+    # Escaped quotes in the path must not hide the separately quoted --hard flag.
+    r'git -C ./a\"--hard\"b reset "--hard"',
 ]
 
 SAFE = [
+    r"rclone --config ./a\;b.conf lsd remote:x",
+    r"git -C ./a\&b status",
+    r"rclone --config ./a\"b.conf lsd remote:x",
+    "rclone --config cfg lsd remote:x " + "\\",
     """FILE=data.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT" | less -S""",
     "aws s3 ls s3://acme/raw/ --recursive | head",
     "aws emr list-clusters --active",
@@ -224,6 +242,10 @@ def test_destructive(cmd: str) -> None:
 @pytest.mark.parametrize("cmd", SAFE)
 def test_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+def test_docker_continuation_keeps_remove_subcommand_warning() -> None:
+    assert "remove subcommand" in check("docker -H h \\\nrm x")
 
 
 def test_obfuscation_is_out_of_reach() -> None:
