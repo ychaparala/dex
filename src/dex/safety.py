@@ -33,7 +33,7 @@ _VERBS = "delete|destroy|terminate|purge|deregister|uninstall|wipe|remove|drop|c
 # row backtrack in cubic time.
 # shortcut: a | ; & inside $(...) or backticks before the subcommand still ends it, upgrade when
 # a real command needs it.
-_ARGS = r"""(?:\\.|[^|;&"'\\]|"(?:[^"\\]|\\.)*"|'[^']*')*"""
+_ARGS = r"""(?:\\[\s\S]|[^|;&"'\\]|"(?:[^"\\]|\\.)*"|'[^']*')*"""
 _REMOVE_SUBCOMMANDS = (
     r"aws\s+s3\s+(?:rm|rb)"
     rf"|aws\b{_ARGS}\ss3\s+(?:rm|rb)"

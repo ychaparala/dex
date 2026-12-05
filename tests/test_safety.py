@@ -10,7 +10,7 @@ from dex.safety import check
 
 DATA = Path(__file__).parent.parent / "training" / "data"
 
-BASE_DESTRUCTIVE = [
+DESTRUCTIVE = [
     "rm -rf ./out",
     'DIR=out && rm -r "$DIR"',
     "sudo rm /tmp/x",
@@ -160,18 +160,15 @@ BASE_DESTRUCTIVE = [
     'rclone --config "./a\\";b.conf" rmdir remote:tmp',
     "meltano --environment 'prod;eu' state clear job",
     'prefect --profile "a|b" server database reset -y',
-]
-
-DESTRUCTIVE = [
-    *BASE_DESTRUCTIVE,
     r"git -C ./a\;b reset --hard",
     r"rclone --config ./a\;b.conf cleanup remote:bucket",
     r"git -C ./a\&b reset --hard",
     r"rclone --config ./a\|b.conf cleanup remote:bucket",
     r"git -C ./a\"b reset --hard",
     r"rclone --config ./a\'b.conf cleanup remote:bucket",
-    "git -C repo reset --hard " + "\\",
-    # Quote stripping keeps the original text and still exposes real quoted flags.
+    "git -C repo \\\n reset --hard",
+    "rclone --config c \\\n cleanup r:",
+    # Escaped quotes in the path must not hide the separately quoted --hard flag.
     r'git -C ./a\"--hard\"b reset "--hard"',
 ]
 
@@ -241,11 +238,6 @@ def test_destructive(cmd: str) -> None:
 @pytest.mark.parametrize("cmd", SAFE)
 def test_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
-
-
-def test_every_base_destructive_case_still_warns() -> None:
-    for cmd in BASE_DESTRUCTIVE:
-        assert check(cmd), cmd
 
 
 def test_obfuscation_is_out_of_reach() -> None:
