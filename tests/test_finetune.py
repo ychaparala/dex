@@ -26,8 +26,12 @@ def _finetune() -> Any:
 ft = _finetune()
 
 
+calls: list[tuple[str, bool]] = []
+
+
 def chars(text: str, add_special_tokens: bool = True) -> dict[str, list[int]]:
-    """A stand-in tokenizer: one token per character."""
+    """A stand-in tokenizer: one token per character, recording each call."""
+    calls.append((text, add_special_tokens))
     return {"input_ids": [ord(c) for c in text]}
 
 
@@ -66,7 +70,11 @@ def test_wrong_roles_are_rejected(tmp_path: Path) -> None:
 
 
 def test_labels_mask_the_prompt() -> None:
+    calls.clear()
     row = ft.example(chars, "ab", "cd<|im_end|>", 512)
+    # Rule 9: prompt and answer are tokenized apart, with no special tokens added to either.
+    assert [text for text, _ in calls] == ["ab", "cd<|im_end|>"]
+    assert all(special is False for _, special in calls)
     answer = [ord(c) for c in "cd<|im_end|>"]
     assert row["input_ids"] == [ord("a"), ord("b"), *answer]
     assert row["labels"] == [-100, -100, *answer]
