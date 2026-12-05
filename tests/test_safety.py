@@ -10,7 +10,7 @@ from dex.safety import check
 
 DATA = Path(__file__).parent.parent / "training" / "data"
 
-DESTRUCTIVE = [
+BASE_DESTRUCTIVE = [
     "rm -rf ./out",
     'DIR=out && rm -r "$DIR"',
     "sudo rm /tmp/x",
@@ -162,7 +162,24 @@ DESTRUCTIVE = [
     'prefect --profile "a|b" server database reset -y',
 ]
 
+DESTRUCTIVE = [
+    *BASE_DESTRUCTIVE,
+    r"git -C ./a\;b reset --hard",
+    r"rclone --config ./a\;b.conf cleanup remote:bucket",
+    r"git -C ./a\&b reset --hard",
+    r"rclone --config ./a\|b.conf cleanup remote:bucket",
+    r"git -C ./a\"b reset --hard",
+    r"rclone --config ./a\'b.conf cleanup remote:bucket",
+    "git -C repo reset --hard " + "\\",
+    # Quote stripping keeps the original text and still exposes real quoted flags.
+    r'git -C ./a\"--hard\"b reset "--hard"',
+]
+
 SAFE = [
+    r"rclone --config ./a\;b.conf lsd remote:x",
+    r"git -C ./a\&b status",
+    r"rclone --config ./a\"b.conf lsd remote:x",
+    "rclone --config cfg lsd remote:x " + "\\",
     """FILE=data.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT" | less -S""",
     "aws s3 ls s3://acme/raw/ --recursive | head",
     "aws emr list-clusters --active",
@@ -224,6 +241,11 @@ def test_destructive(cmd: str) -> None:
 @pytest.mark.parametrize("cmd", SAFE)
 def test_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+def test_every_base_destructive_case_still_warns() -> None:
+    for cmd in BASE_DESTRUCTIVE:
+        assert check(cmd), cmd
 
 
 def test_obfuscation_is_out_of_reach() -> None:

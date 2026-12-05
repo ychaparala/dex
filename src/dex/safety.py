@@ -27,13 +27,13 @@ _SQL_OBJECTS = (
 )
 _VERBS = "delete|destroy|terminate|purge|deregister|uninstall|wipe|remove|drop|cancel|abort|stop"
 # The rest of one command: options may sit between command words (`rclone --config c rmdirs`).
-# A | ; & inside quotes doesn't end it; an unterminated quote does. Each alternative starts with
-# a different character, so there is one way to match. A rule keeps its adjacent form first and
+# Escapes and quoted | ; & don't end it; an unterminated quote does. Each alternative starts
+# with a different character, so there is one way to match. A rule keeps its adjacent form first and
 # adds the _ARGS form as an alternative. Use _ARGS once per pattern, or in lookaheads: two in a
 # row backtrack in cubic time.
 # shortcut: a | ; & inside $(...) or backticks before the subcommand still ends it, upgrade when
 # a real command needs it.
-_ARGS = r"""(?:[^|;&"']|"(?:[^"\\]|\\.)*"|'[^']*')*"""
+_ARGS = r"""(?:\\.|[^|;&"'\\]|"(?:[^"\\]|\\.)*"|'[^']*')*"""
 _REMOVE_SUBCOMMANDS = (
     r"aws\s+s3\s+(?:rm|rb)"
     rf"|aws\b{_ARGS}\ss3\s+(?:rm|rb)"
