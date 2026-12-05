@@ -147,3 +147,18 @@ Verdict on the first draft: rework. Every finding is answered in the reworked no
 | I12 | The hint and the question could name different commands. | One rule picks both. |
 | I13 | Security sound; say the command is split with `shlex` and run from the installer on `PATH`. | Stated. |
 | I14 | Missed alternative: queue the install on zsh's buffer stack, so dex runs nothing and no rule changes. | Added as option B, which the note recommended. The maintainer chose option A, with the rule 1 and 4 wording. |
+
+## Review of dbt-install
+
+A reviewer with fresh context read `dbt-install.md`, AGENTS.md and the code and docs it names, and checked the dbt-oss
+package and dbt's docs upstream (the package was inspected as data, not run).
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| D1 | The note offered dbt v2 while the training data still targets dbt Core 1.x (`DBT_PROFILES_DIR` template). | Fixed: the incompatible template moves to `--profiles-dir`, which both versions accept, in the same change. No model has shipped, so this costs no retraining. |
+| D2 | The Postgres gap should be in the hint, not only the note. | Declined for now: the install table has no note field, and adding one is a format and code change. The hint's `docs` entry points to dbt's install page, which covers Postgres. |
+| D3 | The note understated failure on musl, old glibc and offline, where dex still asks. | Fixed: new "When it fails" section. No platform or network checks are added (the second would break rule 4). |
+| D4 | The pipx fallback is unverified and dbt documents only uv. | Fixed: pipx removed. |
+| D5 | The note claimed dbt deprecates the `dbt-core` name; the cited page doesn't say so. | Fixed: claim removed; the OSS install page is cited for uv. |
+| D6 | Side effects were incomplete (tool env, link, cache, dependencies, managed Python). | Fixed: listed in "Side effects". |
+| D7 | Prefer a docs-only hint until v2 compatibility is settled. | Maintainer. Added as alternative 1; the note keeps the offer and states the trade-off. |
