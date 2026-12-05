@@ -65,16 +65,21 @@ def _handle(engine: Engine, conn: socket.socket) -> bool:
     return keep_going
 
 
-def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
-    """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
-
-    The socket is bound under a temporary name and renamed into place, so clients
-    never see a half-made socket. On exit it is removed only if ``path`` still is the
-    socket this process bound, so a newer process's socket is never deleted.
-    """
+def _temporary_socket_path(path: Path) -> Path:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     if len(os.fsencode(tmp)) > _SUN_PATH:
         raise ServerError(f"temporary Unix socket path exceeds {_SUN_PATH} bytes: {tmp}")
+    return tmp
+
+
+def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
+    """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
+
+    The socket is bound under a temporary name and published by renaming it
+    under the sibling ``.lock``. Cleanup takes the same lock and removes the
+    path only if it still names this listener's socket.
+    """
+    tmp = _temporary_socket_path(path)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         try:
             tmp.unlink(missing_ok=True)
@@ -107,7 +112,7 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
                         break
         finally:
             # Keep the socket open through the check so Linux keeps its inode pinned.
-            with contextlib.suppress(OSError):
+            with contextlib.suppress(OSError, ServerError):
                 lock = _socket_lock(str(path))
                 try:
                     st = path.lstat()
@@ -128,10 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     http_socket = str(args.socket.with_suffix(".http.sock"))
     try:
+        _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
         engine = LlamaEngine(str(args.model), max(threads, 1), http_socket)
-    except ModelError as e:
+    except (ModelError, ServerError) as e:
         print(f"dex server: {e}", file=sys.stderr)
         return 1
     try:

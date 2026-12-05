@@ -54,12 +54,16 @@ def _sibling(path: str, suffix: str) -> str:
 
 def _socket_lock(path: str, suffix: str = ".lock") -> int:
     """Acquire a sibling lock. The caller releases it by closing the descriptor."""
-    lock = os.open(_sibling(path, suffix), os.O_CREAT | os.O_RDWR, 0o600)
+    lockpath = _sibling(path, suffix)
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-    except BaseException:
-        os.close(lock)
-        raise
+        lock = os.open(lockpath, os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        except BaseException:
+            os.close(lock)
+            raise
+    except OSError as e:
+        raise ServerError(f"can't lock {lockpath}: {e.strerror}") from e
     return lock
 
 
@@ -171,6 +175,8 @@ def _exchange(path: str, payload: Message, timeout: float) -> Message:
 def _alive(path: str) -> bool:
     try:
         _connect(path, 2.0).close()
+    except BlockingIOError:
+        return True
     except (OSError, ServerError):
         return False
     return True
@@ -209,11 +215,12 @@ def _log_tail(log: str) -> str:
 def start(path: str, command: Sequence[str]) -> None:
     """Start the warm process for ``path`` unless one is already answering.
 
-    An ``flock`` on a lock file next to the socket keeps two calls from starting two
-    processes; the lock goes away with its holder, even after a crash.
+    The sibling ``.start.lock`` keeps two clients from starting two servers.
+    The sibling ``.lock`` serializes socket publication and cleanup, including stale
+    socket removal.
 
     Raises:
-        ServerError: The process exited or didn't come up in time.
+        ServerError: A lock failed, or the process exited or didn't come up in time.
     """
     # The child needs .lock to publish while we wait for it to come up.
     lock = _socket_lock(path, ".start.lock")

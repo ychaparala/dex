@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import fcntl
 import os
 import socket
@@ -210,6 +211,30 @@ def test_start_on_demand(short_dir: Path) -> None:
         client.call(str(path), {"op": "stop"}, None)
 
 
+def test_call_reports_lock_open_failure(short_dir: Path) -> None:
+    path = short_dir / "missing" / "w.sock"
+    lockpath = path.with_suffix(".start.lock")
+    with pytest.raises(client.ServerError) as caught:
+        client.call(str(path), {"prompt": "P"}, ["unused"])
+    assert str(caught.value) == f"can't lock {lockpath}: {os.strerror(errno.ENOENT)}"
+
+
+def test_start_preserves_socket_with_full_backlog(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = short_dir / "busy.sock"
+
+    def busy(path: str, timeout: float) -> socket.socket:
+        raise BlockingIOError(errno.EAGAIN, os.strerror(errno.EAGAIN))
+
+    monkeypatch.setattr(client, "_connect", busy)
+    with socket.socket(socket.AF_UNIX) as listener:
+        listener.bind(str(path))
+        listener.listen()
+        client.start(str(path), [])
+        assert path.is_socket()
+
+
 def test_start_reports_a_crash(short_dir: Path) -> None:
     path = short_dir / "c.sock"
     command = [sys.executable, "-c", "import sys; print('no model here'); sys.exit(1)"]
@@ -244,6 +269,17 @@ def test_stale_removal_preserves_a_socket_published_after_the_probe(short_dir: P
         checked = path.lstat()
         newer.bind(str(replacement))
         replacement.replace(path)
+        client._remove_stale(str(path), checked)
+        assert path.is_socket()
+
+
+def test_stale_removal_preserves_same_inode_with_new_ctime(short_dir: Path) -> None:
+    path = short_dir / "s.sock"
+    with socket.socket(socket.AF_UNIX) as listener:
+        listener.bind(str(path))
+        current = path.lstat()
+        # Model the pre-probe snapshot without depending on filesystem clock resolution.
+        checked = os.stat_result(current, {"st_ctime_ns": current.st_ctime_ns - 1})
         client._remove_stale(str(path), checked)
         assert path.is_socket()
 
@@ -392,6 +428,20 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert server.main(args) == 0
     assert made == [("/m.gguf", 3, str(short_dir / "m.http.sock"))]
     assert served == [(sock, 30.0)]
+
+
+def test_server_main_rejects_long_socket_before_loading_model(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def unexpected_engine(*args: object) -> FakeEngine:
+        pytest.fail("model loaded before validating the socket path")
+
+    monkeypatch.setattr(server, "LlamaEngine", unexpected_engine)
+    room = client._SUN_PATH - len(os.fsencode(short_dir)) - 1
+    sock = short_dir / ("x" * (room - len(".sock")) + ".sock")
+    args = ["--socket", str(sock), "--model", "/m.gguf", "--threads", "3", "--idle", "0.5"]
+    assert server.main(args) == 1
+    assert "temporary Unix socket path exceeds" in capsys.readouterr().err
 
 
 def test_server_main_model_error(
