@@ -38,7 +38,7 @@ Two changes that ship together:
    (`dbt.yaml` `version_note`). The one template that breaks on v2, `dbt.run.profiles_env`
    (`env DBT_PROFILES_DIR="$PROFILES_DIR" dbt run`, unsupported in v2), becomes `dbt run --profiles-dir
    "$PROFILES_DIR"`, which both versions accept. The "install dbt 1.x with pip" template stays, because its intents
-   ask for 1.x. `version_note` is updated to say the templates were checked against both. No model has been trained or
+   ask for 1.x. `version_note` is updated to say which versions each check covered. No model has been trained or
    published yet, so changing the data now costs no retraining (rule 9: the data and the first model ship together).
 
 ## What the user sees
@@ -115,10 +115,12 @@ the second would be a network probe, against rule 4.
 The real choice is between 1 and 2. 2 gives new dbt users a one-keystroke install that works for Snowflake,
 BigQuery, Databricks, Redshift, DuckDB, ClickHouse and Spark; 1 never installs the wrong engine.
 
-## Unverified
+## Verification
 
-`uv tool install dbt-oss` hasn't been run. The implementation runs it once with a throwaway `UV_TOOL_DIR`,
-`UV_TOOL_BIN_DIR` and `UV_CACHE_DIR` and checks `dbt --version` and `dbt run --help` (for `--profiles-dir`).
+Done in the implementation (PR #14): `uv tool install dbt-oss` with throwaway `UV_TOOL_DIR`, `UV_TOOL_BIN_DIR` and
+`UV_CACHE_DIR` on Linux aarch64 (glibc 2.41) installed dbt-oss 2.0.15 in 7.3 s; `dbt --version` and `dbt run --help`
+(which lists `--profiles-dir`) work. Not run on macOS. The other dbt templates are parser-checked against dbt Core 1.x
+only, not v2.
 
 ## Changes
 

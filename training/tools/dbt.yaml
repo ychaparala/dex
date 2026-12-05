@@ -4,7 +4,7 @@ binaries:
 category: orchestration
 priority: core
 target_pairs: 300
-version_note: CLI templates checked against dbt Core 1.x and dbt OSS v2; profiles directories use --profiles-dir in both versions
+version_note: dbt Core 1.x CLI (parser-checked with dbt-core 1.12.7 and 1.9.11); dex offers dbt OSS v2, where only --profiles-dir was checked (dbt run --help); other templates are unchecked on v2
 version_cmd: dbt --version
 version_label: dbt
 versions:
