@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import errno
+import fcntl
 import os
 import socket
 import sys
 import tempfile
 import threading
 from collections.abc import Iterator, Sequence
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PosixPath
+from types import SimpleNamespace
+from typing import Any, Self
 
 import pytest
 
@@ -87,26 +90,104 @@ def test_idle_timeout(short_dir: Path) -> None:
     assert not path.exists()
 
 
-def test_does_not_remove_a_newer_socket(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("supersede", [False, True])
+def test_cleanup_removes_only_its_socket(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, supersede: bool
+) -> None:
     path = short_dir / "n.sock"
-    replace = Path.replace
+    lock_path = short_dir / "n.lock"
+    replacement = short_dir / "replacement.sock"
 
-    with socket.socket(socket.AF_UNIX) as newer:
+    def assert_locked() -> None:
+        with lock_path.open("r+b") as lock, pytest.raises(BlockingIOError):
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
-        def publish_and_supersede(source: Path, target: Path) -> Path:
-            published = replace(source, target)
-            # Keep the original inode allocated while another server takes the name.
-            replace(published, short_dir / "old.sock")
-            newer.bind(str(published))
+    class CheckedPath(PosixPath):
+        def replace(self, target: str | os.PathLike[str]) -> Self:
+            assert_locked()
+            published = super().replace(target)
+            if supersede:
+                replacement.replace(path)
             return published
 
-        def idle(_sock: socket.socket) -> tuple[socket.socket, object]:
+        def lstat(self) -> os.stat_result:
+            if self == path:
+                assert_locked()
+            return super().lstat()
+
+        def unlink(self, missing_ok: bool = False) -> None:
+            if self == path:
+                assert_locked()
+            super().unlink(missing_ok)
+
+    class Listener(socket.socket):
+        def accept(self) -> tuple[socket.socket, Any]:
+            assert self.fileno() >= 0
+            with lock_path.open("r+b") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             raise TimeoutError
 
-        monkeypatch.setattr(Path, "replace", publish_and_supersede)
-        monkeypatch.setattr(socket.socket, "accept", idle)
-        server.serve(FakeEngine(), path, 0.0)
-        assert path.is_socket()
+    listener = Listener(socket.AF_UNIX)
+    monkeypatch.setattr(
+        server,
+        "socket",
+        SimpleNamespace(
+            socket=lambda *_: listener, AF_UNIX=socket.AF_UNIX, SOCK_STREAM=socket.SOCK_STREAM
+        ),
+    )
+    with socket.socket(socket.AF_UNIX) as newer:
+        newer.bind(str(replacement))
+        identity = replacement.stat().st_ino
+        server.serve(FakeEngine(), CheckedPath(path), 0.0)
+        if supersede:
+            assert path.stat().st_ino == identity
+        else:
+            assert not path.exists()
+    assert listener.fileno() == -1
+
+
+@pytest.mark.parametrize("operation", ["bind", "chmod", "listen", "lstat", "replace"])
+def test_publish_failure_closes_and_unlinks(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    path = short_dir / "f.sock"
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    failure = OSError("publish failed")
+
+    def fail(*args: object) -> None:
+        raise failure
+
+    class Listener(socket.socket):
+        pass
+
+    class FailingPath(PosixPath):
+        pass
+
+    with Listener(socket.AF_UNIX) as listener:
+        monkeypatch.setattr(
+            server,
+            "socket",
+            SimpleNamespace(
+                socket=lambda *_: listener, AF_UNIX=socket.AF_UNIX, SOCK_STREAM=socket.SOCK_STREAM
+            ),
+        )
+        if operation in {"bind", "listen"}:
+            monkeypatch.setattr(listener, operation, fail)
+        else:
+            monkeypatch.setattr(FailingPath, operation, fail)
+        with pytest.raises(OSError) as caught:
+            server.serve(FakeEngine(), FailingPath(path), 0)
+        assert listener.fileno() == -1
+    assert caught.value is failure
+    assert not tmp.exists()
+    assert not path.exists()
+
+
+def test_temporary_socket_limit_counts_bytes(short_dir: Path) -> None:
+    room = client._SUN_PATH - len(os.fsencode(short_dir)) - 1
+    path = short_dir / ("é" * (room // 2) + ".sock")
+    with pytest.raises(client.ServerError, match="temporary Unix socket path exceeds"):
+        server.serve(FakeEngine(), path, 0)
 
 
 START = """
@@ -128,6 +209,30 @@ def test_start_on_demand(short_dir: Path) -> None:
         client.start(str(path), command)  # already running: nothing to do
     finally:
         client.call(str(path), {"op": "stop"}, None)
+
+
+def test_call_reports_lock_open_failure(short_dir: Path) -> None:
+    path = short_dir / "missing" / "w.sock"
+    lockpath = path.with_suffix(".start.lock")
+    with pytest.raises(client.ServerError) as caught:
+        client.call(str(path), {"prompt": "P"}, ["unused"])
+    assert str(caught.value) == f"can't lock {lockpath}: {os.strerror(errno.ENOENT)}"
+
+
+def test_start_preserves_socket_with_full_backlog(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = short_dir / "busy.sock"
+
+    def busy(path: str, timeout: float) -> socket.socket:
+        raise BlockingIOError(errno.EAGAIN, os.strerror(errno.EAGAIN))
+
+    monkeypatch.setattr(client, "_connect", busy)
+    with socket.socket(socket.AF_UNIX) as listener:
+        listener.bind(str(path))
+        listener.listen()
+        client.start(str(path), [])
+        assert path.is_socket()
 
 
 def test_start_reports_a_crash(short_dir: Path) -> None:
@@ -156,11 +261,34 @@ def test_stale_socket_is_replaced(short_dir: Path) -> None:
         client.call(str(path), {"op": "stop"}, None)
 
 
+def test_stale_removal_preserves_a_socket_published_after_the_probe(short_dir: Path) -> None:
+    path = short_dir / "s.sock"
+    replacement = short_dir / "r.sock"
+    with socket.socket(socket.AF_UNIX) as stale, socket.socket(socket.AF_UNIX) as newer:
+        stale.bind(str(path))
+        checked = path.lstat()
+        newer.bind(str(replacement))
+        replacement.replace(path)
+        client._remove_stale(str(path), checked)
+        assert path.is_socket()
+
+
+def test_stale_removal_preserves_same_inode_with_new_ctime(short_dir: Path) -> None:
+    path = short_dir / "s.sock"
+    with socket.socket(socket.AF_UNIX) as listener:
+        listener.bind(str(path))
+        current = path.lstat()
+        # Model the pre-probe snapshot without depending on filesystem clock resolution.
+        checked = os.stat_result(current, {"st_ctime_ns": current.st_ctime_ns - 1})
+        client._remove_stale(str(path), checked)
+        assert path.is_socket()
+
+
 def test_refuses_a_file_in_the_way(short_dir: Path) -> None:
     path = short_dir / "f.sock"
     path.write_text("not a socket")
     with pytest.raises(client.ServerError, match="isn't a socket of yours"):
-        client._remove_stale(str(path))
+        client._remove_stale(str(path), path.lstat())
 
 
 def test_closed_without_a_reply_is_retried_once(
@@ -300,6 +428,20 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert server.main(args) == 0
     assert made == [("/m.gguf", 3, str(short_dir / "m.http.sock"))]
     assert served == [(sock, 30.0)]
+
+
+def test_server_main_rejects_long_socket_before_loading_model(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def unexpected_engine(*args: object) -> FakeEngine:
+        pytest.fail("model loaded before validating the socket path")
+
+    monkeypatch.setattr(server, "LlamaEngine", unexpected_engine)
+    room = client._SUN_PATH - len(os.fsencode(short_dir)) - 1
+    sock = short_dir / ("x" * (room - len(".sock")) + ".sock")
+    args = ["--socket", str(sock), "--model", "/m.gguf", "--threads", "3", "--idle", "0.5"]
+    assert server.main(args) == 1
+    assert "temporary Unix socket path exceeds" in capsys.readouterr().err
 
 
 def test_server_main_model_error(

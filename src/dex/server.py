@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from dex.client import ServerError, read_line, same_user
+from dex.client import _SUN_PATH, ServerError, _socket_lock, read_line, same_user
 from dex.engine import LlamaEngine, ModelError, default_threads
 
 if TYPE_CHECKING:
@@ -65,43 +65,61 @@ def _handle(engine: Engine, conn: socket.socket) -> bool:
     return keep_going
 
 
+def _temporary_socket_path(path: Path) -> Path:
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    if len(os.fsencode(tmp)) > _SUN_PATH:
+        raise ServerError(f"temporary Unix socket path exceeds {_SUN_PATH} bytes: {tmp}")
+    return tmp
+
+
 def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
     """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
 
-    The socket is bound under a temporary name and renamed into place, so clients
-    never see a half-made socket. On exit it is removed only if ``path`` still is the
-    socket this process bound, so a newer process's socket is never deleted.
+    The socket is bound under a temporary name and published by renaming it
+    under the sibling ``.lock``. Cleanup takes the same lock and removes the
+    path only if it still names this listener's socket.
     """
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.unlink(missing_ok=True)
-    old_umask = os.umask(0o177)
-    try:
-        sock.bind(str(tmp))
-    finally:
-        os.umask(old_umask)
-    tmp.chmod(0o600)
-    sock.listen(16)
-    bound = tmp.lstat()
-    tmp.replace(path)
-    sock.settimeout(idle_seconds if idle_seconds > 0 else None)
-    try:
-        while True:
-            try:
-                conn, _ = sock.accept()
-            except TimeoutError:
-                break
-            with conn:
-                if not _handle(engine, conn):
-                    break
-    finally:
-        sock.close()
+    tmp = _temporary_socket_path(path)
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         try:
-            st = path.lstat()
-            if (st.st_ino, st.st_dev) == (bound.st_ino, bound.st_dev):
-                path.unlink()
-        except OSError:
-            pass
+            tmp.unlink(missing_ok=True)
+            old_umask = os.umask(0o177)
+            try:
+                sock.bind(str(tmp))
+            finally:
+                os.umask(old_umask)
+            tmp.chmod(0o600)
+            sock.listen(16)
+            sock.settimeout(idle_seconds if idle_seconds > 0 else None)
+            bound = tmp.lstat()
+            lock = _socket_lock(str(path))
+            try:
+                tmp.replace(path)
+            finally:
+                os.close(lock)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
+            raise
+        try:
+            while True:
+                try:
+                    conn, _ = sock.accept()
+                except TimeoutError:
+                    break
+                with conn:
+                    if not _handle(engine, conn):
+                        break
+        finally:
+            # Keep the socket open through the check so Linux keeps its inode pinned.
+            with contextlib.suppress(OSError, ServerError):
+                lock = _socket_lock(str(path))
+                try:
+                    st = path.lstat()
+                    if (st.st_ino, st.st_dev) == (bound.st_ino, bound.st_dev):
+                        path.unlink()
+                finally:
+                    os.close(lock)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -115,14 +133,18 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     http_socket = str(args.socket.with_suffix(".http.sock"))
     try:
+        _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
         engine = LlamaEngine(str(args.model), max(threads, 1), http_socket)
-    except ModelError as e:
+    except (ModelError, ServerError) as e:
         print(f"dex server: {e}", file=sys.stderr)
         return 1
     try:
         serve(engine, args.socket, args.idle * 60)
+    except ServerError as e:
+        print(f"dex server: {e}", file=sys.stderr)
+        return 1
     finally:
         Path(http_socket).unlink(missing_ok=True)
     return 0
