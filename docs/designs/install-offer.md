@@ -25,7 +25,7 @@ All of these must hold, else dex prints the hint from PR #2 as today:
     installed CLI wouldn't run, so the hint stays, with its "add ... to PATH");
   - or `brew install` of a core formula (no cask, no `tap/` name), with `brew` on `PATH` and its prefix writable by
     the user (an `os.access` check, no program run).
-  - Never a command with `sudo` (apt, snap), an install page, or a `<placeholder>` (dbt's `dbt-<adapter>`).
+  - Never a command with `sudo` (apt, snap), an install page, or a command containing `<placeholder>`.
 - **It is the first such CLI in the line.** One question per run. Other missing CLIs get their hints.
 
 The command in the question is chosen by the same rule as the hint, limited to user-level commands, so the hint

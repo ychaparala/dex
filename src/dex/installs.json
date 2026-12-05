@@ -146,8 +146,10 @@
  },
  "dbt": {
   "any": [
-   "uv tool install dbt-core --with dbt-<adapter>",
-   "pipx install dbt-core && pipx inject dbt-core dbt-<adapter>"
+   "uv tool install dbt-oss"
+  ],
+  "docs": [
+   "https://docs.getdbt.com/docs/local/install-dbt"
   ]
  },
  "dg": {
