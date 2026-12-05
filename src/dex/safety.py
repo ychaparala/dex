@@ -234,30 +234,8 @@ _NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.S)
 # A quoted flag such as "-k" or '--dispose': the rules see it bare.
 _QUOTED_FLAG = re.compile(r"""(["'])(-[\w-]*)\1""")
 _REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
-
-
-def _join_continuations(line: str) -> str:
-    """Remove shell line continuations outside single quotes."""
-    if "\\\n" not in line:
-        return line
-    parts = []
-    quote = ""
-    start = i = 0
-    while i < len(line):
-        char = line[i]
-        if char == "\\" and quote != "'" and i + 1 < len(line):
-            if line[i + 1] == "\n":
-                parts.append(line[start:i])
-                start = i + 2
-            i += 2
-            continue
-        if char == quote:
-            quote = ""
-        elif not quote and char in "'\"":
-            quote = char
-        i += 1
-    parts.append(line[start:])
-    return "".join(parts)
+# Quoted text can become a command in an inner shell. Preserve pairs of escaped slashes.
+_CONTINUATION = re.compile(r"(?<!\\)((?:\\\\)*)\\\r?\n")
 
 
 def _expanded(line: str) -> str:
@@ -294,7 +272,7 @@ def check(
         Matching rule names, or an empty list when the line looks safe.
     """
     # Keep the original spelling for rules that already warn on a literal newline.
-    spellings = dict.fromkeys((line, _join_continuations(line)))
+    spellings = dict.fromkeys((line, _CONTINUATION.sub(r"\1", line)))
     lows = [spelling.lower() for spelling in spellings]
     texts = {}
     for spelling in spellings:
