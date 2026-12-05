@@ -7,8 +7,8 @@ priority: standard
 target_pairs: 100
 version_note: MySQL 8.x client / mysqldump
 install:
-- linux: ["sudo apt-get install mysql-client"]
-  source: ["https://packages.ubuntu.com/noble/mysql-client"]
+- linux: ["sudo apt-get install default-mysql-client"]
+  source: ["https://packages.debian.org/trixie/default-mysql-client", "https://packages.ubuntu.com/noble/default-mysql-client"]
 sources:
 - url: https://github.com/mysql/mysql-server/blob/trunk/client/mysql.cc
   license: GPL-2.0 (repo); facts only

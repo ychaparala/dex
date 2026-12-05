@@ -246,12 +246,12 @@
  },
  "mysql": {
   "linux": [
-   "sudo apt-get install mysql-client"
+   "sudo apt-get install default-mysql-client"
   ]
  },
  "mysqldump": {
   "linux": [
-   "sudo apt-get install mysql-client"
+   "sudo apt-get install default-mysql-client"
   ]
  },
  "pg_dump": {
