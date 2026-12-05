@@ -742,31 +742,47 @@ PARSER_BINARIES = {"aws-parse": "aws", "dbt-click": "dbt", "snow-click": "snow",
                    **{f"{b}-help-parse": b for b in HELP_PARSE_BINS}}
 
 
-def parser_checked_counts(rows, summaries: dict) -> Counter:
-    """Count successful pinned CLI parses once per shipped pair."""
-    counts = Counter()
+UNPINNED_PARSER_BINARIES = {"aws-parse": "aws", "duckdb-sql-parse": "duckdb"}
+
+
+def parser_checked_counts(rows, summaries: dict, tools: dict) -> tuple[Counter, Counter]:
+    """Count shipped pairs with a pinned CLI pass or a qualifying unpinned parser pass."""
+    pinned, unpinned = Counter(), Counter()
     for p in rows:
-        if "pinned_parser_pass" in p:
-            passed = p["pinned_parser_pass"]
+        tool = p["tool"]
+        if "pinned_parser_pass" in p and "unpinned_parser_pass" in p:
+            pinned_pass = p["pinned_parser_pass"]
+            unpinned_pass = p["unpinned_parser_pass"]
         else:
-            # Older parts and shipped metadata have aggregate statuses. A mixed result only
-            # proves a pass if the version summaries rule out skips on those versions.
+            # Legacy parts have aggregate results. The skip guard is tool-wide and deliberately
+            # conservative: a mixed result cannot prove a parser pass when skips were possible.
             checked = p.get("checked_versions") or []
-            statuses = summaries[p["tool"]].get("per_version_status") or {}
-            passed = bool(checked) and p["validator"] in PARSER_BINARIES and (
-                p["validation"] == "ok" or (
-                    p["validation"] == "ok-some-versions"
+            statuses = summaries[tool].get("per_version_status") or {}
+            validator, status = p["validator"], p["validation"]
+            primary = next(iter(tools[tool].get("binaries") or []), None)
+            pinned_pass = bool(checked) and primary is not None and PARSER_BINARIES.get(validator) == primary and (
+                status == "ok" or (
+                    status == "ok-some-versions"
                     and all(v in statuses and statuses[v].keys() <= {"ok", "fail"} for v in checked)
                 )
             )
-        if passed:
-            counts[p["tool"]] += 1
-    return counts
+            unpinned_pass = status == "ok" and validator in UNPINNED_PARSER_BINARIES and (
+                UNPINNED_PARSER_BINARIES[validator] == primary
+                and (validator == "duckdb-sql-parse" or not checked)
+            )
+            pinned_pass = p.get("pinned_parser_pass", pinned_pass)
+            unpinned_pass = p.get("unpinned_parser_pass", unpinned_pass)
+        if pinned_pass:
+            pinned[tool] += 1
+        elif unpinned_pass:
+            unpinned[tool] += 1
+    return pinned, unpinned
 
 
 def build_part(name: str, cfg: dict, val: Validators) -> dict:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
+    primary = next(iter(cfg.get("binaries") or []), None)
     per = max(1, round(cfg["target_pairs"] / max(1, len(temps))))
     pinned = [str(v["version"]) for v in cfg.get("versions") or []]
     envs = {v: env_bin(name, v) for v in pinned}
@@ -804,11 +820,17 @@ def build_part(name: str, cfg: dict, val: Validators) -> dict:
         passing = [v for v, r in res.items() if r[1] != "fail"]
         for v, r in res.items():
             per_version[str(v)][r[1]] += 1
-        p["pinned_parser_pass"] = any(
-            v is not None and status == "ok" and validator in PARSER_BINARIES
-            and shutil.which(PARSER_BINARIES[validator], path=str(envs[v])) is not None
-            for v, (validator, status, _) in res.items()
-        )
+        pinned_pass = unpinned_pass = False
+        for v, (validator, status, _) in res.items():
+            if status != "ok":
+                continue
+            if (v is not None and validator in PARSER_BINARIES and PARSER_BINARIES[validator] == primary
+                    and shutil.which(primary, path=str(envs[v])) is not None):
+                pinned_pass = True
+            elif validator in UNPINNED_PARSER_BINARIES and UNPINNED_PARSER_BINARIES[validator] == primary:
+                unpinned_pass = True
+        p["pinned_parser_pass"] = pinned_pass
+        p["unpinned_parser_pass"] = unpinned_pass and not pinned_pass
         p["validator"] = next(iter(res.values()))[0]
         statuses = [r[1] for r in res.values()]
         p["validation"] = ("fail" if not passing else "ok" if all(s == "ok" for s in statuses)
@@ -919,7 +941,7 @@ def merge(tools: dict[str, dict]) -> dict:
     for n in tools:
         sp = PARTS / f"{n}.summary.json"
         summaries[n] = json.loads(sp.read_text()) if sp.exists() else {}
-    parser_checked = parser_checked_counts((*train, *evals), summaries)
+    parser_checked, unpinned = parser_checked_counts((*train, *evals), summaries, tools)
     per_tool = {}
     for n in sorted(tools):
         s = summaries[n]
@@ -928,7 +950,8 @@ def merge(tools: dict[str, dict]) -> dict:
                        "destructive_train": sum(1 for p in train if p["tool"] == n and p["destructive"]),
                        **{k: s.get(k) for k in ("templates", "versions_pinned", "versions_checked",
                                                  "per_version_status", "dropped_templates")},
-                       "parser_checked_pairs": parser_checked[n]}
+                       "parser_checked_pairs": parser_checked[n],
+                       "unpinned_parser_pairs": unpinned[n]}
     report = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train": len(train),
               "eval": len(evals), "system_prompt": SYSTEM_PROMPT, "per_tool": per_tool}
     (DATA / "build_report.json").write_text(json.dumps(report, indent=1))
@@ -1335,6 +1358,7 @@ def stats(_args) -> int:
     for n, s in rep["per_tool"].items():
         print(f"  {n:16s} train {s['train']:5d}  eval {s['eval']:3d}  templates {s['templates'] or 0:3d}  "
               f"parser-checked {s.get('parser_checked_pairs', '-'):>4}  "
+              f"real parser, unpinned {s.get('unpinned_parser_pairs', '-'):>4}  "
               f"destructive {s['destructive_train']:4d}  versions {s.get('versions_checked') or '-'}")
     return 0
 

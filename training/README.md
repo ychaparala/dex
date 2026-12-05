@@ -2,8 +2,8 @@
 
 Training data for a tiny local model (Qwen2.5-Coder-0.5B or smaller, LoRA, served by llama.cpp) that turns a typed
 request like "submit a step" into one runnable command like `aws emr add-steps ...`. Every pair comes from a template
-written against the CLI's official docs or source, and is checked offline against the real CLI parser where one can be
-run here.
+written against the CLI's official docs or source and checked for shell syntax. Available validators also check
+CLI arguments, SQL, or filters offline.
 
 ```
 python nl2sh.py build                 # expand tools/*.yaml into data/train.jsonl and data/eval.jsonl
@@ -18,7 +18,7 @@ python nl2sh.py score predictions.jsonl
 ```
 
 Needs Python 3.10+ and PyYAML. Validation also uses whichever CLIs are installed (see Validation below); without them
-the build still runs and checks bash syntax only. `NL2SH_CACHE` (default `~/.cache/nl2sh`) holds the per-version
+the build still checks bash syntax. `NL2SH_CACHE` (default `~/.cache/nl2sh`) holds the per-version
 environments.
 
 ## Format
@@ -56,53 +56,57 @@ running them.
 
 ## Counts
 
-| Tool | Priority | Templates | Train | Eval | Parser-checked pairs |
-|---|---|---|---|---|---|
-| airflow | core | 73 | 413 | 20 | 427 |
-| astro | core | 39 | 165 | 8 | 147 |
-| aws-core | core | 33 | 195 | 9 | 0 |
-| aws-data | core | 42 | 224 | 11 | 0 |
-| aws-emr | core | 55 | 362 | 18 | 0 |
-| aws-s3 | core | 26 | 235 | 11 | 0 |
-| confluent | core | 47 | 233 | 11 | 229 |
-| curl | core | 49 | 242 | 11 | 0 |
-| databricks | core | 54 | 332 | 16 | 327 |
-| dbt | core | 54 | 299 | 14 | 306 |
-| duckdb | core | 43 | 282 | 14 | 0 |
-| kafka | core | 60 | 278 | 13 | 0 |
-| snowflake-cli | core | 27 | 185 | 9 | 173 |
-| snowsql | core | 17 | 112 | 5 | 0 |
-| spark | core | 56 | 395 | 19 | 0 |
-| airbyte | standard | 12 | 48 | 2 | 0 |
-| argo | standard | 27 | 121 | 3 | 120 |
-| azure | standard | 20 | 109 | 2 | 0 |
-| clickhouse | standard | 11 | 62 | 2 | 0 |
-| csvkit | standard | 17 | 98 | 2 | 0 |
-| dagster | standard | 17 | 85 | 2 | 0 |
-| dlt | standard | 15 | 69 | 2 | 0 |
-| docker | standard | 19 | 89 | 2 | 0 |
-| flink | standard | 19 | 98 | 3 | 0 |
-| gcloud | standard | 47 | 224 | 5 | 0 |
-| helm | standard | 14 | 72 | 2 | 0 |
-| jq | standard | 25 | 140 | 3 | 0 |
-| kcat | standard | 23 | 109 | 3 | 0 |
-| kubectl | standard | 34 | 163 | 4 | 0 |
-| meltano | standard | 19 | 74 | 2 | 0 |
-| mysql | standard | 12 | 70 | 2 | 0 |
-| prefect | standard | 21 | 94 | 2 | 0 |
-| psql | standard | 22 | 108 | 2 | 0 |
-| rclone | standard | 11 | 59 | 2 | 0 |
-| rpk | standard | 22 | 101 | 2 | 99 |
-| sqlite3 | standard | 10 | 74 | 2 | 0 |
-| terraform | standard | 16 | 77 | 2 | 0 |
-| trino | standard | 9 | 44 | 2 | 0 |
-| yq | standard | 10 | 74 | 2 | 0 |
-| total | | 1127 | 6214 | 246 | 1828 |
+| Tool | Priority | Templates | Train | Eval | Parser-checked pairs | Real parser, unpinned |
+|---|---|---|---|---|---|---|
+| airflow | core | 73 | 413 | 20 | 427 | 0 |
+| astro | core | 39 | 165 | 8 | 147 | 0 |
+| aws-core | core | 33 | 195 | 9 | 0 | 89 |
+| aws-data | core | 42 | 224 | 11 | 0 | 228 |
+| aws-emr | core | 55 | 362 | 18 | 0 | 323 |
+| aws-s3 | core | 26 | 235 | 11 | 0 | 236 |
+| confluent | core | 47 | 233 | 11 | 229 | 0 |
+| curl | core | 49 | 242 | 11 | 0 | 0 |
+| databricks | core | 54 | 332 | 16 | 327 | 0 |
+| dbt | core | 54 | 299 | 14 | 306 | 0 |
+| duckdb | core | 43 | 282 | 14 | 0 | 249 |
+| kafka | core | 60 | 278 | 13 | 0 | 0 |
+| snowflake-cli | core | 27 | 185 | 9 | 173 | 0 |
+| snowsql | core | 17 | 112 | 5 | 0 | 0 |
+| spark | core | 56 | 395 | 19 | 0 | 0 |
+| airbyte | standard | 12 | 48 | 2 | 0 | 0 |
+| argo | standard | 27 | 121 | 3 | 120 | 0 |
+| azure | standard | 20 | 109 | 2 | 0 | 0 |
+| clickhouse | standard | 11 | 62 | 2 | 0 | 0 |
+| csvkit | standard | 17 | 98 | 2 | 0 | 0 |
+| dagster | standard | 17 | 85 | 2 | 0 | 0 |
+| dlt | standard | 15 | 69 | 2 | 0 | 0 |
+| docker | standard | 19 | 89 | 2 | 0 | 0 |
+| flink | standard | 19 | 98 | 3 | 0 | 0 |
+| gcloud | standard | 47 | 224 | 5 | 0 | 0 |
+| helm | standard | 14 | 72 | 2 | 0 | 0 |
+| jq | standard | 25 | 140 | 3 | 0 | 0 |
+| kcat | standard | 23 | 109 | 3 | 0 | 0 |
+| kubectl | standard | 34 | 163 | 4 | 0 | 0 |
+| meltano | standard | 19 | 74 | 2 | 0 | 0 |
+| mysql | standard | 12 | 70 | 2 | 0 | 0 |
+| prefect | standard | 21 | 94 | 2 | 0 | 0 |
+| psql | standard | 22 | 108 | 2 | 0 | 0 |
+| rclone | standard | 11 | 59 | 2 | 0 | 0 |
+| rpk | standard | 22 | 101 | 2 | 99 | 0 |
+| sqlite3 | standard | 10 | 74 | 2 | 0 | 0 |
+| terraform | standard | 16 | 77 | 2 | 0 | 0 |
+| trino | standard | 9 | 44 | 2 | 0 | 0 |
+| yq | standard | 10 | 74 | 2 | 0 | 0 |
+| total | | 1127 | 6214 | 246 | 1828 | 1125 |
 
 6,214 training and 246 eval pairs from 1,127 templates across 39 tool files; 4,141 pairs (two thirds) are for the
-core tools. 1,828 distinct shipped pairs (train and eval) passed the real CLI parser on at least one pinned
-version. The build report records these counts after deduplication and splitting. In the training split, 397 pairs
-are marked destructive. Two templates were dropped by the parsers (wrong flags caught before they reached the data).
+core tools. 1,828 distinct shipped pairs (train and eval) passed their tool's own CLI parser on at least one pinned
+version. Another 1,125 shipped pairs passed an unpinned real parser, including 876 AWS CLI pairs and 249 DuckDB
+pairs.[^duckdb-parser] The build report records both counts after deduplication and splitting.
+379 training pairs (397 across train and eval) are marked destructive. Two templates were dropped by the parsers
+(wrong flags caught before they reached the data).
+
+[^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
 
 ## Where the commands come from
 
@@ -128,20 +132,20 @@ Licenses of the sources by tool:
 
 ## Validation
 
-Every pair is checked with `bash -n` after its values are filled in. On top of that, where the CLI can be run here,
-the first command of the line is parsed by the real CLI, offline, without credentials and without contacting any
-service:
+Every pair is checked with `bash -n` after its values are filled in. Available validators perform additional checks
+offline, without real credentials or external services. The Counts columns include only shipped pairs with a
+successful result from the validators listed below.
 
-| Validator | Tools | How |
-|---|---|---|
-| aws-parse | aws-core, aws-data, aws-emr, aws-s3 | AWS CLI run with fake keys and `--endpoint-url http://127.0.0.1:9`, so argument parsing runs and the request fails locally. v2-only commands are skipped (the pip-installable CLI is v1). |
-| airflow-argparse | airflow | Airflow's own `get_parser().parse_args()`, on 3.4.0 and 2.10.5 |
-| dbt-click, snow-click | dbt, snowflake-cli | Click `make_context` walk of the real command tree (dbt 1.12.7 and 1.9.11, snow 3.7.1) |
-| spark-submit-opts | spark | options checked against `spark-submit --help` from pyspark 4.3.0 and 3.5.10 |
-| *-help-parse | databricks, confluent, astro, argo, rpk | the real binary run with the command's flags plus `--help`; cobra parses flags before printing help, so an unknown flag or subcommand fails. Built from the official source tags: databricks 1.28.0 and 0.299.2, confluent 4.83.0, astro 1.48.0, argo 4.1.7 and 3.7.18, rpk 26.2.2 |
-| duckdb-sql-parse | duckdb | every SQL statement through DuckDB's parser (`json_serialize_sql`) |
-| jq-compile | any pair with a jq filter | `jq -n` compiles the filter |
-| bash | everything else | syntax only; these tools were written from docs and source and are not parser-checked here |
+| Validator | Tools | How | Counts toward |
+|---|---|---|---|
+| aws-parse | aws-core, aws-data, aws-emr, aws-s3 | The AWS CLI and botocore parse arguments with fake keys and a closed localhost endpoint. The v1 CLI skips v2-only commands. | Real parser, unpinned for AWS tool pairs with no recorded parser version |
+| airflow-argparse | airflow | Airflow's own `get_parser().parse_args()`, on 3.4.0 and 2.10.5 | Parser-checked pairs for a pass on a pinned version |
+| dbt-click, snow-click | dbt, snowflake-cli | Click `make_context` walks the real command tree (dbt 1.12.7 and 1.9.11, snow 3.7.1). | Parser-checked pairs for a pass on a pinned version |
+| spark-submit-opts | spark | Compares option names against `spark-submit --help` from pyspark 4.3.0 and 3.5.10. | Neither. The validator compares against help text without passing the command to the parser. |
+| *-help-parse | databricks, confluent, astro, argo, rpk | Cobra parses the flags and subcommands before printing help. Pinned releases are databricks 1.28.0 and 0.299.2, confluent 4.83.0, astro 1.48.0, argo 4.1.7 and 3.7.18, and rpk 26.2.2. | Parser-checked pairs for a pass on a pinned version |
+| duckdb-sql-parse | duckdb | DuckDB parses SQL statements via `json_serialize_sql`. This check covers SQL syntax only. | Real parser, unpinned |
+| jq-compile | any pair with a jq filter | `jq -n` compiles the jq filter in the command or pipeline. | Neither. The validator checks only the filter. |
+| bash | all pairs | Shell syntax via `bash -n`. | Neither. The validator checks shell syntax only. |
 
 Command text is split into words by bash with an empty PATH, no inherited environment and a scratch working directory,
 so a `$(...)` inside a command can't run anything while the build checks it.
@@ -156,8 +160,8 @@ CLIs change flags between releases, so the data is version aware.
    2.10.5, dbt 1.12.7 and 1.9.11, spark 4.3.0 and 3.5.10, databricks 1.28.0 and 0.299.2, argo 4.1.7 and 3.7.18,
    snowflake-cli 3.7.1, confluent 4.83.0, astro 1.48.0, rpk 26.2.2. `setup-envs` builds each one in its own environment
    (pip venvs, or `go build` from the official tag for Go CLIs).
-2. Checked against each version's real parser. The build validates every template on every pinned version.
-3. Tagged pairs. `meta.valid_versions` lists the versions a pair parsed on. A template that only works on some versions
+2. Per-version checks. The build runs the available validator for each installed pinned version.
+3. Tagged pairs. `meta.valid_versions` lists the applicable versions without a recorded validation failure. A template that only works on some versions
    is kept and tagged (for example Airflow 2 `dags trigger` syntax is tagged 2.10.5 only). A template whose own
    `versions:` spec says it should work on a version, and doesn't, is dropped.
 4. Version in the prompt. For version-specific templates the build adds pairs with a context line such as
@@ -172,8 +176,8 @@ CLIs change flags between releases, so the data is version aware.
    flag, re-hashes the doc pages in `sources:` and reports which changed, then rebuilds only that tool. Templates are
    only rewritten by hand; the diff says where to look.
 
-Tools without `versions:` are checked against whatever is on PATH, and their `version_note` says which major version
-the syntax targets.
+Tools without `versions:` use the available validator without recording a pinned version. Their `version_note` says
+which major version the syntax targets.
 
 ## Adding a tool
 
