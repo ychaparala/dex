@@ -153,6 +153,13 @@ DESTRUCTIVE = [
     'docker rm "$(docker ps -aq; true)"',
     "kafka-storage format -t `cat id; true`",
     'dbt clean --project-dir "a&b"',
+    # ... and a quoted | ; & before the subcommand doesn't hide it
+    'rclone --config "./a;b.conf" rmdir remote:tmp',
+    'rclone --config "./a&b.conf" cleanup remote:tmp',
+    "rclone --config './a|b.conf' rmdirs remote:tmp",
+    'rclone --config "./a\\";b.conf" rmdir remote:tmp',
+    "meltano --environment 'prod;eu' state clear job",
+    'prefect --profile "a|b" server database reset -y',
 ]
 
 SAFE = [
@@ -192,6 +199,8 @@ SAFE = [
     "flink savepoint 1a2b3c s3://b/sp --target-directory s3://b/out",
     "flink savepoint 1a2b3c && ls -d /tmp",
     "rclone --config cfg lsd remote:tmp",
+    'rclone --config "./a;b.conf" lsd remote:tmp',
+    "rclone ls remote:x; echo 'cleanup'",
     "prefect --profile prod server start",
     "meltano --environment prod state list",
     "dbt --debug run",
