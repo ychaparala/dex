@@ -61,8 +61,8 @@ running them.
 | airflow | core | 73 | 413 | 20 | 427 |
 | astro | core | 39 | 165 | 8 | 147 |
 | aws-core | core | 33 | 195 | 9 | 94 |
-| aws-data | core | 41 | 223 | 11 | 227 |
-| aws-emr | core | 53 | 353 | 17 | 314 |
+| aws-data | core | 42 | 224 | 11 | 228 |
+| aws-emr | core | 55 | 362 | 18 | 323 |
 | aws-s3 | core | 26 | 235 | 11 | 236 |
 | confluent | core | 47 | 233 | 11 | 229 |
 | curl | core | 49 | 242 | 11 | 103 |
@@ -75,7 +75,7 @@ running them.
 | spark | core | 56 | 395 | 19 | 283 |
 | airbyte | standard | 12 | 48 | 2 | 0 |
 | argo | standard | 27 | 121 | 3 | 120 |
-| azure | standard | 20 | 108 | 2 | 0 |
+| azure | standard | 20 | 109 | 2 | 0 |
 | clickhouse | standard | 11 | 62 | 2 | 0 |
 | csvkit | standard | 17 | 98 | 2 | 0 |
 | dagster | standard | 17 | 85 | 2 | 0 |
@@ -86,7 +86,7 @@ running them.
 | helm | standard | 14 | 72 | 2 | 0 |
 | jq | standard | 25 | 140 | 3 | 14 |
 | kcat | standard | 23 | 109 | 3 | 10 |
-| kubectl | standard | 33 | 158 | 4 | 0 |
+| kubectl | standard | 34 | 163 | 4 | 0 |
 | meltano | standard | 19 | 74 | 2 | 0 |
 | mysql | standard | 12 | 70 | 2 | 0 |
 | prefect | standard | 21 | 94 | 2 | 0 |
@@ -97,10 +97,10 @@ running them.
 | terraform | standard | 16 | 77 | 2 | 6 |
 | trino | standard | 9 | 44 | 2 | 0 |
 | yq | standard | 10 | 74 | 2 | 0 |
-| total | | 1123 | 6199 | 245 | 3375 |
+| total | | 1127 | 6215 | 246 | 3385 |
 
-6,199 training and 245 eval pairs from 1,123 templates across 39 tool files; 4,131 pairs (two thirds) are for the
-core tools. 3,375 pairs were parsed by the real CLI (the rest are syntax-checked only, see Validation); 392 are marked
+6,215 training and 246 eval pairs from 1,127 templates across 39 tool files; 4,142 pairs (two thirds) are for the
+core tools. 3,385 pairs were parsed by the real CLI (the rest are syntax-checked only, see Validation); 397 are marked
 destructive. Two templates were dropped by the parsers (wrong flags caught before they reached the data).
 
 ## Where the commands come from
@@ -210,7 +210,7 @@ follows.
   `src/dex/installs.json`, which dex ships and uses for its install hint when a CLI is missing
   (`TOOL_SPEC.md`, "Install commands").
 - The per-version CLI environments live in `NL2SH_CACHE`, outside the repo.
-- Install the training dependencies with `uv sync --extra train` (PyYAML, plus the fine-tuning stack once it lands).
+- Install the training dependencies with `uv sync --extra train` (PyYAML and the fine-tuning stack).
 - The generator is excluded from ruff and bandit in `pyproject.toml`: it shells out to the real CLIs on purpose, and
   it keeps its own style.
 

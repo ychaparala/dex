@@ -5,8 +5,8 @@ Everything for it lives in [training/](../training/); its [README](../training/R
 
 ## The data
 
-`training/tools/*.yaml` holds 1,123 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
-expands them into 6,199 training and 245 eval pairs in `training/data/`, checking every command with `bash -n` and,
+`training/tools/*.yaml` holds 1,127 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
+expands them into 6,215 training and 246 eval pairs in `training/data/`, checking every command with `bash -n` and,
 where the CLI can run offline, with the CLI's own parser on each pinned version. `data/` is committed, so
 fine-tuning needs neither the validators nor the per-version CLI installs.
 
@@ -22,11 +22,28 @@ Eval holds out whole request phrasings, so it measures how well the model genera
 user turn with dex's own code and fails on any byte of difference, and checks that each context line dex can write
 also appears in the training data.
 
-## Fine-tuning (to do)
+## Fine-tuning
 
-LoRA on Qwen2.5-Coder-0.5B-Instruct, loss on the answer only, at a 512-token context; merge, convert with llama.cpp's
-`convert_hf_to_gguf.py` and quantize to Q4_K_M or Q8_0. Score with `nl2sh.py predict` and `nl2sh.py score` on
-`data/eval.jsonl`. Install the training dependencies with `uv sync --extra train`.
+LoRA on Qwen2.5-Coder-0.5B-Instruct, loss on the answer only, at a 512-token context.
+`training/finetune/finetune.py` builds each prompt with `dex.prompt.render`, so training sees the bytes dex sends,
+then merges the adapter. From the repo root, with `LLAMA_CPP` set to your own built llama.cpp checkout:
+
+```sh
+uv sync --extra train
+uv run python training/finetune/finetune.py          # train and merge into training/outputs/merged
+python $LLAMA_CPP/convert_hf_to_gguf.py training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
+$LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M   # or Q8_0
+$LLAMA_CPP/build/bin/llama-server -m training/outputs/dex.gguf --host 127.0.0.1 --port 8080 &
+until curl -sf http://127.0.0.1:8080/health >/dev/null; do sleep 1; done
+uv run python training/nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --out training/outputs/predictions.jsonl
+uv run python training/nl2sh.py score training/outputs/predictions.jsonl
+kill %1
+uv run dex --stop                                    # so the warm process loads the new model
+DEX_MODEL="$PWD/training/outputs/dex.gguf" uv run dex "list my s3 buckets"
+```
+
+`predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
+dex would show. [training/finetune/README.md](../training/finetune/README.md) explains each step.
 
 Before the size is final, the 0.5B model gets an accuracy gate (the pass rate on eval) and a latency measurement on
 an Apple Silicon Mac, next to a smaller and a larger candidate.
