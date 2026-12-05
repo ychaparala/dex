@@ -168,6 +168,10 @@ DESTRUCTIVE = [
     r"rclone --config ./a\'b.conf cleanup remote:bucket",
     "git -C repo \\\n reset --hard",
     "rclone --config c \\\n cleanup r:",
+    "git -C repo \\\nreset --hard",
+    "rclone --config c \\\ncleanup r:",
+    "prefect --profile p \\\nserver database reset",
+    "docker -H h \\\nrm x",
     # Escaped quotes in the path must not hide the separately quoted --hard flag.
     r'git -C ./a\"--hard\"b reset "--hard"',
 ]
@@ -238,6 +242,10 @@ def test_destructive(cmd: str) -> None:
 @pytest.mark.parametrize("cmd", SAFE)
 def test_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+def test_docker_continuation_keeps_remove_subcommand_warning() -> None:
+    assert "remove subcommand" in check("docker -H h \\\nrm x")
 
 
 def test_obfuscation_is_out_of_reach() -> None:
