@@ -1,7 +1,7 @@
 # Install dbt as dbt-oss
 
-Status: draft, design review done (see `review_log.md`, "Review of dbt-install"). Awaiting the maintainer's choice
-between the offer (this note) and a docs-only hint (alternative 1, finding D7). Closes H8.
+Status: approved by the maintainer with alternative 2, the dbt-oss offer (finding D7). Design review done (see
+`review_log.md`, "Review of dbt-install"). Closes H8.
 
 ## Problem
 

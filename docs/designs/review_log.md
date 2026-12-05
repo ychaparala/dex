@@ -122,7 +122,7 @@ fixes. Items marked "Maintainer" change the design and wait for a decision.
 | H5 | The note left out part of what dex reads (`installs.json`, the uv and pipx env vars, installer lookups). | Note corrected. |
 | H6 | The note said one line per program (they share lines), showed only macOS, didn't say raw platform names like `win32` show, nor that a home path can. | Note corrected. |
 | H7 | Install hints printed before the destructive warning, so the warning could scroll past (rule 6). | Fixed: the warning prints first. |
-| H8 | The dbt hint holds an `<adapter>` placeholder that the "fill in" line doesn't flag (rule 3). | Maintainer. Minor. |
+| H8 | The dbt hint holds an `<adapter>` placeholder that the "fill in" line doesn't flag (rule 3). | Resolved by `dbt-install.md`: the hint becomes `uv tool install dbt-oss`, with no placeholder. |
 | H9 | Alternative not considered: "not found" plus an explicit `dex install <tool>`, or a hybrid. | Added to the note as alternative 4. The maintainer has since asked for an interactive install offer; that gets its own note. |
 | H10 | Package names (`duckdb-cli`, `get-helm-4`) weren't checked offline. | Rechecked every `installs.json` package against its official upstream source. No typosquats or unofficial forks. `duckdb-cli` is DuckDB's official PyPI CLI. `get-helm-4` is Helm's official installer script; only a training template uses it, and the install table uses `brew install helm`. |
 
@@ -161,4 +161,4 @@ package and dbt's docs upstream (the package was inspected as data, not run).
 | D4 | The pipx fallback is unverified and dbt documents only uv. | Fixed: pipx removed. |
 | D5 | The note claimed dbt deprecates the `dbt-core` name; the cited page doesn't say so. | Fixed: claim removed; the OSS install page is cited for uv. |
 | D6 | Side effects were incomplete (tool env, link, cache, dependencies, managed Python). | Fixed: listed in "Side effects". |
-| D7 | Prefer a docs-only hint until v2 compatibility is settled. | Maintainer. Added as alternative 1; the note keeps the offer and states the trade-off. |
+| D7 | Prefer a docs-only hint until v2 compatibility is settled. | The maintainer chose the dbt-oss offer (alternative 2). The docs-only hint stays recorded as alternative 1. |
