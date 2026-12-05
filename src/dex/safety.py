@@ -26,13 +26,17 @@ _SQL_OBJECTS = (
     "|catalog|volume|function|procedure|integration|share|materialized|column|partition"
 )
 _VERBS = "delete|destroy|terminate|purge|deregister|uninstall|wipe|remove|drop|cancel|abort|stop"
+# The rest of one command: options may sit between command words (`rclone --config c rmdirs`).
+# Use it once per pattern, or in lookaheads: two in a row backtrack in cubic time.
+_ARGS = r"[^|;&]*"
 _REMOVE_SUBCOMMANDS = (
-    r"aws\s+s3\s+(?:rm|rb)"
+    rf"aws\b{_ARGS}\ss3\s+(?:rm|rb)"
     r"|gsutil\s+(?:-m\s+)?rm"
     r"|gcloud\s+storage\s+rm"
     r"|azcopy\s+(?:rm|remove)"
     r"|databricks\s+(?:fs|workspace)\s+(?:rm|delete)"
-    r"|docker\s+(?:(?:container|image|volume|network|system|builder|buildx)\s+)?(?:rm|rmi|prune)"
+    rf"|docker\b{_ARGS}\s(?:(?:container|image|volume|network|system|builder|buildx)\s+)?"
+    r"(?:rm|rmi|prune)"
     r"|snow\s+stage\s+remove"
 )
 
@@ -57,7 +61,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("cp -f", ("cp",), rf"{_START}cp\s+(?:-\w*\s+)*-\w*f"),
     ("tee", ("tee",), rf"{_START}tee(?!\s+(?:-\w*\s+)*-\w*a)\s"),
     ("chmod or chown -R", ("chmod", "chown"), rf"{_START}(?:chmod|chown)\s+(?:\S+\s+)*-\w*R"),
-    ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b"),
+    ("crontab -r", ("crontab",), rf"\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     (
@@ -68,7 +72,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "rclone sync, move or delete",
         ("rclone",),
-        r"\brclone\s+(?:sync|move|purge|delete|deletefile|rmdirs?|cleanup)\b",
+        rf"\brclone\b{_ARGS}\s(?:sync|move|purge|delete|deletefile|rmdirs?|cleanup)\b",
     ),
     (
         "in-place edit",
@@ -112,7 +116,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ("rm", "rb", "remove", "delete", "prune"),
         rf"\b(?:{_REMOVE_SUBCOMMANDS})\b",
     ),
-    ("gsutil rsync -d", ("gsutil",), r"\bgsutil\s+(?:-m\s+)?rsync\s+(?:-\w+\s+)*-\w*d"),
+    ("gsutil rsync -d", ("gsutil",), rf"\bgsutil\b(?={_ARGS}\srsync\b)(?={_ARGS}\s-\w*d)"),
     ("bq replace or force", ("bq",), r"\bbq\b.*(?:\s--replace\b|\s-f\b|\s--force\b)"),
     (
         "force",
@@ -123,28 +127,33 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "kafka reset offsets",
         ("--reset-offsets", "seek"),
-        r"--reset-offsets\b|\brpk\s+group\s+seek\b",
+        rf"--reset-offsets\b|\brpk\b{_ARGS}\sgroup\s+seek\b",
     ),
-    ("kafka storage format", ("kafka-storage",), r"\bkafka-storage(?:\.sh)?\s+format\b"),
+    ("kafka storage format", ("kafka-storage",), rf"\bkafka-storage(?:\.sh)?\b{_ARGS}\sformat\b"),
     ("kubectl drain", ("drain", "cordon"), r"\bkubectl\b.*\s(?:drain|cordon)\b"),
     ("scale to zero", ("--replicas",), r"--replicas[=\s]+[\"']?0\b"),
     ("compose down -v", ("compose",), r"\bdocker[\s-]compose\b.*\bdown\b.*\s(?:-v|--volumes)\b"),
-    ("airflow db reset/clean", ("airflow",), r"\bairflow\s+db\s+(?:reset|clean)\b"),
-    ("airflow tasks clear", ("airflow",), r"\bairflow\s+tasks\s+clear\b"),
-    ("prefect database reset", ("prefect",), r"\bprefect\s+server\s+database\s+reset\b"),
+    ("airflow db reset/clean", ("airflow",), rf"\bairflow\b{_ARGS}\sdb\s+(?:reset|clean)\b"),
+    ("airflow tasks clear", ("airflow",), rf"\bairflow\b{_ARGS}\stasks\s+clear\b"),
+    ("prefect database reset", ("prefect",), rf"\bprefect\b{_ARGS}\sserver\s+database\s+reset\b"),
     (
         "meltano state clear or config reset",
         ("meltano",),
-        r"\bmeltano\s+(?:state\s+clear|config\s+reset)\b",
+        rf"\bmeltano\b{_ARGS}\s(?:state\s+clear|config\s+reset)\b",
     ),
-    ("astro dev restart -k", ("astro",), r"\bastro\s+dev\s+restart\s+(?:-\w+\s+)*-k\b"),
-    ("flink savepoint dispose", ("flink",), r"\bflink\s+savepoint\b.*\s(?:-d|--dispose)\b"),
-    ("dbt full refresh or clean", ("--full-refresh", "dbt"), r"--full-refresh\b|\bdbt\s+clean\b"),
+    ("astro dev restart -k", ("astro",), rf"\bastro\s+dev\s+restart\b{_ARGS}\s-\w*k\b"),
+    ("flink savepoint dispose", ("flink",), rf"\bflink\s+savepoint\b{_ARGS}\s(?:-d|--dispose)\b"),
+    (
+        "dbt full refresh or clean",
+        ("--full-refresh", "dbt"),
+        rf"--full-refresh\b|\bdbt\b{_ARGS}\sclean\b",
+    ),
     (
         "git history rewrite",
         ("git",),
-        r"\bgit\s+(?:push\s+.*(?:--force|-f\b)|reset\s+--hard|clean\s+-\w*f"
-        r"|branch\s+.*-D\b|stash\s+(?:drop|clear))",
+        rf"\bgit\b(?:(?={_ARGS}\spush\b)(?={_ARGS}\s(?:--force|-f\b))"
+        rf"|(?={_ARGS}\sreset\b)(?={_ARGS}\s--hard)|(?={_ARGS}\sclean\b)(?={_ARGS}\s-\w*f)"
+        rf"|(?={_ARGS}\sbranch\b)(?={_ARGS}\s-D\b)|(?={_ARGS}\sstash\s+(?:drop|clear)))",
     ),
     ("terraform destroy", ("terraform",), r"\bterraform\s+(?:destroy|apply\s+.*-destroy)\b"),
     (
@@ -182,6 +191,8 @@ RESERVED = frozenset(
 )  # fmt: skip
 _RESERVED_PREFIXES = ("LD_", "DYLD_", "DEX_", "LC_", "BASH_", "ZSH_")
 _NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.S)
+# A quoted flag such as "-k" or '--dispose': the rules see it bare.
+_QUOTED_FLAG = re.compile(r"""(["'])(-[\w-]*)\1""")
 _REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
 
 
@@ -220,11 +231,11 @@ def check(
     """
     low = line.lower()
     full = _expanded(line)
+    texts = dict.fromkeys((line, full, _QUOTED_FLAG.sub(r"\2", full)))
     hits = [
         name
         for name, needles, pattern in RULES
-        if any(n in low for n in needles)
-        and (re.search(pattern, line) or (full is not line and re.search(pattern, full)))
+        if any(n in low for n in needles) and any(re.search(pattern, text) for text in texts)
     ]
     if ">" in line and re.search(_REDIRECT, re.sub(_QUOTED, "Q", line)):
         hits.append("redirect")
