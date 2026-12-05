@@ -737,6 +737,33 @@ class Validators:
 
 
 # ------------------------------------------------------------------------------------------------------------- build
+PARSER_BINARIES = {"aws-parse": "aws", "dbt-click": "dbt", "snow-click": "snow",
+                   "airflow-argparse": "airflow",
+                   **{f"{b}-help-parse": b for b in HELP_PARSE_BINS}}
+
+
+def parser_checked_counts(rows, summaries: dict) -> Counter:
+    """Count successful pinned CLI parses once per shipped pair."""
+    counts = Counter()
+    for p in rows:
+        if "pinned_parser_pass" in p:
+            passed = p["pinned_parser_pass"]
+        else:
+            # Older parts and shipped metadata have aggregate statuses. A mixed result only
+            # proves a pass if the version summaries rule out skips on those versions.
+            checked = p.get("checked_versions") or []
+            statuses = summaries[p["tool"]].get("per_version_status") or {}
+            passed = bool(checked) and p["validator"] in PARSER_BINARIES and (
+                p["validation"] == "ok" or (
+                    p["validation"] == "ok-some-versions"
+                    and all(v in statuses and statuses[v].keys() <= {"ok", "fail"} for v in checked)
+                )
+            )
+        if passed:
+            counts[p["tool"]] += 1
+    return counts
+
+
 def build_part(name: str, cfg: dict, val: Validators) -> dict:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
@@ -777,6 +804,11 @@ def build_part(name: str, cfg: dict, val: Validators) -> dict:
         passing = [v for v, r in res.items() if r[1] != "fail"]
         for v, r in res.items():
             per_version[str(v)][r[1]] += 1
+        p["pinned_parser_pass"] = any(
+            v is not None and status == "ok" and validator in PARSER_BINARIES
+            and shutil.which(PARSER_BINARIES[validator], path=str(envs[v])) is not None
+            for v, (validator, status, _) in res.items()
+        )
         p["validator"] = next(iter(res.values()))[0]
         statuses = [r[1] for r in res.values()]
         p["validation"] = ("fail" if not passing else "ok" if all(s == "ok" for s in statuses)
@@ -883,15 +915,20 @@ def merge(tools: dict[str, dict]) -> dict:
         with (DATA / fname).open("w") as f:
             for p in rows:
                 f.write(json.dumps(rec(p), ensure_ascii=False) + "\n")
+    summaries = {}
+    for n in tools:
+        sp = PARTS / f"{n}.summary.json"
+        summaries[n] = json.loads(sp.read_text()) if sp.exists() else {}
+    parser_checked = parser_checked_counts((*train, *evals), summaries)
     per_tool = {}
     for n in sorted(tools):
-        sp = PARTS / f"{n}.summary.json"
-        s = json.loads(sp.read_text()) if sp.exists() else {}
+        s = summaries[n]
         per_tool[n] = {"train": sum(1 for p in train if p["tool"] == n),
                        "eval": sum(1 for p in evals if p["tool"] == n),
                        "destructive_train": sum(1 for p in train if p["tool"] == n and p["destructive"]),
                        **{k: s.get(k) for k in ("templates", "versions_pinned", "versions_checked",
-                                                 "per_version_status", "dropped_templates")}}
+                                                 "per_version_status", "dropped_templates")},
+                       "parser_checked_pairs": parser_checked[n]}
     report = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train": len(train),
               "eval": len(evals), "system_prompt": SYSTEM_PROMPT, "per_tool": per_tool}
     (DATA / "build_report.json").write_text(json.dumps(report, indent=1))
@@ -1297,6 +1334,7 @@ def stats(_args) -> int:
     print(f"train {rep['train']}  eval {rep['eval']}")
     for n, s in rep["per_tool"].items():
         print(f"  {n:16s} train {s['train']:5d}  eval {s['eval']:3d}  templates {s['templates'] or 0:3d}  "
+              f"parser-checked {s.get('parser_checked_pairs', '-'):>4}  "
               f"destructive {s['destructive_train']:4d}  versions {s.get('versions_checked') or '-'}")
     return 0
 

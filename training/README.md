@@ -60,19 +60,19 @@ running them.
 |---|---|---|---|---|---|
 | airflow | core | 73 | 413 | 20 | 427 |
 | astro | core | 39 | 165 | 8 | 147 |
-| aws-core | core | 33 | 195 | 9 | 94 |
-| aws-data | core | 42 | 224 | 11 | 228 |
-| aws-emr | core | 55 | 362 | 18 | 323 |
-| aws-s3 | core | 26 | 235 | 11 | 236 |
+| aws-core | core | 33 | 195 | 9 | 0 |
+| aws-data | core | 42 | 224 | 11 | 0 |
+| aws-emr | core | 55 | 362 | 18 | 0 |
+| aws-s3 | core | 26 | 235 | 11 | 0 |
 | confluent | core | 47 | 233 | 11 | 229 |
-| curl | core | 49 | 242 | 11 | 103 |
+| curl | core | 49 | 242 | 11 | 0 |
 | databricks | core | 54 | 332 | 16 | 327 |
 | dbt | core | 54 | 299 | 14 | 306 |
-| duckdb | core | 43 | 282 | 14 | 249 |
-| kafka | core | 60 | 278 | 13 | 9 |
+| duckdb | core | 43 | 282 | 14 | 0 |
+| kafka | core | 60 | 278 | 13 | 0 |
 | snowflake-cli | core | 27 | 185 | 9 | 173 |
 | snowsql | core | 17 | 112 | 5 | 0 |
-| spark | core | 56 | 395 | 19 | 283 |
+| spark | core | 56 | 395 | 19 | 0 |
 | airbyte | standard | 12 | 48 | 2 | 0 |
 | argo | standard | 27 | 121 | 3 | 120 |
 | azure | standard | 20 | 109 | 2 | 0 |
@@ -84,8 +84,8 @@ running them.
 | flink | standard | 19 | 98 | 3 | 0 |
 | gcloud | standard | 47 | 224 | 5 | 0 |
 | helm | standard | 14 | 72 | 2 | 0 |
-| jq | standard | 25 | 140 | 3 | 14 |
-| kcat | standard | 23 | 109 | 3 | 10 |
+| jq | standard | 25 | 140 | 3 | 0 |
+| kcat | standard | 23 | 109 | 3 | 0 |
 | kubectl | standard | 34 | 163 | 4 | 0 |
 | meltano | standard | 19 | 74 | 2 | 0 |
 | mysql | standard | 12 | 70 | 2 | 0 |
@@ -93,15 +93,16 @@ running them.
 | psql | standard | 22 | 108 | 2 | 0 |
 | rclone | standard | 11 | 59 | 2 | 0 |
 | rpk | standard | 22 | 101 | 2 | 99 |
-| sqlite3 | standard | 10 | 74 | 2 | 8 |
-| terraform | standard | 16 | 77 | 2 | 6 |
+| sqlite3 | standard | 10 | 74 | 2 | 0 |
+| terraform | standard | 16 | 77 | 2 | 0 |
 | trino | standard | 9 | 44 | 2 | 0 |
 | yq | standard | 10 | 74 | 2 | 0 |
-| total | | 1127 | 6214 | 246 | 3391 |
+| total | | 1127 | 6214 | 246 | 1828 |
 
 6,214 training and 246 eval pairs from 1,127 templates across 39 tool files; 4,141 pairs (two thirds) are for the
-core tools. 3,391 pairs were parsed by the real CLI (the rest are syntax-checked only, see Validation); 397 are marked
-destructive. Two templates were dropped by the parsers (wrong flags caught before they reached the data).
+core tools. 1,828 distinct shipped pairs (train and eval) passed the real CLI parser on at least one pinned
+version. The build report records these counts after deduplication and splitting. In the training split, 397 pairs
+are marked destructive. Two templates were dropped by the parsers (wrong flags caught before they reached the data).
 
 ## Where the commands come from
 

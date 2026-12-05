@@ -16,7 +16,8 @@
      "ok": 50
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "airflow": {
    "train": 413,
@@ -41,7 +42,8 @@
      "fail": 45
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 427
   },
   "argo": {
    "train": 121,
@@ -64,7 +66,8 @@
      "ok": 108
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 120
   },
   "astro": {
    "train": 165,
@@ -83,7 +86,8 @@
      "skipped-passthrough": 18
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 147
   },
   "aws-core": {
    "train": 195,
@@ -99,7 +103,8 @@
      "skipped-v2-only": 53
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "aws-data": {
    "train": 224,
@@ -114,7 +119,8 @@
      "skipped-v2-only": 7
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "aws-emr": {
    "train": 362,
@@ -129,7 +135,8 @@
      "skipped-v2-only": 58
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "aws-s3": {
    "train": 235,
@@ -144,7 +151,8 @@
      "skipped-v2-only": 10
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "azure": {
    "train": 109,
@@ -158,7 +166,8 @@
      "ok": 111
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "clickhouse": {
    "train": 62,
@@ -172,7 +181,8 @@
      "ok": 64
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "confluent": {
    "train": 233,
@@ -193,7 +203,8 @@
    },
    "dropped_templates": {
     "confluent.cluster.list_all": "confluent-help-parse on confluent 4.83.0: Error: unknown flag: --all"
-   }
+   },
+   "parser_checked_pairs": 229
   },
   "csvkit": {
    "train": 98,
@@ -207,7 +218,8 @@
      "ok": 100
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "curl": {
    "train": 242,
@@ -221,7 +233,8 @@
      "ok": 255
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "dagster": {
    "train": 85,
@@ -235,7 +248,8 @@
      "ok": 87
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "databricks": {
    "train": 332,
@@ -258,7 +272,8 @@
      "ok": 298
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 327
   },
   "dbt": {
    "train": 299,
@@ -281,7 +296,8 @@
      "ok": 273
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 306
   },
   "dlt": {
    "train": 69,
@@ -295,7 +311,8 @@
      "ok": 71
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "docker": {
    "train": 89,
@@ -309,7 +326,8 @@
      "ok": 91
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "duckdb": {
    "train": 282,
@@ -324,7 +342,8 @@
      "skipped": 27
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "flink": {
    "train": 98,
@@ -338,7 +357,8 @@
      "ok": 101
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "gcloud": {
    "train": 224,
@@ -352,7 +372,8 @@
      "ok": 229
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "helm": {
    "train": 72,
@@ -366,7 +387,8 @@
      "ok": 74
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "jq": {
    "train": 140,
@@ -380,7 +402,8 @@
      "ok": 144
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "kafka": {
    "train": 278,
@@ -394,7 +417,8 @@
      "ok": 296
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "kcat": {
    "train": 109,
@@ -408,7 +432,8 @@
      "ok": 113
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "kubectl": {
    "train": 163,
@@ -422,7 +447,8 @@
      "ok": 167
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "meltano": {
    "train": 74,
@@ -436,7 +462,8 @@
      "ok": 76
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "mysql": {
    "train": 70,
@@ -450,7 +477,8 @@
      "ok": 73
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "prefect": {
    "train": 94,
@@ -464,7 +492,8 @@
      "ok": 96
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "psql": {
    "train": 108,
@@ -478,7 +507,8 @@
      "ok": 110
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "rclone": {
    "train": 59,
@@ -492,7 +522,8 @@
      "ok": 61
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "rpk": {
    "train": 101,
@@ -510,7 +541,8 @@
      "ok": 103
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 99
   },
   "snowflake-cli": {
    "train": 185,
@@ -531,7 +563,8 @@
    },
    "dropped_templates": {
     "snowflake-cli.sql.csv": "snow-click on snowflake-cli 3.7.1: Invalid value for '--format': 'csv' is not one of 'table', 'json'."
-   }
+   },
+   "parser_checked_pairs": 173
   },
   "snowsql": {
    "train": 112,
@@ -545,7 +578,8 @@
      "ok": 122
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "spark": {
    "train": 395,
@@ -568,7 +602,8 @@
      "ok": 372
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "sqlite3": {
    "train": 74,
@@ -582,7 +617,8 @@
      "ok": 79
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "terraform": {
    "train": 77,
@@ -596,7 +632,8 @@
      "ok": 79
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "trino": {
    "train": 44,
@@ -610,7 +647,8 @@
      "ok": 46
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   },
   "yq": {
    "train": 74,
@@ -624,7 +662,8 @@
      "ok": 76
     }
    },
-   "dropped_templates": {}
+   "dropped_templates": {},
+   "parser_checked_pairs": 0
   }
  }
 }

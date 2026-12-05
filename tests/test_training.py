@@ -6,6 +6,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,34 @@ def test_no_training_answer_quotes_a_leading_tilde() -> None:
         for line in (TRAINING / "data" / name).read_text().splitlines():
             answer = json.loads(line)["messages"][2]["content"]
             assert not nl2sh.QUOTED_TILDE.search(answer), answer
+
+
+def test_parser_checked_counts_match_shipped_pairs() -> None:
+    data = TRAINING / "data"
+    report = json.loads((data / "build_report.json").read_text())["per_tool"]
+    rows = [
+        json.loads(line)["meta"]
+        for filename in ("train.jsonl", "eval.jsonl")
+        for line in (data / filename).read_text().splitlines()
+    ]
+    shipped = Counter(row["tool"] for row in rows)
+    readme = (TRAINING / "README.md").read_text()
+    table = readme.split("## Counts\n", 1)[1].split("\n## ", 1)[0]
+    documented = {}
+    for line in table.splitlines():
+        if line.startswith("|"):
+            _, name, _, _, _, _, count, _ = (field.strip() for field in line.split("|"))
+            if count.isdecimal():
+                documented[name] = int(count)
+
+    assert set(documented) == set(report) | {"total"}
+    for tool, summary in report.items():
+        assert shipped[tool] == summary["train"] + summary["eval"]
+        assert 0 <= documented[tool] == summary["parser_checked_pairs"] <= shipped[tool]
+    assert documented["total"] == sum(
+        summary["parser_checked_pairs"] for summary in report.values()
+    )
+    assert f"{documented['total']:,} distinct shipped pairs" in table
 
 
 def test_namespace_hint_sets_the_commands_namespace() -> None:
@@ -212,10 +241,10 @@ def test_installs_rejects_two_ways_for_one_binary() -> None:
 def test_build_part_validates_each_command_once_per_version(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    cfg = dict(nl2sh.load_tools()["jq"], versions=[{"version": "1.0"}, {"version": "2.0"}])
+    cfg = dict(nl2sh.load_tools()["argo"], versions=[{"version": "1.0"}, {"version": "2.0"}])
     for v in ("1.0", "2.0"):
-        (tmp_path / "envs" / f"jq-{v}" / "bin").mkdir(parents=True)
-        (tmp_path / "envs" / f"jq-{v}" / "bin" / cfg["binaries"][0]).touch()
+        (tmp_path / "envs" / f"argo-{v}" / "bin").mkdir(parents=True)
+        (tmp_path / "envs" / f"argo-{v}" / "bin" / cfg["binaries"][0]).touch(mode=0o755)
     monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
     monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
     calls = []
@@ -223,18 +252,20 @@ def test_build_part_validates_each_command_once_per_version(
     class Val:
         def run(self, p: dict[str, Any], bindir: Path) -> tuple[str, str, None]:
             calls.append((nl2sh.concrete(p)[0], bindir.parent.name))
-            return "fake", "fail" if bindir.parent.name == "jq-2.0" else "ok", None
+            return "argo-help-parse", "fail" if bindir.parent.name == "argo-2.0" else "ok", None
 
-    s = nl2sh.build_part("jq", cfg, Val())
+    s = nl2sh.build_part("argo", cfg, Val())
     # each distinct command is validated once on each of the two versions
     assert len(calls) == len(set(calls)) == 2 * len({c for c, _ in calls})
-    rows = [json.loads(line) for line in (tmp_path / "parts" / "jq.jsonl").read_text().splitlines()]
+    rows = [
+        json.loads(line) for line in (tmp_path / "parts" / "argo.jsonl").read_text().splitlines()
+    ]
     plain = [r for r in rows if r["kind"] != "version"]
     assert s["per_version_status"] == {"1.0": {"ok": len(plain)}, "2.0": {"fail": len(plain)}}
     assert all(
         r["validation"] == "ok-some-versions" and r["valid_versions"] == ["1.0"] for r in rows
     )
-    assert all("_cmd" not in r for r in rows)
+    assert all(r["pinned_parser_pass"] and "_cmd" not in r for r in rows)
 
 
 def test_merge_holds_out_every_variant_of_an_intent(
@@ -260,10 +291,14 @@ def test_merge_holds_out_every_variant_of_an_intent(
         for i in range(3)
         for k in ("plain", "context")
     ]
+    for pair in rows:
+        pair["pinned_parser_pass"] = pair["kind"] == "plain"
+    rows.append(rows[0].copy())
     (tmp_path / "parts" / "t.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
     def run() -> tuple[str, str]:
-        nl2sh.merge({"t": {}})
+        summary = nl2sh.merge({"t": {}})["per_tool"]["t"]
+        assert summary["parser_checked_pairs"] == 3 <= summary["train"] + summary["eval"]
         return (tmp_path / "train.jsonl").read_text(), (tmp_path / "eval.jsonl").read_text()
 
     train, evals = run()
