@@ -82,8 +82,8 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
         os.umask(old_umask)
     tmp.chmod(0o600)
     sock.listen(16)
+    bound = tmp.lstat()
     tmp.replace(path)
-    bound = path.lstat()
     sock.settimeout(idle_seconds if idle_seconds > 0 else None)
     try:
         while True:

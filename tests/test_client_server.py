@@ -87,19 +87,26 @@ def test_idle_timeout(short_dir: Path) -> None:
     assert not path.exists()
 
 
-def test_does_not_remove_a_newer_socket(short_dir: Path) -> None:
+def test_does_not_remove_a_newer_socket(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = short_dir / "n.sock"
-    old = threading.Thread(target=server.serve, args=(FakeEngine(), path, 0.3), daemon=True)
-    old.start()
-    for _ in range(500):
-        if path.exists():
-            break
-        threading.Event().wait(0.01)
-    path.unlink()
+    replace = Path.replace
+
     with socket.socket(socket.AF_UNIX) as newer:
-        newer.bind(str(path))  # a newer process took the name
-        old.join(5)  # the old one idles out
-        assert path.exists()
+
+        def publish_and_supersede(source: Path, target: Path) -> Path:
+            published = replace(source, target)
+            # Keep the original inode allocated while another server takes the name.
+            replace(published, short_dir / "old.sock")
+            newer.bind(str(published))
+            return published
+
+        def idle(_sock: socket.socket) -> tuple[socket.socket, object]:
+            raise TimeoutError
+
+        monkeypatch.setattr(Path, "replace", publish_and_supersede)
+        monkeypatch.setattr(socket.socket, "accept", idle)
+        server.serve(FakeEngine(), path, 0.0)
+        assert path.is_socket()
 
 
 START = """
