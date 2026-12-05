@@ -73,14 +73,21 @@ def default_threads() -> int:
     logical = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
     logical = logical or 1
     if sys.platform == "darwin":
-        import subprocess  # nosec B404  # only in the warm process, once
+        import ctypes  # only when the model is loaded, once
 
+        try:
+            libc = ctypes.CDLL(None)
+        except OSError:
+            return logical
         for key in ("hw.perflevel0.physicalcpu", "hw.physicalcpu"):
-            out = subprocess.run(  # nosec B603 B607  # fixed command, no user input
-                ["sysctl", "-n", key], capture_output=True, text=True, check=False
-            ).stdout.strip()
-            if out.isdigit() and int(out) > 0:
-                return min(int(out), logical)
+            value = ctypes.c_int(0)
+            size = ctypes.c_size_t(ctypes.sizeof(value))
+            # sysctlbyname(3); hw.perflevel0 is missing on Intel Macs, where it returns -1
+            status = libc.sysctlbyname(
+                key.encode(), ctypes.byref(value), ctypes.byref(size), None, ctypes.c_size_t(0)
+            )
+            if status == 0 and value.value > 0:
+                return min(value.value, logical)
         return logical
     else:
         cores: set[tuple[str, str]] = set()
