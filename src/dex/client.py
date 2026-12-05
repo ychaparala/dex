@@ -52,6 +52,17 @@ def _sibling(path: str, suffix: str) -> str:
     return os.path.splitext(path)[0] + suffix
 
 
+def _socket_lock(path: str, suffix: str = ".lock") -> int:
+    """Acquire a sibling lock. The caller releases it by closing the descriptor."""
+    lock = os.open(_sibling(path, suffix), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    except BaseException:
+        os.close(lock)
+        raise
+    return lock
+
+
 def _private_dir(path: str) -> str:
     """Create ``path`` mode 0700 if needed and check it is private to this user.
 
@@ -80,7 +91,7 @@ def runtime_dir() -> str:
         base = os.environ.get("TMPDIR", "")
     else:
         base = os.environ.get("XDG_RUNTIME_DIR", "")
-    if base and len(os.path.join(base, "dex")) + 20 + len(_SUFFIX) <= _SUN_PATH:
+    if base and len(os.fsencode(os.path.join(base, "dex"))) + 20 + len(_SUFFIX) <= _SUN_PATH:
         return _private_dir(os.path.join(base, "dex"))
     return _private_dir(fallback)
 
@@ -165,11 +176,17 @@ def _alive(path: str) -> bool:
     return True
 
 
-def _remove_stale(path: str) -> None:
+def _remove_stale(path: str, checked: os.stat_result) -> None:
     """Remove a socket that nothing answers on, if it is ours."""
     try:
         st = os.lstat(path)
     except FileNotFoundError:
+        return
+    if (st.st_dev, st.st_ino, st.st_ctime_ns) != (
+        checked.st_dev,
+        checked.st_ino,
+        checked.st_ctime_ns,
+    ):
         return
     if stat.S_ISSOCK(st.st_mode) and st.st_uid == os.geteuid():
         try:  # noqa: SIM105  # contextlib.suppress would cost an import
@@ -198,12 +215,21 @@ def start(path: str, command: Sequence[str]) -> None:
     Raises:
         ServerError: The process exited or didn't come up in time.
     """
-    lock = os.open(_sibling(path, ".lock"), os.O_CREAT | os.O_RDWR, 0o600)
+    # The child needs .lock to publish while we wait for it to come up.
+    lock = _socket_lock(path, ".start.lock")
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            checked = os.lstat(path)
+        except FileNotFoundError:
+            checked = None
         if _alive(path):
             return
-        _remove_stale(path)
+        if checked is not None:
+            publication = _socket_lock(path)
+            try:
+                _remove_stale(path, checked)
+            finally:
+                os.close(publication)
         log = _sibling(path, ".log")
         with open(log, "ab") as out:
             if out.tell() > LOG_LIMIT:

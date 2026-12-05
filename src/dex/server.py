@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from dex.client import ServerError, read_line, same_user
+from dex.client import _SUN_PATH, ServerError, _socket_lock, read_line, same_user
 from dex.engine import LlamaEngine, ModelError, default_threads
 
 if TYPE_CHECKING:
@@ -72,36 +72,49 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
     never see a half-made socket. On exit it is removed only if ``path`` still is the
     socket this process bound, so a newer process's socket is never deleted.
     """
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.unlink(missing_ok=True)
-    old_umask = os.umask(0o177)
-    try:
-        sock.bind(str(tmp))
-    finally:
-        os.umask(old_umask)
-    tmp.chmod(0o600)
-    sock.listen(16)
-    bound = tmp.lstat()
-    tmp.replace(path)
-    sock.settimeout(idle_seconds if idle_seconds > 0 else None)
-    try:
-        while True:
-            try:
-                conn, _ = sock.accept()
-            except TimeoutError:
-                break
-            with conn:
-                if not _handle(engine, conn):
-                    break
-    finally:
-        sock.close()
+    if len(os.fsencode(tmp)) > _SUN_PATH:
+        raise ServerError(f"temporary Unix socket path exceeds {_SUN_PATH} bytes: {tmp}")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         try:
-            st = path.lstat()
-            if (st.st_ino, st.st_dev) == (bound.st_ino, bound.st_dev):
-                path.unlink()
-        except OSError:
-            pass
+            tmp.unlink(missing_ok=True)
+            old_umask = os.umask(0o177)
+            try:
+                sock.bind(str(tmp))
+            finally:
+                os.umask(old_umask)
+            tmp.chmod(0o600)
+            sock.listen(16)
+            sock.settimeout(idle_seconds if idle_seconds > 0 else None)
+            bound = tmp.lstat()
+            lock = _socket_lock(str(path))
+            try:
+                tmp.replace(path)
+            finally:
+                os.close(lock)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
+            raise
+        try:
+            while True:
+                try:
+                    conn, _ = sock.accept()
+                except TimeoutError:
+                    break
+                with conn:
+                    if not _handle(engine, conn):
+                        break
+        finally:
+            # Keep the socket open through the check so Linux keeps its inode pinned.
+            with contextlib.suppress(OSError):
+                lock = _socket_lock(str(path))
+                try:
+                    st = path.lstat()
+                    if (st.st_ino, st.st_dev) == (bound.st_ino, bound.st_dev):
+                        path.unlink()
+                finally:
+                    os.close(lock)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,6 +136,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         serve(engine, args.socket, args.idle * 60)
+    except ServerError as e:
+        print(f"dex server: {e}", file=sys.stderr)
+        return 1
     finally:
         Path(http_socket).unlink(missing_ok=True)
     return 0
