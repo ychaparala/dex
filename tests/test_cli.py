@@ -277,7 +277,7 @@ def test_errors_exit_1(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any)
     assert "\x1b" not in capsys.readouterr().err
 
 
-def test_model_missing(dirs: Dirs, capsys: Any) -> None:
+def test_model_missing(dirs: Dirs, no_model_package: None, capsys: Any) -> None:
     assert cli.main(["say", "hi"]) == 1
     assert "no model is installed" in capsys.readouterr().err
 
