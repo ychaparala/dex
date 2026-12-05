@@ -142,6 +142,17 @@ DESTRUCTIVE = [
     "airflow --verbose db reset",
     "airflow --verbose tasks clear d",
     'sed "-i" s/a/b/ f',
+    # A | ; & inside quotes, $(...) or backticks is not a command boundary
+    'git branch "a&b" -D',
+    'git push origin "refs/heads/a;b" -f',
+    'git push "$(printf origin; true)" main -f',
+    "git push `printf origin; true` main -f",
+    'gsutil rsync -d "./a;b" gs://b',
+    'rclone sync "./a|b" remote:x',
+    'airflow tasks clear "a;b"',
+    'docker rm "$(docker ps -aq; true)"',
+    "kafka-storage format -t `cat id; true`",
+    'dbt clean --project-dir "a&b"',
 ]
 
 SAFE = [
@@ -186,7 +197,7 @@ SAFE = [
     "dbt --debug run",
     'grep -r "-d" ./src',
     "git -C repo status",
-    "git push origin main && ls -f",
+    "git -C repo push origin main",
     "crontab -u bob -l",
     "docker --context x ps",
     "aws --profile p s3 ls s3://x",

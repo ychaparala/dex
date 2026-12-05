@@ -27,14 +27,18 @@ _SQL_OBJECTS = (
 )
 _VERBS = "delete|destroy|terminate|purge|deregister|uninstall|wipe|remove|drop|cancel|abort|stop"
 # The rest of one command: options may sit between command words (`rclone --config c rmdirs`).
-# Use it once per pattern, or in lookaheads: two in a row backtrack in cubic time.
+# It stops at a | ; & even inside quotes or $(...), so a rule keeps its adjacent form first and
+# adds the _ARGS form as an alternative. Use _ARGS once per pattern, or in lookaheads: two in a
+# row backtrack in cubic time.
 _ARGS = r"[^|;&]*"
 _REMOVE_SUBCOMMANDS = (
-    rf"aws\b{_ARGS}\ss3\s+(?:rm|rb)"
+    r"aws\s+s3\s+(?:rm|rb)"
+    rf"|aws\b{_ARGS}\ss3\s+(?:rm|rb)"
     r"|gsutil\s+(?:-m\s+)?rm"
     r"|gcloud\s+storage\s+rm"
     r"|azcopy\s+(?:rm|remove)"
     r"|databricks\s+(?:fs|workspace)\s+(?:rm|delete)"
+    r"|docker\s+(?:(?:container|image|volume|network|system|builder|buildx)\s+)?(?:rm|rmi|prune)"
     rf"|docker\b{_ARGS}\s(?:(?:container|image|volume|network|system|builder|buildx)\s+)?"
     r"(?:rm|rmi|prune)"
     r"|snow\s+stage\s+remove"
@@ -61,7 +65,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("cp -f", ("cp",), rf"{_START}cp\s+(?:-\w*\s+)*-\w*f"),
     ("tee", ("tee",), rf"{_START}tee(?!\s+(?:-\w*\s+)*-\w*a)\s"),
     ("chmod or chown -R", ("chmod", "chown"), rf"{_START}(?:chmod|chown)\s+(?:\S+\s+)*-\w*R"),
-    ("crontab -r", ("crontab",), rf"\bcrontab\b{_ARGS}\s-\w*r\b"),
+    ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b" rf"|\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     (
@@ -72,7 +76,8 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "rclone sync, move or delete",
         ("rclone",),
-        rf"\brclone\b{_ARGS}\s(?:sync|move|purge|delete|deletefile|rmdirs?|cleanup)\b",
+        r"\brclone\s+(?:sync|move|purge|delete|deletefile)\b"
+        rf"|\brclone\b{_ARGS}\s(?:sync|move|purge|delete|deletefile|rmdirs?|cleanup)\b",
     ),
     (
         "in-place edit",
@@ -116,7 +121,12 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ("rm", "rb", "remove", "delete", "prune"),
         rf"\b(?:{_REMOVE_SUBCOMMANDS})\b",
     ),
-    ("gsutil rsync -d", ("gsutil",), rf"\bgsutil\b(?={_ARGS}\srsync\b)(?={_ARGS}\s-\w*d)"),
+    (
+        "gsutil rsync -d",
+        ("gsutil",),
+        r"\bgsutil\s+(?:-m\s+)?rsync\s+(?:-\w+\s+)*-\w*d"
+        rf"|\bgsutil\b(?={_ARGS}\srsync\b)(?={_ARGS}\s-\w*d)",
+    ),
     ("bq replace or force", ("bq",), r"\bbq\b.*(?:\s--replace\b|\s-f\b|\s--force\b)"),
     (
         "force",
@@ -127,14 +137,30 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "kafka reset offsets",
         ("--reset-offsets", "seek"),
-        rf"--reset-offsets\b|\brpk\b{_ARGS}\sgroup\s+seek\b",
+        r"--reset-offsets\b|\brpk\s+group\s+seek\b"
+        rf"|\brpk\b{_ARGS}\sgroup\s+seek\b",
     ),
-    ("kafka storage format", ("kafka-storage",), rf"\bkafka-storage(?:\.sh)?\b{_ARGS}\sformat\b"),
+    (
+        "kafka storage format",
+        ("kafka-storage",),
+        r"\bkafka-storage(?:\.sh)?\s+format\b"
+        rf"|\bkafka-storage(?:\.sh)?\b{_ARGS}\sformat\b",
+    ),
     ("kubectl drain", ("drain", "cordon"), r"\bkubectl\b.*\s(?:drain|cordon)\b"),
     ("scale to zero", ("--replicas",), r"--replicas[=\s]+[\"']?0\b"),
     ("compose down -v", ("compose",), r"\bdocker[\s-]compose\b.*\bdown\b.*\s(?:-v|--volumes)\b"),
-    ("airflow db reset/clean", ("airflow",), rf"\bairflow\b{_ARGS}\sdb\s+(?:reset|clean)\b"),
-    ("airflow tasks clear", ("airflow",), rf"\bairflow\b{_ARGS}\stasks\s+clear\b"),
+    (
+        "airflow db reset/clean",
+        ("airflow",),
+        r"\bairflow\s+db\s+(?:reset|clean)\b"
+        rf"|\bairflow\b{_ARGS}\sdb\s+(?:reset|clean)\b",
+    ),
+    (
+        "airflow tasks clear",
+        ("airflow",),
+        r"\bairflow\s+tasks\s+clear\b"
+        rf"|\bairflow\b{_ARGS}\stasks\s+clear\b",
+    ),
     ("prefect database reset", ("prefect",), rf"\bprefect\b{_ARGS}\sserver\s+database\s+reset\b"),
     (
         "meltano state clear or config reset",
@@ -146,12 +172,15 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "dbt full refresh or clean",
         ("--full-refresh", "dbt"),
-        rf"--full-refresh\b|\bdbt\b{_ARGS}\sclean\b",
+        r"--full-refresh\b|\bdbt\s+clean\b"
+        rf"|\bdbt\b{_ARGS}\sclean\b",
     ),
     (
         "git history rewrite",
         ("git",),
-        rf"\bgit\b(?:(?={_ARGS}\spush\b)(?={_ARGS}\s(?:--force|-f\b))"
+        r"\bgit\s+(?:push\s+.*(?:--force|-f\b)|reset\s+--hard|clean\s+-\w*f"
+        r"|branch\s+.*-D\b|stash\s+(?:drop|clear))"
+        rf"|\bgit\b(?:(?={_ARGS}\spush\b)(?={_ARGS}\s(?:--force|-f\b))"
         rf"|(?={_ARGS}\sreset\b)(?={_ARGS}\s--hard)|(?={_ARGS}\sclean\b)(?={_ARGS}\s-\w*f)"
         rf"|(?={_ARGS}\sbranch\b)(?={_ARGS}\s-D\b)|(?={_ARGS}\sstash\s+(?:drop|clear)))",
     ),
