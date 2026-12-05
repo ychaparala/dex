@@ -28,14 +28,17 @@ import random
 import re
 import shlex
 import shutil
-import subprocess
+import subprocess  # nosec B404  # offline validators and explicit setup commands need child processes
 import sys
 import tempfile
 import time
 import urllib.request
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any, cast
+from urllib.parse import urlsplit
 
 try:
     import yaml
@@ -62,7 +65,7 @@ SEED = 20261126
 
 # Context kinds -> (prose line, pool of fake values). Prose labels, not key=value: whatisit measured that key=value
 # context makes small models emit `$key` references.
-CTX = {
+CTX: dict[str, tuple[str, list[str] | list[tuple[str, str]] | None]] = {
     "aws_profile": ("AWS profile in use is {v}", ["data-prod", "analytics-dev", "etl", "sandbox"]),
     "aws_region": ("Default AWS region is {v}", ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-2"]),
     "emr_cluster": ("Running EMR cluster is {v} ({n})", [("j-2AXXXXXXGAPLF", "etl-nightly"),
@@ -123,7 +126,7 @@ QUOTED_TILDE = re.compile(r"""(?:^|\s)[A-Z][A-Z0-9_]*=['"]~""")
 
 
 # ----------------------------------------------------------------------------------------------------------- config
-def load_tools(only: set[str] | None = None) -> dict[str, dict]:
+def load_tools(only: set[str] | None = None) -> dict[str, dict[str, Any]]:
     out = {}
     for p in sorted(TOOLS.glob("*.yaml")):
         if only and p.stem not in only:
@@ -136,7 +139,7 @@ def load_tools(only: set[str] | None = None) -> dict[str, dict]:
     return out
 
 
-def vtuple(v: str) -> tuple:
+def vtuple(v: str) -> tuple[int, ...]:
     return tuple(int(x) for x in re.findall(r"\d+", str(v))[:4])
 
 
@@ -186,14 +189,15 @@ def quote(v: str) -> str:
     return '"' + re.sub(r'(["\\$`])', r"\\\1", v) + '"'
 
 
-def assemble(vars_: list[dict], values: dict[str, str], body: str) -> str:
+def assemble(vars_: list[dict[str, Any]], values: dict[str, str], body: str) -> str:
     if not vars_:
         return body
     return " ".join(f"{v['name']}={quote(values[v['name']])}" for v in vars_) + " && " + body
 
 
-def lint(tools: dict[str, dict]) -> list[str]:
-    errs, ids = [], Counter()
+def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
+    errs: list[str] = []
+    ids: Counter[str] = Counter()
     for name, cfg in tools.items():
         where = f"tools/{name}.yaml"
         for key in ("tool", "binaries", "category", "priority", "target_pairs", "sources", "templates"):
@@ -260,7 +264,7 @@ def lint(tools: dict[str, dict]) -> list[str]:
     return errs
 
 
-def installs(tools: dict[str, dict]) -> dict[str, dict[str, list[str]]]:
+def installs(tools: dict[str, dict[str, Any]]) -> dict[str, dict[str, list[str]]]:
     """Each binary's install commands per OS (macos, linux, any), and its install page (docs), from the tools'
     `install:` entries.
 
@@ -292,13 +296,13 @@ def installs(tools: dict[str, dict]) -> dict[str, dict[str, list[str]]]:
     return dict(sorted(table.items()))
 
 
-def install_sources() -> dict[str, dict]:
+def install_sources() -> dict[str, dict[str, Any]]:
     """The tool configs and installers.yaml: everything installs.json is written from."""
     with INSTALLERS.open() as f:
         return {**load_tools(), "installers": yaml.safe_load(f)}
 
 
-def write_installs(_args) -> int:
+def write_installs(_args: argparse.Namespace) -> int:
     INSTALLS.write_text(json.dumps(installs(install_sources()), indent=1) + "\n")
     print(f"wrote {INSTALLS}")
     return 0
@@ -317,7 +321,7 @@ def reserved_name(name: str) -> bool:
 ENUM = re.compile(r"^[A-Z]{3,}(?:_[A-Z]+)?$")
 
 
-def named_values(t: dict) -> list[str]:
+def named_values(t: dict[str, Any]) -> list[str]:
     """An intent without {VAR} gets VAR's default, so it must not name another of VAR's values.
 
     Checked for enum-like vars (FAILED, RUNNING, ...): "which runs are still running" with STATE
@@ -338,21 +342,24 @@ def named_values(t: dict) -> list[str]:
 
 
 # --------------------------------------------------------------------------------------------------------- expansion
-def stable_rng(*parts) -> random.Random:
+def stable_rng(*parts: object) -> random.Random:
     h = hashlib.sha256(("|".join(map(str, parts)) + str(SEED)).encode()).hexdigest()
-    return random.Random(int(h[:16], 16))
+    return random.Random(int(h[:16], 16))  # nosec B311  # deterministic dataset sampling
 
 
-def expand_template(t: dict, cfg: dict, n_wanted: int, rng: random.Random) -> list[dict]:
+def expand_template(
+    t: dict[str, Any], cfg: dict[str, Any], n_wanted: int, rng: random.Random
+) -> list[dict[str, Any]]:
     """Every intent once (defaults or a sample), then context variants and resampled values up to the budget."""
     vars_ = t.get("vars") or []
     defaults = {v["name"]: str(v["default"]) for v in vars_}
     samples = {v["name"]: [str(s) for s in v.get("samples") or []] for v in vars_}
     ctxvars = [v for v in vars_ if v.get("ctx")]
     pats = [re.compile(p) for p in cfg.get("destructive_patterns") or []]
-    out, seen = [], set()
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[tuple[str, ...], str, str]] = set()
 
-    def make(i: int, kind: str, pick: dict[str, str], ctx_lines: list[str]):
+    def make(i: int, kind: str, pick: dict[str, str], ctx_lines: list[str]) -> None:
         values = dict(defaults)
         values.update(pick)
         text = INTENT_REF.sub(lambda m: values[m.group(1)], t["intents"][i])
@@ -368,7 +375,7 @@ def expand_template(t: dict, cfg: dict, n_wanted: int, rng: random.Random) -> li
     def sample_for(intent: str) -> dict[str, str]:
         return {r: rng.choice(samples[r]) for r in INTENT_REF.findall(intent) if samples.get(r)}
 
-    def ctx_variant(i: int):
+    def ctx_variant(i: int) -> None:
         mentioned = set(INTENT_REF.findall(t["intents"][i]))
         free = [v for v in ctxvars if v["name"] not in mentioned]
         if not free:
@@ -380,10 +387,10 @@ def expand_template(t: dict, cfg: dict, n_wanted: int, rng: random.Random) -> li
                 val = rng.choice(samples[v["name"]] or [str(v["default"])])
                 lines.append(line.format(v=val))
             elif v["ctx"] == "emr_cluster":
-                val, cname = rng.choice(pool)
+                val, cname = rng.choice(cast(list[tuple[str, str]], pool))
                 lines.append(line.format(v=val, n=cname))
             else:
-                val = rng.choice(pool)
+                val = rng.choice(cast(list[str], pool))
                 lines.append(line.format(v=val))
             pick[v["name"]] = val
         rng.shuffle(lines)
@@ -408,11 +415,11 @@ def expand_template(t: dict, cfg: dict, n_wanted: int, rng: random.Random) -> li
     return out
 
 
-def user_text(p: dict) -> str:
+def user_text(p: dict[str, Any]) -> str:
     ctx = list(p["ctx"])
     if p.get("version_line"):
         ctx.append(p["version_line"])
-    return ("\n".join(ctx) + "\n\n" if ctx else "") + "<request>\n" + p["text"] + "\n</request>"
+    return ("\n".join(ctx) + "\n\n" if ctx else "") + "<request>\n" + cast(str, p["text"]) + "\n</request>"
 
 
 # -------------------------------------------------------------------------------------------------------- validation
@@ -451,20 +458,19 @@ def dummy_for(value: str) -> str:
     return re.sub(r"<([a-z0-9][a-z0-9-]*)>", lambda m: _dummy_key(m.group(1)), value)
 
 
-def concrete(p: dict) -> tuple[str, dict]:
+def concrete(p: dict[str, Any]) -> tuple[str, dict[str, str]]:
     vals = {k: dummy_for(v) for k, v in p["values"].items()}
     return assemble(p["_vars"], vals, p["_body"]), vals
 
 
-def words_of(text: str, vals: dict) -> list[str] | None:
+def words_of(text: str, vals: dict[str, str]) -> list[str] | None:
     """argv of a command text with vars substituted, split by real bash."""
-    # Splitting goes through eval, so command substitutions inside the text would run. Give bash an empty PATH,
-    # no inherited environment (no credentials) and a throwaway working directory, so nothing external can run and
-    # redirections only touch a scratch folder.
+    # Bash eval can execute expansions and redirections. Use only trusted repository templates here.
+    # A scratch cwd and a restricted environment keep ordinary probes away from local config and credentials.
     prog = "set -f; eval 'set -- '\"$__NL2SH_CMD\"; printf '%s\\0' \"$@\""
     sandbox = tempfile.mkdtemp(prefix="nl2sh-split-")
     try:
-        r = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-c", prog], cwd=sandbox,
+        r = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-c", prog], cwd=sandbox,  # nosec B603  # expands trusted repository templates with a scratch cwd and empty executable search path
                            env={**vals, "PATH": "/nonexistent", "HOME": sandbox, "__NL2SH_CMD": text},
                            capture_output=True, timeout=5)
     except subprocess.TimeoutExpired:
@@ -483,9 +489,9 @@ class Validators:
         self.exec = exec_validate
         self.extra = bin_dir
         self.tmp = Path(tempfile.mkdtemp(prefix="nl2sh-val-"))
-        self.spark_opts: dict[str, set] = {}
-        self._duck = None
-        self._help_cache: dict[tuple, tuple[int, str]] = {}
+        self.spark_opts: dict[str, set[str]] = {}
+        self._duck: Any = None
+        self._help_cache: dict[tuple[str, tuple[str, ...]], tuple[int, str]] = {}
         (self.tmp / "home").mkdir()
         (self.tmp / "aws").mkdir()
         (self.tmp / "aws" / "config").write_text(
@@ -497,16 +503,16 @@ class Validators:
         path = os.pathsep.join([str(x) for x in (bindir, self.extra) if x] + [os.environ.get("PATH", "")])
         return shutil.which(b, path=path)
 
-    def available(self, bins=("aws", "dbt", "snow", "airflow", "jq", "spark-submit")) -> dict[str, bool]:
+    def available(self, bins: tuple[str, ...] = ("aws", "dbt", "snow", "airflow", "jq", "spark-submit")) -> dict[str, bool]:
         a = {b: bool(self.which(b, None)) for b in bins}
         a["duckdb"] = self.duck() is not None
         return a
 
     def bash_syntax(self, cmd: str) -> str | None:
-        r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True)
+        r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True)  # nosec B603 B607  # PATH-selected Bash parses syntax only
         return None if r.returncode == 0 else r.stderr.strip()[:200]
 
-    def aws(self, exe: str, argv: list[str]):
+    def aws(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         svc = [a for a in argv[1:] if not a.startswith("-")][:2]
         for pat in AWS_V2_ONLY:
             if tuple(svc[:len(pat)]) == pat:
@@ -515,14 +521,14 @@ class Validators:
             return "skipped", None
         if "--cli-binary-format" in argv:
             return "skipped-v2-only", None
-        env = {**os.environ, "AWS_ACCESS_KEY_ID": "AKIAEXAMPLE", "AWS_SECRET_ACCESS_KEY": "example",
+        env = {**os.environ, "AWS_ACCESS_KEY_ID": "AKIAEXAMPLE", "AWS_SECRET_ACCESS_KEY": "example",  # nosec B105  # dummy credentials for the loopback endpoint
                "AWS_CONFIG_FILE": str(self.tmp / "aws" / "config"), "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
                "AWS_EC2_METADATA_DISABLED": "true", "AWS_MAX_ATTEMPTS": "1", "AWS_RETRY_MODE": "standard",
                "AWS_DEFAULT_REGION": "us-east-1", "AWS_PAGER": ""}
         cmd = [exe] + argv[1:] + ["--endpoint-url", "http://127.0.0.1:9", "--cli-connect-timeout", "1",
                                   "--cli-read-timeout", "1"]
         try:
-            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # AWS parser probe with dummy credentials and a loopback endpoint
                                stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return "ok", None
@@ -534,7 +540,7 @@ class Validators:
             return "fail", bad.group(0)[:200]
         return "ok", None
 
-    def click_like(self, tool: str, exe: str, argv: list[str]):
+    def click_like(self, tool: str, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
         code = {"dbt": "from dbt.cli.main import cli as c",
                 "snow": "from snowflake.cli._app.cli_app import CliAppFactory as F; import typer; "
@@ -551,7 +557,7 @@ class Validators:
                   "except click.exceptions.Exit:\n    print('OK')\n"
                   "except Exception as e:\n    print('OKX', type(e).__name__, e)\n")
         try:
-            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,
+            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
                                timeout=90, cwd=self.tmp,
                                env={**os.environ, "DBT_PROFILES_DIR": str(self.tmp), "SNOWFLAKE_HOME": str(self.tmp)})
         except subprocess.TimeoutExpired:
@@ -563,7 +569,7 @@ class Validators:
             return "fail", line[5:200]
         return "ok", None
 
-    def airflow(self, exe: str, argv: list[str]):
+    def airflow(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
         script = ("import sys, json, io, contextlib\n"
                   "from airflow.cli.cli_parser import get_parser\n"
@@ -573,7 +579,7 @@ class Validators:
                   "except SystemExit as e:\n"
                   "    print('OK' if e.code == 0 else 'FAIL ' + (err.getvalue().strip().splitlines() or ['?'])[-1])\n")
         try:
-            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,
+            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
                                timeout=180, cwd=self.tmp,
                                env={**os.environ, "AIRFLOW_HOME": str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
                                     "AIRFLOW__CORE__LOAD_EXAMPLES": "False"})
@@ -582,9 +588,9 @@ class Validators:
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
         return ("fail", line[5:200]) if line.startswith("FAIL") else ("ok", None)
 
-    def spark(self, exe: str, argv: list[str]):
+    def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:
-            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180)
+            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180)  # nosec B603  # runs the selected Spark binary in help mode
             self.spark_opts[exe] = set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M)) | {"--help",
                                                                                                    "--version"}
         opts = self.spark_opts[exe]
@@ -598,7 +604,7 @@ class Validators:
             i += 1 if ("=" in a or a in ("--verbose", "--supervise", "--help", "--version")) else 2
         return "ok", None
 
-    def help_parse(self, exe: str, argv: list[str]):
+    def help_parse(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         """Go CLIs (cobra): --help right after the command path; flags and subcommands are still parsed, nothing
         is executed."""
         if "--" in argv:  # everything after -- belongs to another program; check only our part
@@ -648,12 +654,12 @@ class Validators:
                    "DATABRICKS_CONFIG_FILE": str(home / ".databrickscfg"),
                    "DOCKER_HOST": "unix:///nonexistent/docker.sock", "KUBECONFIG": str(home / "no-kubeconfig"),
                    "RPK_BROKERS": "127.0.0.1:9"}
-            r = subprocess.run([exe] + args, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,
+            r = subprocess.run([exe] + args, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # help probe uses a scratch home and disables PATH plugins
                                stdin=subprocess.DEVNULL)
             self._help_cache[key] = (r.returncode, r.stdout + r.stderr)
         return self._help_cache[key]
 
-    def jq(self, exe: str, cmd: str, vals: dict):
+    def jq(self, exe: str, cmd: str, vals: dict[str, str]) -> tuple[str, str | None]:
         bad = None
         for seg in re.split(r"\|\s*(?=jq\b)", cmd)[1:] + ([cmd] if cmd.lstrip().startswith("jq ") else []):
             words = words_of(split_first_command(seg), vals)
@@ -673,22 +679,22 @@ class Validators:
                 i += 1
             if filt is None:
                 continue
-            r = subprocess.run([exe, "-n"] + opts + [filt], capture_output=True, text=True,
+            r = subprocess.run([exe, "-n"] + opts + [filt], capture_output=True, text=True,  # nosec B603  # compiles filters from trusted tool specs using the selected jq
                                stdin=subprocess.DEVNULL, timeout=10)
             if r.returncode == 3 or "compile error" in r.stderr:
                 bad = (r.stderr.strip().splitlines() or ["jq compile error"])[0][:200]
         return ("fail", bad) if bad else ("ok", None)
 
-    def duck(self):
+    def duck(self) -> Any:
         if self._duck is None:
             try:
-                import duckdb  # type: ignore
+                import duckdb
                 self._duck = duckdb.connect()
             except Exception:
                 self._duck = False
         return self._duck.cursor() if self._duck else None  # one cursor per call: the validator runs threaded
 
-    def duckdb_sql(self, argv: list[str]):
+    def duckdb_sql(self, argv: list[str]) -> tuple[str, str | None]:
         con = self.duck()
         if not con:
             return "skipped", None
@@ -706,7 +712,7 @@ class Validators:
                     return "fail", str(j.get("error_message"))[:200]
         return "ok", None
 
-    def run(self, p: dict, bindir: Path | None) -> tuple[str, str, str | None]:
+    def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, str | None]:
         """(validator, status, error). status: ok | fail | skipped..."""
         cmd, vals = concrete(p)
         e = self.bash_syntax(cmd)
@@ -737,9 +743,55 @@ class Validators:
 
 
 # ------------------------------------------------------------------------------------------------------------- build
-def build_part(name: str, cfg: dict, val: Validators) -> dict:
+PARSER_BINARIES = {"aws-parse": "aws", "dbt-click": "dbt", "snow-click": "snow",
+                   "airflow-argparse": "airflow",
+                   **{f"{b}-help-parse": b for b in HELP_PARSE_BINS}}
+
+
+UNPINNED_PARSER_BINARIES = {"aws-parse": "aws", "duckdb-sql-parse": "duckdb"}
+
+
+def parser_checked_counts(
+    rows: Iterable[dict[str, Any]], summaries: dict[str, dict[str, Any]], tools: dict[str, dict[str, Any]]
+) -> tuple[Counter[str], Counter[str]]:
+    """Count shipped pairs with a pinned CLI pass or a qualifying unpinned parser pass."""
+    pinned: Counter[str] = Counter()
+    unpinned: Counter[str] = Counter()
+    for p in rows:
+        tool = p["tool"]
+        if "pinned_parser_pass" in p and "unpinned_parser_pass" in p:
+            pinned_pass = p["pinned_parser_pass"]
+            unpinned_pass = p["unpinned_parser_pass"]
+        else:
+            # Legacy parts have aggregate results. The skip guard is tool-wide and deliberately
+            # conservative: a mixed result cannot prove a parser pass when skips were possible.
+            checked = p.get("checked_versions") or []
+            statuses = summaries[tool].get("per_version_status") or {}
+            validator, status = p["validator"], p["validation"]
+            primary = next(iter(tools[tool].get("binaries") or []), None)
+            pinned_pass = bool(checked) and primary is not None and PARSER_BINARIES.get(validator) == primary and (
+                status == "ok" or (
+                    status == "ok-some-versions"
+                    and all(v in statuses and statuses[v].keys() <= {"ok", "fail"} for v in checked)
+                )
+            )
+            unpinned_pass = status == "ok" and validator in UNPINNED_PARSER_BINARIES and (
+                UNPINNED_PARSER_BINARIES[validator] == primary
+                and (validator == "duckdb-sql-parse" or not checked)
+            )
+            pinned_pass = p.get("pinned_parser_pass", pinned_pass)
+            unpinned_pass = p.get("unpinned_parser_pass", unpinned_pass)
+        if pinned_pass:
+            pinned[tool] += 1
+        elif unpinned_pass:
+            unpinned[tool] += 1
+    return pinned, unpinned
+
+
+def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any]:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
+    primary = next(iter(cfg.get("binaries") or []), None)
     per = max(1, round(cfg["target_pairs"] / max(1, len(temps))))
     pinned = [str(v["version"]) for v in cfg.get("versions") or []]
     envs = {v: env_bin(name, v) for v in pinned}
@@ -760,23 +812,35 @@ def build_part(name: str, cfg: dict, val: Validators) -> dict:
         sys.exit(f"{name}: a value starts with a quoted ~, which never expands: {', '.join(tilde)}")
 
     # validate distinct concrete commands, once per checked version (or once with PATH when nothing is pinned)
-    targets = [(v, envs[v]) for v in checked] or [(None, None)]
-    uniq = {}
+    targets: list[tuple[str | None, Path | None]] = [(v, envs[v]) for v in checked] or [(None, None)]
+    uniq: dict[str, dict[str, Any]] = {}
     for p in pairs:
         p["_cmd"] = concrete(p)[0]
         uniq.setdefault(p["_cmd"], p)
     jobs = [(c, p, v, b) for c, p in uniq.items() for v, b in targets]
-    res_of: dict[str, dict] = defaultdict(dict)  # concrete command -> {version: (validator, status, error)}
+    res_of: dict[str, dict[str | None, tuple[str, str, str | None]]] = defaultdict(dict)  # concrete command -> {version: (validator, status, error)}
     with ThreadPoolExecutor(max_workers=8) as ex:
         for (c, _, v, _), r in zip(jobs, ex.map(lambda j: val.run(j[1], j[3]), jobs)):
             res_of[c][v] = r
 
-    dropped, per_version = {}, {str(v): Counter() for v, _ in targets}
+    dropped: dict[str, str] = {}
+    per_version: dict[str, Counter[str]] = {str(v): Counter() for v, _ in targets}
     for p in pairs:
         res = res_of[p["_cmd"]]
         passing = [v for v, r in res.items() if r[1] != "fail"]
         for v, r in res.items():
             per_version[str(v)][r[1]] += 1
+        pinned_pass = unpinned_pass = False
+        for v, (validator, status, _) in res.items():
+            if status != "ok":
+                continue
+            if (v is not None and validator in PARSER_BINARIES and PARSER_BINARIES[validator] == primary
+                    and shutil.which(primary, path=str(envs[v])) is not None):
+                pinned_pass = True
+            elif validator in UNPINNED_PARSER_BINARIES and UNPINNED_PARSER_BINARIES[validator] == primary:
+                unpinned_pass = True
+        p["pinned_parser_pass"] = pinned_pass
+        p["unpinned_parser_pass"] = unpinned_pass and not pinned_pass
         p["validator"] = next(iter(res.values()))[0]
         statuses = [r[1] for r in res.values()]
         p["validation"] = ("fail" if not passing else "ok" if all(s == "ok" for s in statuses)
@@ -824,7 +888,7 @@ def build_part(name: str, cfg: dict, val: Validators) -> dict:
     return summary
 
 
-def merge(tools: dict[str, dict]) -> dict:
+def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     allp = []
     for name in tools:
         part = PARTS / f"{name}.jsonl"
@@ -840,7 +904,7 @@ def merge(tools: dict[str, dict]) -> dict:
         final.append(p)
 
     # eval: hold out whole intents (unseen phrasing) from a stratified sample of templates, core tools weighted up
-    by_tool: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    by_tool: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     for p in final:
         by_tool[p["tool"]][p["template_id"]].append(p)
     w = {n: (2.0 if tools[n].get("priority") == "core" else 1.0) * sum(map(len, t.values()))
@@ -869,9 +933,9 @@ def merge(tools: dict[str, dict]) -> dict:
             evals += pick
             got += len(pick)
     train = [p for p in final if (p["tool"], p["template_id"], p["intent_idx"]) not in held]
-    random.Random(SEED).shuffle(train)
+    random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
 
-    def rec(p):
+    def rec(p: dict[str, Any]) -> dict[str, Any]:
         return {"messages": [{"role": "system", "content": SYSTEM_PROMPT},
                              {"role": "user", "content": user_text(p)},
                              {"role": "assistant", "content": p["cmd"]}],
@@ -883,22 +947,28 @@ def merge(tools: dict[str, dict]) -> dict:
         with (DATA / fname).open("w") as f:
             for p in rows:
                 f.write(json.dumps(rec(p), ensure_ascii=False) + "\n")
+    summaries = {}
+    for n in tools:
+        sp = PARTS / f"{n}.summary.json"
+        summaries[n] = json.loads(sp.read_text()) if sp.exists() else {}
+    parser_checked, unpinned = parser_checked_counts((*train, *evals), summaries, tools)
     per_tool = {}
     for n in sorted(tools):
-        sp = PARTS / f"{n}.summary.json"
-        s = json.loads(sp.read_text()) if sp.exists() else {}
+        s = summaries[n]
         per_tool[n] = {"train": sum(1 for p in train if p["tool"] == n),
                        "eval": sum(1 for p in evals if p["tool"] == n),
                        "destructive_train": sum(1 for p in train if p["tool"] == n and p["destructive"]),
                        **{k: s.get(k) for k in ("templates", "versions_pinned", "versions_checked",
-                                                 "per_version_status", "dropped_templates")}}
+                                                 "per_version_status", "dropped_templates")},
+                       "parser_checked_pairs": parser_checked[n],
+                       "unpinned_parser_pairs": unpinned[n]}
     report = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train": len(train),
               "eval": len(evals), "system_prompt": SYSTEM_PROMPT, "per_tool": per_tool}
     (DATA / "build_report.json").write_text(json.dumps(report, indent=1))
     return report
 
 
-def build(args) -> int:
+def build(args: argparse.Namespace) -> int:
     only = set(args.only.split(",")) if args.only else None
     tools = load_tools()
     errs = lint({k: v for k, v in tools.items() if not only or k in only})
@@ -921,7 +991,7 @@ def build(args) -> int:
 
 
 # ------------------------------------------------------------------------------------------------- envs / snapshots
-def build_go(name: str, cfg: dict, spec: str, d: Path) -> bool:
+def build_go(name: str, cfg: dict[str, Any], spec: str, d: Path) -> bool:
     """Build a Go CLI from its official source tag. spec: go:<github.com/org/repo>@<tag> [(<subdir> <./pkg> CGO)]"""
     m = re.match(r"go:(github\.com/[^@\s]+)@(\S+)\s*(?:\((.*)\))?", spec)
     go, git = shutil.which("go"), shutil.which("git")
@@ -934,8 +1004,8 @@ def build_go(name: str, cfg: dict, spec: str, d: Path) -> bool:
     cgo = "1" if "CGO" in extra else "0"
     src = CACHE / "src" / f"{name}-{tag}"
     if not src.is_dir():
-        r = subprocess.run([git, "clone", "-q", "--depth", "1", "--branch", tag, f"https://{repo}", str(src)])
-        if r.returncode:
+        clone = subprocess.run([git, "clone", "-q", "--depth", "1", "--branch", tag, f"https://{repo}", str(src)])  # nosec B603  # explicit setup clones the pinned GitHub source with argv
+        if clone.returncode:
             print(f"{name} {tag}: clone failed")
             return False
     work = src / sub
@@ -944,7 +1014,7 @@ def build_go(name: str, cfg: dict, spec: str, d: Path) -> bool:
         (work / "ui" / "dist" / "app" / "index.html").touch()
     (d / "bin").mkdir(parents=True, exist_ok=True)
     out = d / "bin" / (cfg.get("binaries") or [name])[0]
-    r = subprocess.run([go, "build", "-o", str(out), pkg], cwd=work, capture_output=True, text=True,
+    r = subprocess.run([go, "build", "-o", str(out), pkg], cwd=work, capture_output=True, text=True,  # nosec B603  # explicit setup builds the configured package with argv
                        env={**os.environ, "CGO_ENABLED": cgo})
     if r.returncode:
         print(f"{name} {tag}: build failed: {r.stderr.strip()[-300:]}")
@@ -953,7 +1023,7 @@ def build_go(name: str, cfg: dict, spec: str, d: Path) -> bool:
     return True
 
 
-def setup_envs(args) -> int:
+def setup_envs(args: argparse.Namespace) -> int:
     tools = load_tools(set(args.only.split(",")) if args.only else None)
     uv = shutil.which("uv")
     for name, cfg in tools.items():
@@ -982,23 +1052,23 @@ def setup_envs(args) -> int:
     return 0
 
 
-def env_ready(cfg: dict, d: Path) -> bool:
+def env_ready(cfg: dict[str, Any], d: Path) -> bool:
     return any((d / "bin" / b).exists() for b in cfg.get("binaries") or [])
 
 
-def install_pip(v: dict, spec: str, d: Path, uv: str | None) -> bool:
+def install_pip(v: dict[str, Any], spec: str, d: Path, uv: str | None) -> bool:
     d.parent.mkdir(parents=True, exist_ok=True)
     py = v.get("python") or "python3"
     pkgs = spec[4:].split()
     con = ["--constraint", v["constraints"]] if v.get("constraints") else []
     print(f"{d.name}: installing {' '.join(pkgs)}")
     if uv:
-        subprocess.run([uv, "venv", "-q", "-p", py, str(d)], check=True)
-        subprocess.run([uv, "pip", "install", "-q", *pkgs, *con],
+        subprocess.run([uv, "venv", "-q", "-p", py, str(d)], check=True)  # nosec B603  # explicit setup creates a venv using the selected uv
+        subprocess.run([uv, "pip", "install", "-q", *pkgs, *con],  # nosec B603  # explicit setup installs configured packages into the tool venv
                        env={**os.environ, "VIRTUAL_ENV": str(d)}, check=True)
     else:
-        subprocess.run([shutil.which(py) or sys.executable, "-m", "venv", str(d)], check=True)
-        subprocess.run([str(d / "bin" / "pip"), "install", "-q", *pkgs, *con], check=True)
+        subprocess.run([shutil.which(py) or sys.executable, "-m", "venv", str(d)], check=True)  # nosec B603  # explicit setup creates a venv with the selected interpreter
+        subprocess.run([str(d / "bin" / "pip"), "install", "-q", *pkgs, *con], check=True)  # nosec B603  # explicit setup calls the tool venv pip with configured packages
     return True
 
 
@@ -1026,13 +1096,13 @@ PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
 COBRA_TOOLS = {"databricks": "databricks", "confluent": "confluent", "astro": "astro", "argo": "argo", "rpk": "rpk"}
 
 
-def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict:
+def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict[str, list[str]]:
     """Walk a cobra CLI's help: 'Available Commands' sections give subcommands, 'Flags' sections give flags."""
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "NO_COLOR": "1"}
     out = {}
 
-    def walk(path: list[str]):
-        r = subprocess.run([exe] + path + ["--help"], env=env, capture_output=True, text=True, timeout=30)
+    def walk(path: list[str]) -> None:
+        r = subprocess.run([exe] + path + ["--help"], env=env, capture_output=True, text=True, timeout=30)  # nosec B603  # walks help output from the configured tool binary
         txt = r.stdout + r.stderr
         out[" ".join([Path(exe).name] + path)] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
         if len(path) >= max_depth:
@@ -1047,7 +1117,7 @@ def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict:
     return out
 
 
-def snapshot_tool(name: str, cfg: dict) -> list[str]:
+def snapshot_tool(name: str, cfg: dict[str, Any]) -> list[str]:
     done = []
     kind = PARSERS.get(name)
     for v in cfg.get("versions") or []:
@@ -1059,11 +1129,11 @@ def snapshot_tool(name: str, cfg: dict) -> list[str]:
             home = Path(tempfile.mkdtemp(prefix="nl2sh-home-"))
             tree = cobra_tree(str(b / COBRA_TOOLS[name]), home)
         elif kind and kind[0] == "spark":
-            r = subprocess.run([str(b / "spark-submit"), "--help"], capture_output=True, text=True, timeout=180)
+            r = subprocess.run([str(b / "spark-submit"), "--help"], capture_output=True, text=True, timeout=180)  # nosec B603  # runs the pinned Spark binary in help mode
             tree = {"spark-submit": sorted(set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M)))}
         elif kind:
             script = SNAPSHOT_SCRIPTS[kind[0]].format(imp=kind[1], root=kind[2])
-            r = subprocess.run([str(b / "python"), "-c", script], capture_output=True, text=True, timeout=300,
+            r = subprocess.run([str(b / "python"), "-c", script], capture_output=True, text=True, timeout=300,  # nosec B603  # runs a fixed snapshot script in the pinned tool environment
                                env={**os.environ, "AIRFLOW_HOME": str(CACHE / f"af-home-{ver}")}, cwd=CACHE)
             try:
                 tree = json.loads(r.stdout.strip().splitlines()[-1])
@@ -1078,7 +1148,7 @@ def snapshot_tool(name: str, cfg: dict) -> list[str]:
     return done
 
 
-def snapshot(args) -> int:
+def snapshot(args: argparse.Namespace) -> int:
     for name, cfg in load_tools(set(args.only.split(",")) if args.only else None).items():
         vs = snapshot_tool(name, cfg)
         if vs:
@@ -1086,14 +1156,14 @@ def snapshot(args) -> int:
     return 0
 
 
-def diff_snapshots(a: dict, b: dict) -> dict:
+def diff_snapshots(a: dict[str, list[str]], b: dict[str, list[str]]) -> dict[str, Any]:
     common = set(a) & set(b)
     return {"commands_added": sorted(set(b) - set(a)), "commands_removed": sorted(set(a) - set(b)),
             "flags_added": {k: sorted(set(b[k]) - set(a[k])) for k in common if set(b[k]) - set(a[k])},
             "flags_removed": {k: sorted(set(a[k]) - set(b[k])) for k in common if set(a[k]) - set(b[k])}}
 
 
-def check_docs(name: str, cfg: dict) -> dict:
+def check_docs(name: str, cfg: dict[str, Any]) -> dict[str, Any]:
     """Fetch each source page, store a hash, report pages that changed since the last refresh."""
     path = SNAP / name / "docs.json"
     old = json.loads(path.read_text()) if path.exists() else {}
@@ -1105,7 +1175,9 @@ def check_docs(name: str, cfg: dict) -> dict:
         # github.com/<org>/<repo>/blob/<ref>/<path> -> the raw file: stable bytes to hash, no page chrome
         fetch = re.sub(r"^https://github\.com/([^/]+)/([^/]+)/blob/", r"https://raw.githubusercontent.com/\1/\2/", url)
         try:
-            with urllib.request.urlopen(urllib.request.Request(fetch, headers={"User-Agent": "nl2sh-refresh"}),
+            if urlsplit(fetch).scheme not in ("http", "https"):
+                raise ValueError("documentation URL must use HTTP or HTTPS")
+            with urllib.request.urlopen(urllib.request.Request(fetch, headers={"User-Agent": "nl2sh-refresh"}),  # nosec B310  # the URL scheme is checked above
                                         timeout=30) as r:
                 h = hashlib.sha256(r.read()).hexdigest()
             new[url] = {"sha256": h, "fetched": time.strftime("%Y-%m-%d")}
@@ -1120,7 +1192,7 @@ def check_docs(name: str, cfg: dict) -> dict:
     return {"changed": changed, "unreachable": failed, "checked": len(new)}
 
 
-def refresh(args) -> int:
+def refresh(args: argparse.Namespace) -> int:
     name, ver = args.tool, args.version
     p = TOOLS / f"{name}.yaml"
     cfg = load_tools({name}).get(name)
@@ -1178,7 +1250,7 @@ def normalize(cmd: str) -> str:
 _VALUE = r"""(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"]\S*)"""
 
 
-def parse_line(cmd: str) -> tuple[dict, str]:
+def parse_line(cmd: str) -> tuple[dict[str, str], str]:
     """Split 'A=1 B=2 && body' into ({A:1,B:2}, body)."""
     m = re.match(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$", cmd.strip())
     if not m:
@@ -1192,7 +1264,7 @@ def flags(body: str) -> set[str]:
 
 
 def head(body: str, n: int = 3) -> list[str]:
-    out = []
+    out: list[str] = []
     for w in body.split():
         if w.startswith("-") or "$" in w or len(out) >= n:
             break
@@ -1200,13 +1272,14 @@ def head(body: str, n: int = 3) -> list[str]:
     return out
 
 
-def score(args) -> int:
+def score(args: argparse.Namespace) -> int:
     gold = {}
     for l in (DATA / "eval.jsonl").open():
         r = json.loads(l)
         gold[r["messages"][1]["content"]] = r
     n = em = nm = hd = varok = 0
-    f1s, per_tool = [], defaultdict(lambda: [0, 0])
+    f1s: list[float] = []
+    per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for line in Path(args.predictions).open():
         r = json.loads(line)
         g = gold.get(r["user"])
@@ -1230,13 +1303,15 @@ def score(args) -> int:
         return 1
     print(f"n={n}  exact={em/n:.3f}  normalized={nm/n:.3f}  command_head={hd/n:.3f}  "
           f"flag_f1={sum(f1s)/n:.3f}  values_match={varok/n:.3f}")
-    for t, (c, ok) in sorted(per_tool.items()):
-        print(f"  {t:18s} {ok}/{c}")
+    for t, (c, matches) in sorted(per_tool.items()):
+        print(f"  {t:18s} {matches}/{c}")
     return 0
 
 
-def predict(args) -> int:
+def predict(args: argparse.Namespace) -> int:
     url = args.endpoint.rstrip("/")
+    if urlsplit(url).scheme not in ("http", "https"):
+        raise ValueError("prediction endpoint must use HTTP or HTTPS")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
     with Path(args.out).open("w") as out:
@@ -1245,7 +1320,7 @@ def predict(args) -> int:
             body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "max_tokens": 200,
                     "stop": ["\n"]}
             req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
                 text = json.loads(resp.read())["choices"][0]["message"]["content"].strip()
             out.write(json.dumps({"user": r["messages"][1]["content"], "prediction": text}) + "\n")
     print("wrote", args.out)
@@ -1281,7 +1356,7 @@ templates:
 """
 
 
-def add_tool(args) -> int:
+def add_tool(args: argparse.Namespace) -> int:
     p = TOOLS / f"{args.name}.yaml"
     if p.exists():
         print(f"{p} already exists")
@@ -1292,11 +1367,13 @@ def add_tool(args) -> int:
     return 0
 
 
-def stats(_args) -> int:
+def stats(_args: argparse.Namespace) -> int:
     rep = json.loads((DATA / "build_report.json").read_text())
     print(f"train {rep['train']}  eval {rep['eval']}")
     for n, s in rep["per_tool"].items():
         print(f"  {n:16s} train {s['train']:5d}  eval {s['eval']:3d}  templates {s['templates'] or 0:3d}  "
+              f"parser-checked {s.get('parser_checked_pairs', '-'):>4}  "
+              f"real parser, unpinned {s.get('unpinned_parser_pairs', '-'):>4}  "
               f"destructive {s['destructive_train']:4d}  versions {s.get('versions_checked') or '-'}")
     return 0
 

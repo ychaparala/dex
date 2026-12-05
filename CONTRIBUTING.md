@@ -14,10 +14,17 @@ CI runs these, and pre-commit runs the fast ones:
 ```sh
 uv run ruff check .
 uv run ruff format --check .
-uv run mypy                # strict, over src and tests
-uv run bandit -c pyproject.toml -r src
-uv run pytest              # with coverage; fails under 90%
+uv run mypy                # strict, over src, tests and training
+uv run bandit -c pyproject.toml -r src training
+uv run pytest --cov=training --cov-fail-under=0
+uv run coverage report --include='src/dex/*'
+uv run coverage report --include='training/*' --precision=2 --fail-under=51.80
 ```
+
+The coverage reports enforce 90% for dex and the measured CPU-only baseline of 51.80% for training.
+Mypy checks both training scripts and allows missing imports for the optional model and SQL libraries.
+The standard dev environment includes PyYAML and its stubs for the dataset generator. Tests that need
+PyTorch or Transformers skip when those libraries are absent.
 
 The tests need no model: a fake engine stands in. The zsh tests drive a real interactive zsh on a pseudo-terminal
 and are skipped when zsh isn't installed.

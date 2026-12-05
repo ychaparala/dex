@@ -27,7 +27,7 @@ repos:
         pass_filenames: false
       - id: bandit
         name: bandit
-        entry: uv run bandit -q -c pyproject.toml -r src
+        entry: uv run bandit -q -c pyproject.toml -r src training
         language: system
         types: [python]
         pass_filenames: false

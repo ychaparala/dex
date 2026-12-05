@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +67,85 @@ def test_no_training_answer_quotes_a_leading_tilde() -> None:
         for line in (TRAINING / "data" / name).read_text().splitlines():
             answer = json.loads(line)["messages"][2]["content"]
             assert not nl2sh.QUOTED_TILDE.search(answer), answer
+
+
+def test_parser_checked_counts_match_shipped_pairs() -> None:
+    data = TRAINING / "data"
+    report = json.loads((data / "build_report.json").read_text())["per_tool"]
+    splits = {
+        split: [
+            json.loads(line)["meta"] for line in (data / f"{split}.jsonl").read_text().splitlines()
+        ]
+        for split in ("train", "eval")
+    }
+    shipped = Counter(row["tool"] for rows in splits.values() for row in rows)
+    readme = (TRAINING / "README.md").read_text()
+    table = readme.split("## Counts\n", 1)[1].split("\n## ", 1)[0]
+    header, _, *entries = [
+        [field.strip() for field in line.strip("|").split("|")]
+        for line in table.splitlines()
+        if line.startswith("|")
+    ]
+    documented = {
+        row[header.index("Tool")]: (
+            int(row[header.index("Parser-checked pairs")]),
+            int(row[header.index("Real parser, unpinned")]),
+        )
+        for row in entries
+    }
+
+    assert set(documented) == set(report) | {"total"}
+    for tool, summary in report.items():
+        assert shipped[tool] == summary["train"] + summary["eval"]
+        pinned, unpinned = documented[tool]
+        assert pinned == summary["parser_checked_pairs"] >= 0
+        assert unpinned == summary["unpinned_parser_pairs"] >= 0
+        assert pinned + unpinned <= shipped[tool]
+    assert documented["total"] == tuple(
+        sum(summary[key] for summary in report.values())
+        for key in ("parser_checked_pairs", "unpinned_parser_pairs")
+    )
+    pinned_total, unpinned_total = documented["total"]
+    assert f"{pinned_total:,} distinct shipped pairs" in table
+    assert f"{unpinned_total:,} shipped pairs passed an unpinned real parser" in table
+    destructive_train = sum(row["destructive"] for row in splits["train"])
+    destructive_total = sum(row["destructive"] for rows in splits.values() for row in rows)
+    assert destructive_train == sum(summary["destructive_train"] for summary in report.values())
+    assert (
+        f"{destructive_train} training pairs ({destructive_total} across train and eval)" in table
+    )
+
+
+@pytest.mark.parametrize(
+    ("binary", "validator", "status", "version_statuses", "expected"),
+    [
+        ("astro", "astro-help-parse", "ok-some-versions", ("fail", "skipped"), (0, 0)),
+        ("aws", "aws-parse", "ok", (), (0, 1)),
+        ("jq", "aws-parse", "ok", (), (0, 0)),
+        ("duckdb", "duckdb-sql-parse", "ok", (), (0, 1)),
+        ("jq", "jq-compile", "ok", ("ok",), (0, 0)),
+        ("spark-submit", "spark-submit-opts", "ok", ("ok",), (0, 0)),
+        ("astro", "astro-help-parse", "skipped-passthrough", ("skipped-passthrough",), (0, 0)),
+    ],
+)
+def test_parser_counts_from_legacy_parts(
+    binary: str,
+    validator: str,
+    status: str,
+    version_statuses: tuple[str, ...],
+    expected: tuple[int, int],
+) -> None:
+    by_version = {str(i): {result: 1} for i, result in enumerate(version_statuses)}
+    row = {
+        "tool": binary,
+        "validator": validator,
+        "validation": status,
+        "checked_versions": list(by_version),
+    }
+    counts = nl2sh.parser_checked_counts(
+        [row], {binary: {"per_version_status": by_version}}, {binary: {"binaries": [binary]}}
+    )
+    assert tuple(count[binary] for count in counts) == expected
 
 
 def test_namespace_hint_sets_the_commands_namespace() -> None:
@@ -209,32 +290,60 @@ def test_installs_rejects_two_ways_for_one_binary() -> None:
         nl2sh.installs(tools)
 
 
+@pytest.mark.parametrize(
+    ("tool", "validator", "versions", "expected"),
+    [
+        ("argo", "argo-help-parse", ("1.0", "2.0"), (True, False)),
+        ("argo", "fake", ("1.0", "2.0"), (False, False)),
+        ("aws-core", "aws-parse", (), (False, True)),
+    ],
+)
 def test_build_part_validates_each_command_once_per_version(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    tool: str,
+    validator: str,
+    versions: tuple[str, ...],
+    expected: tuple[bool, bool],
 ) -> None:
-    cfg = dict(nl2sh.load_tools()["jq"], versions=[{"version": "1.0"}, {"version": "2.0"}])
-    for v in ("1.0", "2.0"):
-        (tmp_path / "envs" / f"jq-{v}" / "bin").mkdir(parents=True)
-        (tmp_path / "envs" / f"jq-{v}" / "bin" / cfg["binaries"][0]).touch()
+    cfg = dict(nl2sh.load_tools()[tool], versions=[{"version": v} for v in versions])
+    for version in versions:
+        bin_dir = tmp_path / "envs" / f"{tool}-{version}" / "bin"
+        bin_dir.mkdir(parents=True)
+        (bin_dir / cfg["binaries"][0]).touch(mode=0o755)
     monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
     monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
     calls = []
 
     class Val:
-        def run(self, p: dict[str, Any], bindir: Path) -> tuple[str, str, None]:
-            calls.append((nl2sh.concrete(p)[0], bindir.parent.name))
-            return "fake", "fail" if bindir.parent.name == "jq-2.0" else "ok", None
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            target = bindir.parent.name if bindir else None
+            calls.append((nl2sh.concrete(p)[0], target))
+            return validator, "fail" if target == f"{tool}-2.0" else "ok", None
 
-    s = nl2sh.build_part("jq", cfg, Val())
-    # each distinct command is validated once on each of the two versions
-    assert len(calls) == len(set(calls)) == 2 * len({c for c, _ in calls})
-    rows = [json.loads(line) for line in (tmp_path / "parts" / "jq.jsonl").read_text().splitlines()]
-    plain = [r for r in rows if r["kind"] != "version"]
-    assert s["per_version_status"] == {"1.0": {"ok": len(plain)}, "2.0": {"fail": len(plain)}}
-    assert all(
-        r["validation"] == "ok-some-versions" and r["valid_versions"] == ["1.0"] for r in rows
-    )
-    assert all("_cmd" not in r for r in rows)
+    summary = nl2sh.build_part(tool, cfg, Val())
+    assert len(calls) == len(set(calls)) == max(1, len(versions)) * len({c for c, _ in calls})
+    rows = [
+        json.loads(line) for line in (tmp_path / "parts" / f"{tool}.jsonl").read_text().splitlines()
+    ]
+    plain = [row for row in rows if row["kind"] != "version"]
+    if versions:
+        assert summary["per_version_status"] == {
+            "1.0": {"ok": len(plain)},
+            "2.0": {"fail": len(plain)},
+        }
+        assert all(
+            row["validation"] == "ok-some-versions" and row["valid_versions"] == ["1.0"]
+            for row in rows
+        )
+    flags = ("pinned_parser_pass", "unpinned_parser_pass")
+    assert rows and all(tuple(row[flag] for flag in flags) == expected for row in rows)
+    assert all("_cmd" not in row for row in rows)
+    legacy_rows = [{key: value for key, value in row.items() if key not in flags} for row in rows]
+    current = nl2sh.parser_checked_counts(rows, {tool: summary}, {tool: cfg})
+    legacy = nl2sh.parser_checked_counts(legacy_rows, {tool: summary}, {tool: cfg})
+    assert current == legacy
+    assert tuple(count[tool] for count in current) == tuple(len(rows) * flag for flag in expected)
 
 
 def test_merge_holds_out_every_variant_of_an_intent(
@@ -260,10 +369,17 @@ def test_merge_holds_out_every_variant_of_an_intent(
         for i in range(3)
         for k in ("plain", "context")
     ]
+    for pair in rows:
+        pair["pinned_parser_pass"] = pair["kind"] == "plain"
+        pair["unpinned_parser_pass"] = pair["kind"] == "context"
+    rows.append(rows[0].copy())
     (tmp_path / "parts" / "t.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
     def run() -> tuple[str, str]:
-        nl2sh.merge({"t": {}})
+        summary = nl2sh.merge({"t": {}})["per_tool"]["t"]
+        assert summary["parser_checked_pairs"] == 3
+        assert summary["unpinned_parser_pairs"] == 2
+        assert summary["train"] + summary["eval"] == 5
         return (tmp_path / "train.jsonl").read_text(), (tmp_path / "eval.jsonl").read_text()
 
     train, evals = run()
@@ -322,3 +438,27 @@ def test_usage_depth_counts_command_words() -> None:
 def test_subcommand_headings_of_cobra_docker_and_kubectl(heading: str) -> None:
     assert nl2sh.HAS_SUBCOMMANDS.search(f"Usage:\n  x [command]\n\n{heading}\n  ls  List\n")
     assert not nl2sh.HAS_SUBCOMMANDS.search("Usage:\n  x run [flags] IMAGE\n\nFlags:\n  --rm\n")
+
+
+def test_check_docs_rejects_local_file_urls(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(nl2sh, "SNAP", tmp_path)
+    source = tmp_path / "local.txt"
+    source.write_text("local contents")
+    url = source.as_uri()
+
+    report = nl2sh.check_docs("tool", {"sources": [{"url": url}]})
+
+    assert report == {"changed": [], "unreachable": [f"{url} (ValueError)"], "checked": 0}
+
+
+def test_predict_rejects_local_file_endpoints_before_opening_output(tmp_path: Path) -> None:
+    out = tmp_path / "predictions.jsonl"
+    out.write_text("previous predictions")
+    args = argparse.Namespace(endpoint=(tmp_path / "local").as_uri(), out=out)
+
+    with pytest.raises(ValueError, match="endpoint must use HTTP or HTTPS"):
+        nl2sh.predict(args)
+
+    assert out.read_text() == "previous predictions"

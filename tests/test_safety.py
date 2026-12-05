@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from time import process_time
 
 import pytest
 
@@ -177,6 +178,11 @@ DESTRUCTIVE = [
 ]
 
 SAFE = [
+    "docker compose down",
+    "docker compose logs -v",
+    "docker compose down\nls -v",
+    'ssh host "git sta\\\ntus"',
+    "echo r\\\\\nm file",
     r"rclone --config ./a\;b.conf lsd remote:x",
     r"git -C ./a\&b status",
     r"rclone --config ./a\"b.conf lsd remote:x",
@@ -246,6 +252,51 @@ def test_safe(cmd: str) -> None:
 
 def test_docker_continuation_keeps_remove_subcommand_warning() -> None:
     assert "remove subcommand" in check("docker -H h \\\nrm x")
+
+
+@pytest.mark.parametrize(
+    ("cmd", "rule"),
+    [
+        ('ssh host "r\\\nm -rf /data"', "rm"),
+        ("bash -c 'r\\\nm -rf /x'", "rm"),
+        ("bash -c 'kubectl \\\n drain n'", "kubectl drain"),
+        ("bash -c 'git stash \\\n clear'", "git history rewrite"),
+        ("ssh h 'docker compose \\\n down -v'", "compose down -v"),
+        ("bash -c 'docker \\\n compose down -v'", "compose down -v"),
+        ('rclone --config "a;\\\nb" cleanup remote:x', "rclone sync, move or delete"),
+        ("git \\\n reset --hard", "git history rewrite"),
+        ("git stash \\\n clear", "git history rewrite"),
+        ("docker compose \\\n down -v", "compose down -v"),
+        ("docker compose \\\r\n down -v", "compose down -v"),
+        ("docker \\\n compose down \\\n --volumes", "compose down -v"),
+        ("docker com\\\npose down -v", "compose down -v"),
+    ],
+)
+def test_line_continuations(cmd: str, rule: str) -> None:
+    assert rule in check(cmd)
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "docker-compose --profile x down --volumes",
+        "docker\tcompose down -v",
+        "docker\ncompose down -v",
+        "docker compose down\n-v",
+        'docker compose "down; unrelated" -v',
+        "docker compose down\ndocker\ncompose down -v",
+    ],
+)
+def test_compose_keeps_existing_warnings(cmd: str) -> None:
+    assert "compose down -v" in check(cmd)
+
+
+def test_compose_repeated_prefixes_and_down_words_are_fast() -> None:
+    cmd = "docker compose down " * 400
+    # CPU time excludes scheduling delays on shared CI runners.
+    start = process_time()
+    assert check(cmd) == []
+    assert process_time() - start < 0.1
 
 
 def test_obfuscation_is_out_of_reach() -> None:
