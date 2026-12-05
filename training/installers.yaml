@@ -11,8 +11,8 @@ install:
 - binaries: [pipx]
   macos: ["brew install pipx"]
   linux: ["sudo apt-get install pipx"]
-  docs: "https://pipx.pypa.io/stable/installation/"
-  source: ["https://pipx.pypa.io/stable/installation/"]
+  docs: "https://pipx.pypa.io/latest/how-to/install-pipx.html"
+  source: ["https://pipx.pypa.io/latest/how-to/install-pipx.html"]
 - binaries: [brew]
   docs: "https://brew.sh/"
   source: ["https://brew.sh/"]

@@ -272,7 +272,7 @@
    "sudo apt-get install pipx"
   ],
   "docs": [
-   "https://pipx.pypa.io/stable/installation/"
+   "https://pipx.pypa.io/latest/how-to/install-pipx.html"
   ]
  },
  "prefect": {
