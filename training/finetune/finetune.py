@@ -253,6 +253,35 @@ def check_resume(saved: dict[str, Any], current: dict[str, Any]) -> None:
         )
 
 
+def start_run(checkpoints: Path, identity: dict[str, Any], resume: bool, save: bool) -> None:
+    """Check ``--resume`` against the checkpoints' run.json, or write it for a new saving run.
+
+    Args:
+        checkpoints: The checkpoint directory.
+        identity: This run's identity, from :func:`run_identity`.
+        resume: The run continues the checkpoints' run.
+        save: The run saves checkpoints.
+
+    Raises:
+        SystemExit: Resuming without a matching run.json, or a new run would mix with another
+            run's checkpoints.
+    """
+    run_file = checkpoints / "run.json"
+    if resume:
+        if not run_file.exists():
+            raise SystemExit(f"--resume: no {run_file}, so there is no run to continue")
+        check_resume(json.loads(run_file.read_text(encoding="utf-8")), identity)
+    elif save:
+        if run_file.exists() or any(checkpoints.glob("checkpoint-*")):
+            raise SystemExit(
+                f"{checkpoints} holds another run: add --resume to continue it, "
+                "or delete it or choose another --out to start over"
+            )
+        checkpoints.mkdir(parents=True, exist_ok=True)
+        with run_file.open("x", encoding="utf-8") as f:  # "x": never replace another run's file
+            f.write(json.dumps(identity, indent=1) + "\n")
+
+
 def train(args: argparse.Namespace) -> None:
     """Train a LoRA adapter, merge it into the base model and save model and tokenizer.
 
@@ -276,6 +305,7 @@ def train(args: argparse.Namespace) -> None:
         TrainingArguments,
         set_seed,
     )
+    from transformers.trainer_utils import get_last_checkpoint
 
     set_seed(args.seed)
     pairs = load_pairs(args.data)
@@ -292,15 +322,12 @@ def train(args: argparse.Namespace) -> None:
     rows = [e for e, _ in kept]
 
     checkpoints = args.out.with_name(args.out.name + "-checkpoints")
-    run_file = checkpoints / "run.json"
     identity = run_identity(args, args.data.read_bytes(), picked)
-    if args.resume:
-        if not run_file.exists():
-            raise SystemExit(f"--resume: no {run_file}, so there is no run to continue")
-        check_resume(json.loads(run_file.read_text(encoding="utf-8")), identity)
-    elif args.save_steps:
-        checkpoints.mkdir(parents=True, exist_ok=True)
-        run_file.write_text(json.dumps(identity, indent=1) + "\n", encoding="utf-8")
+    start_run(checkpoints, identity, args.resume, bool(args.save_steps))
+    # The checkpoint to resume from comes from the directory whose run.json was just checked.
+    last = get_last_checkpoint(str(checkpoints)) if args.resume else None  # type: ignore[no-untyped-call, unused-ignore]
+    if args.resume and last is None:
+        raise SystemExit(f"--resume: no checkpoint in {checkpoints}")
 
     bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     model = AutoModelForCausalLM.from_pretrained(
@@ -359,7 +386,7 @@ def train(args: argparse.Namespace) -> None:
         train_dataset=rows,
         data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=IGNORE),
     )
-    trainer.train(resume_from_checkpoint=args.resume or None)
+    trainer.train(resume_from_checkpoint=last)
     merged = peft_model.merge_and_unload()
     assert isinstance(merged, PreTrainedModel)  # nosec B101  # narrows the type for save_pretrained
     merged.save_pretrained(args.out)

@@ -72,7 +72,8 @@ with `--seed`, so a rerun picks the same pairs.
 The merge only happens after training, so an out-of-memory error loses at most N steps. Rerun the same command
 with `--resume` to carry on from the latest checkpoint. The first run writes `run.json` there with the base model and
 revision, hashes of the data file and the subset, the seed, `--max-len` and the LoRA settings; `--resume` stops and
-names each field that differs.
+names each field that differs. A new run with `--save-steps` refuses a checkpoint directory that already holds a run:
+resume it, or delete it or choose another `--out`.
 
 Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
 GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).

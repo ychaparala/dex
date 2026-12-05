@@ -243,3 +243,37 @@ def test_resume_accepts_the_same_run() -> None:
 def test_resume_rejects_a_different_run(current: dict[str, Any], field: str) -> None:
     with pytest.raises(SystemExit, match=f"differs from the checkpoints' run in {field};"):
         ft.check_resume(_identity(picked=[1, 2]), _identity(**{"picked": [1, 2], **current}))
+
+
+def test_new_run_writes_run_json_into_a_missing_or_empty_directory(tmp_path: Path) -> None:
+    identity = _identity()
+    for checkpoints in (tmp_path / "missing", tmp_path):
+        ft.start_run(checkpoints, identity, resume=False, save=True)
+        assert json.loads((checkpoints / "run.json").read_text()) == identity
+    ft.start_run(tmp_path / "none", identity, resume=False, save=False)
+    assert not (tmp_path / "none").exists()  # no --save-steps, nothing written
+
+
+@pytest.mark.parametrize("leftover", ["checkpoint-100", "run.json"])
+def test_new_run_refuses_a_directory_holding_another_run(tmp_path: Path, leftover: str) -> None:
+    old = json.dumps(_identity(data=b"old")) if leftover == "run.json" else None
+    if old is None:
+        (tmp_path / leftover).mkdir()
+    else:
+        (tmp_path / leftover).write_text(old)
+    with pytest.raises(
+        SystemExit, match=r"holds another run: add --resume .* choose another --out"
+    ):
+        ft.start_run(tmp_path, _identity(data=b"new"), resume=False, save=True)
+    assert (tmp_path / "run.json").exists() == (old is not None)
+    if old is not None:
+        assert (tmp_path / "run.json").read_text() == old  # never overwritten
+
+
+def test_resume_checks_the_directory_run_json(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match=r"no .*run\.json"):
+        ft.start_run(tmp_path, _identity(), resume=True, save=True)
+    ft.start_run(tmp_path, _identity(), resume=False, save=True)
+    ft.start_run(tmp_path, _identity(), resume=True, save=True)
+    with pytest.raises(SystemExit, match="in data_sha256;"):
+        ft.start_run(tmp_path, _identity(data=b"edited"), resume=True, save=True)
