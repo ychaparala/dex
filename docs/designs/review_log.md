@@ -124,7 +124,7 @@ fixes. Items marked "Maintainer" change the design and wait for a decision.
 | H7 | Install hints printed before the destructive warning, so the warning could scroll past (rule 6). | Fixed: the warning prints first. |
 | H8 | The dbt hint holds an `<adapter>` placeholder that the "fill in" line doesn't flag (rule 3). | Maintainer. Minor. |
 | H9 | Alternative not considered: "not found" plus an explicit `dex install <tool>`, or a hybrid. | Added to the note as alternative 4. The maintainer has since asked for an interactive install offer; that gets its own note. |
-| H10 | Package names (`duckdb-cli`, `get-helm-4`) weren't checked offline. | Taken from the sources named in each tool config, not rechecked. |
+| H10 | Package names (`duckdb-cli`, `get-helm-4`) weren't checked offline. | Rechecked every `installs.json` package against its official upstream source. No typosquats or unofficial forks. `duckdb-cli` is DuckDB's official PyPI CLI. `get-helm-4` is Helm's official installer script; only a training template uses it, and the install table uses `brew install helm`. |
 
 ## Review of install-offer
 
