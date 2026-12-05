@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import shutil
@@ -437,3 +438,27 @@ def test_usage_depth_counts_command_words() -> None:
 def test_subcommand_headings_of_cobra_docker_and_kubectl(heading: str) -> None:
     assert nl2sh.HAS_SUBCOMMANDS.search(f"Usage:\n  x [command]\n\n{heading}\n  ls  List\n")
     assert not nl2sh.HAS_SUBCOMMANDS.search("Usage:\n  x run [flags] IMAGE\n\nFlags:\n  --rm\n")
+
+
+def test_check_docs_rejects_local_file_urls(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(nl2sh, "SNAP", tmp_path)
+    source = tmp_path / "local.txt"
+    source.write_text("local contents")
+    url = source.as_uri()
+
+    report = nl2sh.check_docs("tool", {"sources": [{"url": url}]})
+
+    assert report == {"changed": [], "unreachable": [f"{url} (ValueError)"], "checked": 0}
+
+
+def test_predict_rejects_local_file_endpoints_before_opening_output(tmp_path: Path) -> None:
+    out = tmp_path / "predictions.jsonl"
+    out.write_text("previous predictions")
+    args = argparse.Namespace(endpoint=(tmp_path / "local").as_uri(), out=out)
+
+    with pytest.raises(ValueError, match="endpoint must use HTTP or HTTPS"):
+        nl2sh.predict(args)
+
+    assert out.read_text() == "previous predictions"

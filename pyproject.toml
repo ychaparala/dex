@@ -54,6 +54,8 @@ dev = [
   "mypy>=2.4.1",
   "pre-commit>=4.7.0",
   "bandit[toml]>=1.9.4",
+  "pyyaml>=6.0.4",
+  "types-pyyaml",
 ]
 
 [build-system]
@@ -74,13 +76,19 @@ source = ["dex"]
 [tool.coverage.report]
 fail_under = 90
 show_missing = true
+include_namespace_packages = true
 exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.mypy]
 strict = true
 python_version = "3.11"
-files = ["src", "tests"]
+files = ["src", "tests", "training"]
 warn_unreachable = true
+
+# Optional validator and fine-tuning imports can be absent in the standard CI environment.
+[[tool.mypy.overrides]]
+module = ["duckdb", "peft", "torch.*", "transformers.*"]
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100
@@ -113,4 +121,4 @@ convention = "google"
 
 # Security checks come from bandit, not ruff's S rules, so there is one source of truth.
 [tool.bandit]
-exclude_dirs = ["tests", ".venv", "training"]
+exclude_dirs = ["tests", ".venv"]

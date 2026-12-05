@@ -20,7 +20,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
-      - run: uv run bandit -c pyproject.toml -r src
+      - run: uv run bandit -c pyproject.toml -r src training
 
   test:
     runs-on: ${{ matrix.os }}
@@ -39,7 +39,11 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
       - run: uv sync --locked
-      - run: uv run pytest
+      - run: uv run pytest --cov=training --cov-fail-under=0
+      - name: Enforce dex coverage
+        run: uv run coverage report --include='src/dex/*'
+      - name: Enforce training coverage
+        run: uv run coverage report --include='training/*' --precision=2 --fail-under=51.80
       - run: uv run dex --version
       - run: zsh -n src/dex/shell/dex.zsh && zsh -n shell/zsh/dex.plugin.zsh
 
