@@ -152,7 +152,14 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ),
     ("kubectl drain", ("drain", "cordon"), r"\bkubectl\b.*\s(?:drain|cordon)\b"),
     ("scale to zero", ("--replicas",), r"--replicas[=\s]+[\"']?0\b"),
-    ("compose down -v", ("compose",), r"\bdocker[\s-]compose\b.*\bdown\b.*\s(?:-v|--volumes)\b"),
+    (
+        "compose down -v",
+        ("compose",),
+        # Take the first prefix and down on each line. A later match can only shorten
+        # the span available for the flag. Keep the legacy single-newline separator.
+        r"(?:(?m:^(?>.*?\bdocker(?:[^\S\n]+|-)compose\b))|\bdocker\ncompose\b)"
+        r"(?>.*?\bdown\b).*\s(?:-v|--volumes)\b",
+    ),
     (
         "airflow db reset/clean",
         ("airflow",),
@@ -229,6 +236,30 @@ _QUOTED_FLAG = re.compile(r"""(["'])(-[\w-]*)\1""")
 _REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
 
 
+def _join_continuations(line: str) -> str:
+    """Remove shell line continuations outside single quotes."""
+    if "\\\n" not in line:
+        return line
+    parts = []
+    quote = ""
+    start = i = 0
+    while i < len(line):
+        char = line[i]
+        if char == "\\" and quote != "'" and i + 1 < len(line):
+            if line[i + 1] == "\n":
+                parts.append(line[start:i])
+                start = i + 2
+            i += 2
+            continue
+        if char == quote:
+            quote = ""
+        elif not quote and char in "'\"":
+            quote = char
+        i += 1
+    parts.append(line[start:])
+    return "".join(parts)
+
+
 def _expanded(line: str) -> str:
     """Return the line with its up-front values put in place of their references.
 
@@ -262,13 +293,18 @@ def check(
     Returns:
         Matching rule names, or an empty list when the line looks safe.
     """
-    low = line.lower()
-    full = _expanded(line)
-    texts = dict.fromkeys((line, full, _QUOTED_FLAG.sub(r"\2", full)))
+    # Keep the original spelling for rules that already warn on a literal newline.
+    spellings = dict.fromkeys((line, _join_continuations(line)))
+    lows = [spelling.lower() for spelling in spellings]
+    texts = {}
+    for spelling in spellings:
+        full = _expanded(spelling)
+        texts.update(dict.fromkeys((spelling, full, _QUOTED_FLAG.sub(r"\2", full))))
     hits = [
         name
         for name, needles, pattern in RULES
-        if any(n in low for n in needles) and any(re.search(pattern, text) for text in texts)
+        if any(n in low for low in lows for n in needles)
+        and any(re.search(pattern, text) for text in texts)
     ]
     if ">" in line and re.search(_REDIRECT, re.sub(_QUOTED, "Q", line)):
         hits.append("redirect")
