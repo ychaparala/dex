@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,14 @@ from dex import prompt
 TRAINING = Path(__file__).resolve().parent.parent
 END = "<|im_end|>"
 IGNORE = -100  # label value the loss skips
+
+
+def positive(text: str) -> int:
+    """Parse a whole number above zero, for argparse."""
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {n}")
+    return n
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -35,7 +44,29 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--rank", type=int, default=16, help="LoRA rank; alpha is twice this")
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", type=positive, default=16)
+    ap.add_argument(
+        "--grad-accum", type=positive, default=1, help="effective batch is batch times this"
+    )
+    ap.add_argument("--lr-schedule", choices=["cosine", "constant"], default="cosine")
+    ap.add_argument("--loss-chunk", type=positive, default=32, help="answer tokens per loss chunk")
+    ap.add_argument(
+        "--checkpointing",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="recompute activations in backward to save memory",
+    )
+    ap.add_argument(
+        "--group-by-length",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="batch pairs of similar length to cut padding",
+    )
+    ap.add_argument(
+        "--subset", type=positive, help="train on N pairs spread evenly over every tool"
+    )
+    ap.add_argument("--save-steps", type=positive, help="save a resumable checkpoint every N steps")
+    ap.add_argument("--resume", action="store_true", help="continue from the latest checkpoint")
     ap.add_argument("--max-len", type=int, default=512, help="longer pairs are dropped")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--data", type=Path, default=TRAINING / "data" / "train.jsonl")
@@ -100,6 +131,72 @@ def example(
     return {"input_ids": ids, "attention_mask": [1] * len(ids), "labels": [IGNORE] * len(p) + a}
 
 
+def subset(tools: Sequence[str], n: int, seed: int) -> list[int]:
+    """Pick n pairs round-robin over the tools, so every tool is in and each has a near-equal share.
+
+    Args:
+        tools: The tool of each pair.
+        n: How many pairs to pick.
+        seed: Seeds the shuffle within each tool.
+
+    Returns:
+        The picked indices into ``tools``, in ascending order.
+
+    Raises:
+        ValueError: n is smaller than the number of tools or larger than the number of pairs.
+    """
+    groups: dict[str, list[int]] = {}
+    for i, tool in enumerate(tools):
+        groups.setdefault(tool, []).append(i)
+    if not len(groups) <= n <= len(tools):
+        raise ValueError(f"--subset must be between {len(groups)} and {len(tools)}, got {n}")
+    rng = random.Random(seed)  # nosec B311  # picks training data, not a secret
+    order = sorted(groups)
+    for tool in order:
+        rng.shuffle(groups[tool])
+    picked: list[int] = []
+    while len(picked) < n:
+        for tool in order:
+            if groups[tool] and len(picked) < n:
+                picked.append(groups[tool].pop())
+    return sorted(picked)
+
+
+def answer_loss(
+    hidden: Any, labels: Any, head: Callable[[Any], Any], count: Any, chunk: int
+) -> Any:
+    """Cross-entropy over the answer tokens only, summed in chunks and divided by ``count``.
+
+    The head and the FP32 cross-entropy run only on positions that predict an answer token, a few
+    at a time, and each chunk is recomputed in backward, so the full vocabulary logits of a batch
+    are never held at once.
+
+    Args:
+        hidden: The backbone's last hidden states, (batch, seq, dim).
+        labels: Token ids, -100 where there is no loss, (batch, seq).
+        head: The LM head, from hidden states to logits.
+        count: The answer tokens in the whole optimizer step, so the loss is their mean.
+        chunk: Answer tokens per chunk.
+
+    Returns:
+        The scalar loss.
+    """
+    import torch
+    from torch.utils.checkpoint import checkpoint
+
+    target = labels[:, 1:]  # position i predicts token i + 1
+    keep = target != IGNORE
+    h, y = hidden[:, :-1][keep], target[keep]
+
+    def ce(h: Any, y: Any) -> Any:
+        return torch.nn.functional.cross_entropy(head(h).float(), y, reduction="sum")
+
+    total = hidden.sum() * 0  # differentiable zero, should a batch have no answer tokens
+    for hc, yc in zip(h.split(chunk), y.split(chunk), strict=True):
+        total = total + checkpoint(ce, hc, yc, use_reentrant=False)
+    return total / count
+
+
 def train(args: argparse.Namespace) -> None:
     """Train a LoRA adapter, merge it into the base model and save model and tokenizer.
 
@@ -120,15 +217,25 @@ def train(args: argparse.Namespace) -> None:
 
     set_seed(args.seed)
     pairs = load_pairs(args.data)
+    with args.data.open(encoding="utf-8") as f:
+        tools = [json.loads(line)["meta"]["tool"] for line in f]
     tokenizer = AutoTokenizer.from_pretrained(args.base, revision=args.revision)
     encoded = [example(tokenizer, p, t, args.max_len) for p, t in pairs]
-    rows = [e for e in encoded if e is not None]
-    print(f"{len(rows)} pairs, {len(pairs) - len(rows)} dropped as longer than {args.max_len}")
+    kept = [(e, tool) for e, tool in zip(encoded, tools, strict=True) if e is not None]
+    print(f"{len(kept)} pairs, {len(pairs) - len(kept)} dropped as longer than {args.max_len}")
+    if args.subset:
+        kept = [kept[i] for i in subset([tool for _, tool in kept], args.subset, args.seed)]
+        print(f"subset: {len(kept)} pairs over {len({tool for _, tool in kept})} tools")
+    rows = [e for e, _ in kept]
 
     bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     model = AutoModelForCausalLM.from_pretrained(
-        args.base, revision=args.revision, dtype=torch.bfloat16 if bf16 else torch.float32
+        args.base,
+        revision=args.revision,
+        dtype=torch.bfloat16 if bf16 else torch.float32,
+        attn_implementation="sdpa",
     )
+    model.config.use_cache = False
     lora = LoraConfig(
         r=args.rank,
         lora_alpha=args.alpha,
@@ -138,25 +245,51 @@ def train(args: argparse.Namespace) -> None:
     )
     peft_model = get_peft_model(model, lora)
     training_args = TrainingArguments(
-        output_dir=str(args.out),
+        output_dir=str(args.out.with_name(args.out.name + "-checkpoints")),
         num_train_epochs=args.epochs,
         learning_rate=args.lr,
         per_device_train_batch_size=args.batch,
+        gradient_accumulation_steps=args.grad_accum,
         warmup_steps=0.03,  # below 1, a fraction of the steps (transformers 5 removed warmup_ratio)
-        lr_scheduler_type="cosine",
+        lr_scheduler_type=args.lr_schedule,
         logging_steps=20,
-        save_strategy="no",
+        save_strategy="steps" if args.save_steps else "no",
+        save_steps=args.save_steps or 500,
+        save_total_limit=2,
         report_to="none",
         bf16=bf16,
         seed=args.seed,
+        activation_checkpointing=args.checkpointing,
+        activation_checkpointing_kwargs={"use_reentrant": False},
+        train_sampling_strategy="group_by_length" if args.group_by_length else "random",
     )
-    trainer = Trainer(
+
+    class AnswerTrainer(Trainer):
+        def compute_loss(
+            self,
+            model: Any,
+            inputs: dict[str, Any],
+            return_outputs: bool = False,
+            num_items_in_batch: Any = None,
+        ) -> Any:
+            labels = inputs.pop("labels")
+            # Trainer counts the answer tokens of all accumulated batches; without it, this batch's.
+            count = num_items_in_batch or (labels[:, 1:] != IGNORE).sum()
+            # The backbone and head are called directly, so the autocast on model.forward is added.
+            with self.accelerator.autocast():
+                hidden = model.base_model.model.model(**inputs).last_hidden_state
+                loss = answer_loss(
+                    hidden, labels, model.base_model.model.lm_head, count, args.loss_chunk
+                )
+            return (loss, None) if return_outputs else loss
+
+    trainer = AnswerTrainer(
         model=peft_model,
         args=training_args,
         train_dataset=rows,
         data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=IGNORE),
     )
-    trainer.train()
+    trainer.train(resume_from_checkpoint=args.resume or None)
     merged = peft_model.merge_and_unload()
     assert isinstance(merged, PreTrainedModel)  # nosec B101  # narrows the type for save_pretrained
     merged.save_pretrained(args.out)

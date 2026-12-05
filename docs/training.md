@@ -45,5 +45,19 @@ DEX_MODEL="$PWD/training/outputs/dex.gguf" uv run dex "list my s3 buckets"
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
 dex would show. [training/finetune/README.md](../training/finetune/README.md) explains each step.
 
+The loss is computed on the answer tokens only, in small chunks, with activation checkpointing, so batch 16 fits on
+an 8 GB Jetson Orin Nano at about 10 pairs/s: a 3-epoch run takes about 32 min of training there, down from about
+89 min. Recipes on the Jetson:
+
+- **DEV**, about 5 min end to end: `--subset 1500 --epochs 1 --lr 5e-4 --lr-schedule constant`. Its 6.1% exact
+  score shows the pipeline works, not how good the model is.
+- **DEV on all data**: `--epochs 1`, an estimated 14-18 min to a score.
+- **RELEASE**: the defaults (3 epochs), an estimated 35-42 min through export and score. Add `--save-steps 100` to
+  keep resumable checkpoints, and `--resume` to carry on after a crash.
+
+Check `torch.cuda.is_available()` first; the locked PyPI torch works with the Jetson's CUDA 13.2. If memory runs
+short, `--batch 8 --grad-accum 2` keeps the effective batch of 16. The finetune README has the measurements and
+what a faster, sharded eval needs.
+
 Before the size is final, the 0.5B model gets an accuracy gate (the pass rate on eval) and a latency measurement on
 an Apple Silicon Mac, next to a smaller and a larger candidate.

@@ -1,9 +1,10 @@
-"""The fine-tuning script's data loading and tokenization, without torch."""
+"""The fine-tuning script: data, options, subset, and the loss when torch is installed."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +93,9 @@ def test_parse_args_defaults() -> None:
     assert args.revision == "main"
     assert (args.epochs, args.lr, args.rank, args.alpha) == (3, 2e-4, 16, 32)
     assert (args.batch, args.max_len) == (16, 512)
+    assert (args.grad_accum, args.lr_schedule, args.loss_chunk) == (1, "cosine", 32)
+    assert (args.checkpointing, args.group_by_length) == (True, True)
+    assert (args.subset, args.save_steps, args.resume) == (None, None, False)
     assert args.data == FINETUNE.parent.parent / "data" / "train.jsonl"
     assert args.out == FINETUNE.parent.parent / "outputs" / "merged"
 
@@ -103,3 +107,105 @@ def test_parse_args_overrides(tmp_path: Path) -> None:
     assert (args.revision, args.rank, args.alpha, args.max_len, args.seed) == ("abc", 8, 16, 256, 7)
     assert (args.lr, args.epochs, args.batch, args.base) == (1e-4, 1, 4, "b")
     assert (args.data, args.out) == (tmp_path / "d.jsonl", tmp_path / "m")
+
+
+def test_parse_args_speed_and_resume_overrides() -> None:
+    flags = "--grad-accum 2 --lr-schedule constant --loss-chunk 8 --no-checkpointing"
+    flags += " --no-group-by-length --subset 1500 --save-steps 50 --resume"
+    args = ft.parse_args(flags.split())
+    assert (args.grad_accum, args.lr_schedule, args.loss_chunk) == (2, "constant", 8)
+    assert (args.checkpointing, args.group_by_length) == (False, False)
+    assert (args.subset, args.save_steps, args.resume) == (1500, 50, True)
+
+
+@pytest.mark.parametrize("flag", ["--batch", "--grad-accum", "--loss-chunk", "--subset"])
+def test_counts_must_be_positive(flag: str) -> None:
+    with pytest.raises(SystemExit):
+        ft.parse_args([flag, "0"])
+
+
+def test_subset_covers_every_tool_evenly_and_repeats() -> None:
+    tools = [json.loads(line)["meta"]["tool"] for line in TRAIN.read_text().splitlines()]
+    picked = ft.subset(tools, 1500, 0)
+    assert picked == ft.subset(tools, 1500, 0)
+    assert picked != ft.subset(tools, 1500, 1)
+    assert len(set(picked)) == 1500 and picked == sorted(picked)
+    counts = Counter(tools[i] for i in picked)
+    assert set(counts) == set(tools)
+    assert max(counts.values()) - min(counts.values()) <= 1
+
+
+def test_subset_gives_small_tools_all_they_have() -> None:
+    tools = ["a"] * 10 + ["b"] * 2
+    assert sorted(Counter(["a", "b"][i >= 10] for i in ft.subset(tools, 8, 0)).values()) == [2, 6]
+
+
+@pytest.mark.parametrize("n", [1, 4])
+def test_subset_size_must_fit(n: int) -> None:
+    with pytest.raises(ValueError, match="--subset must be between 2 and 3"):
+        ft.subset(["a", "b", "b"], n, 0)
+
+
+def test_answer_loss_scores_only_shifted_answer_tokens() -> None:
+    torch = pytest.importorskip("torch")
+    # Hidden state i is one-hot on labels[i + 1], so the head is confident on each target.
+    labels = torch.tensor([[-100, -100, 3, 4], [-100, 2, 1, -100]])
+    hidden = torch.nn.functional.one_hot(torch.tensor([[0, 3, 4, 0], [2, 1, 0, 0]]), 10).float()
+    hidden.requires_grad_()
+    seen: list[Any] = []
+
+    def head(h: Any) -> Any:
+        seen.append(h.argmax(-1).tolist())
+        return h * 50
+
+    loss = ft.answer_loss(hidden, labels, head, 4, 2)
+    # Targets are labels[:, 1:] where not -100, taken from hidden[:, :-1]: rows 0 and 1, in order.
+    assert seen == [[3, 4], [2, 1]]
+    assert loss.item() < 1e-6
+    loss.backward()  # recomputes each chunk
+    assert hidden.grad is not None
+
+
+def test_answer_loss_without_answer_tokens_is_a_differentiable_zero() -> None:
+    torch = pytest.importorskip("torch")
+    hidden = torch.ones(1, 3, 4, requires_grad=True)
+    loss = ft.answer_loss(hidden, torch.full((1, 3), -100), lambda h: h, 1, 32)
+    loss.backward()
+    assert loss.item() == 0 and hidden.grad is not None
+
+
+def test_answer_loss_matches_full_cross_entropy() -> None:
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    torch.manual_seed(0)
+    config = transformers.Qwen2Config(
+        vocab_size=50,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+    )
+    model = transformers.Qwen2ForCausalLM(config)
+    ids = torch.randint(0, 50, (3, 9))
+    mask = torch.ones_like(ids)
+    mask[2, 6:] = 0  # padding, as the collator adds
+    labels = ids.clone()
+    labels[:, :4] = -100  # the prompt
+    labels[2, 6:] = -100
+    # Two accumulated micro-batches, normalized by the answer tokens of both, as Trainer does.
+    count = (labels[:, 1:] != -100).sum()
+    full = model(input_ids=ids, attention_mask=mask, labels=labels, num_items_in_batch=count).loss
+    chunked = sum(
+        ft.answer_loss(
+            model.model(input_ids=ids[s], attention_mask=mask[s]).last_hidden_state,
+            labels[s],
+            model.lm_head,
+            count,
+            3,
+        )
+        for s in (slice(0, 2), slice(2, 3))
+    )
+    assert torch.allclose(chunked, full, atol=1e-5)
+    grads = torch.autograd.grad(full, model.lm_head.weight)[0]
+    assert torch.allclose(torch.autograd.grad(chunked, model.lm_head.weight)[0], grads, atol=1e-6)
