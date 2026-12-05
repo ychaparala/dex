@@ -361,7 +361,8 @@ def train(args: argparse.Namespace) -> None:
     if training_args.world_size > 1 or training_args.n_gpu > 1:  # a launcher, or DataParallel
         raise SystemExit(SINGLE)
 
-    class AnswerTrainer(Trainer):
+    # Trainer is optional and has no type information in the CPU-only CI environment.
+    class AnswerTrainer(Trainer):  # type: ignore[misc]
         def compute_loss(
             self,
             model: Any,
