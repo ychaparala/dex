@@ -1,6 +1,6 @@
 {
- "built_at": "2026-11-27T01:48:16Z",
- "train": 6215,
+ "built_at": "2026-12-05T20:45:00Z",
+ "train": 6214,
  "eval": 246,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
  "per_tool": {
@@ -261,7 +261,7 @@
    "dropped_templates": {}
   },
   "dbt": {
-   "train": 300,
+   "train": 299,
    "eval": 14,
    "destructive_train": 14,
    "templates": 54,

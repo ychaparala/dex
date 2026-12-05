@@ -4,15 +4,16 @@ binaries:
 category: orchestration
 priority: core
 target_pairs: 300
-version_note: dbt Core 1.x CLI (checked with dbt-core 1.12.7 --help); dbt v2/Fusion installs via 'pip install dbt' and may differ
+version_note: dbt Core 1.x CLI (parser-checked with dbt-core 1.12.7 and 1.9.11); dex offers dbt OSS v2, where only --profiles-dir was checked (dbt run --help); other templates are unchecked on v2
 version_cmd: dbt --version
 version_label: dbt
 versions:
 - {version: "1.12.7", install: "pip:dbt-core==1.12.7"}
 - {version: "1.9.11", install: "pip:dbt-core==1.9.11", python: "3.12"}
 install:
-- any: ["uv tool install dbt-core --with dbt-<adapter>", "pipx install dbt-core && pipx inject dbt-core dbt-<adapter>"]
-  source: ["https://docs.getdbt.com/docs/local/install-dbt", "https://docs.astral.sh/uv/guides/tools/", "https://pipx.pypa.io/stable/"]
+- any: ["uv tool install dbt-oss"]
+  docs: "https://docs.getdbt.com/docs/local/install-dbt"
+  source: ["https://docs.getdbt.com/docs/local/install-dbt-v2", "https://pypi.org/project/dbt-oss/"]
 sources:
 - url: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
   license: Apache-2.0 (dbt-core repo); flags checked via local --help
@@ -524,13 +525,13 @@ templates:
 - id: dbt.run.profiles_env
   group: setup
   intents:
-  - run dbt with DBT_PROFILES_DIR set to {PROFILES_DIR}
-  - use the profiles dir env var for one run
-  - dbt run reading profiles from {PROFILES_DIR} via env
-  - set DBT_PROFILES_DIR and run
+  - run dbt with profiles from {PROFILES_DIR}
+  - use the profiles directory for one run
+  - dbt run reading profiles from {PROFILES_DIR}
+  - specify the profiles directory and run
   vars:
   - {name: PROFILES_DIR, default: ./profiles, samples: [/opt/dbt/profiles, ci/profiles]}
-  body: env DBT_PROFILES_DIR="$PROFILES_DIR" dbt run
+  body: dbt run --profiles-dir "$PROFILES_DIR"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
   verified: help

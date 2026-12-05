@@ -122,7 +122,7 @@ fixes. Items marked "Maintainer" change the design and wait for a decision.
 | H5 | The note left out part of what dex reads (`installs.json`, the uv and pipx env vars, installer lookups). | Note corrected. |
 | H6 | The note said one line per program (they share lines), showed only macOS, didn't say raw platform names like `win32` show, nor that a home path can. | Note corrected. |
 | H7 | Install hints printed before the destructive warning, so the warning could scroll past (rule 6). | Fixed: the warning prints first. |
-| H8 | The dbt hint holds an `<adapter>` placeholder that the "fill in" line doesn't flag (rule 3). | Maintainer. Minor. |
+| H8 | The dbt hint holds an `<adapter>` placeholder that the "fill in" line doesn't flag (rule 3). | Resolved by `dbt-install.md`: the hint becomes `uv tool install dbt-oss`, with no placeholder. |
 | H9 | Alternative not considered: "not found" plus an explicit `dex install <tool>`, or a hybrid. | Added to the note as alternative 4. The maintainer has since asked for an interactive install offer; that gets its own note. |
 | H10 | Package names (`duckdb-cli`, `get-helm-4`) weren't checked offline. | Rechecked every `installs.json` package against its official upstream source. No typosquats or unofficial forks. `duckdb-cli` is DuckDB's official PyPI CLI. `get-helm-4` is Helm's official installer script; only a training template uses it, and the install table uses `brew install helm`. |
 
@@ -147,3 +147,18 @@ Verdict on the first draft: rework. Every finding is answered in the reworked no
 | I12 | The hint and the question could name different commands. | One rule picks both. |
 | I13 | Security sound; say the command is split with `shlex` and run from the installer on `PATH`. | Stated. |
 | I14 | Missed alternative: queue the install on zsh's buffer stack, so dex runs nothing and no rule changes. | Added as option B, which the note recommended. The maintainer chose option A, with the rule 1 and 4 wording. |
+
+## Review of dbt-install
+
+A reviewer with fresh context read `dbt-install.md`, AGENTS.md and the code and docs it names, and checked the dbt-oss
+package and dbt's docs upstream (the package was inspected as data, not run).
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| D1 | The note offered dbt v2 while the training data still targets dbt Core 1.x (`DBT_PROFILES_DIR` template). | Fixed: the incompatible template moves to `--profiles-dir`, which both versions accept, in the same change. No model has shipped, so this costs no retraining. |
+| D2 | The Postgres gap should be in the hint, not only the note. | Declined for now: the install table has no note field, and adding one is a format and code change. The hint's `docs` entry points to dbt's install page, which covers Postgres. |
+| D3 | The note understated failure on musl, old glibc and offline, where dex still asks. | Fixed: new "When it fails" section. No platform or network checks are added (the second would break rule 4). |
+| D4 | The pipx fallback is unverified and dbt documents only uv. | Fixed: pipx removed. |
+| D5 | The note claimed dbt deprecates the `dbt-core` name; the cited page doesn't say so. | Fixed: claim removed; the OSS install page is cited for uv. |
+| D6 | Side effects were incomplete (tool env, link, cache, dependencies, managed Python). | Fixed: listed in "Side effects". |
+| D7 | Prefer a docs-only hint until v2 compatibility is settled. | The maintainer chose the dbt-oss offer (alternative 2). The docs-only hint stays recorded as alternative 1. |

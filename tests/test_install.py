@@ -231,7 +231,7 @@ def test_shipped_table_tokenizes() -> None:
     [
         ("uv tool install csvkit", True),
         ("pipx install dagster && pipx inject dagster dagster-webserver", True),
-        ("uv tool install dbt-core --with dbt-<adapter>", False),
+        ("uv tool install dbt-oss", True),
         ("sudo apt-get install jq", False),
         ("sudo snap install yq", False),
         ("brew install duckdb", True),
