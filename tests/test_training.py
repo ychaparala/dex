@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from dex.safety import check
+
 TRAINING = Path(__file__).parent.parent / "training"
 
 
@@ -93,6 +95,24 @@ def test_zero_replica_answers_are_destructive() -> None:
             if "kubectl scale" in answer and ("REPLICAS=0 " in answer or "zero" in request):
                 assert "REPLICAS=0 " in answer, request
                 assert record["meta"]["destructive"], request
+
+
+def test_every_destructive_tool_template_is_flagged() -> None:
+    """Every intent's plain rendering that the configs mark destructive must warn."""
+    checked = by_pattern = 0
+    missed = []
+    for cfg in nl2sh.load_tools().values():
+        for template in cfg["templates"]:
+            n = len(template["intents"])
+            for pair in nl2sh.expand_template(template, cfg, n, nl2sh.stable_rng(template["id"])):
+                if pair["destructive"]:
+                    checked += 1
+                    by_pattern += not template.get("destructive")
+                    if not check(pair["cmd"]):
+                        missed.append(pair["cmd"])
+    assert missed == []
+    assert checked >= 250  # about 270 today: an empty or unmarked config must not pass
+    assert by_pattern  # keeps the destructive_patterns path exercised
 
 
 def _setup(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, install: Any) -> Path:

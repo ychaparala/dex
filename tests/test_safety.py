@@ -95,6 +95,28 @@ DESTRUCTIVE = [
     "mv a b",
     "dd if=/dev/zero of=/dev/sda",
     "truncate -s 0 log.txt",
+    # Review finding S2
+    "bq cp -f ds.a ds.b",
+    "snow stage remove @raw_stage 2024/",
+    "hdfs dfs -put -f local.csv /data/raw/",
+    "rsync -a --remove-source-files ./out/ host:/archive/",
+    "azcopy remove https://acct.blob.core.windows.net/c/f.csv",
+    "git stash drop",
+    # Tool destructive_patterns no template renders
+    "prefect deployment delete etl/daily",
+    "meltano remove extractor tap-csv",
+    "terraform state rm aws_s3_bucket.raw",
+    "argo cron delete nightly",
+    "prefect server database reset -y",
+    "meltano state clear dev:tap-csv-to-target-duckdb",
+    "meltano config reset tap-csv",
+    "astro dev restart -k",
+    "flink savepoint -d s3://b/savepoints/sp-1",
+    "flink savepoint --dispose s3://b/savepoints/sp-1",
+    "dropdb analytics",
+    "rclone rmdirs remote:bucket/tmp",
+    "rclone cleanup remote:bucket",
+    'snowsql -q "copy into @stage/out from t overwrite = true"',
 ]
 
 SAFE = [
@@ -127,6 +149,8 @@ SAFE = [
     "pip install --force-reinstall duckdb",
     "astro dev start",
     "grep -r format ./src",
+    "flink savepoint 1a2b3c s3://b/savepoints",
+    "astro dev restart",
     'DEPLOYMENT=web REPLICAS=3 && kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS"',
     'REPLICAS=10 && kubectl scale deploy web --replicas="$REPLICAS"',
 ]

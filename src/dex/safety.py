@@ -65,7 +65,11 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ("sync",),
         r"\b(?:rsync|sync)\b.*\s--(?:delete[\w-]*|remove-source-files)(?=\s|=|$)",
     ),
-    ("rclone sync or move", ("rclone",), r"\brclone\s+(?:sync|move|purge|delete|deletefile)\b"),
+    (
+        "rclone sync, move or delete",
+        ("rclone",),
+        r"\brclone\s+(?:sync|move|purge|delete|deletefile|rmdirs?|cleanup)\b",
+    ),
     (
         "in-place edit",
         ("sed", "yq", "perl"),
@@ -91,6 +95,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("sql copy to", ("copy",), r"(?i)\bcopy\b.*\bto\s+['\"@$\w]"),
     ("snowflake remove", ("remove",), r"(?i)\bremove\s+@"),
     ("redis flush", ("flush",), r"(?i)\bflush(?:all|db)\b"),
+    ("dropdb", ("dropdb", "dropuser"), rf"{_START}(?:dropdb|dropuser)\b"),
     (
         "database restore",
         ("pg_restore", "mysql", "psql"),
@@ -126,6 +131,14 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("compose down -v", ("compose",), r"\bdocker[\s-]compose\b.*\bdown\b.*\s(?:-v|--volumes)\b"),
     ("airflow db reset/clean", ("airflow",), r"\bairflow\s+db\s+(?:reset|clean)\b"),
     ("airflow tasks clear", ("airflow",), r"\bairflow\s+tasks\s+clear\b"),
+    ("prefect database reset", ("prefect",), r"\bprefect\s+server\s+database\s+reset\b"),
+    (
+        "meltano state clear or config reset",
+        ("meltano",),
+        r"\bmeltano\s+(?:state\s+clear|config\s+reset)\b",
+    ),
+    ("astro dev restart -k", ("astro",), r"\bastro\s+dev\s+restart\s+(?:-\w+\s+)*-k\b"),
+    ("flink savepoint dispose", ("flink",), r"\bflink\s+savepoint\b.*\s(?:-d|--dispose)\b"),
     ("dbt full refresh or clean", ("--full-refresh", "dbt"), r"--full-refresh\b|\bdbt\s+clean\b"),
     (
         "git history rewrite",
@@ -137,7 +150,8 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "overwrite mode",
         ("overwrite",),
-        r"(?i)\bmode\s*[=(]\s*[\"']?overwrite\b|--mode[=\s]+overwrite\b|--overwrite\b",
+        r"(?i)\bmode\s*[=(]\s*[\"']?overwrite\b|--mode[=\s]+overwrite\b|--overwrite\b"
+        r"|\boverwrite\s*=\s*true\b",
     ),
 )
 
