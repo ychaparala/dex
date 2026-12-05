@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -209,3 +210,36 @@ def test_answer_loss_matches_full_cross_entropy() -> None:
     assert torch.allclose(chunked, full, atol=1e-5)
     grads = torch.autograd.grad(full, model.lm_head.weight)[0]
     assert torch.allclose(torch.autograd.grad(chunked, model.lm_head.weight)[0], grads, atol=1e-6)
+
+
+def test_distributed_run_is_refused_before_torch_loads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WORLD_SIZE", "2")
+    monkeypatch.setitem(sys.modules, "torch", None)  # the check must come before any import
+    with pytest.raises(SystemExit, match="one process on one GPU"):
+        ft.train(ft.parse_args([]))
+
+
+def _identity(flags: str = "", data: bytes = b"data", picked: list[int] | None = None) -> Any:
+    return ft.run_identity(ft.parse_args(flags.split()), data, picked)
+
+
+def test_resume_accepts_the_same_run() -> None:
+    saved = json.loads(json.dumps(_identity("--subset 40", picked=[1, 2])))  # as run.json holds it
+    ft.check_resume(saved, _identity("--subset 40", picked=[1, 2]))
+    assert saved["target_modules"] == "all-linear" and saved["lora_dropout"] == 0.05
+
+
+@pytest.mark.parametrize(
+    ("current", "field"),
+    [
+        ({"data": b"edited"}, "data_sha256"),
+        ({"picked": [1, 3]}, "subset_sha256"),
+        ({"flags": "--max-len 256"}, "max_len"),
+        ({"flags": "--rank 8"}, "alpha, rank"),
+        ({"flags": "--revision abc"}, "revision"),
+        ({"flags": "--seed 1"}, "seed"),
+    ],
+)
+def test_resume_rejects_a_different_run(current: dict[str, Any], field: str) -> None:
+    with pytest.raises(SystemExit, match=f"differs from the checkpoints' run in {field};"):
+        ft.check_resume(_identity(picked=[1, 2]), _identity(**{"picked": [1, 2], **current}))

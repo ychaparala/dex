@@ -8,7 +8,9 @@ model and tokenizer go to training/outputs/merged (git-ignored), ready for llama
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import random
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -19,6 +21,14 @@ from dex import prompt
 TRAINING = Path(__file__).resolve().parent.parent
 END = "<|im_end|>"
 IGNORE = -100  # label value the loss skips
+LORA: dict[str, Any] = {
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+}  # besides rank and alpha
+SINGLE = (
+    "finetune.py trains in one process on one GPU: run it without torchrun or accelerate launch,"
+    " and with one GPU visible (CUDA_VISIBLE_DEVICES=0)"
+)
 
 
 def positive(text: str) -> int:
@@ -197,12 +207,64 @@ def answer_loss(
     return total / count
 
 
+def run_identity(args: argparse.Namespace, data: bytes, picked: list[int] | None) -> dict[str, Any]:
+    """Describe what a run trains on, so a resume can check it continues the same run.
+
+    Args:
+        args: The options from :func:`parse_args`.
+        data: The training data file's bytes.
+        picked: The ``--subset`` indices, or None for all pairs.
+
+    Returns:
+        The base model, data and subset hashes, seed, max length and LoRA settings, as JSON values.
+    """
+    base = str(Path(args.base).resolve()) if Path(args.base).is_dir() else args.base
+    subset_hash = (
+        None if picked is None else hashlib.sha256(json.dumps(picked).encode()).hexdigest()
+    )
+    return {
+        "base": base,
+        "revision": args.revision,
+        "data_sha256": hashlib.sha256(data).hexdigest(),
+        "subset_sha256": subset_hash,
+        "seed": args.seed,
+        "max_len": args.max_len,
+        "rank": args.rank,
+        "alpha": args.alpha,
+        **LORA,
+    }
+
+
+def check_resume(saved: dict[str, Any], current: dict[str, Any]) -> None:
+    """Stop unless the checkpoints' run.json matches this run.
+
+    Args:
+        saved: The identity saved when the checkpoints' run started.
+        current: This run's identity, from :func:`run_identity`.
+
+    Raises:
+        SystemExit: A field differs; the message names each one.
+    """
+    differ = sorted(k for k in saved.keys() | current.keys() if saved.get(k) != current.get(k))
+    if differ:
+        raise SystemExit(
+            f"--resume: this run differs from the checkpoints' run in {', '.join(differ)}; "
+            "rerun the original command, or drop --resume and use a new --out"
+        )
+
+
 def train(args: argparse.Namespace) -> None:
     """Train a LoRA adapter, merge it into the base model and save model and tokenizer.
 
     Args:
         args: The options from :func:`parse_args`.
+
+    Raises:
+        SystemExit: The run is distributed, or ``--resume`` doesn't match the checkpoints' run.
     """
+    # The loss calls the backbone past DDP's wrapper and gradient averaging: one process only.
+    if int(os.environ.get("WORLD_SIZE", "1")) > 1:
+        raise SystemExit(SINGLE)
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import (
@@ -223,10 +285,22 @@ def train(args: argparse.Namespace) -> None:
     encoded = [example(tokenizer, p, t, args.max_len) for p, t in pairs]
     kept = [(e, tool) for e, tool in zip(encoded, tools, strict=True) if e is not None]
     print(f"{len(kept)} pairs, {len(pairs) - len(kept)} dropped as longer than {args.max_len}")
-    if args.subset:
-        kept = [kept[i] for i in subset([tool for _, tool in kept], args.subset, args.seed)]
+    picked = subset([tool for _, tool in kept], args.subset, args.seed) if args.subset else None
+    if picked is not None:
+        kept = [kept[i] for i in picked]
         print(f"subset: {len(kept)} pairs over {len({tool for _, tool in kept})} tools")
     rows = [e for e, _ in kept]
+
+    checkpoints = args.out.with_name(args.out.name + "-checkpoints")
+    run_file = checkpoints / "run.json"
+    identity = run_identity(args, args.data.read_bytes(), picked)
+    if args.resume:
+        if not run_file.exists():
+            raise SystemExit(f"--resume: no {run_file}, so there is no run to continue")
+        check_resume(json.loads(run_file.read_text(encoding="utf-8")), identity)
+    elif args.save_steps:
+        checkpoints.mkdir(parents=True, exist_ok=True)
+        run_file.write_text(json.dumps(identity, indent=1) + "\n", encoding="utf-8")
 
     bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     model = AutoModelForCausalLM.from_pretrained(
@@ -236,16 +310,10 @@ def train(args: argparse.Namespace) -> None:
         attn_implementation="sdpa",
     )
     model.config.use_cache = False
-    lora = LoraConfig(
-        r=args.rank,
-        lora_alpha=args.alpha,
-        lora_dropout=0.05,
-        target_modules="all-linear",
-        task_type="CAUSAL_LM",
-    )
+    lora = LoraConfig(r=args.rank, lora_alpha=args.alpha, task_type="CAUSAL_LM", **LORA)
     peft_model = get_peft_model(model, lora)
     training_args = TrainingArguments(
-        output_dir=str(args.out.with_name(args.out.name + "-checkpoints")),
+        output_dir=str(checkpoints),
         num_train_epochs=args.epochs,
         learning_rate=args.lr,
         per_device_train_batch_size=args.batch,
@@ -263,6 +331,8 @@ def train(args: argparse.Namespace) -> None:
         activation_checkpointing_kwargs={"use_reentrant": False},
         train_sampling_strategy="group_by_length" if args.group_by_length else "random",
     )
+    if training_args.world_size > 1 or training_args.n_gpu > 1:  # a launcher, or DataParallel
+        raise SystemExit(SINGLE)
 
     class AnswerTrainer(Trainer):
         def compute_loss(

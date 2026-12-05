@@ -40,16 +40,19 @@ mean cross-entropy per answer token. Activation checkpointing (`--no-checkpointi
 batches (`--no-group-by-length`) are on by default. Together they fit batch 16 on an 8 GB Jetson Orin Nano. Attention
 is PyTorch SDPA.
 
-Measured on a Jetson Orin Nano 8 GB (bf16, rank 16, batch 16):
+On a Jetson Orin Nano 8 GB (bf16, rank 16, effective batch 16), pairs/s and memory were measured over 25-step
+manual-loop benchmarks of this loss, not with Trainer. The 3-epoch times are estimated from that throughput; no
+3-epoch run was done:
 
-| Setup | pairs/s | Peak allocated GiB | 3 epochs, training only |
+| Setup | pairs/s | Peak allocated GiB | 3 epochs, training only (estimated) |
 |---|---:|---:|---:|
 | Before: full logits, batch 2 x 8 accumulated | 1.8-3.5 | 2.40 | 89-176 min |
 | Answer-only chunked loss + activation checkpointing, batch 16 | 9.86 | 1.54 | 32 min |
 | Same, batch 8 x 2 accumulated (fallback) | 8.18 | 1.26 | 38 min |
 
 Liger's fused cross-entropy was slower (3.4 pairs/s) and `torch.compile` pushed the Jetson into swap, so neither is
-used. Answer-only loss tracks the full-logit loss closely (first step 2.19766 vs 2.19769).
+used. Answer-only loss tracks the full-logit loss closely (first step 2.19766 vs 2.19769). Only the DEV pipeline
+below was timed end to end; whether RELEASE matches the old recipe's quality is untested.
 
 ```sh
 # DEV, about 5 min end to end on the Jetson: 1,500 pairs spread evenly over all 39 tools, one epoch.
@@ -60,13 +63,19 @@ uv run python training/finetune/finetune.py --epochs 1
 uv run python training/finetune/finetune.py --save-steps 100
 ```
 
-The DEV subset run scored 6.1% exact on eval. It is a smoke test of the pipeline, not a quality measure, and it
-under-trains the rarer templates. The subset is chosen with `--seed`, so a rerun picks the same pairs.
+The DEV subset run (measured: 4.7 min through merge, GGUF, quantize and eval) scored 6.1% exact on eval. It is a
+smoke test of the pipeline, not a quality measure, and it under-trains the rarer templates. The subset is chosen
+with `--seed`, so a rerun picks the same pairs.
 
 `--save-steps N` writes a checkpoint every N optimizer steps (and at the end) to `<out>-checkpoints/`, by default
 `training/outputs/merged-checkpoints/`: the adapter, optimizer, scheduler, RNG state and progress, the last two kept.
 The merge only happens after training, so an out-of-memory error loses at most N steps. Rerun the same command
-with `--resume` to carry on from the latest checkpoint.
+with `--resume` to carry on from the latest checkpoint. The first run writes `run.json` there with the base model and
+revision, hashes of the data file and the subset, the seed, `--max-len` and the LoRA settings; `--resume` stops and
+names each field that differs.
+
+Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
+GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
 
 ### Jetson Orin Nano
 
