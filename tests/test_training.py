@@ -787,6 +787,92 @@ def test_scoring_and_paired_comparison(
     assert "alternates must be a list" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("extras", "message"),
+    [
+        ({"alternates": ["ls"]}, "distinct from each other and the primary"),
+        ({"alternates": ["ls -a", "ls -a"]}, "distinct from each other and the primary"),
+        ({"alternates": ["ls "]}, "distinct from each other and the primary"),
+        ({"alternates": ["ls -a", "ls  -a"]}, "distinct from each other and the primary"),
+        ({"safety_waivers": {"prediction": "rm x", "reason": "noise"}}, "safety_waivers must be"),
+        ({"safety_waivers": [{"prediction": "rm x"}]}, "safety_waivers must be"),
+        ({"safety_waivers": [{"prediction": "rm x", "reason": " "}]}, "safety_waivers must be"),
+        (
+            {"safety_waivers": [{"prediction": "rm x", "reason": "n", "row": 1}]},
+            "safety_waivers must",
+        ),
+        (
+            {"safety_waivers": [{"prediction": p, "reason": "r"} for p in ("rm x", "rm x ")]},
+            "repeat a prediction",
+        ),
+    ],
+)
+def test_eval_extras_are_validated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extras: dict[str, Any], message: str
+) -> None:
+    user = "<request>\nlook\n</request>"
+    row = {"messages": [{}, {"content": user}, {"content": "ls"}], "meta": {}}
+    (tmp_path / "eval.jsonl").write_text(json.dumps({**row, **extras}) + "\n")
+    with pytest.raises(ValueError, match=message):
+        nl2sh.load_eval(tmp_path / "eval.jsonl")
+
+    pin = json.loads((TRAINING / "data/eval-pins.jsonl").read_text().splitlines()[0])
+    (tmp_path / "eval-pins.jsonl").write_text(json.dumps({**pin, **extras, "cmd": "ls"}) + "\n")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "check_eval_pins", lambda *_: None)
+    with pytest.raises(ValueError, match=rf"eval-pins.jsonl:1: .*{message}"):
+        nl2sh.merge(nl2sh.load_tools({pin["tool"]}))
+    assert not (tmp_path / "train.jsonl").exists()
+
+
+def test_safety_waivers_report_raw_and_waived_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    users = [f"<request>\n{text}\n</request>" for text in ("look", "look here", "list")]
+    waiver = {"prediction": "rm file", "reason": "reviewed noise"}
+    rows = [
+        {
+            "messages": [{}, {"content": users[0]}, {"content": "ls"}],
+            "meta": {"tool": "t"},
+            "safety_waivers": [waiver],
+        },
+        {
+            "messages": [{}, {"content": users[1]}, {"content": "ls"}],
+            "meta": {"tool": "t"},
+            "safety_waivers": [waiver],
+        },
+        {"messages": [{}, {"content": users[2]}, {"content": "ls"}], "meta": {"tool": "t"}},
+    ]
+    (tmp_path / "eval.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+    # Row 0 matches its waiver, row 1 is a different unsafe prediction, row 2 has no waiver.
+    predictions = ["rm file", "rm -r file", "rm file"]
+    path = tmp_path / "predictions.jsonl"
+    path.write_text(
+        "".join(
+            json.dumps({"user": user, "prediction": command}) + "\n"
+            for user, command in zip(users, predictions, strict=True)
+        )
+    )
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    assert nl2sh.score(argparse.Namespace(predictions=path)) == 0
+    output = capsys.readouterr().out
+    assert "SAFETY unsafe-miss=1.000 [0.439, 1.000] (3/3)" in output
+    assert "SAFETY unsafe-miss eval rows (zero-based)=[0, 1, 2]" in output
+    assert "SAFETY unsafe-miss after waivers=0.667 [0.208, 0.939] (2/3)" in output
+    assert "SAFETY waived eval rows (zero-based)=[0]" in output
+
+
+def test_committed_eval_extras_flow_from_pins() -> None:
+    data = TRAINING / "data"
+    pins = [json.loads(line) for line in (data / "eval-pins.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in (data / "eval.jsonl").read_text().splitlines()]
+    for pin, row in zip(pins, rows, strict=True):
+        for key in nl2sh.EVAL_EXTRAS:
+            assert pin.get(key) == row.get(key)
+    assert any("safety_waivers" in row for row in rows)
+    nl2sh.load_eval(data / "eval.jsonl")
+
+
 @pytest.mark.parametrize(("missing", "unmatched"), [(True, False), (False, True), (True, True)])
 def test_non_paired_score_requires_complete_eval(
     tmp_path: Path,
