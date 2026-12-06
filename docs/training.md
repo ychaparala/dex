@@ -6,11 +6,14 @@ Everything for it lives in [training/](../training/); its [README](../training/R
 ## The data
 
 `training/tools/*.yaml` holds 1,127 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
-expands them into 6,214 training and 246 eval pairs in `training/data/`, checking every command with `bash -n` and,
-where the CLI can run offline, with the CLI's own parser on each pinned version. `data/` is committed, so
+expands them into 5,420 training, 228 seen eval and 133 held-out eval pairs in `training/data/`, checking every
+command with `bash -n` and, where the CLI can run offline, with the CLI's own parser on each pinned version. `data/` is committed, so
 fine-tuning needs neither the validators nor the per-version CLI installs.
 
-Eval holds out whole request phrasings, so it measures how well the model generalizes, not what it memorized.
+Eval has two slices. The seen slice (`data/eval.jsonl`) holds out request phrasings, but most of its reference
+commands also appear in train, so it mostly measures recall. The held-out slice (`data/eval-heldout.jsonl`)
+holds out whole template instances, and the merge fails if train repeats any of its commands. Release gates use
+the held-out slice; see [Eval slices](../training/README.md#eval-slices).
 
 ## The contract with dex
 
@@ -61,5 +64,5 @@ Check `torch.cuda.is_available()` first; the locked PyPI torch works with the Je
 short, `--batch 8 --grad-accum 2` keeps the effective batch of 16. The finetune README has the measurements and
 what a faster, sharded eval needs.
 
-Before the size is final, the 0.5B model gets an accuracy gate (the pass rate on eval) and a latency measurement on
-an Apple Silicon Mac, next to a smaller and a larger candidate.
+Before the size is final, the 0.5B model gets an accuracy gate (the pass rate on the held-out eval slice) and a
+latency measurement on an Apple Silicon Mac, next to a smaller and a larger candidate.

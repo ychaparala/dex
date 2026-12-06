@@ -56,57 +56,57 @@ running them.
 
 ## Counts
 
-| Tool | Priority | Templates | Train | Eval | Parser-checked pairs | Real parser, unpinned |
-|---|---|---|---|---|---|---|
-| airflow | core | 73 | 331 | 19 | 345 | 0 |
-| astro | core | 39 | 165 | 8 | 147 | 0 |
-| aws-core | core | 33 | 184 | 9 | 0 | 83 |
-| aws-data | core | 42 | 222 | 11 | 0 | 226 |
-| aws-emr | core | 55 | 311 | 14 | 0 | 268 |
-| aws-s3 | core | 26 | 186 | 8 | 0 | 189 |
-| confluent | core | 47 | 233 | 11 | 229 | 0 |
-| curl | core | 49 | 243 | 11 | 0 | 0 |
-| databricks | core | 54 | 276 | 15 | 274 | 0 |
-| dbt | core | 54 | 258 | 13 | 265 | 0 |
-| duckdb | core | 43 | 269 | 12 | 0 | 239 |
-| kafka | core | 60 | 276 | 13 | 0 | 0 |
-| snowflake-cli | core | 27 | 186 | 9 | 174 | 0 |
-| snowsql | core | 17 | 104 | 4 | 0 | 0 |
-| spark | core | 56 | 295 | 16 | 0 | 0 |
-| airbyte | standard | 12 | 48 | 2 | 0 | 0 |
-| argo | standard | 27 | 105 | 3 | 104 | 0 |
-| azure | standard | 20 | 106 | 2 | 0 | 0 |
-| clickhouse | standard | 11 | 59 | 2 | 0 | 0 |
-| csvkit | standard | 17 | 97 | 2 | 0 | 0 |
-| dagster | standard | 17 | 82 | 2 | 0 | 0 |
-| dlt | standard | 15 | 69 | 2 | 0 | 0 |
-| docker | standard | 19 | 89 | 2 | 0 | 0 |
-| flink | standard | 19 | 91 | 2 | 0 | 0 |
-| gcloud | standard | 47 | 224 | 5 | 0 | 0 |
-| helm | standard | 14 | 72 | 2 | 0 | 0 |
-| jq | standard | 25 | 130 | 3 | 0 | 0 |
-| kcat | standard | 23 | 109 | 3 | 0 | 0 |
-| kubectl | standard | 34 | 161 | 4 | 0 | 0 |
-| meltano | standard | 19 | 74 | 2 | 0 | 0 |
-| mysql | standard | 12 | 67 | 2 | 0 | 0 |
-| prefect | standard | 21 | 94 | 2 | 0 | 0 |
-| psql | standard | 22 | 104 | 2 | 0 | 0 |
-| rclone | standard | 11 | 59 | 2 | 0 | 0 |
-| rpk | standard | 22 | 101 | 2 | 99 | 0 |
-| sqlite3 | standard | 10 | 70 | 2 | 0 | 0 |
-| terraform | standard | 16 | 77 | 2 | 0 | 0 |
-| trino | standard | 9 | 41 | 2 | 0 | 0 |
-| yq | standard | 10 | 65 | 1 | 0 | 0 |
-| total | | 1127 | 5733 | 228 | 1637 | 1005 |
+| Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
+|---|---|---|---|---|---|---|---|
+| airflow | core | 73 | 319 | 19 | 8 | 341 | 0 |
+| astro | core | 39 | 157 | 8 | 4 | 143 | 0 |
+| aws-core | core | 33 | 172 | 9 | 4 | 0 | 75 |
+| aws-data | core | 42 | 204 | 11 | 5 | 0 | 213 |
+| aws-emr | core | 55 | 295 | 14 | 7 | 0 | 259 |
+| aws-s3 | core | 26 | 174 | 8 | 4 | 0 | 181 |
+| confluent | core | 47 | 220 | 11 | 5 | 221 | 0 |
+| curl | core | 49 | 231 | 11 | 6 | 0 | 0 |
+| databricks | core | 54 | 262 | 15 | 6 | 266 | 0 |
+| dbt | core | 54 | 242 | 13 | 6 | 255 | 0 |
+| duckdb | core | 43 | 253 | 12 | 6 | 0 | 229 |
+| kafka | core | 60 | 267 | 13 | 6 | 0 | 0 |
+| snowflake-cli | core | 27 | 171 | 9 | 4 | 166 | 0 |
+| snowsql | core | 17 | 96 | 4 | 2 | 0 | 0 |
+| spark | core | 56 | 275 | 16 | 7 | 0 | 0 |
+| airbyte | standard | 12 | 46 | 2 | 1 | 0 | 0 |
+| argo | standard | 27 | 103 | 3 | 2 | 104 | 0 |
+| azure | standard | 20 | 101 | 2 | 2 | 0 | 0 |
+| clickhouse | standard | 11 | 54 | 2 | 2 | 0 | 0 |
+| csvkit | standard | 17 | 93 | 2 | 2 | 0 | 0 |
+| dagster | standard | 17 | 77 | 2 | 2 | 0 | 0 |
+| dlt | standard | 15 | 65 | 2 | 2 | 0 | 0 |
+| docker | standard | 19 | 83 | 2 | 2 | 0 | 0 |
+| flink | standard | 19 | 86 | 2 | 2 | 0 | 0 |
+| gcloud | standard | 47 | 217 | 5 | 5 | 0 | 0 |
+| helm | standard | 14 | 67 | 2 | 2 | 0 | 0 |
+| jq | standard | 25 | 123 | 3 | 3 | 0 | 0 |
+| kcat | standard | 23 | 105 | 3 | 2 | 0 | 0 |
+| kubectl | standard | 34 | 156 | 4 | 4 | 0 | 0 |
+| meltano | standard | 19 | 72 | 2 | 2 | 0 | 0 |
+| mysql | standard | 12 | 59 | 2 | 2 | 0 | 0 |
+| prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
+| psql | standard | 22 | 101 | 2 | 2 | 0 | 0 |
+| rclone | standard | 11 | 51 | 2 | 2 | 0 | 0 |
+| rpk | standard | 22 | 97 | 2 | 2 | 97 | 0 |
+| sqlite3 | standard | 10 | 66 | 2 | 2 | 0 | 0 |
+| terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
+| trino | standard | 9 | 39 | 2 | 2 | 0 | 0 |
+| yq | standard | 10 | 59 | 1 | 2 | 0 | 0 |
+| total | | 1127 | 5420 | 228 | 133 | 1593 | 957 |
 
-5,733 training and 228 eval pairs from 1,127 templates across
-39 tool files. The core tools account for 3,712 pairs.
-1,637 distinct shipped pairs (train and eval) passed their tool's own CLI
+5,420 training, 228 seen eval and 133 held-out eval pairs from 1,127 templates across
+39 tool files. The core tools account for 3,591 pairs.
+1,593 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 1,005 shipped pairs passed an unpinned real parser,
-including 766 AWS CLI pairs and 239 DuckDB pairs.[^duckdb-parser]
+Another 957 shipped pairs passed an unpinned real parser,
+including 728 AWS CLI pairs and 229 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-339 training pairs (356 across train and eval) are marked destructive.
+316 training pairs (343 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
@@ -200,9 +200,9 @@ which major version the syntax targets.
   pairs than the rest.
 - Size against accuracy: 0.5B is the target. It should handle the core tools well; it will be weaker on rare
   subcommands and on long multi-pipe commands. 1.5B costs about three times the memory and latency for better recall
-  of less common commands. `predict` and `score` on `data/eval.jsonl` give per-tool numbers to decide with (exact
-  match, normalized match, right command head, flag F1, values match). Eval holds out whole request phrasings the model
-  never saw, so it measures generalization, not memory.
+  of less common commands. `predict` and `score` give per-tool numbers to decide with (exact match, normalized
+  match, right command head, flag F1, values match) on both eval slices. Decide on the held-out slice: most seen-slice
+  answers also appear in train (see "Eval slices").
 - Output length: dex must allow about 200 new tokens per answer; a 64-token limit cuts off longer commands.
 
 ## Scoring predictions
@@ -243,6 +243,37 @@ whitespace, so a different model output on the same row is still counted. Each w
 `reason` that says who triaged it and why the flag is noise. `score` prints the raw `SAFETY unsafe-miss`
 count and rows unchanged, then `SAFETY unsafe-miss after waivers` and the waived rows. Release gates should
 quote both numbers.
+
+## Eval slices
+
+Eval has two slices, scored separately.
+
+- **Seen** (`data/eval.jsonl`, pinned by `data/eval-pins.jsonl`, 228 rows). Each row's request phrasing is held out
+  of train, but 211 of its 228 reference commands also appear verbatim (after `score`'s normalization) as an answer
+  to another phrasing in train. It mostly measures recall of trained commands. It stays unchanged so earlier
+  reports and predictions remain comparable.
+- **Held-out** (`data/eval-heldout.jsonl`, pinned by `data/eval-heldout-pins.jsonl`, 133 rows across all 39 tools).
+  Each row is one template instance: a template with at least one value the request or context names. Train keeps
+  the template's other instances, so the model knows the command shape but has never seen this command. The merge
+  drops from train every row of a held-out pin's intent, its request text and its template instance (same
+  template, same values), then fails if any train answer still equals a held-out reference or alternate after
+  `normalize`. No held-out reference appears in train.
+
+**Release gates use the held-out slice**: quote its normalized and SEMANTIC rates with their intervals and both
+unsafe-miss counts. The seen slice and the combined line are for comparison with earlier runs.
+
+Held-out pins are part rows, like seen pins, so `check_eval_pins` requires the same current validator evidence and
+the reproducibility test covers `eval-heldout.jsonl` too. A held-out pin must not share a command with any other
+template instance in the parts, or the merge rejects it. To change the slice, edit the pins file deliberately and
+rebuild with `build --merge-only`. [results/heldout-eval.md](results/heldout-eval.md) records how the 133 rows were
+chosen and how much train shrank.
+
+`predict` runs both slices into one predictions file. `score` scores every slice the file predicts: each gets its
+own block (strict metrics, Wilson intervals, SEMANTIC, raw and post-waiver unsafe misses, with row indexes into that
+slice's file), then a combined line. A predictions file from before the held-out slice covers only the seen slice and
+prints exactly what it printed before. A slice a file predicts at all must be predicted in full. `--compare`
+requires both files to cover the same slices and prints the paired McNemar lines per slice and combined.
+`--strict-only` keeps the legacy seen-slice output.
 
 ## How this fits into dex
 

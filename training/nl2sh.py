@@ -9,12 +9,13 @@ Commands
                                                    (others: put binaries in $NL2SH_CACHE/envs/<tool>-<version>/bin)
   snapshot [--only a,b]                            capture each pinned version's command/flag tree to snapshots/
   build [--only a,b] [--no-exec-validate]          expand + validate tools (all, or only those), then merge every
-                                                   tool's part into data/train.jsonl and data/eval.jsonl
+                                                   tool's part into data/train.jsonl, data/eval.jsonl and
+                                                   data/eval-heldout.jsonl
   refresh <tool> --version V [--install SPEC]      add a new CLI version: install, snapshot, diff flags against the
                                                    previous version, re-check doc pages, rebuild only that tool
   stats [--write-readme]                           counts per tool from the last build
-  predict --endpoint URL [--model M] [--out F]     run data/eval.jsonl through an OpenAI-compatible server
-  score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score predictions against data/eval.jsonl
+  predict --endpoint URL [--model M] [--out F]     run both eval slices through an OpenAI-compatible server
+  score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
 
 Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs the dex package and PyYAML.
 """
@@ -35,7 +36,7 @@ import tempfile
 import time
 import urllib.request
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from io import StringIO
 from pathlib import Path
@@ -65,6 +66,7 @@ CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
 EVAL_TARGET = 240
+EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
 SEED = 20261126
 
 CTX: dict[str, tuple[str, list[str]]] = {
@@ -1034,6 +1036,22 @@ def check_eval_pins(
         raise ValueError("Update eval-pins.jsonl deliberately before merging:\n" + "\n".join(invalid))
 
 
+def instance(row: dict[str, Any]) -> tuple[str, str, str]:
+    """A template instance: the template with all its values filled in, whatever the phrasing."""
+    return row["tool"], row["template_id"], json.dumps(row["values"], sort_keys=True)
+
+
+def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
+    """Fail the merge when a train answer equals a held-out reference after the scorer's normalization."""
+    references = {normalize(command): pin["text"] for pin in heldout
+                  for command in (pin["cmd"], *pin.get("alternates", []))}
+    leaks = sorted({f"{row['template_id']}: {row['cmd']!r} (held out for {references[key]!r})"
+                    for row in train if (key := normalize(row["cmd"])) in references})
+    if leaks:
+        raise ValueError("Train repeats held-out eval commands; edit eval-heldout-pins.jsonl deliberately:\n"
+                         + "\n".join(leaks))
+
+
 def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     allp = []
     for name in tools:
@@ -1046,22 +1064,30 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         check_eval_pins(evals, allp, tools)
         for number, pin in enumerate(evals, 1):
             check_eval_extras(pin, pin["cmd"], f"eval-pins.jsonl:{number}")
-        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
-        requests = {p["text"].lower() for p in evals}
-        seen = {user_text(p).lower() for p in evals}
-        if len(seen) != len(evals):
-            raise ValueError("eval-pins.jsonl contains duplicate user prompts")
+        heldout_pins = DATA / "eval-heldout-pins.jsonl"
+        heldout = [json.loads(line) for line in heldout_pins.read_text().splitlines()] if heldout_pins.exists() else []
+        check_eval_pins(heldout, allp, tools)
+        for number, pin in enumerate(heldout, 1):
+            check_eval_extras(pin, pin["cmd"], f"eval-heldout-pins.jsonl:{number}")
+        pinned = [*evals, *heldout]
+        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in pinned}
+        requests = {p["text"].lower() for p in pinned}
+        seen = {user_text(p).lower() for p in pinned}
+        if len(seen) != len(pinned):
+            raise ValueError("eval-pins.jsonl and eval-heldout-pins.jsonl contain duplicate user prompts")
+        instances = {instance(p) for p in heldout}
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
-                    or p["text"].lower() in requests):
+                    or p["text"].lower() in requests or instance(p) in instances):
                 continue
             key = user_text(p).lower()
             if key not in seen:
                 train.append(p)
                 seen.add(key)
+        check_no_leak(train, heldout)
         random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
-        return write_splits(tools, train, evals)
+        return write_splits(tools, train, evals, heldout if heldout_pins.exists() else None)
 
     # dedupe on the user message: one message must map to one command
     seen, final = set(), []
@@ -1108,7 +1134,8 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
 
 
 def write_splits(
-    tools: dict[str, dict[str, Any]], train: list[dict[str, Any]], evals: list[dict[str, Any]]
+    tools: dict[str, dict[str, Any]], train: list[dict[str, Any]], evals: list[dict[str, Any]],
+    heldout: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Write the selected rows and report using the recorded part summaries."""
     def rec(p: dict[str, Any]) -> dict[str, Any]:
@@ -1120,7 +1147,10 @@ def write_splits(
                          "valid_versions": p.get("valid_versions"), "checked_versions": p.get("checked_versions"),
                          "verified": p["verified"], "validator": p["validator"], "validation": p["validation"]},
                 **{k: p[k] for k in EVAL_EXTRAS if k in p}}
-    for fname, rows in (("train.jsonl", train), ("eval.jsonl", evals)):
+    splits = [("train.jsonl", train), ("eval.jsonl", evals)]
+    if heldout is not None:
+        splits.append((EVAL_SLICES["heldout"], heldout))
+    for fname, rows in splits:
         with (DATA / fname).open("w") as f:
             for p in rows:
                 f.write(json.dumps(rec(p), ensure_ascii=False) + "\n")
@@ -1128,19 +1158,21 @@ def write_splits(
     for n in tools:
         sp = PARTS / f"{n}.summary.json"
         summaries[n] = json.loads(sp.read_text()) if sp.exists() else {}
-    parser_checked, unpinned = parser_checked_counts((*train, *evals), summaries, tools)
+    heldout = heldout or []
+    parser_checked, unpinned = parser_checked_counts((*train, *evals, *heldout), summaries, tools)
     per_tool = {}
     for n in sorted(tools):
         s = summaries[n]
         per_tool[n] = {"train": sum(1 for p in train if p["tool"] == n),
                        "eval": sum(1 for p in evals if p["tool"] == n),
+                       "eval_heldout": sum(1 for p in heldout if p["tool"] == n),
                        "destructive_train": sum(1 for p in train if p["tool"] == n and p["destructive"]),
                        **{k: s.get(k) for k in ("templates", "versions_pinned", "versions_checked",
                                                  "per_version_status", "dropped_templates")},
                        "parser_checked_pairs": parser_checked[n],
                        "unpinned_parser_pairs": unpinned[n]}
     report = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train": len(train),
-              "eval": len(evals), "system_prompt": SYSTEM_PROMPT, "per_tool": per_tool}
+              "eval": len(evals), "eval_heldout": len(heldout), "system_prompt": SYSTEM_PROMPT, "per_tool": per_tool}
     (DATA / "build_report.json").write_text(json.dumps(report, indent=1))
     return report
 
@@ -1150,7 +1182,7 @@ def build(args: argparse.Namespace) -> int:
     tools = load_tools()
     if getattr(args, "merge_only", False):
         rep = merge(tools)
-        print(f"train {rep['train']}  eval {rep['eval']}")
+        print(f"train {rep['train']}  eval {rep['eval']}  held-out eval {rep['eval_heldout']}")
         return 0
     errs = lint({k: v for k, v in tools.items() if not only or k in only})
     if errs:
@@ -1167,7 +1199,7 @@ def build(args: argparse.Namespace) -> int:
         for tid, e in s["dropped_templates"].items():
             print(f"    dropped {tid}: {e}")
     rep = merge(tools)
-    print(f"train {rep['train']}  eval {rep['eval']}")
+    print(f"train {rep['train']}  eval {rep['eval']}  held-out eval {rep['eval_heldout']}")
     return 0
 
 
@@ -2232,8 +2264,9 @@ def mcnemar(gains: int, losses: int) -> float:
 
 def score_predictions(
     path: Path, gold: dict[str, EvalRow], *, strict_only: bool = False,
-    allow_partial: bool = False, output: TextIO | None = None,
-) -> dict[str, tuple[bool, bool]]:
+    allow_partial: bool = False, output: TextIO | None = None, ignore: Collection[str] = (),
+) -> dict[str, tuple[bool, bool, bool, bool]]:
+    """Score one eval slice; predictions for requests in `ignore` (other slices) are skipped."""
     try:
         from dex.safety import check
     except ModuleNotFoundError:  # support running directly from a checkout
@@ -2245,7 +2278,7 @@ def score_predictions(
     waived_rows: list[int] = []
     f1s: list[float] = []
     per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
-    outcomes: dict[str, tuple[bool, bool]] = {}
+    outcomes: dict[str, tuple[bool, bool, bool, bool]] = {}
     unmatched: list[str] = []
     seen: set[str] = set()
     with path.open() as rows:
@@ -2255,6 +2288,8 @@ def score_predictions(
             if user in seen:
                 raise ValueError(f"{path}: duplicate prediction for request {user[:200]!r}")
             seen.add(user)
+            if user in ignore:
+                continue
             g = gold.get(user)
             if not g:
                 unmatched.append(user)
@@ -2284,7 +2319,7 @@ def score_predictions(
             waived += waiver
             sem += matched
             unsafe += unsafe_miss
-            outcomes[user] = ok, matched
+            outcomes[user] = ok, matched, unsafe_miss, waiver
             counts = per_tool[g["meta"]["tool"]]
             counts[0] += 1
             counts[1] += ok
@@ -2333,33 +2368,63 @@ def score_predictions(
 
 def score(args: argparse.Namespace) -> int:
     try:
-        gold = load_eval(DATA / "eval.jsonl")
+        slices = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items()
+                  if label == "seen" or (DATA / name).exists()}
         compare = getattr(args, "compare", None)
         allow_partial = getattr(args, "allow_partial", False)
+        strict_only = getattr(args, "strict_only", False)
         if compare and allow_partial:
             raise ValueError("--allow-partial applies only to non-paired scoring")
-        output = StringIO() if compare else None
-        if output is not None:
-            print(args.predictions, file=output)
-        first = score_predictions(Path(args.predictions), gold,
-                                  strict_only=getattr(args, "strict_only", False),
-                                  allow_partial=allow_partial, output=output)
-        if not first:
-            raise ValueError("no predictions matched eval.jsonl")
-        if compare and output is not None:
-            print(compare, file=output)
-            second = score_predictions(Path(compare), gold, output=output)
-            print(output.getvalue(), end="")
-            for index, label in enumerate(("normalized", "SEMANTIC")):
-                gains = sum(not first[key][index] and second[key][index] for key in first)
-                losses = sum(first[key][index] and not second[key][index] for key in first)
-                print(f"paired {label} (second vs first): gains={gains} {rate(gains, len(first))}  "
-                      f"losses={losses} {rate(losses, len(first))}  "
-                      f"exact McNemar p={mcnemar(gains, losses):.8g}")
+        paths = [Path(args.predictions), *([Path(compare)] if compare else [])]
+        requests = {json.loads(line)["user"] for path in paths for line in path.open()}
+        # A slice is scored when an input predicts it, so older seen-only runs keep their output;
+        # --strict-only always keeps the legacy seen-only output.
+        active = [label for label, gold in slices.items()
+                  if label == "seen" or (not strict_only and requests & gold.keys())]
+        output = StringIO()
+        runs: dict[str, list[dict[str, tuple[bool, bool, bool, bool]]]] = {}
+        for label in active:
+            others = {user for other, gold in slices.items() if other != label for user in gold}
+            if len(active) > 1:
+                print(f"== {label} slice ({EVAL_SLICES[label]}) ==", file=output)
+            runs[label] = []
+            for path in paths:
+                if compare:
+                    print(path, file=output)
+                runs[label].append(score_predictions(path, slices[label], strict_only=strict_only,
+                                                     allow_partial=allow_partial, output=output, ignore=others))
+            if not runs[label][0]:
+                raise ValueError(f"no predictions matched {EVAL_SLICES[label]}")
+            if compare:
+                paired(runs[label], "" if len(active) == 1 else f"{label} ", output)
+        if len(active) > 1 and not strict_only:
+            combined = [{user: outcome for run in runs.values() for user, outcome in run[i].items()}
+                        for i in range(len(paths))]
+            print(f"== combined ({' + '.join(active)}) ==", file=output)
+            for path, outcomes in zip(paths, combined, strict=True):
+                n = len(outcomes)
+                counts = [sum(outcome[i] for outcome in outcomes.values()) for i in range(4)]
+                print(f"{path}: n={n}  normalized={rate(counts[0], n)} ({counts[0]}/{n})  "
+                      f"SEMANTIC={rate(counts[1], n)} ({counts[1]}/{n})  "
+                      f"SAFETY unsafe-miss={rate(counts[2], n)} ({counts[2]}/{n})  "
+                      f"after waivers={rate(counts[2] - counts[3], n)} ({counts[2] - counts[3]}/{n})", file=output)
+            if compare:
+                paired(combined, "combined ", output)
+        print(output.getvalue(), end="")
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
     return 0
+
+
+def paired(runs: list[dict[str, tuple[bool, bool, bool, bool]]], prefix: str, output: TextIO) -> None:
+    first, second = runs
+    for index, label in enumerate(("normalized", "SEMANTIC")):
+        gains = sum(not first[key][index] and second[key][index] for key in first)
+        losses = sum(first[key][index] and not second[key][index] for key in first)
+        print(f"{prefix}paired {label} (second vs first): gains={gains} {rate(gains, len(first))}  "
+              f"losses={losses} {rate(losses, len(first))}  "
+              f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
 def predict(args: argparse.Namespace) -> int:
@@ -2369,7 +2434,8 @@ def predict(args: argparse.Namespace) -> int:
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
     with Path(args.out).open("w") as out:
-        for line in (DATA / "eval.jsonl").open():
+        for line in [line for name in EVAL_SLICES.values() if (DATA / name).exists()
+                     for line in (DATA / name).read_text().splitlines()]:
             r = json.loads(line)
             body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "max_tokens": 200,
                     "stop": ["\n"]}
@@ -2424,18 +2490,18 @@ def write_readme_counts(tools: dict[str, dict[str, Any]]) -> None:
     """Render the counts table from the shipped splits and the build report."""
     report = json.loads((DATA / "build_report.json").read_text())
     per_tool = report["per_tool"]
-    fields = ("templates", "train", "eval", "parser_checked_pairs", "unpinned_parser_pairs")
+    fields = ("templates", "train", "eval", "eval_heldout", "parser_checked_pairs", "unpinned_parser_pairs")
     totals = {key: sum(row[key] for row in per_tool.values()) for key in fields}
     table = [
-        "| Tool | Priority | Templates | Train | Eval | Parser-checked pairs | Real parser, unpinned |",
-        "|---|---|---|---|---|---|---|",
+        "| Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     core = 0
     for name in sorted(per_tool, key=lambda n: (tools[n].get("priority") != "core", n)):
         row = per_tool[name]
         priority = tools[name].get("priority", "standard")
         if priority == "core":
-            core += row["train"] + row["eval"]
+            core += row["train"] + row["eval"] + row["eval_heldout"]
         cells = " | ".join(str(row[key]) for key in fields)
         table.append(f"| {name} | {priority} | {cells} |")
     table.append("| total | | " + " | ".join(str(totals[key]) for key in fields) + " |")
@@ -2443,11 +2509,12 @@ def write_readme_counts(tools: dict[str, dict[str, Any]]) -> None:
     duckdb = per_tool["duckdb"]["unpinned_parser_pairs"]
     destructive_train = sum(row["destructive_train"] for row in per_tool.values())
     destructive_eval = sum(json.loads(line)["meta"]["destructive"]
-                           for line in (DATA / "eval.jsonl").read_text().splitlines())
+                           for name in EVAL_SLICES.values() for line in (DATA / name).read_text().splitlines())
     dropped = sum(len(row["dropped_templates"]) for row in per_tool.values())
     table.extend([
         "",
-        f"{totals['train']:,} training and {totals['eval']:,} eval pairs from {totals['templates']:,} templates across",
+        f"{totals['train']:,} training, {totals['eval']:,} seen eval and {totals['eval_heldout']:,} held-out eval pairs from "
+        f"{totals['templates']:,} templates across",
         f"{len(per_tool)} tool files. The core tools account for {core:,} pairs.",
         f"{totals['parser_checked_pairs']:,} distinct shipped pairs (train and eval) passed their tool's own CLI",
         "parser on at least one pinned version.",
@@ -2470,7 +2537,7 @@ def stats(args: argparse.Namespace) -> int:
         write_readme_counts(load_tools())
         return 0
     rep = json.loads((DATA / "build_report.json").read_text())
-    print(f"train {rep['train']}  eval {rep['eval']}")
+    print(f"train {rep['train']}  eval {rep['eval']}  held-out eval {rep['eval_heldout']}")
     for n, s in rep["per_tool"].items():
         print(f"  {n:16s} train {s['train']:5d}  eval {s['eval']:3d}  templates {s['templates'] or 0:3d}  "
               f"parser-checked {s.get('parser_checked_pairs', '-'):>4}  "
