@@ -1,0 +1,79 @@
+# Releasing the model
+
+The model ships as the `dex-model` wheel, which dex-cli pins exactly (design §11.2, option B). Until PyPI raises the
+file limit for `dex-model`, the GGUF is split into parts under 100 MiB, one wheel each (`dex-model-1` to
+`dex-model-N`), which `dex-model` pins exactly (option E, N9). Wheels only, never an sdist. Nothing here uploads by
+itself.
+
+## Open: the current Q4_K_M can't be split under 100 MiB
+
+`llama-gguf-split` cuts only between tensors. In `dex-Q4_K_M.gguf` the tied token embedding (`token_embd`, 151,936 x
+896 at Q8_0) is one 144 MB tensor, so one part is always about 144 MB (`--dry-run --split-max-size 95M`: parts of 5,
+144, 94, 93 and 59 MB). `package_model.py` refuses to write any wheel then. Choices, for the maintainer (each changes
+the shipped model or the release path, so it needs a design note under the design gate):
+
+1. Quantize `token_embd` smaller (`llama-quantize --token-embedding-type q5_K`: about 94 MB), then re-run the eval.
+2. Release a small first `dex-model` (for example a tiny placeholder) so PyPI can grant the size increase, then ship
+   the single-file wheel (`--single`).
+3. A model under 100 MB (design §11.2 option C).
+
+## Build
+
+Needs llama.cpp's `llama-gguf-split` for split mode (`--gguf-split PATH`, `$LLAMA_GGUF_SPLIT` or PATH). Standard
+library only.
+
+```sh
+uv run python training/package/package_model.py --gguf training/outputs/dex.gguf \
+    --version 0.1.0 --quant Q4_K_M --out dist/model            # split: dex-model-1..N + dex-model
+uv run python training/package/package_model.py --gguf training/outputs/dex.gguf \
+    --version 0.1.0 --quant Q4_K_M --out dist/model --single --max-wheel-mib 500   # after the PyPI increase
+```
+
+The build checks that merging the parts and splitting again gives the same parts byte for byte, that every wheel is
+under the limit (else it deletes them all), and writes `dex_model/manifest.json` into `dex-model`: model version,
+quant, size and SHA-256 of the full GGUF and of each part, the base model
+(`Qwen/Qwen2.5-Coder-0.5B-Instruct@ea3f2471cf1b1f0db85067f1ef93848e38e88c25`, Apache-2.0) and the license. Every
+wheel carries `LICENSE` (Apache-2.0, from that revision) and `NOTICE` (attribution, modified weights, training-data
+provenance). The same GGUF and version give byte-identical wheels; rebuild and compare `sha256sum` before uploading.
+
+## Upload
+
+Parts first, then `dex-model`, so `dex-model` never points at a part that isn't there:
+
+```sh
+uv publish dist/model/dex_model_[0-9]*-0.1.0-*.whl
+uv publish dist/model/dex_model-0.1.0-py3-none-any.whl
+```
+
+Then check a clean install offline from PyPI's files: `uv tool install dex-cli --with dex-model==0.1.0`.
+
+After the first release, request the size increase for `dex-model` on PyPI's support tracker (pypi/support, "File
+size limit request"), naming the project, the size (about 400 MB) and why (one model file, uploaded only when the
+model changes). Once granted, later versions use `--single`; the parts are no longer needed.
+
+## Pin it in dex-cli
+
+The model and the prompt are trained together, so dex-cli pins one exact version. In `pyproject.toml`:
+
+```diff
+ dependencies = [
+     "xllamacpp>=2026.11.12361",
++    "dex-model==0.1.0",
+ ]
+```
+
+Then `uv lock`, and release dex-cli as in CONTRIBUTING.md.
+
+## Updating the model
+
+A new model is a new `dex-model` version (and the same version of every part), uploaded as above, plus a dex-cli
+release that bumps the pin. Part file names carry the version, so a half-finished upgrade fails loudly ("more than one
+model" or "part k is missing") instead of loading mixed parts, and the warm process restarts on the new model (its
+socket key includes the model path and inode). If a new version has fewer parts, or moves to `--single`, the old
+`dex-model-k` packages stay installed but unused; the release notes should say `pip uninstall dex-model-k` frees the
+space.
+
+## Rollback
+
+PyPI files can't be replaced. Yank the bad `dex-model` version on PyPI (parts can stay), and release dex-cli with the
+pin back on the previous model version, or a new model version.

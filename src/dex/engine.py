@@ -59,7 +59,42 @@ def model_path() -> str:
         path = os.path.join(location, MODEL_FILE)
         if os.path.isfile(path):
             return path
+        if path := _first_part(location):
+            return path
     raise ModelError("no model is installed: install dex-model, or set DEX_MODEL to a GGUF file")
+
+
+def _first_part(location: str) -> str:
+    """Return the first part of a split model in ``location``, or "" if there is none.
+
+    The ``dex-model-k`` wheels put ``dex-<version>-0000k-of-0000N.gguf`` side by side in
+    ``dex_model``, and llama.cpp loads the rest from the first. Only names are checked here.
+
+    Raises:
+        ModelError: Two models' first parts, or a part missing.
+    """
+    try:
+        names = set(os.listdir(location))
+    except OSError:
+        return ""
+    firsts = sorted(
+        n for n in names if n[:4] == "dex-" and n[-20:-10] == "-00001-of-" and n[-5:] == ".gguf"
+    )
+    if not firsts:
+        return ""
+    if len(firsts) > 1:
+        raise ModelError(
+            f"{location} holds more than one model ({', '.join(firsts)}): reinstall dex-model"
+        )
+    prefix, count = firsts[0][: -len("-00001-of-00000.gguf")], firsts[0][-10:-5]
+    if not count.isdigit():
+        return ""
+    for k in range(2, int(count) + 1):
+        if f"{prefix}-{k:05d}-of-{count}.gguf" not in names:
+            raise ModelError(
+                f"part {k} of the model is missing: install dex-model-{k}, or reinstall dex-model"
+            )
+    return os.path.join(location, firsts[0])
 
 
 def default_threads() -> int:

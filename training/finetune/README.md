@@ -108,4 +108,5 @@ file with each eval pair exactly once. That change belongs in `nl2sh.py`, not he
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
 dex would show.
 
-The GGUF ships as `dex.gguf` in the `dex-model` package (see `docs/designs/design_draft.md`, section 11).
+The GGUF ships in the `dex-model` package, built by `training/package/package_model.py` (see
+`docs/releasing-the-model.md` and `docs/designs/design_draft.md`, section 11).

@@ -253,3 +253,53 @@ def test_llama_engine_load_errors(
     monkeypatch.setitem(sys.modules, "xllamacpp", None)
     with pytest.raises(engine.ModelError, match="isn't installed"):
         engine.LlamaEngine("/m.gguf", 1, "/x")
+
+
+def _split(package: Path, version: str = "0.1.0", count: int = 3, skip: int = 0) -> Path:
+    """Put the parts of a split model in ``package``, leaving out part ``skip``."""
+    for k in range(1, count + 1):
+        if k != skip:
+            (package / f"dex-{version}-{k:05d}-of-{count:05d}.gguf").write_text("x")
+    return package / f"dex-{version}-00001-of-{count:05d}.gguf"
+
+
+def test_model_split(dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    package = _package(dirs, "site", gguf=False, init=False)
+    (package / "manifest.json").write_text("{}")
+    (package / "dex-0.0.9-00004-of-00004.gguf").write_text("x")  # left by an older dex-model-4
+    first = _split(package)
+    monkeypatch.setattr(sys, "path", [str(package.parent)])
+    assert engine.model_path() == str(first)
+    # once PyPI allows one file, the single dex.gguf of a newer dex-model wins
+    (package / "dex.gguf").write_text("x")
+    assert engine.model_path() == str(package / "dex.gguf")
+
+
+def test_model_split_part_missing(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = _package(dirs, "site", gguf=False)
+    _split(package, skip=2)
+    monkeypatch.setattr(sys, "path", [str(package.parent)])
+    with pytest.raises(engine.ModelError, match="part 2 of the model is missing"):
+        engine.model_path()
+
+
+def test_model_split_two_versions(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = _package(dirs, "site", gguf=False)
+    _split(package, "0.1.0")
+    _split(package, "0.2.0")
+    monkeypatch.setattr(sys, "path", [str(package.parent)])
+    with pytest.raises(engine.ModelError, match="more than one model"):
+        engine.model_path()
+
+
+def test_first_part_ignores_other_names(dirs: Dirs) -> None:
+    package = dirs.home / "dex_model"
+    package.mkdir()
+    for name in ("dex-1-00001-of-0000x.gguf", "other-00001-of-00001.gguf", "dex-00001-of-1.gguf"):
+        (package / name).write_text("x")
+    assert engine._first_part(str(package)) == ""
+    assert engine._first_part(str(package / "missing")) == ""

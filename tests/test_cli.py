@@ -389,22 +389,26 @@ def test_stop(monkeypatch: pytest.MonkeyPatch, runtime: Path) -> None:
     assert sent == ["a.sock", "b.sock"]
 
 
-@pytest.mark.parametrize("from_env", [True, False], ids=["DEX_MODEL", "dex_model package"])
+@pytest.mark.parametrize("source", ["env", "package", "split"])
 def test_request_path_imports_stay_light(
-    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, from_env: bool
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, source: str
 ) -> None:
     """Startup time is a feature: keep slow modules off the request path."""
     import subprocess
     import sys
 
-    if from_env:
+    if source == "env":
         expected = dirs.write("model.gguf", "not a real model")
         monkeypatch.setenv("DEX_MODEL", str(expected))
-    else:  # the default path: find dex.gguf in the installed dex_model package
+    else:  # the default path: find the model in the installed dex_model package
         package = dirs.home / "site" / "dex_model"
         package.mkdir(parents=True)
-        (package / "__init__.py").write_text("")
-        expected = package / "dex.gguf"
+        if source == "package":
+            (package / "__init__.py").write_text("")
+            expected = package / "dex.gguf"
+        else:  # the parts from dex-model-1 and dex-model-2, in a namespace package
+            (package / "dex-0.1.0-00002-of-00002.gguf").write_text("not a real model")
+            expected = package / "dex-0.1.0-00001-of-00002.gguf"
         expected.write_text("not a real model")
         monkeypatch.setenv("PYTHONPATH", str(package.parent))
 
