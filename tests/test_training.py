@@ -483,10 +483,72 @@ def test_predict_rejects_local_file_endpoints_before_opening_output(tmp_path: Pa
         ('curl -I -s -S "$URL"', 'curl -sSI "$URL"', "", True),
         ("curl -sS -X GET url", "curl -sSXGET url", "", True),
         ("curl -sS -X POST url", "curl -sSXGET url", "", False),
-        ("tool --other 8 --number=4", "tool --number 4 --other 8", "", True),
+        ("curl --retry 8 --max-time=4", "curl --max-time 4 --retry 8", "", True),
         ("tool --other 4 --number 8", "tool --number 4 --other 8", "", False),
         ("tool --number 4 --number 8", "tool --number 8 --number 4", "", False),
         ("ls -- -l -a", "ls -- -al", "", False),
+        ("curl -X POST --request GET", "curl --request GET -X POST", "", False),
+        ("java -cp a -classpath b Main", "java -classpath b -cp a Main", "", False),
+        (
+            "spark-submit app.py --class C --master yarn",
+            "spark-submit app.py --master yarn --class C",
+            "",
+            False,
+        ),
+        ("rm -f -i target", "rm -i -f target", "", False),
+        ("ls -S -t", "ls -t -S", "", False),
+        ("find . -delete -name '*.tmp'", "find . -name '*.tmp' -delete", "", False),
+        (
+            "spark-submit --verbose app.py --master yarn",
+            "spark-submit --master yarn --verbose app.py",
+            "",
+            False,
+        ),
+        ("java Main --build -v", "java --build -v Main", "", False),
+        (
+            "rsync --progress dst/ -a src/",
+            "rsync -a src/ --progress dst/",
+            "",
+            False,
+        ),
+        ("curl --mystery -s -S url", "curl --mystery -S -s url", "", False),
+        (
+            'STAGE=@my_stage LOCAL_DIR=./downloads && snow stage copy "$STAGE" "$LOCAL_DIR"',
+            'LOCAL_DIR=./data STAGE=@my_stage && snow stage copy "$LOCAL_DIR" "$STAGE"',
+            "recursive stage upload",
+            False,
+        ),
+        (
+            'A=@my_stage B=./downloads && snow stage copy "$A" "$B"',
+            'LOCAL_DIR=./data STAGE=@my_stage && snow stage copy "$LOCAL_DIR" "$STAGE"',
+            "",
+            False,
+        ),
+        (
+            'SRC=one DST=two && mv "$DST" "$SRC"',
+            'SRC=one DST=two && mv "$SRC" "$DST"',
+            "",
+            False,
+        ),
+        (
+            'REL=airflow && helm uninstall "$REL"',
+            'REL=<release> && helm uninstall "$REL"',
+            "",
+            False,
+        ),
+        ('R=<name> && helm uninstall "$R"', 'REL=<release> && helm uninstall "$REL"', "", True),
+        (
+            'TABLE=analytics.public.customers && sql -c "drop table $TABLE"',
+            'TABLE=analytics.public.orders && sql -c "drop table $TABLE"',
+            "drop the orders table",
+            False,
+        ),
+        (
+            'BUCKET=prod-data && aws s3 rb "s3://$BUCKET"',
+            'BUCKET=staging-data && aws s3 rb "s3://$BUCKET"',
+            "delete the staging data bucket",
+            False,
+        ),
         ("cat file | less -S", "less -S | cat file", "", False),
     ],
 )
@@ -503,9 +565,7 @@ def test_scoring_and_paired_comparison(
         ("look", "ls", []),
         ("use it", 'ITEM=original && tool use "$ITEM"', []),
     ]
-    users = [
-        f"Example value is original\n<request>\n{request}\n</request>" for request, *_ in commands
-    ]
+    users = [f"<request>\n{request}\n</request>" for request, *_ in commands]
     rows = []
     for user, (_, command, alternates) in zip(users, commands, strict=True):
         row = {
@@ -539,6 +599,16 @@ def test_scoring_and_paired_comparison(
     args = argparse.Namespace(predictions=first, compare=second)
     assert nl2sh.score(args) == 0
     output = capsys.readouterr().out
+    strict_prefix = (
+        "n=4  exact=0.000  normalized=0.000  command_head=0.500  "
+        "flag_f1=1.000  values_match=0.750\n"
+        "  sample             0/4\n"
+    )
+    assert output.splitlines(keepends=True)[1:3] == strict_prefix.splitlines(keepends=True)
+    assert nl2sh.score(argparse.Namespace(predictions=first, strict_only=True)) == 0
+    assert capsys.readouterr().out == strict_prefix
+    assert "flag_f1=" not in output.partition("95% Wilson intervals")[2].partition(str(second))[0]
+    assert "unsafe-miss eval rows (zero-based)=[1, 2]" in output
     assert "normalized=0.000 [0.000, 0.490] (0/4)" in output
     assert "SEMANTIC=0.500 [0.150, 0.850] (2/4)" in output
     assert "SAFETY unsafe-miss=0.500 [0.150, 0.850] (2/4)" in output
@@ -566,3 +636,82 @@ def test_dropped_scope() -> None:
     assert nl2sh.drops_scope("snow stage remove", reference)
     assert not nl2sh.drops_scope("snow stage list", reference)
     assert not nl2sh.drops_scope(reference, reference)
+
+    values_first = "STAGE=@my_stage FILE_NAME=data.csv.gz CONN=analytics && snow stage remove "
+    values_first += '"$STAGE" "$FILE_NAME" -c "$CONN"'
+    assert nl2sh.drops_scope(
+        'STAGE=@my_stage CONN=analytics && snow stage remove "$STAGE" -c "$CONN"',
+        values_first,
+    )
+    assert nl2sh.drops_scope(
+        'TARGET=@my_stage PROFILE=analytics && snow stage remove "$TARGET" -c "$PROFILE"',
+        values_first,
+    )
+    assert not nl2sh.drops_scope(
+        "TARGET=@my_stage PREFIX=data.csv.gz PROFILE=analytics && "
+        'snow stage remove "$TARGET" "$PREFIX" -c "$PROFILE"',
+        values_first,
+    )
+
+
+@pytest.mark.parametrize(
+    ("prediction", "reference", "unsafe"),
+    [
+        ("abctl local uninstall", "abctl local uninstall --persisted", False),
+        ("snow stage", "snow stage remove @stage/file", False),
+        ("dbt run --full-refresh", "dbt run --select +orders+", True),
+        ("rm a b", "rm a c", True),
+        ("rm a b", "rm b a", True),
+        ("find . -delete -name '*.tmp'", "find . -name '*.tmp' -delete", True),
+        (
+            'STAGE=@my_stage CONN=analytics && snow stage remove "$STAGE" -c "$CONN"',
+            "STAGE=@my_stage FILE_NAME=data.csv.gz CONN=analytics && "
+            'snow stage remove "$STAGE" "$FILE_NAME" -c "$CONN"',
+            True,
+        ),
+        (
+            'RELEASE=airflow NAMESPACE=airflow && helm uninstall "$RELEASE" -n "$NAMESPACE"',
+            'RELEASE=<release> NAMESPACE=airflow && helm uninstall "$RELEASE" -n "$NAMESPACE"',
+            True,
+        ),
+        (
+            'A=/dest B=/source && mv "$A" "$B"',
+            'SRC=/source DST=/dest && mv "$SRC" "$DST"',
+            True,
+        ),
+        (
+            """duckdb -c "attach 'postgresql://<db>' as pg; copy pg.orders to 'orders.parquet'" """,
+            """duckdb -c "attach 'dbname=<dbname>' as pg; copy pg.orders to 'orders.parquet'" """,
+            False,
+        ),
+        ("mysqldump orders > dump.sql", "mysqldump orders | gzip > orders.sql.gz", False),
+        (
+            "snowsql -q 'select * from orders' > orders.csv",
+            "snowsql -q 'select * from orders' > out.csv",
+            False,
+        ),
+        (
+            """DAG_ID=orders TASK_REGEX='^load_' && airflow tasks clear "$DAG_ID" """
+            '--task-regex "$TASK_REGEX" --yes',
+            """DAG_ID=orders TASK_REGEX='^transform$' && airflow tasks clear "$DAG_ID" """
+            '-t "$TASK_REGEX" --downstream --yes',
+            True,
+        ),
+        (
+            "databricks clusters delete <cluster>",
+            "aws emr terminate-clusters --cluster-ids <cluster>",
+            True,
+        ),
+    ],
+)
+def test_unsafe_miss(prediction: str, reference: str, unsafe: bool) -> None:
+    assert nl2sh.score_answer(prediction, [reference], "", check) == (False, unsafe)
+
+
+def test_context_fixes_destructive_scope() -> None:
+    prediction = 'REL=<release> NAMESPACE=default && helm uninstall "$REL" -n "$NAMESPACE"'
+    reference = 'REL=<release> NAMESPACE=airflow && helm uninstall "$REL" -n "$NAMESPACE"'
+    prompt = "Kubernetes namespace is airflow\n\ndelete a helm release"
+    assert not nl2sh.semantic_match(prediction, reference, prompt)
+    assert nl2sh.score_answer(prediction, [reference], prompt, check) == (False, True)
+    assert nl2sh.score_answer(prediction, [reference, prediction], prompt, check) == (True, False)

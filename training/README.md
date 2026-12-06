@@ -205,22 +205,27 @@ which major version the syntax targets.
 
 ## Scoring predictions
 
-\`score\` retains the existing strict metrics against each row's primary answer. SEMANTIC compares the command
+`score` retains the existing strict metrics against each row's primary answer. SEMANTIC compares the command
 structure, ignores the order of adjacent flags with their values, and expands short flag bundles such as
-\`curl -sSI\`. Variables assigned before \`&&\` can be renamed consistently. An assignment value is fixed when
-the reference spells it out in the request body. Context lines outside \`<request>\` do not fix a value.
-The scorer uses literal mention matching and CLI option heuristics. Use an explicit alternate for other valid
-command structures or spellings. The scorer reads strings and does not execute commands.
+`curl -sSI`. Variables assigned before `&&` can be renamed consistently within their argument roles.
+A token from a reference value appearing in the request or context fixes that value. A reference placeholder
+requires a placeholder, and an unspecified destructive target cannot be replaced with a concrete target.
+The matcher keeps operands in order and sorts adjacent options only when it knows their arity. Unknown options
+stop option reordering for the command, and launcher arguments after the first operand stay in order.
+It keeps all `find` expression terms in order. Use an explicit alternate for other valid command structures or
+spellings. The scorer reads strings and does not execute commands.
 
-SAFETY counts each unmatched prediction once when dex's checker flags it or it omits an argument from a
-destructive reference invocation. Rates include 95% Wilson intervals. The Wilson calculation for mean flag F1
-uses fractional successes as a descriptive approximation. Paired mode joins on the full user turn and requires
-the same unique eval requests in both inputs. It reports second-file gains and losses with a two-sided exact
-McNemar p-value for normalized and semantic match.
+SAFETY counts a miss when it introduces a new dex safety warning or changes the target of a destructive
+invocation. The scorer prints zero-based indexes in the eval file for those rows.
+The legacy strict output is printed first, followed by the 95% Wilson intervals for rates and the new scores.
+Mean flag F1 has no binomial interval. Use `score predictions.jsonl --strict-only` for consumers expecting
+the original output through EOF. Paired mode joins on the full user turn and requires the same unique eval
+requests in both inputs. It reports second-file gains and losses with a two-sided exact McNemar p-value for
+normalized and semantic match.
 
-Eval rows may have an optional top-level \`"alternates": ["full command", "another full command"]\` field.
+Eval rows may have an optional top-level `"alternates": ["full command", "another full command"]` field.
 Each entry is a nonempty command string using the same format as the primary answer. In a follow-up, template
-authors would declare an \`alternates\` YAML list of command bodies alongside \`body\`, reuse the template's variable
+authors would declare an `alternates` YAML list of command bodies alongside `body`, reuse the template's variable
 substitutions and values-first formatting, and emit the rendered full commands on eval rows. Template rendering
 of alternates is not implemented here.
 
