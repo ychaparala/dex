@@ -597,11 +597,11 @@ templates:
   - backfill a range, redoing runs that errored
   - backfill with reprocess failed and max {MAX_RUNS} active runs
   - backfill but reprocess failures
-  - airflow backfill reprocess max-active-runs {MAX_RUNS}
-  - how do i backfill {DAG_ID} rerunning existing runs, {MAX_RUNS} at a time?
-  - i need a backfill that redoes finished runs
-  - reprocess, not just missing dates
-  - the logic changed, redo January
+  - airflow backfill reprocess failed max-active-runs {MAX_RUNS}
+  - how do i backfill {DAG_ID} and retry its failed runs, {MAX_RUNS} at a time?
+  - i need a backfill that also redoes failed runs
+  - reprocess failed runs, not just missing dates
+  - january had failures, backfill it and redo those
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: FROM_DATE, default: '2025-01-01', samples: ['2025-03-01', '2024-11-01']}
