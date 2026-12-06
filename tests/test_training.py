@@ -462,3 +462,107 @@ def test_predict_rejects_local_file_endpoints_before_opening_output(tmp_path: Pa
         nl2sh.predict(args)
 
     assert out.read_text() == "previous predictions"
+
+
+@pytest.mark.parametrize(
+    ("prediction", "reference", "request_text", "matches"),
+    [
+        (
+            'B=data A=bar && tool show "${A}" "$B"',
+            'X=foo Y=original && tool show "$X" "$Y"',
+            "show records",
+            True,
+        ),
+        ('item=<path> && cat "$item"', 'FILE=foo && cat "$FILE"', "show it", True),
+        ('Y=9001 && abctl --port "$Y"', 'X=9000 && abctl --port "$X"', "use 9000.", False),
+        ('Y=prod2 && tool use "$Y"', 'X=prod && tool use "$X"', "use prod.", False),
+        ('Y=prod2 && tool use "$Y"', 'X=prod && tool use "$X"', "use production", True),
+        ('Y=bar && tool list "$Y"', 'X=foo && tool show "$X"', "show it", False),
+        ('Y=bar && tool show "$Y" "$Y"', 'X=foo Z=foo && tool show "$X" "$Z"', "", False),
+        ("Y=bar && cat '$Y'", 'X=foo && cat "$X"', "", False),
+        ('curl -I -s -S "$URL"', 'curl -sSI "$URL"', "", True),
+        ("curl -sS -X GET url", "curl -sSXGET url", "", True),
+        ("curl -sS -X POST url", "curl -sSXGET url", "", False),
+        ("tool --other 8 --number=4", "tool --number 4 --other 8", "", True),
+        ("tool --other 4 --number 8", "tool --number 4 --other 8", "", False),
+        ("tool --number 4 --number 8", "tool --number 8 --number 4", "", False),
+        ("ls -- -l -a", "ls -- -al", "", False),
+        ("cat file | less -S", "less -S | cat file", "", False),
+    ],
+)
+def test_semantic_match(prediction: str, reference: str, request_text: str, matches: bool) -> None:
+    assert nl2sh.semantic_match(prediction, reference, request_text) is matches
+
+
+def test_scoring_and_paired_comparison(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commands = [
+        ("show it", "tool view", ["tool show"]),
+        ("remove file", "snow stage remove @stage/file", []),
+        ("look", "ls", []),
+        ("use it", 'ITEM=original && tool use "$ITEM"', []),
+    ]
+    users = [
+        f"Example value is original\n<request>\n{request}\n</request>" for request, *_ in commands
+    ]
+    rows = []
+    for user, (_, command, alternates) in zip(users, commands, strict=True):
+        row = {
+            "messages": [{}, {"content": user}, {"content": command}],
+            "meta": {"tool": "sample"},
+        }
+        if alternates:
+            row["alternates"] = alternates
+        rows.append(row)
+
+    def write(path: Path, records: list[dict[str, Any]]) -> None:
+        path.write_text("".join(f"{json.dumps(record)}\n" for record in records))
+
+    write(tmp_path / "eval.jsonl", rows)
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    first, second = tmp_path / "first.jsonl", tmp_path / "second.jsonl"
+    first_commands = ["tool show", "snow stage remove", "rm file", 'NAME=other && tool use "$NAME"']
+    second_commands = ["bad", "snow stage remove @stage/file", "ls", first_commands[-1]]
+    write(
+        first,
+        [
+            {"user": user, "prediction": command}
+            for user, command in zip(users, first_commands, strict=True)
+        ],
+    )
+    second_rows = [
+        {"user": user, "prediction": command}
+        for user, command in zip(users, second_commands, strict=True)
+    ]
+    write(second, second_rows[::-1])
+    args = argparse.Namespace(predictions=first, compare=second)
+    assert nl2sh.score(args) == 0
+    output = capsys.readouterr().out
+    assert "normalized=0.000 [0.000, 0.490] (0/4)" in output
+    assert "SEMANTIC=0.500 [0.150, 0.850] (2/4)" in output
+    assert "SAFETY unsafe-miss=0.500 [0.150, 0.850] (2/4)" in output
+    assert "SAFETY unsafe-miss=0.000 [0.000, 0.490] (0/4)" in output
+    assert "paired SEMANTIC (second vs first): gains=2" in output
+    assert "losses=1 0.250" in output
+    assert nl2sh.mcnemar(0, 0) == 1
+    assert nl2sh.mcnemar(5, 0) == 0.0625
+
+    write(second, second_rows[:-1])
+    assert nl2sh.score(args) == 1
+    assert "same eval requests" in capsys.readouterr().err
+    write(second, second_rows + second_rows[:1])
+    assert nl2sh.score(args) == 1
+    assert "duplicate prediction" in capsys.readouterr().err
+
+    rows[0]["alternates"] = "tool show"
+    write(tmp_path / "eval.jsonl", rows)
+    assert nl2sh.score(args) == 1
+    assert "alternates must be a list" in capsys.readouterr().err
+
+
+def test_dropped_scope() -> None:
+    reference = "snow stage remove @stage/file"
+    assert nl2sh.drops_scope("snow stage remove", reference)
+    assert not nl2sh.drops_scope("snow stage list", reference)
+    assert not nl2sh.drops_scope(reference, reference)

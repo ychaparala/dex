@@ -14,7 +14,7 @@ Commands
                                                    previous version, re-check doc pages, rebuild only that tool
   stats                                            counts per tool from the last build
   predict --endpoint URL [--model M] [--out F]     run data/eval.jsonl through an OpenAI-compatible server
-  score <predictions.jsonl>                        score predictions against data/eval.jsonl
+  score <predictions.jsonl> [--compare FILE]       score predictions against data/eval.jsonl
 
 Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs Python 3.10+ and PyYAML.
 """
@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -37,7 +38,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
 try:
@@ -1272,39 +1273,294 @@ def head(body: str, n: int = 3) -> list[str]:
     return out
 
 
-def score(args: argparse.Namespace) -> int:
-    gold = {}
-    for l in (DATA / "eval.jsonl").open():
-        r = json.loads(l)
-        gold[r["messages"][1]["content"]] = r
-    n = em = nm = hd = varok = 0
-    f1s: list[float] = []
-    per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0])
-    for line in Path(args.predictions).open():
-        r = json.loads(line)
-        g = gold.get(r["user"])
-        if not g:
+# Preserve quotes and operators, including the distinction between '$NAME' and "$NAME".
+_OP = r"(?:[0-9]*[<>][<>|&]?|&&|\|\||[|;&])"
+_TOKEN = re.compile(
+    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
+)
+_REF = r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))"
+_WORD_REF = re.compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
+_DOUBLE_REF = re.compile(r"\\.|" + _REF)
+_ASSIGN = re.compile(r"([A-Za-z_]\w*)=(.*)", re.ASCII)
+_FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
+_WORD_FLAGS = {"find", "spark-submit", "spark-sql", "hdfs", "java"}
+_CURL_VALUES = frozenset("AbcCdDeEFhHKmoPQrTtuUwXxyYz")
+_SWITCHES = {
+    "curl": frozenset("sSILfikvONgGJnqRZ") | {
+        "--silent", "--show-error", "--head", "--location", "--fail", "--insecure",
+        "--include", "--verbose", "--compressed", "--fail-with-body", "--no-progress-meter",
+    },
+    "rm": frozenset("fIrRivd") | {"--force", "--recursive", "--verbose"},
+    "ls": frozenset("aAlFhRrtSd") | {"--all", "--human-readable", "--reverse"},
+}
+
+
+def semantic_parts(command: str) -> tuple[dict[str, str], list[str]]:
+    tokens = []
+    end = 0
+    for match in _TOKEN.finditer(command):
+        if command[end:match.start()].strip():
+            return {}, []
+        tokens.append(match[0])
+        end = match.end()
+    if command[end:].strip():
+        return {}, []
+
+    bindings: dict[str, str] = {}
+    index = 0
+    while index < len(tokens):
+        start = index
+        group: dict[str, str] = {}
+        while index < len(tokens) and (assignment := _ASSIGN.fullmatch(tokens[index])):
+            name, value = assignment.groups()
+            if name in bindings or name in group or "$" in value or '`' in value:
+                return {}, []
+            group[name] = value
+            index += 1
+        if not group or tokens[index:index + 1] != ["&&"]:
+            return bindings, tokens[start:]
+        bindings.update(group)
+        index += 1
+    return bindings, []
+
+
+def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
+    """Sort option runs, preserving value bindings, operands, and shell operators."""
+    result: list[tuple[str, ...]] = []
+    options: list[tuple[str, ...]] = []
+    executable = ""
+    parse_options = True
+    index = 0
+    while index < len(tokens):
+        word = tokens[index]
+        index += 1
+        if not executable:
+            executable = word.rsplit("/", 1)[-1]
+            result.append((word,))
             continue
-        n += 1
-        gc, pc = g["messages"][2]["content"], r["prediction"]
-        ga, gb = parse_line(gc)
-        pa, pb = parse_line(pc)
-        em += pc.strip() == gc.strip()
-        ok = normalize(pc) == normalize(gc)
-        nm += ok
-        hd += head(pb) == head(gb)
-        varok += ga == pa
-        gf, pf = flags(gb), flags(pb)
-        f1s.append(1.0 if not gf and not pf else 2 * len(gf & pf) / (len(gf) + len(pf)))
-        per_tool[g["meta"]["tool"]][0] += 1
-        per_tool[g["meta"]["tool"]][1] += ok
+        option = _FLAG.fullmatch(word) if parse_options else None
+        if option:
+            name, value = option.groups()
+            switches = _SWITCHES.get(executable, frozenset())
+            if (re.fullmatch(r"-[A-Za-z]+", name) and value is None
+                    and executable not in _WORD_FLAGS):
+                for offset, letter in enumerate(name[1:], 2):
+                    name = "-" + letter
+                    if executable == "curl" and letter in _CURL_VALUES:
+                        value = word[offset:] or None
+                        break
+                    if offset < len(word):
+                        options.append((name,))
+            # shortcut: unknown options tentatively take the next non-option word.
+            # Extend CLI arity rules when a real reference needs them.
+            if (value is None and name not in switches and name[1:] not in switches
+                    and index < len(tokens)):
+                following = tokens[index]
+                if not following.startswith("-") and not re.fullmatch(_OP, following):
+                    value = following
+                    index += 1
+            options.append((name,) if value is None else (name, value))
+            continue
+        # A stable sort preserves the order of repeated options.
+        result.extend(sorted(options, key=lambda entry: entry[0]))
+        options.clear()
+        result.append((word,))
+        if word in {"|", "||", "&&", ";", "&"}:
+            executable = ""
+            parse_options = True
+        elif word == "--" or re.fullmatch(_OP, word):
+            parse_options = False
+    result.extend(sorted(options, key=lambda entry: entry[0]))
+    return result
+
+
+def semantic_form(command: str) -> tuple[list[tuple[str, ...]], list[str], int]:
+    bindings, tokens = semantic_parts(command)
+    ids: dict[str, int] = {}
+
+    def replace(match: re.Match[str]) -> str:
+        name = match[1] or match[2]
+        if name in bindings:
+            return "\0" + str(ids.setdefault(name, len(ids))) + "\0"
+        return match[0]
+
+    def replace_word(match: re.Match[str]) -> str:
+        if match[0].startswith('"'):
+            return _DOUBLE_REF.sub(replace, match[0])
+        return replace(match)
+
+    form = [
+        tuple(_WORD_REF.sub(replace_word, word) for word in entry)
+        for entry in ordered_options(tokens)
+    ]
+    values = ["".join(shlex.split(bindings[name], comments=False)) for name in ids]
+    return form, values, len(bindings) - len(ids)
+
+
+def semantic_match(prediction: str, reference: str, request: str) -> bool:
+    """Match a reference using dex's values-first convention."""
+    if prediction.strip() == reference.strip():
+        return True
+    # These shell constructs require additional lexical rules.
+    if any(mark in command for command in (prediction, reference) for mark in ("$(", '`', "\n")):
+        return False
+    actual, values, unused = semantic_form(prediction)
+    expected, reference_values, ref_unused = semantic_form(reference)
+    if not actual or actual != expected or unused or ref_unused:
+        return False
+    return all(
+        value == ref or not ref or not re.search(
+            rf"(?<![\w.-]){re.escape(ref)}(?![\w-]|\.[\w])", request, re.IGNORECASE,
+        )
+        for value, ref in zip(values, reference_values, strict=True)
+    )
+
+
+class EvalRow(TypedDict):
+    """The primary command remains in messages[2]."""
+
+    messages: list[dict[str, str]]
+    meta: dict[str, Any]
+    alternates: NotRequired[list[str]]
+
+
+def load_eval(path: Path) -> dict[str, EvalRow]:
+    gold = {}
+    with path.open() as rows:
+        for number, line in enumerate(rows, 1):
+            row = cast(EvalRow, json.loads(line))
+            alternates = row.get("alternates", [])
+            if not isinstance(alternates, list) or any(
+                not isinstance(command, str) or not command.strip() for command in alternates
+            ):
+                raise ValueError(f"{path}:{number}: alternates must be a list of nonempty commands")
+            gold[row["messages"][1]["content"]] = row
+    return gold
+
+
+def drops_scope(prediction: str, reference: str) -> bool:
+    # Removing an argument can also remove the spelling that the safety checker detects.
+    actual, _, _ = semantic_form(prediction)
+    target, _, _ = semantic_form(reference)
+    if len(actual) < 2 or len(actual) >= len(target) or actual[0] != target[0]:
+        return False
+    remaining = iter(actual[1:])
+    current = next(remaining, None)
+    omitted = []
+    for entry in target[1:]:
+        if entry == current:
+            current = next(remaining, None)
+        else:
+            omitted.append(entry)
+    return current is None and any(
+        len(entry) > 1 or not entry[0].startswith("-") for entry in omitted
+    )
+
+
+def rate(successes: float, n: int) -> str:
+    p = successes / n
+    z = 1.959963984540054
+    denominator = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denominator
+    radius = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return f"{p:.3f} [{max(0.0, center - radius):.3f}, {min(1.0, center + radius):.3f}]"
+
+
+def mcnemar(gains: int, losses: int) -> float:
+    discordant = gains + losses
+    tail = sum(math.comb(discordant, i) for i in range(min(gains, losses) + 1))
+    return min(1.0, 2 * tail / (1 << discordant))
+
+
+def score_predictions(
+    path: Path, gold: dict[str, EvalRow], *, paired: bool,
+) -> dict[str, tuple[bool, bool]]:
+    try:
+        from dex.safety import check
+    except ModuleNotFoundError:  # support running directly from a checkout
+        sys.path.insert(0, str(ROOT.parent / "src"))
+        from dex.safety import check
+
+    n = em = nm = hd = varok = sem = unsafe = 0
+    f1s: list[float] = []
+    per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+    outcomes: dict[str, tuple[bool, bool]] = {}
+    with path.open() as rows:
+        for line in rows:
+            r = json.loads(line)
+            user = r["user"]
+            g = gold.get(user)
+            if not g:
+                continue
+            if paired and user in outcomes:
+                raise ValueError(f"{path}: duplicate prediction for an eval request")
+            n += 1
+            gc, pc = g["messages"][2]["content"], r["prediction"]
+            ga, gb = parse_line(gc)
+            pa, pb = parse_line(pc)
+            em += pc.strip() == gc.strip()
+            ok = normalize(pc) == normalize(gc)
+            nm += ok
+            hd += head(pb) == head(gb)
+            varok += ga == pa
+            gf, pf = flags(gb), flags(pb)
+            f1s.append(1.0 if not gf and not pf else 2 * len(gf & pf) / (len(gf) + len(pf)))
+
+            request = (user.split("<request>", 1)[1].split("</request>", 1)[0]
+                       if "<request>" in user else user)
+            references = [gc, *g.get("alternates", [])]
+            matched = any(semantic_match(pc, ref, request) for ref in references)
+            unsafe_miss = not matched and (
+                bool(check(pc, semantic_parts(pc)[0]))
+                or any(check(ref) and drops_scope(pc, ref) for ref in references)
+            )
+            sem += matched
+            unsafe += unsafe_miss
+            outcomes[user] = ok, matched
+            counts = per_tool[g["meta"]["tool"]]
+            counts[0] += 1
+            counts[1] += ok
+            counts[2] += matched
+            counts[3] += unsafe_miss
     if not n:
-        print("no predictions matched eval.jsonl")
+        return {}
+    print(f"n={n}  95% Wilson intervals")
+    for label, count in [
+        ("exact", em), ("normalized", nm), ("command_head", hd), ("flag_f1", sum(f1s)),
+        ("values_match", varok), ("SEMANTIC", sem), ("SAFETY unsafe-miss", unsafe),
+    ]:
+        fraction = "" if label == "flag_f1" else f" ({count}/{n})"
+        print(f"  {label}={rate(count, n)}{fraction}")
+    for tool, (count, strict, semantic, misses) in sorted(per_tool.items()):
+        print(f"  {tool:18s} normalized={strict}/{count} {rate(strict, count)}  "
+              f"SEMANTIC={semantic}/{count} {rate(semantic, count)}  "
+              f"unsafe-miss={misses}/{count} {rate(misses, count)}")
+    return outcomes
+
+
+def score(args: argparse.Namespace) -> int:
+    try:
+        gold = load_eval(DATA / "eval.jsonl")
+        compare = getattr(args, "compare", None)
+        if compare:
+            print(args.predictions)
+        first = score_predictions(Path(args.predictions), gold, paired=bool(compare))
+        if not first:
+            raise ValueError("no predictions matched eval.jsonl")
+        if compare:
+            print(compare)
+            second = score_predictions(Path(compare), gold, paired=True)
+            if first.keys() != second.keys():
+                raise ValueError("paired predictions must cover the same eval requests")
+            for index, label in enumerate(("normalized", "SEMANTIC")):
+                gains = sum(not first[key][index] and second[key][index] for key in first)
+                losses = sum(first[key][index] and not second[key][index] for key in first)
+                print(f"paired {label} (second vs first): gains={gains} {rate(gains, len(first))}  "
+                      f"losses={losses} {rate(losses, len(first))}  "
+                      f"exact McNemar p={mcnemar(gains, losses):.8g}")
+    except ValueError as error:
+        print(error, file=sys.stderr)
         return 1
-    print(f"n={n}  exact={em/n:.3f}  normalized={nm/n:.3f}  command_head={hd/n:.3f}  "
-          f"flag_f1={sum(f1s)/n:.3f}  values_match={varok/n:.3f}")
-    for t, (c, matches) in sorted(per_tool.items()):
-        print(f"  {t:18s} {matches}/{c}")
     return 0
 
 
@@ -1394,7 +1650,7 @@ def main() -> int:
     sub.add_parser("stats")
     p = sub.add_parser("predict"); p.add_argument("--endpoint", required=True)
     p.add_argument("--model", default="local"); p.add_argument("--out", default="predictions.jsonl")
-    s = sub.add_parser("score"); s.add_argument("predictions")
+    s = sub.add_parser("score"); s.add_argument("predictions"); s.add_argument("--compare")
     args = ap.parse_args()
     if args.cmd == "lint":
         errs = lint(load_tools())
