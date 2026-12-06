@@ -1432,13 +1432,25 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
 
 
 _TILDE_EXPANSION = "\0"
-_TILDE_PREFIX = re.compile(r"^~[^/\s'\"\\]*(?:/|$)")
+_TILDE_PREFIX = re.compile(
+    r"""(?P<boundary>^|:)~(?=[^/:\s'"\\]*(?:[/:]|$))|'[^']*'|"(?:[^"\\]|\\.)*"|\\."""
+)
 
 
 def assignment_value(raw: str) -> str:
-    value = "".join(shlex.split(raw))
-    # Quote removal must not erase whether Bash expands the tilde prefix.
-    return _TILDE_EXPANSION + value if _TILDE_PREFIX.match(raw) else value
+    # Skip quoted and escaped text before marking expandable path components.
+    marked = _TILDE_PREFIX.sub(
+        lambda match: match["boundary"] + _TILDE_EXPANSION + "~"
+        if match["boundary"] is not None else match[0],
+        raw,
+    )
+    return "".join(shlex.split(marked))
+
+
+def tilde_components(value: str) -> tuple[int, ...]:
+    return tuple(
+        index for index, component in enumerate(value.split(":")) if _TILDE_EXPANSION in component
+    )
 
 
 def semantic_form(command: str) -> tuple[list[tuple[str, ...]], dict[str, str]]:
@@ -1504,22 +1516,32 @@ def semantic_match(
         roles = aligned
     if roles.keys() != values.keys() or set(roles.values()) != reference_values.keys():
         return False
-    stated = set(_VALUE_WORDS.findall(request.casefold()))
+    prompt_tokens = _VALUE_WORDS.findall(request.casefold())
+    stated = set(prompt_tokens)
     for name, role in roles.items():
         value, ref = values[name], reference_values[role]
         if value == ref:
             continue
-        if value.startswith(_TILDE_EXPANSION) != ref.startswith(_TILDE_EXPANSION):
+        if tilde_components(value) != tilde_components(ref):
             return False
         placeholders = _PLACEHOLDER.fullmatch(value) and _PLACEHOLDER.fullmatch(ref)
-        ref_tokens = set(_VALUE_WORDS.findall(ref.casefold()))
-        required = stated & ref_tokens
+        ref_tokens = _VALUE_WORDS.findall(ref.casefold())
+        required = stated.intersection(ref_tokens)
+        exact = bool(ref_tokens) and any(
+            prompt_tokens[i:i + len(ref_tokens)] == ref_tokens
+            for i in range(len(prompt_tokens) - len(ref_tokens) + 1)
+        )
+        # In a generic CSV request, "data" can describe the contents rather
+        # than the filename. An adjacent "data csv" still fixes the name.
+        if (not exact and ref.casefold() == "data.csv"
+                and re.search(r"\bdata\s+from\s+an?\s+csv\b", request, re.IGNORECASE)):
+            required.discard("data")
         value_tokens = set(_VALUE_WORDS.findall(value.casefold()))
         if (fixed_scope and not placeholders
                 or _PLACEHOLDER.fullmatch(ref) and not placeholders
                 or any(value == other for key, other in reference_values.items() if key != role)
                 or not placeholders and (
-                    (required and required == ref_tokens) or required - value_tokens
+                    exact or required - value_tokens
                 )):
             return False
     return True
@@ -1594,10 +1616,11 @@ def scope_entries(entries: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
 
 def rm_operands(
     entries: list[tuple[str, ...]], values: dict[str, str],
-) -> Counter[tuple[str, ...]] | None:
+) -> tuple[Counter[tuple[str, ...]], bool] | None:
     """Resolve operand roles for a simple rm invocation."""
     operands: Counter[tuple[str, ...]] = Counter()
     options = True
+    recursive = False
     for entry in entries[1:]:
         word = entry[0]
         if len(entry) != 1 or re.fullmatch(_OP, word):
@@ -1606,14 +1629,22 @@ def rm_operands(
             options = False
             continue
         if options and word.startswith("-"):
-            if word not in _SWITCHES["rm"]:
-                return None
+            if word.startswith("--"):
+                if word not in _SWITCHES["rm"] and word != "--interactive":
+                    return None
+                recursive |= word == "--recursive"
+            else:
+                # Recognize interactive switches here only. Sorting them with
+                # -f in semantic matching would erase last-option-wins behavior.
+                if not re.fullmatch(r"-[frRvdiI]+", word):
+                    return None
+                recursive |= "r" in word or "R" in word
             continue
         parts = _ROLE.split(word)
         if any(role not in values for role in parts[1::2]):
             return None
         operands[tuple(values[part] if i % 2 else part for i, part in enumerate(parts))] += 1
-    return operands
+    return operands, recursive
 
 
 def destructive_scope_changed(prediction: str, reference: str) -> bool:
@@ -1633,7 +1664,9 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
         actual_counts = rm_operands(actual, values)
         target_counts = rm_operands(target, reference_values)
         if actual_counts is not None and target_counts is not None:
-            return actual_counts != target_counts
+            actual_operands, actual_recursive = actual_counts
+            target_operands, target_recursive = target_counts
+            return actual_operands != target_operands or (actual_recursive and not target_recursive)
     aligned = scope_alignment(actual, target, set())
     if aligned is not None and not aligned[1]:
         return any(

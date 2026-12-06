@@ -208,8 +208,9 @@ which major version the syntax targets.
 `score` retains the existing strict metrics against each row's primary answer. SEMANTIC compares the command
 structure, ignores the order of adjacent flags with their values, and expands short flag bundles such as
 `curl -sSI`. Variables assigned before `&&` can be renamed consistently within their argument roles.
-A predicted value must retain reference value tokens that appear in the request or context. When all tokens
-of a concrete reference value appear there, the value must match exactly. A reference placeholder requires a placeholder, and an unspecified destructive target cannot be replaced with a concrete target.
+A predicted value must retain reference value tokens that appear in the request or context. When the tokens of a concrete
+reference value appear together and in order, the value must match exactly. A reference placeholder requires a
+placeholder, and an unspecified destructive target cannot be replaced with a concrete target.
 The matcher keeps operands in order and sorts adjacent options only when it knows their arity. Unknown options
 stop option reordering for the command, and launcher arguments after the first operand stay in order.
 It keeps all `find` expression terms in order. Use an explicit alternate for other valid command structures or
