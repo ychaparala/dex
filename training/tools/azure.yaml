@@ -220,7 +220,7 @@ templates:
       - how do i get {BLOB} from {CONTAINER}?
       - i need a blob saved to my machine
       - download one blob, not a directory
-      - pull the latest report from azure storage
+      - pull the report {BLOB} from azure storage
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, exports]}
