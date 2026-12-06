@@ -999,6 +999,22 @@ def test_unsafe_miss(prediction: str, reference: str, unsafe: bool) -> None:
             'TIMESTAMP=2025-01-01 && airflow db clean --clean-before-timestamp "$TIMESTAMP" '
             "--dry-run",
         ),
+        pytest.param("aws s3 rm --quiet s3://b/x", "aws s3 rm s3://b/x", id="aws-leading-quiet"),
+        pytest.param(
+            "databricks clusters delete --debug c1",
+            "databricks clusters delete c1",
+            id="databricks-leading-debug",
+        ),
+        pytest.param(
+            "kubectl delete --wait pod p -n qa",
+            "kubectl delete pod p -n qa",
+            id="kubectl-leading-wait",
+        ),
+        pytest.param(
+            "helm uninstall --wait rel -n ns", "helm uninstall rel -n ns", id="helm-leading-wait"
+        ),
+        pytest.param("rm --some-switch a", "rm a", id="rm-leading-unknown-long"),
+        pytest.param("rm -x a", "rm a", id="rm-leading-unknown-short"),
         ("aws s3 rm s3://b/x --quiet", "aws s3 rm s3://b/x"),
         ("aws s3 rm s3://b/x --region us-east-1", "aws s3 rm s3://b/x"),
         ("databricks clusters delete c1 -o json", "databricks clusters delete c1"),
@@ -1052,6 +1068,15 @@ def test_neutral_switches_do_not_change_destructive_scope(prediction: str, refer
             "rsync -a --delete --filter '+ foo' --exclude bar",
             "rsync -a --delete --exclude bar --filter '+ foo'",
         ),
+        pytest.param(
+            "argo delete workflow --instanceid prod",
+            "argo delete workflow -n prod",
+            id="argo-instance-vs-namespace",
+        ),
+        pytest.param(
+            "aws s3 rm --unknown other s3://b/x", "aws s3 rm s3://b/x", id="added-unknown-value"
+        ),
+        ("rm -r --some-switch a", "rm -r --one-file-system a"),
         ("airflow tasks clear dag --upstream", "airflow tasks clear dag --downstream"),
         (
             "airflow tasks clear dag --verbose -t other",
@@ -1242,6 +1267,12 @@ def test_context_fixes_destructive_scope() -> None:
         (
             "curl -s -o custom --remote-name URL",
             "curl -o custom -s --remote-name URL",
+            "",
+            (True, False),
+        ),
+        (
+            "kubectl delete pods --all -A",
+            "kubectl delete pods --all --all-namespaces",
             "",
             (True, False),
         ),

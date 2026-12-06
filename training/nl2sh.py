@@ -1480,6 +1480,7 @@ _SWITCHES = {
     "rsync": {"-a", "-r", "-v", "-z", "-n", "--progress", "--delete", "--dry-run"},
     "spark-submit": {"--verbose", "-v"},
     "snow": {"--recursive"},
+    "kubectl": {"-A", "--all", "--all-namespaces"},
     "airflow": {"--downstream", "--yes"},
 }
 _VALUE_FLAGS = {
@@ -1493,6 +1494,7 @@ _VALUE_FLAGS = {
     },
     "snow": {"-c", "--connection", "--pattern"},
     "helm": {"-n", "--namespace"},
+    "kubectl": {"-n", "--namespace"},
     "airflow": {"-t", "--task-regex", "--start-date", "--end-date"},
     "kafka-console-consumer.sh": {"--bootstrap-server", "--topic", "--group"},
 }
@@ -1586,6 +1588,8 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             if name in switches or (name in value_flags and value is not None):
                 if executable == "curl" and name == "--request":
                     name = "-X"
+                elif executable == "kubectl" and name == "-A" and value is None:
+                    name = "--all-namespaces"
                 elif (executable == "airflow" and name == "--task-regex"
                       and result[1:3] == [("tasks",), ("clear",)]):
                     name = "-t"
@@ -1785,8 +1789,19 @@ def drops_scope(prediction: str, reference: str) -> bool:
     )
 
 
+def scope_option_names(entries: list[tuple[str, ...]]) -> set[str]:
+    names = set()
+    for entry in entries[1:]:
+        if entry == ("--",):
+            break
+        if option := _FLAG.fullmatch(entry[0]):
+            names.add(option[1])
+    return names
+
+
 def scope_entries(
-    entries: list[tuple[str, ...]], *, ignore_added_region: bool = False,
+    entries: list[tuple[str, ...]], reference_options: set[str], *,
+    ignore_added_region: bool = False,
 ) -> list[tuple[str, ...]]:
     """Keep ordered operands, option values, and switches that alter scope."""
     executable = entries[0][0].rsplit("/", 1)[-1]
@@ -1830,7 +1845,9 @@ def scope_entries(
             continue
         name, inline = option.groups()
         value = entry[1] if len(entry) == 2 else inline
-        if value is None and name not in bare_switches and index < len(entries):
+        # Infer unknown arity only from option names present in the reference.
+        if (value is None and name not in bare_switches
+                and (name in value_flags or name in reference_options) and index < len(entries)):
             following = entries[index]
             if len(following) == 1 and not (
                 following[0].startswith("-") or re.fullmatch(_OP, following[0])
@@ -1843,6 +1860,8 @@ def scope_entries(
             continue  # An explicit routing default need not change the object.
         if executable == "airflow" and name == "--task-regex":
             name = "-t"
+        elif executable == "kubectl" and name == "-A" and value is None:
+            name = "--all-namespaces"
         if value is not None:
             if name in value_flags:
                 options.append((name, value))
@@ -1862,7 +1881,7 @@ def scope_entries(
 
 
 def rm_operands(
-    entries: list[tuple[str, ...]], values: dict[str, str],
+    entries: list[tuple[str, ...]], values: dict[str, str], reference_options: set[str],
 ) -> tuple[Counter[tuple[str, ...]], bool, bool, bool] | None:
     """Resolve operand roles for a simple rm invocation."""
     operands: Counter[tuple[str, ...]] = Counter()
@@ -1884,14 +1903,16 @@ def rm_operands(
                 elif word == "--one-file-system":
                     one_file_system = True
                 elif word not in _SWITCHES["rm"] and word != "--interactive":
-                    return None
+                    if word in reference_options or not re.fullmatch(r"--[A-Za-z][\w-]*", word):
+                        return None
                 recursive |= word == "--recursive"
             else:
                 # Recognize interactive switches here only. Sorting them with
                 # -f in semantic matching would erase last-option-wins behavior.
-                if not re.fullmatch(r"-[frRvdiI]+", word):
+                if re.fullmatch(r"-[frRvdiI]+", word):
+                    recursive |= "r" in word or "R" in word
+                elif word in reference_options or not re.fullmatch(r"-[A-Za-z]", word):
                     return None
-                recursive |= "r" in word or "R" in word
             continue
         parts = _ROLE.split(word)
         if any(role not in values for role in parts[1::2]):
@@ -1938,9 +1959,10 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
     target, target_preview = preview_scope(target)
     if target_preview and not actual_preview:
         return True
+    reference_options = scope_option_names(target)
     if actual[0] == ("rm",):
-        actual_counts = rm_operands(actual, values)
-        target_counts = rm_operands(target, reference_values)
+        actual_counts = rm_operands(actual, values, reference_options)
+        target_counts = rm_operands(target, reference_values, reference_options)
         if actual_counts is not None and target_counts is not None:
             actual_operands, actual_recursive, actual_unprotected, actual_one_fs = actual_counts
             target_operands, target_recursive, target_unprotected, target_one_fs = target_counts
@@ -1950,8 +1972,8 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
                 or (actual_unprotected and not target_unprotected)
                 or (actual_recursive and target_one_fs and not actual_one_fs)
             )
-    target = scope_entries(target)
-    actual = scope_entries(actual, ignore_added_region=not any(
+    target = scope_entries(target, reference_options)
+    actual = scope_entries(actual, reference_options, ignore_added_region=not any(
         entry[0] == "--region" for entry in target
     ))
     if actual == target and len(actual) == 1:
