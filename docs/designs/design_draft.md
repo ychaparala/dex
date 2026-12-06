@@ -333,6 +333,11 @@ If PyPI declines the request, E keeps the same promise without one. The training
 model that small would need neither and would cut latency. D is not planned, because it breaks the offline promise.
 The model packages ship wheels only, never an sdist.
 
+**Decision (maintainer):** B, with E as the first release: PyPI grants an increase only after a release under the
+limit, so v0 ships the split parts and later versions ship the single file once the increase is granted. The build
+is `training/package/package_model.py` and the steps are in `docs/releasing-the-model.md`. The current Q4_K_M has one
+tensor over 100 MB, which `gguf-split` can't cut; `model-under-pypi-limit.md` has the options.
+
 `dex-model` installs the GGUF as package data; `engine.py` finds it with `importlib.resources`, and `DEX_MODEL`
 overrides it. Its version is pinned exactly by `dex-cli`, because the prompt contract and the model are trained
 together.

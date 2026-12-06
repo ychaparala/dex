@@ -10,7 +10,8 @@ itself.
 `llama-gguf-split` cuts only between tensors. In `dex-Q4_K_M.gguf` the tied token embedding (`token_embd`, 151,936 x
 896 at Q8_0) is one 144 MB tensor, so one part is always about 144 MB (`--dry-run --split-max-size 95M`: parts of 5,
 144, 94, 93 and 59 MB). `package_model.py` refuses to write any wheel then. Choices, for the maintainer (each changes
-the shipped model or the release path, so it needs a design note under the design gate):
+the shipped model or the release path; the design note is
+[designs/model-under-pypi-limit.md](designs/model-under-pypi-limit.md)):
 
 1. Quantize `token_embd` smaller (`llama-quantize --token-embedding-type q5_K`: about 94 MB), then re-run the eval.
 2. Release a small first `dex-model` (for example a tiny placeholder) so PyPI can grant the size increase, then ship
