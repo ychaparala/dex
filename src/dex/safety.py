@@ -72,10 +72,24 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b" rf"|\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
+    # The file curl or wget wrote runs later in the line: by an interpreter, as ./f, or
+    # after chmod +x. The first lookahead captures the -o/-O file, the second the run.
+    (
+        "download and run",
+        ("curl", "wget"),
+        rf"\b(?:curl|wget)\b(?={_ARGS}\s-\w*[oO]\s+[\"']?([^\s;&\"']+)[\"']?)"
+        rf"(?={_ARGS}(?:&&|[;&|])\s*(?:chmod\s+\S+\s+[\"']?(?:\./)?\1[\"']?\s*(?:&&|[;&|])\s*)?"
+        rf"(?:sudo\s+)?(?:(?:sh|bash|zsh|source|\.)\s+)?[\"']?(?:\./)?\1(?![\w./-]))",
+    ),
+    (
+        "process substitution into a shell",
+        ("<(",),
+        rf"{_START}(?:sh|bash|zsh|source|\.)\s*<\(\s*(?:curl|wget)\b",
+    ),
     (
         "sync --delete",
         ("sync",),
-        r"\b(?:rsync|sync)\b.*\s--(?:delete[\w-]*|remove-source-files)(?=\s|=|$)",
+        r"\b(?:rsync|sync)\b.*\s--(?:del(?:ete[\w-]*)?|remove-source-files)(?=\s|=|$)",
     ),
     (
         "rclone sync, move or delete",
