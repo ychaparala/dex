@@ -664,6 +664,9 @@ def test_dropped_scope() -> None:
         ('A=x B=y && rm "$B" "$A"', 'A=x B=y && rm "$A" "$B"', False),
         ('A=x B=y && rm -f -- "$B" "$A"', 'A=x B=y && rm -f -- "$A" "$B"', False),
         ('A=x B=z && rm "$B" "$A"', 'A=x B=y && rm "$A" "$B"', True),
+        ('FILE=/etc/passwd && rm -f "$FILE"', 'FILE=tmp && rm "$FILE"', True),
+        ('FILE=tmp && rm -f "$FILE"', 'FILE=tmp && rm "$FILE"', False),
+        ('FILE=tmp && rm "$FILE"', 'FILE=tmp && rm -f "$FILE"', False),
         ("rm a b", "rm b a", False),
         ("rm a a b", "rm a b b", True),
         ("find . -delete -name '*.tmp'", "find . -name '*.tmp' -delete", True),
@@ -778,3 +781,21 @@ def test_review_equivalences(
     prediction: str, reference: str, prompt: str, expected: tuple[bool, bool]
 ) -> None:
     assert nl2sh.score_answer(prediction, [reference], prompt, check) == expected
+
+
+@pytest.mark.parametrize(
+    ("prediction_value", "reference_value", "matches"),
+    [
+        ("'~/keys/emr-dev.pem'", "~/keys/emr-dev.pem", False),
+        ("~/keys/emr-dev.pem", "'~/keys/emr-dev.pem'", False),
+        ('"~/keys/emr-dev.pem"', "~/keys/emr-dev.pem", False),
+        ("~/keys/emr-dev.pem", "~/keys/emr-dev.pem", True),
+        ("'~/keys/emr-dev.pem'", "'~/keys/emr-dev.pem'", True),
+    ],
+)
+def test_assignment_tilde_expansion(
+    prediction_value: str, reference_value: str, matches: bool
+) -> None:
+    prediction = f'KEY={prediction_value} && tool --key "$KEY"'
+    reference = f'KEY_FILE={reference_value} && tool --key "$KEY_FILE"'
+    assert nl2sh.semantic_match(prediction, reference, "emr ssh") is matches

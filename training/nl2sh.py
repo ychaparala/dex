@@ -1431,6 +1431,16 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     return result
 
 
+_TILDE_EXPANSION = "\0"
+_TILDE_PREFIX = re.compile(r"^~[^/\s'\"\\]*(?:/|$)")
+
+
+def assignment_value(raw: str) -> str:
+    value = "".join(shlex.split(raw))
+    # Quote removal must not erase whether Bash expands the tilde prefix.
+    return _TILDE_EXPANSION + value if _TILDE_PREFIX.match(raw) else value
+
+
 def semantic_form(command: str) -> tuple[list[tuple[str, ...]], dict[str, str]]:
     bindings, tokens = semantic_parts(command)
 
@@ -1447,7 +1457,7 @@ def semantic_form(command: str) -> tuple[list[tuple[str, ...]], dict[str, str]]:
         tuple(_WORD_REF.sub(replace_word, word) for word in entry)
         for entry in ordered_options(tokens)
     ]
-    values = {name: "".join(shlex.split(value)) for name, value in bindings.items()}
+    values = {name: assignment_value(value) for name, value in bindings.items()}
     return form, values
 
 
@@ -1499,6 +1509,8 @@ def semantic_match(
         value, ref = values[name], reference_values[role]
         if value == ref:
             continue
+        if value.startswith(_TILDE_EXPANSION) != ref.startswith(_TILDE_EXPANSION):
+            return False
         placeholders = _PLACEHOLDER.fullmatch(value) and _PLACEHOLDER.fullmatch(ref)
         ref_tokens = set(_VALUE_WORDS.findall(ref.casefold()))
         required = stated & ref_tokens
@@ -1620,8 +1632,8 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
     if actual[0] == ("rm",):
         actual_counts = rm_operands(actual, values)
         target_counts = rm_operands(target, reference_values)
-        if actual_counts is not None and actual_counts == target_counts:
-            return False
+        if actual_counts is not None and target_counts is not None:
+            return actual_counts != target_counts
     aligned = scope_alignment(actual, target, set())
     if aligned is not None and not aligned[1]:
         return any(
