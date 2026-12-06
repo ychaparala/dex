@@ -114,7 +114,7 @@ templates:
       - how do i pass a date to my script in an emr spark step?
       - i need {SCRIPT} run on emr for {RUN_DATE}
       - spark step with arguments for the script, not spark conf
-      - rerun yesterday's partition as an emr step
+      - rerun the {RUN_DATE} partition as an emr step
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
       - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://etl-artifacts/pyspark/load_orders.py]}
@@ -584,7 +584,7 @@ templates:
       - which emr clusters ended after {SINCE}?
       - i need recently terminated clusters
       - terminated, not active
-      - find yesterday's cluster id after it shut down
+      - find the id of a cluster created after {SINCE} that has shut down
     vars:
       - {name: SINCE, default: 2025-01-01T00:00:00, samples: [2025-06-01T00:00:00, 2024-11-15T00:00:00]}
     body: aws emr list-clusters --terminated --created-after "$SINCE" --query 'Clusters[].[Id,Name,Status.State]' --output table

@@ -521,7 +521,7 @@ templates:
   - how do i rerun some tasks over a date range?
   - i need {TASK_REGEX} cleared between {START_DATE} and {END_DATE}
   - clear matching tasks in a window, failed or not, no downstream
-  - rerun tasks matching {TASK_REGEX} for last week
+  - rerun tasks matching {TASK_REGEX} from {START_DATE} through {END_DATE}
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: TASK_REGEX, default: ^load_, samples: [transform_sales, extract_.*, ^dbt_]}
@@ -542,7 +542,7 @@ templates:
   - how do i retry only the failed tasks of a dag?
   - i need failed tasks in {DAG_ID} since {START_DATE} rerun
   - only failed task instances, not everything
-  - retry what broke since monday
+  - retry what broke since {START_DATE}
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: START_DATE, default: '2025-06-01', samples: ['2025-05-20', '2025-01-01']}
