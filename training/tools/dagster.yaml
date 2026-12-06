@@ -134,9 +134,9 @@ templates:
   - launch dagster webserver on port {PORT}
   - dagster dev -m {MODULE} -p {PORT}
   - how do i run dagster dev for {MODULE} on port {PORT}?
-  - i need the dagster ui on another port
+  - i need the dagster ui on port {PORT} instead
   - module and port, not a file
-  - port 3000 is taken, start dagster elsewhere
+  - port 3000 is taken, start dagster on {PORT}
   vars:
   - {name: MODULE, default: my_project.definitions, samples: [analytics.defs, etl_pipelines]}
   - {name: PORT, default: '3000', samples: ['3001', '8080']}

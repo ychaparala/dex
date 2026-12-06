@@ -178,7 +178,7 @@ templates:
   - dbt run --target {TARGET}
   - how do i run dbt against {TARGET}?
   - i need models built in {TARGET}
-  - another target, not my default
+  - target {TARGET}, not my default
   - deploy the models to {TARGET}
   vars:
   - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
@@ -195,7 +195,7 @@ templates:
   - run {MODEL} on target {TARGET}
   - dbt run {MODEL} --target {TARGET}
   - how do i build only {MODEL} in {TARGET}?
-  - i need one dbt model run on another target
+  - i need one dbt model run on the {TARGET} target
   - one model on {TARGET}, not everything
   - hotfix {MODEL} in {TARGET} alone
   vars:

@@ -118,10 +118,10 @@ templates:
   - abctl install with a custom port
   - airbyte local on {PORT}
   - abctl --port {PORT}
-  - how do i install airbyte when port 8000 is already taken?
+  - how do i install airbyte on port {PORT} since 8000 is already taken?
   - i need airbyte on port {PORT} and no browser popping up
-  - local airbyte install on a custom port, headless
-  - put the local airbyte ui on another port on a remote box
+  - local airbyte install on port {PORT}, headless
+  - put the local airbyte ui on port {PORT} on a remote box
   vars:
   - {name: PORT, default: '8000', samples: ['8001', '9000']}
   body: abctl local install --port "$PORT" --no-browser

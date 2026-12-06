@@ -92,7 +92,7 @@ templates:
   - prefect server --port {PORT}
   - how do i serve prefect on port {PORT} for other machines?
   - i need prefect listening on all interfaces
-  - custom host and port, not the default
+  - custom host and port {PORT}, not the default
   - expose the prefect server on the team vm
   vars:
   - {name: PORT, default: '4200', samples: ['4201', '8080']}

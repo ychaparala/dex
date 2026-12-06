@@ -66,10 +66,10 @@ templates:
       - submit spark job to emr in {REGION}
       - push a spark step to the cluster under another account profile
       - emr add-steps --profile --region
-      - how do i add an emr step using a different aws profile?
+      - how do i add an emr step using the {PROFILE} aws profile?
       - i need the spark step sent with profile {PROFILE} in {REGION}
       - spark step but with an explicit profile and region
-      - the cluster is in another account, submit the step with that profile
+      - the cluster is in another account, submit the step with profile {PROFILE}
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT, j-3UN6WX5RRO2AG]}
       - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/dedupe.py]}
@@ -562,9 +562,9 @@ templates:
       - what emr clusters does the {PROFILE} account have running
       - emr clusters --region {REGION} --profile {PROFILE}
       - which emr clusters run in {REGION} under {PROFILE}?
-      - i need active clusters in another account
-      - another region and profile, not my default
-      - the staging account may have clusters left on
+      - i need active clusters in the {PROFILE} account
+      - profile {PROFILE} in {REGION}, not my default
+      - the {PROFILE} account may have clusters left on
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, etl], ctx: aws_profile}
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1, eu-central-1], ctx: aws_region}
