@@ -250,7 +250,7 @@ templates:
       - how do i use {PROFILE} in {REGION} for this shell?
       - i need aws profile and region env vars set
       - env vars for this shell, not the config file
-      - work in the staging account in this terminal
+      - work in the {PROFILE} account in this terminal
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
@@ -502,7 +502,7 @@ templates:
       - where does {PATTERN} show up in {LOG_GROUP}?
       - i need matching messages across all streams
       - search events, don't tail
-      - find every timeout in the log group
+      - find every {PATTERN} in the log group
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
       - {name: PATTERN, default: ERROR, samples: [Exception, OutOfMemory]}

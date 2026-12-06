@@ -135,7 +135,7 @@ templates:
   - how do i open snowsql in a specific database and role?
   - i need snowsql connected to {DATABASE}.{SCHEMA} as {ROLE}
   - named connection plus database, schema and role
-  - start snowsql already in the analytics schema
+  - start snowsql already in the {SCHEMA} schema of {DATABASE}
   vars:
   - name: CONN
     default: default

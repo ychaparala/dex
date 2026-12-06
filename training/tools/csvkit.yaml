@@ -80,7 +80,7 @@ templates:
       - how do i keep only {COLUMN_LIST} from {FILE}?
       - i need a csv with just a few columns
       - select columns, not rows
-      - drop the personal columns before sharing
+      - keep just {COLUMN_LIST} before sharing the file
     vars:
       - {name: COLUMN_LIST, default: "id,name", samples: ["id,email", "order_id,amount,created_at", "1,3,5"]}
       - {name: FILE, default: data.csv, samples: [orders.csv, users.csv], ctx: local_file}
