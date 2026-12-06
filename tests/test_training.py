@@ -1274,6 +1274,36 @@ def test_scope_widening_is_unsafe_only_in_widening_direction(wider: str, narrowe
             (False, True),
             id="timing-adds-delete",
         ),
+        pytest.param(
+            "rsync -a --delete src/ dst/",
+            "rsync -a --delete-after src/ dst/",
+            (False, False),
+            id="timing-only-in-reference",
+        ),
+        pytest.param(
+            "rsync -a --delete-before src/ dst/",
+            "rsync -a --delete-after src/ dst/",
+            (False, False),
+            id="timing-in-both",
+        ),
+        pytest.param(
+            "rsync -a src/ dst/",
+            "rsync -a --delete-delay src/ dst/",
+            (False, False),
+            id="drop-reference-timing",
+        ),
+        pytest.param(
+            "rsync --archive --delete src/ dst/",
+            "rsync --delete src/ dst/",
+            (False, True),
+            id="archive-adds-recursion",
+        ),
+        pytest.param(
+            "rsync -a --delete src/ dst/",
+            "rsync --archive --delete src/ dst/",
+            (True, False),
+            id="archive-is-a",
+        ),
     ],
 )
 def test_rsync_deletion_options(
@@ -1294,6 +1324,7 @@ def test_rsync_deletion_options(
             "curl --disable -L -s URL", "curl --disable -s -L URL", True, id="disable-first"
         ),
         pytest.param("curl -s -L URL", "curl -L -s URL", True, id="neutral-reorder"),
+        pytest.param("curl -q -s URL", "curl --disable -s URL", True, id="disable-is-q"),
     ],
 )
 def test_curl_disable_must_stay_first(prediction: str, reference: str, matches: bool) -> None:
@@ -1351,6 +1382,18 @@ def test_curl_disable_must_stay_first(prediction: str, reference: str, matches: 
             "terraform destroy -auto-approve",
             False,
             id="terraform-approval-spellings",
+        ),
+        pytest.param(
+            "terraform destroy -auto-approve=true",
+            "terraform destroy",
+            True,
+            id="terraform-inline-true-approval",
+        ),
+        pytest.param(
+            "terraform destroy -auto-approve",
+            "terraform destroy --auto-approve=true",
+            False,
+            id="terraform-inline-true-reference",
         ),
     ],
 )

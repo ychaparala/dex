@@ -1477,7 +1477,7 @@ _SWITCHES = {
     },
     "rm": {"-" + flag for flag in "frRvd"} | {"--force", "--recursive", "--verbose"},
     "ls": {"-" + flag for flag in "alFhRd"} | {"--all", "--human-readable", "--reverse"},
-    "rsync": {"-a", "-r", "-v", "-z", "-n", "--progress", "--delete", "--dry-run"},
+    "rsync": {"-a", "--archive", "-r", "-v", "-z", "-n", "--progress", "--delete", "--dry-run"},
     "spark-submit": {"--verbose", "-v"},
     "snow": {"--recursive"},
     "kubectl": {"-A", "--all", "--all-namespaces"},
@@ -1566,7 +1566,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             continue
         if (executable == "curl" and word in _CURL_FIRST_ONLY
                 and result[-1] is executable_entry and not options):
-            result.append((word,))  # Pinned first; elsewhere it is an unknown barrier.
+            result.append(("-q",))  # Pinned first; elsewhere it is an unknown barrier.
             continue
         option = _FLAG.fullmatch(word) if parse_options and executable != "find" else None
         if option:
@@ -1598,6 +1598,8 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
                     name = "-X"
                 elif executable == "kubectl" and name == "-A" and value is None:
                     name = "--all-namespaces"
+                elif executable == "rsync" and name == "--archive":
+                    name = "-a"
                 elif (executable == "airflow" and name == "--task-regex"
                       and result[1:3] == [("tasks",), ("clear",)]):
                     name = "-t"
@@ -1805,7 +1807,10 @@ _RECURSIVE_SHORT = {
     "hdfs": {"-r", "-R"}, "hadoop": {"-r", "-R"}, "kubectl": {"-R"}, "mc": {"-r"},
     "s3cmd": {"-r"}, "rsync": {"-r", "-R"},
 }
-# Per the rsync 3.3 manual these only choose when --delete (which they imply) runs.
+# These only choose when --delete (which they imply) runs. --del is an ambiguous prefix in real
+# rsync; reading it as a timing flag is conservative because it still counts as deletion.
+# Go's strconv.ParseBool true spellings, which terraform's flag parser accepts.
+_TERRAFORM_TRUE = {"1", "t", "T", "TRUE", "true", "True"}
 _RSYNC_DELETE_TIMING = {"--del", "--delete-before", "--delete-during", "--delete-after", "--delete-delay"}
 
 
@@ -1865,12 +1870,15 @@ def scope_entries(
     elif executable == "rsync":
         # -a is -rlptgoD, except that --files-from turns off its implied -r.
         if not any(entry[0].startswith("--files-from") for entry in entries):
-            widening_flags["-a"] = "-r"
-        # --delete-excluded drops exclude protection from deletion and implies --delete.
+            widening_flags.update({"-a": "-r", "--archive": "-r"})
+        # --delete-excluded drops exclude protection from deletion and implies --delete. Listing it
+        # here makes it a bare switch, so arity inference never swallows the next operand.
         # --force deletes non-empty directories replaced by files, and
         # --remove-source-files deletes sender files: both widen what is deleted.
         widening_flags.update({name: name for name in ("--delete-excluded", "--force", "--remove-source-files")})
     bare_switches = scope_switches | widening_flags.keys() | protecting_flags | _SWITCHES.get(executable, set())
+    if executable == "rsync":
+        bare_switches |= _RSYNC_DELETE_TIMING  # Never take the next operand as a value.
     widened: set[str] = set()
     protections: set[str] = set()
     operands = [entries[0]]
@@ -1903,6 +1911,8 @@ def scope_entries(
             continue  # Changes response formatting only.
         if executable == "aws" and name == "--region" and ignore_added_region:
             continue  # An explicit routing default need not change the object.
+        if executable == "terraform" and name in widening_flags and inline in _TERRAFORM_TRUE:
+            value = None  # -auto-approve=true is -auto-approve, not an operand.
         if executable == "airflow" and name == "--task-regex":
             name = "-t"
         if executable == "rsync" and value is None and (
