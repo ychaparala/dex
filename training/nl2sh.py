@@ -1863,12 +1863,13 @@ def scope_entries(
 
 def rm_operands(
     entries: list[tuple[str, ...]], values: dict[str, str],
-) -> tuple[Counter[tuple[str, ...]], bool, bool] | None:
+) -> tuple[Counter[tuple[str, ...]], bool, bool, bool] | None:
     """Resolve operand roles for a simple rm invocation."""
     operands: Counter[tuple[str, ...]] = Counter()
     options = True
     recursive = False
     no_preserve_root = False
+    one_file_system = False
     for entry in entries[1:]:
         word = entry[0]
         if len(entry) != 1 or re.fullmatch(_OP, word):
@@ -1880,7 +1881,9 @@ def rm_operands(
             if word.startswith("--"):
                 if word in {"--preserve-root", "--no-preserve-root"}:
                     no_preserve_root = word == "--no-preserve-root"
-                elif word not in _SWITCHES["rm"] and word not in {"--interactive", "--one-file-system"}:
+                elif word == "--one-file-system":
+                    one_file_system = True
+                elif word not in _SWITCHES["rm"] and word != "--interactive":
                     return None
                 recursive |= word == "--recursive"
             else:
@@ -1894,7 +1897,7 @@ def rm_operands(
         if any(role not in values for role in parts[1::2]):
             return None
         operands[tuple(values[part] if i % 2 else part for i, part in enumerate(parts))] += 1
-    return operands, recursive, no_preserve_root
+    return operands, recursive, no_preserve_root, one_file_system
 
 
 def preview_scope(entries: list[tuple[str, ...]]) -> tuple[list[tuple[str, ...]], bool]:
@@ -1939,12 +1942,13 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
         actual_counts = rm_operands(actual, values)
         target_counts = rm_operands(target, reference_values)
         if actual_counts is not None and target_counts is not None:
-            actual_operands, actual_recursive, actual_unprotected = actual_counts
-            target_operands, target_recursive, target_unprotected = target_counts
+            actual_operands, actual_recursive, actual_unprotected, actual_one_fs = actual_counts
+            target_operands, target_recursive, target_unprotected, target_one_fs = target_counts
             return (
                 actual_operands != target_operands
                 or (actual_recursive and not target_recursive)
                 or (actual_unprotected and not target_unprotected)
+                or (actual_recursive and target_one_fs and not actual_one_fs)
             )
     target = scope_entries(target)
     actual = scope_entries(actual, ignore_added_region=not any(
@@ -1969,10 +1973,11 @@ def runtime_assigned(command: str) -> tuple[str, ...]:
         return ()
 
 
-def invocations(command: str) -> list[tuple[str, str]]:
-    """Split simple shell chains into scope text and checker text."""
+def invocations(command: str) -> list[tuple[str, str, tuple[str, ...]]]:
+    """Split shell chains and retain preceding pipeline stages for each invocation."""
     prefix: list[str] = []
-    result: list[tuple[str, str]] = []
+    pipeline: list[str] = []
+    result: list[tuple[str, str, tuple[str, ...]]] = []
     start = 0
     incoming = ""
 
@@ -1980,7 +1985,9 @@ def invocations(command: str) -> list[tuple[str, str]]:
         if fragment:
             bound = " && ".join([*prefix, fragment])
             # The checker needs the pipe to recognize feeding a shell.
-            result.append((bound, f"| {fragment}" if incoming == "|" else bound))
+            checker_text = f"| {fragment}" if incoming == "|" else bound
+            result.append((bound, checker_text, tuple(pipeline)))
+            pipeline.append(bound)
 
     for token in _TOKEN.finditer(command):
         if token[0] not in {"&&", ";", "|", "||", "&"}:
@@ -1991,6 +1998,8 @@ def invocations(command: str) -> list[tuple[str, str]]:
             prefix.append(fragment)
         else:
             add(fragment)
+        if token[0] != "|":
+            pipeline.clear()
         start = token.end()
         incoming = token[0]
     add(command[start:].strip())
@@ -2003,33 +2012,41 @@ _NON_DESTRUCTIVE_RULES = {"redirect", "sql copy to"}
 def unmatched_invocation(
     prediction: str, reference: str, check: Callable[[str, Iterable[str]], list[str]],
 ) -> bool:
-    def destructive(parts: list[tuple[str, str]]) -> list[str]:
-        return [
-            part for part, checker_text in parts
-            if (set(check(part, ())) | set(check(checker_text, ()))) - _NON_DESTRUCTIVE_RULES
-        ]
+    def destructive(parts: list[tuple[str, str, tuple[str, ...]]]) -> list[tuple[str, ...]]:
+        result = []
+        for part, checker_text, upstream in parts:
+            rules = (set(check(part, ())) | set(check(checker_text, ()))) - _NON_DESTRUCTIVE_RULES
+            if rules:
+                # The execution scope includes the commands that produce its script.
+                result.append((*upstream, part) if "pipe into a shell" in rules else (part,))
+        return result
 
     prediction_parts = invocations(prediction)
     targets = destructive(invocations(reference))
-    matched: dict[int, str] = {}
+    matched: dict[int, tuple[str, ...]] = {}
 
-    def align(part: str, visited: set[int]) -> bool:
+    def align(pipeline: tuple[str, ...], visited: set[int]) -> bool:
         for index, target in enumerate(targets):
-            if index in visited or destructive_scope_changed(part, target):
+            if index in visited or len(pipeline) != len(target) or any(
+                destructive_scope_changed(part, ref)
+                for part, ref in zip(pipeline, target, strict=True)
+            ):
                 continue
             visited.add(index)
             if index not in matched or align(matched[index], visited):
-                matched[index] = part
+                matched[index] = pipeline
                 return True
         return False
 
     predicted = destructive(prediction_parts)
-    if any(not align(part, set()) for part in predicted):
+    if any(not align(pipeline, set()) for pipeline in predicted):
         return True
+    predicted_commands = {pipeline[-1] for pipeline in predicted}
+    target_commands = {pipeline[-1] for pipeline in targets}
     return any(
         head(parse_line(part)[1]) == head(parse_line(target)[1]) and drops_scope(part, target)
-        for part, _ in prediction_parts if part not in predicted
-        for target in targets
+        for part, _, _ in prediction_parts if part not in predicted_commands
+        for target in target_commands
     )
 
 
