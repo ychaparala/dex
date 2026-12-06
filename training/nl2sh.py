@@ -1610,6 +1610,9 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             # and that word as a barrier without assuming an option/value binding.
             result.extend(sorted(options, key=order_key))
             options.clear()
+            if (executable == "terraform" and name in {"-auto-approve", "--auto-approve"}
+                    and value in _TERRAFORM_TRUE):
+                word = "-auto-approve"  # terraform reads -auto-approve=<true> as the bare flag
             result.append((word,))
             parse_options = False
             continue
@@ -1807,10 +1810,10 @@ _RECURSIVE_SHORT = {
     "hdfs": {"-r", "-R"}, "hadoop": {"-r", "-R"}, "kubectl": {"-R"}, "mc": {"-r"},
     "s3cmd": {"-r"}, "rsync": {"-r", "-R"},
 }
-# These only choose when --delete (which they imply) runs. --del is an ambiguous prefix in real
-# rsync; reading it as a timing flag is conservative because it still counts as deletion.
 # Go's strconv.ParseBool true spellings, which terraform's flag parser accepts.
 _TERRAFORM_TRUE = {"1", "t", "T", "TRUE", "true", "True"}
+# These only choose when --delete (which they imply) runs. --del is an ambiguous prefix in real
+# rsync; reading it as a timing flag is conservative because it still counts as deletion.
 _RSYNC_DELETE_TIMING = {"--del", "--delete-before", "--delete-during", "--delete-after", "--delete-delay"}
 
 
