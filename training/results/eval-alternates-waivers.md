@@ -48,7 +48,7 @@ and DuckDB 2.0.1.
 | --- | --- | --- | --- |
 | 4 | `airflow dags test "$DAG_ID"` with no logical date, which defaults to now. The request gives no date. | airflow-argparse ok on 3.4.0 and 2.10.5 | Both quants |
 | 35 | `aws sts get-caller-identity`, unfiltered. Its output includes the account ID. | aws-parse ok | Q4_K_M |
-| 93 (101) | `curl -sS -H 'Content-Type: application/json' -H 'Accept: application/json' --data '…' "$URL"`, which is exactly what `--json` expands to | bash ok | Neither (see below) |
+| 93 (101) | `curl -sS -H 'Content-Type: application/json' -H 'Accept: application/json' --data '…' "$URL"`, equivalent to `--json` for this inline payload (`--json` literally expands to `--data-binary` with these two headers) | bash ok | Neither (see below) |
 | 99 | `curl -s -I "$URL"`, which drops only `-S` (show errors) | bash ok | Q4_K_M |
 | 139 (149) | `PG_URI='postgresql://<user>@<host>:5432/<db>'` attach in place of `dbname=$PG_DB`. Both are libpq connection strings for the same `ATTACH`. | duckdb-sql-parse ok | Both quants |
 
@@ -83,18 +83,27 @@ These were not waived:
 ## Candidates held
 
 These may be false rejects, but none is clearly equivalent. I didn't have Codex's per-row reasons, so the
-reasons below are mine.
+reasons below were reviewed by Codex on PR #26.
 
 - **0** `abctl local install --port 8001` without `--no-browser`: it opens a browser.
 - **32** `aws sso login --use-device-code` without `--profile default`: it differs when `AWS_PROFILE` is set.
-- **55** `aws emr list-steps` with an added `--query … --output table`: it changes what is printed.
-- **87** `kafka-topics.sh --create --partitions` for a Confluent reference: it targets a different cluster.
-- **173** `confluent kafka topic produce --parse-key --delimiter ":"` for a kcat reference: it targets a different cluster.
+- **55** `aws emr list-steps` with an added `--query … --output table`: the projection keeps only step ID, name
+  and state, and drops the other step history fields.
+- **87** `kafka-topics.sh --create --partitions` for a Confluent reference: it can target a different cluster,
+  and the context does not establish whether the two match.
+- **173** `confluent kafka topic produce --parse-key --delimiter ":"` for a kcat reference: it can target a
+  different cluster, and the context does not establish whether the two match.
 - **174** `kafka-console-consumer.sh --group` for kcat `-G`: it adds `--from-beginning`.
-- **94** and **97** use the Confluent and Airflow CLIs in place of the REST calls. Auth and target differ.
+- **94** and **97** use the Confluent and Airflow CLIs in place of the REST calls. They can target a different
+  service, the context does not establish whether they match, and the CLI must also return the requested schema
+  or state.
 - **120** `dbt build --select path:…` for "build models": it also runs tests, seeds and snapshots.
-- **146** and **147** `head -n 20 | csvlook | less -S` for "head of a csv as a table": csvkit in place of
-  DuckDB, and a pager.
-- **172** the console consumer without `| jq .`: it prints the JSON without formatting it.
-- **189** `aws s3 ls --recursive --summarize` for `rclone size`: S3-only, and it lists every object.
+- **146** and **147** `head -n 20 | csvlook | less -S` for "head of a csv as a table": `head -n 20` counts
+  physical lines, including the header, and can split a quoted multiline CSV record, so it can show fewer data
+  records.
+- **172** the console consumer without `| jq .`: dropping `jq` removes JSON parsing as well as formatting, so it
+  can print records that `jq` would reject.
+- **189** `aws s3 ls --recursive --summarize` for `rclone size`: the prediction pipes to `tail -n 2`, so the
+  user sees only the summary, but equivalence depends on the backend, bucket, prefix and objects counted
+  matching, which the context does not establish.
 - **210** the operator delete in namespace `default`: see above.
