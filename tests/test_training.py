@@ -751,10 +751,35 @@ def test_scoring_and_paired_comparison(
 
     write(second, second_rows[:-1])
     assert nl2sh.score(args) == 1
-    assert "same eval requests" in capsys.readouterr().err
+    rejected = capsys.readouterr()
+    assert str(second) in rejected.err and "1 missing eval requests" in rejected.err
+    assert "paired SEMANTIC" not in rejected.out
+
+    write(first, second_rows[:-1])
+    write(second, [*second_rows[:-1], {"user": "unknown request", "prediction": "ls"}])
+    assert nl2sh.score(args) == 1
+    rejected = capsys.readouterr()
+    assert str(first) in rejected.err and "1 missing eval requests" in rejected.err
+    assert "paired SEMANTIC" not in rejected.out
+
+    write(first, second_rows)
+    write(second, [*second_rows, {"user": "unknown request", "prediction": "ls"}])
+    assert nl2sh.score(args) == 1
+    rejected = capsys.readouterr()
+    assert str(second) in rejected.err and "1 predictions did not match" in rejected.err
+    assert "'unknown request'" in rejected.err and "paired SEMANTIC" not in rejected.out
+
     write(second, second_rows + second_rows[:1])
     assert nl2sh.score(args) == 1
     assert "duplicate prediction" in capsys.readouterr().err
+
+    for duplicate in (second_rows[0], {"user": "unknown request", "prediction": "ls"}):
+        write(first, [*second_rows, duplicate, duplicate])
+        assert nl2sh.score(argparse.Namespace(predictions=first, allow_partial=True)) == 1
+        rejected = capsys.readouterr()
+        assert not rejected.out
+        assert "duplicate prediction" in rejected.err
+        assert repr(duplicate["user"]) in rejected.err
 
     rows[0]["alternates"] = "tool show"
     write(tmp_path / "eval.jsonl", rows)

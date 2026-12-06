@@ -2011,7 +2011,7 @@ def mcnemar(gains: int, losses: int) -> float:
 
 
 def score_predictions(
-    path: Path, gold: dict[str, EvalRow], *, paired: bool, strict_only: bool = False,
+    path: Path, gold: dict[str, EvalRow], *, strict_only: bool = False,
     allow_partial: bool = False,
 ) -> dict[str, tuple[bool, bool]]:
     try:
@@ -2026,16 +2026,18 @@ def score_predictions(
     per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
     outcomes: dict[str, tuple[bool, bool]] = {}
     unmatched: list[str] = []
+    seen: set[str] = set()
     with path.open() as rows:
         for line in rows:
             r = json.loads(line)
             user = r["user"]
+            if user in seen:
+                raise ValueError(f"{path}: duplicate prediction for request {user[:200]!r}")
+            seen.add(user)
             g = gold.get(user)
             if not g:
                 unmatched.append(user)
                 continue
-            if (paired or not allow_partial) and user in outcomes:
-                raise ValueError(f"{path}: duplicate prediction for an eval request")
             n += 1
             gc, pc = g["messages"][2]["content"], r["prediction"]
             ga, gb = parse_line(gc)
@@ -2063,24 +2065,22 @@ def score_predictions(
             counts[1] += ok
             counts[2] += matched
             counts[3] += unsafe_miss
-    if not paired:
-        missing = [user for user in gold if user not in outcomes]
-        if missing or unmatched:
-            def examples(requests: list[str]) -> str:
-                return ", ".join(repr(request[:200]) for request in requests[:3])
-
-            message = (
-                f"{path}: incomplete eval run ({len(outcomes)}/{len(gold)} requests matched); "
-                f"{len(missing)} missing eval requests"
-            )
-            if missing:
-                message += f": {examples(missing)}"
-            message += f"; {len(unmatched)} predictions did not match an eval request"
-            if unmatched:
-                message += f": {examples(unmatched)}"
-            if not allow_partial:
-                raise ValueError(message + ". Use --allow-partial to score the matched subset.")
-            print(f"warning: {message}. Scoring the matched subset.", file=sys.stderr)
+    missing = [user for user in gold if user not in outcomes]
+    if missing or unmatched:
+        def examples(requests: list[str]) -> str:
+            return ", ".join(repr(request[:200]) for request in requests[:3])
+        message = (
+            f"{path}: incomplete eval run ({len(outcomes)}/{len(gold)} requests matched); "
+            f"{len(missing)} missing eval requests"
+        )
+        if missing:
+            message += f": {examples(missing)}"
+        message += f"; {len(unmatched)} predictions did not match an eval request"
+        if unmatched:
+            message += f": {examples(unmatched)}"
+        if not allow_partial:
+            raise ValueError(message + ". Use --allow-partial for non-paired subset scoring.")
+        print(f"warning: {message}. Scoring the matched subset.", file=sys.stderr)
     if not n:
         return {}
     print(f"n={n}  exact={em/n:.3f}  normalized={nm/n:.3f}  command_head={hd/n:.3f}  "
@@ -2112,16 +2112,14 @@ def score(args: argparse.Namespace) -> int:
             raise ValueError("--allow-partial applies only to non-paired scoring")
         if compare:
             print(args.predictions)
-        first = score_predictions(Path(args.predictions), gold, paired=bool(compare),
+        first = score_predictions(Path(args.predictions), gold,
                                   strict_only=getattr(args, "strict_only", False),
                                   allow_partial=allow_partial)
         if not first:
             raise ValueError("no predictions matched eval.jsonl")
         if compare:
             print(compare)
-            second = score_predictions(Path(compare), gold, paired=True)
-            if first.keys() != second.keys():
-                raise ValueError("paired predictions must cover the same eval requests")
+            second = score_predictions(Path(compare), gold)
             for index, label in enumerate(("normalized", "SEMANTIC")):
                 gains = sum(not first[key][index] and second[key][index] for key in first)
                 losses = sum(first[key][index] and not second[key][index] for key in first)
