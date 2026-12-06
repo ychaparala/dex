@@ -1,0 +1,248 @@
+"""The model wheels: manifest, contents, reproducibility, split parts and a clean install."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from dex import engine
+
+PACKAGE = Path(__file__).parent.parent / "training" / "package"
+MIB = 1024 * 1024
+
+
+def _load() -> Any:
+    spec = importlib.util.spec_from_file_location("package_model", PACKAGE / "package_model.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+pm = _load()
+
+
+def tiny_gguf(path: Path, tensors: tuple[int, ...] = (300_000, 300_000, 100_000, 500_000)) -> Path:
+    """Write a valid GGUF v3 of F32 tensors (``tensors`` floats each), about 4.8 MB by default."""
+
+    def s(text: str) -> bytes:
+        return struct.pack("<Q", len(text)) + text.encode()
+
+    info = data = b""
+    for i, n in enumerate(tensors):
+        info += s(f"t{i}") + struct.pack("<IQIQ", 1, n, 0, len(data))  # 1 dim, F32, offset
+        data += bytes([i + 1]) * (4 * n)
+        data += b"\0" * (-len(data) % 32)
+    head = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), 1)
+    head += s("general.architecture") + struct.pack("<I", 8) + s("llama") + info
+    path.write_bytes(head + b"\0" * (-len(head) % 32) + data)
+    return path
+
+
+def _tool() -> str | None:
+    return os.environ.get("LLAMA_GGUF_SPLIT") or shutil.which("llama-gguf-split")
+
+
+needs_split = pytest.mark.skipif(not _tool(), reason="llama-gguf-split not found")
+
+
+def _check_record(whl: Path) -> list[str]:
+    """Check RECORD lists every file with the right hash; return the file names."""
+    with zipfile.ZipFile(whl) as zf:
+        names = zf.namelist()
+        record = next(n for n in names if n.endswith(".dist-info/RECORD"))
+        rows = [r.split(",") for r in zf.read(record).decode().splitlines()]
+        assert [r[0] for r in rows] == names
+        for name, digest, size in rows[:-1]:
+            body = zf.read(name)
+            b64 = base64.urlsafe_b64encode(hashlib.sha256(body).digest()).rstrip(b"=").decode()
+            assert (digest, size) == (f"sha256={b64}", str(len(body)))
+        assert rows[-1] == [record, "", ""]
+        for info in zf.infolist():
+            assert info.date_time == pm.DATE
+            assert info.external_attr == 0o100644 << 16
+    return names
+
+
+def _metadata(whl: Path) -> str:
+    with zipfile.ZipFile(whl) as zf:
+        return zf.read(next(n for n in zf.namelist() if n.endswith("METADATA"))).decode()
+
+
+def _manifest(whl: Path) -> dict[str, Any]:
+    with zipfile.ZipFile(whl) as zf:
+        result: dict[str, Any] = json.loads(zf.read("dex_model/manifest.json"))
+        return result
+
+
+def test_single_file_wheel(tmp_path: Path) -> None:
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    (whl,) = pm.build(gguf, "0.1.0", "Q4_K_M", tmp_path / "out")
+    assert whl.name == "dex_model-0.1.0-py3-none-any.whl"
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [whl.name]  # no sdist, no temp
+    info = "dex_model-0.1.0.dist-info"
+    assert _check_record(whl) == [
+        "dex_model/dex.gguf",
+        "dex_model/manifest.json",
+        f"{info}/licenses/LICENSE",
+        f"{info}/licenses/NOTICE",
+        f"{info}/METADATA",
+        f"{info}/WHEEL",
+        f"{info}/RECORD",
+    ]
+    with zipfile.ZipFile(whl) as zf:
+        assert zf.read("dex_model/dex.gguf") == gguf.read_bytes()
+        assert b"Apache License" in zf.read(f"{info}/licenses/LICENSE")
+        assert b"Modified weights" in zf.read(f"{info}/licenses/NOTICE")
+    meta = _metadata(whl)
+    assert "Name: dex-model\nVersion: 0.1.0\n" in meta
+    assert "License-Expression: Apache-2.0\n" in meta
+    assert "Requires-Dist" not in meta
+    assert _manifest(whl) == {
+        "schema": 1,
+        "model_version": "0.1.0",
+        "quant": "Q4_K_M",
+        "layout": "single",
+        "gguf": {"size": gguf.stat().st_size, "sha256": pm.sha256(gguf)},
+        "parts": [],
+        "base_model": {
+            "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+            "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+            "license": "Apache-2.0",
+        },
+        "license": "Apache-2.0",
+        "training_data": (
+            "https://github.com/ychaparala/dex/blob/main/training/README.md"
+            "#where-the-commands-come-from"
+        ),
+    }
+    # reproducible: another build is byte for byte the same
+    (again,) = pm.build(gguf, "0.1.0", "Q4_K_M", tmp_path / "again")
+    assert again.read_bytes() == whl.read_bytes()
+
+
+def test_wheel_over_the_limit_leaves_nothing(tmp_path: Path) -> None:
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    with pytest.raises(pm.PackageError, match="at or over 1048576 bytes"):
+        pm.build(gguf, "0.1.0", "Q4_K_M", tmp_path / "out", max_wheel_bytes=MIB)
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+@pytest.mark.parametrize(("version", "quant"), [("0.1", "Q4 K"), ("1.0/../x", "Q4_K_M")])
+def test_bad_names(tmp_path: Path, version: str, quant: str) -> None:
+    with pytest.raises(pm.PackageError):
+        pm.build(tmp_path / "dex.gguf", version, quant, tmp_path / "out")
+
+
+def test_main_single(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    out = tmp_path / "out"
+    args = ["--gguf", str(gguf), "--version", "1.0", "--quant", "Q8_0", "--out", str(out)]
+    assert pm.main([*args, "--single"]) == 0
+    assert capsys.readouterr().out == f"{out / 'dex_model-1.0-py3-none-any.whl'}\n"
+    assert pm.main([*args, "--single", "--max-wheel-mib", "1"]) == 1
+    assert "at or over" in capsys.readouterr().err
+
+
+def test_main_needs_gguf_split(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LLAMA_GGUF_SPLIT", raising=False)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    args = ["--gguf", "x", "--version", "1.0", "--quant", "Q8_0", "--out", str(tmp_path)]
+    with pytest.raises(SystemExit):
+        pm.main(args)
+
+
+@needs_split
+def test_split_wheels(tmp_path: Path) -> None:
+    tool = _tool()
+    assert tool
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    # 2 MB parts: three parts of one or two tensors
+    wheels = pm.build(gguf, "0.2.0", "F32", tmp_path / "out", tool=tool, part_mb=2)
+    *parts, meta = wheels
+    assert [w.name for w in wheels] == [
+        "dex_model_1-0.2.0-py3-none-any.whl",
+        "dex_model_2-0.2.0-py3-none-any.whl",
+        "dex_model_3-0.2.0-py3-none-any.whl",
+        "dex_model-0.2.0-py3-none-any.whl",
+    ]
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == sorted(w.name for w in wheels)
+    manifest = _manifest(meta)
+    assert manifest["layout"] == "split"
+    assert manifest["gguf"]["sha256"] == pm.sha256(gguf)
+    meta_text = _metadata(meta)
+    for k, (whl, entry) in enumerate(zip(parts, manifest["parts"], strict=True), 1):
+        assert whl.stat().st_size < 3 * MIB  # each part stays under its limit
+        assert f"Requires-Dist: dex-model-{k}==0.2.0\n" in meta_text
+        name = f"dex-0.2.0-{k:05d}-of-00003.gguf"
+        assert entry["package"] == f"dex-model-{k}"
+        assert entry["file"] == name
+        files = _check_record(whl)
+        assert files[0] == f"dex_model/{name}"  # the part and dist-info, nothing else
+        assert len(files) == 6
+        with zipfile.ZipFile(whl) as zf:
+            body = zf.read(files[0])
+        assert hashlib.sha256(body).hexdigest() == entry["sha256"]
+        assert len(body) == entry["size"]
+    assert _check_record(meta)[:1] == ["dex_model/manifest.json"]
+    # the parts, unpacked side by side as pip puts them, are what dex finds and llama.cpp merges
+    site = tmp_path / "site"
+    for whl in wheels:
+        zipfile.ZipFile(whl).extractall(site)
+    first = engine._first_part(str(site / "dex_model"))
+    assert first == str(site / "dex_model" / "dex-0.2.0-00001-of-00003.gguf")
+    merged = tmp_path / "merged.gguf"
+    subprocess.run([tool, "--merge", first, str(merged)], check=True, capture_output=True)  # nosec B603
+    assert merged.read_bytes()[-4_800_000:] == gguf.read_bytes()[-4_800_000:]  # same tensors
+    # reproducible
+    again = pm.build(gguf, "0.2.0", "F32", tmp_path / "again", tool=tool, part_mb=2)
+    assert [w.read_bytes() for w in again] == [w.read_bytes() for w in wheels]
+
+
+@needs_split
+def test_split_part_over_the_limit(tmp_path: Path) -> None:
+    # one 4 MB tensor can't be split below 2 MB
+    gguf = tiny_gguf(tmp_path / "dex.gguf", (100_000, 1_000_000))
+    with pytest.raises(pm.PackageError, match="can't be split further"):
+        pm.build(
+            gguf, "0.1.0", "F32", tmp_path / "out", tool=_tool(), part_mb=2, max_wheel_bytes=2 * MIB
+        )
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+@needs_split
+@pytest.mark.skipif(not shutil.which("uv"), reason="uv not found")
+def test_install_and_uninstall_are_clean(tmp_path: Path) -> None:
+    """The parts share dex_model/ without sharing a file; uninstalling leaves nothing."""
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    out = tmp_path / "out"
+    pm.build(gguf, "0.2.0", "F32", out, tool=_tool(), part_mb=2)
+    venv = tmp_path / "venv"
+    uv = ["uv", "--offline", "--no-config", "--quiet"]
+    env = {**os.environ, "VIRTUAL_ENV": str(venv)}
+    env.pop("UV_PROJECT_ENVIRONMENT", None)
+    run: Any = lambda *a: subprocess.run([*uv, *a], check=True, env=env)  # noqa: E731
+    run("venv", "--python", sys.executable, str(venv))
+    run("pip", "install", "--no-index", "--find-links", str(out), "dex-model==0.2.0")
+    (site,) = venv.glob("lib/python*/site-packages")
+    assert sorted(p.name for p in (site / "dex_model").iterdir()) == [
+        "dex-0.2.0-00001-of-00003.gguf",
+        "dex-0.2.0-00002-of-00003.gguf",
+        "dex-0.2.0-00003-of-00003.gguf",
+        "manifest.json",
+    ]
+    run("pip", "uninstall", "dex-model", "dex-model-1", "dex-model-2", "dex-model-3")
+    assert not (site / "dex_model").exists()
+    assert not list(site.glob("dex_model*"))

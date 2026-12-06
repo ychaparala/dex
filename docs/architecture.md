@@ -60,7 +60,11 @@ bare `python -c pass` 13 ms. Inference with a 0.5B-shaped model takes about a se
 ## The model
 
 A fine-tuned Qwen2.5-Coder-0.5B, quantized to GGUF, run by llama.cpp through
-[xllamacpp](https://github.com/xorbitsai/xllamacpp) (MIT, prebuilt wheels, no dependencies). It will ship as a
-separate `dex-model` package holding `dex_model/dex.gguf`, so a dex release doesn't re-download the model; see §11 of
-the design for the PyPI size limits and the fallback. Generation is greedy, at most 200 tokens, and stops at a blank
+[xllamacpp](https://github.com/xorbitsai/xllamacpp) (MIT, prebuilt wheels, no dependencies). It ships as a
+separate `dex-model` package, so a dex release doesn't re-download the model; see §11 of the design for the PyPI
+size limits. While PyPI's 100 MB file limit applies, the GGUF is split with llama.cpp's `gguf-split` and each part is
+its own wheel (`dex-model-1` to `dex-model-N`) installing `dex_model/dex-<version>-0000k-of-0000N.gguf`; `dex-model`
+pins them exactly. Once PyPI raises the limit, `dex-model` holds `dex_model/dex.gguf` alone. `engine.py` looks for
+`dex.gguf` first, then for a complete set of parts (file names only, no hashing), and hands llama.cpp the first part,
+which loads the rest from the same folder. [releasing-the-model.md](releasing-the-model.md) has the release steps. Generation is greedy, at most 200 tokens, and stops at a blank
 line or `</request>`.

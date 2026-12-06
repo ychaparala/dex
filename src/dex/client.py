@@ -104,10 +104,11 @@ def socket_path(model: str, threads: str) -> str:
     """Return the socket for this install, model and thread setting."""
     try:
         st = os.stat(model)
-        size, mtime = st.st_size, st.st_mtime_ns
+        size, mtime, inode = st.st_size, st.st_mtime_ns, st.st_ino
     except OSError:
-        size = mtime = 0
-    key = "\0".join((__version__, sys.prefix, model, str(size), str(mtime), threads))
+        size = mtime = inode = 0
+    # a reinstalled model is a new inode even when size and mtime match (reproducible wheels)
+    key = "\0".join((__version__, sys.prefix, model, str(size), str(mtime), str(inode), threads))
     return os.path.join(runtime_dir(), f"{zlib.crc32(key.encode()):08x}.sock")
 
 

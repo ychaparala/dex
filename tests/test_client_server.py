@@ -394,7 +394,13 @@ def test_socket_path(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert one == client.socket_path(model, "auto")
     assert one != client.socket_path(model, "4")
     os.utime(model, ns=(1, 1))
-    assert one != client.socket_path(model, "auto")
+    two = client.socket_path(model, "auto")
+    assert one != two
+    # a reinstalled model of the same size and mtime (reproducible wheels) is a new inode
+    Path(model + ".new").write_text("b")  # while the old file exists, so a new inode
+    os.utime(model + ".new", ns=(1, 1))
+    Path(model + ".new").rename(model)
+    assert two != client.socket_path(model, "auto")
     assert client.socket_path(str(short_dir / "missing"), "auto").endswith(".sock")
 
 
@@ -454,3 +460,62 @@ def test_server_main_model_error(
     args = ["--socket", str(short_dir / "e.sock"), "--model", "/m.gguf"]
     assert server.main([*args, "--threads", "auto", "--idle", "1"]) == 1
     assert "couldn't load" in capsys.readouterr().err
+
+
+def _tcp_listeners(pid: int) -> set[str]:
+    """Return the inodes of the listening TCP sockets that ``pid`` holds (Linux /proc)."""
+    listening: set[str] = set()
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            rows = Path(table).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        listening.update(r.split()[9] for r in rows if r.split()[3] == "0A")  # 0A: LISTEN
+    held: set[str] = set()
+    for fd in Path(f"/proc/{pid}/fd").iterdir():
+        try:
+            target = str(fd.readlink())
+        except OSError:  # closed meanwhile
+            continue
+        if target.startswith("socket:["):
+            held.add(target[len("socket:[") : -1])
+    return held & listening
+
+
+linux_only = pytest.mark.skipif(not Path("/proc/net/tcp").exists(), reason="needs Linux /proc")
+
+
+@linux_only
+def test_tcp_listener_check_sees_a_listener() -> None:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        assert not _tcp_listeners(os.getpid()) & {str(os.fstat(s.fileno()).st_ino)}
+        s.listen()
+        assert str(os.fstat(s.fileno()).st_ino) in _tcp_listeners(os.getpid())
+
+
+@linux_only
+@pytest.mark.skipif(
+    not Path(os.environ.get("DEX_TEST_GGUF") or "/nonexistent").is_file(),
+    reason="set DEX_TEST_GGUF to a small real GGUF to run",
+)
+def test_warm_process_listens_on_no_tcp_port(short_dir: Path) -> None:
+    """xllamacpp's HTTP listener goes to a Unix socket: the process holds no TCP listener."""
+    import subprocess
+
+    sock = short_dir / "m.sock"
+    path = str(sock)
+    command = client.server_command(path, os.environ["DEX_TEST_GGUF"], "1", 1.0)
+    proc = subprocess.Popen(command, stderr=subprocess.PIPE)  # nosec B603
+    try:
+        for _ in range(1200):
+            if sock.exists() or proc.poll() is not None:
+                break
+            threading.Event().wait(0.1)
+        assert sock.exists(), proc.stderr.read() if proc.stderr else ""
+        assert _tcp_listeners(proc.pid) == set()
+        assert client.call(path, {"op": "stop"}, None, timeout=10) is not None
+        proc.wait(10)
+    finally:
+        proc.kill()
+        proc.wait()
