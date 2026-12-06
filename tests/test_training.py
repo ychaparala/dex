@@ -103,6 +103,37 @@ def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_
     assert observed == expected
 
 
+@pytest.mark.parametrize("invalid", ["dropped", "missing-template", "missing-row", "failed"])
+def test_merge_rejects_invalid_eval_pin(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, invalid: str
+) -> None:
+    pin = json.loads((TRAINING / "data/eval-pins.jsonl").read_text().splitlines()[0])
+    name, tid = pin["tool"], pin["template_id"]
+    tools = nl2sh.load_tools({name})
+    if invalid == "missing-template":
+        tools[name]["templates"] = []
+    (tmp_path / "eval-pins.jsonl").write_text(json.dumps(pin))
+    (tmp_path / f"{name}.jsonl").write_text(
+        json.dumps(dict(pin, validation="fail"))
+        if invalid == "failed"
+        else json.dumps(pin)
+        if invalid == "missing-template"
+        else ""
+    )
+    (tmp_path / f"{name}.summary.json").write_text(
+        json.dumps({"dropped_templates": {tid: "parser rejected"} if invalid == "dropped" else {}})
+    )
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
+
+    with pytest.raises(ValueError, match=r"(?s)Update eval-pins.jsonl deliberately") as error:
+        nl2sh.merge(tools)
+    assert tid in str(error.value)
+    assert ("template dropped" in str(error.value)) == (invalid == "dropped")
+    assert not (tmp_path / "eval.jsonl").exists()
+    assert not (tmp_path / "train.jsonl").exists()
+
+
 def test_no_shipped_row_belongs_to_a_dropped_template() -> None:
     data = TRAINING / "data"
     report = json.loads((data / "build_report.json").read_text())

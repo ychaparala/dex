@@ -991,6 +991,46 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
     return summary
 
 
+def check_eval_pins(
+    pins: list[dict[str, Any]], parts: list[dict[str, Any]], tools: dict[str, dict[str, Any]]
+) -> None:
+    """Require current evidence for each pinned prompt and command."""
+    def key(row: dict[str, Any]) -> tuple[str, str, int, str, str]:
+        return row["tool"], row["template_id"], row["intent_idx"], user_text(row), row["cmd"]
+
+    by_key = defaultdict(list)
+    for row in parts:
+        by_key[key(row)].append(row)
+    templates = {name: {t["id"]: t for t in cfg["templates"]} for name, cfg in tools.items()}
+    dropped = {}
+    for name in {pin["tool"] for pin in pins}:
+        summary = PARTS / f"{name}.summary.json"
+        dropped[name] = json.loads(summary.read_text())["dropped_templates"] if summary.exists() else {}
+
+    invalid = []
+    for index, pin in enumerate(pins, 1):
+        name, tid = pin["tool"], pin["template_id"]
+        template = templates.get(name, {}).get(tid)
+        reason = ""
+        if tid in dropped[name]:
+            reason = f"template dropped ({dropped[name][tid]})"
+        elif template is None or not pair_fits(template, pin):
+            reason = "template missing or no longer produces the pinned row"
+        elif not any(
+            # Preserve recorded skips only when the current part still records the same skip.
+            (row["validation"] in {"ok", "ok-some-versions"}
+             or (pin["validation"].startswith("skipped") and row["validation"] == pin["validation"]))
+            and set(pin.get("valid_versions") or []) <= set(row.get("valid_versions") or [])
+            and set(pin.get("checked_versions") or []) <= set(row.get("checked_versions") or [])
+            for row in by_key[key(pin)]
+        ):
+            reason = "no matching part row with compatible validation"
+        if reason:
+            invalid.append(f"line {index} ({name}/{tid}, {pin['text']!r}): {reason}")
+    if invalid:
+        raise ValueError("Update eval-pins.jsonl deliberately before merging:\n" + "\n".join(invalid))
+
+
 def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     allp = []
     for name in tools:
@@ -1000,6 +1040,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     pins = DATA / "eval-pins.jsonl"
     if pins.exists():
         evals = [json.loads(line) for line in pins.read_text().splitlines()]
+        check_eval_pins(evals, allp, tools)
         held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
         requests = {p["text"].lower() for p in evals}
         seen = {user_text(p).lower() for p in evals}
