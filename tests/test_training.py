@@ -1576,12 +1576,114 @@ def test_recursion_and_approval_flags_per_command(
             (False, True),
             id="terraform-terminator-kept-while-normalizing",
         ),
+        pytest.param(
+            "LOCK='false --' && terraform apply -lock=$LOCK -auto-approve=true",
+            "LOCK='false --' && terraform apply -lock=$LOCK -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform apply -target=a -lock=${LOCK} -auto-approve=true",
+            "terraform apply -target=a -lock=${LOCK} -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform apply -var-file=*.tfvars -auto-approve=true",
+            "terraform apply -var-file=*.tfvars -auto-approve",
+            (False, False),
+            id="terraform-approval-after-glob-kept",
+        ),
+        pytest.param(
+            "terraform apply -chdir=x --auto-approve",
+            "terraform apply -chdir=x -auto-approve",
+            (False, False),
+            id="terraform-approval-after-subcommand-chdir-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -chdir=x --auto-approve",
+            "terraform destroy -target=a -chdir=x -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-subcommand-chdir-kept",
+        ),
+        pytest.param(
+            "terraform destroy -auto-approve=bogus --auto-approve",
+            "terraform destroy -auto-approve=bogus -auto-approve",
+            (False, False),
+            id="terraform-approval-after-invalid-bool-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=bogus --auto-approve",
+            "terraform destroy -target=a -auto-approve=bogus -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-invalid-bool-kept",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve=true",
+            "terraform -chdir=x destroy -auto-approve",
+            (True, False),
+            id="terraform-global-chdir-approval-spellings",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -target=a --auto-approve",
+            "terraform -chdir=x destroy -target=a -auto-approve",
+            (True, False),
+            id="terraform-global-chdir-approval-after-barrier",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve",
+            "terraform -chdir=x destroy",
+            (False, True),
+            id="terraform-global-chdir-destroy-approval-widens",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve=false",
+            "terraform -chdir=x destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-inline-false",
+        ),
+        pytest.param(
+            "terraform -chdir=$D destroy -auto-approve=true",
+            "terraform -chdir=$D destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve",
+            "terraform destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-is-scope",
+        ),
     ],
 )
 def test_terraform_auto_approve_truthy_inline(
     prediction: str, reference: str, expected: tuple[bool, bool]
 ) -> None:
     assert nl2sh.score_answer(prediction, [reference], "", check) == expected
+
+
+@pytest.mark.parametrize(
+    ("word", "splits"),
+    [
+        ("-lock=false", False),
+        ("-lock='$LOCK'", False),
+        ('-lock="$LOCK"', False),
+        ('-lock="$(f)"', False),
+        ("-lock=\\$LOCK", False),
+        ("-var=$'a b'", False),
+        ("-lock=$LOCK", True),
+        ("-lock=${LOCK}", True),
+        ("-lock=$(f)", True),
+        ("-lock=`f`", True),
+        ("-var-file=*.tfvars", True),
+        ("-x{,y}", True),
+        ('-var="$@"', True),
+        ('-var="${a[@]}"', True),
+        ("-lock='a'$LOCK", True),
+    ],
+)
+def test_may_split_fields(word: str, splits: bool) -> None:
+    assert nl2sh.may_split_fields(word) is splits
 
 
 def test_context_fixes_destructive_scope() -> None:
