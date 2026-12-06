@@ -339,7 +339,7 @@ templates:
   - how do i stop {WORKFLOW} but still run exit handlers?
   - i need a running argo workflow halted gracefully
   - stop gracefully, not terminate
-  - pause the argo run cleanly before maintenance
+  - stop the argo run cleanly before maintenance
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}

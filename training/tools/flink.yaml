@@ -250,7 +250,7 @@ templates:
   - how do i stop {JOB_ID} and keep its state?
   - i need a graceful stop with a savepoint in {SAVEPOINT_DIR}
   - stop with a savepoint, don't drain
-  - pause the job for an upgrade
+  - stop the job with a savepoint before an upgrade
   vars:
   - name: SAVEPOINT_DIR
     default: s3://my-bucket/flink/savepoints
