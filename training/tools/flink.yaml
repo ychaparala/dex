@@ -30,6 +30,11 @@ templates:
   - bring up flink standalone jobmanager and taskmanager
   - run start-cluster.sh
   - launch flink locally
+  - flink start cluster
+  - how do i bring up a local flink cluster?
+  - i need flink's jobmanager and taskmanager running locally
+  - start the cluster, don't submit a job
+  - test a flink job on my laptop
   vars: []
   body: start-cluster.sh
   destructive: false
@@ -42,6 +47,10 @@ templates:
   - shut down flink standalone
   - stop-cluster.sh
   - turn off flink jobmanager and taskmanagers
+  - flink stop cluster
+  - how do i shut down the local flink cluster?
+  - i need the standalone flink processes stopped
+  - done testing, turn off local flink
   vars: []
   body: stop-cluster.sh
   destructive: false
@@ -54,6 +63,11 @@ templates:
   - run a flink job jar and return immediately
   - flink run -d
   - deploy a streaming job jar in the background
+  - flink run -d {JAR}
+  - how do i submit {JAR} and get my terminal back?
+  - i need {JAR} running in the background on flink
+  - detached run, default class and parallelism
+  - deploy the streaming jar to flink
   vars:
   - name: JAR
     default: target/my-job.jar
@@ -70,6 +84,11 @@ templates:
   - submit a flink job with a specific entry class and parallelism
   - flink run -c class -p parallelism
   - start a detached flink job with custom parallelism
+  - flink run -c {CLASS} -p {P}
+  - how do i run {CLASS} from {JAR} with parallelism {P}?
+  - i need a flink job with a chosen main class and parallelism
+  - set class and parallelism, not the defaults
+  - scale the orders job to four slots
   vars:
   - name: P
     default: '4'
@@ -92,6 +111,10 @@ templates:
   - run a job on a remote flink cluster
   - flink run against a specific jobmanager address
   - deploy a jar to another flink session cluster
+  - flink run -m {JOBMANAGER}
+  - how do i submit {JAR} to the jobmanager at {JOBMANAGER}?
+  - i need the jar deployed on a remote flink cluster
+  - push the job to the shared flink session cluster
   vars:
   - name: JOBMANAGER
     default: localhost:8081
@@ -111,6 +134,11 @@ templates:
   - submit a python flink job
   - flink run -py
   - execute a pyflink script on the cluster
+  - flink run -py {PY_FILE}
+  - how do i submit the pyflink script {PY_FILE}?
+  - i need my python flink job on the cluster
+  - python job, not a jar
+  - deploy the pyflink pipeline
   vars:
   - name: PY_FILE
     default: job.py
@@ -127,6 +155,11 @@ templates:
   - resume a flink job from a savepoint
   - flink run with --fromSavepoint
   - redeploy a job restoring its state
+  - flink run --fromSavepoint
+  - how do i restart {JAR} from savepoint {SAVEPOINT}?
+  - i need the job resumed with its old state
+  - restore from a savepoint, not a fresh start
+  - redeploy the new version without losing state
   vars:
   - name: SAVEPOINT
     default: s3://my-bucket/flink/savepoints/savepoint-cca7bc-bb1e257f0dab
@@ -146,6 +179,10 @@ templates:
   - show running and scheduled flink jobs
   - what jobs are on the flink cluster
   - flink list
+  - what jobs are on the flink cluster?
+  - i need running and scheduled flink jobs
+  - running and scheduled only, not finished ones
+  - check the job came up after deploying
   vars: []
   body: flink list
   destructive: false
@@ -158,6 +195,10 @@ templates:
   - show job ids of running flink jobs
   - flink list -r
   - which flink jobs are running now
+  - which flink jobs are running right now?
+  - i need ids of running flink jobs only
+  - running only, not scheduled or finished
+  - get the job id to take a savepoint
   vars: []
   body: flink list -r
   destructive: false
@@ -170,6 +211,10 @@ templates:
   - show every flink job with status
   - flink list all
   - job history on the flink cluster
+  - what flink jobs ran before, including cancelled ones?
+  - i need the full flink job history
+  - all jobs, not just running ones
+  - see why yesterday's job isn't there anymore
   vars: []
   body: flink list -a
   destructive: false
@@ -182,6 +227,11 @@ templates:
   - kill a running flink job without a savepoint
   - flink cancel
   - abort this flink job
+  - flink cancel {JOB_ID}
+  - how do i kill flink job {JOB_ID}?
+  - i need {JOB_ID} cancelled right away
+  - cancel without a savepoint, not stop
+  - the job is stuck, abort it
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -197,6 +247,10 @@ templates:
   - gracefully stop a job and save its state
   - flink stop --savepointPath
   - suspend a flink job with savepoint
+  - how do i stop {JOB_ID} and keep its state?
+  - i need a graceful stop with a savepoint in {SAVEPOINT_DIR}
+  - stop with a savepoint, don't drain
+  - pause the job for an upgrade
   vars:
   - name: SAVEPOINT_DIR
     default: s3://my-bucket/flink/savepoints
@@ -215,6 +269,10 @@ templates:
   - stop a flink job emitting final watermarks
   - flink stop --drain
   - finish a job permanently with a final savepoint
+  - how do i end {JOB_ID} for good with a final savepoint?
+  - i need the pipeline drained and stopped
+  - drain and stop, not a plain stop
+  - retire the old streaming job cleanly
   vars:
   - name: SAVEPOINT_DIR
     default: s3://my-bucket/flink/savepoints
@@ -233,6 +291,11 @@ templates:
   - trigger a flink savepoint without stopping
   - flink savepoint
   - snapshot the state of a running job
+  - flink savepoint {JOB_ID}
+  - how do i snapshot {JOB_ID} without stopping it?
+  - i need a savepoint in {SAVEPOINT_DIR}
+  - savepoint only, keep the job running
+  - back up the job state before a config change
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -251,6 +314,11 @@ templates:
   - force a manual checkpoint
   - flink checkpoint
   - checkpoint this job now
+  - flink checkpoint {JOB_ID}
+  - how do i force a checkpoint on {JOB_ID}?
+  - i need a manual checkpoint now
+  - a checkpoint, not a savepoint
+  - checkpoint before the maintenance window
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -266,6 +334,11 @@ templates:
   - print the flink job graph as json without running it
   - flink info
   - inspect what a job jar would execute
+  - flink info {JAR}
+  - what execution plan would {JAR} produce?
+  - i need the flink job graph without running it
+  - show the plan, don't submit
+  - check the operator chain of a new jar
   vars:
   - name: JAR
     default: target/my-job.jar
@@ -282,6 +355,11 @@ templates:
   - execute a sql file with the flink sql client
   - sql-client.sh -f
   - submit flink sql statements from a file
+  - sql-client.sh -f {SQL_FILE}
+  - how do i run {SQL_FILE} with flink sql?
+  - i need the statements in {SQL_FILE} submitted
+  - run a sql file, not an interactive shell
+  - deploy the flink sql pipeline from its script
   vars:
   - name: SQL_FILE
     default: pipeline.sql
@@ -298,6 +376,11 @@ templates:
   - start an interactive flink sql shell after running setup ddl
   - sql client with -i init file
   - flink sql shell with catalogs preloaded
+  - sql-client.sh -i {INIT_FILE}
+  - how do i open flink sql with {INIT_FILE} run first?
+  - i need a flink sql shell with my catalogs set up
+  - interactive with an init file, not a script run
+  - explore tables after loading the ddl
   vars:
   - name: INIT_FILE
     default: init.sql
@@ -314,6 +397,11 @@ templates:
   - sql client with an extra jar like the kafka connector
   - load a connector jar into flink sql
   - sql-client.sh -j
+  - sql-client.sh -j {JAR}
+  - how do i add {JAR} to the flink sql client?
+  - i need the kafka connector available in flink sql
+  - add a jar, not an init file
+  - flink sql can't find the kafka connector
   vars:
   - name: JAR
     default: flink-sql-connector-kafka.jar

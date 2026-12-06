@@ -25,6 +25,11 @@ templates:
   - pip install dlt for duckdb
   - set up dlt with a destination extra
   - install data load tool
+  - pip install dlt[{EXTRA}]
+  - how do i install dlt for {EXTRA}?
+  - i need dlt with the {EXTRA} destination installed
+  - install dlt with an extra, not plain dlt
+  - set up dlt in my venv to load into {EXTRA}
   vars:
   - {name: EXTRA, default: duckdb, samples: [bigquery, snowflake, postgres]}
   body: pip install "dlt[$EXTRA]"
@@ -38,6 +43,11 @@ templates:
   - which version of dlt do I have
   - check dlt version
   - show dlt cli version
+  - dlt --version
+  - what version of dlt is installed?
+  - i need to know my dlt version
+  - the dlt version, not a pipeline's state
+  - check dlt is new enough for the rest_api source
   vars: []
   body: dlt --version
   destructive: false
@@ -50,6 +60,11 @@ templates:
   - dlt init a new pipeline
   - scaffold a dlt project
   - start a pipeline loading {SOURCE} into {DESTINATION}
+  - dlt init {SOURCE} {DESTINATION}
+  - how do i start a new dlt pipeline from {SOURCE}?
+  - i need a dlt project scaffolded for {SOURCE} into {DESTINATION}
+  - create a new pipeline, don't run one
+  - new ingestion job, generate the dlt boilerplate
   vars:
   - {name: SOURCE, default: rest_api, samples: [sql_database, github, filesystem]}
   - {name: DESTINATION, default: duckdb, samples: [bigquery, snowflake, postgres]}
@@ -64,6 +79,11 @@ templates:
   - what verified sources can dlt init
   - dlt init list sources
   - show the source catalog
+  - dlt sources list
+  - which sources can dlt init create?
+  - i need the list of verified dlt sources
+  - sources only, not destinations
+  - see if dlt has a ready made source for my saas tool
   vars: []
   body: dlt init --list-sources
   destructive: false
@@ -76,6 +96,11 @@ templates:
   - which destinations does dlt support
   - dlt init list destinations
   - show available destinations
+  - dlt destinations list
+  - what destinations can dlt load into?
+  - i need to see every dlt destination
+  - destinations only, not sources
+  - check whether dlt can write to our warehouse
   vars: []
   body: dlt init --list-destinations
   destructive: false
@@ -88,6 +113,11 @@ templates:
   - show pipelines in the working dir
   - dlt pipeline --list-pipelines
   - which dlt pipelines have run here
+  - dlt pipelines
+  - what dlt pipelines are there on this machine?
+  - i need a list of my dlt pipelines
+  - names of all pipelines, not details of one
+  - see which dlt pipelines exist locally
   vars: []
   body: dlt pipeline --list-pipelines
   destructive: false
@@ -100,6 +130,11 @@ templates:
   - what's the state of my dlt pipeline
   - dlt pipeline info
   - describe a dlt pipeline
+  - dlt info
+  - what's the current state of pipeline {PIPELINE}?
+  - i want details about one dlt pipeline
+  - pipeline info, not the last run trace
+  - check the destination and dataset of my pipeline
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" info
@@ -113,6 +148,11 @@ templates:
   - browse loaded data for a dlt pipeline
   - dlt pipeline show
   - launch the dlt pipeline explorer
+  - dlt show
+  - how do i browse the data a dlt pipeline loaded?
+  - i want to explore {PIPELINE}'s tables in a ui
+  - open the visual explorer, don't print text
+  - look at loaded rows in the dlt dashboard
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" show
@@ -126,6 +166,10 @@ templates:
   - what happened in the last dlt run
   - dlt pipeline trace
   - inspect the most recent load
+  - dlt trace
+  - what happened during the last dlt run?
+  - i need timing and steps of the latest run of {PIPELINE}
+  - see how long extract, normalize and load took
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" trace
@@ -139,6 +183,11 @@ templates:
   - why did my dlt load fail
   - dlt pipeline failed-jobs
   - list failed jobs in the last load
+  - dlt failed-jobs
+  - which load jobs failed in my dlt pipeline?
+  - i need the error messages from {PIPELINE}'s failed loads
+  - only the failed jobs, not the whole trace
+  - find out why rows didn't make it to the destination
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" failed-jobs
@@ -152,6 +201,11 @@ templates:
   - show the inferred dlt schema as yaml
   - dlt pipeline schema
   - what tables and columns did dlt create
+  - dlt schema yaml
+  - what columns did dlt infer for {PIPELINE}?
+  - i want the dlt schema printed as yaml
+  - show the schema, don't change it
+  - check the types dlt picked for each column
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" schema --format yaml
@@ -165,6 +219,11 @@ templates:
   - reset a resource's tables and state
   - dlt pipeline drop a resource
   - remove a table and its state so it reloads
+  - dlt drop resource
+  - how do i make dlt reload one resource from scratch?
+  - i need {RESOURCE} dropped from {PIPELINE}
+  - drop one resource's tables and state, keep the rest
+  - the users table got bad data, reset it so it reloads
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   - {name: RESOURCE, default: issues, samples: [orders, users, events]}
@@ -179,6 +238,11 @@ templates:
   - cancel a stuck dlt load and discard pending packages
   - dlt pipeline abort-packages
   - throw away unfinished load packages safely
+  - dlt abort-packages
+  - how do i get rid of stuck dlt load packages?
+  - i need pending loads of {PIPELINE} cancelled
+  - discard pending packages, don't drop any tables
+  - the pipeline is stuck on an old load, throw it away
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" abort-packages
@@ -192,6 +256,11 @@ templates:
   - schedule a dlt pipeline on github actions
   - dlt deploy github-action
   - run my pipeline on a cron in github
+  - dlt deploy github-action {SCRIPT}
+  - how do i schedule {SCRIPT} on github actions?
+  - i need {SCRIPT} running on a schedule in github
+  - deploy to github actions, don't just run it locally
+  - stop running the pipeline by hand, put it on a cron in ci
   vars:
   - {name: SCRIPT, default: github_pipeline.py, samples: [chess_pipeline.py, rest_api_pipeline.py], ctx: local_file}
   - {name: CRON, default: '*/30 * * * *', samples: [0 6 * * *, 0 * * * *]}
@@ -206,6 +275,11 @@ templates:
   - execute my dlt pipeline
   - load data by running the pipeline file
   - python run dlt pipeline
+  - python {SCRIPT}
+  - how do i run my dlt pipeline {SCRIPT}?
+  - i need {SCRIPT} executed to load the data
+  - run the pipeline file, don't deploy it
+  - load today's data with the dlt script
   vars:
   - {name: SCRIPT, default: rest_api_pipeline.py, samples: [github_pipeline.py, sql_database_pipeline.py], ctx: local_file}
   body: python "$SCRIPT"

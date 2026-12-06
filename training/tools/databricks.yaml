@@ -55,6 +55,10 @@ templates:
   - brew install databricks cli
   - set up the new databricks command line on my mac
   - how do i get the databricks cli via brew
+  - brew databricks tap
+  - how do i install the databricks cli on my mac?
+  - i need the databricks command via homebrew
+  - set up databricks cli on a new laptop
   vars: []
   body: brew install databricks/tap/databricks
   destructive: false
@@ -67,6 +71,10 @@ templates:
   - curl install the databricks cli on linux
   - get the go databricks cli without brew
   - one-liner to install databricks cli
+  - databricks setup-cli install.sh
+  - how do i install the databricks cli on linux without brew?
+  - i need the databricks cli on a ci runner
+  - the build agent has no homebrew
   vars: []
   body: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
   destructive: false
@@ -79,6 +87,9 @@ templates:
   - databricks cli version
   - check databricks cli is installed
   - show the installed databricks version
+  - which databricks cli version do i have?
+  - i need the databricks cli version
+  - a databricks command is missing, check the version
   vars: []
   body: databricks version
   destructive: false
@@ -92,6 +103,10 @@ templates:
   - authenticate the databricks cli against {WORKSPACE_HOST}
   - sign in to my databricks workspace from the terminal
   - auth login with host
+  - databricks oauth {WORKSPACE_HOST}
+  - how do i sign the databricks cli in to {WORKSPACE_HOST}?
+  - i need a databricks browser login
+  - oauth, not a token
   vars:
   - name: WORKSPACE_HOST
     default: https://<workspace>.cloud.databricks.com
@@ -109,6 +124,10 @@ templates:
   - create a databricks profile called {PROFILE}
   - databricks auth login with a named profile
   - add a new workspace profile to databrickscfg
+  - databricks login --profile {PROFILE}
+  - how do i save a login to {WORKSPACE_HOST} as profile {PROFILE}?
+  - i need a second databricks workspace profile
+  - add the prod workspace to my cli
   vars:
   - name: WORKSPACE_HOST
     default: https://<workspace>.cloud.databricks.com
@@ -134,6 +153,9 @@ templates:
   - show profiles in ~/.databrickscfg
   - databricks auth profiles
   - are my databricks logins still valid
+  - databricks profiles list
+  - which databricks profiles are valid?
+  - profiles, not users
   vars: []
   body: databricks auth profiles
   destructive: false
@@ -146,6 +168,11 @@ templates:
   - describe databricks auth config
   - which host and auth type does profile {PROFILE} use
   - debug databricks authentication
+  - databricks auth describe {PROFILE}
+  - what auth does databricks profile {PROFILE} resolve to?
+  - i need to debug databricks auth
+  - describe auth, don't log in
+  - the cli uses the wrong workspace
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -165,6 +192,11 @@ templates:
   - get a databricks bearer token from my login
   - databricks auth token
   - fetch the current access token for the workspace
+  - databricks auth token {PROFILE}
+  - how do i get an access token from my databricks login?
+  - i need a bearer token for databricks api calls
+  - a token, not a login
+  - curl the databricks api with my oauth session
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -184,6 +216,11 @@ templates:
   - databricks configure with a PAT
   - set up token auth for databricks
   - save a databricks host and token to my config
+  - databricks configure pat {WORKSPACE_HOST}
+  - how do i set up the databricks cli with a personal access token?
+  - i need token auth for {WORKSPACE_HOST}
+  - a pat, not oauth
+  - the service account only has a pat
   vars:
   - name: WORKSPACE_HOST
     default: https://<workspace>.cloud.databricks.com
@@ -201,6 +238,11 @@ templates:
   - show my databricks environment variables
   - is DATABRICKS_HOST set in this shell
   - list databricks auth env vars
+  - env DATABRICKS_
+  - which databricks environment variables are set?
+  - i need to see DATABRICKS_HOST and friends
+  - env vars, not profiles
+  - the cli ignores my profile, check env vars
   vars: []
   body: env | grep '^DATABRICKS_'
   destructive: false
@@ -214,6 +256,10 @@ templates:
   - show my databricks username
   - check which user profile {PROFILE} authenticates as
   - whoami databricks
+  - databricks current-user me
+  - which databricks user is the cli logged in as?
+  - i need my databricks username
+  - the user, not the profile list
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -234,6 +280,9 @@ templates:
   - what jobs exist in databricks
   - databricks jobs list for profile {PROFILE}
   - list jobs in {PROFILE}
+  - which databricks jobs exist in {PROFILE}?
+  - i need the workspace's jobs
+  - list jobs, not runs
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -253,6 +302,11 @@ templates:
   - print every databricks job id with its name
   - jobs list json piped to jq for id and name
   - dump job names and ids
+  - databricks jobs id name tsv
+  - how do i get job ids next to names in databricks?
+  - i need a tab separated job list
+  - ids and names, not full json
+  - build a lookup of databricks jobs
   vars: []
   body: databricks jobs list -o json | jq -r '.[] | "\(.job_id)\t\(.settings.name)"'
   destructive: false
@@ -265,6 +319,11 @@ templates:
   - get job id by name
   - look up databricks job {JOB_NAME}
   - what is the id of job {JOB_NAME}
+  - databricks job id for {JOB_NAME}
+  - what's the databricks job id for {JOB_NAME}?
+  - i need a job id from its name
+  - find by name, not list all
+  - trigger {JOB_NAME}, but first get its id
   vars:
   - name: JOB_NAME
     default: <job-name>
@@ -283,6 +342,11 @@ templates:
   - get databricks job settings
   - describe job {JOB_ID}
   - dump job {JOB_ID} config as json
+  - databricks jobs get {JOB_ID} settings
+  - how is databricks job {JOB_ID} configured?
+  - i need a job's settings as json
+  - the definition, not its runs
+  - check which cluster job {JOB_ID} uses
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -302,6 +366,9 @@ templates:
   - kick off a job run now
   - start job {JOB_ID} and block until done
   - run-now a databricks job
+  - databricks run-now {JOB_ID} wait
+  - how do i run databricks job {JOB_ID} and wait for it?
+  - i need job {JOB_ID} run until it finishes
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -320,6 +387,11 @@ templates:
   - fire and forget databricks job run
   - start job {JOB_ID} in the background and return the run id
   - run-now no wait
+  - databricks run-now --no-wait {JOB_ID}
+  - how do i start job {JOB_ID} and just get the run id?
+  - i need a databricks run started in the background
+  - no wait, return the run id
+  - a script polls the run itself
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -339,6 +411,10 @@ templates:
   - pass run_date to a databricks job run
   - run-now with job_parameters json
   - rerun job {JOB_ID} for {RUN_DATE}
+  - databricks run-now job_parameters {RUN_DATE}
+  - how do i run databricks job {JOB_ID} for {RUN_DATE}?
+  - i need run_date passed to the job
+  - with parameters, not defaults
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -363,6 +439,10 @@ templates:
   - run-now with a json file
   - trigger job from a params file
   - start a databricks run from {FILE}
+  - databricks run-now --json @{FILE}
+  - how do i start a databricks run from {FILE}?
+  - i need run-now with a json file
+  - the run parameters live in a file
   vars:
   - name: FILE
     default: run.json
@@ -382,6 +462,9 @@ templates:
   - did run {RUN_ID} succeed
   - get run state for a job run
   - is my databricks run still running
+  - databricks get-run {RUN_ID} state
+  - is databricks run {RUN_ID} finished?
+  - the run state, not its output
   vars:
   - name: RUN_ID
     default: <run-id>
@@ -400,6 +483,9 @@ templates:
   - list runs for a job
   - recent run history for job {JOB_ID}
   - databricks job run history
+  - databricks list-runs {JOB_ID} --limit {LIMIT}
+  - what were the last {LIMIT} runs of job {JOB_ID}?
+  - one job's runs, not active ones
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -424,6 +510,10 @@ templates:
   - list running job runs
   - show active runs only
   - anything running in databricks jobs
+  - databricks list-runs --active-only
+  - which databricks runs are going right now?
+  - i need active job runs
+  - check nothing runs before a deploy
   vars: []
   body: databricks jobs list-runs --active-only
   destructive: false
@@ -436,6 +526,11 @@ templates:
   - show notebook output for a run
   - fetch error and logs for run {RUN_ID}
   - databricks run output
+  - databricks get-run-output {RUN_ID}
+  - what error did databricks run {RUN_ID} produce?
+  - i need a run's output and logs
+  - output, not just state
+  - the notebook task failed, see why
   vars:
   - name: RUN_ID
     default: <run-id>
@@ -454,6 +549,11 @@ templates:
   - stop a running databricks job run
   - kill job run {RUN_ID}
   - abort the databricks run
+  - databricks cancel-run {RUN_ID}
+  - how do i stop databricks run {RUN_ID}?
+  - i need a run cancelled
+  - cancel a run, not the job
+  - the run is stuck and burning compute
   vars:
   - name: RUN_ID
     default: <run-id>
@@ -472,6 +572,11 @@ templates:
   - run a one-off databricks job without creating it
   - jobs submit with json spec
   - submit an ad hoc run
+  - databricks jobs submit @{FILE}
+  - how do i run a one off databricks job from {FILE}?
+  - i need an ad hoc run without a saved job
+  - submit, don't create a job
+  - test a job spec before saving it
   vars:
   - name: FILE
     default: submit.json
@@ -490,6 +595,9 @@ templates:
   - show clusters in profile {PROFILE}
   - what clusters do we have
   - databricks clusters list
+  - databricks clusters list {PROFILE}
+  - which databricks clusters does {PROFILE} have?
+  - i need all clusters in a workspace
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -509,6 +617,10 @@ templates:
   - show only running clusters with ids
   - list running databricks clusters as tsv
   - find clusters in RUNNING state
+  - databricks running clusters
+  - which databricks clusters are on right now?
+  - i need running clusters with ids
+  - find clusters left on overnight
   vars: []
   body: databricks clusters list -o json | jq -r '.[] | select(.state=="RUNNING") | "\(.cluster_id)\t\(.cluster_name)"'
   destructive: false
@@ -521,6 +633,9 @@ templates:
   - get cluster config
   - what state is cluster {CLUSTER_ID} in
   - describe a databricks cluster
+  - databricks clusters get {CLUSTER_ID}
+  - how is databricks cluster {CLUSTER_ID} configured?
+  - check the runtime of a cluster
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -538,6 +653,10 @@ templates:
   - turn on a terminated databricks cluster
   - boot up the cluster
   - start cluster {CLUSTER_ID} and wait until running
+  - databricks clusters start {CLUSTER_ID}
+  - how do i turn databricks cluster {CLUSTER_ID} back on?
+  - i need a terminated cluster started
+  - the notebook needs its cluster running
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -555,6 +674,11 @@ templates:
   - stop a databricks cluster
   - shut down the cluster to save money
   - clusters delete (terminate) {CLUSTER_ID}
+  - databricks clusters delete {CLUSTER_ID}
+  - how do i stop databricks cluster {CLUSTER_ID}?
+  - i need a cluster terminated but kept
+  - terminate, not permanent delete
+  - stop paying for an idle cluster
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -572,6 +696,11 @@ templates:
   - remove a cluster for good
   - purge the cluster definition
   - delete cluster permanently so it can't be restarted
+  - databricks permanent-delete {CLUSTER_ID}
+  - how do i remove databricks cluster {CLUSTER_ID} for good?
+  - i need a cluster definition purged
+  - permanent, not just terminate
+  - clean up clusters nobody uses
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -589,6 +718,9 @@ templates:
   - ls a unity catalog volume
   - what's in this dbfs folder
   - databricks fs ls with sizes
+  - databricks fs ls {REMOTE_PATH}
+  - i need a volume listing with sizes
+  - check the landing files arrived
   vars:
   - name: REMOTE_PATH
     default: dbfs:/Volumes/main/raw/landing/
@@ -607,6 +739,9 @@ templates:
   - copy a local file to a databricks volume
   - put a csv into dbfs
   - databricks fs cp local to remote
+  - how do i put {LOCAL_FILE} on a databricks volume?
+  - i need a file uploaded to dbfs
+  - the notebook expects the csv in the volume
   vars:
   - name: LOCAL_FILE
     default: data.csv
@@ -631,6 +766,9 @@ templates:
   - copy a whole directory to a volume
   - sync a local folder into dbfs replacing files
   - fs cp recursive overwrite
+  - databricks fs cp -r {LOCAL_DIR} --overwrite
+  - how do i copy folder {LOCAL_DIR} to {REMOTE_PATH} replacing files?
+  - refresh the whole landing folder
   vars:
   - name: LOCAL_DIR
     default: ./data
@@ -654,6 +792,11 @@ templates:
   - copy a file from a volume to local
   - pull a file down from dbfs
   - fs cp remote to local
+  - databricks fs cp {REMOTE_FILE} .
+  - how do i download {REMOTE_FILE} here?
+  - i need a volume file copied locally
+  - download, not print
+  - open the export locally
   vars:
   - name: REMOTE_FILE
     default: dbfs:/Volumes/main/raw/landing/data.csv
@@ -671,6 +814,9 @@ templates:
   - cat a file stored in dbfs
   - peek at a csv on a volume
   - print a remote databricks file
+  - databricks fs cat {REMOTE_FILE}
+  - print it, don't download
+  - check the csv header on the volume
   vars:
   - name: REMOTE_FILE
     default: dbfs:/Volumes/main/raw/landing/data.csv
@@ -688,6 +834,11 @@ templates:
   - remove files from a volume
   - rm -r a dbfs directory
   - clean up the dbfs tmp folder
+  - databricks fs rm -r {REMOTE_PATH}
+  - how do i delete {REMOTE_PATH} and everything in it?
+  - i need a dbfs folder removed
+  - recursive delete, not one file
+  - clear the old exports
   vars:
   - name: REMOTE_PATH
     default: dbfs:/tmp/exports/
@@ -706,6 +857,11 @@ templates:
   - show workspace folder contents
   - what's in the shared workspace folder
   - databricks workspace ls
+  - databricks workspace ls {WS_PATH}
+  - what notebooks are in {WS_PATH}?
+  - i need a workspace folder listing
+  - workspace files, not dbfs
+  - find the etl notebook path
   vars:
   - name: WS_PATH
     default: /Users/<user>/etl
@@ -723,6 +879,10 @@ templates:
   - download a notebook as source
   - save a workspace notebook locally
   - export notebook source code
+  - databricks workspace export {WS_PATH}
+  - how do i save notebook {WS_PATH} as {LOCAL_FILE}?
+  - i need a notebook's source locally
+  - put the notebook under git
   vars:
   - name: WS_PATH
     default: /Shared/etl/load_orders
@@ -746,6 +906,10 @@ templates:
   - back up a workspace directory
   - download all notebooks in a folder
   - export-dir from databricks
+  - databricks export-dir {WS_PATH}
+  - how do i download every notebook in {WS_PATH}?
+  - i need a workspace folder backed up
+  - archive a user's notebooks
   vars:
   - name: WS_PATH
     default: /Users/<user>/etl
@@ -768,6 +932,10 @@ templates:
   - upload a python file to the workspace
   - push a local notebook to databricks
   - workspace import file
+  - databricks workspace import {LOCAL_FILE}
+  - how do i put {LOCAL_FILE} in the workspace at {WS_PATH}?
+  - i need a local file imported as a notebook
+  - share my script as a notebook
   vars:
   - name: WS_PATH
     default: /Shared/etl/etl
@@ -791,6 +959,11 @@ templates:
   - scaffold a databricks bundle from the python template
   - databricks bundle init
   - start a new DAB project
+  - databricks bundle init python
+  - how do i start a new databricks asset bundle?
+  - i need a bundle scaffold
+  - init, not deploy
+  - move our jobs into code
   vars: []
   body: databricks bundle init default-python
   destructive: false
@@ -803,6 +976,10 @@ templates:
   - check databricks.yml for errors
   - bundle validate
   - lint my asset bundle config
+  - databricks bundle validate {TARGET}
+  - is my databricks.yml valid for {TARGET}?
+  - i need the bundle checked
+  - catch bundle errors before deploying
   vars:
   - name: TARGET
     default: dev
@@ -821,6 +998,10 @@ templates:
   - push my asset bundle to the workspace
   - databricks bundle deploy
   - ship the DAB to {TARGET}
+  - databricks bundle deploy {TARGET}
+  - how do i ship my bundle to {TARGET}?
+  - i need the bundle deployed
+  - release the job changes
   vars:
   - name: TARGET
     default: dev
@@ -839,6 +1020,11 @@ templates:
   - run the job defined in my bundle
   - bundle run a job
   - execute {RESOURCE} from the asset bundle
+  - databricks bundle run {RESOURCE}
+  - how do i run {RESOURCE} from my bundle in {TARGET}?
+  - i need a bundle job executed
+  - no parameters
+  - test the deployed bundle job
   vars:
   - name: TARGET
     default: dev
@@ -863,6 +1049,10 @@ templates:
   - bundle run with job parameters
   - pass params to a bundle job run
   - run the bundle job for a specific date
+  - databricks bundle run --params run_date
+  - how do i run bundle job {RESOURCE} for {RUN_DATE}?
+  - i need bundle run with a date parameter
+  - backfill {RUN_DATE} through the bundle
   vars:
   - name: TARGET
     default: dev
@@ -891,6 +1081,11 @@ templates:
   - tear down everything the bundle deployed
   - bundle destroy without prompts
   - remove the DAB resources from {TARGET}
+  - databricks bundle destroy {TARGET}
+  - how do i remove everything my bundle deployed to {TARGET}?
+  - i need the bundle torn down
+  - destroy, not deploy
+  - the feature branch target is no longer needed
   vars:
   - name: TARGET
     default: dev
@@ -909,6 +1104,10 @@ templates:
   - make a new databricks secret scope
   - add a secrets scope
   - databricks secrets create-scope
+  - how do i make secret scope {SCOPE}?
+  - i need a new databricks secret scope
+  - a scope, not a secret
+  - store this project's credentials separately
   vars:
   - name: SCOPE
     default: <scope>
@@ -927,6 +1126,10 @@ templates:
   - add a secret and type the value at the prompt
   - put-secret interactively
   - save a password into a databricks secret scope
+  - databricks put-secret {SCOPE} {KEY}
+  - how do i store secret {KEY} in {SCOPE} by typing it?
+  - i need a secret added at a prompt
+  - save the warehouse password in databricks
   vars:
   - name: SCOPE
     default: <scope>
@@ -951,6 +1154,10 @@ templates:
   - put a multi-line secret from a file
   - upload a key file as a databricks secret
   - pipe a file into put-secret
+  - databricks put-secret < {FILE}
+  - how do i store {FILE} as secret {KEY}?
+  - i need a multi line secret from a file
+  - keep the service account key in databricks
   vars:
   - name: SCOPE
     default: <scope>
@@ -980,6 +1187,10 @@ templates:
   - what keys are in this secret scope
   - show secret names
   - databricks list-secrets
+  - which keys are in secret scope {SCOPE}?
+  - i need secret names in a scope
+  - keys, not scopes
+  - check the secret exists before using it
   vars:
   - name: SCOPE
     default: <scope>
@@ -998,6 +1209,10 @@ templates:
   - what secret scopes exist
   - show all databricks secret scopes
   - databricks secrets list-scopes
+  - which databricks secret scopes are there?
+  - i need all secret scopes
+  - scopes, not keys
+  - find the scope name for a secret
   vars: []
   body: databricks secrets list-scopes
   destructive: false
@@ -1010,6 +1225,10 @@ templates:
   - show databricks sql endpoints
   - what warehouses exist and their state
   - warehouses list for {PROFILE}
+  - databricks warehouses {PROFILE}
+  - which databricks sql warehouses exist?
+  - warehouses, not clusters
+  - find the warehouse id for a dashboard
   vars:
   - name: PROFILE
     default: DEFAULT
@@ -1029,6 +1248,10 @@ templates:
   - turn on the databricks sql warehouse
   - wake up a stopped warehouse
   - resume warehouse {WAREHOUSE_ID}
+  - databricks warehouses start {WAREHOUSE_ID}
+  - how do i turn sql warehouse {WAREHOUSE_ID} on?
+  - start a warehouse, not a cluster
+  - the dashboard can't load, the warehouse is off
   vars:
   - name: WAREHOUSE_ID
     default: <warehouse-id>

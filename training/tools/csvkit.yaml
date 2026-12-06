@@ -22,6 +22,11 @@ templates:
       - pip install the csv command line tools
       - get csvlook and csvsql
       - set up csvkit with pip
+      - pip csvkit
+      - how do i install csvkit?
+      - i need csvlook, csvsql and friends
+      - csvkit with pip, not duckdb
+      - set up command line csv tools
     body: pip install csvkit
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/tutorial/1_getting_started.rst
@@ -35,6 +40,10 @@ templates:
       - csvlook a file
       - view a csv with aligned columns
       - preview csv nicely
+      - csvlook {FILE} head
+      - how do i view {FILE} as a table?
+      - i need the first rows of a csv lined up
+      - aligned preview, not stats
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv, export_2026.csv], ctx: local_file}
     body: head -n 20 "$FILE" | csvlook | less -S
@@ -49,6 +58,10 @@ templates:
       - what columns does this csv have
       - show csv headers with their index numbers
       - csvcut -n
+      - which columns does {FILE} have?
+      - i need the csv headers with their positions
+      - column names, not data
+      - check the header before cutting columns
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
     body: csvcut -n "$FILE"
@@ -63,6 +76,11 @@ templates:
       - select a few columns out of a csv
       - drop all other csv columns
       - csvcut -c specific columns
+      - csvcut -c {COLUMN_LIST}
+      - how do i keep only {COLUMN_LIST} from {FILE}?
+      - i need a csv with just a few columns
+      - select columns, not rows
+      - drop the personal columns before sharing
     vars:
       - {name: COLUMN_LIST, default: "id,name", samples: ["id,email", "order_id,amount,created_at", "1,3,5"]}
       - {name: FILE, default: data.csv, samples: [orders.csv, users.csv], ctx: local_file}
@@ -78,6 +96,11 @@ templates:
       - profile a csv file
       - csvstat a dataset
       - show min, max, nulls and unique counts per column
+      - csvstat {FILE}
+      - what do the columns of {FILE} look like?
+      - i need stats for every csv column
+      - full profile, not just a row count
+      - profile a new vendor csv
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, sensor_readings.csv], ctx: local_file}
     body: csvstat "$FILE"
@@ -92,6 +115,11 @@ templates:
       - count csv records excluding the header
       - number of data rows in a csv
       - csvstat --count
+      - csvstat --count {FILE}
+      - how many data rows does {FILE} have?
+      - i need the csv row count without the header
+      - a count only, not the full profile
+      - check the export isn't truncated
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
     body: csvstat --count "$FILE"
@@ -106,6 +134,11 @@ templates:
       - group a csv by a column with sql
       - query a csv file like a table
       - csvsql --query group by
+      - csvsql group by {COLUMN}
+      - how many rows per {COLUMN} are in {FILE}?
+      - i need sql run against a csv
+      - query the csv, don't load a database
+      - count records by status in a csv
     vars:
       - {name: COLUMN, default: status, samples: [status, country, product_id]}
       - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
@@ -121,6 +154,11 @@ templates:
       - infer a sql schema from a csv
       - what ddl would this csv need in postgres
       - csvsql print create table
+      - csvsql -i {DIALECT}
+      - what create table would {FILE} need?
+      - i need ddl inferred from a csv
+      - print ddl, don't insert
+      - design the staging table for a new csv
     vars:
       - {name: DIALECT, default: postgresql, samples: [postgresql, mysql, sqlite]}
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
@@ -136,6 +174,10 @@ templates:
       - create a table and insert a csv into postgres
       - csvsql --db --insert
       - import a csv into the database at $DATABASE_URL
+      - csvsql --db --insert {FILE}
+      - i need the csv inserted into the database at DATABASE_URL
+      - create and insert, not just print ddl
+      - put the vendor csv into postgres quickly
     vars:
       - {name: TABLE, default: <table>, samples: [orders_raw, stg_customers]}
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
@@ -151,6 +193,11 @@ templates:
       - turn an xlsx into a csv
       - in2csv a spreadsheet tab
       - export one sheet of a workbook as csv
+      - in2csv --sheet {SHEET}
+      - how do i turn sheet {SHEET} of {FILE} into csv?
+      - i need one excel tab as a csv
+      - excel to csv, not json to csv
+      - finance sent an xlsx, convert it
     vars:
       - {name: FILE, default: data.xlsx, samples: [report.xlsx, budget_2026.xlsx], ctx: local_file}
       - {name: SHEET, default: Sheet1, samples: [Sheet1, Orders, Q1]}
@@ -167,6 +214,10 @@ templates:
       - ndjson to csv
       - flatten jsonl records into a csv
       - in2csv -f ndjson
+      - how do i convert {FILE} from jsonl to csv?
+      - i need ndjson records as a csv
+      - json lines to csv, not excel
+      - open the event log in a spreadsheet
     vars:
       - {name: FILE, default: events.ndjson, samples: [events.ndjson, logs.jsonl], ctx: local_file}
       - {name: OUT_FILE, default: events.csv, samples: [events.csv, logs.csv]}
@@ -182,6 +233,11 @@ templates:
       - filter a csv by a column value
       - csvgrep exact match
       - keep only the matching csv rows
+      - csvgrep -m {VALUE}
+      - which rows of {FILE} have {COLUMN} equal to {VALUE}?
+      - i need only the matching csv rows
+      - exact match, not a regex
+      - pull the failed rows out of the report
     vars:
       - {name: COLUMN, default: status, samples: [status, country, state]}
       - {name: VALUE, default: failed, samples: [failed, US, shipped]}
@@ -198,6 +254,11 @@ templates:
       - csvgrep with a regular expression
       - filter csv rows by pattern
       - rows whose email ends with a domain
+      - csvgrep -r {REGEX}
+      - which rows have {COLUMN} matching {REGEX}?
+      - i need csv rows filtered by a pattern
+      - regex match, not exact
+      - find customers from one email domain
     vars:
       - {name: COLUMN, default: email, samples: [email, sku, name]}
       - {name: REGEX, default: "@example\\.com$", samples: ["^ERR", "@example\\.com$", "^2026-03"]}
@@ -214,6 +275,11 @@ templates:
       - order csv rows by a column, biggest first
       - csvsort reverse
       - top rows by amount
+      - csvsort -r -c {COLUMN}
+      - what are the top rows of {FILE} by {COLUMN}?
+      - i need the csv sorted biggest first
+      - sort descending, not filter
+      - see the largest orders in the csv
     vars:
       - {name: COLUMN, default: amount, samples: [amount, created_at, revenue]}
       - {name: FILE, default: data.csv, samples: [orders.csv, sales.csv], ctx: local_file}
@@ -229,6 +295,10 @@ templates:
       - csv to a json array of objects
       - csvjson with indentation
       - turn a csv into pretty json
+      - csvjson -i 2 {FILE}
+      - i need a csv as a json array
+      - csv to json, not json to csv
+      - feed csv data to an api that takes json
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
     body: csvjson -i 2 "$FILE"
@@ -243,6 +313,11 @@ templates:
       - stack daily csv exports into one file
       - concatenate csvs with the same header
       - csvstack many files
+      - csvstack {GLOB}
+      - how do i combine all files matching {GLOB}?
+      - i need many csvs merged into {OUT_FILE}
+      - stack rows, don't join columns
+      - merge a month of daily exports
     vars:
       - {name: GLOB, default: "*.csv", samples: ["exports/*.csv", "orders_2026-*.csv"]}
       - {name: OUT_FILE, default: combined.csv, samples: [all_orders.csv, combined.csv]}
@@ -258,6 +333,11 @@ templates:
       - tsv to csv
       - read a tab-delimited file and write commas
       - csvformat a tsv
+      - csvformat -t {FILE}
+      - how do i convert {FILE} from tsv to csv?
+      - i need commas instead of tabs
+      - tsv to csv, not csv to tsv
+      - the loader only takes csv, convert the tsv
     vars:
       - {name: FILE, default: data.tsv, samples: [export.tsv, report.tsv], ctx: local_file}
       - {name: OUT_FILE, default: data.csv, samples: [export.csv, report.csv]}

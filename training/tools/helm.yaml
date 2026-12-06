@@ -25,6 +25,10 @@ templates:
       - get the helm cli with the official script
       - set up helm 4 on linux or mac
       - install the latest helm binary
+      - get-helm script
+      - how do i install helm?
+      - i need the helm cli on this machine
+      - set up helm before deploying charts
     body: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/intro/install.mdx
@@ -37,6 +41,11 @@ templates:
       - helm version
       - check the helm client version
       - show helm version
+      - helm version check
+      - which helm version do i have?
+      - i need my helm client version
+      - client version, not chart versions
+      - check helm is v4 before upgrading charts
     body: helm version
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_version.md
@@ -49,6 +58,11 @@ templates:
       - register a chart repository
       - helm repo add the airflow charts
       - add the spark operator helm repository
+      - helm repo add {REPO_NAME}
+      - how do i add the {REPO_NAME} chart repo?
+      - i need {REPO_URL} registered as a helm repo
+      - add a repo, don't install a chart
+      - get access to the official airflow charts
     vars:
       - {name: REPO_NAME, default: apache-airflow, samples: [apache-airflow, spark-operator, bitnami]}
       - {name: REPO_URL, default: "https://airflow.apache.org", samples: ["https://airflow.apache.org", "https://kubeflow.github.io/spark-operator", "https://charts.bitnami.com/bitnami"]}
@@ -64,6 +78,11 @@ templates:
       - refresh chart index from all repositories
       - helm repo update
       - pull the latest chart versions list
+      - helm repos refresh
+      - how do i get the latest chart versions from my repos?
+      - i need the helm chart index refreshed
+      - update repos, don't upgrade releases
+      - a new chart version is out, refresh helm
     body: helm repo update
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_repo_update.md
@@ -76,6 +95,11 @@ templates:
       - find a chart and list its versions
       - which versions of the {KEYWORD} chart exist
       - helm search repo
+      - helm search {KEYWORD} versions
+      - which {KEYWORD} chart versions can i install?
+      - i need the available versions of a chart
+      - search my repos, not the hub
+      - pick the chart version to pin in ci
     vars:
       - {name: KEYWORD, default: airflow, samples: [airflow, spark-operator, kafka]}
     body: helm search repo "$KEYWORD" --versions | head -n 15
@@ -91,6 +115,10 @@ templates:
       - helm upgrade --install into namespace {NAMESPACE}
       - roll out chart changes, creating the release if missing
       - idempotent helm deploy with values
+      - helm upgrade --install {RELEASE}
+      - how do i deploy {CHART} whether or not it's installed?
+      - i need {RELEASE} rolled out with {VALUES_FILE}
+      - upgrade or install, not a plain install
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator, kafka-ui]}
       - {name: CHART, default: apache-airflow/airflow, samples: [apache-airflow/airflow, spark-operator/spark-operator]}
@@ -108,6 +136,11 @@ templates:
       - deploy kubeflow spark-operator into its own namespace
       - helm install spark-operator
       - set up the spark operator on the cluster
+      - helm install spark-operator --wait
+      - how do i put the spark operator on kubernetes?
+      - i need the spark operator installed and ready
+      - spark operator chart, not airflow
+      - run spark jobs on k8s, set up the operator first
     body: helm install spark-operator spark-operator/spark-operator --namespace spark-operator --create-namespace --wait
     destructive: false
     source: https://github.com/kubeflow/spark-operator/blob/master/README.md
@@ -120,6 +153,11 @@ templates:
       - what charts are installed on the cluster
       - helm list everything
       - show deployed helm releases
+      - helm releases all namespaces
+      - what helm releases are on the cluster?
+      - i need every deployed chart
+      - list releases, not repos
+      - check which charts are already installed
     body: helm list -A
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_list.md
@@ -132,6 +170,11 @@ templates:
       - which helm revisions exist for this release
       - helm history
       - find the revision number to roll back to
+      - helm history {RELEASE}
+      - which revisions does {RELEASE} have?
+      - i need the revision list for a release
+      - history only, don't roll back
+      - find the last good revision of airflow
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, kafka-ui]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -147,6 +190,11 @@ templates:
       - undo the last bad helm upgrade
       - helm rollback a release
       - revert the airflow release to an earlier version
+      - helm rollback {RELEASE} {REVISION}
+      - how do i return {RELEASE} to revision {REVISION}?
+      - i need the bad upgrade undone
+      - roll back, not uninstall
+      - the upgrade broke the scheduler, go back
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
       - {name: REVISION, default: "1", samples: ["2", "5", "11"]}
@@ -163,6 +211,10 @@ templates:
       - remove the chart deployment from the cluster
       - helm uninstall in {NAMESPACE}
       - delete a helm release
+      - helm uninstall {RELEASE}
+      - how do i remove release {RELEASE}?
+      - i need a helm release deleted from {NAMESPACE}
+      - uninstall the release, not roll it back
     vars:
       - {name: RELEASE, default: <release>, samples: [airflow-test, kafka-ui]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -178,6 +230,11 @@ templates:
       - dump chart defaults to a values file I can edit
       - what can I configure in this helm chart
       - helm show values into {OUT_FILE}
+      - helm show values > {OUT_FILE}
+      - what settings does chart {CHART} accept?
+      - i need the chart defaults in a file i can edit
+      - chart defaults, not the release's values
+      - start a values file for a new deployment
     vars:
       - {name: CHART, default: apache-airflow/airflow, samples: [apache-airflow/airflow, spark-operator/spark-operator]}
       - {name: OUT_FILE, default: values.yaml, samples: [airflow-defaults.yaml, values.yaml]}
@@ -193,6 +250,11 @@ templates:
       - show the user supplied values of a deployed release
       - helm get values
       - see overrides on the installed chart
+      - helm get values {RELEASE}
+      - which values is {RELEASE} deployed with?
+      - i need the overrides of an installed release
+      - the release's values, not the chart defaults
+      - check what prod airflow was configured with
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
       - {name: NAMESPACE, default: default, samples: [airflow, spark-operator], ctx: k8s_namespace}
@@ -208,6 +270,11 @@ templates:
       - see the manifests a helm chart would produce
       - helm template to stdout and page it
       - dry render the kubernetes yaml for a chart
+      - helm template {RELEASE} | less
+      - what manifests would {CHART} produce with {VALUES_FILE}?
+      - i need the chart rendered locally
+      - render without installing
+      - review the kubernetes yaml before deploying
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
       - {name: CHART, default: apache-airflow/airflow, samples: [apache-airflow/airflow, ./charts/etl]}

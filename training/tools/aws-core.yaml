@@ -41,6 +41,11 @@ templates:
       - set up aws cli v2 on macos
       - download and install aws cli pkg on mac
       - get the aws command line tool for macos
+      - aws cli pkg mac
+      - how do i install the aws cli on macos?
+      - i need aws cli v2 on my mac
+      - the official pkg, not pip
+      - set up aws on a new macbook
     vars: []
     body: curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /
     destructive: false
@@ -55,6 +60,10 @@ templates:
       - install aws cli on an arm linux server
       - download the official aws cli zip and install it
       - get aws cli onto this linux machine
+      - aws cli v2 zip {ARCH}
+      - how do i install aws cli v2 on linux?
+      - i need the aws command on this server
+      - official zip installer, not apt
     vars:
       - {name: ARCH, default: x86_64, samples: [aarch64, x86_64]}
     body: curl "https://awscli.amazonaws.com/awscli-exe-linux-$ARCH.zip" -o "awscliv2.zip" && unzip awscliv2.zip && sudo ./aws/install
@@ -69,6 +78,11 @@ templates:
       - check aws cli version
       - is it aws cli v1 or v2
       - aws --version
+      - aws cli version
+      - which aws cli version is installed?
+      - i need to know if this is aws cli v2
+      - the cli version, not my identity
+      - check aws is new enough for sso
     vars: []
     body: aws --version
     destructive: false
@@ -82,6 +96,11 @@ templates:
       - set up access keys for a new aws profile
       - run aws configure for a named profile
       - add a profile with key, secret and region
+      - aws configure profile {PROFILE}
+      - how do i add access keys for profile {PROFILE}?
+      - i need a new aws profile with keys and region
+      - keys, not sso
+      - set up credentials for the service account
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, personal], ctx: aws_profile}
     body: aws configure --profile "$PROFILE"
@@ -96,6 +115,11 @@ templates:
       - configure aws identity center login
       - aws configure sso
       - create a profile that uses sso
+      - aws sso profile setup
+      - how do i create an sso profile for the aws cli?
+      - i need identity center login configured
+      - sso setup, not access keys
+      - the company moved to sso, configure it
     vars: []
     body: aws configure sso
     destructive: false
@@ -111,6 +135,9 @@ templates:
       - aws sso login
       - refresh sso credentials for {PROFILE}
       - authenticate to aws via identity center
+      - how do i sign in again with sso?
+      - i need fresh sso credentials
+      - browser login, not a device code
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
     body: aws sso login --profile "$PROFILE"
@@ -126,6 +153,11 @@ templates:
       - log in to aws sso using a device code
       - sso login from an ssh session for {PROFILE}
       - headless aws sso login
+      - aws sso login --use-device-code
+      - how do i log in with sso from an ssh session?
+      - i need sso login without a local browser
+      - device code, not a browser redirect
+      - my remote dev box can't open a browser
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
     body: aws sso login --profile "$PROFILE" --use-device-code
@@ -141,6 +173,10 @@ templates:
       - what aws profiles are configured
       - show profile names from the aws config
       - aws configure list-profiles
+      - which aws profiles are configured?
+      - i need the names of my aws profiles
+      - profile names, not their settings
+      - find the profile for the prod account
     vars: []
     body: aws configure list-profiles
     destructive: false
@@ -155,6 +191,9 @@ templates:
       - where are my aws credentials coming from
       - which region and keys is the cli using
       - aws configure list
+      - where are my aws credentials coming from?
+      - i need the cli's current config for {PROFILE}
+      - the cli uses the wrong keys, find out why
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
     body: aws configure list --profile "$PROFILE"
@@ -169,6 +208,11 @@ templates:
       - change the aws region in my config
       - make {REGION} the region for this profile
       - aws configure set region
+      - aws configure set region {REGION}
+      - how do i change {PROFILE}'s region to {REGION}?
+      - i need the default region updated
+      - set the region, don't just read it
+      - stop passing --region every time
     vars:
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1, ap-south-1], ctx: aws_region}
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
@@ -184,6 +228,10 @@ templates:
       - print the configured aws region
       - aws configure get region
       - show my default region
+      - which region is {PROFILE} using?
+      - i need the configured aws region
+      - read the region, don't change it
+      - resources are missing, check the region
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
     body: aws configure get region --profile "$PROFILE"
@@ -198,6 +246,11 @@ templates:
       - set AWS_PROFILE and AWS_REGION env vars
       - switch my terminal to the {PROFILE} aws profile
       - export aws profile and region
+      - export AWS_PROFILE {PROFILE}
+      - how do i use {PROFILE} in {REGION} for this shell?
+      - i need aws profile and region env vars set
+      - env vars for this shell, not the config file
+      - work in the staging account in this terminal
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
@@ -213,6 +266,11 @@ templates:
       - load my sso profile creds into the environment
       - turn an aws profile into AWS_ACCESS_KEY_ID exports
       - aws configure export-credentials into this shell
+      - aws export-credentials env
+      - how do i load {PROFILE}'s credentials into env vars?
+      - i need AWS_ACCESS_KEY_ID set from my sso profile
+      - export credentials, don't assume a role
+      - a tool only reads env vars, give it my sso creds
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
     body: eval "$(aws configure export-credentials --profile "$PROFILE" --format env)"
@@ -230,6 +288,10 @@ templates:
       - verify my aws credentials work
       - sts get-caller-identity
       - am I logged in to aws
+      - aws whoami
+      - which aws account am i using right now?
+      - i need to check my aws credentials work
+      - no profile flag, the current identity
     vars: []
     body: aws sts get-caller-identity
     destructive: false
@@ -243,6 +305,10 @@ templates:
       - which account does the {PROFILE} profile point at
       - test that profile {PROFILE} has valid credentials
       - get-caller-identity with a profile
+      - get-caller-identity --profile {PROFILE}
+      - which account does profile {PROFILE} point at?
+      - i need {PROFILE}'s credentials checked
+      - confirm the prod profile before deploying
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
     body: aws sts get-caller-identity --profile "$PROFILE"
@@ -257,6 +323,10 @@ templates:
       - just the account number please
       - get the current account id as text
       - what's the aws account id
+      - aws account id text
+      - i need only the account id
+      - the id as text, not the full identity
+      - put the account id into a resource name
     vars: []
     body: aws sts get-caller-identity --query Account --output text
     destructive: false
@@ -270,6 +340,11 @@ templates:
       - switch into another iam role in this shell
       - get temp creds for a role and set them as env vars
       - sts assume-role and export keys with jq
+      - sts assume-role export
+      - how do i switch this shell into role {ROLE_ARN}?
+      - i need temporary role credentials exported
+      - assume a role, not a profile
+      - deploy into the other account with its role
     vars:
       - {name: ROLE_ARN, default: <role-arn>, samples: ["arn:aws:iam::123456789012:role/DataEngineer", "arn:aws:iam::123456789012:role/etl-deploy"]}
       - {name: SESSION, default: cli-session, samples: [backfill, debug-session]}
@@ -287,6 +362,10 @@ templates:
       - test a lambda with a json event
       - aws lambda invoke
       - trigger the lambda once and print the output
+      - lambda invoke {FUNCTION}
+      - how do i call {FUNCTION} with {PAYLOAD}?
+      - i need a lambda run once with a test event
+      - invoke and print, not tail logs
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, partition-repair, notify-slack]}
       - {name: PAYLOAD, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"bucket":"acme-data","key":"landing/a.csv"}']}
@@ -303,6 +382,9 @@ templates:
       - show my lambdas and their runtimes
       - what lambda functions are deployed
       - aws lambda list-functions as a table
+      - lambda functions table
+      - i need lambda names, runtimes and dates
+      - find old python runtimes among the lambdas
     vars: []
     body: aws lambda list-functions --query 'Functions[].[FunctionName,Runtime,LastModified]' --output table
     destructive: false
@@ -316,6 +398,10 @@ templates:
       - get details of a lambda function
       - what memory and timeout does the lambda have
       - aws lambda get-function
+      - lambda get-function config {FUNCTION}
+      - what memory and timeout does {FUNCTION} have?
+      - i need one lambda's configuration
+      - the lambda times out, check its settings
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, partition-repair]}
     body: aws lambda get-function --function-name "$FUNCTION" --query Configuration
@@ -330,6 +416,11 @@ templates:
       - update lambda code from a zip file
       - push new code to my lambda function
       - aws lambda update-function-code with a zip
+      - lambda update-function-code {ZIP}
+      - how do i deploy {ZIP} to {FUNCTION}?
+      - i need new lambda code pushed
+      - update the code, don't invoke it
+      - ship the bug fix to the lambda
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, notify-slack]}
       - {name: ZIP, default: function.zip, samples: [build/lambda.zip, dist/handler.zip], ctx: local_file}
@@ -345,6 +436,11 @@ templates:
       - follow my lambda's cloudwatch logs live
       - stream lambda logs in the terminal
       - watch lambda output as it runs
+      - lambda logs follow {FUNCTION}
+      - how do i watch {FUNCTION}'s logs live?
+      - i need the lambda's cloudwatch output streaming
+      - a lambda's logs, not any log group
+      - see what the lambda prints when triggered
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, partition-repair, notify-slack]}
     body: aws logs tail "/aws/lambda/$FUNCTION" --follow
@@ -361,6 +457,11 @@ templates:
       - tail cloudwatch logs from the last hour and keep following
       - stream a log group live
       - aws logs tail --follow --since
+      - aws logs tail --since {SINCE}
+      - how do i follow {LOG_GROUP} from {SINCE} ago?
+      - i need a log group streaming live
+      - everything, no filter
+      - watch the service logs after deploying
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /aws-glue/jobs/error, /ecs/etl-worker]}
       - {name: SINCE, default: 10m, samples: [1h, 30m, 2d]}
@@ -377,6 +478,10 @@ templates:
       - tail cloudwatch logs but only errors
       - grep a log group for a pattern recently
       - aws logs tail with a filter pattern
+      - aws logs tail --filter-pattern {PATTERN}
+      - which {PATTERN} lines did {LOG_GROUP} log recently?
+      - filtered tail, don't follow
+      - check for errors since the deploy
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /aws-glue/jobs/error]}
       - {name: PATTERN, default: ERROR, samples: [Exception, Timeout, WARN]}
@@ -393,6 +498,11 @@ templates:
       - find matching cloudwatch log events
       - filter-log-events and print just the messages
       - look for errors across all streams in a log group
+      - filter-log-events {PATTERN}
+      - where does {PATTERN} show up in {LOG_GROUP}?
+      - i need matching messages across all streams
+      - search events, don't tail
+      - find every timeout in the log group
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
       - {name: PATTERN, default: ERROR, samples: [Exception, OutOfMemory]}
@@ -408,6 +518,10 @@ templates:
       - what log groups exist for my lambdas
       - find log group names by prefix
       - describe-log-groups names only
+      - log groups prefix {PREFIX}
+      - which log groups start with {PREFIX}?
+      - i need cloudwatch log group names
+      - find the log group of a lambda
     vars:
       - {name: PREFIX, default: /aws/lambda/, samples: [/aws-glue/, /ecs/, /aws/emr-serverless]}
     body: aws logs describe-log-groups --log-group-name-prefix "$PREFIX" --query 'logGroups[].logGroupName' --output text
@@ -422,6 +536,11 @@ templates:
       - which log stream got events most recently
       - newest streams of a log group
       - describe log streams ordered by last event
+      - newest log streams
+      - which streams in {LOG_GROUP} got events last?
+      - i need the most recent log stream names
+      - stream names, not events
+      - find the stream of the latest container
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
     body: aws logs describe-log-streams --log-group-name "$LOG_GROUP" --order-by LastEventTime --descending --max-items 5 --query 'logStreams[].logStreamName' --output text
@@ -436,6 +555,10 @@ templates:
       - get log events from one cloudwatch stream
       - print messages of a specific log stream
       - aws logs get-log-events
+      - what are the last {LIMIT} messages in stream {STREAM}?
+      - i need events from one log stream
+      - one stream, not the whole group
+      - read the output of one task run
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
       - {name: STREAM, default: <log-stream>, samples: [etl/worker/9f8e7d6c, ecs/etl-worker/1a2b3c4d5e6f]}
@@ -453,6 +576,11 @@ templates:
       - read the db credentials secret
       - print a secret's json value pretty
       - secretsmanager get-secret-value as json
+      - secretsmanager secret {SECRET_ID}
+      - what does secret {SECRET_ID} contain?
+      - i need a secret's json value
+      - the whole secret, not one field
+      - check the connection secret has the right host
     vars:
       - {name: SECRET_ID, default: <secret-id>, samples: [prod/redshift/etl, dev/postgres/app, airflow/connections/snowflake]}
     body: aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text | jq .
@@ -467,6 +595,10 @@ templates:
       - pull just the password out of a secret
       - read one key from a secrets manager json secret
       - extract a value from a secret with jq
+      - secret field {FIELD}
+      - how do i read only {FIELD} from {SECRET_ID}?
+      - one field, not the whole json
+      - put the db password into an env var
     vars:
       - {name: SECRET_ID, default: <secret-id>, samples: [prod/redshift/etl, dev/postgres/app]}
       - {name: FIELD, default: password, samples: [username, host, port]}
@@ -482,6 +614,10 @@ templates:
       - show role names in the account
       - what iam roles exist
       - aws iam list-roles names only
+      - iam role names
+      - which iam roles exist in the account?
+      - roles, not users
+      - find the role arn for the etl job
     vars: []
     body: aws iam list-roles --query 'Roles[].RoleName' --output text
     destructive: false
@@ -495,6 +631,10 @@ templates:
       - show instance ids types and ips of running machines
       - which ec2 boxes are up
       - ec2 describe-instances running as a table
+      - ec2 running table
+      - which ec2 instances are running?
+      - i need ids, types and ips of running instances
+      - see what's costing money right now
     vars: []
     body: aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[InstanceId,InstanceType,PrivateIpAddress]' --output table
     destructive: false
@@ -508,6 +648,11 @@ templates:
       - get the instance id and ip for a tagged host
       - look up ec2 by name tag
       - describe instances filtered by Name tag
+      - ec2 tag Name {NAME}
+      - what's the id and ip of instance {NAME}?
+      - i need ec2 instances with a given name tag
+      - filter by name, not all running
+      - ssh to the bastion, find its ip
     vars:
       - {name: NAME, default: <instance-name>, samples: [airflow-worker, bastion, kafka-connect-1]}
     body: aws ec2 describe-instances --filters "Name=tag:Name,Values=$NAME" --query 'Reservations[].Instances[].[InstanceId,State.Name,PrivateIpAddress]' --output text

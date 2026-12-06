@@ -24,6 +24,11 @@ templates:
   - brew install trino
   - get the trino command line
   - install trino client on mac
+  - homebrew trino cli
+  - how do i install the trino cli on a mac?
+  - i need the trino client installed
+  - install the trino client, not a trino server
+  - set up trino command line before querying the lake
   vars: []
   body: brew install trino
   destructive: false
@@ -36,6 +41,11 @@ templates:
   - trino --version
   - check the trino client is installed
   - print trino cli version
+  - trino cli version
+  - which trino client version do i have?
+  - i need the trino cli version number
+  - client version only, don't connect to a server
+  - check the trino cli matches the server version
   vars: []
   body: trino --version
   destructive: false
@@ -48,6 +58,11 @@ templates:
   - open a trino shell
   - trino cli interactive session
   - start trino with a catalog and schema
+  - trino shell {CATALOG}.{SCHEMA}
+  - how do i open an interactive trino session on {SERVER}?
+  - i need a trino prompt on catalog {CATALOG}
+  - interactive trino session, not a one-off query
+  - explore the hive tables in trino by hand
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -76,6 +91,10 @@ templates:
   - execute one trino query and exit
   - trino --execute
   - query trino from a script
+  - how do i run one query with the trino cli?
+  - i need the result of {QUERY} from trino
+  - one query to the screen, not a file
+  - check a row count in trino from bash
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -98,6 +117,11 @@ templates:
   - trino query to csv
   - save trino results to a file
   - csv output from trino
+  - trino CSV_HEADER
+  - how do i save trino results as csv?
+  - i need trino to export {QUERY} to {OUT_FILE} with a header
+  - csv file with header, not tsv on screen
+  - export a trino query for a spreadsheet
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -123,6 +147,10 @@ templates:
   - execute a script with the trino cli
   - trino -f
   - apply queries from a file
+  - how do i run a sql script with trino?
+  - i need the statements in {FILE} executed on trino
+  - run a file, not a single query
+  - apply a set of create table statements from a file
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -145,6 +173,11 @@ templates:
   - trino login with password prompt or TRINO_PASSWORD
   - authenticate to trino with ldap password
   - password auth for the trino cli
+  - trino --password as {TRINO_USER}
+  - how do i log in to trino with a password?
+  - i need trino to prompt for my password
+  - password login for trino, not anonymous
+  - the trino cluster uses ldap, connect with my password
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -167,6 +200,11 @@ templates:
   - what catalogs does trino have
   - show catalogs
   - available connectors in trino
+  - trino catalogs
+  - what catalogs can i query in trino?
+  - i need to see which data sources trino is connected to
+  - catalogs only, not tables
+  - find the catalog name for hive
   vars:
   - name: SERVER
     default: https://trino.example.com
@@ -184,6 +222,11 @@ templates:
   - show tables in a trino schema without formatting
   - trino tables as plain tsv
   - table names only from trino
+  - trino show tables tsv
+  - which tables are in {CATALOG}.{SCHEMA}?
+  - i need plain table names from a trino schema
+  - tables in one schema as plain tsv, not catalogs
+  - list tables so i can loop over them in a script
   vars:
   - name: SERVER
     default: https://trino.example.com

@@ -38,6 +38,11 @@ templates:
   - pip install prefect
   - upgrade prefect to the latest version
   - set up the prefect cli
+  - pip install -U prefect
+  - how do i install or upgrade prefect?
+  - i need the latest prefect
+  - install prefect, don't start a server
+  - set up prefect in the project venv
   vars: []
   body: pip install -U prefect
   destructive: false
@@ -50,6 +55,11 @@ templates:
   - what prefect version am I on
   - check prefect and api versions
   - show prefect version info
+  - prefect --version info
+  - which prefect version is installed?
+  - i need my prefect and api versions
+  - versions, not settings
+  - check prefect before upgrading the server
   vars: []
   body: prefect version
   destructive: false
@@ -62,6 +72,11 @@ templates:
   - run the prefect ui locally
   - prefect server start
   - spin up self-hosted prefect
+  - prefect server local
+  - how do i run prefect locally?
+  - i need a self-hosted prefect ui
+  - default host and port, not a custom one
+  - try prefect without a cloud account
   vars: []
   body: prefect server start
   destructive: false
@@ -74,6 +89,11 @@ templates:
   - run prefect server listening on all interfaces
   - prefect server on a custom host and port
   - host the prefect api on {PORT}
+  - prefect server --port {PORT}
+  - how do i serve prefect on port {PORT} for other machines?
+  - i need prefect listening on all interfaces
+  - custom host and port, not the default
+  - expose the prefect server on the team vm
   vars:
   - {name: PORT, default: '4200', samples: ['4201', '8080']}
   body: prefect server start --host 0.0.0.0 --port "$PORT"
@@ -87,6 +107,11 @@ templates:
   - set PREFECT_API_URL in my profile
   - configure which prefect server to talk to
   - prefect config set api url
+  - prefect PREFECT_API_URL {API_URL}
+  - how do i point prefect at {API_URL}?
+  - i need the cli talking to my prefect server
+  - set the api url, don't log in to cloud
+  - my flows go to the wrong server, fix the url
   vars:
   - {name: API_URL, default: 'http://127.0.0.1:4200/api', samples: ['http://prefect.example.com:4200/api', 'http://localhost:4200/api']}
   body: prefect config set PREFECT_API_URL="$API_URL"
@@ -100,6 +125,11 @@ templates:
   - prefect config view
   - what is my current prefect configuration
   - print active profile settings
+  - prefect settings
+  - what prefect settings are active?
+  - i need my current prefect configuration
+  - view settings, change nothing
+  - check which api url the profile uses
   vars: []
   body: prefect config view
   destructive: false
@@ -112,6 +142,11 @@ templates:
   - authenticate prefect cloud using PREFECT_API_KEY
   - prefect cloud login non-interactively
   - connect the cli to prefect cloud
+  - prefect cloud login --key
+  - how do i log in to prefect cloud with my api key?
+  - i need the cli authenticated to prefect cloud
+  - non-interactive login, not the browser
+  - connect the ci runner to prefect cloud
   vars: []
   body: prefect cloud login --key "$PREFECT_API_KEY"
   destructive: false
@@ -124,6 +159,10 @@ templates:
   - use a different prefect profile
   - change active profile
   - prefect profile use
+  - prefect profile {PROFILE}
+  - i need prefect using another profile
+  - switch profile, don't edit it
+  - move from cloud back to the local profile
   vars:
   - {name: PROFILE, default: local, samples: [cloud-prod, staging]}
   body: prefect profile use "$PROFILE"
@@ -137,6 +176,11 @@ templates:
   - create a prefect deployment for a flow
   - prefect deploy a flow to a work pool
   - register a deployment from a python file
+  - prefect deploy {ENTRYPOINT}
+  - how do i deploy {ENTRYPOINT} to pool {POOL}?
+  - i need a deployment called {NAME} for my flow
+  - one flow, not everything in prefect.yaml
+  - schedule the etl flow on the worker pool
   vars:
   - {name: ENTRYPOINT, default: 'flows/etl.py:etl', samples: ['pipelines/sales.py:daily_sales', 'flow.py:main']}
   - {name: NAME, default: daily, samples: [prod, hourly]}
@@ -152,6 +196,11 @@ templates:
   - prefect deploy all deployments
   - apply all deployments from the project file
   - push every deployment
+  - prefect deploy --all
+  - how do i deploy everything defined in prefect.yaml?
+  - i need all project deployments pushed
+  - all deployments, not one entrypoint
+  - after editing prefect.yaml, redeploy everything
   vars: []
   body: prefect deploy --all
   destructive: false
@@ -164,6 +213,9 @@ templates:
   - prefect deployment ls
   - show all deployments
   - what deployments exist
+  - prefect deployments
+  - which prefect deployments exist?
+  - find the deployment name to trigger
   vars: []
   body: prefect deployment ls
   destructive: false
@@ -176,6 +228,11 @@ templates:
   - trigger a prefect deployment
   - kick off a flow run from a deployment
   - prefect deployment run
+  - prefect deployment run {DEPLOYMENT}
+  - how do i trigger {DEPLOYMENT} now?
+  - i need a flow run from {DEPLOYMENT}
+  - run with default parameters
+  - kick off the daily etl by hand
   vars:
   - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
   body: prefect deployment run "$DEPLOYMENT"
@@ -189,6 +246,11 @@ templates:
   - trigger a deployment passing a parameter
   - run a deployment with key=value params and watch it
   - start a flow run with custom params
+  - prefect deployment run --param {PARAM}
+  - how do i run {DEPLOYMENT} with {PARAM} and watch it?
+  - i need a run of {DEPLOYMENT} with a custom parameter
+  - pass a parameter, not the defaults
+  - backfill one date through the deployment
   vars:
   - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
   - {name: PARAM, default: date=2025-06-01, samples: [full_refresh=true, table=orders]}
@@ -203,6 +265,10 @@ templates:
   - show details of a prefect deployment
   - describe a deployment as json
   - what's the config of this deployment
+  - prefect deployment inspect {DEPLOYMENT}
+  - i need {DEPLOYMENT}'s details as json
+  - inspect one deployment, don't list all
+  - check the schedule on the daily deployment
   vars:
   - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
   body: prefect deployment inspect "$DEPLOYMENT" --output json
@@ -216,6 +282,11 @@ templates:
   - show the last {LIMIT} prefect flow runs
   - prefect flow-run ls
   - what flows ran recently
+  - prefect flow-run ls --limit {LIMIT}
+  - what are the last {LIMIT} prefect flow runs?
+  - i need recent flow runs
+  - all recent runs, not only failed
+  - see what prefect ran overnight
   vars:
   - {name: LIMIT, default: '20', samples: ['10', '50']}
   body: prefect flow-run ls --limit "$LIMIT"
@@ -229,6 +300,11 @@ templates:
   - show prefect runs that failed
   - which flow runs are in a failed state
   - find failed runs
+  - prefect failed runs
+  - which prefect flow runs failed?
+  - i need a list of failed flow runs
+  - failed only, not all runs
+  - find what broke in prefect this morning
   vars: []
   body: prefect flow-run ls --state-type FAILED
   destructive: false
@@ -241,6 +317,10 @@ templates:
   - print the logs of a prefect run
   - prefect flow-run logs
   - get the tail of a flow run's logs
+  - prefect flow-run logs {FLOW_RUN_ID}
+  - how do i see the logs of run {FLOW_RUN_ID}?
+  - i need the tail of a flow run's logs
+  - the flow failed, read why
   vars:
   - {name: FLOW_RUN_ID, default: <flow-run-id>, samples: [0b4c3a5e-8f1d-4e2a-9c3b-7d6e5f4a3b21, 3f2e1d0c-9b8a-4765-a4b3-c2d1e0f9a8b7]}
   body: prefect flow-run logs "$FLOW_RUN_ID" --tail
@@ -254,6 +334,10 @@ templates:
   - stop a running prefect flow run
   - abort a flow run
   - prefect flow-run cancel
+  - prefect flow-run cancel {FLOW_RUN_ID}
+  - i need a running prefect flow cancelled
+  - cancel a run, don't delete the deployment
+  - the flow started with the wrong date, stop it
   vars:
   - {name: FLOW_RUN_ID, default: <flow-run-id>, samples: [0b4c3a5e-8f1d-4e2a-9c3b-7d6e5f4a3b21, 3f2e1d0c-9b8a-4765-a4b3-c2d1e0f9a8b7]}
   body: prefect flow-run cancel "$FLOW_RUN_ID"
@@ -267,6 +351,11 @@ templates:
   - make a new prefect work pool
   - prefect work-pool create
   - add a work pool of type process
+  - prefect work-pool create {POOL} process
+  - how do i create a process work pool called {POOL}?
+  - i need a new prefect work pool
+  - create a pool, don't start a worker
+  - set up a pool for the on-prem flows
   vars:
   - {name: POOL, default: my-pool, samples: [process-pool, k8s-pool, default]}
   body: prefect work-pool create "$POOL" --type process
@@ -280,6 +369,11 @@ templates:
   - prefect work-pool ls
   - show all prefect work pools
   - which work pools exist
+  - prefect pools
+  - which work pools exist in prefect?
+  - i need the list of work pools
+  - pools, not workers
+  - check the pool name before deploying
   vars: []
   body: prefect work-pool ls
   destructive: false
@@ -292,6 +386,11 @@ templates:
   - run a prefect worker polling {POOL}
   - prefect worker start
   - launch a worker to execute flow runs
+  - prefect worker --pool {POOL}
+  - how do i start a worker for {POOL}?
+  - i need something polling {POOL} for runs
+  - start a worker, don't create the pool
+  - runs sit in scheduled, start a worker
   vars:
   - {name: POOL, default: my-pool, samples: [process-pool, k8s-pool, default]}
   body: prefect worker start --pool "$POOL"

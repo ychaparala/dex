@@ -34,6 +34,11 @@ templates:
   - apt install psql
   - get psql and pg_dump on debian
   - install postgresql-client
+  - apt postgresql-client
+  - how do i install psql on ubuntu?
+  - i need psql and pg_dump on this debian box
+  - the client only, not a postgres server
+  - the ci runner needs psql to run migrations
   vars: []
   body: sudo apt-get install -y postgresql-client
   destructive: false
@@ -46,6 +51,11 @@ templates:
   - install psql on mac
   - get pg_dump via homebrew
   - homebrew postgresql 17
+  - brew postgresql@17
+  - how do i get psql on a mac?
+  - i need postgres client tools from homebrew
+  - homebrew postgres 17, not apt
+  - set up pg_dump on my laptop
   vars: []
   body: brew install postgresql@17
   destructive: false
@@ -58,6 +68,10 @@ templates:
   - psql --version
   - check the postgres client version
   - is psql installed
+  - psql -V
+  - which psql version is installed?
+  - i need my postgres client version
+  - check psql is new enough to dump a postgres 17 server
   vars: []
   body: psql --version
   destructive: false
@@ -70,6 +84,11 @@ templates:
   - open psql on {PG_URI}
   - psql using a postgresql:// url
   - log into the database with a dsn
+  - psql {PG_URI}
+  - how do i connect to postgres with a connection string?
+  - i need a psql session from a postgresql:// url
+  - connect with a uri, not separate flags
+  - paste the database url from the dashboard and connect
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -88,6 +107,11 @@ templates:
   - psql with host user and database
   - open a postgres shell
   - psql -h -U -d
+  - psql -h {PG_HOST} -d {PG_DB}
+  - how do i open a postgres shell on {PG_HOST} as {PG_USER}?
+  - i need an interactive psql session on {PG_DB}
+  - separate host, user and db flags, not a uri
+  - log into the local postgres by hand
   vars:
   - name: PG_HOST
     default: localhost
@@ -117,6 +141,11 @@ templates:
   - psql non-interactive login with PGPASSWORD
   - test a postgres login in a script
   - psql never prompt for password
+  - psql -w select 1
+  - how do i test a postgres login without a password prompt?
+  - i need psql to use PGPASSWORD and never prompt
+  - non-interactive check, not a shell
+  - verify the db credentials work in the deploy script
   vars:
   - name: PG_HOST
     default: localhost
@@ -146,6 +175,11 @@ templates:
   - execute one sql statement with psql
   - psql -c
   - quick postgres query from the shell
+  - psql -c {QUERY}
+  - how do i run {QUERY} on postgres from bash?
+  - i need the output of one postgres query
+  - a single statement with headers, not bare output
+  - quick count of orders in postgres
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -169,6 +203,11 @@ templates:
   - psql tuples only unaligned output
   - bare psql output for a shell variable
   - psql -At for scripting
+  - psql -At {QUERY}
+  - how do i get only the value from a psql query?
+  - i need {QUERY}'s result with no headers or borders
+  - tuples only, not a formatted table
+  - store a postgres count in a shell variable
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -191,6 +230,11 @@ templates:
   - psql csv output to a file
   - save a postgres query as csv
   - dump query results as csv with psql
+  - psql --csv > {OUT_FILE}
+  - how do i save {QUERY} as csv with psql?
+  - i need postgres query results in {OUT_FILE}
+  - csv of a query, not a whole table copy
+  - export a filtered report from postgres to csv
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -217,6 +261,9 @@ templates:
   - apply a migration script with psql
   - psql -f with ON_ERROR_STOP
   - execute a .sql file against postgres
+  - psql -f {FILE} ON_ERROR_STOP
+  - how do i run {FILE} against postgres and stop on errors?
+  - apply the schema change before the deploy
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -241,6 +288,11 @@ templates:
   - show all tables with psql
   - what tables are in this database
   - psql \dt
+  - psql list all tables
+  - which tables does this postgres database have?
+  - i need every table across schemas
+  - table list, not one table's columns
+  - find the table name before writing a postgres query
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -259,6 +311,9 @@ templates:
   - show columns and indexes of a postgres table
   - psql \d table
   - what does {TABLE} look like
+  - psql \d+ {TABLE}
+  - i need the structure of postgres table {TABLE}
+  - check the primary key on {TABLE} before an upsert
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -283,6 +338,10 @@ templates:
   - what databases are on this postgres server
   - psql -l
   - show all postgres databases
+  - psql -l on {PG_HOST}
+  - which databases exist on {PG_HOST}?
+  - i need the list of postgres databases
+  - find the right database name on the shared server
   vars:
   - name: PG_HOST
     default: localhost
@@ -306,6 +365,11 @@ templates:
   - which postgres tables use the most space
   - table sizes in postgres
   - largest relations by total size
+  - postgres biggest tables
+  - which tables take the most disk in postgres?
+  - i need the largest postgres tables by size
+  - sizes of tables, not row counts
+  - the database is filling up, see which tables grew
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -324,6 +388,11 @@ templates:
   - client-side copy of a table to csv
   - download a postgres table as csv with header
   - \copy to csv
+  - \copy {TABLE} to csv
+  - how do i export {TABLE} to {OUT_FILE} with psql?
+  - i need a whole postgres table as csv with a header
+  - client side copy of a table, not a query export
+  - hand the orders table to the analyst as csv
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -353,6 +422,10 @@ templates:
   - import a csv with header into postgres
   - bulk load a csv from my machine
   - \copy from csv
+  - \copy {TABLE} from {FILE}
+  - i need a csv with a header imported into postgres
+  - client side copy in, not out
+  - load the vendor's csv into the staging table
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -383,6 +456,11 @@ templates:
   - back up a postgres database with pg_dump
   - pg_dump -Fc
   - take a compressed postgres backup
+  - pg_dump custom format
+  - how do i back up a whole postgres database?
+  - i need a full backup of the db in {OUT_FILE}
+  - full database dump in custom format, schema and data
+  - snapshot the postgres db before a risky migration
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -406,6 +484,11 @@ templates:
   - export ddl without data
   - pg_dump schema only
   - get create statements for the whole db
+  - pg_dump --schema-only
+  - how do i export just the table definitions from postgres?
+  - i need the ddl for every table, no rows
+  - schema only dump, not the data
+  - save the database structure so i can diff it later
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -428,6 +511,11 @@ templates:
   - back up one postgres table
   - pg_dump a single table
   - export one table with pg_dump
+  - pg_dump -t
+  - how do i back up only {TABLE} in postgres?
+  - i need a dump of one table before i change it
+  - single table dump, not the whole database
+  - save a copy of the orders table before a backfill
   vars:
   - name: TABLE
     default: public.orders
@@ -456,6 +544,11 @@ templates:
   - pg_restore a custom dump in parallel
   - load a pg_dump backup without owners
   - restore a postgres backup
+  - pg_restore -j
+  - how do i restore a pg_dump custom backup?
+  - i need {DUMP_FILE} loaded into the database
+  - restore into the database without dropping anything first, in parallel
+  - load last night's postgres backup into a fresh db
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -480,6 +573,11 @@ templates:
   - pg_restore with clean and if-exists
   - overwrite the database from a backup
   - replace tables from a dump
+  - pg_restore --clean
+  - how do i restore a postgres backup over existing tables?
+  - i need the db replaced with what's in {DUMP_FILE}
+  - drop existing objects then restore, not a plain restore
+  - roll the database back to the backup, overwriting current tables
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
@@ -503,6 +601,10 @@ templates:
   - show the table of contents of a pg_dump file
   - pg_restore -l
   - inspect a backup before restoring
+  - what tables are inside this postgres dump?
+  - i want to look inside {DUMP_FILE} before restoring it
+  - list the dump contents only, restore nothing
+  - check whether a backup includes a table
   vars:
   - name: DUMP_FILE
     default: db.dump

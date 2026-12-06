@@ -57,6 +57,11 @@ templates:
   - pip install spark for python
   - get spark-submit and pyspark on my laptop
   - set up pyspark locally
+  - pip pyspark
+  - how do i get pyspark in my python env?
+  - i need spark from pip
+  - pip, not the apache tarball
+  - set up local spark for notebooks
   vars: []
   body: pip install pyspark
   destructive: false
@@ -69,6 +74,11 @@ templates:
   - install apache spark from the tarball
   - get the spark distribution prebuilt for hadoop 3
   - fetch spark binaries with curl
+  - apache spark {SPARK_VERSION} hadoop3 tgz
+  - how do i download the full spark {SPARK_VERSION} distribution?
+  - i need spark-submit and spark-sql binaries
+  - the tarball, not pip
+  - install spark with all its scripts
   vars:
   - name: SPARK_VERSION
     default: 4.0.1
@@ -84,6 +94,10 @@ templates:
   - check spark version
   - spark-submit version
   - which spark and scala version do i have
+  - which spark version is installed?
+  - i need my spark build version
+  - the version, don't run anything
+  - check spark matches the cluster
   vars: []
   body: spark-submit --version
   destructive: false
@@ -97,6 +111,10 @@ templates:
   - test my pyspark job on my machine
   - run a spark job locally
   - local[*] spark submit
+  - spark-submit local {APP_PY}
+  - how do i run {APP_PY} on my laptop with spark?
+  - i need a pyspark script run locally
+  - local mode, not yarn
   vars:
   - name: APP_PY
     default: app.py
@@ -113,6 +131,11 @@ templates:
   - local spark job with limited cores and more driver memory
   - spark-submit local with driver memory
   - give my local spark run more memory
+  - spark-submit local[{CORES}] --driver-memory {DRIVER_MEM}
+  - how do i run {APP_PY} locally on {CORES} cores with {DRIVER_MEM} driver memory?
+  - i need local spark limited in cores and memory
+  - fixed cores and memory, not all of them
+  - my laptop freezes when spark uses every core
   vars:
   - name: CORES
     default: '4'
@@ -135,6 +158,10 @@ templates:
   - pass application arguments to a spark job
   - spark-submit with script args
   - run a pyspark job and give it input and output paths
+  - spark-submit {APP_PY} {INPUT} {OUTPUT}
+  - how do i pass {INPUT} and {OUTPUT} to my spark script?
+  - i need app arguments after the script
+  - run the job on a different input file
   vars:
   - name: APP_PY
     default: app.py
@@ -157,6 +184,11 @@ templates:
   - submit a scala or java spark jar
   - spark-submit a jar with --class
   - run a compiled spark application locally
+  - spark-submit --class {CLASS} {JAR}
+  - how do i run main class {CLASS} from {JAR} locally?
+  - i need a scala jar submitted
+  - a jar with a class, not a python file
+  - test the assembly jar before shipping it
   vars:
   - name: CLASS
     default: com.example.etl.Main
@@ -176,6 +208,11 @@ templates:
   - show which spark configs and jars are used at submit time
   - debug spark-submit arguments
   - verbose spark submit
+  - spark-submit --verbose
+  - how do i see which config spark-submit actually uses?
+  - i need verbose submit output
+  - verbose, not quiet
+  - my spark settings seem ignored
   vars:
   - name: APP_PY
     default: app.py
@@ -192,6 +229,11 @@ templates:
   - ship a zip of python modules with my spark job
   - spark-submit --py-files
   - add extra python code to the executors
+  - spark-submit py-files zip
+  - how do i ship my python helper modules with a spark job?
+  - i need {PY_FILES} available to {APP_PY} on the executors
+  - send python code, not jars or config files
+  - my job imports a local package, include it in the submit
   vars:
   - name: PY_FILES
     default: deps.zip
@@ -211,6 +253,11 @@ templates:
   - add a local jar to the spark classpath
   - spark-submit --jars postgres driver
   - include extra jars on driver and executors
+  - spark-submit jdbc jar
+  - how do i add a local jar to a spark job?
+  - i need {JARS} on the classpath for {APP_PY}
+  - local jar file, not a maven package
+  - the job can't find the postgres driver, add the jar
   vars:
   - name: JARS
     default: postgresql-42.7.4.jar
@@ -232,6 +279,11 @@ templates:
   - structured streaming job that reads kafka
   - add the kafka source to my spark job
   - include spark-sql-kafka-0-10 for spark {SPARK_VERSION}
+  - spark-submit kafka package
+  - how do i read kafka from a spark job?
+  - i need the spark kafka connector for {APP_PY}
+  - maven package for kafka, not a local jar
+  - structured streaming fails with kafka source not found
   vars:
   - name: SPARK_VERSION
     default: 4.0.1
@@ -251,6 +303,11 @@ templates:
   - spark-submit with s3 support
   - add hadoop-aws package to read from s3
   - spark job reading s3a without emr
+  - spark-submit hadoop-aws
+  - how do i read s3a paths outside emr?
+  - i need s3 support for {APP_PY}
+  - add hadoop-aws, not delta or iceberg
+  - spark says no filesystem for scheme s3a
   vars:
   - name: APP_PY
     default: app.py
@@ -267,6 +324,11 @@ templates:
   - spark-submit with the delta package and catalog configs
   - use delta tables in my spark job
   - add delta-spark to a submit
+  - spark-submit delta
+  - how do i use delta tables from spark-submit?
+  - i need delta lake configured for {APP_PY}
+  - delta lake package and catalog, not iceberg
+  - write a delta table from my pyspark job
   vars:
   - name: APP_PY
     default: app.py
@@ -283,6 +345,11 @@ templates:
   - spark-submit with the iceberg runtime and extensions
   - add iceberg to a spark job
   - use iceberg tables from spark-submit
+  - spark-submit iceberg
+  - how do i use iceberg tables from a spark job?
+  - i need iceberg runtime and extensions for {APP_PY}
+  - iceberg, not delta
+  - my job needs to write iceberg tables
   vars:
   - name: APP_PY
     default: app.py
@@ -299,6 +366,11 @@ templates:
   - send a yaml or json config along with my spark job
   - spark-submit --files
   - make a file available in every executor's working dir
+  - spark-submit --files config
+  - how do i send a config file to every executor?
+  - i need {CONF_FILE} shipped with {APP_PY}
+  - ship a data or config file, not python modules
+  - executors can't find my yaml config, ship it with the job
   vars:
   - name: CONF_FILE
     default: config.yaml
@@ -319,6 +391,11 @@ templates:
   - ship a venv-pack or conda-pack archive as the python environment
   - use my own python dependencies on the cluster via --archives
   - spark-submit with a packed python environment
+  - spark-submit --archives venv
+  - how do i use my own python packages on a yarn cluster?
+  - i need {VENV_ARCHIVE} as the python environment for {APP_PY}
+  - ship a whole packed virtualenv, not a zip of modules
+  - the cluster is missing pandas, bring my own env
   vars:
   - name: VENV_ARCHIVE
     default: pyspark_venv.tar.gz
@@ -339,6 +416,11 @@ templates:
   - load spark confs from a properties file
   - spark-submit --properties-file
   - use a saved spark-defaults style file for this job
+  - spark-submit --properties-file {PROPS}
+  - how do i load spark settings from {PROPS}?
+  - i need conf from a file
+  - a properties file, not --conf flags
+  - keep job settings out of the command
   vars:
   - name: PROPS
     default: job.conf
@@ -359,6 +441,11 @@ templates:
   - set executor memory and cores through --conf
   - spark conf executor memory and cores
   - size the executors for my spark job
+  - spark executor memory {EXEC_MEM} cores {EXEC_CORES}
+  - how do i give each executor {EXEC_MEM} and {EXEC_CORES} cores?
+  - i need bigger executors
+  - executor settings, not driver
+  - executors keep running out of memory
   vars:
   - name: EXEC_MEM
     default: 4g
@@ -381,6 +468,10 @@ templates:
   - fix container killed for exceeding memory limits
   - raise spark executor memory overhead
   - more off-heap headroom for pyspark executors
+  - spark memoryOverhead {OVERHEAD}
+  - how do i raise executor overhead to {OVERHEAD}?
+  - overhead, not heap memory
+  - containers get killed for exceeding memory
   vars:
   - name: OVERHEAD
     default: 2g
@@ -400,6 +491,11 @@ templates:
   - let spark scale executors up and down automatically
   - enable dynamic allocation with shuffle tracking
   - autoscale executors for this job
+  - spark dynamic allocation {MIN} {MAX}
+  - how do i let spark scale executors between {MIN} and {MAX}?
+  - i need executor autoscaling
+  - dynamic, not a fixed count
+  - the job wastes executors when idle
   vars:
   - name: MIN
     default: '2'
@@ -422,6 +518,11 @@ templates:
   - change spark.sql.shuffle.partitions
   - too many small tasks, lower shuffle partitions
   - set the number of partitions for joins and aggregations
+  - spark.sql.shuffle.partitions {N}
+  - how do i set shuffle partitions to {N}?
+  - i need fewer or more shuffle partitions
+  - shuffle partitions, not executors
+  - the joins make too many tiny tasks
   vars:
   - name: N
     default: '400'
@@ -441,6 +542,11 @@ templates:
   - turn on spark aqe
   - enable adaptive partition coalescing and skew joins
   - let spark optimize shuffles at runtime
+  - spark adaptive query execution
+  - how do i turn on aqe with skew join handling?
+  - i need adaptive execution enabled
+  - aqe, not manual partition tuning
+  - one skewed key slows the join
   vars:
   - name: APP_PY
     default: app.py
@@ -457,6 +563,11 @@ templates:
   - write spark event logs so the history server can show the job
   - enable spark event log
   - keep the spark ui history for this run
+  - spark eventLog to s3 {BUCKET}
+  - how do i save spark event logs to {BUCKET}?
+  - i need event logs for the history server
+  - event logging, not app logs
+  - debug the job later in the history ui
   vars:
   - name: BUCKET
     default: <bucket>
@@ -476,6 +587,11 @@ templates:
   - run a spark job on the hadoop cluster with the driver here
   - spark-submit master yarn client mode
   - run on yarn so i can see driver output in my terminal
+  - spark-submit yarn client
+  - how do i run {APP_PY} on yarn with the driver here?
+  - i need yarn client mode
+  - client mode, not cluster
+  - watch driver output in my terminal
   vars:
   - name: APP_PY
     default: app.py
@@ -492,6 +608,10 @@ templates:
   - run spark on yarn with the driver inside the cluster
   - spark-submit cluster mode with an app name and queue
   - production yarn submit for a pyspark job
+  - spark-submit yarn cluster {NAME} {QUEUE}
+  - how do i submit {APP_PY} to yarn queue {QUEUE} as {NAME}?
+  - cluster mode, not client
+  - the nightly job shouldn't depend on my session
   vars:
   - name: NAME
     default: daily-orders
@@ -514,6 +634,11 @@ templates:
   - spark-submit with num-executors, executor-cores and executor-memory
   - size a yarn spark job explicitly
   - request a fixed number of executors on yarn
+  - spark-submit yarn --num-executors {NUM_EXEC}
+  - how do i run on yarn with {NUM_EXEC} executors of {EXEC_MEM}?
+  - i need fixed executor counts on yarn
+  - explicit resources, not defaults
+  - size the yarn job for a big input
   vars:
   - name: NUM_EXEC
     default: '10'
@@ -539,6 +664,11 @@ templates:
   - run a scala spark job on yarn
   - yarn cluster submit with main class and jar
   - deploy a spark jar to the hadoop cluster
+  - spark-submit yarn --class {CLASS}
+  - how do i run {JAR} on yarn in cluster mode?
+  - i need a scala jar on yarn
+  - a jar on yarn, not locally
+  - deploy the scala etl to the cluster
   vars:
   - name: CLASS
     default: com.example.etl.Main
@@ -558,6 +688,11 @@ templates:
   - only one application attempt on yarn
   - disable yarn am retries for spark
   - fail fast without a second attempt
+  - spark yarn maxAppAttempts 1
+  - how do i stop yarn retrying my spark app?
+  - i need a single attempt only
+  - no retries, fail once
+  - a retry would double write the output
   vars:
   - name: APP_PY
     default: app.py
@@ -574,6 +709,9 @@ templates:
   - show spark jobs running on yarn
   - what's running on the cluster right now
   - yarn application list running
+  - yarn running apps
+  - what's running on yarn right now?
+  - i need running yarn applications
   vars: []
   body: yarn application -list -appStates RUNNING
   destructive: false
@@ -586,6 +724,9 @@ templates:
   - show yarn apps of type spark
   - filter yarn application list to spark
   - which spark apps are on yarn
+  - yarn apps type spark
+  - spark only, not every app type
+  - find my spark app among hive jobs
   vars: []
   body: yarn application -list -appTypes SPARK
   destructive: false
@@ -598,6 +739,11 @@ templates:
   - which yarn jobs failed recently
   - list failed spark apps on yarn
   - yarn apps that didn't finish
+  - yarn failed killed apps
+  - which yarn apps failed or were killed?
+  - i need broken yarn applications
+  - failed and killed, not running
+  - see what broke overnight on yarn
   vars: []
   body: yarn application -list -appStates FAILED,KILLED
   destructive: false
@@ -610,6 +756,10 @@ templates:
   - check progress and final state of a yarn app
   - yarn application status
   - is my spark job still running on yarn
+  - yarn application -status {APP_ID}
+  - what state is yarn app {APP_ID} in?
+  - i need one yarn app's status
+  - check the job finished
   vars:
   - name: APP_ID
     default: <application-id>
@@ -625,6 +775,11 @@ templates:
   - stop a running spark job on yarn
   - yarn application kill
   - terminate a stuck spark app
+  - yarn application -kill {APP_ID}
+  - how do i stop yarn app {APP_ID}?
+  - i need a yarn app killed
+  - kill, not status
+  - the spark job hogs the queue
   vars:
   - name: APP_ID
     default: <application-id>
@@ -640,6 +795,11 @@ templates:
   - fetch aggregated driver and executor logs
   - yarn logs for my spark job
   - read spark container logs after the job finished
+  - yarn logs {APP_ID}
+  - how do i read the logs of yarn app {APP_ID}?
+  - i need aggregated container logs
+  - all logs, not just errors
+  - browse driver and executor output
   vars:
   - name: APP_ID
     default: <application-id>
@@ -655,6 +815,11 @@ templates:
   - grep yarn logs for exceptions
   - why did my spark job fail, show exceptions from the logs
   - search aggregated logs for errors
+  - yarn logs {APP_ID} grep exception
+  - what errors did yarn app {APP_ID} log?
+  - i need only exception lines
+  - errors only, not full logs
+  - find why the spark app failed
   vars:
   - name: APP_ID
     default: <application-id>
@@ -670,6 +835,11 @@ templates:
   - run spark on k8s in cluster mode
   - spark-submit to a kubernetes cluster
   - launch a spark driver pod
+  - spark-submit k8s {IMAGE}
+  - how do i run spark on kubernetes with image {IMAGE}?
+  - i need spark-submit against a k8s master
+  - kubernetes, not yarn
+  - move the job to the k8s cluster
   vars:
   - name: K8S_API
     default: k8s://https://k8s-api.example.com:6443
@@ -691,6 +861,11 @@ templates:
   - spark on k8s with namespace and driver service account
   - run spark job in a specific k8s namespace
   - k8s spark submit with rbac service account
+  - spark-submit k8s namespace {NAMESPACE}
+  - how do i submit spark to kubernetes namespace {NAMESPACE}?
+  - i need spark pods in a specific namespace
+  - a named namespace, not default
+  - our spark jobs must run in their own namespace
   vars:
   - name: K8S_API
     default: k8s://https://k8s-api.example.com:6443
@@ -716,6 +891,11 @@ templates:
   - check a spark on k8s submission
   - spark-submit --status on kubernetes
   - is my kubernetes spark job done
+  - spark-submit --status {DRIVER_POD}
+  - is spark driver {DRIVER_POD} still running on k8s?
+  - i need a k8s spark app's status
+  - status, don't kill
+  - check the kubernetes spark job
   vars:
   - name: NAMESPACE
     default: spark
@@ -738,6 +918,10 @@ templates:
   - stop a spark job running on kubernetes
   - spark-submit --kill on k8s
   - terminate the kubernetes spark application
+  - spark-submit --kill {DRIVER_POD}
+  - how do i stop spark driver {DRIVER_POD} on kubernetes?
+  - i need a k8s spark app killed
+  - the k8s spark job is stuck
   vars:
   - name: NAMESPACE
     default: spark
@@ -760,6 +944,11 @@ templates:
   - run on a spark standalone cluster
   - spark-submit to spark://
   - cap the total cores my job takes on standalone
+  - spark-submit {MASTER_URL} {TOTAL_CORES} cores
+  - how do i run {APP_PY} on a standalone spark master with {TOTAL_CORES} cores?
+  - i need a standalone cluster submit
+  - standalone, not yarn
+  - cap the job's cores on the shared cluster
   vars:
   - name: MASTER_URL
     default: spark://spark-master.example.com:7077
@@ -782,6 +971,10 @@ templates:
   - supervised spark driver on a standalone cluster
   - spark-submit --supervise
   - keep a streaming driver alive automatically
+  - how do i make the standalone master restart my driver if it dies?
+  - i need a supervised driver
+  - supervised cluster mode, not client
+  - the streaming job must survive driver crashes
   vars:
   - name: MASTER_URL
     default: spark://spark-master.example.com:7077
@@ -804,6 +997,11 @@ templates:
   - run a spark worker in the foreground with spark-class
   - join this machine to a standalone spark master
   - spark-class worker
+  - spark worker {MASTER_URL}
+  - how do i attach a worker to {MASTER_URL}?
+  - i need a standalone worker started
+  - a worker, not the master
+  - add this machine to the spark cluster
   vars:
   - name: MASTER_URL
     default: spark://spark-master.example.com:7077
@@ -819,6 +1017,11 @@ templates:
   - execute a sql statement from the command line with spark
   - spark-sql -e
   - one-off spark sql query in the terminal
+  - spark-sql -e "{QUERY}"
+  - how do i run "{QUERY}" with the spark sql cli?
+  - i need one spark sql query
+  - inline sql, not a file
+  - quick count from the hive metastore
   vars:
   - name: QUERY
     default: SELECT count(*) FROM orders
@@ -834,6 +1037,11 @@ templates:
   - execute a spark sql script with custom conf
   - spark-sql -f with --conf
   - run a .sql file on spark
+  - spark-sql -f {SQL_FILE} shuffle {N}
+  - how do i run {SQL_FILE} with {N} shuffle partitions?
+  - i need a sql file run with a conf
+  - from a file with conf, not inline
+  - the sql script shuffles too much
   vars:
   - name: N
     default: '200'
@@ -853,6 +1061,11 @@ templates:
   - pass a variable into a spark sql script
   - spark-sql hivevar substitution
   - parameterize a spark sql file with a date
+  - spark-sql --hivevar run_date
+  - how do i run {SQL_FILE} for {RUN_DATE}?
+  - i need a date passed into a spark sql file
+  - hivevar, not edited sql
+  - rerun the daily sql for {RUN_DATE}
   vars:
   - name: RUN_DATE
     default: '2026-11-25'
@@ -872,6 +1085,11 @@ templates:
   - spark-sql without log noise, just results
   - silent spark sql query piped to head
   - get only the output of a spark sql query
+  - spark-sql -S head
+  - how do i see the first rows of "{QUERY}" without spark logs?
+  - i need quiet spark sql output
+  - silent, not verbose
+  - the log noise hides the query results
   vars:
   - name: QUERY
     default: SELECT * FROM orders
@@ -887,6 +1105,11 @@ templates:
   - start interactive pyspark locally
   - pyspark repl with all cores
   - launch the python spark shell
+  - pyspark local shell
+  - how do i open an interactive pyspark shell?
+  - i need a local pyspark repl
+  - python shell, not scala
+  - explore a dataframe by hand
   vars: []
   body: pyspark --master "local[*]"
   destructive: false
@@ -899,6 +1122,10 @@ templates:
   - pyspark shell with packages
   - interactive pyspark that can read kafka
   - start pyspark with spark-sql-kafka
+  - how do i read kafka from pyspark {SPARK_VERSION}?
+  - i need the kafka connector in pyspark
+  - kafka package, not delta
+  - readStream from kafka fails with a missing source
   vars:
   - name: SPARK_VERSION
     default: 4.0.1
@@ -914,6 +1141,11 @@ templates:
   - pyspark shell that can read delta tables
   - interactive delta lake session
   - start pyspark with the delta package
+  - pyspark delta lake packages
+  - how do i open pyspark with delta lake?
+  - i need delta tables in a pyspark shell
+  - delta, not kafka
+  - try delta merge interactively
   vars: []
   body: pyspark --packages io.delta:delta-spark_2.13:4.0.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
   destructive: false
@@ -926,6 +1158,11 @@ templates:
   - pyspark shell keeps running out of memory, give it more
   - start pyspark with a bigger driver
   - interactive pyspark with more ram
+  - pyspark --driver-memory {DRIVER_MEM}
+  - how do i give the pyspark shell {DRIVER_MEM} memory?
+  - i need more driver memory in pyspark
+  - driver memory, not executors
+  - collect() runs out of memory
   vars:
   - name: DRIVER_MEM
     default: 2g
@@ -941,6 +1178,11 @@ templates:
   - start spark-shell locally
   - scala repl for spark
   - launch spark-shell with all cores
+  - spark-shell local
+  - how do i open a scala spark shell?
+  - i need a local scala repl with spark
+  - scala, not python
+  - try a scala snippet quickly
   vars: []
   body: spark-shell --master "local[*]"
   destructive: false
@@ -953,6 +1195,11 @@ templates:
   - scala spark shell with an extra jar
   - spark-shell --jars
   - load my library jar into the spark shell
+  - spark-shell --jars {JARS}
+  - how do i load {JARS} into spark-shell?
+  - i need my library in the scala shell
+  - with jars, not plain
+  - test my udf jar interactively
   vars:
   - name: JARS
     default: target/scala-2.13/mylib_2.13-0.1.jar
@@ -969,6 +1216,11 @@ templates:
   - launch the history ui for finished spark apps
   - start-history-server.sh
   - bring up the spark history server on port 18080
+  - spark history server start
+  - how do i launch the spark history server?
+  - i need the history ui up
+  - start, not stop
+  - review finished spark apps
   vars: []
   body: start-history-server.sh
   destructive: false
@@ -981,6 +1233,11 @@ templates:
   - shut down the spark history ui
   - stop-history-server.sh
   - turn off the history server
+  - spark history server stop
+  - how do i shut the spark history server down?
+  - i need the history ui stopped
+  - stop, not start
+  - free the port the history server uses
   vars: []
   body: stop-history-server.sh
   destructive: false
@@ -993,6 +1250,10 @@ templates:
   - launch spark connect so clients can attach remotely
   - run start-connect-server.sh
   - bring up a spark connect endpoint
+  - spark connect server start
+  - how do i run a spark connect server?
+  - i need spark connect listening
+  - let thin clients use this spark
   vars: []
   body: start-connect-server.sh
   destructive: false
@@ -1005,6 +1266,10 @@ templates:
   - open a pyspark shell against spark connect
   - pyspark --remote
   - use spark connect from my laptop
+  - pyspark --remote {REMOTE}
+  - how do i connect pyspark to spark connect at {REMOTE}?
+  - i need a remote pyspark session
+  - remote, not local
   vars:
   - name: REMOTE
     default: sc://localhost:15002

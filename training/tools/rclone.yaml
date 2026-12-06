@@ -26,6 +26,10 @@ templates:
       - get rclone with the official install script
       - set up rclone on linux
       - install the rclone binary system wide
+      - rclone install script
+      - how do i install rclone on linux?
+      - i need rclone on this server
+      - set up rclone to copy buckets between clouds
     body: sudo -v ; curl https://rclone.org/install.sh | sudo bash
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/install.md
@@ -38,6 +42,11 @@ templates:
       - configure rclone interactively
       - add an s3 or gcs remote to rclone
       - rclone config
+      - rclone config wizard
+      - how do i add a new rclone remote?
+      - i need a gcs remote set up in rclone
+      - interactive config, don't list remotes
+      - connect rclone to our s3 account
     body: rclone config
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_config.md
@@ -50,6 +59,10 @@ templates:
       - list my rclone remotes
       - show remote names and types
       - rclone listremotes
+      - rclone remotes long
+      - which remotes has rclone got configured?
+      - i need my rclone remote names and types
+      - check the remote name before copying
     body: rclone listremotes --long
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_listremotes.md
@@ -62,6 +75,11 @@ templates:
       - show top level directories or buckets on a remote
       - rclone lsd
       - what buckets does this remote have
+      - rclone lsd {REMOTE_PATH}
+      - what buckets or folders are at {REMOTE_PATH}?
+      - i need the directories on a remote
+      - folders only, not every file
+      - find the right bucket on the backup remote
     vars:
       - {name: REMOTE_PATH, default: "<remote>:", samples: ["s3:", "gcs:analytics-exports", "azblob:raw"]}
     body: rclone lsd "$REMOTE_PATH"
@@ -76,6 +94,10 @@ templates:
       - recursively list objects on a remote
       - rclone ls a bucket path
       - show every file in a remote folder
+      - rclone ls {REMOTE_PATH}
+      - which files are under {REMOTE_PATH}?
+      - i need a file listing with sizes from the remote
+      - files with sizes, not only folders
     vars:
       - {name: REMOTE_PATH, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw/events", "gcs:analytics-exports/2026", "drive:reports"]}
     body: rclone ls "$REMOTE_PATH" | head -n 50
@@ -90,6 +112,11 @@ templates:
       - upload a local folder to a remote without deleting anything
       - rclone copy
       - copy files between s3 and gcs
+      - rclone copy -P {SRC} {DEST}
+      - how do i upload {SRC} to {DEST} with rclone?
+      - i need {SRC} copied to the remote with progress
+      - copy without deleting anything, not sync
+      - push the data folder to the bucket
     vars:
       - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events", "gcs:exports/daily"]}
       - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw/landing", "gcs:archive/events", ./downloads]}
@@ -105,6 +132,11 @@ templates:
       - dry run an rclone sync to see what would be deleted
       - what would rclone sync change
       - rclone sync with --dry-run
+      - rclone sync --dry-run
+      - what would syncing {SRC} to {DEST} change?
+      - i need a preview of an rclone sync
+      - dry run, copy and delete nothing
+      - check what a mirror would delete before running it
     vars:
       - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
       - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
@@ -120,6 +152,11 @@ templates:
       - make the remote folder identical to the source
       - rclone sync with progress
       - one-way sync a bucket to a backup
+      - rclone sync -P {SRC} {DEST}
+      - how do i make {DEST} match {SRC} exactly?
+      - i need the remote mirrored from {SRC}, deletes included
+      - real sync, not a dry run or a copy
+      - keep the backup bucket identical to the source
     vars:
       - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
       - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
@@ -135,6 +172,10 @@ templates:
       - verify a copy finished correctly
       - compare source and destination hashes
       - rclone check only one way
+      - do {SRC} and {DEST} hold the same files?
+      - i need to verify the copy finished
+      - compare hashes, copy nothing
+      - confirm the migration to the new bucket is complete
     vars:
       - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
       - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
@@ -150,6 +191,10 @@ templates:
       - total size and object count of a remote folder
       - rclone size
       - how much data is in this bucket
+      - rclone size {REMOTE_PATH}
+      - how much data is under {REMOTE_PATH}?
+      - i need the total size and file count of a remote folder
+      - estimate transfer time before copying the bucket
     vars:
       - {name: REMOTE_PATH, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw", "gcs:analytics-exports/2026"]}
     body: rclone size "$REMOTE_PATH"
@@ -164,6 +209,9 @@ templates:
       - peek at a csv on a remote without downloading it
       - rclone cat into head
       - show the first lines of an object
+      - rclone cat {REMOTE_FILE} | head
+      - what's at the top of {REMOTE_FILE}?
+      - peek without downloading the whole file
     vars:
       - {name: REMOTE_FILE, default: "<remote>:<bucket>/file.csv", samples: ["s3:acme-raw/orders/2026-03-15.csv", "gcs:exports/customers.csv"]}
     body: rclone cat "$REMOTE_FILE" | head -n 20
