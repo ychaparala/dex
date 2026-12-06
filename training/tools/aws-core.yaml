@@ -617,7 +617,7 @@ templates:
       - iam role names
       - which iam roles exist in the account?
       - roles, not users
-      - find the role arn for the etl job
+      - look up iam role names before writing a policy
     vars: []
     body: aws iam list-roles --query 'Roles[].RoleName' --output text
     destructive: false

@@ -347,7 +347,7 @@ templates:
   - duckdb rows per file {GLOB}
   - which csv in {GLOB} has the most rows?
   - i need row counts broken down by file
-  - find the empty export in the folder
+  - find the export with the fewest rows in the folder
   vars:
   - name: GLOB
     default: data/*.csv
