@@ -161,7 +161,7 @@ templates:
   - spark-submit {APP_PY} {INPUT} {OUTPUT}
   - how do i pass {INPUT} and {OUTPUT} to my spark script?
   - i need app arguments after the script
-  - run the job on a different input file
+  - run the job on {INPUT} instead
   vars:
   - name: APP_PY
     default: app.py

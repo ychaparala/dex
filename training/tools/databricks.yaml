@@ -127,7 +127,7 @@ templates:
   - databricks login --profile {PROFILE}
   - how do i save a login to {WORKSPACE_HOST} as profile {PROFILE}?
   - i need a second databricks workspace profile
-  - add the prod workspace to my cli
+  - add the workspace to my cli as profile {PROFILE}
   vars:
   - name: WORKSPACE_HOST
     default: https://<workspace>.cloud.databricks.com

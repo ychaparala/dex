@@ -171,7 +171,7 @@ templates:
       - change gcloud configuration
       - gcloud configurations activate {NAME}
       - how do i switch to the {NAME} gcloud configuration?
-      - i need my other gcloud profile active
+      - i need my other gcloud profile, {NAME}, active
       - move gcloud to the dev environment
     vars:
       - {name: NAME, default: dev, samples: [prod, staging, analytics-dev]}
@@ -520,7 +520,7 @@ templates:
       - what would change if i synced this folder to gcs?
       - i want a preview of syncing {LOCAL_DIR} before doing it
       - dry run only, copy nothing
-      - check the sync before pushing dags to the bucket
+      - check the sync before pushing {LOCAL_DIR} to the bucket
     vars:
       - {name: LOCAL_DIR, default: ./data, samples: [./output, ./dist/dags]}
       - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
@@ -540,7 +540,7 @@ templates:
       - how do i keep a gcs folder in step with a local one?
       - i need {LOCAL_DIR} synced up to {GCS_PATH}
       - sync for real, upload only changes, not a dry run
-      - push updated dags to the composer bucket
+      - push updated dags from {LOCAL_DIR} to the composer bucket
     vars:
       - {name: LOCAL_DIR, default: ./data, samples: [./output, ./dags]}
       - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}

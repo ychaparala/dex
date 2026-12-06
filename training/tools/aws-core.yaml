@@ -308,7 +308,7 @@ templates:
       - get-caller-identity --profile {PROFILE}
       - which account does profile {PROFILE} point at?
       - i need {PROFILE}'s credentials checked
-      - confirm the prod profile before deploying
+      - confirm the {PROFILE} profile before deploying
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
     body: aws sts get-caller-identity --profile "$PROFILE"

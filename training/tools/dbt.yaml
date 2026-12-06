@@ -216,7 +216,7 @@ templates:
   - how do i pass {VARS} to dbt run?
   - i need project vars overridden for one run
   - vars on the command line, not in the project file
-  - backfill with a different start date
+  - backfill with {VARS}
   vars:
   - {name: VARS, default: '{"start_date": "2025-01-01"}', samples: ['{"is_backfill": true}', '{"region": "eu", "days_back": 7}']}
   body: dbt run --vars "$VARS"

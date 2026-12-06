@@ -200,7 +200,7 @@ templates:
   - how do i run one snowflake query with snowsql?
   - i need {QUERY} run on {CONN} and then exit
   - one query, not a file
-  - grab a quick count from snowflake with snowsql
+  - run {QUERY} quickly in snowflake with snowsql
   vars:
   - name: CONN
     default: default

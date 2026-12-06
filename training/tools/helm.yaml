@@ -254,7 +254,7 @@ templates:
       - which values is {RELEASE} deployed with?
       - i need the overrides of an installed release
       - the release's values, not the chart defaults
-      - check what prod airflow was configured with
+      - check what the deployed airflow was configured with
     vars:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
       - {name: NAMESPACE, default: default, samples: [airflow, spark-operator], ctx: k8s_namespace}

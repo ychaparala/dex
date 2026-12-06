@@ -73,7 +73,7 @@ templates:
   - how do i connect to clickhouse at {CH_HOST}?
   - i need an interactive clickhouse session that asks for my password
   - secure clickhouse shell, not a single query
-  - log in to clickhouse cloud from the terminal
+  - log in to clickhouse cloud at {CH_HOST} from the terminal
   vars:
   - name: CH_HOST
     default: localhost
@@ -100,7 +100,7 @@ templates:
   - how do i run one query against clickhouse from the shell?
   - i need the result of {QUERY} from clickhouse
   - single clickhouse query with default output, no file
-  - check a count in clickhouse without opening the client
+  - run {QUERY} in clickhouse without opening the client
   vars:
   - name: CH_HOST
     default: localhost

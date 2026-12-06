@@ -160,7 +160,7 @@ templates:
   - change active profile
   - prefect profile use
   - prefect profile {PROFILE}
-  - i need prefect using another profile
+  - i need prefect using the {PROFILE} profile
   - switch profile, don't edit it
   - move from cloud back to the local profile
   vars:
