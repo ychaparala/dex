@@ -55,13 +55,48 @@ def model_path() -> str:
                 spec = finder.find_spec(MODEL_PACKAGE, None, None)
                 if spec is not None:
                     break
-    for location in (spec.submodule_search_locations or []) if spec else []:
+    locations = (spec.submodule_search_locations or []) if spec else []
+    # a single dex.gguf anywhere wins over split parts anywhere, whatever the location order
+    for location in locations:
         path = os.path.join(location, MODEL_FILE)
         if os.path.isfile(path):
             return path
-        if path := _first_part(location):
-            return path
+    error: ModelError | None = None
+    for location in locations:
+        try:
+            if path := _first_part(location):
+                return path
+        except ModelError as e:  # a broken set here mustn't hide a whole one further on
+            error = error or e
+    if error:
+        raise error
     raise ModelError("no model is installed: install dex-model, or set DEX_MODEL to a GGUF file")
+
+
+def _split_name(name: str) -> tuple[str, int] | None:
+    """Parse ``dex-<version>-00001-of-0000N.gguf`` into its prefix and N, else None.
+
+    The version must be nonempty and N five ASCII digits, at least 1.
+    """
+    if name[:4] != "dex-" or name[-20:-10] != "-00001-of-" or name[-5:] != ".gguf":
+        return None
+    prefix, count = name[:-20], name[-10:-5]
+    if len(prefix) <= 4 or not (count.isascii() and count.isdigit()) or int(count) < 1:
+        return None
+    return prefix, int(count)
+
+
+def model_files(path: str) -> list[str]:
+    """Return every file the model at ``path`` loads from: all its parts if it is split."""
+    parsed = _split_name(os.path.basename(path))
+    if not parsed:
+        return [path]
+    prefix, count = parsed
+    directory = os.path.dirname(path)
+    return [
+        os.path.join(directory, f"{prefix}-{k:05d}-of-{count:05d}.gguf")
+        for k in range(1, count + 1)
+    ]
 
 
 def _first_part(location: str) -> str:
@@ -77,24 +112,20 @@ def _first_part(location: str) -> str:
         names = set(os.listdir(location))
     except OSError:
         return ""
-    firsts = sorted(
-        n for n in names if n[:4] == "dex-" and n[-20:-10] == "-00001-of-" and n[-5:] == ".gguf"
-    )
+    firsts = sorted(n for n in names if _split_name(n))
     if not firsts:
         return ""
     if len(firsts) > 1:
         raise ModelError(
             f"{location} holds more than one model ({', '.join(firsts)}): reinstall dex-model"
         )
-    prefix, count = firsts[0][: -len("-00001-of-00000.gguf")], firsts[0][-10:-5]
-    if not count.isdigit():
-        return ""
-    for k in range(2, int(count) + 1):
-        if f"{prefix}-{k:05d}-of-{count}.gguf" not in names:
+    first = os.path.join(location, firsts[0])
+    for k, path in enumerate(model_files(first), 1):
+        if os.path.basename(path) not in names:
             raise ModelError(
                 f"part {k} of the model is missing: install dex-model-{k}, or reinstall dex-model"
             )
-    return os.path.join(location, firsts[0])
+    return first
 
 
 def default_threads() -> int:

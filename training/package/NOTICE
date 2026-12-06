@@ -3,7 +3,8 @@ dex model weights
 This model is a modified version of Qwen2.5-Coder-0.5B-Instruct
 (https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct, revision
 ea3f2471cf1b1f0db85067f1ef93848e38e88c25), Copyright 2024 Alibaba Cloud, licensed under
-the Apache License, Version 2.0 (see LICENSE, copied unchanged from that revision).
+the Apache License, Version 2.0 (see LICENSE, copied from that revision with a final
+newline added).
 
 Modified weights: the dex project fine-tuned the model with LoRA on dex's own generated
 request-to-command dataset, merged the adapter into the base weights, converted the result

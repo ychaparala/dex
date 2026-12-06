@@ -30,11 +30,14 @@ uv run python training/package/package_model.py --gguf training/outputs/dex.gguf
 ```
 
 The build checks that merging the parts and splitting again gives the same parts byte for byte, that every wheel is
-under the limit (else it deletes them all), and writes `dex_model/manifest.json` into `dex-model`: model version,
+under the limit (it builds in a staging directory and touches `--out` only when every wheel passes; split wheels
+may not raise `--max-wheel-mib` past PyPI's default 100), and writes `dex_model/manifest.json` into `dex-model`: model version,
 quant, size and SHA-256 of the full GGUF and of each part, the base model
 (`Qwen/Qwen2.5-Coder-0.5B-Instruct@ea3f2471cf1b1f0db85067f1ef93848e38e88c25`, Apache-2.0) and the license. Every
 wheel carries `LICENSE` (Apache-2.0, from that revision) and `NOTICE` (attribution, modified weights, training-data
 provenance). The same GGUF and version give byte-identical wheels; rebuild and compare `sha256sum` before uploading.
+The parts' bytes depend on the llama.cpp build that split them: record `llama-gguf-split --version` (build number and
+commit) in the release notes so a rebuild can use the same one.
 
 ## Upload
 

@@ -140,10 +140,47 @@ def test_wheel_over_the_limit_leaves_nothing(tmp_path: Path) -> None:
     assert list((tmp_path / "out").iterdir()) == []
 
 
-@pytest.mark.parametrize(("version", "quant"), [("0.1", "Q4 K"), ("1.0/../x", "Q4_K_M")])
+@pytest.mark.parametrize(
+    ("version", "quant"),
+    [("0.1", "Q4 K"), ("1.0/../x", "Q4_K_M"), ("01.02", "Q4_K_M"), ("1.0rc01", "Q4_K_M")],
+)
 def test_bad_names(tmp_path: Path, version: str, quant: str) -> None:
     with pytest.raises(pm.PackageError):
         pm.build(tmp_path / "dex.gguf", version, quant, tmp_path / "out")
+
+
+def test_rejected_rebuild_keeps_the_built_wheels(tmp_path: Path) -> None:
+    gguf = tiny_gguf(tmp_path / "dex.gguf")
+    (whl,) = pm.build(gguf, "0.1.0", "Q4_K_M", tmp_path / "out")
+    body = whl.read_bytes()
+    with pytest.raises(pm.PackageError, match="at or over"):
+        pm.build(
+            tiny_gguf(tmp_path / "other.gguf", (9,)),
+            "0.1.0",
+            "Q8_0",
+            tmp_path / "out",
+            max_wheel_bytes=MIB // 1024,
+        )
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [whl.name]
+    assert whl.read_bytes() == body
+
+
+def test_split_wheels_keep_the_pypi_limit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # refused before the tool runs, so no llama-gguf-split is needed
+    with pytest.raises(pm.PackageError, match="only for --single"):
+        pm.build(
+            tmp_path / "dex.gguf",
+            "0.1.0",
+            "F32",
+            tmp_path / "out",
+            tool=str(tmp_path / "no-such-tool"),
+            max_wheel_bytes=101 * MIB,
+        )
+    args = ["--gguf", "x", "--version", "1.0", "--quant", "F32", "--out", str(tmp_path / "out")]
+    assert pm.main([*args, "--gguf-split", "nope", "--max-wheel-mib", "500"]) == 1
+    assert "only for --single" in capsys.readouterr().err
 
 
 def test_main_single(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
