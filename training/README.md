@@ -57,56 +57,56 @@ running them.
 
 | Tool | Priority | Templates | Train | Eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|
-| airflow | core | 73 | 322 | 19 | 336 | 0 |
+| airflow | core | 73 | 331 | 19 | 345 | 0 |
 | astro | core | 39 | 165 | 8 | 147 | 0 |
-| aws-core | core | 33 | 181 | 9 | 0 | 82 |
-| aws-data | core | 42 | 220 | 11 | 0 | 224 |
-| aws-emr | core | 55 | 255 | 14 | 0 | 212 |
-| aws-s3 | core | 26 | 119 | 8 | 0 | 122 |
+| aws-core | core | 33 | 184 | 9 | 0 | 83 |
+| aws-data | core | 42 | 222 | 11 | 0 | 226 |
+| aws-emr | core | 55 | 311 | 14 | 0 | 268 |
+| aws-s3 | core | 26 | 186 | 8 | 0 | 189 |
 | confluent | core | 47 | 233 | 11 | 229 | 0 |
-| curl | core | 49 | 240 | 11 | 0 | 0 |
-| databricks | core | 54 | 271 | 15 | 269 | 0 |
-| dbt | core | 54 | 257 | 13 | 264 | 0 |
-| duckdb | core | 43 | 240 | 12 | 0 | 213 |
-| kafka | core | 60 | 254 | 13 | 0 | 0 |
-| snowflake-cli | core | 27 | 157 | 9 | 148 | 0 |
-| snowsql | core | 17 | 91 | 4 | 0 | 0 |
-| spark | core | 56 | 254 | 16 | 0 | 0 |
+| curl | core | 49 | 243 | 11 | 0 | 0 |
+| databricks | core | 54 | 275 | 15 | 273 | 0 |
+| dbt | core | 54 | 258 | 13 | 265 | 0 |
+| duckdb | core | 43 | 269 | 12 | 0 | 239 |
+| kafka | core | 60 | 276 | 13 | 0 | 0 |
+| snowflake-cli | core | 27 | 186 | 9 | 174 | 0 |
+| snowsql | core | 17 | 104 | 4 | 0 | 0 |
+| spark | core | 56 | 295 | 16 | 0 | 0 |
 | airbyte | standard | 12 | 48 | 2 | 0 | 0 |
 | argo | standard | 27 | 105 | 3 | 104 | 0 |
-| azure | standard | 20 | 104 | 2 | 0 | 0 |
+| azure | standard | 20 | 106 | 2 | 0 | 0 |
 | clickhouse | standard | 11 | 59 | 2 | 0 | 0 |
-| csvkit | standard | 17 | 92 | 2 | 0 | 0 |
-| dagster | standard | 17 | 77 | 2 | 0 | 0 |
-| dlt | standard | 15 | 67 | 2 | 0 | 0 |
+| csvkit | standard | 17 | 97 | 2 | 0 | 0 |
+| dagster | standard | 17 | 82 | 2 | 0 | 0 |
+| dlt | standard | 15 | 69 | 2 | 0 | 0 |
 | docker | standard | 19 | 89 | 2 | 0 | 0 |
-| flink | standard | 19 | 82 | 2 | 0 | 0 |
+| flink | standard | 19 | 91 | 2 | 0 | 0 |
 | gcloud | standard | 47 | 224 | 5 | 0 | 0 |
-| helm | standard | 14 | 66 | 2 | 0 | 0 |
+| helm | standard | 14 | 72 | 2 | 0 | 0 |
 | jq | standard | 25 | 130 | 3 | 0 | 0 |
-| kcat | standard | 23 | 99 | 3 | 0 | 0 |
-| kubectl | standard | 34 | 155 | 4 | 0 | 0 |
+| kcat | standard | 23 | 109 | 3 | 0 | 0 |
+| kubectl | standard | 34 | 161 | 4 | 0 | 0 |
 | meltano | standard | 19 | 74 | 2 | 0 | 0 |
-| mysql | standard | 12 | 65 | 2 | 0 | 0 |
+| mysql | standard | 12 | 67 | 2 | 0 | 0 |
 | prefect | standard | 21 | 94 | 2 | 0 | 0 |
-| psql | standard | 22 | 100 | 2 | 0 | 0 |
+| psql | standard | 22 | 104 | 2 | 0 | 0 |
 | rclone | standard | 11 | 59 | 2 | 0 | 0 |
-| rpk | standard | 22 | 100 | 2 | 98 | 0 |
-| sqlite3 | standard | 10 | 59 | 2 | 0 | 0 |
+| rpk | standard | 22 | 101 | 2 | 99 | 0 |
+| sqlite3 | standard | 10 | 70 | 2 | 0 | 0 |
 | terraform | standard | 16 | 77 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 |
-| yq | standard | 10 | 58 | 1 | 0 | 0 |
-| total | | 1127 | 5383 | 228 | 1595 | 853 |
+| yq | standard | 10 | 65 | 1 | 0 | 0 |
+| total | | 1127 | 5732 | 228 | 1636 | 1005 |
 
-5,383 training and 228 eval pairs from 1,127 templates across
-39 tool files. The core tools account for 3,432 pairs.
-1,595 distinct shipped pairs (train and eval) passed their tool's own CLI
+5,732 training and 228 eval pairs from 1,127 templates across
+39 tool files. The core tools account for 3,711 pairs.
+1,636 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 853 shipped pairs passed an unpinned real parser,
-including 640 AWS CLI pairs and 213 DuckDB pairs.[^duckdb-parser]
+Another 1,005 shipped pairs passed an unpinned real parser,
+including 766 AWS CLI pairs and 239 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-316 training pairs (333 across train and eval) are marked destructive.
-The parsers dropped 2 templates during command validation.
+339 training pairs (356 across train and eval) are marked destructive.
+The parsers dropped 3 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
 
@@ -216,11 +216,20 @@ follows.
 - The generator is excluded from ruff and bandit in `pyproject.toml`: it shells out to the real CLIs on purpose, and
   it keeps its own style.
 
-Context examples use dex's request keywords and context sources with synthetic local inputs. A sampled value can
-appear in an answer when the request names it or the rendered context supplies it. The data alignment rebuild
-kept surviving rows in their original split and order. It dropped examples whose sampled answer values disappeared
-with their context and collapsed prompts that then became duplicates, keeping the first compatible row in the
-original split. Eval takes precedence if the same prompt occurs in both splits. Validator evidence was carried over
-for the exact commands. Per-version status tallies in the part summaries describe the original validation runs.
+Context examples use dex's request keywords and context sources with synthetic local inputs. A sampled value
+appears in an answer only when the request names it or the rendered context supplies it. The merge keeps one
+command per prompt, using the first eligible part row in tool and part order.
+
+`data/eval-pins.jsonl` is the ordered set of scored examples, including their original validation metadata.
+Every merge emits those rows into eval and excludes their template intents and request text from train. To
+change the eval set, edit the pins deliberately and rebuild. Run `python nl2sh.py build --merge-only` to rebuild
+from the committed parts without invoking validators. The reproducibility test merges the committed parts
+and pins into a temporary directory and compares both splits and the build report against the shipped files.
+
+For an existing part, `python nl2sh.py build --refill --only TOOL[,TOOL...]` retains compatible validated rows
+and fills available template slots with newly generated, validated examples. Use `setup-envs` to prepare pinned
+validators. Refill accepts Bash syntax checks for tools whose build supports Bash alone. For tools with a native
+validator it requires the relevant parser evidence for new examples. Per-version status tallies describe the
+most recent validation run, and retained rows carry their original evidence.
 
 Run `python nl2sh.py stats --write-readme` from this directory after a merge to regenerate the counts section.

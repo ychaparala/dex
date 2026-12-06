@@ -5,7 +5,6 @@ category: warehouses
 priority: core
 target_pairs: 250
 version_note: Snowflake CLI 3.x (snow)
-version_cmd: snow --version
 versions:
 - {version: "3.7.1", install: "pip:snowflake-cli==3.7.1"}
 install:

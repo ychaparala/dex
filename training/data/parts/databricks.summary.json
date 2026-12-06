@@ -1,7 +1,9 @@
 {
  "templates": 54,
- "pairs": 291,
- "dropped_templates": {},
+ "pairs": 295,
+ "dropped_templates": {
+  "databricks.jobs.submit": "databricks-help-parse on databricks 1.28.0: Error: unknown flag: --json"
+ },
  "versions_pinned": [
   "1.28.0",
   "0.299.2"
@@ -12,10 +14,12 @@
  ],
  "per_version_status": {
   "1.28.0": {
-   "ok": 298
+   "ok": 4,
+   "fail": 1
   },
   "0.299.2": {
-   "ok": 298
+   "ok": 4,
+   "fail": 1
   }
  }
 }

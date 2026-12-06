@@ -73,7 +73,7 @@ def test_no_training_answer_quotes_a_leading_tilde() -> None:
 def test_shipped_context_can_be_gathered_by_dex() -> None:
     data = TRAINING / "data"
     rendered = {}
-    for path in (data / "parts").glob("*.jsonl"):
+    for path in [*(data / "parts").glob("*.jsonl"), data / "eval-pins.jsonl"]:
         for line in path.read_text().splitlines():
             pair = json.loads(line)
             if pair["ctx"]:
@@ -89,6 +89,36 @@ def test_shipped_context_can_be_gathered_by_dex() -> None:
             user = record["messages"][1]["content"]
             if not user.startswith("<request>"):
                 assert (record["meta"]["template_id"], user) in rendered, user
+
+
+def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    data = TRAINING / "data"
+    (tmp_path / "eval-pins.jsonl").write_bytes((data / "eval-pins.jsonl").read_bytes())
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    observed = nl2sh.merge(nl2sh.load_tools())
+    for name in ("train.jsonl", "eval.jsonl"):
+        assert (tmp_path / name).read_bytes() == (data / name).read_bytes()
+    expected = json.loads((data / "build_report.json").read_text())
+    del observed["built_at"], expected["built_at"]
+    assert observed == expected
+
+
+def test_shipped_sampled_values_are_visible() -> None:
+    data = TRAINING / "data"
+    templates = {t["id"]: t for tool in nl2sh.load_tools().values() for t in tool["templates"]}
+    evidenced = set()
+    for path in [*(data / "parts").glob("*.jsonl"), data / "eval-pins.jsonl"]:
+        for line in path.read_text().splitlines():
+            pair = json.loads(line)
+            template = templates[pair["template_id"]]
+            assert nl2sh.pair_fits(template, pair), pair
+            evidenced.add((pair["template_id"], nl2sh.user_text(pair), pair["cmd"]))
+
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            record = json.loads(line)
+            _, user, answer = record["messages"]
+            assert (record["meta"]["template_id"], user["content"], answer["content"]) in evidenced
 
 
 def test_synthetic_context_uses_runtime_gating_and_lists() -> None:

@@ -120,11 +120,14 @@ def render_context(request: str, facts: dict[str, list[str]]) -> tuple[list[str]
 
     lines: list[str] = []
     visible: set[tuple[str, str]] = set()
+    # An isolated OS view raises AttributeError if a source adds any new OS access.
     with (
         patch.object(context, "_env", getenv),
         patch.object(context, "_read", lambda path: kube if path == "/synthetic/kube" else ""),
         patch.object(context, "os", SimpleNamespace(
-            path=os.path, pathsep=os.pathsep, scandir=scandir,
+            path=SimpleNamespace(join=os.path.join, expanduser=os.path.expanduser,
+                                 splitext=os.path.splitext),
+            pathsep=os.pathsep, scandir=scandir,
         )),
     ):
         for source in context.wanted(request):
@@ -399,6 +402,33 @@ def stable_rng(*parts: object) -> random.Random:
     return random.Random(int(h[:16], 16))  # nosec B311  # deterministic dataset sampling
 
 
+def hidden_values(
+    template: dict[str, Any], intent_idx: int, values: dict[str, str],
+    visible: set[tuple[str, str]],
+) -> set[str]:
+    """Find non-default assignments that the intent and runtime context cannot explain."""
+    mentioned = set(INTENT_REF.findall(template["intents"][intent_idx]))
+    return {v["name"] for v in template.get("vars") or []
+            if values[v["name"]] != str(v["default"]) and v["name"] not in mentioned
+            and (v.get("ctx"), values[v["name"]]) not in visible}
+
+
+def pair_fits(template: dict[str, Any], pair: dict[str, Any]) -> bool:
+    """Check that a stored command still follows from its template and runtime context."""
+    intents = template["intents"]
+    idx, values = pair["intent_idx"], pair["values"]
+    if idx >= len(intents):
+        return False
+    variables = template.get("vars") or []
+    if values.keys() != {v["name"] for v in variables}:
+        return False
+    request = INTENT_REF.sub(lambda match: values[match[1]], intents[idx])
+    if request != pair["text"] or assemble(variables, values, template["body"]) != pair["cmd"]:
+        return False
+    lines, visible = render_context(request, pair.get("context_facts", {}))
+    return lines == pair["ctx"] and not hidden_values(template, idx, values, visible)
+
+
 def expand_template(
     t: dict[str, Any], cfg: dict[str, Any], n_wanted: int, rng: random.Random
 ) -> list[dict[str, Any]]:
@@ -416,7 +446,7 @@ def expand_template(
         values.update(pick)
         text = INTENT_REF.sub(lambda m: values[m.group(1)], t["intents"][i])
         ctx_lines, visible = render_context(text, facts) if facts else ([], set())
-        if facts and any((kind, value) not in visible for kind, vals in facts.items() for value in vals):
+        if hidden_values(t, i, values, visible) or (facts and not ctx_lines):
             return
         cmd = assemble(vars_, values, t["body"])
         key = (tuple(ctx_lines), text, cmd)
@@ -613,7 +643,7 @@ class Validators:
             if re.search(r"does not exist|No such file|is not a valid project|Path '", line):
                 return "ok", None  # a missing local file/dir is not a syntax problem
             return "fail", line[5:200]
-        return "ok", None
+        return ("ok", None) if line == "OK" else ("skipped", None)
 
     def airflow(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
@@ -632,13 +662,18 @@ class Validators:
         except subprocess.TimeoutExpired:
             return "skipped", None
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
-        return ("fail", line[5:200]) if line.startswith("FAIL") else ("ok", None)
+        if line.startswith("FAIL"):
+            return "fail", line[5:200]
+        return ("ok", None) if line == "OK" else ("skipped", None)
 
     def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:
-            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180)  # nosec B603  # runs the selected Spark binary in help mode
-            self.spark_opts[exe] = set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M)) | {"--help",
-                                                                                                   "--version"}
+            env = {**os.environ, "PATH": str(Path(exe).parent) + os.pathsep + os.environ.get("PATH", "")}
+            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180, env=env)  # nosec B603  # runs the selected Spark binary in help mode
+            options = set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M))
+            if not options:
+                raise RuntimeError(f"{exe} did not report Spark flags: {r.stderr.strip()[-300:]}")
+            self.spark_opts[exe] = options | {"--help", "--version"}
         opts = self.spark_opts[exe]
         i = 1
         while i < len(argv):
@@ -834,7 +869,7 @@ def parser_checked_counts(
     return pinned, unpinned
 
 
-def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any]:
+def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool = False) -> dict[str, Any]:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
     primary = next(iter(cfg.get("binaries") or []), None)
@@ -843,11 +878,31 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any
     envs = {v: env_bin(name, v) for v in pinned}
     # a version counts as checked only if its env really holds one of this tool's binaries
     checked = [v for v, b in envs.items() if b and any((b / x).exists() for x in cfg.get("binaries") or [])]
+    limits = {t["id"]: max(per, len(t["intents"])) for t in temps}
+    counts: Counter[str] = Counter()
+    seen: set[str] = set()
+    retained: list[dict[str, Any]] = []
+    if refill and (part := PARTS / f"{name}.jsonl").exists():
+        previous = [json.loads(line) for line in part.read_text().splitlines()]
+        summary = json.loads((PARTS / f"{name}.summary.json").read_text())
+        by_id = {t["id"]: t for t in temps}
+        for p in previous:
+            tid = p["template_id"]
+            if tid not in by_id or user_text(p).lower() in seen or not pair_fits(by_id[tid], p):
+                continue
+            pinned_counts, unpinned_counts = parser_checked_counts([p], {name: summary}, {name: cfg})
+            p.update(pinned_parser_pass=bool(pinned_counts[name]), unpinned_parser_pass=bool(unpinned_counts[name]))
+            retained.append(p)
+            counts[tid] += 1
+            seen.add(user_text(p).lower())
     pairs = []
     for t in temps:
-        if len(str(t["body"])) > MAX_CMD_CHARS:
+        tid = t["id"]
+        if len(str(t["body"])) > MAX_CMD_CHARS or counts[tid] >= limits[tid]:
             continue
-        for p in expand_template(t, cfg, max(per, len(t["intents"])), stable_rng(t["id"])):
+        for p in expand_template(t, cfg, limits[tid], stable_rng(tid)):
+            if user_text(p).lower() in seen:
+                continue
             p.update({"tool": name, "template_id": t["id"], "group": t.get("group", ""),
                       "verified": t.get("verified", "docs"), "_vars": t.get("vars") or [], "_body": t["body"],
                       "_spec": t.get("versions")})
@@ -908,6 +963,23 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any
             p["checked_versions"] = []
     kept = [p for p in pairs if p["template_id"] not in dropped]
 
+    if refill:
+        parser_binaries = {*PARSER_BINARIES.values(), *UNPINNED_PARSER_BINARIES.values(),
+                           "spark-submit", "jq"}
+        for p in kept:
+            tid = p["template_id"]
+            key = user_text(p).lower()
+            needs_parser = p["_body"].split(maxsplit=1)[0] in parser_binaries
+            if (key in seen or counts[tid] >= limits[tid]
+                    or (needs_parser and any(validator == "bash" or status.startswith("skipped")
+                                             for validator, status, _ in res_of[p["_cmd"]].values()))
+                    or (pinned and needs_parser and set(checked) != set(pinned))):
+                continue
+            retained.append(p)
+            counts[tid] += 1
+            seen.add(key)
+        kept = retained
+
     PARTS.mkdir(parents=True, exist_ok=True)
     with (PARTS / f"{name}.jsonl").open("w") as f:
         for p in kept:
@@ -925,6 +997,26 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         part = PARTS / f"{name}.jsonl"
         if part.exists():
             allp += [json.loads(l) for l in part.open()]
+    pins = DATA / "eval-pins.jsonl"
+    if pins.exists():
+        evals = [json.loads(line) for line in pins.read_text().splitlines()]
+        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
+        requests = {p["text"].lower() for p in evals}
+        seen = {user_text(p).lower() for p in evals}
+        if len(seen) != len(evals):
+            raise ValueError("eval-pins.jsonl contains duplicate user prompts")
+        train = []
+        for p in allp:
+            if ((p["tool"], p["template_id"], p["intent_idx"]) in held
+                    or p["text"].lower() in requests):
+                continue
+            key = user_text(p).lower()
+            if key not in seen:
+                train.append(p)
+                seen.add(key)
+        random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
+        return write_splits(tools, train, evals)
+
     # dedupe on the user message: one message must map to one command
     seen, final = set(), []
     for p in allp:
@@ -1009,6 +1101,10 @@ def write_splits(
 def build(args: argparse.Namespace) -> int:
     only = set(args.only.split(",")) if args.only else None
     tools = load_tools()
+    if getattr(args, "merge_only", False):
+        rep = merge(tools)
+        print(f"train {rep['train']}  eval {rep['eval']}")
+        return 0
     errs = lint({k: v for k, v in tools.items() if not only or k in only})
     if errs:
         print("\n".join(errs) + f"\nlint: {len(errs)} problem(s); fix them first.")
@@ -1018,7 +1114,7 @@ def build(args: argparse.Namespace) -> int:
     for name in sorted(tools):
         if only and name not in only:
             continue
-        s = build_part(name, tools[name], val)
+        s = build_part(name, tools[name], val, refill=getattr(args, "refill", False))
         print(f"{name:16s} pairs {s['pairs']:5d}  checked on {s['versions_checked'] or 'PATH'}  "
               f"dropped {len(s['dropped_templates'])}", flush=True)
         for tid, e in s["dropped_templates"].items():
@@ -1372,7 +1468,6 @@ category: {category}
 priority: standard
 target_pairs: 100
 version_note: ""
-version_cmd: {binary} --version
 versions: []
 sources:
   - url: https://example.com/docs/{binary}
@@ -1475,6 +1570,9 @@ def main() -> int:
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")
     b.add_argument("--only"); b.add_argument("--bin-dir")
+    mode = b.add_mutually_exclusive_group()
+    mode.add_argument("--refill", action="store_true", help="extend validated parts up to each template budget")
+    mode.add_argument("--merge-only", action="store_true", help="regenerate both splits from existing parts")
     r = sub.add_parser("refresh"); r.add_argument("tool"); r.add_argument("--version", required=True)
     r.add_argument("--install"); r.add_argument("--python")
     sub.add_parser("stats").add_argument("--write-readme", action="store_true")

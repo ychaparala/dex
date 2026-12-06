@@ -69,3 +69,28 @@ Exact and normalized match counts coincide for all tools in both runs.
 | terraform | 1/2 (50.0%) | 1/2 (50.0%) | 1/2 (50.0%) | 1/2 (50.0%) |
 | trino | 1/2 (50.0%) | 1/2 (50.0%) | 1/2 (50.0%) | 1/2 (50.0%) |
 | yq | 0/2 (0.0%) | 0/1 (0.0%) | 0/2 (0.0%) | 0/1 (0.0%) |
+
+## Dropped or merged eval rows
+
+Numbers are one-based line numbers in `77f8329:training/data/eval.jsonl`.
+
+| Row | Template | Request | Reason |
+|---:|---|---|---|
+| 16 | `airflow.webserver.af2` | bring up the ui on airflow 2 | duplicate of eval row 15 |
+| 61 | `aws-emr.cluster.ssh` | emr ssh | target needs hidden values: CLUSTER_ID, KEY_FILE |
+| 63 | `aws-emr.cluster.create-logs-idle` | emr cluster with logging and auto-termination policy | target needs hidden values: BUCKET |
+| 69 | `aws-emr.cluster.terminate` | tear down the cluster, I'm done with it | target needs hidden values: CLUSTER_ID |
+| 71 | `aws-emr.cluster.state` | check if the cluster is ready | target needs hidden values: CLUSTER_ID |
+| 74 | `aws-s3.cp.upload` | aws s3 cp file to bucket | target needs hidden values: BUCKET |
+| 77 | `aws-s3.mb` | set up a fresh bucket | target needs hidden values: BUCKET |
+| 81 | `aws-s3.sync.upload` | aws s3 sync local to bucket | target needs hidden values: BUCKET |
+| 122 | `databricks.clusters.running` | find clusters in RUNNING state | duplicate of eval row 121 |
+| 136 | `dbt.run.both` | dbt run plus on both sides | duplicate of eval row 135 |
+| 154 | `duckdb.distinct` | number of unique ids | target needs hidden values: FILE |
+| 158 | `duckdb.out.column` | noheader list mode output | target needs hidden values: FILE |
+| 163 | `flink.run.detached` | deploy a streaming job jar in the background | target needs hidden values: JAR |
+| 219 | `snowsql.get` | copy from internal stage to local | target needs hidden values: CONN |
+| 221 | `spark.submit.files` | make a file available in every executor's working dir | target needs hidden values: CONF_FILE, APP_PY |
+| 224 | `spark.submit.kafka` | include spark-sql-kafka-0-10 for spark 4.3.0 | target needs hidden values: APP_PY |
+| 233 | `spark.conf.memory_overhead` | more off-heap headroom for pyspark executors | target needs hidden values: APP_PY |
+| 246 | `yq.merge` | yq eval-all merge | target needs hidden values: FILE |

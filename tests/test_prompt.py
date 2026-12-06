@@ -41,3 +41,19 @@ def test_matches_the_training_data() -> None:
         request = rest.removesuffix("\n</request>")
         lines = [line for line in head.split("\n") if line]
         assert prompt.user(request, lines) == user["content"]
+
+
+def test_context_wording_matches_the_training_data() -> None:
+    """Every context line dex can write starts the way some training line does."""
+    seen = set()
+    for line in EVAL.with_name("train.jsonl").read_text().splitlines():
+        user = json.loads(line)["messages"][1]["content"]
+        seen.update(user.rpartition("<request>")[0].strip().splitlines())
+    prefixes = [
+        "AWS profile in use is ", "Default AWS region is ", "Databricks CLI profile is ",
+        "Snowflake connection is ", "Kafka bootstrap server is ", "kubectl context is ",
+        "Kubernetes namespace is ", "GCP project is ", "dbt target is ", "Airflow DAGs here: ",
+        "Working directory contains: ",
+    ]  # fmt: skip
+    for prefix in prefixes:
+        assert any(s.startswith(prefix) for s in seen), prefix

@@ -5,7 +5,6 @@ category: orchestration
 priority: standard
 target_pairs: 100
 version_note: Argo Workflows CLI v4.x (main branch; v4.1.7 latest tag); most commands unchanged from v3
-version_cmd: argo version --short
 versions:
 - {version: "4.1.7", install: "go:github.com/argoproj/argo-workflows@v4.1.7 (./cmd/argo)"}
 - {version: "3.7.18", install: "go:github.com/argoproj/argo-workflows@v3.7.18 (./cmd/argo)"}

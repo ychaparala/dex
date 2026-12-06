@@ -4,7 +4,6 @@ category: streaming
 priority: standard
 target_pairs: 100
 version_note: Redpanda rpk 25.x/26.x; works against any Kafka-API cluster for topic/group commands
-version_cmd: rpk version
 versions:
 - {version: "26.2.2", install: "go:github.com/redpanda-data/redpanda@v26.2.2 (src/go/rpk ./cmd/rpk)"}
 install:
