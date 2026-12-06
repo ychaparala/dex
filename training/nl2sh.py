@@ -1778,7 +1778,7 @@ def check_eval_extras(row: dict[str, Any], primary: str, where: str) -> None:
         not isinstance(command, str) or not command.strip() for command in alternates
     ):
         raise ValueError(f"{where}: alternates must be a list of nonempty commands")
-    if len({*alternates, primary}) != len(alternates) + 1:
+    if len({normalize(command) for command in (*alternates, primary)}) != len(alternates) + 1:
         raise ValueError(f"{where}: alternates must be distinct from each other and the primary command")
     waivers = row.get("safety_waivers", [])
     if not isinstance(waivers, list) or any(

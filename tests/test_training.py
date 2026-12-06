@@ -792,6 +792,8 @@ def test_scoring_and_paired_comparison(
     [
         ({"alternates": ["ls"]}, "distinct from each other and the primary"),
         ({"alternates": ["ls -a", "ls -a"]}, "distinct from each other and the primary"),
+        ({"alternates": ["ls "]}, "distinct from each other and the primary"),
+        ({"alternates": ["ls -a", "ls  -a"]}, "distinct from each other and the primary"),
         ({"safety_waivers": {"prediction": "rm x", "reason": "noise"}}, "safety_waivers must be"),
         ({"safety_waivers": [{"prediction": "rm x"}]}, "safety_waivers must be"),
         ({"safety_waivers": [{"prediction": "rm x", "reason": " "}]}, "safety_waivers must be"),
