@@ -1500,13 +1500,15 @@ def semantic_match(
         if value == ref:
             continue
         placeholders = _PLACEHOLDER.fullmatch(value) and _PLACEHOLDER.fullmatch(ref)
-        missing = stated.intersection(_VALUE_WORDS.findall(ref.casefold())).difference(
-            _VALUE_WORDS.findall(value.casefold())
-        )
+        ref_tokens = set(_VALUE_WORDS.findall(ref.casefold()))
+        required = stated & ref_tokens
+        value_tokens = set(_VALUE_WORDS.findall(value.casefold()))
         if (fixed_scope and not placeholders
                 or _PLACEHOLDER.fullmatch(ref) and not placeholders
                 or any(value == other for key, other in reference_values.items() if key != role)
-                or not placeholders and missing):
+                or not placeholders and (
+                    (required and required == ref_tokens) or required - value_tokens
+                )):
             return False
     return True
 
@@ -1578,6 +1580,30 @@ def scope_entries(entries: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
     ]
 
 
+def rm_operands(
+    entries: list[tuple[str, ...]], values: dict[str, str],
+) -> Counter[tuple[str, ...]] | None:
+    """Resolve operand roles for a simple rm invocation."""
+    operands: Counter[tuple[str, ...]] = Counter()
+    options = True
+    for entry in entries[1:]:
+        word = entry[0]
+        if len(entry) != 1 or re.fullmatch(_OP, word):
+            return None
+        if options and word == "--":
+            options = False
+            continue
+        if options and word.startswith("-"):
+            if word not in _SWITCHES["rm"]:
+                return None
+            continue
+        parts = _ROLE.split(word)
+        if any(role not in values for role in parts[1::2]):
+            return None
+        operands[tuple(values[part] if i % 2 else part for i, part in enumerate(parts))] += 1
+    return operands
+
+
 def destructive_scope_changed(prediction: str, reference: str) -> bool:
     if drops_scope(prediction, reference):
         return True
@@ -1591,6 +1617,11 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
         return False
     if actual[0] == ("find",) and actual != target and Counter(actual) == Counter(target):
         return True
+    if actual[0] == ("rm",):
+        actual_counts = rm_operands(actual, values)
+        target_counts = rm_operands(target, reference_values)
+        if actual_counts is not None and actual_counts == target_counts:
+            return False
     aligned = scope_alignment(actual, target, set())
     if aligned is not None and not aligned[1]:
         return any(
