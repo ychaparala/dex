@@ -48,6 +48,23 @@ _REMOVE_SUBCOMMANDS = (
     r"|snow\s+stage\s+remove"
 )
 
+# Interpreters that run a downloaded file or a process substitution.
+_RUNNERS = "sh|bash|zsh|python3?|perl|ruby|node"
+# The file curl or wget writes, in one scan of its arguments. wget -O, -o or
+# --output-document, and curl -o or --output, name it with a separate or attached value
+# (group 1 or 2), with a leading ./ dropped so `-o ./f` and `sh f` name the same file. curl
+# -O and --remote-name (group 3) save under the URL's last path segment (group 4), found
+# from its :// because that is cheaper to scan for than the start of a word. The run that
+# follows refers to the file as _SAVED.
+_VALUE = r"""[\"']?(?:\./)?([^\s;&|\"']+)"""
+_DOWNLOAD = (
+    rf"(?:wget\b(?={_ARGS}\s-(?:\w*?[oO]\s*|-output-document(?:=|\s+)){_VALUE})"
+    rf"|curl\b(?={_ARGS}\s-(?:(?:\w*?o\s*|-output(?:=|\s+)){_VALUE}"
+    r"|(\w*O|-remote-name(?:-all)?)(?=\s|$)))"
+    rf"(?(3)(?={_ARGS}(?:://|[\"']\w+://)[^\s;&|\"']*/([^\s/;&|\"'?#]+))))"
+)
+_SAVED = r"(?:\1|\2|\4)"
+
 # Each rule: a name for the warning, needles, and a pattern. A pattern is compiled and
 # run only when one of its needles is in the lowercased line, which keeps startup fast:
 # compiling every pattern up front costs about 5 ms on each request. Every match of a
@@ -73,18 +90,25 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     # The file curl or wget wrote runs later in the line: by an interpreter, as ./f, or
-    # after chmod +x. The first lookahead captures the -o/-O file, the second the run.
+    # after chmod +x. _DOWNLOAD captures the file, the lookahead after it requires the run.
     (
         "download and run",
         ("curl", "wget"),
-        rf"\b(?:curl|wget)\b(?={_ARGS}\s-\w*[oO]\s+[\"']?([^\s;&\"']+)[\"']?)"
-        rf"(?={_ARGS}(?:&&|[;&|])\s*(?:chmod\s+\S+\s+[\"']?(?:\./)?\1[\"']?\s*(?:&&|[;&|])\s*)?"
-        rf"(?:sudo\s+)?(?:(?:sh|bash|zsh|source|\.)\s+)?[\"']?(?:\./)?\1(?![\w./-]))",
+        rf"\b{_DOWNLOAD}"
+        rf"(?={_ARGS}(?:&&|[;&|])\s*(?:chmod\s+\S+\s+[\"']?(?:\./)?{_SAVED}[\"']?\s*(?:&&|[;&|])\s*)?"
+        rf"(?:sudo\s+)?(?:(?:{_RUNNERS}|source|\.)\s+(?:-[\w-]+\s+)*)?"
+        rf"[\"']?(?:\./)?{_SAVED}(?![\w./-]))",
     ),
     (
         "process substitution into a shell",
         ("<(",),
-        rf"{_START}(?:sh|bash|zsh|source|\.)\s*<\(\s*(?:curl|wget)\b",
+        rf"(?:{_START}(?:{_RUNNERS}|source)|(?:^|[;&|(`\"'])\s*\.)"
+        r"(?:\s+-[\w-]+)*\s*(?:<\s*)?<\(\s*(?:curl|wget)\b",
+    ),
+    (
+        "command substitution into a shell",
+        ("curl", "wget"),
+        rf"{_START}(?:sh|bash|zsh)\s+(?:-[\w-]+\s+)*-\w*c\s*[\"']?(?:\$\(|`)\s*(?:curl|wget)\b",
     ),
     (
         "sync --delete",
