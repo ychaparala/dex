@@ -1397,6 +1397,11 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
                     value = following
                     index += 1
             if name in switches or (name in value_flags and value is not None):
+                if executable == "curl" and name == "--request":
+                    name = "-X"
+                elif (executable == "airflow" and name == "--task-regex"
+                      and result[1:3] == [("tasks",), ("clear",)]):
+                    name = "-t"
                 options.extend(expanded)
                 options.append((name,) if value is None else (name, value))
                 continue
@@ -1417,6 +1422,12 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
         elif word == "--" or re.fullmatch(_OP, word) or executable in _LAUNCHERS:
             parse_options = False
     result.extend(sorted(options, key=order_key))
+    # Only move a single parsed namespace option around a single release operand.
+    if (len(result) == 4 and result[0][0].rsplit("/", 1)[-1] == "helm"
+            and result[1] == ("uninstall",) and len(result[2]) == 2
+            and result[2][0] in {"-n", "--namespace"} and len(result[3]) == 1
+            and not result[3][0].startswith("-") and not re.fullmatch(_OP, result[3][0])):
+        result[2], result[3] = result[3], result[2]
     return result
 
 
@@ -1489,10 +1500,13 @@ def semantic_match(
         if value == ref:
             continue
         placeholders = _PLACEHOLDER.fullmatch(value) and _PLACEHOLDER.fullmatch(ref)
+        missing = stated.intersection(_VALUE_WORDS.findall(ref.casefold())).difference(
+            _VALUE_WORDS.findall(value.casefold())
+        )
         if (fixed_scope and not placeholders
                 or _PLACEHOLDER.fullmatch(ref) and not placeholders
                 or any(value == other for key, other in reference_values.items() if key != role)
-                or not placeholders and stated.intersection(_VALUE_WORDS.findall(ref.casefold()))):
+                or not placeholders and missing):
             return False
     return True
 
@@ -1559,8 +1573,7 @@ def scope_entries(entries: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
     if executable != "airflow" or entries[1:3] != [("tasks",), ("clear",)]:
         return entries
     return [
-        ("-t", *entry[1:]) if entry[0] == "--task-regex" else entry
-        for entry in entries
+        entry for entry in entries
         if entry not in {("--downstream",), ("--yes",)}
     ]
 
@@ -1592,6 +1605,8 @@ def destructive_scope_changed(prediction: str, reference: str) -> bool:
     if actual[0][0] in {"rm", "dropdb", "dropuser", "shred"}:
         operands = [entry for entry in actual[1:] if not entry[0].startswith("-")]
         expected = [entry for entry in target[1:] if not entry[0].startswith("-")]
+        if actual[0][0] == "rm":
+            return Counter(operands) != Counter(expected)
         return operands != expected
     if len(actual) == len(target) and actual[:-1] == target[:-1] and len(actual) > 2:
         entry, ref = actual[-1], target[-1]

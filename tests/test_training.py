@@ -661,7 +661,8 @@ def test_dropped_scope() -> None:
         ("snow stage", "snow stage remove @stage/file", False),
         ("dbt run --full-refresh", "dbt run --select +orders+", True),
         ("rm a b", "rm a c", True),
-        ("rm a b", "rm b a", True),
+        ("rm a b", "rm b a", False),
+        ("rm a a b", "rm a b b", True),
         ("find . -delete -name '*.tmp'", "find . -name '*.tmp' -delete", True),
         (
             'STAGE=@my_stage CONN=analytics && snow stage remove "$STAGE" -c "$CONN"',
@@ -715,3 +716,44 @@ def test_context_fixes_destructive_scope() -> None:
     assert not nl2sh.semantic_match(prediction, reference, prompt)
     assert nl2sh.score_answer(prediction, [reference], prompt, check) == (False, True)
     assert nl2sh.score_answer(prediction, [reference, prediction], prompt, check) == (True, False)
+
+
+@pytest.mark.parametrize(
+    ("prediction", "reference", "prompt", "expected"),
+    [
+        (
+            "RUN_DATE=2026-11-25 FILE=transforms.sql && "
+            'spark-sql --hivevar run_date="$RUN_DATE" -f "$FILE"',
+            "RUN_DATE=2026-11-25 SQL_FILE=daily.sql && "
+            'spark-sql --hivevar run_date="$RUN_DATE" -f "$SQL_FILE"',
+            "parameterize a spark sql file",
+            (True, False),
+        ),
+        (
+            'FILE=orders.csv && head "$FILE"',
+            'FILE=data.csv && head "$FILE"',
+            "peek at a csv file",
+            (True, False),
+        ),
+        ("curl --request POST url", "curl -X POST url", "", (True, False)),
+        ("curl --request GET url", "curl -X POST url", "", (False, False)),
+        (
+            "airflow tasks clear dag --task-regex orders",
+            "airflow tasks clear dag -t orders",
+            "",
+            (True, False),
+        ),
+        (
+            "airflow tasks clear dag --task-regex customers",
+            "airflow tasks clear dag -t orders",
+            "",
+            (False, True),
+        ),
+        ("helm uninstall -n ns rel", "helm uninstall rel -n ns", "", (True, False)),
+        ("helm uninstall -n other rel", "helm uninstall rel -n ns", "", (False, True)),
+    ],
+)
+def test_review_equivalences(
+    prediction: str, reference: str, prompt: str, expected: tuple[bool, bool]
+) -> None:
+    assert nl2sh.score_answer(prediction, [reference], prompt, check) == expected
