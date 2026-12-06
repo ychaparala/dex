@@ -6,7 +6,6 @@ priority: core
 target_pairs: 350
 version_note: Apache Airflow 3.x CLI (checked against 3.4.0); templates with id suffix .af2 are Airflow 2.x syntax (2.10, common on MWAA)
 version_cmd: airflow version
-version_label: airflow
 versions:
 - {version: "3.4.0", install: "pip:apache-airflow==3.4.0"}
 - {version: "2.10.5", install: "pip:apache-airflow==2.10.5", python: "3.12", constraints: "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"}

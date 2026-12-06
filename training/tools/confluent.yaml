@@ -5,7 +5,6 @@ priority: core
 target_pairs: 300
 version_note: Confluent CLI v4.x (checked against v4.83 source); Confluent Cloud commands unless noted
 version_cmd: confluent version
-version_label: confluent
 versions:
 - {version: "4.83.0", install: "go:github.com/confluentinc/cli@v4.83.0 (./cmd/confluent, CGO)"}
 install:

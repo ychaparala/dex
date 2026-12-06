@@ -6,7 +6,6 @@ priority: core
 target_pairs: 200
 version_note: Astronomer astro CLI 1.x (main branch, Nov 2026); local dev targets Airflow 3 (api-server) projects
 version_cmd: astro version
-version_label: astro
 versions:
 - {version: "1.48.0", install: "go:github.com/astronomer/astro-cli@v1.48.0"}
 install:

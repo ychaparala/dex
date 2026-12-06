@@ -1,6 +1,6 @@
 {
  "templates": 47,
- "pairs": 246,
+ "pairs": 244,
  "dropped_templates": {
   "confluent.cluster.list_all": "confluent-help-parse on confluent 4.83.0: Error: unknown flag: --all"
  },

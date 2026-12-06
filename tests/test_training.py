@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from dex import prompt
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -69,7 +70,49 @@ def test_no_training_answer_quotes_a_leading_tilde() -> None:
             assert not nl2sh.QUOTED_TILDE.search(answer), answer
 
 
-def test_parser_checked_counts_match_shipped_pairs() -> None:
+def test_shipped_context_can_be_gathered_by_dex() -> None:
+    data = TRAINING / "data"
+    rendered = {}
+    for path in (data / "parts").glob("*.jsonl"):
+        for line in path.read_text().splitlines():
+            pair = json.loads(line)
+            if pair["ctx"]:
+                request = pair["text"]
+                gathered, _ = nl2sh.render_context(request, pair["context_facts"])
+                assert gathered == pair["ctx"], (request, pair["ctx"])
+                key = (pair["template_id"], prompt.user(request, gathered))
+                rendered[key] = gathered
+
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            record = json.loads(line)
+            user = record["messages"][1]["content"]
+            if not user.startswith("<request>"):
+                assert (record["meta"]["template_id"], user) in rendered, user
+
+
+def test_synthetic_context_uses_runtime_gating_and_lists() -> None:
+    facts = {
+        "local_file": ["notes.txt", "z.csv", "a.parquet", "sub/nested.csv", ".hidden.csv"],
+        "k8s_namespace": ["batch"],
+        "airflow_dag": ["z", "a", "_ignored"],
+    }
+    lines, visible = nl2sh.render_context("kubectl airflow parquet", facts)
+    assert lines == [
+        "kubectl context is default",
+        "Kubernetes namespace is batch",
+        "Airflow DAGs here: a cleanup_logs z",
+        "Working directory contains: a.parquet z.csv README.md notebooks/ notes.txt",
+    ]
+    assert ("local_file", "sub/nested.csv") not in visible
+    assert ("local_file", ".hidden.csv") not in visible
+    assert ("airflow_dag", "_ignored") not in visible
+    assert nl2sh.render_context("show me something", facts) == ([], set())
+
+
+def test_parser_checked_counts_match_shipped_pairs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     data = TRAINING / "data"
     report = json.loads((data / "build_report.json").read_text())["per_tool"]
     splits = {
@@ -80,6 +123,11 @@ def test_parser_checked_counts_match_shipped_pairs() -> None:
     }
     shipped = Counter(row["tool"] for rows in splits.values() for row in rows)
     readme = (TRAINING / "README.md").read_text()
+    generated_readme = tmp_path / "README.md"
+    generated_readme.write_text(readme)
+    monkeypatch.setattr(nl2sh, "ROOT", tmp_path)
+    nl2sh.write_readme_counts(nl2sh.load_tools())
+    assert generated_readme.read_text() == readme
     table = readme.split("## Counts\n", 1)[1].split("\n## ", 1)[0]
     header, _, *entries = [
         [field.strip() for field in line.strip("|").split("|")]

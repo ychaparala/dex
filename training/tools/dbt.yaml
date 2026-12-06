@@ -6,7 +6,6 @@ priority: core
 target_pairs: 300
 version_note: dbt Core 1.x CLI (parser-checked with dbt-core 1.12.7 and 1.9.11); dex offers dbt OSS v2, where only --profiles-dir was checked (dbt run --help); other templates are unchecked on v2
 version_cmd: dbt --version
-version_label: dbt
 versions:
 - {version: "1.12.7", install: "pip:dbt-core==1.12.7"}
 - {version: "1.9.11", install: "pip:dbt-core==1.9.11", python: "3.12"}

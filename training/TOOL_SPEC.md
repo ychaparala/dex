@@ -14,8 +14,6 @@ category: databases          # orchestration|cloud|warehouses|databases|streamin
 priority: core               # core (user's main stack, weighted up) or standard
 target_pairs: 250            # rough number of training pairs wanted after expansion (core 200-400, standard 60-150)
 version_note: "DuckDB 1.x CLI"   # which major version the syntax targets
-version_cmd: duckdb --version     # optional: what dex runs at startup to learn the installed version
-version_label: duckdb            # optional: name used in the "Installed versions:" context line
 versions:                    # optional: pinned versions to validate against, newest (current) first
   - {version: "1.4.1", install: "pip:duckdb==1.4.1"}           # pip:<pkgs> [python: "3.12", constraints: <url>]
   - {version: "1.1.3", install: "go:github.com/org/repo@v1.1.3 (subdir ./cmd/x CGO)"}   # or go:<repo>@<tag>
@@ -39,7 +37,7 @@ templates:
       - what's in this parquet, first few rows
       - preview parquet data in the terminal
     vars:                               # editable values, in the order they appear at the start of the line
-      - {name: FILE, default: data.parquet, samples: [sales_2025.parquet, events/part-0001.parquet], ctx: local_file}
+      - {name: FILE, default: data.parquet, samples: [sales_2025.parquet, events.parquet], ctx: local_file}
       - {name: LIMIT, default: "20", samples: ["5", "50", "100"]}
     body: duckdb -c "select * from '$FILE' limit $LIMIT" | less -S
     destructive: false
@@ -56,8 +54,8 @@ templates:
   matters; inside a double-quoted SQL string use '$VAR' or $VAR as the SQL needs). `default` is a sensible concrete
   value (10, us-east-1, data.parquet) or an angle-bracket placeholder when none exists (<cluster-id>, <bucket>, <job-id>,
   lowercase-kebab). `samples`: 2-4 realistic fake values. `ctx` only when the value can come from the user's environment
-  at runtime, one of: aws_profile, aws_region, emr_cluster, s3_bucket, local_file, databricks_profile,
-  snowflake_connection, kafka_bootstrap, k8s_namespace, k8s_context, gcp_project, az_subscription, dbt_target,
+  at runtime, one of: aws_profile, aws_region, local_file, databricks_profile,
+  snowflake_connection, kafka_bootstrap, k8s_namespace, k8s_context, gcp_project, dbt_target,
   airflow_dag. Use at most 4 vars per template.
 - body: one line of valid bash; no assignments (the generator writes `VAR1=... VAR2=... && body`). Fixed values stay
   inline. Pipes welcome where natural (| jq, | head, | less -S, | column -t, | sort | uniq -c, xargs) — about a quarter
@@ -77,9 +75,7 @@ templates:
 - A template without a `versions:` spec is kept if it parses on at least one pinned version, and its pairs are tagged
   with the versions it parsed on (`meta.valid_versions`). With a spec, it must parse on every pinned version the spec
   covers, or it is dropped and the build prints why.
-- When a template is only valid on some versions, the build writes some of its pairs with an extra context line
-  `Installed versions: <version_label> <version>`, so the model learns to use the right syntax for the version dex
-  detects at runtime with `version_cmd`.
+- Version applicability stays in validation metadata. The prompt follows the runtime context sources.
 - New release: `python nl2sh.py refresh <tool> --version X [--install SPEC]` adds it at the top of `versions:`, builds
   its environment, snapshots its command and flag tree, diffs that against the previous snapshot, re-hashes the doc pages
   in `sources:`, and rebuilds only that tool.
