@@ -1470,7 +1470,7 @@ _PLACEHOLDER = re.compile(r"<[-\w.:/]+>")
 _VALUE_WORDS = re.compile(r"[^\W_]+")
 _CURL_VALUES = frozenset("AbcCdDeEFhHKmoPQrTtuUwXxyYz")
 _SWITCHES = {
-    "curl": {"-" + flag for flag in "sSILfikvONgGJnqRZ"} | {
+    "curl": {"-" + flag for flag in "sSILfikvONgGJnRZ"} | {
         "--silent", "--show-error", "--head", "--location", "--fail", "--insecure",
         "--include", "--verbose", "--compressed", "--fail-with-body", "--no-progress-meter",
         "--remote-name",
@@ -1503,6 +1503,8 @@ _CURL_ALIASES = {
     "--output": "-o", "--request": "-X", "--user": "-u", "--write-out": "-w",
 }
 _CURL_ORDERED_OPTIONS = {"-o", "-O", "--output", "--remote-name"}
+# curl skips its config file only when one of these is exactly the first argument.
+_CURL_FIRST_ONLY = {"-q", "--disable"}
 _SHORT_BUNDLES = {"curl", "ls", "rm", "rsync"}
 
 
@@ -1543,6 +1545,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     result: list[tuple[str, ...]] = []
     options: list[tuple[str, ...]] = []
     executable = ""
+    executable_entry: tuple[str, ...] = ()
     parse_options = True
     index = 0
 
@@ -1558,7 +1561,12 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
         index += 1
         if not executable:
             executable = word.rsplit("/", 1)[-1]
-            result.append((word,))
+            executable_entry = (word,)
+            result.append(executable_entry)
+            continue
+        if (executable == "curl" and word in _CURL_FIRST_ONLY
+                and result[-1] is executable_entry and not options):
+            result.append((word,))  # Pinned first; elsewhere it is an unknown barrier.
             continue
         option = _FLAG.fullmatch(word) if parse_options and executable != "find" else None
         if option:
@@ -1789,6 +1797,18 @@ def drops_scope(prediction: str, reference: str) -> bool:
     )
 
 
+# Short options that mean recursion for these commands only (mysql -r is raw output, pkill -r
+# matches run states). rsync -R is --relative, kept as its own widening flag.
+_RECURSIVE_SHORT = {
+    "rm": {"-r", "-R"}, "cp": {"-r", "-R"}, "scp": {"-r"}, "chmod": {"-R"}, "chown": {"-R"},
+    "chgrp": {"-R"}, "gsutil": {"-r", "-R"}, "gcloud": {"-r", "-R"}, "databricks": {"-r"},
+    "hdfs": {"-r", "-R"}, "hadoop": {"-r", "-R"}, "kubectl": {"-R"}, "mc": {"-r"},
+    "s3cmd": {"-r"}, "rsync": {"-r", "-R"},
+}
+# Per the rsync 3.3 manual these only choose when --delete (which they imply) runs.
+_RSYNC_DELETE_TIMING = {"--del", "--delete-before", "--delete-during", "--delete-after", "--delete-delay"}
+
+
 def scope_option_names(entries: list[tuple[str, ...]]) -> set[str]:
     names = set()
     for entry in entries[1:]:
@@ -1825,7 +1845,7 @@ def scope_entries(
         value_flags = {"--select", "--exclude"}
 
     scope_switches = {"--upstream", "--downstream", "--delete", "--execute"}
-    widening_flags = {name: name for name in ("-r", "-R", "--recursive", "--all")}
+    widening_flags = {name: name for name in ("--recursive", "--all", *_RECURSIVE_SHORT.get(executable, ()))}
     protecting_flags = set()
     first_words = [entry[0] for entry in entries[1:3]]
     if executable == "kubectl":
@@ -1841,7 +1861,15 @@ def scope_entries(
     elif executable == "helm" and first_words[:1] == ["uninstall"]:
         protecting_flags.add("--keep-history")
     elif executable == "terraform" and first_words[:1] == ["destroy"]:
-        widening_flags["-auto-approve"] = "-auto-approve"
+        widening_flags.update({"-auto-approve": "-auto-approve", "--auto-approve": "-auto-approve"})
+    elif executable == "rsync":
+        # -a is -rlptgoD, except that --files-from turns off its implied -r.
+        if not any(entry[0].startswith("--files-from") for entry in entries):
+            widening_flags["-a"] = "-r"
+        # --delete-excluded drops exclude protection from deletion and implies --delete.
+        # --force deletes non-empty directories replaced by files, and
+        # --remove-source-files deletes sender files: both widen what is deleted.
+        widening_flags.update({name: name for name in ("--delete-excluded", "--force", "--remove-source-files")})
     bare_switches = scope_switches | widening_flags.keys() | protecting_flags | _SWITCHES.get(executable, set())
     widened: set[str] = set()
     protections: set[str] = set()
@@ -1877,6 +1905,14 @@ def scope_entries(
             continue  # An explicit routing default need not change the object.
         if executable == "airflow" and name == "--task-regex":
             name = "-t"
+        if executable == "rsync" and value is None and (
+            name in _RSYNC_DELETE_TIMING or name == "--delete-excluded"
+        ):
+            if name == "--delete-excluded":
+                widened.add(name)
+            name = "--delete"
+        if executable == "rsync" and name == "--delete" and ("--delete",) in options:
+            continue  # Repeating or retiming --delete deletes nothing more.
         if value is not None:
             if name in value_flags:
                 options.append((name, value))
