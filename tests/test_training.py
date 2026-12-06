@@ -762,6 +762,56 @@ def test_scoring_and_paired_comparison(
     assert "alternates must be a list" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(("missing", "unmatched"), [(True, False), (False, True), (True, True)])
+def test_non_paired_score_requires_complete_eval(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    missing: bool,
+    unmatched: bool,
+) -> None:
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    (tmp_path / "eval.jsonl").write_text(
+        "".join(
+            json.dumps(
+                {
+                    "messages": [{}, {"content": user}, {"content": "ls"}],
+                    "meta": {"tool": "ls"},
+                }
+            )
+            + "\n"
+            for user in ("list files", "list the directory")
+        )
+    )
+    predictions = tmp_path / "predictions.jsonl"
+    users = ["list files"]
+    if not missing:
+        users.append("list the directory")
+    if unmatched:
+        users.append("unknown request")
+    predictions.write_text(
+        "".join(json.dumps({"user": user, "prediction": "ls"}) + "\n" for user in users)
+    )
+    monkeypatch.setattr("sys.argv", ["nl2sh.py", "score", str(predictions), "--strict-only"])
+    assert nl2sh.main() == 1
+    rejected = capsys.readouterr()
+    assert not rejected.out
+    assert f"{int(missing)} missing eval requests" in rejected.err
+    assert f"{int(unmatched)} predictions did not match" in rejected.err
+    if missing:
+        assert "'list the directory'" in rejected.err
+    if unmatched:
+        assert "'unknown request'" in rejected.err
+
+    monkeypatch.setattr(
+        "sys.argv", ["nl2sh.py", "score", str(predictions), "--strict-only", "--allow-partial"]
+    )
+    assert nl2sh.main() == 0
+    accepted = capsys.readouterr()
+    assert accepted.out.startswith(f"n={2 - int(missing)}  exact=1.000")
+    assert "warning:" in accepted.err and "Scoring the matched subset" in accepted.err
+
+
 def test_dropped_scope() -> None:
     reference = "snow stage remove @stage/file"
     assert nl2sh.drops_scope("snow stage remove", reference)
@@ -802,6 +852,11 @@ def test_dropped_scope() -> None:
         ('A=x B=y && rm -I "$B" "$A"', 'A=x B=y && rm -I "$A" "$B"', False),
         ('A=x B=y && rm --interactive "$B" "$A"', 'A=x B=y && rm --interactive "$A" "$B"', False),
         ("rm -f -i a", "rm -i -f a", False),
+        ("rm --no-preserve-root -rf /", "rm -rf /", True),
+        ("rm --no-preserve-root -rf /", "rm --preserve-root -rf /", True),
+        ("rm --preserve-root -rf /", "rm --no-preserve-root -rf /", False),
+        ("rm --preserve-root -rf /", "rm -rf /", False),
+        ("rm -rf -- --no-preserve-root /", "rm -rf -- / --no-preserve-root", False),
         ("rm -r a", "rm a", True),
         ("rm -R a", "rm a", True),
         ("rm --recursive a", "rm a", True),
