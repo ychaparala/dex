@@ -164,7 +164,7 @@ templates:
       - how do i download s3://{BUCKET}/{KEY}?
       - i need one object copied here
       - one file down, not a sync
-      - get the latest report from the bucket
+      - download the report at {KEY} from the bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders_2025-06.csv, models/latest/model.pkl]}

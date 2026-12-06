@@ -502,7 +502,7 @@ templates:
       - where does {PATTERN} show up in {LOG_GROUP}?
       - i need matching messages across all streams
       - search events, don't tail
-      - find every {PATTERN} in the log group
+      - show some recent {PATTERN} matches in the log group
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
       - {name: PATTERN, default: ERROR, samples: [Exception, OutOfMemory]}
