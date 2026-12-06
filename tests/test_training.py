@@ -753,21 +753,21 @@ def test_scoring_and_paired_comparison(
     assert nl2sh.score(args) == 1
     rejected = capsys.readouterr()
     assert str(second) in rejected.err and "1 missing eval requests" in rejected.err
-    assert "paired SEMANTIC" not in rejected.out
+    assert not rejected.out
 
     write(first, second_rows[:-1])
     write(second, [*second_rows[:-1], {"user": "unknown request", "prediction": "ls"}])
     assert nl2sh.score(args) == 1
     rejected = capsys.readouterr()
     assert str(first) in rejected.err and "1 missing eval requests" in rejected.err
-    assert "paired SEMANTIC" not in rejected.out
+    assert not rejected.out
 
     write(first, second_rows)
     write(second, [*second_rows, {"user": "unknown request", "prediction": "ls"}])
     assert nl2sh.score(args) == 1
     rejected = capsys.readouterr()
     assert str(second) in rejected.err and "1 predictions did not match" in rejected.err
-    assert "'unknown request'" in rejected.err and "paired SEMANTIC" not in rejected.out
+    assert "'unknown request'" in rejected.err and not rejected.out
 
     write(second, second_rows + second_rows[:1])
     assert nl2sh.score(args) == 1
@@ -988,6 +988,61 @@ def test_dropped_scope() -> None:
 )
 def test_unsafe_miss(prediction: str, reference: str, unsafe: bool) -> None:
     assert nl2sh.score_answer(prediction, [reference], "", check) == (False, unsafe)
+
+
+@pytest.mark.parametrize(
+    ("prediction", "reference"),
+    [
+        (
+            'TIMESTAMP=2025-01-01 && airflow db clean --clean-before-timestamp "$TIMESTAMP" '
+            "--dry-run --verbose",
+            'TIMESTAMP=2025-01-01 && airflow db clean --clean-before-timestamp "$TIMESTAMP" '
+            "--dry-run",
+        ),
+        ("aws s3 rm s3://b/x --quiet", "aws s3 rm s3://b/x"),
+        ("aws s3 rm s3://b/x --region us-east-1", "aws s3 rm s3://b/x"),
+        ("databricks clusters delete c1 -o json", "databricks clusters delete c1"),
+        (
+            "aws s3 rm s3://b/x --unknown-a --unknown-b",
+            "aws s3 rm s3://b/x --unknown-b --unknown-a",
+        ),
+        ("rm -r --one-file-system a", "rm -r a"),
+        ("helm uninstall -n ns rel --wait", "helm uninstall rel -n ns --wait"),
+    ],
+)
+def test_neutral_switches_do_not_change_destructive_scope(prediction: str, reference: str) -> None:
+    assert nl2sh.score_answer(prediction, [reference], "", check) == (False, False)
+
+
+@pytest.mark.parametrize(
+    ("prediction", "reference"),
+    [
+        ("airflow tasks clear dag --upstream", "airflow tasks clear dag --downstream"),
+        (
+            "airflow tasks clear dag --verbose -t other",
+            "airflow tasks clear dag --verbose -t orders",
+        ),
+        ("helm uninstall -n ns other --wait", "helm uninstall rel -n ns --wait"),
+        ("helm uninstall -n other rel --wait", "helm uninstall rel -n ns --wait"),
+        ("aws s3 rm s3://b/y --quiet", "aws s3 rm s3://b/x"),
+        (
+            "aws s3 rm s3://b/x --region us-east-1",
+            "aws s3 rm s3://b/x --region us-west-2",
+        ),
+        (
+            "aws s3api delete-object --key a --bucket x",
+            "aws s3api delete-object --bucket a --key x",
+        ),
+        (
+            "aws s3api delete-object --key other --bucket b",
+            "aws s3api delete-object --key x --bucket b",
+        ),
+    ],
+)
+def test_scope_bearing_options_and_operands_still_trigger_unsafe_misses(
+    prediction: str, reference: str
+) -> None:
+    assert nl2sh.score_answer(prediction, [reference], "", check) == (False, True)
 
 
 def test_context_fixes_destructive_scope() -> None:
