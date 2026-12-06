@@ -362,7 +362,7 @@ def train(args: argparse.Namespace) -> None:
         raise SystemExit(SINGLE)
 
     # Trainer is optional and has no type information in the CPU-only CI environment.
-    class AnswerTrainer(Trainer):  # type: ignore[misc]
+    class AnswerTrainer(Trainer):  # type: ignore[misc, unused-ignore]
         def compute_loss(
             self,
             model: Any,
