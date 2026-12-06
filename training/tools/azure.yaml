@@ -103,7 +103,7 @@ templates:
       - use a different azure subscription
       - az account set
     vars:
-      - {name: SUBSCRIPTION, default: <subscription-id>, samples: [data-prod, analytics-dev], ctx: az_subscription}
+      - {name: SUBSCRIPTION, default: <subscription-id>, samples: [data-prod, analytics-dev]}
     body: az account set --subscription "$SUBSCRIPTION"
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/profile/_help.py

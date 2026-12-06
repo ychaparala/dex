@@ -320,7 +320,6 @@ templates:
     samples:
     - acme-data-lake
     - analytics-raw
-    ctx: s3_bucket
   - name: KEY
     default: events/*.parquet
     samples:
@@ -343,7 +342,6 @@ templates:
     samples:
     - acme-data-lake
     - ml-features
-    ctx: s3_bucket
   - name: KEY
     default: events/part-0000.parquet
     samples:
