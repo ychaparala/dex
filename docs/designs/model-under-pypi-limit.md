@@ -1,6 +1,6 @@
 # Shipping the current model under PyPI's file limit
 
-Status: draft, waiting for the design review and the maintainer's choice. No code depends on the choice:
+Status: maintainer chose option 1 with a q4_0 embedding (see the end); waiting for the design review. No code depends on the choice:
 `training/package/package_model.py` builds either layout, and refuses to write wheels over the limit.
 
 ## Problem
@@ -38,3 +38,22 @@ permission; otherwise option 2. Run the option 1 eval when the GPU is free, then
 ## Product rules touched
 
 Rule 4 (offline, the model stays as small as it can be): every option keeps it. Rule 9: the prompt doesn't change.
+
+## Measured, and the maintainer's choice
+
+`training/results/q5k-embedding.md` (PR #38) measured option 1 on both trained models. K-quants can't be used for
+`token_embd`: its rows are 896 values long, not a multiple of the 256-value K-quant block, so
+`--token-embedding-type q5_K` and `q4_K` fail with `invalid size`. The 32-value block types fit:
+
+| `token_embd` type | Size | Largest split part | Accuracy vs standard Q4_K_M | Post-waiver unsafe, run 1 / run 2 |
+| --- | ---: | ---: | --- | --- |
+| standard (Q8_0) | 144 MB | 144 MB | — | 9 / 10 |
+| q5_0 | 89.26 MiB | 96.17 MiB | no significant change | 10 / 12 |
+| q4_0 | 73.03 MiB | 93.73 MiB | no significant change | 10 / 10 |
+
+Every variant, Q8_0 included, swaps a few unsafe rows for others relative to standard Q4_K_M, so "no new unsafe
+rows" can't separate them. **Decision (maintainer):** a variant holds if paired McNemar shows no significant loss on
+strict or semantic match and its post-waiver unsafe count is at most one above standard Q4_K_M; new unsafe rows are
+still triaged by hand. Ship Q4_K_M with a **q4_0** token embedding (`--token-embedding-type q4_0`), split under
+option E. It holds on both runs and leaves about 6 MiB under the limit; q5_0's largest part is only 3.8 MiB under
+100 MiB.
