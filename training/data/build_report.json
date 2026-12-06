@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-06T02:33:06Z",
- "train": 5732,
+ "built_at": "2026-12-06T03:45:59Z",
+ "train": 5733,
  "eval": 228,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
  "per_tool": {
@@ -258,7 +258,7 @@
    "unpinned_parser_pairs": 0
   },
   "databricks": {
-   "train": 275,
+   "train": 276,
    "eval": 15,
    "destructive_train": 31,
    "templates": 54,
@@ -272,18 +272,14 @@
    ],
    "per_version_status": {
     "1.28.0": {
-     "ok": 4,
-     "fail": 1
+     "ok": 1
     },
     "0.299.2": {
-     "ok": 4,
-     "fail": 1
+     "ok": 1
     }
    },
-   "dropped_templates": {
-    "databricks.jobs.submit": "databricks-help-parse on databricks 1.28.0: Error: unknown flag: --json"
-   },
-   "parser_checked_pairs": 273,
+   "dropped_templates": {},
+   "parser_checked_pairs": 274,
    "unpinned_parser_pairs": 0
   },
   "dbt": {

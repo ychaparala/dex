@@ -161,7 +161,7 @@ AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), 
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
-HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:[A-Z][\w ]* )?Commands\b[^\n]*:\s*$")
+HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:[A-Z][\w ]* )?Commands\b(?:[^\n]*:)?[ \t]*$")
 
 
 def usage_depth(help_text: str) -> int | None:
@@ -978,7 +978,7 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
             retained.append(p)
             counts[tid] += 1
             seen.add(key)
-        kept = retained
+        kept = [p for p in retained if p["template_id"] not in dropped]
 
     PARTS.mkdir(parents=True, exist_ok=True)
     with (PARTS / f"{name}.jsonl").open("w") as f:

@@ -65,7 +65,7 @@ running them.
 | aws-s3 | core | 26 | 186 | 8 | 0 | 189 |
 | confluent | core | 47 | 233 | 11 | 229 | 0 |
 | curl | core | 49 | 243 | 11 | 0 | 0 |
-| databricks | core | 54 | 275 | 15 | 273 | 0 |
+| databricks | core | 54 | 276 | 15 | 274 | 0 |
 | dbt | core | 54 | 258 | 13 | 265 | 0 |
 | duckdb | core | 43 | 269 | 12 | 0 | 239 |
 | kafka | core | 60 | 276 | 13 | 0 | 0 |
@@ -96,17 +96,17 @@ running them.
 | terraform | standard | 16 | 77 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 |
 | yq | standard | 10 | 65 | 1 | 0 | 0 |
-| total | | 1127 | 5732 | 228 | 1636 | 1005 |
+| total | | 1127 | 5733 | 228 | 1637 | 1005 |
 
-5,732 training and 228 eval pairs from 1,127 templates across
-39 tool files. The core tools account for 3,711 pairs.
-1,636 distinct shipped pairs (train and eval) passed their tool's own CLI
+5,733 training and 228 eval pairs from 1,127 templates across
+39 tool files. The core tools account for 3,712 pairs.
+1,637 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
 Another 1,005 shipped pairs passed an unpinned real parser,
 including 766 AWS CLI pairs and 239 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
 339 training pairs (356 across train and eval) are marked destructive.
-The parsers dropped 3 templates during command validation.
+The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
 
@@ -221,7 +221,8 @@ appears in an answer only when the request names it or the rendered context supp
 command per prompt, using the first eligible part row in tool and part order.
 
 `data/eval-pins.jsonl` is the ordered set of scored examples, including their original validation metadata.
-Every merge emits those rows into eval and excludes their template intents and request text from train. To
+Every merge emits those rows into eval and excludes their template intents and request text from train.
+Removing a pin releases that intent’s rows into train unless another pin still holds the intent or request. To
 change the eval set, edit the pins deliberately and rebuild. Run `python nl2sh.py build --merge-only` to rebuild
 from the committed parts without invoking validators. The reproducibility test merges the committed parts
 and pins into a temporary directory and compares both splits and the build report against the shipped files.

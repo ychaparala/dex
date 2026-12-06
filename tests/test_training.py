@@ -103,6 +103,15 @@ def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_
     assert observed == expected
 
 
+def test_no_shipped_row_belongs_to_a_dropped_template() -> None:
+    data = TRAINING / "data"
+    report = json.loads((data / "build_report.json").read_text())
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            meta = json.loads(line)["meta"]
+            assert meta["template_id"] not in report["per_tool"][meta["tool"]]["dropped_templates"]
+
+
 def test_shipped_sampled_values_are_visible() -> None:
     data = TRAINING / "data"
     templates = {t["id"]: t for tool in nl2sh.load_tools().values() for t in tool["templates"]}
@@ -511,7 +520,14 @@ def test_usage_depth_counts_command_words() -> None:
 
 
 @pytest.mark.parametrize(
-    "heading", ["Available Commands:", "Commands:", "Basic Commands (Beginner):"]
+    "heading",
+    [
+        "Available Commands:",
+        "Commands:",
+        "Basic Commands (Beginner):",
+        "Main Commands",
+        "Available Commands",
+    ],
 )
 def test_subcommand_headings_of_cobra_docker_and_kubectl(heading: str) -> None:
     assert nl2sh.HAS_SUBCOMMANDS.search(f"Usage:\n  x [command]\n\n{heading}\n  ls  List\n")
