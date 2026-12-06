@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-06T03:45:59Z",
+ "built_at": "2026-12-06T03:55:22Z",
  "train": 5733,
  "eval": 228,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -61,8 +61,12 @@
     "3.7.18"
    ],
    "per_version_status": {
-    "4.1.7": {},
-    "3.7.18": {}
+    "4.1.7": {
+     "ok": 108
+    },
+    "3.7.18": {
+     "ok": 108
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 104,
@@ -199,8 +203,7 @@
    ],
    "per_version_status": {
     "4.83.0": {
-     "ok": 246,
-     "fail": 4
+     "ok": 244
     }
    },
    "dropped_templates": {
@@ -272,10 +275,10 @@
    ],
    "per_version_status": {
     "1.28.0": {
-     "ok": 1
+     "ok": 296
     },
     "0.299.2": {
-     "ok": 1
+     "ok": 296
     }
    },
    "dropped_templates": {},
@@ -560,7 +563,7 @@
    ],
    "per_version_status": {
     "26.2.2": {
-     "ok": 1
+     "ok": 103
     }
    },
    "dropped_templates": {},

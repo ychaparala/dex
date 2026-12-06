@@ -154,6 +154,11 @@ so a `$(...)` inside a command can't run anything while the build checks it.
 
 A template that fails its parser is dropped and the build prints why, so a wrong flag never reaches the data.
 
+Pinned help revalidation of the retained parts checked 296 Databricks rows on each version, 244 Confluent
+rows, 173 Astro rows, 108 Argo rows on each version, and 103 rpk rows. Astro skipped the 18 passthrough
+rows and the other checks passed. No retained row changed validation status. The tallies cover the retained
+parts, including setup rows that receive Bash checks. Previously rejected templates remain recorded.
+
 ## Versions
 
 CLIs change flags between releases, so the data is version aware.

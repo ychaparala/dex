@@ -161,7 +161,7 @@ AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), 
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
-HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:[A-Z][\w ]* )?Commands\b(?:[^\n]*:)?[ \t]*$")
+HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:(?:[A-Z][\w ]* )?Commands\b[^\n]*:|(?:Main|Available) Commands)[ \t]*$")
 
 
 def usage_depth(help_text: str) -> int | None:
@@ -1238,13 +1238,18 @@ def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict[str, list[str]]
     def walk(path: list[str]) -> None:
         r = subprocess.run([exe] + path + ["--help"], env=env, capture_output=True, text=True, timeout=30)  # nosec B603  # walks help output from the configured tool binary
         txt = r.stdout + r.stderr
+        if r.returncode or usage_depth(txt) != len(path) + 1:
+            return
         out[" ".join([Path(exe).name] + path)] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
         if len(path) >= max_depth:
             return
-        m = re.search(r"(?ms)^(?:Available Commands|[A-Z][\w ]* Commands):\n(.*?)(?:\n\n|\Z)", txt)
         subs = []
-        for sec in re.finditer(r"(?ms)^(?:Available Commands|[A-Z][\w ]*Commands):\n(.*?)(?:\n\n|\Z)", txt):
-            subs += re.findall(r"(?m)^\s{2}([a-z][\w-]*)\s", sec.group(1))
+        for heading in HAS_SUBCOMMANDS.finditer(txt):
+            section = txt[heading.end():].removeprefix("\n").split("\n\n", 1)[0]
+            subs.extend(re.findall(r"(?m)^ {2}([a-z][\w-]*)\s", section))
+        if not path and Path(exe).name == "databricks":
+            # Its root lists commands under product categories such as Compute and Lakeflow.
+            subs.extend(re.findall(r"(?m)^ {2}([a-z][\w-]*) {2,}\S", txt))
         for s in sorted(set(subs) - {"help", "completion"}):
             walk(path + [s])
     walk([])

@@ -534,6 +534,12 @@ def test_subcommand_headings_of_cobra_docker_and_kubectl(heading: str) -> None:
     assert not nl2sh.HAS_SUBCOMMANDS.search("Usage:\n  x run [flags] IMAGE\n\nFlags:\n  --rm\n")
 
 
+def test_subcommand_headings_ignore_flags_and_prose() -> None:
+    assert not nl2sh.HAS_SUBCOMMANDS.search("  --show  Show Commands\n")
+    assert not nl2sh.HAS_SUBCOMMANDS.search("Run this tool to list available Commands\n")
+    assert not nl2sh.HAS_SUBCOMMANDS.search("Run this tool to list available commands\n")
+
+
 def test_check_docs_rejects_local_file_urls(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

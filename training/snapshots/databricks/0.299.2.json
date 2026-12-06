@@ -14,6 +14,156 @@
 "--profile",
 "--target"
 ],
+"databricks alerts": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts create": [
+"--auto-resolve-display-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks alerts update": [
+"--auto-resolve-display-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-legacy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-legacy create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--parent",
+"--profile",
+"--rearm",
+"--target"
+],
+"databricks alerts-legacy delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-legacy get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-legacy list": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-legacy update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--rearm",
+"--target"
+],
+"databricks alerts-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-v2 create-alert": [
+"--custom-description",
+"--custom-summary",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--parent-path",
+"--profile",
+"--run-as-user-name",
+"--target"
+],
+"databricks alerts-v2 get-alert": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks alerts-v2 list-alerts": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks alerts-v2 trash-alert": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--purge",
+"--target"
+],
+"databricks alerts-v2 update-alert": [
+"--custom-description",
+"--custom-summary",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--parent-path",
+"--profile",
+"--run-as-user-name",
+"--target"
+],
 "databricks api": [
 "--debug",
 "--help",
@@ -80,6 +230,129 @@
 "--profile",
 "--target",
 "--workspace-id"
+],
+"databricks apps": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks apps delete": [
+"--auto-approve",
+"--debug",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks apps deploy": [
+"--auto-approve",
+"--cluster-id",
+"--debug",
+"--deployment-id",
+"--fail-on-active-runs",
+"--force",
+"--force-lock",
+"--help",
+"--json",
+"--mode",
+"--no-wait",
+"--output",
+"--plan",
+"--profile",
+"--skip-tests",
+"--skip-validation",
+"--source-code-path",
+"--target",
+"--timeout",
+"--var"
+],
+"databricks apps import": [
+"--cleanup",
+"--debug",
+"--force-import",
+"--help",
+"--name",
+"--output",
+"--output-dir",
+"--profile",
+"--quiet",
+"--target",
+"--var"
+],
+"databricks apps logs": [
+"--debug",
+"--follow",
+"--help",
+"--output",
+"--output-file",
+"--profile",
+"--search",
+"--source",
+"--tail-lines",
+"--target",
+"--timeout",
+"--var"
+],
+"databricks apps run-local": [
+"--app-port",
+"--debug",
+"--debug-port",
+"--entry-point",
+"--env",
+"--help",
+"--output",
+"--port",
+"--prepare-environment",
+"--profile",
+"--target",
+"--var"
+],
+"databricks apps start": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout",
+"--var"
+],
+"databricks apps stop": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout",
+"--var"
+],
+"databricks artifact-allowlists": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks artifact-allowlists get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks artifact-allowlists update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
 ],
 "databricks auth": [
 "--account-id",
@@ -162,6 +435,246 @@
 "--timeout",
 "--workspace-id"
 ],
+"databricks bundle": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle deploy": [
+"--auto-approve",
+"--cluster-id",
+"--debug",
+"--fail-on-active-runs",
+"--force",
+"--force-lock",
+"--help",
+"--output",
+"--plan",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle deployment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle deployment bind": [
+"--auto-approve",
+"--debug",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle deployment migrate": [
+"--debug",
+"--help",
+"--noplancheck",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle deployment unbind": [
+"--debug",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle destroy": [
+"--auto-approve",
+"--debug",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle generate": [
+"--debug",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle generate alert": [
+"--config-dir",
+"--debug",
+"--existing-id",
+"--force",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--source-dir",
+"--target",
+"--var"
+],
+"databricks bundle generate app": [
+"--config-dir",
+"--debug",
+"--existing-app-name",
+"--force",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--source-dir",
+"--target",
+"--var"
+],
+"databricks bundle generate dashboard": [
+"--dashboard-dir",
+"--debug",
+"--existing-id",
+"--existing-path",
+"--force",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--resource",
+"--resource-dir",
+"--target",
+"--var",
+"--watch"
+],
+"databricks bundle generate job": [
+"--config-dir",
+"--debug",
+"--existing-job-id",
+"--force",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--source-dir",
+"--target",
+"--var"
+],
+"databricks bundle generate pipeline": [
+"--config-dir",
+"--debug",
+"--existing-pipeline-id",
+"--force",
+"--help",
+"--key",
+"--output",
+"--profile",
+"--source-dir",
+"--target",
+"--var"
+],
+"databricks bundle init": [
+"--branch",
+"--config-file",
+"--debug",
+"--help",
+"--output",
+"--output-dir",
+"--profile",
+"--tag",
+"--target",
+"--template-dir",
+"--var"
+],
+"databricks bundle open": [
+"--debug",
+"--force-pull",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle plan": [
+"--cluster-id",
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle run": [
+"--dbt-commands",
+"--debug",
+"--full-refresh",
+"--full-refresh-all",
+"--help",
+"--jar-params",
+"--no-wait",
+"--notebook-params",
+"--only",
+"--output",
+"--params",
+"--pipeline-params",
+"--profile",
+"--python-named-params",
+"--python-params",
+"--refresh",
+"--refresh-all",
+"--restart",
+"--spark-submit-params",
+"--sql-params",
+"--target",
+"--validate-only",
+"--var"
+],
+"databricks bundle schema": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle summary": [
+"--debug",
+"--force-pull",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks bundle sync": [
+"--debug",
+"--dry-run",
+"--full",
+"--help",
+"--interval",
+"--output",
+"--profile",
+"--target",
+"--var",
+"--watch"
+],
+"databricks bundle validate": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--strict",
+"--target",
+"--var"
+],
 "databricks cache": [
 "--debug",
 "--help",
@@ -176,11 +689,2897 @@
 "--profile",
 "--target"
 ],
+"databricks catalogs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks catalogs create": [
+"--comment",
+"--connection-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--provider-name",
+"--share-name",
+"--storage-root",
+"--target"
+],
+"databricks catalogs delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks catalogs get": [
+"--debug",
+"--help",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks catalogs list": [
+"--debug",
+"--help",
+"--include-browse",
+"--include-unbound",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks catalogs update": [
+"--comment",
+"--debug",
+"--enable-predictive-optimization",
+"--help",
+"--isolation-mode",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks clean-room-asset-revisions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-asset-revisions get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-asset-revisions list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets create": [
+"--clean-room-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets create-clean-room-asset-review": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-assets update": [
+"--clean-room-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks clean-room-auto-approval-rules update": [
+"--author-collaborator-alias",
+"--author-scope",
+"--clean-room-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--runner-collaborator-alias",
+"--target"
+],
+"databricks clean-room-task-runs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-room-task-runs list": [
+"--debug",
+"--help",
+"--limit",
+"--notebook-name",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks clean-rooms": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-rooms create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--owner",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks clean-rooms create-output-catalog": [
+"--catalog-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-rooms delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-rooms get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clean-rooms list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks clean-rooms update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks cluster-policies": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks cluster-policies create": [
+"--debug",
+"--definition",
+"--description",
+"--help",
+"--json",
+"--max-clusters-per-user",
+"--name",
+"--output",
+"--policy-family-definition-overrides",
+"--policy-family-id",
+"--profile",
+"--target"
+],
+"databricks cluster-policies delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks cluster-policies edit": [
+"--debug",
+"--definition",
+"--description",
+"--help",
+"--json",
+"--max-clusters-per-user",
+"--name",
+"--output",
+"--policy-family-definition-overrides",
+"--policy-family-id",
+"--profile",
+"--target"
+],
+"databricks cluster-policies get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks cluster-policies list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--sort-column",
+"--sort-order",
+"--target"
+],
+"databricks clusters": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters change-owner": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters create": [
+"--apply-policy-default-values",
+"--autotermination-minutes",
+"--cluster-name",
+"--data-security-mode",
+"--debug",
+"--driver-instance-pool-id",
+"--driver-node-type-id",
+"--enable-elastic-disk",
+"--enable-local-disk-encryption",
+"--help",
+"--instance-pool-id",
+"--is-single-node",
+"--json",
+"--kind",
+"--no-wait",
+"--node-type-id",
+"--num-workers",
+"--output",
+"--policy-id",
+"--profile",
+"--remote-disk-throughput",
+"--runtime-engine",
+"--single-user-name",
+"--target",
+"--timeout",
+"--total-initial-remote-disk-size",
+"--use-ml-runtime"
+],
+"databricks clusters delete": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks clusters edit": [
+"--apply-policy-default-values",
+"--autotermination-minutes",
+"--cluster-name",
+"--data-security-mode",
+"--debug",
+"--driver-instance-pool-id",
+"--driver-node-type-id",
+"--enable-elastic-disk",
+"--enable-local-disk-encryption",
+"--help",
+"--instance-pool-id",
+"--is-single-node",
+"--json",
+"--kind",
+"--no-wait",
+"--node-type-id",
+"--num-workers",
+"--output",
+"--policy-id",
+"--profile",
+"--remote-disk-throughput",
+"--runtime-engine",
+"--single-user-name",
+"--target",
+"--timeout",
+"--total-initial-remote-disk-size",
+"--use-ml-runtime"
+],
+"databricks clusters events": [
+"--debug",
+"--end-time",
+"--help",
+"--json",
+"--limit",
+"--order",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--start-time",
+"--target"
+],
+"databricks clusters get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters list": [
+"--cluster-sources",
+"--cluster-states",
+"--debug",
+"--help",
+"--is-pinned",
+"--limit",
+"--output",
+"--page-size",
+"--policy-id",
+"--profile",
+"--target"
+],
+"databricks clusters list-node-types": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters list-zones": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters permanent-delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters pin": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters resize": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--num-workers",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks clusters restart": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--restart-user",
+"--target",
+"--timeout"
+],
+"databricks clusters spark-versions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters start": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks clusters unpin": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks clusters update": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
 "databricks configure": [
 "--configure-cluster",
 "--debug",
 "--help",
 "--host",
+"--output",
+"--profile",
+"--target"
+],
+"databricks connections": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks connections create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--read-only",
+"--target"
+],
+"databricks connections delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks connections get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks connections list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks connections update": [
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks consumer-fulfillments": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-fulfillments get": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-fulfillments list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-installations": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-installations create": [
+"--catalog-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--recipient-type",
+"--share-name",
+"--target"
+],
+"databricks consumer-installations delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-installations list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-installations list-listing-installations": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-installations update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--rotate-token",
+"--target"
+],
+"databricks consumer-listings": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-listings batch-get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-listings get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-listings list": [
+"--debug",
+"--help",
+"--is-free",
+"--is-private-exchange",
+"--is-staff-pick",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-listings search": [
+"--debug",
+"--help",
+"--is-free",
+"--is-private-exchange",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-personalization-requests": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-personalization-requests create": [
+"--comment",
+"--company",
+"--debug",
+"--first-name",
+"--help",
+"--is-from-lighthouse",
+"--json",
+"--last-name",
+"--output",
+"--profile",
+"--recipient-type",
+"--target"
+],
+"databricks consumer-personalization-requests get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-personalization-requests list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks consumer-providers": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-providers batch-get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-providers get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks consumer-providers list": [
+"--debug",
+"--help",
+"--is-featured",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks credentials": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks credentials create-credential": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--purpose",
+"--read-only",
+"--skip-validation",
+"--target"
+],
+"databricks credentials delete-credential": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks credentials generate-temporary-service-credential": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks credentials get-credential": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks credentials list-credentials": [
+"--debug",
+"--help",
+"--include-unbound",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--purpose",
+"--target"
+],
+"databricks credentials update-credential": [
+"--comment",
+"--debug",
+"--force",
+"--help",
+"--isolation-mode",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--read-only",
+"--skip-validation",
+"--target"
+],
+"databricks credentials validate-credential": [
+"--credential-name",
+"--debug",
+"--external-location-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--purpose",
+"--read-only",
+"--target",
+"--url"
+],
+"databricks current-user": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks current-user me": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks dashboards": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks dashboards delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks dashboards get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks dashboards list": [
+"--debug",
+"--help",
+"--limit",
+"--order",
+"--output",
+"--profile",
+"--q",
+"--target"
+],
+"databricks dashboards restore": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks dashboards update": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--run-as-role",
+"--target"
+],
+"databricks data-classification": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-classification create-catalog-config": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-classification delete-catalog-config": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-classification get-catalog-config": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-classification update-catalog-config": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality cancel-refresh": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality create-monitor": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality create-refresh": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality delete-monitor": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality delete-refresh": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality get-monitor": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality get-refresh": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality list-monitor": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks data-quality list-refresh": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks data-quality update-monitor": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-quality update-refresh": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-sources": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks data-sources list": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database create-database-catalog": [
+"--create-database-if-not-exists",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database create-database-instance": [
+"--capacity",
+"--debug",
+"--enable-pg-native-login",
+"--enable-readable-secondaries",
+"--help",
+"--json",
+"--no-wait",
+"--node-count",
+"--output",
+"--profile",
+"--retention-window-in-days",
+"--stopped",
+"--target",
+"--timeout",
+"--usage-policy-id"
+],
+"databricks database create-database-table": [
+"--database-instance-name",
+"--debug",
+"--help",
+"--json",
+"--logical-database-name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database create-synced-database-table": [
+"--database-instance-name",
+"--debug",
+"--help",
+"--json",
+"--logical-database-name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database delete-database-catalog": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database delete-database-instance": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--purge",
+"--target"
+],
+"databricks database delete-database-table": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database delete-synced-database-table": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--purge-data",
+"--target"
+],
+"databricks database find-database-instance-by-uid": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--uid"
+],
+"databricks database generate-database-credential": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--request-id",
+"--target"
+],
+"databricks database get-database-catalog": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database get-database-instance": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database get-database-table": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database get-synced-database-table": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks database list-database-instances": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks database update-database-instance": [
+"--capacity",
+"--debug",
+"--enable-pg-native-login",
+"--enable-readable-secondaries",
+"--help",
+"--json",
+"--node-count",
+"--output",
+"--profile",
+"--retention-window-in-days",
+"--stopped",
+"--target",
+"--usage-policy-id"
+],
+"databricks entity-tag-assignments": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks entity-tag-assignments create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--tag-value",
+"--target"
+],
+"databricks entity-tag-assignments delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks entity-tag-assignments get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks entity-tag-assignments list": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks entity-tag-assignments update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--tag-value",
+"--target"
+],
+"databricks environments": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments create-workspace-base-environment": [
+"--base-environment-type",
+"--debug",
+"--filepath",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--request-id",
+"--target",
+"--timeout",
+"--workspace-base-environment-id"
+],
+"databricks environments delete-workspace-base-environment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments get-default-workspace-base-environment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments get-operation": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments get-workspace-base-environment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments list-workspace-base-environments": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks environments refresh-workspace-base-environment": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks environments update-default-workspace-base-environment": [
+"--cpu-workspace-base-environment",
+"--debug",
+"--gpu-workspace-base-environment",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks environments update-workspace-base-environment": [
+"--base-environment-type",
+"--debug",
+"--filepath",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks experiments": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments create-experiment": [
+"--artifact-location",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments create-logged-model": [
+"--debug",
+"--help",
+"--json",
+"--model-type",
+"--name",
+"--output",
+"--profile",
+"--source-run-id",
+"--target"
+],
+"databricks experiments create-run": [
+"--debug",
+"--experiment-id",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-name",
+"--start-time",
+"--target",
+"--user-id"
+],
+"databricks experiments delete-experiment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments delete-logged-model": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments delete-logged-model-tag": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments delete-run": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments delete-runs": [
+"--debug",
+"--help",
+"--json",
+"--max-runs",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments delete-tag": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments finalize-logged-model": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments get-by-name": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments get-experiment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments get-history": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--run-id",
+"--run-uuid",
+"--target"
+],
+"databricks experiments get-logged-model": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments get-run": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--run-uuid",
+"--target"
+],
+"databricks experiments list-artifacts": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--path",
+"--profile",
+"--run-id",
+"--run-uuid",
+"--target"
+],
+"databricks experiments list-experiments": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target",
+"--view-type"
+],
+"databricks experiments log-batch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-id",
+"--target"
+],
+"databricks experiments log-inputs": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments log-logged-model-params": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments log-metric": [
+"--dataset-digest",
+"--dataset-name",
+"--debug",
+"--help",
+"--json",
+"--model-id",
+"--output",
+"--profile",
+"--run-id",
+"--run-uuid",
+"--step",
+"--target"
+],
+"databricks experiments log-model": [
+"--debug",
+"--help",
+"--json",
+"--model-json",
+"--output",
+"--profile",
+"--run-id",
+"--target"
+],
+"databricks experiments log-outputs": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments log-param": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-id",
+"--run-uuid",
+"--target"
+],
+"databricks experiments restore-experiment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments restore-run": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments restore-runs": [
+"--debug",
+"--help",
+"--json",
+"--max-runs",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments search-experiments": [
+"--debug",
+"--filter",
+"--help",
+"--json",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target",
+"--view-type"
+],
+"databricks experiments search-logged-models": [
+"--debug",
+"--filter",
+"--help",
+"--json",
+"--max-results",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks experiments search-runs": [
+"--debug",
+"--filter",
+"--help",
+"--json",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--run-view-type",
+"--target"
+],
+"databricks experiments set-experiment-tag": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments set-logged-model-tags": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments set-tag": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-id",
+"--run-uuid",
+"--target"
+],
+"databricks experiments update-experiment": [
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks experiments update-run": [
+"--debug",
+"--end-time",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-id",
+"--run-name",
+"--run-uuid",
+"--status",
+"--target"
+],
+"databricks external-lineage": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-lineage create-external-lineage-relationship": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-lineage delete-external-lineage-relationship": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-lineage list-external-lineage-relationships": [
+"--debug",
+"--help",
+"--json",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks external-lineage update-external-lineage-relationship": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-locations": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-locations create": [
+"--comment",
+"--debug",
+"--enable-file-events",
+"--fallback",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--read-only",
+"--skip-validation",
+"--target"
+],
+"databricks external-locations delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-locations get": [
+"--debug",
+"--help",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-locations list": [
+"--debug",
+"--help",
+"--include-browse",
+"--include-unbound",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-locations update": [
+"--comment",
+"--credential-name",
+"--debug",
+"--enable-file-events",
+"--fallback",
+"--force",
+"--help",
+"--isolation-mode",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--read-only",
+"--skip-validation",
+"--target",
+"--url"
+],
+"databricks external-metadata": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-metadata create-external-metadata": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--owner",
+"--profile",
+"--target",
+"--url"
+],
+"databricks external-metadata delete-external-metadata": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-metadata get-external-metadata": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks external-metadata list-external-metadata": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks external-metadata update-external-metadata": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--owner",
+"--profile",
+"--target",
+"--url"
+],
+"databricks fs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks fs cat": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks fs cp": [
+"--concurrency",
+"--debug",
+"--help",
+"--output",
+"--overwrite",
+"--profile",
+"--recursive",
+"--target"
+],
+"databricks fs ls": [
+"--absolute",
+"--debug",
+"--help",
+"--long",
+"--output",
+"--profile",
+"--target"
+],
+"databricks fs mkdir": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks fs rm": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--recursive",
+"--target"
+],
+"databricks functions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks functions create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks functions delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks functions get": [
+"--debug",
+"--help",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks functions list": [
+"--debug",
+"--help",
+"--include-browse",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks functions update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks genie": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie create-message": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks genie create-message-comment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie create-space": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--parent-path",
+"--profile",
+"--target",
+"--title"
+],
+"databricks genie delete-conversation": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie delete-conversation-message": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie execute-message-attachment-query": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie generate-download-full-query-result": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie genie-create-eval-run": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie genie-get-eval-result-details": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie genie-get-eval-run": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie genie-list-eval-results": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie genie-list-eval-runs": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie get-download-full-query-result": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie get-message": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie get-message-attachment-query-result": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie get-space": [
+"--debug",
+"--help",
+"--include-serialized-space",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie list-conversation-comments": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie list-conversation-messages": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie list-conversations": [
+"--debug",
+"--help",
+"--include-all",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie list-message-comments": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie list-spaces": [
+"--debug",
+"--help",
+"--output",
+"--page-size",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks genie send-message-feedback": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie start-conversation": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks genie trash-space": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks genie update-space": [
+"--debug",
+"--description",
+"--etag",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--serialized-space",
+"--target",
+"--title",
+"--warehouse-id"
+],
+"databricks git-credentials": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks git-credentials create": [
+"--debug",
+"--git-email",
+"--git-username",
+"--help",
+"--is-default-for-provider",
+"--json",
+"--name",
+"--output",
+"--personal-access-token",
+"--principal-id",
+"--profile",
+"--target"
+],
+"databricks git-credentials delete": [
+"--debug",
+"--help",
+"--output",
+"--principal-id",
+"--profile",
+"--target"
+],
+"databricks git-credentials get": [
+"--debug",
+"--help",
+"--output",
+"--principal-id",
+"--profile",
+"--target"
+],
+"databricks git-credentials list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--principal-id",
+"--profile",
+"--target"
+],
+"databricks git-credentials update": [
+"--debug",
+"--git-email",
+"--git-username",
+"--help",
+"--is-default-for-provider",
+"--json",
+"--name",
+"--output",
+"--personal-access-token",
+"--principal-id",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts create": [
+"--debug",
+"--enabled",
+"--help",
+"--json",
+"--output",
+"--position",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks global-init-scripts update": [
+"--debug",
+"--enabled",
+"--help",
+"--json",
+"--output",
+"--position",
+"--profile",
+"--target"
+],
+"databricks grants": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks grants get": [
+"--debug",
+"--help",
+"--max-results",
+"--output",
+"--page-token",
+"--principal",
+"--profile",
+"--target"
+],
+"databricks grants get-effective": [
+"--debug",
+"--help",
+"--max-results",
+"--output",
+"--page-token",
+"--principal",
+"--profile",
+"--target"
+],
+"databricks grants update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups create": [
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups list": [
+"--attributes",
+"--count",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--start-index",
+"--target"
+],
+"databricks groups patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups update": [
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2 create": [
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2 delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2 get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2 list": [
+"--attributes",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--target"
+],
+"databricks groups-v2 patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks groups-v2 update": [
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-pools": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-pools create": [
+"--debug",
+"--enable-elastic-disk",
+"--help",
+"--idle-instance-autotermination-minutes",
+"--json",
+"--max-capacity",
+"--min-idle-instances",
+"--output",
+"--profile",
+"--remote-disk-throughput",
+"--target",
+"--total-initial-remote-disk-size"
+],
+"databricks instance-pools delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-pools edit": [
+"--debug",
+"--help",
+"--idle-instance-autotermination-minutes",
+"--json",
+"--max-capacity",
+"--min-idle-instances",
+"--output",
+"--profile",
+"--remote-disk-throughput",
+"--target",
+"--total-initial-remote-disk-size"
+],
+"databricks instance-pools get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-pools list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-profiles": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-profiles add": [
+"--debug",
+"--help",
+"--iam-role-arn",
+"--is-meta-instance-profile",
+"--json",
+"--output",
+"--profile",
+"--skip-validation",
+"--target"
+],
+"databricks instance-profiles edit": [
+"--debug",
+"--help",
+"--iam-role-arn",
+"--is-meta-instance-profile",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-profiles list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks instance-profiles remove": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists replace": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks ip-access-lists update": [
+"--debug",
+"--enabled",
+"--help",
+"--json",
+"--label",
+"--list-type",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs cancel-all-runs": [
+"--all-queued-runs",
+"--debug",
+"--help",
+"--job-id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs cancel-run": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks jobs create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs delete-run": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs export-run": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--views-to-export"
+],
+"databricks jobs get": [
+"--debug",
+"--help",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks jobs get-run": [
+"--debug",
+"--help",
+"--include-history",
+"--include-resolved-values",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks jobs get-run-output": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs list": [
+"--debug",
+"--expand-tasks",
+"--help",
+"--limit",
+"--name",
+"--offset",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs list-runs": [
+"--active-only",
+"--completed-only",
+"--debug",
+"--expand-tasks",
+"--help",
+"--job-id",
+"--limit",
+"--offset",
+"--output",
+"--profile",
+"--run-type",
+"--start-time-from",
+"--start-time-to",
+"--target"
+],
+"databricks jobs repair-run": [
+"--debug",
+"--help",
+"--json",
+"--latest-repair-id",
+"--no-wait",
+"--output",
+"--performance-target",
+"--profile",
+"--rerun-all-failed-tasks",
+"--rerun-dependent-tasks",
+"--target",
+"--timeout"
+],
+"databricks jobs reset": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks jobs run-now": [
+"--debug",
+"--help",
+"--idempotency-token",
+"--json",
+"--no-wait",
+"--output",
+"--performance-target",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks jobs submit": [
+"--budget-policy-id",
+"--debug",
+"--help",
+"--idempotency-token",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--run-name",
+"--target",
+"--timeout",
+"--timeout-seconds",
+"--usage-policy-id"
+],
+"databricks jobs update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants create-example": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants create-knowledge-assistant": [
+"--debug",
+"--help",
+"--instructions",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants create-knowledge-source": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants delete-example": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants delete-knowledge-assistant": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants delete-knowledge-source": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants get-example": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants get-knowledge-assistant": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants get-knowledge-source": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants list-examples": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants list-knowledge-assistants": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants list-knowledge-sources": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants sync-knowledge-sources": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants update-example": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants update-knowledge-assistant": [
+"--debug",
+"--help",
+"--instructions",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks knowledge-assistants update-knowledge-source": [
+"--debug",
+"--help",
+"--json",
+"--name",
 "--output",
 "--profile",
 "--target"
@@ -242,9 +3641,4430 @@
 "--profile",
 "--target"
 ],
+"databricks lakeview": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview create": [
+"--dataset-catalog",
+"--dataset-schema",
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--serialized-dashboard",
+"--target",
+"--warehouse-id"
+],
+"databricks lakeview create-schedule": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--pause-status",
+"--profile",
+"--target",
+"--warehouse-id"
+],
+"databricks lakeview create-subscription": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--skip-notify",
+"--target"
+],
+"databricks lakeview delete-schedule": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview delete-subscription": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview get-published": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview get-schedule": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview get-subscription": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--show-trashed",
+"--target",
+"--view"
+],
+"databricks lakeview list-schedules": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks lakeview list-subscriptions": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks lakeview migrate": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--parent-path",
+"--profile",
+"--target",
+"--update-parameter-syntax"
+],
+"databricks lakeview publish": [
+"--debug",
+"--embed-credentials",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--warehouse-id"
+],
+"databricks lakeview trash": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview unpublish": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview update": [
+"--dataset-catalog",
+"--dataset-schema",
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--serialized-dashboard",
+"--target",
+"--warehouse-id"
+],
+"databricks lakeview update-schedule": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--pause-status",
+"--profile",
+"--target",
+"--warehouse-id"
+],
+"databricks lakeview-embedded": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks lakeview-embedded get-published-dashboard-token-info": [
+"--debug",
+"--external-value",
+"--external-viewer-id",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks libraries": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks libraries all-cluster-statuses": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks libraries cluster-status": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks libraries install": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks libraries uninstall": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores assign": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores create": [
+"--debug",
+"--external-access-enabled",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--region",
+"--storage-root",
+"--target"
+],
+"databricks metastores current": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores summary": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores unassign": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks metastores update": [
+"--debug",
+"--delta-sharing-organization-name",
+"--delta-sharing-recipient-token-lifetime-in-seconds",
+"--delta-sharing-scope",
+"--external-access-enabled",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--privilege-model-version",
+"--profile",
+"--storage-root-credential-id",
+"--target"
+],
+"databricks metastores update-assignment": [
+"--debug",
+"--default-catalog-name",
+"--help",
+"--json",
+"--metastore-id",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry approve-transition-request": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry create-comment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry create-model": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry create-model-version": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--run-id",
+"--run-link",
+"--target"
+],
+"databricks model-registry create-transition-request": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry create-webhook": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--model-name",
+"--output",
+"--profile",
+"--status",
+"--target"
+],
+"databricks model-registry delete-comment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-model": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-model-tag": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-model-version": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-model-version-tag": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-transition-request": [
+"--comment",
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry delete-webhook": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry get-latest-versions": [
+"--debug",
+"--help",
+"--json",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry get-model": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry get-model-version": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry get-model-version-download-uri": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry list-models": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry list-transition-requests": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry list-webhooks": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--model-name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry reject-transition-request": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry rename-model": [
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry search-model-versions": [
+"--debug",
+"--filter",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry search-models": [
+"--debug",
+"--filter",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry set-model-tag": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry set-model-version-tag": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry test-registry-webhook": [
+"--debug",
+"--event",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry transition-stage": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry update-comment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry update-model": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry update-model-version": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-registry update-webhook": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--status",
+"--target"
+],
+"databricks model-versions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-versions delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-versions get": [
+"--debug",
+"--help",
+"--include-aliases",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-versions get-by-alias": [
+"--debug",
+"--help",
+"--include-aliases",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-versions list": [
+"--debug",
+"--help",
+"--include-browse",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks model-versions update": [
+"--catalog-name",
+"--comment",
+"--created-at",
+"--created-by",
+"--debug",
+"--help",
+"--id",
+"--json",
+"--metastore-id",
+"--model-name",
+"--output",
+"--profile",
+"--run-id",
+"--run-workspace-id",
+"--schema-name",
+"--source",
+"--status",
+"--storage-location",
+"--target",
+"--updated-at",
+"--updated-by"
+],
+"databricks notification-destinations": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks notification-destinations create": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks notification-destinations delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks notification-destinations get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks notification-destinations list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks notification-destinations update": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks online-tables": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks online-tables create": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks online-tables delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks online-tables get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks permissions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks permissions get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks permissions set": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks permissions update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks pipelines": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines deploy": [
+"--auto-approve",
+"--debug",
+"--fail-on-active-runs",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines destroy": [
+"--auto-approve",
+"--debug",
+"--force-lock",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines dry-run": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--restart",
+"--target",
+"--var"
+],
+"databricks pipelines generate": [
+"--debug",
+"--existing-pipeline-dir",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines history": [
+"--debug",
+"--end-time",
+"--help",
+"--output",
+"--profile",
+"--start-time",
+"--target",
+"--var"
+],
+"databricks pipelines init": [
+"--config-file",
+"--debug",
+"--help",
+"--output",
+"--output-dir",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines logs": [
+"--debug",
+"--end-time",
+"--event-type",
+"--help",
+"--level",
+"--number",
+"--output",
+"--profile",
+"--start-time",
+"--target",
+"--update-id",
+"--var"
+],
+"databricks pipelines open": [
+"--debug",
+"--force-pull",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--var"
+],
+"databricks pipelines run": [
+"--debug",
+"--full-refresh",
+"--full-refresh-all",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--refresh",
+"--restart",
+"--target",
+"--var"
+],
+"databricks pipelines stop": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout",
+"--var"
+],
+"databricks policies": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policies create-policy": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--name",
+"--on-securable-fullname",
+"--on-securable-type",
+"--output",
+"--profile",
+"--target",
+"--when-condition"
+],
+"databricks policies delete-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policies get-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policies list-policies": [
+"--debug",
+"--help",
+"--include-inherited",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policies update-policy": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--name",
+"--on-securable-fullname",
+"--on-securable-type",
+"--output",
+"--profile",
+"--target",
+"--update-mask",
+"--when-condition"
+],
+"databricks policy-compliance-for-clusters": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policy-compliance-for-clusters enforce-compliance": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--validate-only"
+],
+"databricks policy-compliance-for-clusters get-compliance": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policy-compliance-for-clusters list-compliance": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks policy-compliance-for-jobs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policy-compliance-for-jobs enforce-compliance": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--validate-only"
+],
+"databricks policy-compliance-for-jobs get-compliance": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policy-compliance-for-jobs list-compliance": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks policy-families": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks policy-families get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--version"
+],
+"databricks policy-families list": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres create-branch": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--replace-existing",
+"--target",
+"--timeout"
+],
+"databricks postgres create-catalog": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres create-endpoint": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--replace-existing",
+"--target",
+"--timeout"
+],
+"databricks postgres create-project": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres create-role": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--role-id",
+"--target",
+"--timeout"
+],
+"databricks postgres create-synced-table": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-branch": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-catalog": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-endpoint": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-project": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--purge",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-role": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--reassign-owned-to",
+"--target",
+"--timeout"
+],
+"databricks postgres delete-synced-table": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres generate-database-credential": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-branch": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-catalog": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-endpoint": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-operation": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-project": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-role": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres get-synced-table": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks postgres list-branches": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks postgres list-endpoints": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks postgres list-projects": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--show-deleted",
+"--target"
+],
+"databricks postgres list-roles": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks postgres update-branch": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres update-endpoint": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres update-project": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks postgres update-role": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks provider-exchange-filters": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchange-filters create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchange-filters delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchange-filters list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-exchange-filters update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges add-listing-to-exchange": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges delete-listing-from-exchange": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges list-exchanges-for-listing": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges list-listings-for-exchange": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-exchanges update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-files": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-files create": [
+"--debug",
+"--display-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-files delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-files get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-files list": [
+"--debug",
+"--help",
+"--json",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-listings": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-listings create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-listings delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-listings get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-listings list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-listings update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-personalization-requests": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-personalization-requests list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-personalization-requests update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--reason",
+"--target"
+],
+"databricks provider-providers": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-providers create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-providers delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-providers get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks provider-providers list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks provider-providers update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--recipient-profile-str",
+"--target"
+],
+"databricks providers delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers list": [
+"--data-provider-global-metastore-id",
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers list-provider-share-assets": [
+"--debug",
+"--function-max-results",
+"--help",
+"--notebook-max-results",
+"--output",
+"--profile",
+"--table-max-results",
+"--target",
+"--volume-max-results"
+],
+"databricks providers list-shares": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks providers update": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--recipient-profile-str",
+"--target"
+],
+"databricks psql": [
+"--autoscaling",
+"--branch",
+"--debug",
+"--endpoint",
+"--help",
+"--max-retries",
+"--output",
+"--profile",
+"--project",
+"--provisioned",
+"--target"
+],
+"databricks quality-monitor-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitor-v2 create-quality-monitor": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitor-v2 delete-quality-monitor": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitor-v2 get-quality-monitor": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitor-v2 list-quality-monitor": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks quality-monitor-v2 update-quality-monitor": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors create": [
+"--baseline-table-name",
+"--debug",
+"--help",
+"--json",
+"--latest-monitor-failure-msg",
+"--output",
+"--profile",
+"--skip-builtin-dashboard",
+"--target",
+"--warehouse-id"
+],
+"databricks quality-monitors delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors get-refresh": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors list-refreshes": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors run-refresh": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks quality-monitors update": [
+"--baseline-table-name",
+"--dashboard-id",
+"--debug",
+"--help",
+"--json",
+"--latest-monitor-failure-msg",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries create": [
+"--auto-resolve-display-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks queries update": [
+"--auto-resolve-display-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries-legacy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries-legacy create": [
+"--data-source-id",
+"--debug",
+"--description",
+"--help",
+"--json",
+"--name",
+"--output",
+"--parent",
+"--profile",
+"--query",
+"--run-as-role",
+"--target"
+],
+"databricks queries-legacy delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries-legacy get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries-legacy list": [
+"--debug",
+"--help",
+"--limit",
+"--order",
+"--output",
+"--profile",
+"--q",
+"--target"
+],
+"databricks queries-legacy restore": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks queries-legacy update": [
+"--data-source-id",
+"--debug",
+"--description",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--query",
+"--run-as-role",
+"--target"
+],
+"databricks query-history": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks query-history list": [
+"--debug",
+"--help",
+"--include-metrics",
+"--max-results",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks recipient-activation": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-activation get-activation-url-info": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-activation retrieve-token": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-federation-policies": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-federation-policies create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-federation-policies delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-federation-policies get-federation-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipient-federation-policies list": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients create": [
+"--comment",
+"--data-recipient-global-metastore-id",
+"--debug",
+"--expiration-time",
+"--help",
+"--json",
+"--output",
+"--owner",
+"--profile",
+"--sharing-code",
+"--target"
+],
+"databricks recipients delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients list": [
+"--data-recipient-global-metastore-id",
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients rotate-token": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks recipients update": [
+"--comment",
+"--debug",
+"--expiration-time",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks registered-models": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks registered-models create": [
+"--browse-only",
+"--catalog-name",
+"--comment",
+"--created-at",
+"--created-by",
+"--debug",
+"--full-name",
+"--help",
+"--json",
+"--metastore-id",
+"--name",
+"--output",
+"--owner",
+"--profile",
+"--schema-name",
+"--storage-location",
+"--target",
+"--updated-at",
+"--updated-by"
+],
+"databricks registered-models delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks registered-models delete-alias": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks registered-models get": [
+"--debug",
+"--help",
+"--include-aliases",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks registered-models list": [
+"--catalog-name",
+"--debug",
+"--help",
+"--include-browse",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--schema-name",
+"--target"
+],
+"databricks registered-models set-alias": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks registered-models update": [
+"--browse-only",
+"--catalog-name",
+"--comment",
+"--created-at",
+"--created-by",
+"--debug",
+"--help",
+"--json",
+"--metastore-id",
+"--name",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--schema-name",
+"--storage-location",
+"--target",
+"--updated-at",
+"--updated-by"
+],
+"databricks repos": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks repos create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--path",
+"--profile",
+"--target"
+],
+"databricks repos delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks repos get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks repos list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--path-prefix",
+"--profile",
+"--target"
+],
+"databricks repos update": [
+"--branch",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--tag",
+"--target"
+],
+"databricks resource-quotas": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks resource-quotas get-quota": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks resource-quotas list-quotas": [
+"--debug",
+"--help",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks rfa": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks rfa batch-create-access-requests": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks rfa get-access-request-destinations": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks rfa update-access-request-destinations": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks schemas": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks schemas create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--storage-root",
+"--target"
+],
+"databricks schemas delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks schemas get": [
+"--debug",
+"--help",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks schemas list": [
+"--debug",
+"--help",
+"--include-browse",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks schemas update": [
+"--comment",
+"--debug",
+"--enable-predictive-optimization",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks secrets": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets create-scope": [
+"--debug",
+"--help",
+"--initial-manage-principal",
+"--json",
+"--output",
+"--profile",
+"--scope-backend-type",
+"--target"
+],
+"databricks secrets delete-acl": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets delete-scope": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets delete-secret": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets get-acl": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets get-secret": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets list-acls": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets list-scopes": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets list-secrets": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets put-acl": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks secrets put-secret": [
+"--bytes-value",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--string-value",
+"--target"
+],
+"databricks service-principal-secrets-proxy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principal-secrets-proxy create": [
+"--debug",
+"--help",
+"--json",
+"--lifetime",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principal-secrets-proxy delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principal-secrets-proxy list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks service-principals": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals create": [
+"--active",
+"--application-id",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals list": [
+"--attributes",
+"--count",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--start-index",
+"--target"
+],
+"databricks service-principals patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals update": [
+"--active",
+"--application-id",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2 create": [
+"--active",
+"--application-id",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2 delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2 get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2 list": [
+"--attributes",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--target"
+],
+"databricks service-principals-v2 patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks service-principals-v2 update": [
+"--active",
+"--application-id",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints build-logs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints create": [
+"--budget-policy-id",
+"--debug",
+"--description",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--route-optimized",
+"--target",
+"--timeout"
+],
+"databricks serving-endpoints create-provisioned-throughput-endpoint": [
+"--budget-policy-id",
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks serving-endpoints delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints export-metrics": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints get-open-api": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints logs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints put": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints put-ai-gateway": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints query": [
+"--client-request-id",
+"--debug",
+"--help",
+"--json",
+"--max-tokens",
+"--n",
+"--output",
+"--profile",
+"--stream",
+"--target",
+"--temperature"
+],
+"databricks serving-endpoints update-config": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks serving-endpoints update-notifications": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks serving-endpoints update-provisioned-throughput-endpoint-config": [
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks settings": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-access-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-access-policy delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-access-policy get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-access-policy update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-approved-domains": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-approved-domains delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-approved-domains get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings aibi-dashboard-embedding-approved-domains update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings automatic-cluster-update": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings automatic-cluster-update get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings automatic-cluster-update update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings compliance-security-profile": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings compliance-security-profile get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings compliance-security-profile update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings dashboard-email-subscriptions": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings dashboard-email-subscriptions delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings dashboard-email-subscriptions get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings dashboard-email-subscriptions update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings default-namespace": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings default-namespace delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings default-namespace get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings default-namespace update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-access": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-access delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-access get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-access update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-dbfs": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-dbfs delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-dbfs get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings disable-legacy-dbfs update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-export-notebook": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-export-notebook get-enable-export-notebook": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-export-notebook patch-enable-export-notebook": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-notebook-table-clipboard": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-notebook-table-clipboard get-enable-notebook-table-clipboard": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-notebook-table-clipboard patch-enable-notebook-table-clipboard": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-results-downloading": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-results-downloading get-enable-results-downloading": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enable-results-downloading patch-enable-results-downloading": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enhanced-security-monitoring": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enhanced-security-monitoring get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings enhanced-security-monitoring update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings restrict-workspace-admins": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings restrict-workspace-admins delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings restrict-workspace-admins get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings restrict-workspace-admins update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings sql-results-download": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings sql-results-download delete": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings sql-results-download get": [
+"--debug",
+"--etag",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks settings sql-results-download update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks shares": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks shares create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--storage-root",
+"--target"
+],
+"databricks shares delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks shares get": [
+"--debug",
+"--help",
+"--include-shared-data",
+"--output",
+"--profile",
+"--target"
+],
+"databricks shares list": [
+"--debug",
+"--help",
+"--max-results",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks shares list-shares": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks shares update": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--storage-root",
+"--target"
+],
+"databricks storage-credentials": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks storage-credentials create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--read-only",
+"--skip-validation",
+"--target"
+],
+"databricks storage-credentials delete": [
+"--debug",
+"--force",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks storage-credentials get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks storage-credentials list": [
+"--debug",
+"--help",
+"--include-unbound",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks storage-credentials update": [
+"--comment",
+"--debug",
+"--force",
+"--help",
+"--isolation-mode",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--read-only",
+"--skip-validation",
+"--target"
+],
+"databricks storage-credentials validate": [
+"--debug",
+"--external-location-name",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--read-only",
+"--storage-credential-name",
+"--target",
+"--url"
+],
+"databricks supervisor-agents": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents create-example": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents create-supervisor-agent": [
+"--debug",
+"--description",
+"--help",
+"--instructions",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents create-tool": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents delete-example": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents delete-supervisor-agent": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents delete-tool": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents get-example": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents get-supervisor-agent": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents get-tool": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents list-examples": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents list-supervisor-agents": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents list-tools": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents update-example": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents update-supervisor-agent": [
+"--debug",
+"--description",
+"--help",
+"--instructions",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks supervisor-agents update-tool": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target"
+],
+"databricks sync": [
+"--debug",
+"--dry-run",
+"--exclude",
+"--exclude-from",
+"--full",
+"--help",
+"--include",
+"--include-from",
+"--interval",
+"--output",
+"--profile",
+"--target",
+"--watch"
+],
+"databricks system-schemas": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks system-schemas disable": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks system-schemas enable": [
+"--catalog-name",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks system-schemas list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks table-constraints": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks table-constraints create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks table-constraints delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables create": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables exists": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables get": [
+"--debug",
+"--help",
+"--include-browse",
+"--include-delta-metadata",
+"--include-manifest-capabilities",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables list": [
+"--debug",
+"--help",
+"--include-browse",
+"--include-manifest-capabilities",
+"--limit",
+"--omit-columns",
+"--omit-properties",
+"--omit-username",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tables list-summaries": [
+"--debug",
+"--help",
+"--include-manifest-capabilities",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--schema-name-pattern",
+"--table-name-pattern",
+"--target"
+],
+"databricks tag-policies": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tag-policies create-tag-policy": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tag-policies delete-tag-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tag-policies get-tag-policy": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tag-policies list-tag-policies": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks tag-policies update-tag-policy": [
+"--debug",
+"--description",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks temporary-path-credentials": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks temporary-path-credentials generate-temporary-path-credentials": [
+"--debug",
+"--dry-run",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks temporary-table-credentials": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks temporary-table-credentials generate-temporary-table-credentials": [
+"--debug",
+"--help",
+"--json",
+"--operation",
+"--output",
+"--profile",
+"--table-id",
+"--target"
+],
+"databricks token-management": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks token-management create-obo-token": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--lifetime-seconds",
+"--output",
+"--profile",
+"--target"
+],
+"databricks token-management delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks token-management get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks token-management list": [
+"--created-by-id",
+"--created-by-username",
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tokens": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tokens create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--lifetime-seconds",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tokens delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tokens list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks tokens update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users create": [
+"--active",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--user-name"
+],
+"databricks users delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users get": [
+"--attributes",
+"--count",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--start-index",
+"--target"
+],
+"databricks users list": [
+"--attributes",
+"--count",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--start-index",
+"--target"
+],
+"databricks users patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users update": [
+"--active",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--user-name"
+],
+"databricks users-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users-v2 create": [
+"--active",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--id",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--user-name"
+],
+"databricks users-v2 delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users-v2 get": [
+"--attributes",
+"--count",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--start-index",
+"--target"
+],
+"databricks users-v2 list": [
+"--attributes",
+"--debug",
+"--excluded-attributes",
+"--filter",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--sort-by",
+"--sort-order",
+"--target"
+],
+"databricks users-v2 patch": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks users-v2 update": [
+"--active",
+"--debug",
+"--display-name",
+"--external-id",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--user-name"
+],
+"databricks vector-search-endpoints": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-endpoints create-endpoint": [
+"--budget-policy-id",
+"--debug",
+"--help",
+"--json",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--target-qps",
+"--timeout",
+"--usage-policy-id"
+],
+"databricks vector-search-endpoints delete-endpoint": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-endpoints get-endpoint": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-endpoints list-endpoints": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-endpoints patch-endpoint": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target",
+"--target-qps"
+],
+"databricks vector-search-endpoints retrieve-user-visible-metrics": [
+"--debug",
+"--end-time",
+"--granularity-in-seconds",
+"--help",
+"--json",
+"--output",
+"--page-token",
+"--profile",
+"--start-time",
+"--target"
+],
+"databricks vector-search-endpoints update-endpoint-budget-policy": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes create-index": [
+"--debug",
+"--help",
+"--index-subtype",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes delete-data-vector-index": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes delete-index": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes get-index": [
+"--debug",
+"--ensure-reranker-compatible",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes list-indexes": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes query-index": [
+"--debug",
+"--filters-json",
+"--help",
+"--json",
+"--num-results",
+"--output",
+"--profile",
+"--query-text",
+"--query-type",
+"--score-threshold",
+"--target"
+],
+"databricks vector-search-indexes query-next-page": [
+"--debug",
+"--endpoint-name",
+"--help",
+"--json",
+"--output",
+"--page-token",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes scan-index": [
+"--debug",
+"--help",
+"--json",
+"--last-primary-key",
+"--num-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes sync-index": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks vector-search-indexes upsert-data-vector-index": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
 "databricks version": [
 "--debug",
 "--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks volumes": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks volumes create": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--storage-location",
+"--target"
+],
+"databricks volumes delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks volumes list": [
+"--debug",
+"--help",
+"--include-browse",
+"--limit",
+"--max-results",
+"--output",
+"--profile",
+"--target"
+],
+"databricks volumes read": [
+"--debug",
+"--help",
+"--include-browse",
+"--output",
+"--profile",
+"--target"
+],
+"databricks volumes update": [
+"--comment",
+"--debug",
+"--help",
+"--json",
+"--new-name",
+"--output",
+"--owner",
+"--profile",
+"--target"
+],
+"databricks warehouses": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses create": [
+"--auto-stop-mins",
+"--cluster-size",
+"--creator-name",
+"--debug",
+"--enable-photon",
+"--enable-serverless-compute",
+"--help",
+"--instance-profile-arn",
+"--json",
+"--max-num-clusters",
+"--min-num-clusters",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--spot-instance-policy",
+"--target",
+"--timeout",
+"--warehouse-type"
+],
+"databricks warehouses create-default-warehouse-override": [
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target",
+"--warehouse-id"
+],
+"databricks warehouses delete": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses delete-default-warehouse-override": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses edit": [
+"--auto-stop-mins",
+"--cluster-size",
+"--creator-name",
+"--debug",
+"--enable-photon",
+"--enable-serverless-compute",
+"--help",
+"--instance-profile-arn",
+"--json",
+"--max-num-clusters",
+"--min-num-clusters",
+"--name",
+"--no-wait",
+"--output",
+"--profile",
+"--spot-instance-policy",
+"--target",
+"--timeout",
+"--warehouse-type"
+],
+"databricks warehouses get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses get-default-warehouse-override": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses get-workspace-warehouse-config": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks warehouses list": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--run-as-user-id",
+"--target"
+],
+"databricks warehouses list-default-warehouse-overrides": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks warehouses set-workspace-warehouse-config": [
+"--debug",
+"--enable-serverless-compute",
+"--google-service-account",
+"--help",
+"--instance-profile-arn",
+"--json",
+"--output",
+"--profile",
+"--security-policy",
+"--target"
+],
+"databricks warehouses start": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks warehouses stop": [
+"--debug",
+"--help",
+"--no-wait",
+"--output",
+"--profile",
+"--target",
+"--timeout"
+],
+"databricks warehouses update-default-warehouse-override": [
+"--allow-missing",
+"--debug",
+"--help",
+"--json",
+"--name",
+"--output",
+"--profile",
+"--target",
+"--warehouse-id"
+],
+"databricks workspace": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace delete": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--recursive",
+"--target"
+],
+"databricks workspace export": [
+"--debug",
+"--file",
+"--format",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace export-dir": [
+"--debug",
+"--help",
+"--output",
+"--overwrite",
+"--profile",
+"--target"
+],
+"databricks workspace get-status": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace import": [
+"--content",
+"--debug",
+"--file",
+"--format",
+"--help",
+"--json",
+"--language",
+"--output",
+"--overwrite",
+"--profile",
+"--target"
+],
+"databricks workspace import-dir": [
+"--debug",
+"--help",
+"--output",
+"--overwrite",
+"--profile",
+"--target"
+],
+"databricks workspace list": [
+"--debug",
+"--help",
+"--limit",
+"--notebooks-modified-after",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace mkdirs": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-bindings": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-bindings get": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-bindings get-bindings": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-bindings update": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-bindings update-bindings": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-conf": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-conf get-status": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-conf set-status": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-entity-tag-assignments": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-entity-tag-assignments create-tag-assignment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--tag-value",
+"--target"
+],
+"databricks workspace-entity-tag-assignments delete-tag-assignment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-entity-tag-assignments get-tag-assignment": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-entity-tag-assignments list-tag-assignments": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks workspace-entity-tag-assignments update-tag-assignment": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--tag-value",
+"--target"
+],
+"databricks workspace-iam-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-iam-v2 get-workspace-access-detail-local": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target",
+"--view"
+],
+"databricks workspace-iam-v2 resolve-group-proxy": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-iam-v2 resolve-service-principal-proxy": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-iam-v2 resolve-user-proxy": [
+"--debug",
+"--help",
+"--json",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-settings-v2": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-settings-v2 get-public-workspace-setting": [
+"--debug",
+"--help",
+"--output",
+"--profile",
+"--target"
+],
+"databricks workspace-settings-v2 list-workspace-settings-metadata": [
+"--debug",
+"--help",
+"--limit",
+"--output",
+"--page-size",
+"--profile",
+"--target"
+],
+"databricks workspace-settings-v2 patch-public-workspace-setting": [
+"--debug",
+"--help",
+"--json",
+"--name",
 "--output",
 "--profile",
 "--target"
