@@ -75,7 +75,9 @@ with `--seed`, so a rerun picks the same pairs.
 to save at epoch boundaries instead. Both write the adapter, optimizer, scheduler, RNG state and
 progress to `<out>-checkpoints/` (default `training/outputs/merged-checkpoints/`). The latest two
 are kept by default. To retain all three checkpoints for a three-epoch comparison, pass
-`--save-every-epoch --save-total-limit 3`. With neither schedule, periodic saving is disabled.
+`--save-every-epoch --save-total-limit 3`. An out-of-memory error with epoch saving can lose up to a full epoch
+(about 389 optimizer steps at the default settings). With neither schedule, periodic saving is
+disabled.
 
 The merge happens after training. Rerun the same command with `--resume` to carry on from the
 latest checkpoint. The first saving run writes `run.json` with the base model and revision, hashes of

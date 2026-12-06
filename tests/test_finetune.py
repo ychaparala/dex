@@ -115,9 +115,9 @@ def test_other_base_requires_an_explicit_revision(capsys: pytest.CaptureFixture[
     with pytest.raises(SystemExit) as exc:
         ft.parse_args(["--base", "other/model"])
     assert exc.value.code == 2
-    assert (
-        "--base 'other/model' has no pinned revision; supply --revision" in capsys.readouterr().err
-    )
+    error = capsys.readouterr().err
+    assert "--base 'other/model' has no pinned revision; supply --revision" in error
+    assert "Use --revision local for a local path" in error
 
 
 def test_parse_args_speed_and_resume_overrides() -> None:

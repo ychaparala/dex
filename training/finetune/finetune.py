@@ -101,7 +101,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if args.revision is None:
         args.revision = BASE_REVISIONS.get(args.base)
         if args.revision is None:
-            ap.error(f"--base {args.base!r} has no pinned revision; supply --revision")
+            ap.error(
+                f"--base {args.base!r} has no pinned revision; supply --revision. "
+                "Local directories also require it. Use --revision local for a local path "
+                "(Transformers ignores the revision for local paths)."
+            )
     args.save_strategy = "no"
     if args.save_every_epoch:
         args.save_strategy = "epoch"
