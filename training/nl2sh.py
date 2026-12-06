@@ -1804,7 +1804,15 @@ def scope_entries(
         value_flags = {"-n", "--namespace", "--context", "-f", "--filename", "-l", "--selector"}
     elif executable == "databricks":
         value_flags = {"-o", "--output", "--profile", "-p", "--target", "-t"}
+    elif executable == "rsync":
+        value_flags = {"--include", "--exclude", "--filter"}
+    elif executable == "dbt":
+        value_flags = {"--select", "--exclude"}
 
+    scope_switches = {"--upstream", "--downstream", "--recursive", "--delete", "--execute", "--all"}
+    if executable == "kubectl":
+        scope_switches.update({"-A", "--all-namespaces"})
+    bare_switches = scope_switches | _SWITCHES.get(executable, set())
     operands = [entries[0]]
     options: list[tuple[str, ...]] = []
     parse_options = True
@@ -1822,7 +1830,7 @@ def scope_entries(
             continue
         name, inline = option.groups()
         value = entry[1] if len(entry) == 2 else inline
-        if value is None and name in value_flags and index < len(entries):
+        if value is None and name not in bare_switches and index < len(entries):
             following = entries[index]
             if len(following) == 1 and not (
                 following[0].startswith("-") or re.fullmatch(_OP, following[0])
@@ -1836,14 +1844,20 @@ def scope_entries(
         if executable == "airflow" and name == "--task-regex":
             name = "-t"
         if value is not None:
-            options.append((name, value))
-        elif name in {"--upstream", "--downstream", "--recursive", "--delete", "--execute", "--all"} or (
+            if name in value_flags:
+                options.append((name, value))
+            else:
+                operands.append((name, value))
+        elif name in scope_switches or (
             executable == "rm" and (
                 name in {"--preserve-root", "--no-preserve-root"}
                 or re.fullmatch(r"-[A-Za-z]*[rR][A-Za-z]*", name)
             )
         ):
             options.append((name,))
+    # Rsync applies filters in order, including across filter option spellings.
+    if executable == "rsync":
+        return operands + options
     return operands + sorted(options, key=lambda entry: entry[0])
 
 

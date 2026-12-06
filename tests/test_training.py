@@ -1017,6 +1017,41 @@ def test_neutral_switches_do_not_change_destructive_scope(prediction: str, refer
 @pytest.mark.parametrize(
     ("prediction", "reference"),
     [
+        pytest.param(
+            "rsync -a --delete --exclude keep --include tmp",
+            "rsync -a --delete --include keep --exclude tmp",
+            id="rsync-filter-bindings",
+        ),
+        pytest.param(
+            "dbt run --full-refresh --exclude a --select b",
+            "dbt run --full-refresh --select a --exclude b",
+            id="dbt-selection-bindings",
+        ),
+        pytest.param(
+            "kubectl delete pods --all --all-namespaces",
+            "kubectl delete pods --all",
+            id="kubectl-all-namespaces",
+        ),
+        pytest.param(
+            "databricks jobs delete --run-id 5",
+            "databricks jobs delete --job-id 5",
+            id="databricks-job-vs-run",
+        ),
+        pytest.param(
+            "confluent kafka topic delete orders --environment lkc-1",
+            "confluent kafka topic delete orders --cluster lkc-1",
+            id="confluent-environment-vs-cluster",
+        ),
+        pytest.param(
+            "kafka-topics.sh --delete --topic localhost:9092 --bootstrap-server orders",
+            "kafka-topics.sh --delete --bootstrap-server localhost:9092 --topic orders",
+            id="kafka-topic-vs-broker",
+        ),
+        ("kubectl delete pods --all -A", "kubectl delete pods --all"),
+        (
+            "rsync -a --delete --filter '+ foo' --exclude bar",
+            "rsync -a --delete --exclude bar --filter '+ foo'",
+        ),
         ("airflow tasks clear dag --upstream", "airflow tasks clear dag --downstream"),
         (
             "airflow tasks clear dag --verbose -t other",
