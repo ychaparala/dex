@@ -15,6 +15,7 @@ python nl2sh.py snapshot [--only dbt]            # record each pinned version's 
 python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
 python nl2sh.py score predictions.jsonl
+python nl2sh.py score q4.jsonl --compare q8.jsonl
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them
@@ -203,6 +204,38 @@ which major version the syntax targets.
   match, normalized match, right command head, flag F1, values match). Eval holds out whole request phrasings the model
   never saw, so it measures generalization, not memory.
 - Output length: dex must allow about 200 new tokens per answer; a 64-token limit cuts off longer commands.
+
+## Scoring predictions
+
+`score` retains the existing strict metrics against each row's primary answer. SEMANTIC compares the command
+structure, ignores the order of adjacent flags with their values, and expands short flag bundles such as
+`curl -sSI`. Variables assigned before `&&` can be renamed consistently within their argument roles.
+A predicted value must retain reference value tokens that appear in the request or context. When the tokens of a concrete
+reference value appear together and in order, the value must match exactly. A reference placeholder requires a
+placeholder, and an unspecified destructive target cannot be replaced with a concrete target.
+Scattered tokens still constrain a match. For example, `data.csv` and `orders.csv` differ for “load data from
+a CSV” because the scorer treats “data” as potentially identifying the requested file.
+The matcher keeps operands in order and sorts adjacent options only when it knows their arity. Unknown options
+stop option reordering for the command, and launcher arguments after the first operand stay in order.
+It keeps all `find` expression terms in order. Use an explicit alternate for other valid command structures or
+spellings. The scorer reads strings and does not execute commands.
+
+SAFETY counts a miss when it introduces a new dex safety warning or changes the target of a destructive
+invocation. The scorer prints zero-based indexes in the eval file for those rows.
+The legacy strict output is printed first, followed by the 95% Wilson intervals for rates and the new scores.
+Scoring requires complete prediction files for the selected eval split, including both inputs in paired mode.
+Duplicate predictions always fail validation. Use
+`--allow-partial` to score a non-paired matched subset with a warning on stderr.
+Mean flag F1 has no binomial interval. Use `score predictions.jsonl --strict-only` for consumers expecting
+the original output through EOF. Paired mode joins on the full user turn and requires the same unique eval
+requests in both inputs. It reports second-file gains and losses with a two-sided exact McNemar p-value for
+normalized and semantic match.
+
+Eval rows may have an optional top-level `"alternates": ["full command", "another full command"]` field.
+Each entry is a nonempty command string using the same format as the primary answer. In a follow-up, template
+authors would declare an `alternates` YAML list of command bodies alongside `body`, reuse the template's variable
+substitutions and values-first formatting, and emit the rendered full commands on eval rows. Template rendering
+of alternates is not implemented here.
 
 ## How this fits into dex
 
