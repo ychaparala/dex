@@ -251,7 +251,7 @@ templates:
   - how do i change retention on a redpanda topic?
   - i need redpanda topic {TOPIC} to keep data for {RETENTION_MS} ms
   - change retention on an existing redpanda topic, don't recreate it
-  - the redpanda topic is filling the disk, shorten how long it keeps data
+  - the redpanda topic is filling the disk, keep only {RETENTION_MS} ms of data
   vars:
   - name: TOPIC
     default: orders

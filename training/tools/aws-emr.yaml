@@ -935,7 +935,7 @@ templates:
       - how do i name a serverless run {JOB_NAME} and give it 4 executor cores?
       - i need custom spark settings on emr serverless
       - with spark conf, not the defaults
-      - the serverless job ran out of executor memory
+      - the serverless job needs 4 cores per executor
     vars:
       - {name: APP_ID, default: <application-id>, samples: [00fkq2r8abcd1234, 00fl7m9zxyw45678]}
       - {name: ROLE_ARN, default: <execution-role-arn>, samples: ["arn:aws:iam::123456789012:role/EMRServerlessJobRole"]}
