@@ -82,7 +82,7 @@ templates:
   - mysql run {QUERY}
   - how do i run one query against mysql and exit?
   - i need the result of {QUERY} from mysql
-  - single mysql statement with a table border, not batch mode
+  - single mysql statement and exit, not the interactive shell
   - check how many orders there are, quickly, in mysql
   vars:
   - name: MYSQL_HOST
