@@ -19,6 +19,8 @@ from typing import Any
 from dex import prompt
 
 TRAINING = Path(__file__).resolve().parent.parent
+DEFAULT_BASE = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+BASE_REVISIONS = {DEFAULT_BASE: "ea3f2471cf1b1f0db85067f1ef93848e38e88c25"}
 END = "<|im_end|>"
 IGNORE = -100  # label value the loss skips
 LORA: dict[str, Any] = {
@@ -49,8 +51,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         The options, with ``alpha`` set to twice the rank.
     """
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--base", default="Qwen/Qwen2.5-Coder-0.5B-Instruct")
-    ap.add_argument("--revision", default="main", help="base model revision (pin a commit hash)")
+    ap.add_argument("--base", default=DEFAULT_BASE)
+    ap.add_argument("--revision", help="Hugging Face model revision (defaults to the base pin)")
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--rank", type=int, default=16, help="LoRA rank; alpha is twice this")
@@ -75,13 +77,36 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument(
         "--subset", type=positive, help="train on N pairs spread evenly over every tool"
     )
-    ap.add_argument("--save-steps", type=positive, help="save a resumable checkpoint every N steps")
+    save = ap.add_mutually_exclusive_group()
+    save.add_argument(
+        "--save-steps", type=positive, help="save a resumable checkpoint every N steps"
+    )
+    save.add_argument(
+        "--save-every-epoch",
+        action="store_true",
+        help="save a resumable checkpoint after each epoch",
+    )
+    ap.add_argument(
+        "--save-total-limit",
+        type=positive,
+        default=2,
+        help="keep the latest N checkpoints (default: 2)",
+    )
     ap.add_argument("--resume", action="store_true", help="continue from the latest checkpoint")
     ap.add_argument("--max-len", type=int, default=512, help="longer pairs are dropped")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--data", type=Path, default=TRAINING / "data" / "train.jsonl")
     ap.add_argument("--out", type=Path, default=TRAINING / "outputs" / "merged")
     args = ap.parse_args(argv)
+    if args.revision is None:
+        args.revision = BASE_REVISIONS.get(args.base)
+        if args.revision is None:
+            ap.error(f"--base {args.base!r} has no pinned revision; supply --revision")
+    args.save_strategy = "no"
+    if args.save_every_epoch:
+        args.save_strategy = "epoch"
+    elif args.save_steps:
+        args.save_strategy = "steps"
     args.alpha = 2 * args.rank
     return args
 
@@ -323,7 +348,7 @@ def train(args: argparse.Namespace) -> None:
 
     checkpoints = args.out.with_name(args.out.name + "-checkpoints")
     identity = run_identity(args, args.data.read_bytes(), picked)
-    start_run(checkpoints, identity, args.resume, bool(args.save_steps))
+    start_run(checkpoints, identity, args.resume, args.save_strategy != "no")
     # The checkpoint to resume from comes from the directory whose run.json was just checked.
     last = get_last_checkpoint(str(checkpoints)) if args.resume else None  # type: ignore[no-untyped-call, unused-ignore]
     if args.resume and last is None:
@@ -348,9 +373,9 @@ def train(args: argparse.Namespace) -> None:
         warmup_steps=0.03,  # below 1, a fraction of the steps (transformers 5 removed warmup_ratio)
         lr_scheduler_type=args.lr_schedule,
         logging_steps=20,
-        save_strategy="steps" if args.save_steps else "no",
+        save_strategy=args.save_strategy,
         save_steps=args.save_steps or 500,
-        save_total_limit=2,
+        save_total_limit=args.save_total_limit,
         report_to="none",
         bf16=bf16,
         seed=args.seed,
@@ -362,7 +387,7 @@ def train(args: argparse.Namespace) -> None:
         raise SystemExit(SINGLE)
 
     # Trainer is optional and has no type information in the CPU-only CI environment.
-    class AnswerTrainer(Trainer):  # type: ignore[misc]
+    class AnswerTrainer(Trainer):  # type: ignore[misc, unused-ignore]
         def compute_loss(
             self,
             model: Any,
