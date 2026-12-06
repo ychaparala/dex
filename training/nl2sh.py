@@ -1543,6 +1543,16 @@ def semantic_parts(command: str) -> tuple[dict[str, str], list[str]]:
     return bindings, []
 
 
+def terraform_approval(word: str) -> str:
+    """Spell terraform's Go bool approval flag one way: -x, --x and -x=<true> are the same."""
+    option = _FLAG.fullmatch(word)
+    if option and option[1] in {"-auto-approve", "--auto-approve"} and (
+        option[2] is None or option[2] in _TERRAFORM_TRUE
+    ):
+        return "-auto-approve"
+    return word
+
+
 def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     """Sort option runs, preserving value bindings, operands, and shell operators."""
     result: list[tuple[str, ...]] = []
@@ -1550,6 +1560,8 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     executable = ""
     executable_entry: tuple[str, ...] = ()
     parse_options = True
+    go_flag_next = False  # terraform: the next word is known to start a Go flag
+    operands = 0  # terraform: Go flag parsing stops at the first positional after the subcommand
     index = 0
 
     def order_key(entry: tuple[str, ...]) -> str:
@@ -1613,21 +1625,31 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             # and that word as a barrier without assuming an option/value binding.
             result.extend(sorted(options, key=order_key))
             options.clear()
-            if (executable == "terraform" and name in {"-auto-approve", "--auto-approve"}
-                    and value in _TERRAFORM_TRUE):
-                word = "-auto-approve"  # terraform reads -auto-approve=<true> as the bare flag
+            if executable == "terraform" and operands <= 1:
+                word = terraform_approval(word)
+                # A bare unknown Go flag may take the next word as its value.
+                go_flag_next = value is not None or word == "-auto-approve"
+            elif executable == "terraform" and value in _TERRAFORM_TRUE:
+                word = terraform_approval(word)  # Kept from before; no continuation past a positional.
             result.append((word,))
             parse_options = False
             continue
         # A stable sort preserves the order of repeated options.
         result.extend(sorted(options, key=order_key))
         options.clear()
+        if executable == "terraform" and go_flag_next:
+            word = terraform_approval(word)
+            option = _FLAG.fullmatch(word)
+            go_flag_next = option is not None and (option[2] is not None or word == "-auto-approve")
         result.append((word,))
         if word in {"|", "||", "&&", ";", "&"}:
             executable = ""
             parse_options = True
+            operands = 0
         elif word == "--" or re.fullmatch(_OP, word) or executable in _LAUNCHERS:
             parse_options = False
+        elif parse_options and executable == "terraform":
+            operands += 1
     result.extend(sorted(options, key=order_key))
     # Only move a single parsed namespace option around a single release operand.
     if (len(result) == 4 and result[0][0].rsplit("/", 1)[-1] == "helm"

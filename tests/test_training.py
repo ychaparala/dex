@@ -1470,12 +1470,6 @@ def test_curl_disable_must_stay_first(prediction: str, reference: str, matches: 
             id="terraform-drop-double-dash-approval",
         ),
         pytest.param(
-            "terraform destroy --auto-approve",
-            "terraform destroy -auto-approve",
-            False,
-            id="terraform-approval-spellings",
-        ),
-        pytest.param(
             "terraform destroy -auto-approve=true",
             "terraform destroy",
             True,
@@ -1533,6 +1527,54 @@ def test_recursion_and_approval_flags_per_command(
             "terraform destroy -auto-approve=false",
             (False, True),
             id="terraform-inline-true-not-false",
+        ),
+        pytest.param(
+            "terraform destroy --auto-approve",
+            "terraform destroy -auto-approve",
+            (True, False),
+            id="terraform-approval-spellings",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=true",
+            "terraform destroy -target=a -auto-approve",
+            (True, False),
+            id="terraform-inline-true-same-position",
+        ),
+        pytest.param(
+            "terraform destroy -target=a --auto-approve -- x",
+            "terraform destroy -target=a -auto-approve=t -- x",
+            (True, False),
+            id="terraform-approval-after-barrier-spellings",
+        ),
+        pytest.param(
+            "terraform apply saved.tfplan -lock=false -auto-approve=true",
+            "terraform apply saved.tfplan -lock=false -auto-approve",
+            (False, False),
+            id="terraform-approval-after-positional-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=false",
+            "terraform destroy -target=a -auto-approve",
+            (False, True),
+            id="terraform-inline-false-after-barrier",
+        ),
+        pytest.param(
+            "terraform destroy -target a -auto-approve=true",
+            "terraform destroy -target a -auto-approve",
+            (False, False),
+            id="terraform-approval-after-bare-unknown-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -- -auto-approve=true",
+            "terraform destroy -target=a -- -auto-approve",
+            (False, True),
+            id="terraform-approval-after-terminator-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -- -auto-approve=true",
+            "terraform destroy -target=a -auto-approve=true --",
+            (False, True),
+            id="terraform-terminator-kept-while-normalizing",
         ),
     ],
 )
