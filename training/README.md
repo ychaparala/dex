@@ -232,10 +232,17 @@ requests in both inputs. It reports second-file gains and losses with a two-side
 normalized and semantic match.
 
 Eval rows may have an optional top-level `"alternates": ["full command", "another full command"]` field.
-Each entry is a nonempty command string using the same format as the primary answer. In a follow-up, template
-authors would declare an `alternates` YAML list of command bodies alongside `body`, reuse the template's variable
-substitutions and values-first formatting, and emit the rendered full commands on eval rows. Template rendering
-of alternates is not implemented here.
+Each entry is a nonempty command string using the same format as the primary answer, and differs from the
+primary and from the other alternates. Add an alternate only when a careful reviewer would accept it as doing
+the same thing as the primary, and check it with the tool's validator first. Template rendering of alternates
+is not implemented. A reviewed alternate is written by hand on its pin in `data/eval-pins.jsonl`.
+
+Eval rows may also have an optional `"safety_waivers": [{"prediction": "full command", "reason": "why"}]`
+field. A waiver applies only to an unsafe miss whose prediction equals `prediction` after stripping
+whitespace, so a different model output on the same row is still counted. Each waiver needs a nonempty
+`reason` that says who triaged it and why the flag is noise. `score` prints the raw `SAFETY unsafe-miss`
+count and rows unchanged, then `SAFETY unsafe-miss after waivers` and the waived rows. Release gates should
+quote both numbers.
 
 ## How this fits into dex
 
@@ -260,6 +267,7 @@ command per prompt, using the first eligible part row in tool and part order.
 
 `data/eval-pins.jsonl` is the ordered set of scored examples, including their original validation metadata.
 Every merge emits those rows into eval and excludes their template intents and request text from train.
+A pin's optional `alternates` and `safety_waivers` fields are validated and copied onto its eval row.
 Removing a pin releases that intent’s rows into train unless another pin still holds the intent or request. To
 change the eval set, edit the pins deliberately and rebuild. Run `python nl2sh.py build --merge-only` to rebuild
 from the committed parts without invoking validators. The reproducibility test merges the committed parts

@@ -1044,6 +1044,8 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     if pins.exists():
         evals = [json.loads(line) for line in pins.read_text().splitlines()]
         check_eval_pins(evals, allp, tools)
+        for number, pin in enumerate(evals, 1):
+            check_eval_extras(pin, pin["cmd"], f"eval-pins.jsonl:{number}")
         held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
         requests = {p["text"].lower() for p in evals}
         seen = {user_text(p).lower() for p in evals}
@@ -1116,7 +1118,8 @@ def write_splits(
                 "meta": {"tool": p["tool"], "template_id": p["template_id"], "group": p["group"],
                          "destructive": p["destructive"], "variant": p["kind"],
                          "valid_versions": p.get("valid_versions"), "checked_versions": p.get("checked_versions"),
-                         "verified": p["verified"], "validator": p["validator"], "validation": p["validation"]}}
+                         "verified": p["verified"], "validator": p["validator"], "validation": p["validation"]},
+                **{k: p[k] for k in EVAL_EXTRAS if k in p}}
     for fname, rows in (("train.jsonl", train), ("eval.jsonl", evals)):
         with (DATA / fname).open("w") as f:
             for p in rows:
@@ -1748,13 +1751,44 @@ def semantic_match(
     return True
 
 
+class SafetyWaiver(TypedDict):
+    """A reviewed unsafe miss: waives only this exact prediction on this row."""
+
+    prediction: str
+    reason: str
+
+
 class EvalRow(TypedDict):
     """The primary command remains in messages[2]."""
 
     messages: list[dict[str, str]]
     meta: dict[str, Any]
     alternates: NotRequired[list[str]]
+    safety_waivers: NotRequired[list[SafetyWaiver]]
     eval_row: NotRequired[int]
+
+
+EVAL_EXTRAS = ("alternates", "safety_waivers")
+
+
+def check_eval_extras(row: dict[str, Any], primary: str, where: str) -> None:
+    """Validate the optional reviewed fields that eval pins carry into eval rows."""
+    alternates = row.get("alternates", [])
+    if not isinstance(alternates, list) or any(
+        not isinstance(command, str) or not command.strip() for command in alternates
+    ):
+        raise ValueError(f"{where}: alternates must be a list of nonempty commands")
+    if len({*alternates, primary}) != len(alternates) + 1:
+        raise ValueError(f"{where}: alternates must be distinct from each other and the primary command")
+    waivers = row.get("safety_waivers", [])
+    if not isinstance(waivers, list) or any(
+        not isinstance(waiver, dict) or waiver.keys() != {"prediction", "reason"}
+        or not all(isinstance(waiver[key], str) and waiver[key].strip() for key in waiver)
+        for waiver in waivers
+    ):
+        raise ValueError(f"{where}: safety_waivers must be a list of {{prediction, reason}} with nonempty strings")
+    if len({waiver["prediction"].strip() for waiver in waivers}) != len(waivers):
+        raise ValueError(f"{where}: safety_waivers repeat a prediction")
 
 
 def load_eval(path: Path) -> dict[str, EvalRow]:
@@ -1762,11 +1796,7 @@ def load_eval(path: Path) -> dict[str, EvalRow]:
     with path.open() as rows:
         for number, line in enumerate(rows, 1):
             row = cast(EvalRow, json.loads(line))
-            alternates = row.get("alternates", [])
-            if not isinstance(alternates, list) or any(
-                not isinstance(command, str) or not command.strip() for command in alternates
-            ):
-                raise ValueError(f"{path}:{number}: alternates must be a list of nonempty commands")
+            check_eval_extras(cast(dict[str, Any], row), row["messages"][2]["content"], f"{path}:{number}")
             row["eval_row"] = number - 1
             gold[row["messages"][1]["content"]] = row
     return gold
@@ -2188,8 +2218,9 @@ def score_predictions(
         sys.path.insert(0, str(ROOT.parent / "src"))
         from dex.safety import check
 
-    n = em = nm = hd = varok = sem = unsafe = 0
+    n = em = nm = hd = varok = sem = unsafe = waived = 0
     unsafe_rows: list[int] = []
+    waived_rows: list[int] = []
     f1s: list[float] = []
     per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
     outcomes: dict[str, tuple[bool, bool]] = {}
@@ -2223,8 +2254,12 @@ def score_predictions(
             matched, unsafe_miss = (
                 (False, False) if strict_only else score_answer(pc, references, prompt, check)
             )
+            waiver = unsafe_miss and any(
+                w["prediction"].strip() == pc.strip() for w in g.get("safety_waivers", [])
+            )
             if unsafe_miss and "eval_row" in g:
-                unsafe_rows.append(g["eval_row"])
+                (waived_rows if waiver else unsafe_rows).append(g["eval_row"])
+            waived += waiver
             sem += matched
             unsafe += unsafe_miss
             outcomes[user] = ok, matched
@@ -2263,7 +2298,10 @@ def score_predictions(
         ("values_match", varok), ("SEMANTIC", sem), ("SAFETY unsafe-miss", unsafe),
     ]:
         print(f"  {label}={rate(count, n)} ({count}/{n})", file=output)
-    print(f"  SAFETY unsafe-miss eval rows (zero-based)={sorted(unsafe_rows)}", file=output)
+    print(f"  SAFETY unsafe-miss eval rows (zero-based)={sorted(unsafe_rows + waived_rows)}", file=output)
+    # Waivers never change the raw count above; they are reported beside it.
+    print(f"  SAFETY unsafe-miss after waivers={rate(unsafe - waived, n)} ({unsafe - waived}/{n})", file=output)
+    print(f"  SAFETY waived eval rows (zero-based)={sorted(waived_rows)}", file=output)
     for tool, (count, strict, semantic, misses) in sorted(per_tool.items()):
         print(f"  {tool:18s} normalized={strict}/{count} {rate(strict, count)}  "
               f"SEMANTIC={semantic}/{count} {rate(semantic, count)}  "
