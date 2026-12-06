@@ -1384,12 +1384,6 @@ def test_curl_disable_must_stay_first(prediction: str, reference: str, matches: 
             id="terraform-drop-double-dash-approval",
         ),
         pytest.param(
-            "terraform destroy --auto-approve",
-            "terraform destroy -auto-approve",
-            False,
-            id="terraform-approval-spellings",
-        ),
-        pytest.param(
             "terraform destroy -auto-approve=true",
             "terraform destroy",
             True,
@@ -1447,6 +1441,24 @@ def test_recursion_and_approval_flags_per_command(
             "terraform destroy -auto-approve=false",
             (False, True),
             id="terraform-inline-true-not-false",
+        ),
+        pytest.param(
+            "terraform destroy --auto-approve",
+            "terraform destroy -auto-approve",
+            (True, False),
+            id="terraform-approval-spellings",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=true",
+            "terraform destroy -target=a -auto-approve",
+            (True, False),
+            id="terraform-inline-true-same-position",
+        ),
+        pytest.param(
+            "terraform destroy -target=a --auto-approve -- x",
+            "terraform destroy -target=a -auto-approve=t -- x",
+            (True, False),
+            id="terraform-approval-after-barrier-spellings",
         ),
     ],
 )
