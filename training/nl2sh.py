@@ -1558,6 +1558,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     executable_entry: tuple[str, ...] = ()
     parse_options = True
     go_flag_next = False  # terraform: the next word is known to start a Go flag
+    operands = 0  # terraform: Go flag parsing stops at the first positional after the subcommand
     index = 0
 
     def order_key(entry: tuple[str, ...]) -> str:
@@ -1621,10 +1622,12 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             # and that word as a barrier without assuming an option/value binding.
             result.extend(sorted(options, key=order_key))
             options.clear()
-            if executable == "terraform":
+            if executable == "terraform" and operands <= 1:
                 word = terraform_approval(word)
                 # A bare unknown Go flag may take the next word as its value.
                 go_flag_next = value is not None or word == "-auto-approve"
+            elif executable == "terraform" and value in _TERRAFORM_TRUE:
+                word = terraform_approval(word)  # Kept from before; no continuation past a positional.
             result.append((word,))
             parse_options = False
             continue
@@ -1639,8 +1642,11 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
         if word in {"|", "||", "&&", ";", "&"}:
             executable = ""
             parse_options = True
+            operands = 0
         elif word == "--" or re.fullmatch(_OP, word) or executable in _LAUNCHERS:
             parse_options = False
+        elif parse_options and executable == "terraform":
+            operands += 1
     result.extend(sorted(options, key=order_key))
     # Only move a single parsed namespace option around a single release operand.
     if (len(result) == 4 and result[0][0].rsplit("/", 1)[-1] == "helm"

@@ -1460,6 +1460,36 @@ def test_recursion_and_approval_flags_per_command(
             (True, False),
             id="terraform-approval-after-barrier-spellings",
         ),
+        pytest.param(
+            "terraform apply saved.tfplan -lock=false -auto-approve=true",
+            "terraform apply saved.tfplan -lock=false -auto-approve",
+            (False, False),
+            id="terraform-approval-after-positional-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=false",
+            "terraform destroy -target=a -auto-approve",
+            (False, True),
+            id="terraform-inline-false-after-barrier",
+        ),
+        pytest.param(
+            "terraform destroy -target a -auto-approve=true",
+            "terraform destroy -target a -auto-approve",
+            (False, False),
+            id="terraform-approval-after-bare-unknown-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -- -auto-approve=true",
+            "terraform destroy -target=a -- -auto-approve",
+            (False, True),
+            id="terraform-approval-after-terminator-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -- -auto-approve=true",
+            "terraform destroy -target=a -auto-approve=true --",
+            (False, True),
+            id="terraform-terminator-kept-while-normalizing",
+        ),
     ],
 )
 def test_terraform_auto_approve_truthy_inline(
