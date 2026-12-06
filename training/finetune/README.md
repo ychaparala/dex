@@ -7,9 +7,13 @@ LoRA fine-tuning, adapter merge and GGUF export for the dex model: LoRA on Qwen2
 Run from the repo root. llama.cpp isn't vendored: `LLAMA_CPP` is your own checkout, built, with its convert
 requirements installed (`pip install -r $LLAMA_CPP/requirements/requirements-convert_hf_to_gguf.txt`).
 
+`--revision` selects a Hugging Face model revision. Use a Hugging Face commit SHA for a reproducible
+run. A dex commit SHA identifies this repository and cannot be used as a Hugging Face model revision.
+The default base, `Qwen/Qwen2.5-Coder-0.5B-Instruct`, is pinned to
+`ea3f2471cf1b1f0db85067f1ef93848e38e88c25`. Other base models require an explicit `--revision`.
+
 ```sh
 # 1. Train and merge. Writes the merged model and tokenizer to training/outputs/merged (git-ignored).
-#    Pin the base with --revision <commit>; see --help for the other options.
 uv sync --extra train
 uv run python training/finetune/finetune.py
 
@@ -67,13 +71,20 @@ The DEV subset run (measured: 4.7 min through merge, GGUF, quantize and eval) sc
 smoke test of the pipeline, not a quality measure, and it under-trains the rarer templates. The subset is chosen
 with `--seed`, so a rerun picks the same pairs.
 
-`--save-steps N` writes a checkpoint every N optimizer steps (and at the end) to `<out>-checkpoints/`, by default
-`training/outputs/merged-checkpoints/`: the adapter, optimizer, scheduler, RNG state and progress, the last two kept.
-The merge only happens after training, so an out-of-memory error loses at most N steps. Rerun the same command
-with `--resume` to carry on from the latest checkpoint. The first run writes `run.json` there with the base model and
-revision, hashes of the data file and the subset, the seed, `--max-len` and the LoRA settings; `--resume` stops and
-names each field that differs. A new run with `--save-steps` refuses a checkpoint directory that already holds a run:
-resume it, or delete it or choose another `--out`.
+`--save-steps N` writes a checkpoint every N optimizer steps and at the end. Use `--save-every-epoch`
+to save at epoch boundaries instead. Both write the adapter, optimizer, scheduler, RNG state and
+progress to `<out>-checkpoints/` (default `training/outputs/merged-checkpoints/`). The latest two
+are kept by default. To retain all three checkpoints for a three-epoch comparison, pass
+`--save-every-epoch --save-total-limit 3`. An out-of-memory error with epoch saving can lose up to
+a full epoch (about 389 optimizer steps at the default settings). With neither schedule, periodic
+saving is disabled.
+
+The merge happens after training. Rerun the same command with `--resume` to carry on from the
+latest checkpoint. The first saving run writes `run.json` with the base model and revision, hashes of
+the data file and the subset, the seed, `--max-len` and the LoRA settings. On resume, use the same
+revision string recorded in that file, including an explicit `--revision main` for old runs recorded
+with that value. `--resume` stops and names each field that differs. A new saving run refuses a
+checkpoint directory that already holds a run. Resume it or choose another `--out`.
 
 Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
 GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).

@@ -91,12 +91,13 @@ def test_over_length_pair_is_dropped() -> None:
 def test_parse_args_defaults() -> None:
     args = ft.parse_args([])
     assert args.base == "Qwen/Qwen2.5-Coder-0.5B-Instruct"
-    assert args.revision == "main"
+    assert args.revision == "ea3f2471cf1b1f0db85067f1ef93848e38e88c25"
     assert (args.epochs, args.lr, args.rank, args.alpha) == (3, 2e-4, 16, 32)
     assert (args.batch, args.max_len) == (16, 512)
     assert (args.grad_accum, args.lr_schedule, args.loss_chunk) == (1, "cosine", 32)
     assert (args.checkpointing, args.group_by_length) == (True, True)
     assert (args.subset, args.save_steps, args.resume) == (None, None, False)
+    assert (args.save_strategy, args.save_total_limit) == ("no", 2)
     assert args.data == FINETUNE.parent.parent / "data" / "train.jsonl"
     assert args.out == FINETUNE.parent.parent / "outputs" / "merged"
 
@@ -110,6 +111,15 @@ def test_parse_args_overrides(tmp_path: Path) -> None:
     assert (args.data, args.out) == (tmp_path / "d.jsonl", tmp_path / "m")
 
 
+def test_other_base_requires_an_explicit_revision(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        ft.parse_args(["--base", "other/model"])
+    assert exc.value.code == 2
+    error = capsys.readouterr().err
+    assert "--base 'other/model' has no pinned revision; supply --revision" in error
+    assert "Use --revision local for a local path" in error
+
+
 def test_parse_args_speed_and_resume_overrides() -> None:
     flags = "--grad-accum 2 --lr-schedule constant --loss-chunk 8 --no-checkpointing"
     flags += " --no-group-by-length --subset 1500 --save-steps 50 --resume"
@@ -117,9 +127,22 @@ def test_parse_args_speed_and_resume_overrides() -> None:
     assert (args.grad_accum, args.lr_schedule, args.loss_chunk) == (2, "constant", 8)
     assert (args.checkpointing, args.group_by_length) == (False, False)
     assert (args.subset, args.save_steps, args.resume) == (1500, 50, True)
+    assert args.save_strategy == "steps"
 
 
-@pytest.mark.parametrize("flag", ["--batch", "--grad-accum", "--loss-chunk", "--subset"])
+def test_parse_args_saves_and_keeps_epoch_checkpoints() -> None:
+    args = ft.parse_args(["--save-every-epoch", "--save-total-limit", "3"])
+    assert (args.save_strategy, args.save_total_limit) == ("epoch", 3)
+
+
+def test_checkpoint_schedules_are_mutually_exclusive() -> None:
+    with pytest.raises(SystemExit):
+        ft.parse_args(["--save-every-epoch", "--save-steps", "50"])
+
+
+@pytest.mark.parametrize(
+    "flag", ["--batch", "--grad-accum", "--loss-chunk", "--subset", "--save-total-limit"]
+)
 def test_counts_must_be_positive(flag: str) -> None:
     with pytest.raises(SystemExit):
         ft.parse_args([flag, "0"])

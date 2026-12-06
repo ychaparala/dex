@@ -5,8 +5,6 @@ category: warehouses
 priority: core
 target_pairs: 350
 version_note: Databricks CLI v0.2xx (Go-based databricks/cli; not the legacy pip databricks-cli)
-version_cmd: databricks --version
-version_label: databricks
 versions:
 - {version: "1.28.0", install: "go:github.com/databricks/cli@v1.28.0"}
 - {version: "0.299.2", install: "go:github.com/databricks/cli@v0.299.2"}

@@ -233,7 +233,7 @@ templates:
     vars:
       - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM analytics.orders", "SELECT * FROM raw.events LIMIT 10"]}
       - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-athena-results, query-results-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-athena-results, query-results-prod]}
     body: aws athena start-query-execution --query-string "$SQL" --work-group "$WORKGROUP" --result-configuration OutputLocation="s3://$BUCKET/athena/"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/athena

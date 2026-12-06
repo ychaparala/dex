@@ -12,11 +12,11 @@ Commands
                                                    tool's part into data/train.jsonl and data/eval.jsonl
   refresh <tool> --version V [--install SPEC]      add a new CLI version: install, snapshot, diff flags against the
                                                    previous version, re-check doc pages, rebuild only that tool
-  stats                                            counts per tool from the last build
+  stats [--write-readme]                           counts per tool from the last build
   predict --endpoint URL [--model M] [--out F]     run data/eval.jsonl through an OpenAI-compatible server
   score <predictions.jsonl> [--compare FILE | --strict-only]  score predictions against data/eval.jsonl
 
-Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs Python 3.10+ and PyYAML.
+Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs the dex package and PyYAML.
 """
 from __future__ import annotations
 
@@ -38,8 +38,12 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, NotRequired, TypedDict, cast
+from unittest.mock import patch
 from urllib.parse import urlsplit
+
+from dex import context, prompt
 
 try:
     import yaml
@@ -56,36 +60,87 @@ PARTS = DATA / "parts"
 SNAP = ROOT / "snapshots"
 CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
-# One short, rigid system prompt. A tiny model learns the format from the data; the prompt only anchors it.
-SYSTEM_PROMPT = ("Turn the request into one bash command. "
-                 "Put editable values first as VAR=value, then && and the command.")
-
+SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
 EVAL_TARGET = 240
 SEED = 20261126
 
-# Context kinds -> (prose line, pool of fake values). Prose labels, not key=value: whatisit measured that key=value
-# context makes small models emit `$key` references.
-CTX: dict[str, tuple[str, list[str] | list[tuple[str, str]] | None]] = {
-    "aws_profile": ("AWS profile in use is {v}", ["data-prod", "analytics-dev", "etl", "sandbox"]),
-    "aws_region": ("Default AWS region is {v}", ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-2"]),
-    "emr_cluster": ("Running EMR cluster is {v} ({n})", [("j-2AXXXXXXGAPLF", "etl-nightly"),
-                                                         ("j-1K48XXXXXXHCB", "adhoc-spark"),
-                                                         ("j-3Q9XXXXXXZ7TD", "reporting")]),
-    "s3_bucket": ("Main S3 bucket is {v}", ["acme-data-lake", "analytics-raw", "etl-artifacts"]),
-    "local_file": ("Working directory contains: {v} README.md notebooks/", None),
-    "databricks_profile": ("Databricks CLI profile is {v}", ["DEFAULT", "prod", "dev-workspace"]),
-    "snowflake_connection": ("Snowflake connection is {v}", ["dev", "prod_reader", "analytics"]),
-    "kafka_bootstrap": ("Kafka bootstrap server is {v}", ["localhost:9092", "broker-1.internal:9092",
-                                                          "pkc-xxxxx.us-east-1.aws.confluent.cloud:9092"]),
-    "k8s_namespace": ("Kubernetes namespace is {v}", ["data", "airflow", "spark-jobs"]),
-    "k8s_context": ("kubectl context is {v}", ["prod-eks", "staging", "kind-local"]),
-    "gcp_project": ("GCP project is {v}", ["acme-analytics", "data-platform-dev"]),
-    "az_subscription": ("Azure subscription is {v}", ["data-prod", "analytics-dev"]),
-    "dbt_target": ("dbt target is {v}", ["dev", "prod", "ci"]),
-    "airflow_dag": ("Airflow DAGs here: {v} cleanup_logs", ["daily_sales_etl", "ingest_events", "refresh_marts"]),
+CTX: dict[str, tuple[str, list[str]]] = {
+    "aws_profile": ("aws", ["data-prod", "analytics-dev", "etl", "sandbox"]),
+    "aws_region": ("aws", ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-2"]),
+    "local_file": ("files", []),
+    "databricks_profile": ("databricks", ["DEFAULT", "prod", "dev-workspace"]),
+    "snowflake_connection": ("snowflake", ["dev", "prod_reader", "analytics"]),
+    "kafka_bootstrap": ("kafka", ["localhost:9092", "broker-1.internal:9092",
+                                 "pkc-xxxxx.us-east-1.aws.confluent.cloud:9092"]),
+    "k8s_namespace": ("kubernetes", ["data", "airflow", "spark-jobs"]),
+    "k8s_context": ("kubernetes", ["prod-eks", "staging", "kind-local"]),
+    "gcp_project": ("gcp", ["acme-analytics", "data-platform-dev"]),
+    "dbt_target": ("dbt", ["dev", "prod", "ci"]),
+    "airflow_dag": ("airflow", ["daily_sales_etl", "ingest_events", "refresh_marts"]),
 }
-VERSION_LINE = "Installed versions: {items}"
+CONTEXT_ENV = {
+    "aws_profile": "AWS_PROFILE",
+    "aws_region": "AWS_REGION",
+    "databricks_profile": "DATABRICKS_CONFIG_PROFILE",
+    "snowflake_connection": "SNOWFLAKE_DEFAULT_CONNECTION_NAME",
+    "kafka_bootstrap": "KAFKA_BOOTSTRAP_SERVERS",
+    "gcp_project": "CLOUDSDK_CORE_PROJECT",
+    "dbt_target": "DBT_TARGET",
+}
+
+
+def render_context(request: str, facts: dict[str, list[str]]) -> tuple[list[str], set[tuple[str, str]]]:
+    """Run dex's selected sources against synthetic inputs, returning lines and visible facts."""
+    if any(not context._ok(value) for values in facts.values() for value in values):
+        return [], set()
+    env = {key: facts[kind][0] for kind, key in CONTEXT_ENV.items() if kind in facts}
+    env["SNOWFLAKE_HOME"] = "/synthetic"
+    kube = ""
+    if "k8s_context" in facts or "k8s_namespace" in facts:
+        env["KUBECONFIG"] = "/synthetic/kube"
+        name = facts.get("k8s_context", ["default"])[0]
+        kube = f"current-context: {name}\n"
+        if "k8s_namespace" in facts:
+            kube += f"contexts:\n- name: {name}\n  context:\n    namespace: {facts['k8s_namespace'][0]}\n"
+
+    files = {f: False for f in facts.get("local_file", []) if "/" not in f}
+    dags = {f"{d}.py": False for d in facts.get("airflow_dag", []) if "/" not in d}
+    if files:
+        files.update({"README.md": False, "notebooks": True})
+    if dags:
+        dags["cleanup_logs.py"] = False
+
+    def scandir(path: str) -> list[SimpleNamespace]:
+        entries = {".": files, "dags": dags}.get(path, {})
+        return [SimpleNamespace(name=name, is_dir=lambda directory=directory: directory)
+                for name, directory in entries.items()]
+
+    def getenv(*keys: str) -> str:
+        return next((env[key] for key in keys if key in env), "")
+
+    lines: list[str] = []
+    visible: set[tuple[str, str]] = set()
+    # An isolated OS view raises AttributeError if a source adds any new OS access.
+    with (
+        patch.object(context, "_env", getenv),
+        patch.object(context, "_read", lambda path: kube if path == "/synthetic/kube" else ""),
+        patch.object(context, "os", SimpleNamespace(
+            path=SimpleNamespace(join=os.path.join, expanduser=os.path.expanduser,
+                                 splitext=os.path.splitext),
+            pathsep=os.pathsep, scandir=scandir,
+        )),
+    ):
+        for source in context.wanted(request):
+            output = source.lines()
+            lines.extend(output)
+            for kind, values in facts.items():
+                if CTX[kind][0] == source.name:
+                    visible.update((kind, value) for value in values
+                                   if any(line.endswith(" " + value) if source.name not in ("files", "airflow")
+                                          else value in line.split() for line in output))
+    return lines, visible
+
 
 DUMMY = {
     "cluster-id": "j-2AXXXXXXGAPLF", "step-id": "s-1XXXXXXXXXXXX", "bucket": "example-bucket",
@@ -107,7 +162,7 @@ AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), 
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
-HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:[A-Z][\w ]* )?Commands\b[^\n]*:\s*$")
+HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:(?:[A-Z][\w ]* )?Commands\b[^\n]*:|(?:Main|Available) Commands)[ \t]*$")
 
 
 def usage_depth(help_text: str) -> int | None:
@@ -348,6 +403,33 @@ def stable_rng(*parts: object) -> random.Random:
     return random.Random(int(h[:16], 16))  # nosec B311  # deterministic dataset sampling
 
 
+def hidden_values(
+    template: dict[str, Any], intent_idx: int, values: dict[str, str],
+    visible: set[tuple[str, str]],
+) -> set[str]:
+    """Find non-default assignments that the intent and runtime context cannot explain."""
+    mentioned = set(INTENT_REF.findall(template["intents"][intent_idx]))
+    return {v["name"] for v in template.get("vars") or []
+            if values[v["name"]] != str(v["default"]) and v["name"] not in mentioned
+            and (v.get("ctx"), values[v["name"]]) not in visible}
+
+
+def pair_fits(template: dict[str, Any], pair: dict[str, Any]) -> bool:
+    """Check that a stored command still follows from its template and runtime context."""
+    intents = template["intents"]
+    idx, values = pair["intent_idx"], pair["values"]
+    if idx >= len(intents):
+        return False
+    variables = template.get("vars") or []
+    if values.keys() != {v["name"] for v in variables}:
+        return False
+    request = INTENT_REF.sub(lambda match: values[match[1]], intents[idx])
+    if request != pair["text"] or assemble(variables, values, template["body"]) != pair["cmd"]:
+        return False
+    lines, visible = render_context(request, pair.get("context_facts", {}))
+    return lines == pair["ctx"] and not hidden_values(template, idx, values, visible)
+
+
 def expand_template(
     t: dict[str, Any], cfg: dict[str, Any], n_wanted: int, rng: random.Random
 ) -> list[dict[str, Any]]:
@@ -360,10 +442,13 @@ def expand_template(
     out: list[dict[str, Any]] = []
     seen: set[tuple[tuple[str, ...], str, str]] = set()
 
-    def make(i: int, kind: str, pick: dict[str, str], ctx_lines: list[str]) -> None:
+    def make(i: int, kind: str, pick: dict[str, str], facts: dict[str, list[str]]) -> None:
         values = dict(defaults)
         values.update(pick)
         text = INTENT_REF.sub(lambda m: values[m.group(1)], t["intents"][i])
+        ctx_lines, visible = render_context(text, facts) if facts else ([], set())
+        if hidden_values(t, i, values, visible) or (facts and not ctx_lines):
+            return
         cmd = assemble(vars_, values, t["body"])
         key = (tuple(ctx_lines), text, cmd)
         if key in seen:
@@ -371,7 +456,7 @@ def expand_template(
         seen.add(key)
         out.append({"ctx": list(ctx_lines), "text": text, "cmd": cmd, "intent_idx": i, "kind": kind,
                     "destructive": bool(t.get("destructive")) or any(p.search(cmd) for p in pats),
-                    "values": values})
+                    "values": values, **({"context_facts": facts} if facts else {})})
 
     def sample_for(intent: str) -> dict[str, str]:
         return {r: rng.choice(samples[r]) for r in INTENT_REF.findall(intent) if samples.get(r)}
@@ -381,24 +466,18 @@ def expand_template(
         free = [v for v in ctxvars if v["name"] not in mentioned]
         if not free:
             return
-        pick, lines = sample_for(t["intents"][i]), []
+        pick = sample_for(t["intents"][i])
+        facts: dict[str, list[str]] = defaultdict(list)
         for v in free:
-            line, pool = CTX[v["ctx"]]
-            if v["ctx"] == "local_file":
-                val = rng.choice(samples[v["name"]] or [str(v["default"])])
-                lines.append(line.format(v=val))
-            elif v["ctx"] == "emr_cluster":
-                val, cname = rng.choice(cast(list[tuple[str, str]], pool))
-                lines.append(line.format(v=val, n=cname))
-            else:
-                val = rng.choice(cast(list[str], pool))
-                lines.append(line.format(v=val))
+            kind = v["ctx"]
+            pool = CTX[kind][1] or samples[v["name"]] or [str(v["default"])]
+            val = rng.choice(pool)
+            facts[kind].append(val)
             pick[v["name"]] = val
-        rng.shuffle(lines)
-        make(i, "context", pick, lines)
+        make(i, "context", pick, dict(facts))
 
     for i, intent in enumerate(t["intents"]):
-        make(i, "plain", sample_for(intent), [])
+        make(i, "plain", sample_for(intent), {})
     order = list(range(len(t["intents"])))
     for _ in range(6):
         if len(out) >= n_wanted:
@@ -410,17 +489,14 @@ def expand_template(
             if ctxvars and rng.random() < 0.6:
                 ctx_variant(i)
             elif INTENT_REF.search(t["intents"][i]):
-                make(i, "resample", sample_for(t["intents"][i]), [])
+                make(i, "resample", sample_for(t["intents"][i]), {})
             elif ctxvars:
                 ctx_variant(i)
     return out
 
 
 def user_text(p: dict[str, Any]) -> str:
-    ctx = list(p["ctx"])
-    if p.get("version_line"):
-        ctx.append(p["version_line"])
-    return ("\n".join(ctx) + "\n\n" if ctx else "") + "<request>\n" + cast(str, p["text"]) + "\n</request>"
+    return prompt.user(p["text"], p["ctx"])
 
 
 # -------------------------------------------------------------------------------------------------------- validation
@@ -568,7 +644,7 @@ class Validators:
             if re.search(r"does not exist|No such file|is not a valid project|Path '", line):
                 return "ok", None  # a missing local file/dir is not a syntax problem
             return "fail", line[5:200]
-        return "ok", None
+        return ("ok", None) if line == "OK" else ("skipped", None)
 
     def airflow(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
@@ -587,13 +663,18 @@ class Validators:
         except subprocess.TimeoutExpired:
             return "skipped", None
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
-        return ("fail", line[5:200]) if line.startswith("FAIL") else ("ok", None)
+        if line.startswith("FAIL"):
+            return "fail", line[5:200]
+        return ("ok", None) if line == "OK" else ("skipped", None)
 
     def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:
-            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180)  # nosec B603  # runs the selected Spark binary in help mode
-            self.spark_opts[exe] = set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M)) | {"--help",
-                                                                                                   "--version"}
+            env = {**os.environ, "PATH": str(Path(exe).parent) + os.pathsep + os.environ.get("PATH", "")}
+            r = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=180, env=env)  # nosec B603  # runs the selected Spark binary in help mode
+            options = set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M))
+            if not options:
+                raise RuntimeError(f"{exe} did not report Spark flags: {r.stderr.strip()[-300:]}")
+            self.spark_opts[exe] = options | {"--help", "--version"}
         opts = self.spark_opts[exe]
         i = 1
         while i < len(argv):
@@ -789,7 +870,7 @@ def parser_checked_counts(
     return pinned, unpinned
 
 
-def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any]:
+def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool = False) -> dict[str, Any]:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
     primary = next(iter(cfg.get("binaries") or []), None)
@@ -798,11 +879,31 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any
     envs = {v: env_bin(name, v) for v in pinned}
     # a version counts as checked only if its env really holds one of this tool's binaries
     checked = [v for v, b in envs.items() if b and any((b / x).exists() for x in cfg.get("binaries") or [])]
+    limits = {t["id"]: max(per, len(t["intents"])) for t in temps}
+    counts: Counter[str] = Counter()
+    seen: set[str] = set()
+    retained: list[dict[str, Any]] = []
+    if refill and (part := PARTS / f"{name}.jsonl").exists():
+        previous = [json.loads(line) for line in part.read_text().splitlines()]
+        summary = json.loads((PARTS / f"{name}.summary.json").read_text())
+        by_id = {t["id"]: t for t in temps}
+        for p in previous:
+            tid = p["template_id"]
+            if tid not in by_id or user_text(p).lower() in seen or not pair_fits(by_id[tid], p):
+                continue
+            pinned_counts, unpinned_counts = parser_checked_counts([p], {name: summary}, {name: cfg})
+            p.update(pinned_parser_pass=bool(pinned_counts[name]), unpinned_parser_pass=bool(unpinned_counts[name]))
+            retained.append(p)
+            counts[tid] += 1
+            seen.add(user_text(p).lower())
     pairs = []
     for t in temps:
-        if len(str(t["body"])) > MAX_CMD_CHARS:
+        tid = t["id"]
+        if len(str(t["body"])) > MAX_CMD_CHARS or counts[tid] >= limits[tid]:
             continue
-        for p in expand_template(t, cfg, max(per, len(t["intents"])), stable_rng(t["id"])):
+        for p in expand_template(t, cfg, limits[tid], stable_rng(tid)):
+            if user_text(p).lower() in seen:
+                continue
             p.update({"tool": name, "template_id": t["id"], "group": t.get("group", ""),
                       "verified": t.get("verified", "docs"), "_vars": t.get("vars") or [], "_body": t["body"],
                       "_spec": t.get("versions")})
@@ -863,20 +964,22 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any
             p["checked_versions"] = []
     kept = [p for p in pairs if p["template_id"] not in dropped]
 
-    # version-context variants: teach the model to read "Installed versions: ..." and pick matching syntax
-    if len(pinned) > 1:
-        label = cfg.get("version_label") or cfg["binaries"][0]
-        extra = []
+    if refill:
+        parser_binaries = {*PARSER_BINARIES.values(), *UNPINNED_PARSER_BINARIES.values(),
+                           "spark-submit", "jq"}
         for p in kept:
-            vv = p.get("valid_versions") or []
-            subset = 0 < len(vv) < len(pinned)
-            rng = stable_rng("ver", p["template_id"], p["text"], p["cmd"])
-            if vv and rng.random() < (0.6 if subset else 0.15):
-                q = dict(p)
-                q["version_line"] = VERSION_LINE.format(items=f"{label} {rng.choice(vv)}")
-                q["kind"] = "version"
-                extra.append(q)
-        kept += extra
+            tid = p["template_id"]
+            key = user_text(p).lower()
+            needs_parser = p["_body"].split(maxsplit=1)[0] in parser_binaries
+            if (key in seen or counts[tid] >= limits[tid]
+                    or (needs_parser and any(validator == "bash" or status.startswith("skipped")
+                                             for validator, status, _ in res_of[p["_cmd"]].values()))
+                    or (pinned and needs_parser and set(checked) != set(pinned))):
+                continue
+            retained.append(p)
+            counts[tid] += 1
+            seen.add(key)
+        kept = [p for p in retained if p["template_id"] not in dropped]
 
     PARTS.mkdir(parents=True, exist_ok=True)
     with (PARTS / f"{name}.jsonl").open("w") as f:
@@ -889,12 +992,73 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators) -> dict[str, Any
     return summary
 
 
+def check_eval_pins(
+    pins: list[dict[str, Any]], parts: list[dict[str, Any]], tools: dict[str, dict[str, Any]]
+) -> None:
+    """Require current evidence for each pinned prompt and command."""
+    def key(row: dict[str, Any]) -> tuple[str, str, int, str, str]:
+        return row["tool"], row["template_id"], row["intent_idx"], user_text(row), row["cmd"]
+
+    by_key = defaultdict(list)
+    for row in parts:
+        by_key[key(row)].append(row)
+    templates = {name: {t["id"]: t for t in cfg["templates"]} for name, cfg in tools.items()}
+    dropped = {}
+    for name in {pin["tool"] for pin in pins}:
+        summary = PARTS / f"{name}.summary.json"
+        dropped[name] = json.loads(summary.read_text())["dropped_templates"] if summary.exists() else {}
+
+    invalid = []
+    for index, pin in enumerate(pins, 1):
+        name, tid = pin["tool"], pin["template_id"]
+        template = templates.get(name, {}).get(tid)
+        reason = ""
+        if tid in dropped[name]:
+            reason = f"template dropped ({dropped[name][tid]})"
+        elif template is None or not pair_fits(template, pin):
+            reason = "template missing or no longer produces the pinned row"
+        elif not any(
+            # Preserve recorded skips only when the current part still records the same skip.
+            (row["validation"] in {"ok", "ok-some-versions"}
+             or (pin["validation"].startswith("skipped") and row["validation"] == pin["validation"]))
+            and set(pin.get("valid_versions") or []) <= set(row.get("valid_versions") or [])
+            and set(pin.get("checked_versions") or []) <= set(row.get("checked_versions") or [])
+            for row in by_key[key(pin)]
+        ):
+            reason = "no matching part row with compatible validation"
+        if reason:
+            invalid.append(f"line {index} ({name}/{tid}, {pin['text']!r}): {reason}")
+    if invalid:
+        raise ValueError("Update eval-pins.jsonl deliberately before merging:\n" + "\n".join(invalid))
+
+
 def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     allp = []
     for name in tools:
         part = PARTS / f"{name}.jsonl"
         if part.exists():
             allp += [json.loads(l) for l in part.open()]
+    pins = DATA / "eval-pins.jsonl"
+    if pins.exists():
+        evals = [json.loads(line) for line in pins.read_text().splitlines()]
+        check_eval_pins(evals, allp, tools)
+        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
+        requests = {p["text"].lower() for p in evals}
+        seen = {user_text(p).lower() for p in evals}
+        if len(seen) != len(evals):
+            raise ValueError("eval-pins.jsonl contains duplicate user prompts")
+        train = []
+        for p in allp:
+            if ((p["tool"], p["template_id"], p["intent_idx"]) in held
+                    or p["text"].lower() in requests):
+                continue
+            key = user_text(p).lower()
+            if key not in seen:
+                train.append(p)
+                seen.add(key)
+        random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
+        return write_splits(tools, train, evals)
+
     # dedupe on the user message: one message must map to one command
     seen, final = set(), []
     for p in allp:
@@ -928,7 +1092,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             held.add((n, tid, hold))
             group = [p for p in tps if p["intent_idx"] == hold]
             pick = [p for p in group if p["kind"] == "plain"][:1]
-            other = [p for p in group if p["kind"] in ("context", "version")]
+            other = [p for p in group if p["kind"] == "context"]
             if other and rng.random() < 0.4:
                 pick += other[:1]
             evals += pick
@@ -936,6 +1100,13 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
     train = [p for p in final if (p["tool"], p["template_id"], p["intent_idx"]) not in held]
     random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
 
+    return write_splits(tools, train, evals)
+
+
+def write_splits(
+    tools: dict[str, dict[str, Any]], train: list[dict[str, Any]], evals: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Write the selected rows and report using the recorded part summaries."""
     def rec(p: dict[str, Any]) -> dict[str, Any]:
         return {"messages": [{"role": "system", "content": SYSTEM_PROMPT},
                              {"role": "user", "content": user_text(p)},
@@ -972,6 +1143,10 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
 def build(args: argparse.Namespace) -> int:
     only = set(args.only.split(",")) if args.only else None
     tools = load_tools()
+    if getattr(args, "merge_only", False):
+        rep = merge(tools)
+        print(f"train {rep['train']}  eval {rep['eval']}")
+        return 0
     errs = lint({k: v for k, v in tools.items() if not only or k in only})
     if errs:
         print("\n".join(errs) + f"\nlint: {len(errs)} problem(s); fix them first.")
@@ -981,7 +1156,7 @@ def build(args: argparse.Namespace) -> int:
     for name in sorted(tools):
         if only and name not in only:
             continue
-        s = build_part(name, tools[name], val)
+        s = build_part(name, tools[name], val, refill=getattr(args, "refill", False))
         print(f"{name:16s} pairs {s['pairs']:5d}  checked on {s['versions_checked'] or 'PATH'}  "
               f"dropped {len(s['dropped_templates'])}", flush=True)
         for tid, e in s["dropped_templates"].items():
@@ -1105,13 +1280,18 @@ def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict[str, list[str]]
     def walk(path: list[str]) -> None:
         r = subprocess.run([exe] + path + ["--help"], env=env, capture_output=True, text=True, timeout=30)  # nosec B603  # walks help output from the configured tool binary
         txt = r.stdout + r.stderr
+        if r.returncode or usage_depth(txt) != len(path) + 1:
+            return
         out[" ".join([Path(exe).name] + path)] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
         if len(path) >= max_depth:
             return
-        m = re.search(r"(?ms)^(?:Available Commands|[A-Z][\w ]* Commands):\n(.*?)(?:\n\n|\Z)", txt)
         subs = []
-        for sec in re.finditer(r"(?ms)^(?:Available Commands|[A-Z][\w ]*Commands):\n(.*?)(?:\n\n|\Z)", txt):
-            subs += re.findall(r"(?m)^\s{2}([a-z][\w-]*)\s", sec.group(1))
+        for heading in HAS_SUBCOMMANDS.finditer(txt):
+            section = txt[heading.end():].removeprefix("\n").split("\n\n", 1)[0]
+            subs.extend(re.findall(r"(?m)^ {2}([a-z][\w-]*)\s", section))
+        if not path and Path(exe).name == "databricks":
+            # Its root lists commands under product categories such as Compute and Lakeflow.
+            subs.extend(re.findall(r"(?m)^ {2}([a-z][\w-]*) {2,}\S", txt))
         for s in sorted(set(subs) - {"help", "completion"}):
             walk(path + [s])
     walk([])
@@ -1526,16 +1706,13 @@ def semantic_match(
             return False
         placeholders = _PLACEHOLDER.fullmatch(value) and _PLACEHOLDER.fullmatch(ref)
         ref_tokens = _VALUE_WORDS.findall(ref.casefold())
+        # Scattered tokens do not fix the whole value. Still require them in
+        # the prediction because prose alone cannot disambiguate a target name.
         required = stated.intersection(ref_tokens)
         exact = bool(ref_tokens) and any(
             prompt_tokens[i:i + len(ref_tokens)] == ref_tokens
             for i in range(len(prompt_tokens) - len(ref_tokens) + 1)
         )
-        # In a generic CSV request, "data" can describe the contents rather
-        # than the filename. An adjacent "data csv" still fixes the name.
-        if (not exact and ref.casefold() == "data.csv"
-                and re.search(r"\bdata\s+from\s+an?\s+csv\b", request, re.IGNORECASE)):
-            required.discard("data")
         value_tokens = set(_VALUE_WORDS.findall(value.casefold()))
         if (fixed_scope and not placeholders
                 or _PLACEHOLDER.fullmatch(ref) and not placeholders
@@ -1861,7 +2038,6 @@ category: {category}
 priority: standard
 target_pairs: 100
 version_note: ""
-version_cmd: {binary} --version
 versions: []
 sources:
   - url: https://example.com/docs/{binary}
@@ -1894,7 +2070,55 @@ def add_tool(args: argparse.Namespace) -> int:
     return 0
 
 
-def stats(_args: argparse.Namespace) -> int:
+def write_readme_counts(tools: dict[str, dict[str, Any]]) -> None:
+    """Render the counts table from the shipped splits and the build report."""
+    report = json.loads((DATA / "build_report.json").read_text())
+    per_tool = report["per_tool"]
+    fields = ("templates", "train", "eval", "parser_checked_pairs", "unpinned_parser_pairs")
+    totals = {key: sum(row[key] for row in per_tool.values()) for key in fields}
+    table = [
+        "| Tool | Priority | Templates | Train | Eval | Parser-checked pairs | Real parser, unpinned |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    core = 0
+    for name in sorted(per_tool, key=lambda n: (tools[n].get("priority") != "core", n)):
+        row = per_tool[name]
+        priority = tools[name].get("priority", "standard")
+        if priority == "core":
+            core += row["train"] + row["eval"]
+        cells = " | ".join(str(row[key]) for key in fields)
+        table.append(f"| {name} | {priority} | {cells} |")
+    table.append("| total | | " + " | ".join(str(totals[key]) for key in fields) + " |")
+    aws = sum(row["unpinned_parser_pairs"] for name, row in per_tool.items() if name.startswith("aws-"))
+    duckdb = per_tool["duckdb"]["unpinned_parser_pairs"]
+    destructive_train = sum(row["destructive_train"] for row in per_tool.values())
+    destructive_eval = sum(json.loads(line)["meta"]["destructive"]
+                           for line in (DATA / "eval.jsonl").read_text().splitlines())
+    dropped = sum(len(row["dropped_templates"]) for row in per_tool.values())
+    table.extend([
+        "",
+        f"{totals['train']:,} training and {totals['eval']:,} eval pairs from {totals['templates']:,} templates across",
+        f"{len(per_tool)} tool files. The core tools account for {core:,} pairs.",
+        f"{totals['parser_checked_pairs']:,} distinct shipped pairs (train and eval) passed their tool's own CLI",
+        "parser on at least one pinned version.",
+        f"Another {totals['unpinned_parser_pairs']:,} shipped pairs passed an unpinned real parser,",
+        f"including {aws:,} AWS CLI pairs and {duckdb:,} DuckDB pairs.[^duckdb-parser]",
+        "The build report records both counts after deduplication and splitting.",
+        f"{destructive_train} training pairs ({destructive_train + destructive_eval} across train and eval) are marked destructive.",
+        f"The parsers dropped {dropped} templates during command validation.",
+        "",
+        "[^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.",
+    ])
+    readme = ROOT / "README.md"
+    before, counts = readme.read_text().split("## Counts\n", 1)
+    _, after = counts.split("\n## ", 1)
+    readme.write_text(before + "## Counts\n\n" + "\n".join(table) + "\n\n## " + after)
+
+
+def stats(args: argparse.Namespace) -> int:
+    if args.write_readme:
+        write_readme_counts(load_tools())
+        return 0
     rep = json.loads((DATA / "build_report.json").read_text())
     print(f"train {rep['train']}  eval {rep['eval']}")
     for n, s in rep["per_tool"].items():
@@ -1916,9 +2140,12 @@ def main() -> int:
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")
     b.add_argument("--only"); b.add_argument("--bin-dir")
+    mode = b.add_mutually_exclusive_group()
+    mode.add_argument("--refill", action="store_true", help="extend validated parts up to each template budget")
+    mode.add_argument("--merge-only", action="store_true", help="regenerate both splits from existing parts")
     r = sub.add_parser("refresh"); r.add_argument("tool"); r.add_argument("--version", required=True)
     r.add_argument("--install"); r.add_argument("--python")
-    sub.add_parser("stats")
+    sub.add_parser("stats").add_argument("--write-readme", action="store_true")
     p = sub.add_parser("predict"); p.add_argument("--endpoint", required=True)
     p.add_argument("--model", default="local"); p.add_argument("--out", default="predictions.jsonl")
     s = sub.add_parser("score"); s.add_argument("predictions")

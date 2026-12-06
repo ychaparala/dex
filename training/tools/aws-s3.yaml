@@ -39,7 +39,7 @@ templates:
       - show the objects in {BUCKET} under {PREFIX}
       - browse an s3 path
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/sales/2025/, landing/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX"
     destructive: false
@@ -55,7 +55,7 @@ templates:
       - ls -R an s3 folder
       - list all objects and summarize
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, exports/2025-06/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize
     destructive: false
@@ -71,7 +71,7 @@ templates:
       - how much data is under this path
       - s3 du
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/, logs/2025/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize | tail -n 2
     destructive: false
@@ -86,7 +86,7 @@ templates:
       - what landed last in the bucket folder
       - latest objects by date in s3
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [landing/, raw/clickstream/]}
       - {name: N, default: "10", samples: ["5", "20"]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | sort | tail -n "$N"
@@ -102,7 +102,7 @@ templates:
       - number of objects in the folder
       - count s3 files
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/2025/, staging/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | wc -l
     destructive: false
@@ -119,7 +119,7 @@ templates:
       - aws s3 cp file to bucket
     vars:
       - {name: FILE, default: data.csv, samples: [orders.parquet, export_2025.csv, model.tar.gz], ctx: local_file}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: uploads/, samples: [landing/manual/, tmp/]}
     body: aws s3 cp "$FILE" "s3://$BUCKET/$PREFIX"
     destructive: false
@@ -134,7 +134,7 @@ templates:
       - grab this object from the bucket
       - pull a file down from s3
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders_2025-06.csv, models/latest/model.pkl]}
     body: aws s3 cp "s3://$BUCKET/$KEY" .
     destructive: false
@@ -150,7 +150,7 @@ templates:
       - cp -r to s3
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data/parquet, ./reports]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: output/, samples: [jobs/build-42/, curated/sales/]}
     body: aws s3 cp "$DIR" "s3://$BUCKET/$PREFIX" --recursive
     destructive: false
@@ -165,7 +165,7 @@ templates:
       - peek at a csv in s3
       - stream an s3 object to stdout and show the head
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, landing/users/part-0000.json]}
     body: aws s3 cp "s3://$BUCKET/$KEY" - | head -n 20
     destructive: false
@@ -181,7 +181,7 @@ templates:
       - aws s3 sync local to bucket
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data, ./warehouse/exports]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: output/, samples: [backup/, site/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX"
     destructive: false
@@ -196,7 +196,7 @@ templates:
       - pull matching files from s3 with include and exclude
       - copy a filtered set of files down from the bucket
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [curated/orders/, raw/2025/06/]}
       - {name: PATTERN, default: "*.parquet", samples: ["*.csv", "*.json", "*.gz"]}
     body: aws s3 sync "s3://$BUCKET/$PREFIX" . --exclude "*" --include "$PATTERN"
@@ -213,7 +213,7 @@ templates:
       - mirror to the bucket without certain files
     vars:
       - {name: DIR, default: ./output, samples: [./project, ./data]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: output/, samples: [code/, backup/]}
       - {name: PATTERN, default: "*.tmp", samples: ["*.log", ".git/*", "*.pyc"]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --exclude "$PATTERN"
@@ -230,7 +230,7 @@ templates:
       - exact mirror upload, prune remote leftovers
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./site]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: output/, samples: [site/, artifacts/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete
     destructive: true
@@ -246,7 +246,7 @@ templates:
       - test the s3 sync first
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data]}
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: output/, samples: [backup/, curated/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --dryrun
     destructive: false
@@ -261,7 +261,7 @@ templates:
       - move a file to another key in the bucket
       - aws s3 mv
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: SRC, default: incoming/file.csv, samples: [landing/orders.csv, tmp/report.parquet]}
       - {name: DEST, default: processed/file.csv, samples: [archive/orders.csv, final/report.parquet]}
     body: aws s3 mv "s3://$BUCKET/$SRC" "s3://$BUCKET/$DEST"
@@ -277,7 +277,7 @@ templates:
       - rm a file in the bucket
       - get rid of this s3 file
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [tmp/old_export.csv, landing/bad_file.json]}
     body: aws s3 rm "s3://$BUCKET/$KEY"
     destructive: true
@@ -293,7 +293,7 @@ templates:
       - rm -r on s3
       - clear out the staging prefix
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: tmp/, samples: [staging/run-42/, scratch/]}
     body: aws s3 rm "s3://$BUCKET/$PREFIX" --recursive
     destructive: true
@@ -308,7 +308,7 @@ templates:
       - aws s3 mb
       - set up a fresh bucket
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, team-scratch-2025], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, team-scratch-2025]}
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
     body: aws s3 mb "s3://$BUCKET" --region "$REGION"
     destructive: false
@@ -323,7 +323,7 @@ templates:
       - aws s3 rb --force
       - nuke the sandbox bucket
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, old-test-bucket], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, old-test-bucket]}
     body: aws s3 rb "s3://$BUCKET" --force
     destructive: true
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/rb.html
@@ -337,7 +337,7 @@ templates:
       - generate a download link for an object
       - aws s3 presign
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/q2_report.csv, shared/sample.parquet]}
       - {name: EXPIRES_IN, default: "3600", samples: ["600", "86400"]}
     body: aws s3 presign "s3://$BUCKET/$KEY" --expires-in "$EXPIRES_IN"
@@ -353,7 +353,7 @@ templates:
       - get size and last modified of an object
       - s3api head-object
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, _SUCCESS, curated/sales/part-0000.parquet]}
     body: aws s3api head-object --bucket "$BUCKET" --key "$KEY"
     destructive: false
@@ -368,7 +368,7 @@ templates:
       - show object keys with byte sizes
       - table of objects in an s3 prefix
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/]}
     body: aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'Contents[].[Key,Size,LastModified]' --output table
     destructive: false
@@ -383,7 +383,7 @@ templates:
       - most recently modified key in the bucket path
       - get the last uploaded file name in s3
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [landing/orders/, exports/]}
     body: aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'sort_by(Contents, &LastModified)[-1].Key' --output text
     destructive: false
@@ -398,7 +398,7 @@ templates:
       - download an object using the low level api
       - get-object and save it
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [config/settings.json, exports/orders.csv]}
       - {name: OUTFILE, default: out.csv, samples: [settings.json, orders.csv], ctx: local_file}
     body: aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUTFILE"
@@ -414,7 +414,7 @@ templates:
       - write an object with the low level api
       - upload with put-object
     vars:
-      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake], ctx: s3_bucket}
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [markers/_SUCCESS, config/settings.json]}
       - {name: FILE, default: data.csv, samples: [_SUCCESS, settings.json], ctx: local_file}
     body: aws s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$FILE"

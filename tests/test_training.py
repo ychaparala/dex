@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from dex import prompt
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -69,7 +70,119 @@ def test_no_training_answer_quotes_a_leading_tilde() -> None:
             assert not nl2sh.QUOTED_TILDE.search(answer), answer
 
 
-def test_parser_checked_counts_match_shipped_pairs() -> None:
+def test_shipped_context_can_be_gathered_by_dex() -> None:
+    data = TRAINING / "data"
+    rendered = {}
+    for path in [*(data / "parts").glob("*.jsonl"), data / "eval-pins.jsonl"]:
+        for line in path.read_text().splitlines():
+            pair = json.loads(line)
+            if pair["ctx"]:
+                request = pair["text"]
+                gathered, _ = nl2sh.render_context(request, pair["context_facts"])
+                assert gathered == pair["ctx"], (request, pair["ctx"])
+                key = (pair["template_id"], prompt.user(request, gathered))
+                rendered[key] = gathered
+
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            record = json.loads(line)
+            user = record["messages"][1]["content"]
+            if not user.startswith("<request>"):
+                assert (record["meta"]["template_id"], user) in rendered, user
+
+
+def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    data = TRAINING / "data"
+    (tmp_path / "eval-pins.jsonl").write_bytes((data / "eval-pins.jsonl").read_bytes())
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    observed = nl2sh.merge(nl2sh.load_tools())
+    for name in ("train.jsonl", "eval.jsonl"):
+        assert (tmp_path / name).read_bytes() == (data / name).read_bytes()
+    expected = json.loads((data / "build_report.json").read_text())
+    del observed["built_at"], expected["built_at"]
+    assert observed == expected
+
+
+@pytest.mark.parametrize("invalid", ["dropped", "missing-template", "missing-row", "failed"])
+def test_merge_rejects_invalid_eval_pin(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, invalid: str
+) -> None:
+    pin = json.loads((TRAINING / "data/eval-pins.jsonl").read_text().splitlines()[0])
+    name, tid = pin["tool"], pin["template_id"]
+    tools = nl2sh.load_tools({name})
+    if invalid == "missing-template":
+        tools[name]["templates"] = []
+    (tmp_path / "eval-pins.jsonl").write_text(json.dumps(pin))
+    (tmp_path / f"{name}.jsonl").write_text(
+        json.dumps(dict(pin, validation="fail"))
+        if invalid == "failed"
+        else json.dumps(pin)
+        if invalid == "missing-template"
+        else ""
+    )
+    (tmp_path / f"{name}.summary.json").write_text(
+        json.dumps({"dropped_templates": {tid: "parser rejected"} if invalid == "dropped" else {}})
+    )
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
+
+    with pytest.raises(ValueError, match=r"(?s)Update eval-pins.jsonl deliberately") as error:
+        nl2sh.merge(tools)
+    assert tid in str(error.value)
+    assert ("template dropped" in str(error.value)) == (invalid == "dropped")
+    assert not (tmp_path / "eval.jsonl").exists()
+    assert not (tmp_path / "train.jsonl").exists()
+
+
+def test_no_shipped_row_belongs_to_a_dropped_template() -> None:
+    data = TRAINING / "data"
+    report = json.loads((data / "build_report.json").read_text())
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            meta = json.loads(line)["meta"]
+            assert meta["template_id"] not in report["per_tool"][meta["tool"]]["dropped_templates"]
+
+
+def test_shipped_sampled_values_are_visible() -> None:
+    data = TRAINING / "data"
+    templates = {t["id"]: t for tool in nl2sh.load_tools().values() for t in tool["templates"]}
+    evidenced = set()
+    for path in [*(data / "parts").glob("*.jsonl"), data / "eval-pins.jsonl"]:
+        for line in path.read_text().splitlines():
+            pair = json.loads(line)
+            template = templates[pair["template_id"]]
+            assert nl2sh.pair_fits(template, pair), pair
+            evidenced.add((pair["template_id"], nl2sh.user_text(pair), pair["cmd"]))
+
+    for name in ("train.jsonl", "eval.jsonl"):
+        for line in (data / name).read_text().splitlines():
+            record = json.loads(line)
+            _, user, answer = record["messages"]
+            assert (record["meta"]["template_id"], user["content"], answer["content"]) in evidenced
+
+
+def test_synthetic_context_uses_runtime_gating_and_lists() -> None:
+    facts = {
+        "local_file": ["notes.txt", "z.csv", "a.parquet", "sub/nested.csv", ".hidden.csv"],
+        "k8s_namespace": ["batch"],
+        "airflow_dag": ["z", "a", "_ignored"],
+    }
+    lines, visible = nl2sh.render_context("kubectl airflow parquet", facts)
+    assert lines == [
+        "kubectl context is default",
+        "Kubernetes namespace is batch",
+        "Airflow DAGs here: a cleanup_logs z",
+        "Working directory contains: a.parquet z.csv README.md notebooks/ notes.txt",
+    ]
+    assert ("local_file", "sub/nested.csv") not in visible
+    assert ("local_file", ".hidden.csv") not in visible
+    assert ("airflow_dag", "_ignored") not in visible
+    assert nl2sh.render_context("show me something", facts) == ([], set())
+
+
+def test_parser_checked_counts_match_shipped_pairs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     data = TRAINING / "data"
     report = json.loads((data / "build_report.json").read_text())["per_tool"]
     splits = {
@@ -80,6 +193,11 @@ def test_parser_checked_counts_match_shipped_pairs() -> None:
     }
     shipped = Counter(row["tool"] for rows in splits.values() for row in rows)
     readme = (TRAINING / "README.md").read_text()
+    generated_readme = tmp_path / "README.md"
+    generated_readme.write_text(readme)
+    monkeypatch.setattr(nl2sh, "ROOT", tmp_path)
+    nl2sh.write_readme_counts(nl2sh.load_tools())
+    assert generated_readme.read_text() == readme
     table = readme.split("## Counts\n", 1)[1].split("\n## ", 1)[0]
     header, _, *entries = [
         [field.strip() for field in line.strip("|").split("|")]
@@ -433,11 +551,24 @@ def test_usage_depth_counts_command_words() -> None:
 
 
 @pytest.mark.parametrize(
-    "heading", ["Available Commands:", "Commands:", "Basic Commands (Beginner):"]
+    "heading",
+    [
+        "Available Commands:",
+        "Commands:",
+        "Basic Commands (Beginner):",
+        "Main Commands",
+        "Available Commands",
+    ],
 )
 def test_subcommand_headings_of_cobra_docker_and_kubectl(heading: str) -> None:
     assert nl2sh.HAS_SUBCOMMANDS.search(f"Usage:\n  x [command]\n\n{heading}\n  ls  List\n")
     assert not nl2sh.HAS_SUBCOMMANDS.search("Usage:\n  x run [flags] IMAGE\n\nFlags:\n  --rm\n")
+
+
+def test_subcommand_headings_ignore_flags_and_prose() -> None:
+    assert not nl2sh.HAS_SUBCOMMANDS.search("  --show  Show Commands\n")
+    assert not nl2sh.HAS_SUBCOMMANDS.search("Run this tool to list available Commands\n")
+    assert not nl2sh.HAS_SUBCOMMANDS.search("Run this tool to list available commands\n")
 
 
 def test_check_docs_rejects_local_file_urls(
@@ -780,7 +911,7 @@ def test_context_fixes_destructive_scope() -> None:
             'FILE=orders.CSV && head "$FILE"',
             'FILE=data.csv && head "$FILE"',
             "load data from a CSV",
-            (True, False),
+            (False, False),
         ),
         (
             'FILE=orders.csv && head "$FILE"',
@@ -799,6 +930,18 @@ def test_context_fixes_destructive_scope() -> None:
             'FILE=staging.csv && head "$FILE"',
             "load staging data from a CSV",
             (False, False),
+        ),
+        (
+            'FILE=result.JSON && head "$FILE"',
+            'FILE=metrics.json && head "$FILE"',
+            "read metrics from a JSON file",
+            (False, False),
+        ),
+        (
+            'FILE=orders.TSV && head "$FILE"',
+            'FILE=orders-report.tsv && head "$FILE"',
+            "read orders from a TSV file",
+            (True, False),
         ),
         ("curl --request POST url", "curl -X POST url", "", (True, False)),
         ("curl --request GET url", "curl -X POST url", "", (False, False)),
