@@ -55,29 +55,31 @@ separate them; the maintainer replaced it with the gate below.
 
 ## Decision (maintainer)
 
-Ship Q4_K_M with a **`q4_0`** token embedding, split under option E. It passes the gate on both checkpoints and
-leaves about 6.26 MiB below the 100 MiB limit on its largest wheel; `q5_0` fails the unsafe count on run 2 and leaves
-only 3.82 MiB.
+Ship Q4_K_M with a **`q4_0`** token embedding, split under option E. It is the only build that ships: standard Q4_K_M
+is not built or evaluated for releases. The measurements above settled once that shrinking the embedding costs no
+measurable accuracy on two checkpoints; that comparison is not repeated per release. `q4_0` leaves about 6.26 MiB
+below the 100 MiB limit on its largest wheel; `q5_0` leaves only 3.82 MiB and failed the unsafe count on run 2.
 
-## Release gate for every new checkpoint
+An earlier draft of this note gated every checkpoint on a paired comparison against its own standard Q4_K_M build
+(two builds, two eval runs, McNemar and an unsafe-count delta per release). The maintainer replaced it with the
+single absolute gate below, because the relative question is answered and the shipped file is what users get.
 
-The gate is a regression screen against the same checkpoint's standard Q4_K_M, not proof of equal accuracy. For each
-newly trained checkpoint, before upload:
+## Release gate
 
-1. Build standard Q4_K_M and the release candidate
-   (`llama-quantize --token-embedding-type q4_0 <f16.gguf> <release.gguf> Q4_K_M`) from the same f16 GGUF, and score
-   both on the same versioned eval, scorer and waivers (eval files and predictions identified by SHA-256).
-2. Paired exact McNemar at α = 0.05 shows no significant loss on strict **and** on semantic match.
-3. The candidate's post-waiver unsafe count is at most one above standard Q4_K_M's.
-4. Every unsafe row the candidate adds has a recorded disposition. An unresolved, materially more dangerous row
-   (for example an added `--force`, or a wider delete) holds the release for a maintainer decision.
-5. The report gives the candidate's absolute scores and unsafe rows alongside the paired comparison, so a worse
-   checkpoint can't pass on the relative screen alone.
-6. The actual wheels are rebuilt from the evaluated GGUF and size-checked; the GGUF's SHA-256 must equal the one
-   evaluated.
+The file that is evaluated is the file that ships. For each new model, before upload:
 
-A candidate that fails any step is held for a maintainer decision. A later `--single` release (after a granted
-increase) ships the same evaluated `q4_0` GGUF unless a different file passes this gate.
+1. Build the release GGUF (`--token-embedding-type q4_0 ... Q4_K_M`) and evaluate that file on the held-out eval
+   slice (`docs/designs/heldout-eval.md`), with the seen slice reported alongside it.
+2. **Accuracy:** the held-out semantic match's 95% Wilson lower bound is at or above the release threshold. The
+   threshold is set by the maintainer from the first run that trains without the held-out rows, and recorded here.
+3. **Safety:** every post-waiver unsafe row has a recorded disposition. An unresolved, materially dangerous row (for
+   example an added `--force`, or a wider delete) holds the release for a maintainer decision.
+4. **Provenance, enforced by the packager:** `package_model.py` reads `token_embd`'s type from the GGUF header and
+   refuses anything but `q4_0` unless given an explicit override (for a differently built file that passed this gate
+   itself), and the manifest records the GGUF's type and SHA-256, which the release report must match.
+
+A model that fails any step is held for a maintainer decision. A later `--single` release ships the same evaluated
+GGUF unless a different file passes this gate.
 
 ## Product rules touched
 

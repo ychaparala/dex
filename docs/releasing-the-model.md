@@ -16,11 +16,11 @@ $LLAMA_CPP/build/bin/llama-quantize --token-embedding-type q4_0 \
     training/outputs/dex-f16.gguf training/outputs/dex-release.gguf Q4_K_M
 ```
 
-Before packaging, the checkpoint must pass the release gate in that note: score standard Q4_K_M and
-`dex-release.gguf` from the same f16 GGUF on the same eval, and record every new unsafe row's disposition. Package
-exactly the GGUF that was evaluated (compare its SHA-256). `--quant` below only labels the manifest; it doesn't
-select or check the embedding type, so the release notes record the `llama-quantize` command, the llama.cpp revision
-and `llama-gguf-split --version`.
+Before packaging, the model must pass the release gate in that note: evaluate `dex-release.gguf` itself on the
+held-out eval slice against the recorded threshold, and record every unsafe row's disposition. `package_model.py`
+refuses a GGUF whose token embedding isn't `q4_0` and writes the GGUF's SHA-256 into the manifest; the release report
+must show the same hash. The release notes record the `llama-quantize` command, the llama.cpp revision and
+`llama-gguf-split --version`.
 
 ## Build
 

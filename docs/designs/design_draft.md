@@ -336,7 +336,7 @@ The model packages ship wheels only, never an sdist.
 **Decision (maintainer):** B, with E as the first release. PyPI considers an increase only for a project that already
 has a release under the limit, so v0 ships the split parts, and later versions may ship the single file once an
 increase is granted. The standard Q4_K_M's tied token embedding is one tensor over 100 MiB, which `gguf-split` can't
-cut, so the release GGUF is Q4_K_M with a `q4_0` token embedding, gated per release against the standard build;
+cut, so the release GGUF is Q4_K_M with a `q4_0` token embedding, evaluated and gated as shipped;
 see `model-under-pypi-limit.md`. The build is `training/package/package_model.py` and the steps are in
 `docs/releasing-the-model.md`.
 

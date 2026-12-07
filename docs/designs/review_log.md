@@ -179,3 +179,9 @@ quantization or packaging.
 | P6 | §11.2 blurred eligibility for an increase with approval. | Fixed: PyPI considers a request only once an under-limit release exists and decides case by case; the useful split release comes first. |
 | P7 | Untested embedding types and the tied-head tradeoff weren't distinguished from measurements. | Fixed: `q4_1`, `iq4_nl` and `q5_1` are marked untested and `q5_1`'s fit is an estimate; the note explains why the output head can't stay Q8_0 alone. |
 | P8 | The user-visible section omitted rule 1 and the install footprint. | Fixed: the note states what the install adds, that inference is offline and suggestions still go through the safety checks, and that the prompt contract is unchanged. |
+
+After the review the maintainer simplified the gate from P3 and P4: the per-release paired comparison against a
+standard Q4_K_M build is dropped. Only the `q4_0` build is evaluated, on the held-out slice, against an absolute
+threshold the maintainer records from the first held-out run, with every unsafe row dispositioned; the packager checks
+the embedding type and records the GGUF hash. P3's and P4's points about manual triage, absolute scores and
+evaluating the exact shipped file carry over.
