@@ -49,29 +49,233 @@ _REMOVE_SUBCOMMANDS = (
     r"|snow\s+stage\s+remove"
 )
 
-# Interpreters that run a file or a process substitution.
-_RUNNERS = "sh|bash|zsh|python3?|perl|ruby|node"
-# A command word in command position: at the start of the line or after a separator, a
-# quote or a brace, past sudo/command/exec/env and any directory. Unlike _START, a space
-# alone doesn't make a command position, so `ls bash <(...)` isn't a shell running it.
-_COMMAND = (
-    r"(?:^|[;&|(){}`\"'\n])\s*(?:(?:[\w.-]*/)*(?:sudo|command|exec|env|nohup)\s+)*(?:[\w.-]*/)*"
-)
-
-# Download-then-run and rsync deletes are checked on shell words rather than with a
-# regex: a lookahead that captures a file name and looks for it again rescans the line
-# from every curl and turns quadratic or worse. The lexer below is one linear pass. It
-# keeps quoting (so "my data.json" is one word) and splits commands at ; & | ( ) and
-# newlines. A word that still holds a space or separator once unquoted (`bash -c '...'`,
-# `ssh host "..."`) is lexed again as commands of its own, down to _NESTING levels.
-_LEX = re.compile(
-    r"""(?P<sep>[;&|()\n])|(?P<space>[^\S\n]+)|\\\n|\\(?P<esc>.)|\\$"""
-    r"""|'(?P<single>[^']*)'?|"(?P<double>(?:[^"\\]|\\.)*)"?|(?P<bare>[^\s;&|()'"\\]+)""",
+# Download-then-run, shells fed from a download, and rsync deletes are checked on shell
+# words rather than with regexes: a lookahead that captures a file name and looks for it
+# again rescans the line from every curl and turns quadratic or worse. _lex reads a line
+# once, left to right. It keeps quoting (so "my data.json" is one word), splits commands
+# at ; & | ( ) and newlines, and sets aside redirections, here-documents and here-strings.
+# Only text that runs is read again as commands: $(...), `...` and <(...) bodies, the
+# string of sh -c, eval, su -c and ssh host, and a here-document a shell reads. Quoted
+# text that is only data (printf '...', echo, cat <<'EOF') is never a command.
+_TOKEN = re.compile(
+    r"(?P<space>[^\S\n]+)"
+    r"|(?P<bare>[^\s;&|()<>'\"\\$`]+)"
+    r"|(?P<sep>[;&|()\n][;&|()\s]*)"
+    r"|(?P<single>'[^']*'?)"
+    r"|(?P<dquote>\")"
+    r"|(?P<cont>\\\n)"
+    r"|(?P<esc>\\.?)"
+    r"|(?P<csub>\$\()"
+    r"|(?P<tick>`)"
+    r"|(?P<herestr>\d*<<<)"
+    r"|(?P<heredoc>\d*<<-?)"
+    r"|(?P<psub>[<>]\()"
+    r"|(?P<dup>\d*[<>]&(?:\d+-?|-))"
+    r"|(?P<redir>\d*(?:&>>?|>>|>\||<>|[<>]&?))"
+    r"|(?P<dollar>\$)",
     re.S,
 )
-_DOUBLE_ESCAPE = re.compile(r"""\\([\\"$`\n])""")
-_SPLITS = re.compile(r"[\s;&|()]")
+# Inside double quotes: text up to a closing quote or a substitution.
+_DQUOTE_TEXT = re.compile(r"""(?:[^"\\$`]|\\.|\$(?!\())*""", re.S)
+_DQUOTE_ESCAPE = re.compile(r"""\\([\\"$`\n])""")
+# Inside $(...) or <(...): skip quoted text and count parentheses to find the close.
+_PAREN = re.compile(
+    r"""[^()'"\\`]+|'[^']*'?|"(?:[^"\\]|\\.)*"?|`(?:[^`\\]|\\.)*`?|\\.?|[()]""", re.S
+)
+_TICK_BODY = re.compile(r"(?:[^`\\]|\\.)*", re.S)
+# Substitutions an unquoted here-document still expands.
+_BODY_SUBST = re.compile(r"\\.|\$\(|`", re.S)
+_DOT_SLASHES = re.compile(r"(?:\./)*")
 _NESTING = 3
+
+
+# Small classes rather than NamedTuple: importing typing is too slow for the request path.
+class _Command:
+    """One command of a line.
+
+    Its words, the substitution bodies it runs ($(...), `...`, <(...)), the
+    here-documents and here-strings on its input, and its < redirection targets.
+    """
+
+    __slots__ = ("inputs", "stdin", "subs", "words")
+
+    def __init__(
+        self,
+        words: tuple[str, ...],
+        subs: tuple[str, ...],
+        stdin: tuple[str, ...],
+        inputs: tuple[str, ...],
+    ) -> None:
+        self.words = words
+        self.subs = subs
+        self.stdin = stdin
+        self.inputs = inputs
+
+
+def _close(text: str, pos: int) -> int:
+    """The index just past the ) that closes a ( before pos (or the end of the text)."""
+    depth = 1
+    while pos < len(text):
+        m = _PAREN.match(text, pos)
+        if m is None:  # unreachable: every character matches an alternative
+            break
+        pos = m.end()
+        if m[0] == "(":
+            depth += 1
+        elif m[0] == ")":
+            depth -= 1
+            if not depth:
+                return pos
+    return pos
+
+
+def _inner(raw: str) -> str:
+    """The body of a $(...), <(...) or `...` word."""
+    body = raw[1:] if raw.startswith("`") else raw[2:]
+    return body[:-1] if body.endswith(("`", ")")) else body
+
+
+def _body_subs(body: str) -> list[str]:
+    """The $(...) and `...` bodies an unquoted here-document expands."""
+    subs: list[str] = []
+    for m in _BODY_SUBST.finditer(body):
+        if m[0] == "$(":
+            subs.append(body[m.end() : _close(body, m.end()) - 1])
+        elif m[0] == "`":
+            subs.append(_TICK_BODY.match(body, m.end())[0])  # type: ignore[index]
+    return subs
+
+
+@lru_cache(maxsize=64)
+def _lex(text: str) -> tuple[_Command, ...]:
+    """Split a line into commands of unquoted words."""
+    # Lists stay open until the end: a here-document body arrives after its command ends.
+    commands: list[tuple[list[str], list[str], list[str], list[str]]] = []
+    words: list[str] = []
+    subs: list[str] = []
+    stdin: list[str] = []
+    inputs: list[str] = []
+    word: list[str] = []
+    started = quoted = False  # a word is open (even an empty quoted one); it has quoting
+    target = ""  # what the next word is: a redirection target, a here-string, a delimiter
+    heredocs: list[tuple[str, bool, bool, list[str], list[str]]] = []
+
+    def end_word() -> None:
+        nonlocal word, started, quoted, target
+        if started:
+            value = "".join(word)
+            if target.startswith("heredoc"):
+                # Any quoting in the delimiter means the body is taken literally.
+                heredocs.append((value, quoted, target == "heredoc-", stdin, subs))
+            elif target == "<<<":
+                stdin.append(value)
+            elif target == "<":
+                inputs.append(value)
+            elif not target:
+                words.append(value)
+            target = ""
+        word, started, quoted = [], False, False
+
+    def end_command() -> None:
+        nonlocal words, subs, stdin, inputs
+        end_word()
+        if words or subs or stdin or inputs:
+            commands.append((words, subs, stdin, inputs))
+            words, subs, stdin, inputs = [], [], [], []
+
+    pos, n = 0, len(text)
+    while pos < n:
+        m = _TOKEN.match(text, pos)
+        if m is None:  # unreachable: every character matches an alternative
+            break
+        kind, token, pos = m.lastgroup, m[0], m.end()
+        if kind == "bare" or kind == "dollar":
+            word.append(token)
+            started = True
+        elif kind == "space":
+            end_word()
+        elif kind == "sep":
+            end_command()
+            if heredocs and "\n" in token:
+                pos = _read_heredocs(text, m.start() + token.index("\n") + 1, heredocs)
+        elif kind == "single":
+            word.append(token[1:-1] if token.endswith("'") and len(token) > 1 else token[1:])
+            started = quoted = True
+        elif kind == "dquote":
+            while pos < n:
+                part = _DQUOTE_TEXT.match(text, pos)
+                if part is None:  # unreachable: the pattern matches the empty string
+                    break
+                word.append(_DQUOTE_ESCAPE.sub(lambda e: "" if e[1] == "\n" else e[1], part[0]))
+                pos = part.end()
+                if pos >= n or text[pos] == '"':
+                    pos += 1
+                    break
+                pos = _substitution(text, pos, word, subs)
+            started = quoted = True
+        elif kind == "esc":
+            word.append(token[1:])
+            started = quoted = True
+        elif kind == "csub" or kind == "tick":
+            pos = _substitution(text, m.start(), word, subs)
+            started = True
+        elif kind == "psub":
+            end_word()
+            pos = _close(text, pos)
+            raw = text[m.start() : pos]
+            subs.append(_inner(raw))
+            word.append(raw)
+            started = True
+            end_word()
+        elif kind != "cont":  # a redirection: the next word is its target
+            if started and not quoted and "".join(word).isdigit():
+                word, started = [], False  # 2>file: the 2 is the redirection's
+            end_word()
+            if kind == "herestr":
+                target = "<<<"
+            elif kind == "heredoc":
+                target = "heredoc-" if token.endswith("-") else "heredoc"
+            elif kind == "redir":
+                target = "<" if token.lstrip("0123456789") in ("<", "<&") else ">"
+    end_command()
+    return tuple(_Command(tuple(w), tuple(s), tuple(i), tuple(r)) for w, s, i, r in commands)
+
+
+def _substitution(text: str, start: int, word: list[str], subs: list[str]) -> int:
+    """Add the $(...) or `...` at start to the word; return the index past it."""
+    if text.startswith("`", start):
+        end = _TICK_BODY.match(text, start + 1).end()  # type: ignore[union-attr]
+        end = min(end + 1, len(text))
+    else:
+        end = _close(text, start + 2)
+    raw = text[start:end]
+    subs.append(_inner(raw))
+    word.append(raw)
+    return end
+
+
+def _read_heredocs(
+    text: str, pos: int, heredocs: list[tuple[str, bool, bool, list[str], list[str]]]
+) -> int:
+    """Read the pending here-document bodies from pos; return the index past them."""
+    for delimiter, quoted, tabs, stdin, subs in heredocs:
+        lines: list[str] = []
+        while pos < len(text):
+            end = text.find("\n", pos)
+            end = len(text) if end < 0 else end
+            line = text[pos:end]
+            pos = end + 1
+            if (line.lstrip("\t") if tabs else line) == delimiter:
+                break
+            lines.append(line)
+        body = "\n".join(lines)
+        stdin.append(body)
+        if not quoted:
+            subs.extend(_body_subs(body))
+    heredocs.clear()
+    return min(pos, len(text))
+
+
 # Words that come before the command they run.
 _WRAPPERS = frozenset(
     {"sudo", "doas", "command", "exec", "env", "nohup", "time", "nice", "!", "{",
@@ -81,60 +285,111 @@ _WRAPPER_VALUES = frozenset({"-u", "-g", "-h", "-p", "-C", "-D", "-r", "-t", "-U
 # Short options whose value follows (attached, or as the next word), and the output ones.
 _CURL_VALUES = frozenset("AbcCdDeEFHKmoPQrtTuUwxXyYz")
 _WGET_VALUES = frozenset("aABDeiIloOPQRtTUwX")
+_SSH_VALUES = frozenset("BbcDEeFIiJLlmOopQRSWw")
+_SHELLS = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
 _PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
-# Per interpreter: short-option letters that mean no script file follows (-c code), and
-# options that take the next word as their value.
-_INTERPRETERS: dict[str, tuple[str, frozenset[str]]] = {
-    "python": ("cm", frozenset({"-W", "-X", "-Q"})),
-    "perl": ("eE", frozenset({"-I", "-M", "-m"})),
-    "ruby": ("e", frozenset({"-I", "-r", "-C"})),
-    "node": ("ep", frozenset({"-r", "--require", "--import", "--loader", "--eval", "--print"})),
-}
-_SHELLS = frozenset({"sh", "bash", "zsh", "source", "."})
-_SHELL_VALUES = frozenset({"--rcfile", "--init-file"})
-_SYNC = re.compile(r"(?<!\w)r?sync(?!\w)")
-_SYNC_DELETE = re.compile(r"--(?:del(?:ete[\w-]*)?|remove-source-files)(?:=.*)?", re.S)
 
 
-@lru_cache(maxsize=32)
-def _lex(text: str) -> tuple[tuple[str, ...], ...]:
-    """Split a line into commands of unquoted words."""
-    commands: list[tuple[str, ...]] = []
-    words: list[str] = []
-    word: list[str] = []
-    quoted = False
-    for m in _LEX.finditer(text):
-        kind = m.lastgroup
-        if kind in ("sep", "space", None):
-            if m[0] in ("\\\n", "\\"):
-                continue
-            if word or quoted:
-                words.append("".join(word))
-                word, quoted = [], False
-            if kind == "sep" and words:
-                commands.append(tuple(words))
-                words = []
-        elif kind == "double":
-            word.append(_DOUBLE_ESCAPE.sub(lambda e: "" if e[1] == "\n" else e[1], m[kind]))
-            quoted = True
+class _Interpreter:
+    """How an interpreter reads its options.
+
+    What starts an option, the short-option letters and long options that give code in
+    place of a script (-c, -e), and the options that take the next word as their value.
+    """
+
+    __slots__ = ("inline", "inline_options", "signs", "values")
+
+    def __init__(
+        self, signs: str, inline: str, inline_options: frozenset[str], values: frozenset[str]
+    ) -> None:
+        self.signs = signs
+        self.inline = inline
+        self.inline_options = inline_options
+        self.values = values
+
+
+_INTERPRETERS = {
+    "shell": _Interpreter("-+", "c", frozenset(), frozenset({"--rcfile", "--init-file"})),
+    "source": _Interpreter("", "", frozenset(), frozenset()),
+    "python": _Interpreter(
+        "-", "cm", frozenset(), frozenset({"-W", "-X", "-Q", "--check-hash-based-pycs"})
+    ),
+    "perl": _Interpreter("-", "eE", frozenset(), frozenset({"-I", "-M", "-m"})),
+    "ruby": _Interpreter(
+        "-",
+        "e",
+        frozenset(),
+        frozenset({"-I", "-r", "-C", "-E", "--encoding", "--external-encoding",
+                   "--internal-encoding", "--enable", "--disable"}),
+    ),
+    "node": _Interpreter(
+        "-",
+        "ep",
+        frozenset({"--eval", "--print"}),
+        frozenset({"-r", "--require", "--import", "--loader", "--experimental-loader",
+                   "--input-type", "-C", "--conditions", "--title", "--env-file",
+                   "--inspect-port", "--redirect-warnings", "--report-dir",
+                   "--report-directory", "--report-filename", "--icu-data-dir",
+                   "--openssl-config", "--tls-cipher-list", "--diagnostic-dir",
+                   "--heapsnapshot-signal", "--watch-path", "--experimental-default-type"}),
+    ),
+}  # fmt: skip
+
+
+class _Run:
+    """How an interpreter invocation runs code.
+
+    Its first operand (a script, or the code when inline), whether that is -c / -e code,
+    and whether it reads its input (no script and no code).
+    """
+
+    __slots__ = ("inline", "operand", "reads_stdin")
+
+    def __init__(self, operand: str, inline: bool, reads_stdin: bool) -> None:
+        self.operand = operand
+        self.inline = inline
+        self.reads_stdin = reads_stdin
+
+
+def _base(word: str) -> str:
+    return word.rpartition("/")[2]
+
+
+def _run(tool: str, args: tuple[str, ...]) -> _Run | None:
+    """How an interpreter invocation runs code, or None if tool isn't one."""
+    if tool in _SHELLS:
+        kind = "shell"
+    elif tool in ("source", "."):
+        kind = "source"
+    else:
+        kind = "python" if _PYTHON.fullmatch(tool) else tool
+    spec = _INTERPRETERS.get(kind)
+    if spec is None:
+        return None
+    inline = stdin = False
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            i += 1
+            break
+        if len(arg) < 2 or arg[0] not in spec.signs:
+            break
+        i += 1
+        if arg in spec.values:
+            i += 1
+        elif arg in spec.inline_options:
+            inline = True
+        elif arg.startswith("--"):
+            continue
         else:
-            word.append(m[kind])
-            quoted = quoted or kind == "single"
-    if word or quoted:
-        words.append("".join(word))
-    if words:
-        commands.append(tuple(words))
-    return tuple(commands)
-
-
-def _commands(text: str, depth: int = 0) -> Iterable[tuple[str, ...]]:
-    """Yield the line's commands in order, each nested command line before its host."""
-    for words in _lex(text):
-        if depth < _NESTING:
-            for word in words:
-                if _SPLITS.search(word):
-                    yield from _commands(word, depth + 1)
-        yield words
+            letters = arg[1:]
+            inline = inline or (arg[0] == "-" and any(c in spec.inline for c in letters))
+            stdin = stdin or (kind == "shell" and "s" in letters)
+            # bash -o errexit, -O extglob, +o posix: a set or shopt option name follows.
+            i += kind == "shell" and ("o" in letters or "O" in letters)
+    operand = args[i] if i < len(args) else ""
+    return _Run(operand, inline, stdin or (not inline and not operand))
 
 
 def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
@@ -142,7 +397,7 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     i, wrapped = 0, False
     while i < len(words):
         word = words[i]
-        if word in _WRAPPERS:
+        if _base(word) in _WRAPPERS:
             i, wrapped = i + 1, True
         elif wrapped and word.startswith("-"):
             i += 2 if word in _WRAPPER_VALUES else 1
@@ -153,11 +408,70 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     return "", ()
 
 
+class _Step:
+    """A command that runs, with its command word, arguments and interpreter reading."""
+
+    __slots__ = ("args", "command", "name", "run", "tool")
+
+    def __init__(
+        self, command: _Command, name: str, tool: str, args: tuple[str, ...], run: _Run | None
+    ) -> None:
+        self.command = command
+        self.name = name
+        self.tool = tool
+        self.args = args
+        self.run = run
+
+
+def _executed(step: _Step) -> list[str]:
+    """Command lines a command runs, besides its substitutions."""
+    tool, args, run = step.tool, step.args, step.run
+    if tool in _SHELLS and run is not None:
+        if run.inline:
+            return [run.operand]
+        return list(step.command.stdin) if run.reads_stdin else []
+    if tool == "eval":
+        return [" ".join(args)]
+    if tool == "su":
+        for i, arg in enumerate(args):
+            if arg in ("-c", "--command") and i + 1 < len(args):
+                return [args[i + 1]]
+            if arg.startswith("--command="):
+                return [arg.partition("=")[2]]
+        return []
+    if tool == "ssh":
+        i = 0
+        while i < len(args) and args[i].startswith("-"):
+            i += 2 if len(args[i]) == 2 and args[i][1] in _SSH_VALUES else 1
+        return [" ".join(args[i + 1 :])] if i + 1 < len(args) else []
+    return []
+
+
+@lru_cache(maxsize=64)
+def _steps(text: str) -> tuple[_Step, ...]:
+    """The commands that run, in order: substitutions, the command, what it runs."""
+    steps: list[_Step] = []
+
+    def walk(line: str, depth: int) -> None:
+        for command in _lex(line):
+            if depth < _NESTING:
+                for sub in command.subs:
+                    walk(sub, depth + 1)
+            name, args = _invocation(command.words)
+            tool = _base(name)
+            step = _Step(command, name, tool, args, _run(tool, args))
+            steps.append(step)
+            if depth < _NESTING:
+                for executed in _executed(step):
+                    walk(executed, depth + 1)
+
+    walk(text, 0)
+    return tuple(steps)
+
+
 def _plain(path: str) -> str:
     """Drop leading ./ so `./f` and `f` compare equal."""
-    while path.startswith("./"):
-        path = path[2:]
-    return path
+    return path[_DOT_SLASHES.match(path).end() :]  # type: ignore[union-attr]
 
 
 def _url_name(url: str) -> str:
@@ -203,56 +517,67 @@ def _saved(tool: str, args: tuple[str, ...]) -> set[str]:
     return {_plain(f) for f in files} - {"", "-"}
 
 
-def _script(name: str, args: tuple[str, ...]) -> str:
-    """The file an interpreter runs ('' if it runs none or isn't one)."""
-    tool = name.rpartition("/")[2]
-    shell = tool in _SHELLS
-    kind = "python" if _PYTHON.fullmatch(tool) else tool
-    if not shell and kind not in _INTERPRETERS:
-        return ""
-    stops, takes_value = ("", _SHELL_VALUES) if shell else _INTERPRETERS[kind]
-    i = 0
-    while i < len(args):
-        arg = args[i]
-        if arg == "--":
-            return args[i + 1] if i + 1 < len(args) else ""
-        if len(arg) < 2 or arg[0] not in ("-+" if shell else "-"):
-            return arg
-        if arg in takes_value:
-            i += 2
-        elif arg.startswith("--"):
-            i += 1
-        elif any(letter in stops for letter in arg[1:]):
-            return ""
-        else:
-            # bash -o errexit, -O extglob, +o posix: a set or shopt option name follows.
-            i += 2 if shell and ("o" in arg or "O" in arg) else 1
-    return ""
+def _downloads(line: str) -> bool:
+    """Whether a command line starts with curl or wget."""
+    for command in _lex(line):
+        return _base(_invocation(command.words)[0]) in ("curl", "wget")
+    return False
 
 
 def _download_and_run(text: str) -> bool:
     """Whether a file curl or wget wrote is run later in the line.
 
     The run is the file as the command (`./f`, `/tmp/f`, also after chmod +x) or as the
-    script an interpreter in _RUNNERS, source or . is given. Names compare as whole
-    shell words, ignoring a leading ./.
+    script a shell, source, ., python, perl, ruby or node is given. Names compare as
+    whole shell words, ignoring a leading ./.
     """
     saved: set[str] = set()
-    for words in _commands(text):
-        name, args = _invocation(words)
-        tool = name.rpartition("/")[2]
-        if tool in ("curl", "wget"):
-            saved |= _saved(tool, args)
-        elif saved and (_plain(name) in saved or _plain(_script(name, args)) in saved):
+    for step in _steps(text):
+        if step.tool in ("curl", "wget"):
+            saved |= _saved(step.tool, step.args)
+        elif saved and (
+            _plain(step.name) in saved
+            or (step.run and not step.run.inline and _plain(step.run.operand) in saved)
+        ):
             return True
     return False
 
 
+def _process_substitution(text: str) -> bool:
+    """Whether an interpreter runs the output of curl or wget through <(...)."""
+    for step in _steps(text):
+        if step.run is not None:
+            sources = [*step.command.inputs, *([] if step.run.inline else [step.run.operand])]
+            if any(s.startswith("<(") and _downloads(_inner(s)) for s in sources):
+                return True
+    return False
+
+
+def _command_substitution(text: str) -> bool:
+    """Whether a shell -c or eval runs the output of curl or wget through $(...)."""
+    for step in _steps(text):
+        if step.tool in _SHELLS and step.run is not None and step.run.inline:
+            code = step.run.operand.strip()
+        elif step.tool == "eval":
+            code = " ".join(step.args).strip()
+        else:
+            continue
+        if code.startswith(("$(", "`")) and _downloads(_inner(code)):
+            return True
+    return False
+
+
+# Commands that print their arguments: a sync word there is data.
+_PRINTERS = frozenset({"echo", "printf", "print"})
+_SYNC_DELETE = re.compile(r"--(?:del(?:ete[\w-]*)?|remove-source-files)(?:=.*)?", re.S)
+
+
 def _sync_delete(text: str) -> bool:
-    """Whether an rsync or sync invocation passes a delete option."""
-    for words in _commands(text):
+    """Whether rsync, or a sync subcommand (aws s3 sync, azcopy sync), deletes."""
+    for step in _steps(text):
+        words = (step.name, *step.args)
         for i, word in enumerate(words):
-            if _SYNC.search(word):
+            if _base(word) in ("rsync", "sync") and (i == 0 or step.tool not in _PRINTERS):
                 if any(_SYNC_DELETE.fullmatch(arg) for arg in words[i + 1 :]):
                     return True
                 break
@@ -286,17 +611,8 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     ("download and run", ("curl", "wget"), _download_and_run),
-    (
-        "process substitution into a shell",
-        ("<(",),
-        rf"{_COMMAND}(?:{_RUNNERS}|source|\.)(?:\s+[-+][\w-]+)*\s*(?:<\s*)?<\(\s*(?:curl|wget)\b",
-    ),
-    (
-        "command substitution into a shell",
-        ("curl", "wget"),
-        rf"{_COMMAND}(?:sh|bash|zsh)\s+(?:[-+][\w-]+\s+)*-(?=\w*c)(?>\w+)\s*[\"']?(?:\$\(|`)"
-        r"\s*(?:curl|wget)\b",
-    ),
+    ("process substitution into a shell", ("<(",), _process_substitution),
+    ("command substitution into a shell", ("curl", "wget"), _command_substitution),
     ("sync --delete", ("sync",), _sync_delete),
     (
         "rclone sync, move or delete",
