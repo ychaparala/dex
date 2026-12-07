@@ -15,13 +15,25 @@ commands from train. `data/eval.jsonl` is byte-identical (SHA-256
 2. **Valid.** The pin matches a current part row whose validation is `ok` or `ok-some-versions` (`check_eval_pins`).
 3. **Unseen at scorer level.** No train answer equals the reference after `normalize`, and no train answer is a
    SEMANTIC match (`score_answer`) for the reference and its request. `merge` enforces both (`check_no_leak`).
+4. **Not reworded in train.** `merge` drops every train row of the same tool whose request shares at least half its
+   words with a held-out request (word-set Jaccard >= 0.5), so a near-duplicate phrasing such as jq's `json array
+   to jsonl` against the held-out `json array to ndjson / jsonl` can't stand in for the held-out request.
+
+## Data built from the old phrasings
+
+These numbers come from the committed parts, which predate #29's new phrasings: main merged #29 without
+regenerating `data/`. The rebuild needs every pinned tool environment (`setup-envs`) plus the aws, jq and duckdb
+validators, which the machine that made this PR doesn't have. A `build --refill` there passed the pin check but grew
+only the bash-checked tools and recorded no version checks, so it wasn't kept. `build_part` now restores the rows of
+both pin files, so a full `build` on a machine with the environments keeps every held-out pin, and `merge` then
+applies criteria 2 to 4. That rebuild, and this file's numbers after it, are left for a follow-up.
 
 ## Overlap with train
 
 Exact: some train answer equals the reference after `normalize`. Semantic: some train answer is a SEMANTIC match
 for the reference and its request (exact matches included).
 
-| Slice | Train before (5,733), exact | semantic | Train after (5,437), exact | semantic |
+| Slice | Train on main (5,733), exact | semantic | Train after (5,400), exact | semantic |
 | --- | ---: | ---: | ---: | ---: |
 | Seen (`eval.jsonl`, 228) | 212 | 214 | 211 | 213 |
 | Held-out (`eval-heldout.jsonl`, 128) | 128 (all were train rows) | 128 | **0** | **0** |
@@ -31,11 +43,11 @@ The one seen reference that left train is `CLUSTER_ID=j-2AXK7Q1ZB3TQ9 && aws emr
 
 ## Train delta
 
-Removals only: 296 lines of `train.jsonl` on main are gone and none were added (compared as multisets of raw JSONL
-lines). They are the 128 held-out rows and 168 rows that share an intent, request text or template instance with
-one. `merge` deduplicates prompts before it drops held-out rows, so a dropped row keeps its dedup slot and no
-duplicate prompt from a later part row takes its place in train. No template lost all its train rows (1,125
-templates in train before and after).
+Removals only: 333 lines of `train.jsonl` on main are gone and none were added (compared as multisets of raw JSONL
+lines). They are the 128 held-out rows, 168 rows that share an intent, request text or template instance with one,
+and 37 near-duplicate requests (criterion 4). The share of context rows is unchanged at 8.7% (500 of 5,733 on main,
+472 of 5,400 after). `merge` deduplicates prompts before it drops held-out rows, so a dropped row keeps its dedup slot and no
+duplicate prompt from a later part row takes its place in train. No template lost all its train rows.
 
 ## How the rows were chosen
 
@@ -72,47 +84,48 @@ One databricks and one snowflake-cli row are `bash -n` only too.
 
 ## Per tool
 
-| Tool | Held-out rows | Validators | Train before | Train after | Rows removed | Templates removed |
-| airbyte | 1 | bash 1 | 48 | 46 | 2 | 0 |
-| airflow | 8 | airflow-argparse 8 | 331 | 320 | 11 | 0 |
-| argo | 2 | argo-help-parse 2 | 105 | 103 | 2 | 0 |
-| astro | 4 | astro-help-parse 4 | 165 | 157 | 8 | 0 |
-| aws-core | 4 | aws-parse 4 | 184 | 173 | 11 | 0 |
-| aws-data | 5 | aws-parse 5 | 222 | 204 | 18 | 0 |
-| aws-emr | 7 | aws-parse 7 | 311 | 294 | 17 | 0 |
-| aws-s3 | 4 | aws-parse 4 | 186 | 173 | 13 | 0 |
-| azure | 2 | bash 2 | 106 | 104 | 2 | 0 |
-| clickhouse | 1 | bash 1 | 59 | 58 | 1 | 0 |
-| confluent | 5 | confluent-help-parse 5 | 233 | 220 | 13 | 0 |
-| csvkit | 2 | bash 2 | 97 | 93 | 4 | 0 |
-| curl | 6 | bash 4, jq-compile 2 | 243 | 231 | 12 | 0 |
-| dagster | 2 | bash 2 | 82 | 77 | 5 | 0 |
-| databricks | 6 | bash 1, databricks-help-parse 5 | 276 | 262 | 14 | 0 |
-| dbt | 6 | dbt-click 6 | 258 | 242 | 16 | 0 |
-| dlt | 2 | bash 2 | 69 | 65 | 4 | 0 |
-| docker | 2 | bash 2 | 89 | 83 | 6 | 0 |
-| duckdb | 6 | duckdb-sql-parse 6 | 269 | 251 | 18 | 0 |
-| flink | 2 | bash 2 | 91 | 86 | 5 | 0 |
-| gcloud | 5 | bash 5 | 224 | 216 | 8 | 0 |
-| helm | 2 | bash 2 | 72 | 68 | 4 | 0 |
-| jq | 3 | bash 3 | 130 | 125 | 5 | 0 |
-| kafka | 6 | bash 6 | 276 | 265 | 11 | 0 |
-| kcat | 2 | bash 2 | 109 | 107 | 2 | 0 |
-| kubectl | 4 | bash 4 | 161 | 155 | 6 | 0 |
-| meltano | 2 | bash 2 | 74 | 72 | 2 | 0 |
-| mysql | 0 | - | 67 | 67 | 0 | 0 |
-| prefect | 2 | bash 2 | 94 | 90 | 4 | 0 |
-| psql | 2 | bash 2 | 104 | 98 | 6 | 0 |
-| rclone | 2 | bash 2 | 59 | 51 | 8 | 0 |
-| rpk | 2 | rpk-help-parse 2 | 101 | 97 | 4 | 0 |
-| snowflake-cli | 4 | bash 1, snow-click 3 | 186 | 173 | 13 | 0 |
-| snowsql | 2 | bash 2 | 104 | 99 | 5 | 0 |
-| spark | 7 | bash 2, spark-submit-opts 5 | 295 | 276 | 19 | 0 |
-| sqlite3 | 2 | bash 2 | 70 | 64 | 6 | 0 |
-| terraform | 2 | bash 1, jq-compile 1 | 77 | 72 | 5 | 0 |
-| trino | 0 | - | 41 | 41 | 0 | 0 |
-| yq | 2 | bash 2 | 65 | 59 | 6 | 0 |
-| total | 128 | | 5733 | 5437 | 296 | 0 |
+| Tool | Held-out rows | Validators | Train on main | Train after | Rows removed | Of which near-duplicate | Templates removed |
+|---|---:|---|---:|---:|---:|---:|---:|
+| airbyte | 1 | bash 1 | 48 | 46 | 2 | 0 | 0 |
+| airflow | 8 | airflow-argparse 8 | 331 | 318 | 13 | 2 | 0 |
+| argo | 2 | argo-help-parse 2 | 105 | 101 | 4 | 2 | 0 |
+| astro | 4 | astro-help-parse 4 | 165 | 157 | 8 | 0 | 0 |
+| aws-core | 4 | aws-parse 4 | 184 | 172 | 12 | 1 | 0 |
+| aws-data | 5 | aws-parse 5 | 222 | 202 | 20 | 2 | 0 |
+| aws-emr | 7 | aws-parse 7 | 311 | 289 | 22 | 5 | 0 |
+| aws-s3 | 4 | aws-parse 4 | 186 | 171 | 15 | 2 | 0 |
+| azure | 2 | bash 2 | 106 | 104 | 2 | 0 | 0 |
+| clickhouse | 1 | bash 1 | 59 | 58 | 1 | 0 | 0 |
+| confluent | 5 | confluent-help-parse 5 | 233 | 219 | 14 | 1 | 0 |
+| csvkit | 2 | bash 2 | 97 | 91 | 6 | 2 | 0 |
+| curl | 6 | bash 4, jq-compile 2 | 243 | 231 | 12 | 0 | 0 |
+| dagster | 2 | bash 2 | 82 | 77 | 5 | 0 | 0 |
+| databricks | 6 | bash 1, databricks-help-parse 5 | 276 | 261 | 15 | 1 | 0 |
+| dbt | 6 | dbt-click 6 | 258 | 237 | 21 | 5 | 0 |
+| dlt | 2 | bash 2 | 69 | 65 | 4 | 0 | 0 |
+| docker | 2 | bash 2 | 89 | 83 | 6 | 0 | 0 |
+| duckdb | 6 | duckdb-sql-parse 6 | 269 | 248 | 21 | 3 | 0 |
+| flink | 2 | bash 2 | 91 | 86 | 5 | 0 | 0 |
+| gcloud | 5 | bash 5 | 224 | 215 | 9 | 1 | 0 |
+| helm | 2 | bash 2 | 72 | 67 | 5 | 1 | 0 |
+| jq | 3 | bash 3 | 130 | 125 | 5 | 0 | 0 |
+| kafka | 6 | bash 6 | 276 | 263 | 13 | 2 | 0 |
+| kcat | 2 | bash 2 | 109 | 107 | 2 | 0 | 0 |
+| kubectl | 4 | bash 4 | 161 | 155 | 6 | 0 | 0 |
+| meltano | 2 | bash 2 | 74 | 72 | 2 | 0 | 0 |
+| mysql | 0 | - | 67 | 67 | 0 | 0 | 0 |
+| prefect | 2 | bash 2 | 94 | 90 | 4 | 0 | 0 |
+| psql | 2 | bash 2 | 104 | 98 | 6 | 0 | 0 |
+| rclone | 2 | bash 2 | 59 | 51 | 8 | 0 | 0 |
+| rpk | 2 | rpk-help-parse 2 | 101 | 92 | 9 | 5 | 0 |
+| snowflake-cli | 4 | bash 1, snow-click 3 | 186 | 172 | 14 | 1 | 0 |
+| snowsql | 2 | bash 2 | 104 | 99 | 5 | 0 | 0 |
+| spark | 7 | bash 2, spark-submit-opts 5 | 295 | 275 | 20 | 1 | 0 |
+| sqlite3 | 2 | bash 2 | 70 | 64 | 6 | 0 | 0 |
+| terraform | 2 | bash 1, jq-compile 1 | 77 | 72 | 5 | 0 | 0 |
+| trino | 0 | - | 41 | 41 | 0 | 0 | 0 |
+| yq | 2 | bash 2 | 65 | 59 | 6 | 0 | 0 |
+| total | 128 |  | 5733 | 5400 | 333 | 37 | 0 |
 
 ## Rows changed after review
 

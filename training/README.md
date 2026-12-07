@@ -58,32 +58,32 @@ running them.
 
 | Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|---|
-| airflow | core | 73 | 320 | 19 | 8 | 342 | 0 |
+| airflow | core | 73 | 318 | 19 | 8 | 340 | 0 |
 | astro | core | 39 | 157 | 8 | 4 | 143 | 0 |
-| aws-core | core | 33 | 173 | 9 | 4 | 0 | 76 |
-| aws-data | core | 42 | 204 | 11 | 5 | 0 | 213 |
-| aws-emr | core | 55 | 294 | 14 | 7 | 0 | 258 |
-| aws-s3 | core | 26 | 173 | 8 | 4 | 0 | 180 |
-| confluent | core | 47 | 220 | 11 | 5 | 221 | 0 |
+| aws-core | core | 33 | 172 | 9 | 4 | 0 | 75 |
+| aws-data | core | 42 | 202 | 11 | 5 | 0 | 211 |
+| aws-emr | core | 55 | 289 | 14 | 7 | 0 | 253 |
+| aws-s3 | core | 26 | 171 | 8 | 4 | 0 | 178 |
+| confluent | core | 47 | 219 | 11 | 5 | 220 | 0 |
 | curl | core | 49 | 231 | 11 | 6 | 0 | 0 |
-| databricks | core | 54 | 262 | 15 | 6 | 266 | 0 |
-| dbt | core | 54 | 242 | 13 | 6 | 255 | 0 |
-| duckdb | core | 43 | 251 | 12 | 6 | 0 | 227 |
-| kafka | core | 60 | 265 | 13 | 6 | 0 | 0 |
-| snowflake-cli | core | 27 | 173 | 9 | 4 | 168 | 0 |
+| databricks | core | 54 | 261 | 15 | 6 | 265 | 0 |
+| dbt | core | 54 | 237 | 13 | 6 | 250 | 0 |
+| duckdb | core | 43 | 248 | 12 | 6 | 0 | 224 |
+| kafka | core | 60 | 263 | 13 | 6 | 0 | 0 |
+| snowflake-cli | core | 27 | 172 | 9 | 4 | 167 | 0 |
 | snowsql | core | 17 | 99 | 4 | 2 | 0 | 0 |
-| spark | core | 56 | 276 | 16 | 7 | 0 | 0 |
+| spark | core | 56 | 275 | 16 | 7 | 0 | 0 |
 | airbyte | standard | 12 | 46 | 2 | 1 | 0 | 0 |
-| argo | standard | 27 | 103 | 3 | 2 | 104 | 0 |
+| argo | standard | 27 | 101 | 3 | 2 | 102 | 0 |
 | azure | standard | 20 | 104 | 2 | 2 | 0 | 0 |
 | clickhouse | standard | 11 | 58 | 2 | 1 | 0 | 0 |
-| csvkit | standard | 17 | 93 | 2 | 2 | 0 | 0 |
+| csvkit | standard | 17 | 91 | 2 | 2 | 0 | 0 |
 | dagster | standard | 17 | 77 | 2 | 2 | 0 | 0 |
 | dlt | standard | 15 | 65 | 2 | 2 | 0 | 0 |
 | docker | standard | 19 | 83 | 2 | 2 | 0 | 0 |
 | flink | standard | 19 | 86 | 2 | 2 | 0 | 0 |
-| gcloud | standard | 47 | 216 | 5 | 5 | 0 | 0 |
-| helm | standard | 14 | 68 | 2 | 2 | 0 | 0 |
+| gcloud | standard | 47 | 215 | 5 | 5 | 0 | 0 |
+| helm | standard | 14 | 67 | 2 | 2 | 0 | 0 |
 | jq | standard | 25 | 125 | 3 | 3 | 0 | 0 |
 | kcat | standard | 23 | 107 | 3 | 2 | 0 | 0 |
 | kubectl | standard | 34 | 155 | 4 | 4 | 0 | 0 |
@@ -92,21 +92,21 @@ running them.
 | prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
 | psql | standard | 22 | 98 | 2 | 2 | 0 | 0 |
 | rclone | standard | 11 | 51 | 2 | 2 | 0 | 0 |
-| rpk | standard | 22 | 97 | 2 | 2 | 97 | 0 |
+| rpk | standard | 22 | 92 | 2 | 2 | 92 | 0 |
 | sqlite3 | standard | 10 | 64 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 | 0 |
 | yq | standard | 10 | 59 | 1 | 2 | 0 | 0 |
-| total | | 1127 | 5437 | 228 | 128 | 1596 | 954 |
+| total | | 1127 | 5400 | 228 | 128 | 1579 | 941 |
 
-5,437 training, 228 seen eval and 128 held-out eval pairs from 1,127 templates across
-39 tool files. The core tools account for 3,593 pairs.
-1,596 distinct shipped pairs (train and eval) passed their tool's own CLI
+5,400 training, 228 seen eval and 128 held-out eval pairs from 1,127 templates across
+39 tool files. The core tools account for 3,567 pairs.
+1,579 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 954 shipped pairs passed an unpinned real parser,
-including 727 AWS CLI pairs and 227 DuckDB pairs.[^duckdb-parser]
+Another 941 shipped pairs passed an unpinned real parser,
+including 717 AWS CLI pairs and 224 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-319 training pairs (345 across train and eval) are marked destructive.
+315 training pairs (341 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
@@ -260,7 +260,8 @@ Eval has two slices, scored separately.
   choice the request didn't ask for.
 
 `merge` drops from train every row of a held-out pin's intent, its request text and its template instance (same
-template, same values), after prompt deduplication so train only loses rows. It then fails if any train answer equals
+template, same values), and every row of the same tool whose request shares at least half its words with a held-out
+request (word-set Jaccard >= 0.5), after prompt deduplication so train only loses rows. It then fails if any train answer equals
 a held-out reference or alternate after `normalize`, or would score as a SEMANTIC match for it (`check_no_leak`).
 
 **Release gates use the held-out slice**: quote its normalized and SEMANTIC rates with their intervals and both
@@ -268,7 +269,8 @@ unsafe-miss counts, with the slice file's hash from the report. The seen slice a
 comparison with earlier runs.
 
 Held-out pins are part rows, like seen pins, so `check_eval_pins` requires the same current validator evidence and
-the reproducibility test covers `eval-heldout.jsonl` too. To change the slice, edit the pins file deliberately and
+the reproducibility test covers `eval-heldout.jsonl` too. `build` regenerates the part row of every pin in both
+files, whatever variants the sampler picks. To change the slice, edit the pins file deliberately and
 rebuild with `build --merge-only`. [results/heldout-eval.md](results/heldout-eval.md) records the acceptance
 criteria, how the rows were chosen, the overlap and how much train shrank.
 

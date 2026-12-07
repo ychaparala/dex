@@ -12,7 +12,8 @@ generalization.
 ## What the user sees
 
 Nothing at runtime: dex's output, prompt, context lines, reads, side effects and dependencies are unchanged. The
-shipped model is trained on 296 fewer rows (5,437 instead of 5,733), and every template keeps train rows.
+shipped model is trained on 333 fewer rows (5,400 instead of 5,733, before #29's new phrasings are built), and
+every template keeps train rows.
 Maintainers get a second eval file and per-slice `score` output.
 
 ## Product rules touched
@@ -40,16 +41,20 @@ flags). That needs a separate benchmark, because a template held out whole is al
    enforces it at every merge.
 3. **No scorer-level overlap with train.** No train answer equals the reference after `normalize`, and none is a
    SEMANTIC match (`score_answer`) for the reference and its request. `merge` fails otherwise (`check_no_leak`).
-4. **Train only loses rows.** Held-out rows are dropped after prompt deduplication, so no new row enters train.
+4. **Not reworded in train.** `merge` drops every train row of the same tool whose request has word-set Jaccard
+   >= 0.5 with a held-out request (37 rows on the current parts), so a near-duplicate phrasing can't stand in for it.
+5. **Train only loses rows.** Held-out rows are dropped after prompt deduplication, so no new row enters train.
 
 ## Design
 
 - A pins file `data/eval-heldout-pins.jsonl` lists part rows, and `merge` emits them to `data/eval-heldout.jsonl`.
 - `merge` drops from train each held-out pin's intent, request text and template instance (template plus values),
-  then runs the no-leak check.
+  and near-duplicate requests, then runs the no-leak check.
+- `build_part` restores the rows of every `eval*-pins.jsonl`, so a full rebuild, whatever variants the sampler picks,
+  still produces each seen and held-out pin's part row before `merge` filters train.
 - `eval.jsonl` stays as the "seen" slice.
 - `predict` runs both slices.
-- `score` scores exactly the slices a predictions file covers. Each block names its slice file, and after PR #36 each
+- `score` scores exactly the slices a predictions file covers. Each block names its slice file, and with PR #36 each
   block also prints that file's SHA-256 and the predictions' SHA-256, so a report identifies the exact slice files it
   scored. A combined line follows. `--compare` requires both files to cover the same slices.
 
@@ -62,4 +67,4 @@ flags). That needs a separate benchmark, because a template held out whole is al
    saw, so it mostly measures the base model's prior, and every held-out template is lost from train. Rejected for
    this gate; it fits a separate benchmark.
 3. **Hold out template instances (chosen).** The model has seen the command shape with other values and must apply
-   it to new values the request names. Costs about 2.3 train rows per eval row and keeps the old eval comparable.
+   it to new values the request names. Costs about 2.6 train rows per eval row and keeps the old eval comparable.

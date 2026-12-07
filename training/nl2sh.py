@@ -67,6 +67,7 @@ SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
 EXTRA_ROWS = 2  # context and resampled-value rows per template beyond one row per phrasing
 EVAL_TARGET = 240
+NEAR_DUPLICATE = 0.5  # word-set Jaccard at which a train request counts as a held-out request reworded
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
 SEED = 20261126
 
@@ -903,9 +904,8 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
             seen.add(user_text(p).lower())
     # Eval pins point at generated rows, so every pinned row is generated even when new phrasings or a new
     # budget change which variants the sampler picks.
-    pins_file = DATA / "eval-pins.jsonl"
     pinned_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    if pins_file.exists():
+    for pins_file in sorted(DATA.glob("eval*-pins.jsonl")):  # seen and held-out pins
         for line in pins_file.read_text().splitlines():
             pin = json.loads(line)
             if pin["tool"] == name:
@@ -1064,6 +1064,10 @@ def instance(row: dict[str, Any]) -> tuple[str, str, str]:
     return row["tool"], row["template_id"], json.dumps(row["values"], sort_keys=True)
 
 
+def word_set(text: str) -> set[str]:
+    return set(re.findall(r"\w+", text.lower()))
+
+
 def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
     """Fail the merge when a train answer would score as a held-out reference: equal after normalization, or a
     SEMANTIC match for that reference's request."""
@@ -1118,6 +1122,9 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         held_out = {(p["tool"], p["template_id"], p["intent_idx"]) for p in heldout}
         heldout_requests = {p["text"].lower() for p in heldout}
         instances = {instance(p) for p in heldout}
+        heldout_words = defaultdict(list)
+        for p in heldout:
+            heldout_words[p["tool"]].append(word_set(p["text"]))
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
@@ -1129,7 +1136,9 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             # Dedup first, so a held-out row keeps its slot and train only loses rows, never gains a duplicate.
             seen.add(key)
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held_out
-                    or p["text"].lower() in heldout_requests or instance(p) in instances):
+                    or p["text"].lower() in heldout_requests or instance(p) in instances
+                    or any(len(w & (t := word_set(p["text"]))) >= NEAR_DUPLICATE * len(w | t)
+                           for w in heldout_words[p["tool"]])):
                 continue
             train.append(p)
         check_no_leak(train, heldout)

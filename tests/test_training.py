@@ -477,12 +477,11 @@ def test_build_part_validates_each_command_once_per_version(
     assert tuple(count[tool] for count in current) == tuple(len(rows) * flag for flag in expected)
 
 
+@pytest.mark.parametrize("pins_file", ["eval-pins.jsonl", "eval-heldout-pins.jsonl"])
 def test_build_part_always_generates_pinned_eval_rows(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pins_file: str
 ) -> None:
-    pins = [
-        json.loads(line) for line in (TRAINING / "data/eval-pins.jsonl").read_text().splitlines()
-    ]
+    pins = [json.loads(line) for line in (TRAINING / "data" / pins_file).read_text().splitlines()]
     pin = next(p for p in pins if p["kind"] != "plain")
     tool = pin["tool"]
     cfg = dict(nl2sh.load_tools()[tool], versions=[])
@@ -656,6 +655,8 @@ def _heldout_parts(tmp_path: Path, leak: bool) -> None:
             "show b",
             "b",
         ),  # loses the dedup to the row above, so it must not take its place
+        ("t-d", 0, "list the b", "e"),  # near-duplicate request (word Jaccard 2/3): leaves train
+        ("t-d", 1, "list all the e", "e"),  # word Jaccard 1/5: stays in train
     ]
     pairs = [
         dict(base, template_id=t, intent_idx=i, text=text, values={"X": x},
@@ -686,10 +687,13 @@ def test_merge_keeps_heldout_commands_out_of_train(
 
     _heldout_parts(tmp_path, leak=False)
     report = nl2sh.merge({"t": {}})
-    assert (report["train"], report["eval"], report["eval_heldout"]) == (1, 1, 1)
+    assert (report["train"], report["eval"], report["eval_heldout"]) == (2, 1, 1)
     assert report["per_tool"]["t"]["eval_heldout"] == 1
     train = [json.loads(line) for line in (tmp_path / "train.jsonl").read_text().splitlines()]
-    assert [row["messages"][2]["content"] for row in train] == ['X=d && ls "$X"']
+    assert sorted(row["messages"][1]["content"] for row in train) == [
+        "<request>\nlist all the e\n</request>",
+        "<request>\nshow d\n</request>",
+    ]
     assert "list b" in (tmp_path / "eval-heldout.jsonl").read_text()
 
 
