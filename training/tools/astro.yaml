@@ -361,7 +361,7 @@ templates:
   - astro bash scheduler
   - how do i get a shell in the astro scheduler?
   - the scheduler container, not a new one
-  - inspect installed packages in astro
+  - open a scheduler shell so i can look at installed packages
   vars: []
   body: astro dev bash --scheduler
   destructive: false
@@ -563,7 +563,7 @@ templates:
   - show the config of an astro deployment
   - describe deployment as yaml
   - get deployment details
-  - astro inspect {DEPLOYMENT_ID}
+  - astro deployment inspect {DEPLOYMENT_ID} for its settings
   - how is astro deployment {DEPLOYMENT_ID} configured?
   - i need the full astro deployment config
   - everything, not one key

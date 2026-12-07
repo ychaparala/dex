@@ -151,7 +151,7 @@ templates:
   - check i can connect to snowflake
   - verify connection {CONN} works
   - snow connection test
-  - snow connection test {CONN}
+  - check snow can log in with connection {CONN}
   - does snow connection {CONN} work?
   - i need to verify i can reach snowflake with {CONN}
   - test, don't run a query
@@ -668,7 +668,7 @@ templates:
   - show files in a snowflake git repository
   - snow git list-files
   - browse the repo stage
-  - snow git list-files main
+  - snow git list-files on the main branch
   - what files are on main in {REPO}?
   - i need the files of a snowflake git repo
   - list files, don't fetch

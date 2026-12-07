@@ -132,7 +132,7 @@ templates:
   - spark-submit local with driver memory
   - give my local spark run more memory
   - spark-submit local[{CORES}] --driver-memory {DRIVER_MEM}
-  - how do i run {APP_PY} locally on {CORES} cores with {DRIVER_MEM} driver memory?
+  - how do i test {APP_PY} on my laptop using {CORES} threads and {DRIVER_MEM} for the driver?
   - i need local spark limited in cores and memory
   - fixed cores and memory, not all of them
   - my laptop freezes when spark uses every core

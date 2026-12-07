@@ -100,7 +100,7 @@ templates:
       - how do i add access keys for profile {PROFILE}?
       - i need a new aws profile with keys and region
       - keys, not sso
-      - set up credentials for the service account
+      - set up credentials for the {PROFILE} service account profile
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, personal], ctx: aws_profile}
     body: aws configure --profile "$PROFILE"

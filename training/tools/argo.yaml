@@ -74,7 +74,7 @@ templates:
   - run an argo workflow from a yaml file
   - argo submit
   - start a workflow from this manifest
-  - argo submit {FILE}
+  - argo submit the spec in {FILE}
   - how do i run the argo workflow in {FILE}?
   - i need {FILE} submitted to argo in {NAMESPACE}
   - submit and return, don't watch

@@ -323,7 +323,7 @@ templates:
   - query a folder of parquet files
   - total rows over a glob
   - duckdb count {GLOB}
-  - how many rows are in all files matching {GLOB}?
+  - how many records does {GLOB} add up to?
   - i need one row count over many parquet files
   - a total across files, not per file
   - check the whole folder of parquet loaded

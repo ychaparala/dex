@@ -161,7 +161,7 @@ templates:
       - grab this object from the bucket
       - pull a file down from s3
       - s3 cp down {KEY}
-      - how do i download s3://{BUCKET}/{KEY}?
+      - how do i pull s3://{BUCKET}/{KEY} down to my machine?
       - i need one object copied here
       - one file down, not a sync
       - download the report at {KEY} from the bucket
@@ -388,7 +388,7 @@ templates:
       - aws s3 mb
       - set up a fresh bucket
       - s3 mb {BUCKET}
-      - how do i create bucket {BUCKET} in {REGION}?
+      - how do i make a new s3 bucket called {BUCKET} located in {REGION}?
       - i need a new s3 bucket
       - make a bucket, don't delete one
       - set up a bucket for the new project

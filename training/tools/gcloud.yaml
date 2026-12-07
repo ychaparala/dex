@@ -268,8 +268,8 @@ templates:
       - what dataproc clusters are running
       - show my dataproc clusters
       - gcloud dataproc clusters list
-      - dataproc clusters {REGION}
-      - which dataproc clusters exist in {REGION}?
+      - dataproc inventory for {REGION}
+      - list every dataproc cluster in {REGION}, whatever its state
       - i need my dataproc clusters
     vars:
       - {name: REGION, default: us-central1, samples: [us-central1, europe-west1, asia-southeast1]}

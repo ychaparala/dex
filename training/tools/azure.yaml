@@ -404,7 +404,7 @@ templates:
       - did my data factory run succeed
       - az datafactory pipeline-run show
       - get the state of a data factory pipeline run
-      - az datafactory run status {RUN_ID}
+      - az datafactory pipeline-run show for run id {RUN_ID}
       - did data factory run {RUN_ID} succeed?
       - i need the status of one adf run
       - status of a run, don't start one

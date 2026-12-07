@@ -288,8 +288,8 @@ templates:
   - csv to parquet using clickhouse
   - transform file formats with clickhouse-local
   - rewrite a csv as parquet
-  - clickhouse local csv to parquet
-  - how do i convert {FILE} to parquet with clickhouse local?
+  - "clickhouse local: turn a headered csv file into parquet"
+  - how can clickhouse local rewrite {FILE} as a parquet file?
   - i need {FILE} rewritten as {OUT_FILE} with clickhouse
   - convert the format with clickhouse local, don't load it anywhere
   - shrink a big csv into parquet using clickhouse

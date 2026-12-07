@@ -531,6 +531,153 @@ def test_refill_build_keeps_every_pinned_eval_row(
     assert wanted and wanted <= rows
 
 
+def _pin_tool(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pins: dict[str, list[str]]
+) -> tuple[dict[str, Any], Any]:
+    """A one-template tool with a budget of 3 rows, and pins of `pin {X}` in the named files."""
+    template = {
+        "id": "toy.echo",
+        "intents": ["one {X}", "two {X}", "pin {X}"],
+        "vars": [{"name": "X", "default": "A", "samples": ["A"]}],
+        "body": 'echo "$X"',
+    }
+    cfg = {"tool": "toy", "binaries": ["echo"], "target_pairs": 3, "templates": [template]}
+    for fname, values in pins.items():
+        (tmp_path / fname).write_text(
+            "".join(json.dumps(_toy_row(template, 2, value)) + "\n" for value in values)
+        )
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    monkeypatch.setattr(nl2sh, "EXTRA_ROWS", 0)
+
+    class Val:
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            return "bash", "ok", None
+
+    return cfg, Val()
+
+
+def _toy_row(
+    template: dict[str, Any], intent_idx: int, value: str, tid: str = "toy.echo"
+) -> dict[str, Any]:
+    values = {"X": value}
+    return {
+        "tool": "toy",
+        "template_id": tid,
+        "intent_idx": intent_idx,
+        "text": template["intents"][intent_idx].replace("{X}", value),
+        "ctx": [],
+        "cmd": nl2sh.assemble(template["vars"], values, template["body"]),
+        "values": values,
+        "kind": "plain",
+        "destructive": False,
+    }
+
+
+def _part_texts(tmp_path: Path) -> list[str]:
+    return [
+        json.loads(line)["text"] for line in (tmp_path / "parts/toy.jsonl").read_text().splitlines()
+    ]
+
+
+@pytest.mark.parametrize("pins_file", ["eval-pins.jsonl", "eval-heldout-pins.jsonl"])
+def test_refill_keeps_pins_outside_the_budget(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pins_file: str
+) -> None:
+    # `pin A` is also sampled; `pin B` is not. Neither may take an ordinary row's place.
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {pins_file: ["A", "B"]})
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    assert _part_texts(tmp_path) == ["one A", "two A", "pin A", "pin B"]
+    # a second refill retains all four: the retained pins still don't count against the budget
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    assert _part_texts(tmp_path) == ["one A", "two A", "pin A", "pin B"]
+
+
+def test_a_sampled_pin_does_not_use_up_the_budget(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {})
+    template = cfg["templates"][0]
+    template["vars"][0]["samples"] = ["A", "C"]
+    cfg["target_pairs"] = 4
+    # pin the `pin {X}` row the sampler itself generates, so it collides with a sampled candidate
+    sampled = nl2sh.expand_template(template, cfg, 4, nl2sh.stable_rng("toy.echo"))
+    pin = next(row for row in sampled if row["intent_idx"] == 2)
+    pin_row = _toy_row(template, 2, pin["values"]["X"])
+    (tmp_path / "eval-pins.jsonl").write_text(json.dumps(pin_row) + "\n")
+    for _ in range(2):  # a refill into an empty cache, then one that keeps the earlier part
+        nl2sh.build_part("toy", cfg, val, refill=True)
+        texts = _part_texts(tmp_path)
+        assert pin_row["text"] in texts
+        assert len(texts) - 1 == 4, texts
+
+
+def test_refill_drops_an_ordinary_row_that_hides_a_pin(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"]})
+    template = cfg["templates"][0]
+    # same prompt as the pin, from another template with another command
+    other = {**template, "id": "toy.other", "body": 'printf "$X"'}
+    cfg["templates"] = [other, template]
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "parts/toy.jsonl").write_text(
+        json.dumps(
+            {**_toy_row(other, 2, "B", "toy.other"), "validator": "bash", "validation": "ok"}
+        )
+        + "\n"
+    )
+    (tmp_path / "parts/toy.summary.json").write_text("{}")
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    rows = [json.loads(line) for line in (tmp_path / "parts/toy.jsonl").read_text().splitlines()]
+    hits = [(row["template_id"], row["cmd"]) for row in rows if row["text"] == "pin B"]
+    assert hits == [("toy.echo", nl2sh.assemble(template["vars"], {"X": "B"}, template["body"]))]
+
+
+def test_build_part_rejects_two_pins_of_one_instance(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"]})
+    # another phrasing (intent 0) of the same template with the same values is the same instance
+    other = _toy_row(cfg["templates"][0], 0, "B")
+    (tmp_path / "eval-heldout-pins.jsonl").write_text(json.dumps(other) + "\n")
+    with pytest.raises(
+        ValueError, match=re.escape("eval-pins.jsonl:1 and eval-heldout-pins.jsonl:1 pin the same")
+    ):
+        nl2sh.build_part("toy", cfg, val)
+
+
+def test_lint_flags_phrasings_near_a_heldout_request(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # the pin holds out `pin B` (intent 2); `pin {X} now` rewords it, so merge would drop its rows
+    cfg, _ = _pin_tool(monkeypatch, tmp_path, {"eval-heldout-pins.jsonl": ["B"]})
+    template = cfg["templates"][0]
+    template["intents"] = [*template["intents"], "pin {X} now"]
+    template["vars"][0]["samples"] = ["B"]
+    errs = nl2sh.heldout_near_duplicates({"toy": cfg})
+    assert len(errs) == 1 and "toy.echo intent 3 ('pin {X} now')" in errs[0], errs
+    # a new rendering of a grandfathered phrasing is checked again, whichever way the entry names it
+    monkeypatch.setattr(
+        nl2sh,
+        "NEAR_DUPLICATE_GRANDFATHERED",
+        {("toy.echo", "pin B now", "pin B"), ("toy.echo", "pin {X} now", "pin B")},
+    )
+    template["vars"][0]["samples"] = ["B extra"]
+    errs = nl2sh.heldout_near_duplicates({"toy": cfg})
+    assert len(errs) == 1 and "'pin B extra now' is a near-duplicate" in errs[0], errs
+    template["vars"][0]["samples"] = ["B"]
+    # an entry exempts one rendered request, and only from the held-out request it collided with
+    entry = ("toy.echo", "pin B now")
+    monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "another request")})
+    assert len(nl2sh.heldout_near_duplicates({"toy": cfg})) == 1
+    monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "pin B")})
+    assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
+    template["intents"][3] = "echo the value {X} back to me"
+    assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
+
+
 def test_predict_asks_for_greedy_uncached_completions(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

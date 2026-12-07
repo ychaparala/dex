@@ -293,7 +293,7 @@ templates:
   - remove a redpanda topic
   - rpk topic delete
   - drop this topic
-  - rpk delete topic
+  - remove a topic using rpk
   - how do i delete a topic in redpanda?
   - i want {TOPIC} gone from redpanda
   - delete the whole redpanda topic, not just its config

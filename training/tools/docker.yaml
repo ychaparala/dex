@@ -177,7 +177,7 @@ templates:
       - how do i open psql in the postgres container?
       - i need a psql prompt inside {CONTAINER}
       - psql inside docker, not on my host
-      - check the tables in the local docker postgres
+      - open a psql prompt in the local docker postgres
     vars:
       - {name: CONTAINER, default: pg, samples: [pg, postgres, db-1]}
     body: docker exec -it "$CONTAINER" psql -U postgres

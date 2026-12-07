@@ -326,8 +326,8 @@ templates:
       - state of an athena query execution
       - check whether my athena query succeeded
       - athena query status
-      - athena state {QID}
-      - has athena query {QID} finished?
+      - is the athena job {QID} still going or done
+      - has my athena run {QID} finished yet or is it still going?
       - i need the state of an athena query
       - poll the athena query in a script
     vars:
@@ -344,7 +344,7 @@ templates:
       - how much data did my athena query scan
       - get athena query stats and output location
       - athena get-query-execution
-      - athena get-query-execution {QID}
+      - raw athena get-query-execution output for {QID}
       - how much data did athena query {QID} scan?
       - i need full details of an athena query
       - the athena bill jumped, check the query stats
@@ -730,7 +730,7 @@ templates:
       - get items by partition key from dynamo
       - dynamodb query on the primary key
       - look up records for one key in dynamodb
-      - dynamodb query pk {PK}
+      - dynamodb key lookup with partition key {PK}
       - which items in {TABLE} have pk {PK}?
       - i need records for one partition key
       - query by key, don't scan

@@ -263,7 +263,7 @@ templates:
   - confluent cluster describe {CLUSTER_ID}
   - what's the bootstrap endpoint of confluent cluster {CLUSTER_ID}?
   - i need confluent cluster details
-  - configure a client against confluent cloud
+  - i need the cluster endpoint to configure a client against confluent cloud
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>

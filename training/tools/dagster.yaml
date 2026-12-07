@@ -219,7 +219,7 @@ templates:
   - run one partition of an asset
   - dg launch an asset partition
   - backfill a single day of {ASSET}
-  - dg launch {ASSET} --partition {PARTITION}
+  - dg launch one partition of an asset
   - how do i run {ASSET} for {PARTITION} only?
   - i need one partition of {ASSET} materialized
   - one partition, not the whole asset

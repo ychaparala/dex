@@ -175,7 +175,7 @@ templates:
   - dbt run on {TARGET}
   - run models in a different environment
   - use target {TARGET} for this run
-  - dbt run --target {TARGET}
+  - dbt run against the {TARGET} output
   - how do i run dbt against {TARGET}?
   - i need models built in {TARGET}
   - target {TARGET}, not my default
@@ -247,7 +247,7 @@ templates:
   - speed up dbt run with more parallelism
   - dbt run using {THREADS} threads
   - set thread count for this run
-  - dbt run --threads {THREADS}
+  - dbt run with the --threads flag set to {THREADS}
   - how do i make dbt run use {THREADS} threads?
   - i need a faster dbt run
   - more threads, same models
@@ -419,7 +419,7 @@ templates:
   - run tests on all tables of source {SOURCE}
   - dbt test a source
   - check source data quality for {SOURCE}
-  - dbt test source:{SOURCE}
+  - dbt test with a source:{SOURCE} selector
   - how do i test the {SOURCE} source tables?
   - i need source data checked
   - a source, not a model
@@ -833,7 +833,7 @@ templates:
   - freshness for one source only
   - is the {SOURCE} source up to date
   - dbt source freshness for a single source
-  - dbt freshness source:{SOURCE}
+  - dbt source freshness --select source:{SOURCE}
   - is the {SOURCE} source fresh?
   - i need freshness for one source
   - one source, not all

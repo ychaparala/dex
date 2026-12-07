@@ -367,7 +367,7 @@ templates:
   - start job {JOB_ID} and block until done
   - run-now a databricks job
   - databricks run-now {JOB_ID} wait
-  - how do i run databricks job {JOB_ID} and wait for it?
+  - how do i trigger databricks job {JOB_ID} and block until it ends?
   - i need job {JOB_ID} run until it finishes
   vars:
   - name: JOB_ID
@@ -633,7 +633,7 @@ templates:
   - get cluster config
   - what state is cluster {CLUSTER_ID} in
   - describe a databricks cluster
-  - databricks clusters get {CLUSTER_ID}
+  - databricks clusters get {CLUSTER_ID} as json
   - how is databricks cluster {CLUSTER_ID} configured?
   - check the runtime of a cluster
   vars:
@@ -653,7 +653,7 @@ templates:
   - turn on a terminated databricks cluster
   - boot up the cluster
   - start cluster {CLUSTER_ID} and wait until running
-  - databricks clusters start {CLUSTER_ID}
+  - databricks clusters start {CLUSTER_ID} again
   - how do i turn databricks cluster {CLUSTER_ID} back on?
   - i need a terminated cluster started
   - the notebook needs its cluster running
@@ -674,7 +674,7 @@ templates:
   - stop a databricks cluster
   - shut down the cluster to save money
   - clusters delete (terminate) {CLUSTER_ID}
-  - databricks clusters delete {CLUSTER_ID}
+  - databricks clusters delete to stop {CLUSTER_ID} for now
   - how do i stop databricks cluster {CLUSTER_ID}?
   - i need a cluster terminated but kept
   - terminate, not permanent delete
@@ -696,7 +696,7 @@ templates:
   - remove a cluster for good
   - purge the cluster definition
   - delete cluster permanently so it can't be restarted
-  - databricks permanent-delete {CLUSTER_ID}
+  - databricks clusters permanent-delete wipes {CLUSTER_ID} for good
   - how do i remove databricks cluster {CLUSTER_ID} for good?
   - i need a cluster definition purged
   - permanent, not just terminate
