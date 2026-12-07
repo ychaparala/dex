@@ -270,9 +270,9 @@ templates:
     intents:
       - render chart {CHART} locally with {VALUES_FILE} without installing
       - see the manifests a helm chart would produce
-      - helm template to stdout and page it
+      - helm template to stdout
       - dry render the kubernetes yaml for a chart
-      - helm template {RELEASE} | less
+      - helm template {RELEASE}
       - what manifests would {CHART} produce with {VALUES_FILE}?
       - i need the chart rendered locally
       - render without installing
@@ -281,7 +281,7 @@ templates:
       - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
       - {name: CHART, default: apache-airflow/airflow, samples: [apache-airflow/airflow, ./charts/etl]}
       - {name: VALUES_FILE, default: values.yaml, samples: [values-prod.yaml, values-dev.yaml], ctx: local_file}
-    body: helm template "$RELEASE" "$CHART" -f "$VALUES_FILE" | less
+    body: helm template "$RELEASE" "$CHART" -f "$VALUES_FILE"
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_template.md
     verified: docs
