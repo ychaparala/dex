@@ -50,7 +50,7 @@ remediate, then code.
 ## Standards
 
 - Run the checks in CONTRIBUTING.md before you push: ruff (lint and format), mypy strict, bandit, pytest with
-  coverage (90% minimum) and pre-commit. CI runs them on Linux and macOS for Python 3.11 to 3.15.
+  coverage (90% minimum) and pre-commit. CI runs them on Linux and macOS for Python 3.11 and 3.15, the oldest and newest supported.
 - Commit with the name and email of the existing commits. No AI attribution anywhere: no
   co-author trailers or "generated with" lines in commits, pull requests, comments or code.
 - Open a pull request for every change. Only the maintainer merges.
