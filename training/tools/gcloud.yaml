@@ -121,6 +121,7 @@ templates:
       - how do i make gcloud use {PROJECT}?
       - i need the default project changed
       - set the project, don't list them
+      - switch gcloud to another project
     vars:
       - {name: PROJECT, default: <project-id>, samples: [acme-analytics, data-platform-dev, etl-prod-4821], ctx: gcp_project}
     body: gcloud config set project "$PROJECT"

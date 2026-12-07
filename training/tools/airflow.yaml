@@ -562,6 +562,8 @@ templates:
   - i need {TASK_REGEX} and its downstream tasks cleared
   - clear the task plus downstream for one date
   - task {TASK_REGEX} was wrong, rerun it and all tasks that depend on it
+  - clear one task and everything after it for a single day
+  - airflow clear with downstream, just that task's chain
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: TASK_REGEX, default: ^transform_sales$, samples: [^extract_orders$, ^stage_]}
@@ -623,6 +625,7 @@ templates:
   - i need a backfill preview
   - dry run, don't create runs
   - check the backfill before starting it
+  - airflow backfill preview only, create no dag runs
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: FROM_DATE, default: '2025-01-01', samples: ['2025-02-01', '2024-10-01']}
@@ -734,6 +737,8 @@ templates:
   - i need an airflow connection deleted
   - delete, not test
   - the old database was retired
+  - remove a stored airflow connection by its id
+  - delete connection {CONN_ID} from airflow's metadata db
   vars:
   - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
   body: airflow connections delete "$CONN_ID"
@@ -1067,6 +1072,8 @@ templates:
   - what would cleaning before {TIMESTAMP} remove?
   - i need a db clean preview
   - check the purge size first
+  - "airflow metadata db: dry run purging old rows"
+  - how many old airflow records would a clean remove
   vars:
   - {name: TIMESTAMP, default: '2025-01-01', samples: ['2024-06-30', '2025-03-01']}
   body: airflow db clean --clean-before-timestamp "$TIMESTAMP" --dry-run

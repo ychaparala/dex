@@ -110,6 +110,7 @@ templates:
   - i need {TAP} added to meltano.yml
   - add an extractor, not a loader
   - start pulling data from github with meltano
+  - plug {TAP} into my meltano project as a source
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano add "$TAP"
@@ -128,6 +129,8 @@ templates:
   - i need {TARGET} in my meltano project
   - add a loader, not an extractor
   - send the meltano data to postgres, add the target
+  - plug {TARGET} into my meltano project as the destination
+  - register a new loader plugin with meltano, not a database command
   vars:
   - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano add "$TARGET"

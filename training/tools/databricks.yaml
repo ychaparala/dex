@@ -347,6 +347,7 @@ templates:
   - i need a job's settings as json
   - the definition, not its runs
   - check which cluster job {JOB_ID} uses
+  - show a databricks job's settings
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -369,6 +370,8 @@ templates:
   - databricks run-now {JOB_ID} wait
   - how do i trigger databricks job {JOB_ID} and block until it ends?
   - i need job {JOB_ID} run until it finishes
+  - run a databricks job by id
+  - start a workspace job right away
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -486,6 +489,7 @@ templates:
   - databricks list-runs {JOB_ID} --limit {LIMIT}
   - what were the last {LIMIT} runs of job {JOB_ID}?
   - one job's runs, not active ones
+  - recent runs of a databricks job
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -636,6 +640,7 @@ templates:
   - databricks clusters get {CLUSTER_ID} as json
   - how is databricks cluster {CLUSTER_ID} configured?
   - check the runtime of a cluster
+  - show a databricks cluster's config
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -657,6 +662,7 @@ templates:
   - how do i turn databricks cluster {CLUSTER_ID} back on?
   - i need a terminated cluster started
   - the notebook needs its cluster running
+  - turn on a databricks cluster
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -679,6 +685,7 @@ templates:
   - i need a cluster terminated but kept
   - terminate, not permanent delete
   - stop paying for an idle cluster
+  - stop a databricks cluster, not an emr one
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -1252,6 +1259,7 @@ templates:
   - how do i turn sql warehouse {WAREHOUSE_ID} on?
   - start a warehouse, not a cluster
   - the dashboard can't load, the warehouse is off
+  - start a databricks sql warehouse
   vars:
   - name: WAREHOUSE_ID
     default: <warehouse-id>

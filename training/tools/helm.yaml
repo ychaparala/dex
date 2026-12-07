@@ -215,6 +215,8 @@ templates:
       - how do i remove release {RELEASE}?
       - i need a helm release deleted from {NAMESPACE}
       - uninstall the release, not roll it back
+      - take a release off the cluster with helm
+      - "helm: delete one release from namespace {NAMESPACE}"
     vars:
       - {name: RELEASE, default: <release>, samples: [airflow-test, kafka-ui]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}

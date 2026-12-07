@@ -310,6 +310,7 @@ templates:
       - i need a preview of an s3 sync
       - dry run, upload nothing
       - check the sync before running it on prod
+      - what would aws s3 sync push to the bucket, upload nothing
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}

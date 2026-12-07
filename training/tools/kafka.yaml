@@ -1027,6 +1027,8 @@ templates:
   - kafka reset offsets earliest dry run
   - what would rewinding {GROUP} to the start of {TOPIC} do?
   - plan reprocessing before applying it
+  - "dry run: where would {GROUP} start if rewound to earliest"
+  - kafka-consumer-groups preview of a reset to the beginning
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1054,6 +1056,7 @@ templates:
   - i need the group rewound for real
   - execute, not a dry run
   - reprocess everything after fixing the bug
+  - apply a reset to the earliest offset for one consumer group
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1107,6 +1110,7 @@ templates:
   - where would {GROUP} land if rewound to {DATETIME}?
   - i need a preview of a time based reset
   - check offsets before replaying since {DATETIME}
+  - "preview only: rewind a group to a timestamp without applying"
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1135,6 +1139,8 @@ templates:
   - how do i replay {TOPIC} for {GROUP} from {DATETIME}?
   - i need the group rewound to a timestamp
   - reprocess everything since the bad deploy at {DATETIME}
+  - rewind consumer group {GROUP} on {TOPIC} to {DATETIME} for real
+  - apply a to-datetime reset for one consumer group
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

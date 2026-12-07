@@ -232,6 +232,7 @@ templates:
   - i need {JOB_ID} cancelled right away
   - cancel without a savepoint, not stop
   - the job is stuck, abort it
+  - cancel a running flink job, no savepoint
   vars:
   - name: JOB_ID
     default: <job-id>
@@ -251,6 +252,8 @@ templates:
   - shut the job down cleanly, savepoint goes to {SAVEPOINT_DIR}
   - stop with a savepoint, don't drain
   - stop the job with a savepoint before an upgrade
+  - stop a running flink job and keep a savepoint
+  - "flink: savepoint then stop, not cancel"
   vars:
   - name: SAVEPOINT_DIR
     default: s3://my-bucket/flink/savepoints

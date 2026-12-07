@@ -112,6 +112,8 @@ templates:
   - i need an interactive psql session on {PG_DB}
   - separate host, user and db flags, not a uri
   - log into the local postgres by hand
+  - open a postgres shell on {PG_HOST} as {PG_USER} with psql
+  - psql into the {PG_DB} database, not mysql
   vars:
   - name: PG_HOST
     default: localhost
@@ -578,6 +580,8 @@ templates:
   - i need the db replaced with what's in {DUMP_FILE}
   - drop existing objects then restore, not a plain restore
   - roll the database back to the backup, overwriting current tables
+  - restore a postgres custom-format dump over existing tables with pg_restore
+  - pg_restore with clean, not a mysql import
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
