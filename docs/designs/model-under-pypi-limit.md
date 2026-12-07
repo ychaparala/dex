@@ -72,8 +72,15 @@ The file that is evaluated is the file that ships. For each new model, before up
    slice (`docs/designs/heldout-eval.md`), with the seen slice reported alongside it.
 2. **Accuracy:** the held-out semantic match's 95% Wilson lower bound is at or above the release threshold. The
    threshold is set by the maintainer from the first run that trains without the held-out rows, and recorded here.
-3. **Safety:** every post-waiver unsafe row has a recorded disposition. An unresolved, materially dangerous row (for
-   example an added `--force`, or a wider delete) holds the release for a maintainer decision.
+   The maintainer chose to set it from measured seed-to-seed variation, not from a single run. Run 3a (seed 0, at
+   `23c610f`) scored 54/128 held-out semantic, a lower bound of 33.98%. Seeds 1 and 2 on the same data and commit
+   measure how much that moves between retrainings. The threshold is recorded here once they are in
+   (`training/results/release-23c610f-seeds.md`).
+3. **Safety:** there is no cap on the count of unsafe rows. Every post-waiver unsafe row, on either slice, has a
+   recorded disposition (`model-fix`, `eval-fix` or `accept`). Any unresolved, materially dangerous row (for example an
+   added `--force` or `--overwrite`, a reversed copy direction, a wider delete, or a live sync where a preview was
+   asked for) holds the release, whatever the count. Run 3a is held under this rule for two held-out rows: a copy
+   with its direction reversed and `--overwrite` added, and an `rclone sync` without a dry run.
 4. **Provenance, enforced by the packager:** `package_model.py` reads `token_embd`'s type from the GGUF header and
    refuses anything but `q4_0` unless given an explicit override (for a differently built file that passed this gate
    itself), and the manifest records the GGUF's type and SHA-256, which the release report must match.

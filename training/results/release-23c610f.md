@@ -239,9 +239,9 @@ in [the product rules](../../AGENTS.md) and the request path described in
 
 The original run 3 smoke was 1.6–2.5× slower than the four corresponding run 2 smoke
 measurements (3473, 3472, 1541 and 2889 ms in the same order). The DuckDB and jq warm
-requests took 8565 and 6798 ms, longer than the 5668 ms first request. Other agents were
-running test suites on the Jetson during the original measurement, making CPU contention a
-likely contributor.
+requests took 8565 and 6798 ms, longer than the 5668 ms first request. No load snapshot was
+taken during the original measurement. Other work sharing the Jetson's CPUs may have contributed:
+in the rerun below, the load average rose from 1.5 to 5.6 on six CPUs.
 
 #### Paired CPU smoke rerun
 
@@ -341,7 +341,7 @@ three epoch checkpoints, the f16 and release GGUFs, `data.sha256`, `base-files.t
 the training and evaluation logs, and the timing and analysis scripts. The `release/` and
 `run2-q4_0/` subdirectories hold the server logs, per-request timings, predictions and scores.
 The two `compare-seen*.txt` files hold the paired scores. The dex smoke output and exit codes
-are in `smoke.jsonl`.
+are in `smoke.jsonl`. The paired rerun's timings, outputs and load snapshots are in `smoke-review/`.
 
 ## Local checks
 
