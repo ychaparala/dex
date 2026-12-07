@@ -15,9 +15,16 @@ commands from train. `data/eval.jsonl` is byte-identical (SHA-256
 2. **Valid.** The pin matches a current part row whose validation is `ok` or `ok-some-versions` (`check_eval_pins`).
 3. **Unseen at scorer level.** No train answer equals the reference after `normalize`, and no train answer is a
    SEMANTIC match (`score_answer`) for the reference and its request. `merge` enforces both (`check_no_leak`).
-4. **Not reworded in train.** `merge` drops every train row of the same tool whose request shares at least half its
-   words with a held-out request (word-set Jaccard >= 0.5), so a near-duplicate phrasing such as jq's `json array
-   to jsonl` against the held-out `json array to ndjson / jsonl` can't stand in for the held-out request.
+4. **Not reworded in train.** `merge` drops every train row of the same tool whose request shares at least half of
+   the distinct words in the two requests together with a held-out request (word-set Jaccard >= 0.5). For example,
+   dbt's train request `dbt run` is dropped against the held-out `dbt run on ci` (2 shared words of 4), so a
+   near-duplicate phrasing can't stand in for the held-out request.
+   The filter compares requests within one tool only. 28 cross-tool pairs reach 0.5 across 16 held-out requests.
+   One example is a Kafka train row that names the same topic and consumer group as a Confluent held-out request.
+   Such a row can hint at the intent and values, but the held-out command stays unseen. A blanket cross-tool
+   cutoff would also drop unrelated operations that share a resource name, such as viewing the Spark UI and
+   stopping a Spark job, so it is left out. Word overlap can also drop a distinct same-tool intent, such as
+   `dbt run just int_order_items` against the held-out `dbt test just int_order_items`.
 
 ## Data built from the old phrasings
 
