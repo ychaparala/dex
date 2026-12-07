@@ -2231,7 +2231,7 @@ def mcnemar(gains: int, losses: int) -> float:
 
 
 def score_predictions(
-    path: Path, gold: dict[str, EvalRow], *, strict_only: bool = False,
+    path: Path, gold: dict[str, EvalRow], *, eval_path: Path, strict_only: bool = False,
     allow_partial: bool = False, output: TextIO | None = None,
 ) -> dict[str, tuple[bool, bool]]:
     try:
@@ -2309,7 +2309,7 @@ def score_predictions(
     if not n:
         return {}
     # Scores are comparable only on the same eval file and predictions, so every report names both.
-    print(f"eval sha256={hashlib.sha256((DATA / 'eval.jsonl').read_bytes()).hexdigest()}  "
+    print(f"eval sha256={hashlib.sha256(eval_path.read_bytes()).hexdigest()}  "
           f"predictions sha256={hashlib.sha256(path.read_bytes()).hexdigest()}", file=output)
     print(f"n={n}  exact={em/n:.3f}  normalized={nm/n:.3f}  command_head={hd/n:.3f}  "
           f"flag_f1={sum(f1s)/n:.3f}  values_match={varok/n:.3f}", file=output)
@@ -2336,7 +2336,8 @@ def score_predictions(
 
 def score(args: argparse.Namespace) -> int:
     try:
-        gold = load_eval(DATA / "eval.jsonl")
+        eval_path = DATA / "eval.jsonl"
+        gold = load_eval(eval_path)
         compare = getattr(args, "compare", None)
         allow_partial = getattr(args, "allow_partial", False)
         if compare and allow_partial:
@@ -2344,14 +2345,14 @@ def score(args: argparse.Namespace) -> int:
         output = StringIO() if compare else None
         if output is not None:
             print(args.predictions, file=output)
-        first = score_predictions(Path(args.predictions), gold,
+        first = score_predictions(Path(args.predictions), gold, eval_path=eval_path,
                                   strict_only=getattr(args, "strict_only", False),
                                   allow_partial=allow_partial, output=output)
         if not first:
             raise ValueError("no predictions matched eval.jsonl")
         if compare and output is not None:
             print(compare, file=output)
-            second = score_predictions(Path(compare), gold, output=output)
+            second = score_predictions(Path(compare), gold, eval_path=eval_path, output=output)
             print(output.getvalue(), end="")
             for index, label in enumerate(("normalized", "SEMANTIC")):
                 gains = sum(not first[key][index] and second[key][index] for key in first)

@@ -491,7 +491,11 @@ def test_predict_asks_for_greedy_uncached_completions(
     out = tmp_path / "predictions.jsonl"
     nl2sh.predict(argparse.Namespace(endpoint="http://127.0.0.1:1/v1", model="local", out=out))
     assert bodies and all(
-        b["temperature"] == 0 and b["top_k"] == 1 and b["cache_prompt"] is False for b in bodies
+        b["temperature"] == 0
+        and b["top_k"] == 1
+        and b["seed"] == nl2sh.SEED
+        and b["cache_prompt"] is False
+        for b in bodies
     )
     assert len(out.read_text().splitlines()) == len(bodies)
 
