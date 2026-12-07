@@ -576,7 +576,7 @@ templates:
     intents:
       - get secret {SECRET_ID} from secrets manager
       - read the db credentials secret
-      - print a secret's json value pretty
+      - print a secret's json value
       - secretsmanager get-secret-value as json
       - secretsmanager secret {SECRET_ID}
       - what does secret {SECRET_ID} contain?
@@ -585,7 +585,7 @@ templates:
       - check the connection secret has the right host
     vars:
       - {name: SECRET_ID, default: <secret-id>, samples: [prod/redshift/etl, dev/postgres/app, airflow/connections/snowflake]}
-    body: aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text | jq .
+    body: aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/secretsmanager
     verified: help

@@ -400,7 +400,7 @@ templates:
     vars:
       - {name: URL, default: https://api.example.com/v1/search, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
       - {name: QUERY, default: daily sales, samples: [orders 2026, customer churn]}
-    body: curl -sS -G "$URL" --data-urlencode "q=$QUERY" | jq .
+    body: curl -sS -G "$URL" --data-urlencode "q=$QUERY"
     destructive: false
     source: "local: curl --help all"
     verified: help
@@ -848,7 +848,7 @@ templates:
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [postgres-orders-source, s3-sink-events, debezium-customers]}
-    body: curl -sS "$CONNECT_URL/connectors/$CONNECTOR/status" | jq .
+    body: curl -sS "$CONNECT_URL/connectors/$CONNECTOR/status"
     destructive: false
     source: https://github.com/apache/kafka/blob/trunk/connect/runtime/src/main/java/org/apache/kafka/connect/runtime/rest/resources/ConnectorsResource.java
     verified: source
@@ -868,7 +868,7 @@ templates:
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: FILE, default: connector.json, samples: [s3-sink.json, debezium-postgres.json], ctx: local_file}
-    body: 'curl -sS -X POST "$CONNECT_URL/connectors" -H ''Content-Type: application/json'' -d @"$FILE" | jq .'
+    body: 'curl -sS -X POST "$CONNECT_URL/connectors" -H ''Content-Type: application/json'' -d @"$FILE"'
     destructive: false
     source: https://github.com/apache/kafka/blob/trunk/connect/runtime/src/main/java/org/apache/kafka/connect/runtime/rest/resources/ConnectorsResource.java
     verified: source

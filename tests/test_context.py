@@ -168,6 +168,12 @@ def test_wanted() -> None:
     assert context.wanted("say hello") == []
 
 
+def test_dlt_requests_get_no_databricks_context() -> None:
+    # dlt (dlthub) is its own tool; no dlt row in the training data carries Databricks context
+    assert context.wanted("drop resource users from the dlt pipeline") == []
+    assert [s.name for s in context.wanted("deploy the databricks bundle")] == ["databricks"]
+
+
 def test_gather(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AWS_PROFILE", "etl")
     monkeypatch.setenv("DBT_TARGET", "dev")
