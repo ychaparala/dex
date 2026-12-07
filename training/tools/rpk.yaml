@@ -34,6 +34,11 @@ templates:
   - brew install the redpanda cli
   - get rpk on macos
   - set up redpanda rpk
+  - brew redpanda tap rpk
+  - how do i install rpk on a mac?
+  - i need the redpanda cli installed
+  - rpk via homebrew, not the linux zip
+  - set up redpanda's cli before testing locally
   vars: []
   body: brew install redpanda-data/tap/redpanda
   destructive: false
@@ -46,6 +51,11 @@ templates:
   - check redpanda cli version
   - rpk version
   - print the installed rpk version
+  - rpk version check
+  - which version of rpk is installed?
+  - i need my rpk version
+  - rpk's own version, not the broker version
+  - make sure rpk is current before using profiles
   vars: []
   body: rpk --version
   destructive: false
@@ -58,6 +68,11 @@ templates:
   - save broker addresses in an rpk profile
   - configure rpk to talk to my cluster
   - rpk profile create with brokers
+  - rpk profile {NAME} brokers {BOOTSTRAP}
+  - how do i make an rpk profile for {BOOTSTRAP}?
+  - i need rpk saved to point at my cluster
+  - create a profile, don't switch clusters by flags each time
+  - stop passing -X brokers to rpk every time
   vars:
   - name: NAME
     default: dev
@@ -77,6 +92,11 @@ templates:
   - spin up redpanda with rpk container
   - run a single node redpanda for testing
   - rpk container start
+  - rpk container one node
+  - how do i start a local redpanda with rpk?
+  - i need a single node redpanda in docker
+  - rpk container, not a plain kafka image
+  - test a streaming job against a local redpanda
   vars: []
   body: rpk container start -n 1
   destructive: false
@@ -89,6 +109,11 @@ templates:
   - tear down the rpk container cluster
   - delete the local redpanda docker cluster
   - rpk container purge
+  - rpk container teardown
+  - how do i delete the local redpanda containers?
+  - i need the rpk dev cluster removed
+  - purge the containers, don't just stop them
+  - done testing, clean up the redpanda docker cluster
   vars: []
   body: rpk container purge
   destructive: true
@@ -101,6 +126,11 @@ templates:
   - list brokers and topics with rpk
   - rpk cluster info
   - what brokers are in this cluster
+  - rpk brokers and topics
+  - which brokers does this redpanda cluster have?
+  - i need an overview of the redpanda cluster
+  - cluster info, not health
+  - check rpk is pointed at the right cluster
   vars: []
   body: rpk cluster info
   destructive: false
@@ -113,6 +143,11 @@ templates:
   - check redpanda cluster health
   - rpk health check
   - any down nodes or leaderless partitions
+  - rpk cluster health check
+  - is anything wrong with the redpanda cluster?
+  - i need to know if any redpanda node is down
+  - health status, not the broker list
+  - producers are timing out, check redpanda health
   vars: []
   body: rpk cluster health
   destructive: false
@@ -125,6 +160,11 @@ templates:
   - show redpanda topics
   - rpk topic list
   - what topics are on the cluster
+  - rpk topics
+  - which topics exist in redpanda?
+  - i need the list of redpanda topics on {BOOTSTRAP}
+  - rpk topic names only, not details
+  - see what topics this redpanda cluster has
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -141,6 +181,11 @@ templates:
   - make a new redpanda topic
   - rpk topic create with partitions and replicas
   - add a topic with rpk
+  - rpk topic create -p -r
+  - how do i create a redpanda topic with {PARTITIONS} partitions?
+  - i need a new redpanda topic {TOPIC} with partitions and replicas set
+  - normal redpanda topic, not compacted, with partition count
+  - make a topic for the new events stream in redpanda
   vars:
   - name: TOPIC
     default: orders
@@ -162,6 +207,11 @@ templates:
   - rpk topic with cleanup.policy compact
   - make a log compacted redpanda topic
   - new compacted topic
+  - rpk create cleanup.policy=compact
+  - how do i make a compacted topic in redpanda?
+  - i need redpanda topic {TOPIC} to keep only the latest value per key
+  - create the redpanda topic with compaction instead of retention
+  - new redpanda changelog topic that keeps the latest record per key
   vars:
   - name: TOPIC
     default: orders
@@ -177,6 +227,11 @@ templates:
   - show topic configs and partitions
   - rpk topic describe
   - inspect a redpanda topic
+  - rpk describe
+  - what config and partitions does redpanda topic {TOPIC} have?
+  - i want details on a redpanda topic
+  - rpk describe one topic, don't list all of them
+  - check the settings on this redpanda topic
   vars:
   - name: TOPIC
     default: orders
@@ -192,6 +247,11 @@ templates:
   - change topic retention in redpanda
   - rpk alter topic config
   - update how long a topic keeps data
+  - rpk alter-config retention.ms
+  - how do i change retention on a redpanda topic?
+  - i need redpanda topic {TOPIC} to keep data for {RETENTION_MS} ms
+  - change retention on an existing redpanda topic, don't recreate it
+  - the redpanda topic is filling the disk, keep only {RETENTION_MS} ms of data
   vars:
   - name: TOPIC
     default: orders
@@ -210,6 +270,11 @@ templates:
   - increase the partition count of a redpanda topic
   - rpk add partitions
   - grow a topic's partitions
+  - rpk add-partitions --num
+  - how do i add partitions to an existing redpanda topic?
+  - i need {NUM} more partitions on redpanda topic {TOPIC}
+  - rpk add partitions, keep the topic and its data
+  - scale out consumers by giving the redpanda topic more partitions
   vars:
   - name: TOPIC
     default: orders
@@ -228,6 +293,11 @@ templates:
   - remove a redpanda topic
   - rpk topic delete
   - drop this topic
+  - rpk delete topic
+  - how do i delete a topic in redpanda?
+  - i want {TOPIC} gone from redpanda
+  - delete the whole redpanda topic, not just its config
+  - get rid of an old test topic in redpanda
   vars:
   - name: TOPIC
     default: orders
@@ -243,6 +313,11 @@ templates:
   - consume from the start with rpk
   - rpk consume a few messages
   - peek at a topic using rpk
+  - rpk consume {N} from start
+  - how do i read the first {N} records of {TOPIC} with rpk?
+  - i need a sample of {TOPIC} via rpk
+  - rpk read from the beginning, a few records, no group
+  - see what's in the orders topic on redpanda
   vars:
   - name: TOPIC
     default: orders
@@ -261,6 +336,11 @@ templates:
   - rpk consume with a custom format
   - show key and value of each message on one line
   - rpk print keys
+  - rpk consume -f key tab value
+  - how do i print key and value per line with rpk?
+  - i need {TOPIC} keys and values from rpk, one per line
+  - rpk custom format, not full json records
+  - check which customer keys land in the redpanda topic
   vars:
   - name: TOPIC
     default: orders
@@ -276,6 +356,11 @@ templates:
   - rpk consume with a consumer group
   - read a topic and commit offsets for a group
   - join consumer group using rpk
+  - rpk consume -g {GROUP}
+  - how do i consume {TOPIC} as consumer group {GROUP} with rpk?
+  - i need rpk to commit offsets for {GROUP}
+  - rpk with a consumer group, not a one-off read
+  - drain the redpanda topic as the real consumer would
   vars:
   - name: TOPIC
     default: orders
@@ -294,6 +379,11 @@ templates:
   - send lines to a redpanda topic
   - rpk produce
   - open a producer with rpk
+  - rpk produce {TOPIC}
+  - how do i send messages to {TOPIC} with rpk?
+  - i need to type records into a redpanda topic
+  - rpk producer without keys
+  - push a few test events into redpanda by hand
   vars:
   - name: TOPIC
     default: orders
@@ -309,6 +399,11 @@ templates:
   - send messages with a fixed key
   - rpk produce with key
   - write records that all share one key
+  - rpk produce -k {KEY}
+  - how do i produce with a fixed key using rpk?
+  - i need every record in {TOPIC} keyed {KEY} via rpk
+  - rpk produce with a key, not keyless
+  - test partitioning by sending one customer's events with rpk
   vars:
   - name: TOPIC
     default: orders
@@ -327,6 +422,11 @@ templates:
   - show redpanda consumer groups
   - rpk group list
   - what groups exist
+  - rpk list groups
+  - what consumer groups exist on redpanda?
+  - i need the redpanda consumer group names
+  - rpk list groups, don't describe one
+  - find the group name of the orders service in redpanda
   vars: []
   body: rpk group list
   destructive: false
@@ -339,6 +439,11 @@ templates:
   - show lag for a group using rpk
   - rpk group lag
   - how far behind is this consumer group
+  - rpk group lag {GROUP}
+  - how far behind is {GROUP} on redpanda?
+  - i need the lag of consumer group {GROUP} via rpk
+  - rpk describe one group, not the list
+  - consumers look slow, check their redpanda lag
   vars:
   - name: GROUP
     default: orders-consumer
@@ -354,6 +459,11 @@ templates:
   - reset a group to the earliest offsets using rpk
   - rpk group seek to start
   - make the group reprocess from the beginning
+  - rpk seek {GROUP} start
+  - how do i make {GROUP} reread everything with rpk?
+  - i need {GROUP}'s offsets reset to the earliest on redpanda
+  - rpk seek to the start, not to the end
+  - replay the whole redpanda topic for the orders consumer
   vars:
   - name: GROUP
     default: orders-consumer

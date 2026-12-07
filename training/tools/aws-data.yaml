@@ -40,6 +40,10 @@ templates:
       - kick off a glue job run
       - aws glue start-job-run for {JOB_NAME}
       - trigger my glue job now
+      - glue run {JOB_NAME}
+      - how do i start glue job {JOB_NAME}?
+      - i need a glue job run with default arguments
+      - plain run, no extra arguments
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers, clickstream-compaction]}
     body: aws glue start-job-run --job-name "$JOB_NAME"
@@ -55,6 +59,9 @@ templates:
       - trigger glue etl for a specific date
       - glue start-job-run with --arguments
       - backfill a day with my glue job
+      - glue --arguments run_date
+      - i need a glue run with a job argument
+      - pass arguments, not a worker override
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers]}
       - {name: RUN_DATE, default: 2025-01-01, samples: [2025-06-30, 2024-12-31]}
@@ -70,6 +77,11 @@ templates:
       - run a glue job with more workers
       - override glue worker count for one run
       - glue job run with custom capacity
+      - glue --number-of-workers {WORKERS}
+      - how do i run {JOB_NAME} with {WORKERS} workers?
+      - i need more glue capacity for one run
+      - override workers, not arguments
+      - the glue job is slow on a big day, add workers
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, clickstream-compaction]}
       - {name: WORKERS, default: "10", samples: ["5", "20", "40"]}
@@ -85,6 +97,10 @@ templates:
       - did my glue job run succeed
       - get the state of a glue job run
       - glue get-job-run state only
+      - glue run state {RUN_ID}
+      - did glue run {RUN_ID} succeed?
+      - i need the state and error of one glue run
+      - check the glue job i just started
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers]}
       - {name: RUN_ID, default: <job-run-id>, samples: [jr_4f1c2b9a8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e3d, jr_0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6071829304a5b6c7d8e9]}
@@ -101,6 +117,8 @@ templates:
       - list recent glue job runs with status
       - how have my glue runs been doing
       - glue get-job-runs as a table
+      - how have the last runs of {JOB_NAME} gone?
+      - i need recent glue runs in a table
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers, clickstream-compaction]}
     body: aws glue get-job-runs --job-name "$JOB_NAME" --max-items 10 --query 'JobRuns[].[Id,JobRunState,StartedOn,ExecutionTime]' --output table
@@ -115,6 +133,11 @@ templates:
       - what glue jobs are defined
       - show glue job names
       - aws glue get-jobs
+      - glue job names
+      - which glue jobs exist?
+      - i need every glue job name
+      - jobs, not crawlers
+      - find the glue job that loads orders
     vars: []
     body: aws glue get-jobs --query 'Jobs[].Name' --output text
     destructive: false
@@ -128,6 +151,11 @@ templates:
       - run the crawler to pick up new partitions
       - kick off a glue crawler
       - recrawl the table
+      - glue crawler start {CRAWLER}
+      - how do i run crawler {CRAWLER}?
+      - i need new partitions picked up
+      - start the crawler, don't check it
+      - athena can't see today's data, recrawl
     vars:
       - {name: CRAWLER, default: <crawler-name>, samples: [raw-orders-crawler, clickstream-crawler]}
     body: aws glue start-crawler --name "$CRAWLER"
@@ -142,6 +170,11 @@ templates:
       - check glue crawler state
       - get crawler status and last crawl result
       - glue get-crawler
+      - glue crawler status {CRAWLER}
+      - is crawler {CRAWLER} done?
+      - i need the crawler state and last result
+      - status, don't start it
+      - wait for the crawl before querying
     vars:
       - {name: CRAWLER, default: <crawler-name>, samples: [raw-orders-crawler, clickstream-crawler]}
     body: aws glue get-crawler --name "$CRAWLER" --query 'Crawler.[State,LastCrawl.Status]' --output text
@@ -156,6 +189,10 @@ templates:
       - what databases are in the data catalog
       - show glue database names
       - aws glue get-databases
+      - glue catalog databases
+      - which databases are in the glue catalog?
+      - i need catalog database names
+      - find the database for the raw zone
     vars: []
     body: aws glue get-databases --query 'DatabaseList[].Name' --output text
     destructive: false
@@ -169,6 +206,10 @@ templates:
       - what tables does {DATABASE} have in the catalog
       - show glue table names
       - glue get-tables
+      - which tables does {DATABASE} have in glue?
+      - i need catalog table names
+      - tables in one database, not all databases
+      - check the crawler created the table
     vars:
       - {name: DATABASE, default: <database>, samples: [analytics, raw, curated_sales]}
     body: aws glue get-tables --database-name "$DATABASE" --query 'TableList[].Name' --output text
@@ -183,6 +224,10 @@ templates:
       - get the schema of a catalog table
       - what columns does this glue table have
       - describe glue table columns
+      - glue table columns
+      - i need a glue table's schema
+      - columns, not the s3 location
+      - check the crawler inferred the right types
     vars:
       - {name: DATABASE, default: <database>, samples: [analytics, raw]}
       - {name: TABLE, default: <table>, samples: [orders, page_views, customers]}
@@ -198,6 +243,11 @@ templates:
       - get the s3 location of a catalog table
       - table location for {DATABASE}.{TABLE}
       - find the data path of a glue table
+      - glue table s3 location
+      - where does {TABLE} keep its data?
+      - i need the s3 path of a catalog table
+      - location only, not columns
+      - find the files behind the athena table
     vars:
       - {name: DATABASE, default: <database>, samples: [analytics, raw]}
       - {name: TABLE, default: <table>, samples: [orders, page_views]}
@@ -213,6 +263,11 @@ templates:
       - show partition values for a catalog table
       - what partitions exist for {DATABASE}.{TABLE}
       - glue get-partitions first few
+      - glue partitions {TABLE}
+      - which partitions does {DATABASE}.{TABLE} have?
+      - i need partition values of a glue table
+      - partitions, not columns
+      - check yesterday's partition was registered
     vars:
       - {name: DATABASE, default: <database>, samples: [analytics, raw]}
       - {name: TABLE, default: <table>, samples: [orders, page_views]}
@@ -230,6 +285,10 @@ templates:
       - start an athena query and write results to s3
       - athena start-query-execution
       - query the lake with athena from the cli
+      - athena start-query {SQL}
+      - how do i run {SQL} on athena with results in s3?
+      - i need an athena query started in {WORKGROUP}
+      - write results to my bucket, not just the id
     vars:
       - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM analytics.orders", "SELECT * FROM raw.events LIMIT 10"]}
       - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
@@ -246,6 +305,11 @@ templates:
       - start athena query in a database and return the execution id
       - athena query with a default database, just give me the id
       - submit athena sql and capture QueryExecutionId
+      - athena query id in {DATABASE}
+      - how do i start {SQL} on {DATABASE} and get the execution id?
+      - i need only the athena query id back
+      - with a default database, not an output location
+      - capture the athena id to poll later
     vars:
       - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM orders", "MSCK REPAIR TABLE page_views"]}
       - {name: DATABASE, default: <database>, samples: [analytics, raw]}
@@ -262,6 +326,10 @@ templates:
       - state of an athena query execution
       - check whether my athena query succeeded
       - athena query status
+      - athena state {QID}
+      - has athena query {QID} finished?
+      - i need the state of an athena query
+      - poll the athena query in a script
     vars:
       - {name: QID, default: <query-execution-id>, samples: [a1b2c3d4-5678-90ab-cdef-1234567890ab, 0f9e8d7c-6b5a-4321-9876-fedcba012345]}
     body: aws athena get-query-execution --query-execution-id "$QID" --query 'QueryExecution.Status.[State,StateChangeReason]' --output text
@@ -276,6 +344,10 @@ templates:
       - how much data did my athena query scan
       - get athena query stats and output location
       - athena get-query-execution
+      - athena get-query-execution {QID}
+      - how much data did athena query {QID} scan?
+      - i need full details of an athena query
+      - the athena bill jumped, check the query stats
     vars:
       - {name: QID, default: <query-execution-id>, samples: [a1b2c3d4-5678-90ab-cdef-1234567890ab, 0f9e8d7c-6b5a-4321-9876-fedcba012345]}
     body: aws athena get-query-execution --query-execution-id "$QID"
@@ -290,6 +362,10 @@ templates:
       - get the rows from an athena query
       - fetch athena query results and flatten them with jq
       - show athena output in the terminal
+      - athena results csv
+      - what rows did athena query {QID} return?
+      - i need athena output as csv lines
+      - results, not status
     vars:
       - {name: QID, default: <query-execution-id>, samples: [a1b2c3d4-5678-90ab-cdef-1234567890ab, 0f9e8d7c-6b5a-4321-9876-fedcba012345]}
     body: aws athena get-query-results --query-execution-id "$QID" | jq -r '.ResultSet.Rows[] | [.Data[].VarCharValue] | @csv'
@@ -304,6 +380,11 @@ templates:
       - what athena workgroups exist
       - show workgroup names and state
       - athena list-work-groups
+      - athena workgroups
+      - which athena workgroups exist?
+      - i need workgroup names and states
+      - workgroups, not queries
+      - find the workgroup with a scan limit
     vars: []
     body: aws athena list-work-groups --query 'WorkGroups[].[Name,State]' --output table
     destructive: false
@@ -317,6 +398,11 @@ templates:
       - show the last athena queries that ran
       - athena query history
       - recent query execution ids
+      - athena recent query ids
+      - which athena queries ran recently in {WORKGROUP}?
+      - i need the last athena execution ids
+      - ids, not results
+      - find the id of the query i ran earlier
     vars:
       - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
     body: aws athena list-query-executions --work-group "$WORKGROUP" --max-items 10
@@ -331,6 +417,11 @@ templates:
       - stop a running athena query
       - kill that athena query, it's scanning too much
       - athena stop-query-execution
+      - athena stop {QID}
+      - how do i cancel athena query {QID}?
+      - i need a running athena query stopped
+      - stop, don't just check status
+      - this athena query is scanning the whole lake, kill it
     vars:
       - {name: QID, default: <query-execution-id>, samples: [a1b2c3d4-5678-90ab-cdef-1234567890ab, 0f9e8d7c-6b5a-4321-9876-fedcba012345]}
     body: aws athena stop-query-execution --query-execution-id "$QID"
@@ -346,6 +437,10 @@ templates:
       - execute a redshift query from the cli
       - redshift-data execute-statement on a provisioned cluster
       - send sql to redshift without psql
+      - redshift-data execute cluster {CLUSTER}
+      - how do i run {SQL} on redshift cluster {CLUSTER}?
+      - i need sql sent to a provisioned redshift cluster
+      - query redshift without a psql connection
     vars:
       - {name: CLUSTER, default: <cluster-identifier>, samples: [analytics-rs, warehouse-prod]}
       - {name: DATABASE, default: dev, samples: [analytics, warehouse]}
@@ -363,6 +458,10 @@ templates:
       - execute sql against redshift serverless
       - data api query on a serverless workgroup
       - redshift serverless execute-statement
+      - redshift-data execute workgroup {WORKGROUP}
+      - how do i run {SQL} on redshift serverless?
+      - i need a data api query on a serverless workgroup
+      - query the serverless warehouse from the cli
     vars:
       - {name: WORKGROUP, default: default-workgroup, samples: [analytics-wg, etl-wg]}
       - {name: DATABASE, default: dev, samples: [analytics, warehouse]}
@@ -379,6 +478,11 @@ templates:
       - did my redshift statement finish
       - describe-statement for a redshift query
       - check the redshift query state and error
+      - redshift describe-statement
+      - did redshift statement {STATEMENT_ID} finish?
+      - i need the status and error of a data api query
+      - status, not rows
+      - poll the redshift query before fetching results
     vars:
       - {name: STATEMENT_ID, default: <statement-id>, samples: [d9b6c0c9-0747-4bf4-b142-e8883122f766, 1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809]}
     body: aws redshift-data describe-statement --id "$STATEMENT_ID" --query '[Status,Error,ResultRows]' --output text
@@ -393,6 +497,11 @@ templates:
       - show redshift data api results
       - fetch query output from redshift-data
       - print rows of a finished redshift statement
+      - redshift get-statement-result
+      - what rows did statement {STATEMENT_ID} return?
+      - i need redshift data api results
+      - rows, not status
+      - print the redshift query output
     vars:
       - {name: STATEMENT_ID, default: <statement-id>, samples: [d9b6c0c9-0747-4bf4-b142-e8883122f766, 1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809]}
     body: aws redshift-data get-statement-result --id "$STATEMENT_ID" | jq -c '.Records[] | map(to_entries[0].value)'
@@ -408,6 +517,11 @@ templates:
       - what kinesis data streams do we have
       - show stream names
       - aws kinesis list-streams
+      - kinesis streams
+      - which kinesis streams do we have?
+      - i need kinesis stream names
+      - streams, not records
+      - find the clickstream stream name
     vars: []
     body: aws kinesis list-streams --query 'StreamNames' --output text
     destructive: false
@@ -421,6 +535,11 @@ templates:
       - how many shards does the stream have
       - get stream status and retention
       - kinesis describe-stream-summary
+      - kinesis describe {STREAM}
+      - how many shards does {STREAM} have?
+      - i need a kinesis stream's status and retention
+      - summary of one stream, not the list
+      - check the stream before scaling producers
     vars:
       - {name: STREAM, default: <stream-name>, samples: [clickstream, orders-events, iot-telemetry]}
     body: aws kinesis describe-stream-summary --stream-name "$STREAM"
@@ -435,6 +554,11 @@ templates:
       - put one record into a kinesis stream
       - write a json event to kinesis
       - kinesis put-record from the cli
+      - kinesis put-record {STREAM}
+      - how do i send a test record to {STREAM}?
+      - i need one json event in kinesis
+      - a single record, not a batch
+      - smoke test the consumer with one event
     vars:
       - {name: STREAM, default: <stream-name>, samples: [clickstream, orders-events]}
       - {name: KEY, default: key1, samples: [user-42, order-1001]}
@@ -453,6 +577,11 @@ templates:
       - show my kafka clusters on aws
       - what managed kafka clusters exist
       - aws kafka list-clusters-v2
+      - msk clusters
+      - which msk clusters do we have?
+      - i need managed kafka clusters with arns
+      - list clusters, not brokers
+      - find the arn of the prod msk cluster
     vars: []
     body: aws kafka list-clusters-v2 --query 'ClusterInfoList[].[ClusterName,State,ClusterArn]' --output table
     destructive: false
@@ -466,6 +595,10 @@ templates:
       - what's the kafka bootstrap server string
       - msk broker endpoints
       - aws kafka get-bootstrap-brokers
+      - msk bootstrap brokers
+      - what are the bootstrap brokers for {CLUSTER_ARN}?
+      - i need the msk connection string
+      - configure a kafka client against msk
     vars:
       - {name: CLUSTER_ARN, default: <cluster-arn>, samples: ["arn:aws:kafka:us-east-1:123456789012:cluster/events/abcd1234-ef56-7890-abcd-ef1234567890-1"]}
     body: aws kafka get-bootstrap-brokers --cluster-arn "$CLUSTER_ARN"
@@ -482,6 +615,9 @@ templates:
       - run my step functions pipeline
       - stepfunctions start-execution
       - trigger the sfn workflow with a json payload
+      - sfn start-execution
+      - how do i start {STATE_MACHINE_ARN} with {INPUT}?
+      - i need a step functions execution started
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline", "arn:aws:states:eu-west-1:123456789012:stateMachine:ingest"]}
       - {name: INPUT, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"full_refresh":true}']}
@@ -497,6 +633,11 @@ templates:
       - show my state machines and their arns
       - what step function workflows exist
       - stepfunctions list-state-machines
+      - sfn state machines
+      - which step functions state machines exist?
+      - i need state machine names and arns
+      - machines, not executions
+      - find the arn of the etl state machine
     vars: []
     body: aws stepfunctions list-state-machines --query 'stateMachines[].[name,stateMachineArn]' --output table
     destructive: false
@@ -509,6 +650,12 @@ templates:
       - list {STATUS} executions of state machine {STATE_MACHINE_ARN}
       - show failed step function runs
       - recent sfn executions by status
+      - sfn executions {STATUS}
+      - which runs of {STATE_MACHINE_ARN} failed?
+      - i need recent failed step functions executions
+      - executions in state {STATUS} only
+      - find out which runs broke today
+      - list failed sfn runs for one state machine
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline"]}
       - {name: STATUS, default: FAILED, samples: [RUNNING, SUCCEEDED, TIMED_OUT, ABORTED]}
@@ -524,6 +671,11 @@ templates:
       - which executions are still running
       - show step function runs that are in progress
       - list running executions of state machine {STATE_MACHINE_ARN}
+      - sfn running executions
+      - is {STATE_MACHINE_ARN} running anything right now?
+      - i need executions still in progress
+      - make sure nothing runs before deploying
+      - show in progress runs of a state machine
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline"]}
       - {name: STATUS, default: RUNNING}
@@ -539,6 +691,10 @@ templates:
       - did the state machine run succeed
       - describe a step function execution
       - sfn execution status and error
+      - sfn describe-execution
+      - did execution {EXECUTION_ARN} succeed?
+      - i need the status, error and cause of a run
+      - the pipeline failed, see why
     vars:
       - {name: EXECUTION_ARN, default: <execution-arn>, samples: ["arn:aws:states:us-east-1:123456789012:execution:daily-pipeline:run-20250630"]}
     body: aws stepfunctions describe-execution --execution-arn "$EXECUTION_ARN" --query '[status,error,cause]' --output text
@@ -554,6 +710,11 @@ templates:
       - how many rows are in this dynamo table
       - exact item count with a scan
       - dynamodb scan select count
+      - dynamodb count {TABLE}
+      - how many items are in {TABLE}?
+      - i need an exact dynamo item count
+      - count, don't return items
+      - check the backfill wrote every row
     vars:
       - {name: TABLE, default: <table>, samples: [orders, user-sessions, job-checkpoints]}
     body: aws dynamodb scan --table-name "$TABLE" --select COUNT --query Count
@@ -569,6 +730,11 @@ templates:
       - get items by partition key from dynamo
       - dynamodb query on the primary key
       - look up records for one key in dynamodb
+      - dynamodb query pk {PK}
+      - which items in {TABLE} have pk {PK}?
+      - i need records for one partition key
+      - query by key, don't scan
+      - look up one customer's records in dynamo
     vars:
       - {name: TABLE, default: <table>, samples: [orders, user-sessions]}
       - {name: PK, default: <key-value>, samples: [user#42, order#1001]}
@@ -585,6 +751,11 @@ templates:
       - what dynamo tables exist
       - show table names in dynamodb
       - aws dynamodb list-tables
+      - dynamodb tables
+      - which dynamodb tables exist?
+      - i need dynamo table names
+      - names, not table details
+      - find the table the api writes to
     vars: []
     body: aws dynamodb list-tables --query TableNames --output text
     destructive: false
@@ -598,6 +769,8 @@ templates:
       - show key schema and status of a dynamo table
       - get table info for dynamodb
       - dynamodb describe-table
+      - dynamodb describe {TABLE}
+      - check the table's indexes before querying
     vars:
       - {name: TABLE, default: <table>, samples: [orders, job-checkpoints]}
     body: aws dynamodb describe-table --table-name "$TABLE"
@@ -613,6 +786,11 @@ templates:
       - what managed airflow environments do we have
       - show my mwaa envs
       - aws mwaa list-environments
+      - mwaa envs
+      - which mwaa environments do we have?
+      - i need managed airflow environment names
+      - environments, not tokens
+      - find the name of the prod mwaa env
     vars: []
     body: aws mwaa list-environments
     destructive: false
@@ -626,6 +804,10 @@ templates:
       - create a cli token to run airflow commands on mwaa
       - mwaa create-cli-token
       - token and hostname for the mwaa airflow cli
+      - mwaa cli token {ENV_NAME}
+      - how do i run airflow cli commands on mwaa?
+      - i need an mwaa cli token and hostname
+      - trigger a dag on mwaa from a script
     vars:
       - {name: ENV_NAME, default: <environment-name>, samples: [airflow-prod, data-mwaa-dev]}
     body: aws mwaa create-cli-token --name "$ENV_NAME"
@@ -640,6 +822,11 @@ templates:
       - log in to the mwaa airflow ui from the cli
       - mwaa create-web-login-token
       - generate a token to open the airflow webserver
+      - mwaa web login token
+      - how do i open the mwaa airflow ui from the cli?
+      - i need a web login token for {ENV_NAME}
+      - web token, not the cli token
+      - get into the mwaa ui without the console
     vars:
       - {name: ENV_NAME, default: <environment-name>, samples: [airflow-prod, data-mwaa-dev]}
     body: aws mwaa create-web-login-token --name "$ENV_NAME"

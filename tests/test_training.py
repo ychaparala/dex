@@ -468,6 +468,61 @@ def test_build_part_validates_each_command_once_per_version(
     assert tuple(count[tool] for count in current) == tuple(len(rows) * flag for flag in expected)
 
 
+def test_build_part_always_generates_pinned_eval_rows(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pins = [
+        json.loads(line) for line in (TRAINING / "data/eval-pins.jsonl").read_text().splitlines()
+    ]
+    pin = next(p for p in pins if p["kind"] != "plain")
+    tool = pin["tool"]
+    cfg = dict(nl2sh.load_tools()[tool], versions=[])
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    # a smaller budget changes which variants get sampled
+    monkeypatch.setattr(nl2sh, "EXTRA_ROWS", 0)
+
+    class Val:
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            return "bash", "ok", None
+
+    nl2sh.build_part(tool, cfg, Val())
+    rows = [
+        json.loads(line) for line in (tmp_path / "parts" / f"{tool}.jsonl").read_text().splitlines()
+    ]
+    key = (pin["template_id"], pin["intent_idx"], pin["text"], pin["cmd"], pin["ctx"])
+    assert key in [(r["template_id"], r["intent_idx"], r["text"], r["cmd"], r["ctx"]) for r in rows]
+
+
+def test_refill_build_keeps_every_pinned_eval_row(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pins = [
+        json.loads(line) for line in (TRAINING / "data/eval-pins.jsonl").read_text().splitlines()
+    ]
+    tool = "aws-core"
+    cfg = dict(nl2sh.load_tools()[tool], versions=[])
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+
+    class Val:
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            return "aws-parse", "ok", None
+
+    # no earlier part, so sampled rows fill the refill budget before the pinned ones are added
+    nl2sh.build_part(tool, cfg, Val(), refill=True)
+    rows = {
+        (r["template_id"], r["intent_idx"], r["text"], r["cmd"], tuple(r["ctx"]))
+        for r in map(json.loads, (tmp_path / "parts" / f"{tool}.jsonl").read_text().splitlines())
+    }
+    wanted = {
+        (p["template_id"], p["intent_idx"], p["text"], p["cmd"], tuple(p["ctx"]))
+        for p in pins
+        if p["tool"] == tool
+    }
+    assert wanted and wanted <= rows
+
+
 def test_predict_asks_for_greedy_uncached_completions(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

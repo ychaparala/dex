@@ -49,6 +49,11 @@ templates:
   - install the kafka command line tools from the apache tarball
   - get the kafka binaries so i have kafka-topics.sh
   - fetch the kafka release archive and extract it
+  - apache kafka {KAFKA_VERSION} tgz
+  - how do i get the apache kafka shell scripts on my machine?
+  - i need kafka-topics.sh installed
+  - the apache tarball, not docker
+  - set up apache kafka {KAFKA_VERSION} binaries
   vars:
   - name: KAFKA_VERSION
     default: 4.4.0
@@ -64,6 +69,11 @@ templates:
   - check the kafka cli version
   - print kafka version from kafka-topics
   - which kafka release is installed
+  - kafka-topics.sh --version
+  - which apache kafka version are my scripts?
+  - i need the kafka tools version
+  - the cli version, not a broker config
+  - check my kafka scripts match the broker
   vars: []
   body: kafka-topics.sh --version
   destructive: false
@@ -77,6 +87,10 @@ templates:
   - spin up a throwaway kafka for testing
   - docker run the official apache kafka image
   - i need a kafka broker on localhost right now
+  - docker apache/kafka 9092
+  - how do i get a local apache kafka broker fast?
+  - i need a test kafka on localhost
+  - a docker container, not the tarball
   vars: []
   body: docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
   destructive: false
@@ -89,6 +103,10 @@ templates:
   - make a random uuid for kafka storage format
   - kafka-storage random-uuid
   - create a new cluster id for a kraft cluster
+  - how do i make a cluster id for kraft?
+  - i need a new kafka cluster uuid
+  - just the id, don't format
+  - kraft setup wants a cluster id
   vars: []
   body: kafka-storage.sh random-uuid
   destructive: false
@@ -101,6 +119,11 @@ templates:
   - initialize the kraft log directories with {CONFIG}
   - format kafka log dirs in standalone mode with a fresh cluster id
   - prepare storage before starting a kraft broker
+  - kafka-storage format --standalone
+  - how do i format kraft storage with {CONFIG}?
+  - i need the kafka log dirs initialized
+  - format storage, don't start the broker
+  - the broker won't start until storage is formatted
   vars:
   - name: CONFIG
     default: config/server.properties
@@ -117,6 +140,10 @@ templates:
   - run the kafka server in the foreground
   - launch kafka locally from the tarball
   - kafka-server-start with server.properties
+  - how do i run a kafka broker with {CONFIG}?
+  - i need apache kafka running in this terminal
+  - foreground, not daemon
+  - start the broker from the unpacked tarball
   vars:
   - name: CONFIG
     default: config/server.properties
@@ -133,6 +160,10 @@ templates:
   - run the kafka broker as a daemon
   - launch kafka detached with server.properties
   - kafka server start daemon mode
+  - how do i run kafka in the background?
+  - i need the broker running detached
+  - daemon mode, not foreground
+  - start kafka and keep using the terminal
   vars: []
   body: kafka-server-start.sh -daemon config/server.properties
   destructive: false
@@ -145,6 +176,11 @@ templates:
   - shut down kafka started from the tarball
   - kill the running kafka server process cleanly
   - kafka-server-stop
+  - kafka-server-stop.sh
+  - how do i stop the kafka broker i started from the tarball?
+  - i need the local broker shut down
+  - stop the process, not docker
+  - done testing, stop apache kafka
   vars: []
   body: kafka-server-stop.sh
   destructive: false
@@ -157,6 +193,11 @@ templates:
   - who is the kraft controller leader
   - check controller quorum health
   - describe the metadata quorum
+  - kafka metadata quorum status
+  - which kraft controller is the leader on {BOOTSTRAP}?
+  - i need kraft quorum health
+  - the quorum, not topics
+  - the cluster seems stuck, check the controllers
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -174,6 +215,8 @@ templates:
   - what topics exist on the cluster
   - kafka-topics list
   - print every kafka topic name
+  - which topics does the kafka broker at {BOOTSTRAP} have?
+  - i need topic names with kafka-topics
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -190,6 +233,10 @@ templates:
   - show only user topics
   - kafka topic list without internal topics
   - list non-internal kafka topics
+  - how do i list kafka topics without the __ ones?
+  - i need only user topics
+  - skip internal topics
+  - __consumer_offsets clutters the list
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -206,6 +253,11 @@ templates:
   - kafka-topics list with sasl ssl client properties
   - list topics with a command config file for auth
   - show topics on a cluster that needs authentication
+  - kafka-topics --command-config {CLIENT_CONFIG}
+  - how do i list topics on a kafka cluster that needs sasl?
+  - i need kafka-topics with auth properties
+  - with a client config, not plaintext
+  - the secure cluster rejects kafka-topics
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -226,6 +278,10 @@ templates:
   - count kafka topics
   - number of non-internal topics
   - total topic count
+  - kafka topic count
+  - how many user topics are on the kafka cluster?
+  - i need one number of topics
+  - track topic sprawl on the broker
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -242,6 +298,11 @@ templates:
   - make a new kafka topic
   - kafka-topics create with partitions and replication
   - add topic {TOPIC} to the cluster
+  - kafka-topics --create {TOPIC} {PARTITIONS} {RF}
+  - how do i make kafka topic {TOPIC} with {PARTITIONS} partitions?
+  - i need a new topic with set replication
+  - explicit partitions and replication, not defaults
+  - the service needs topic {TOPIC} before deploy
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -267,6 +328,10 @@ templates:
   - idempotently create a kafka topic
   - make the topic but don't fail if it's there
   - kafka create topic if not exists
+  - how do i create {TOPIC} without failing when it exists?
+  - i need an idempotent kafka topic create
+  - only if missing
+  - a setup script runs this on every deploy
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -286,6 +351,11 @@ templates:
   - make a log compacted kafka topic
   - new topic with cleanup.policy=compact
   - create a changelog style topic
+  - kafka compacted topic {TOPIC}
+  - how do i make a kafka topic that keeps only the latest per key?
+  - i need cleanup.policy compact
+  - compacted, not delete retention
+  - store latest state per key in kafka
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -308,6 +378,9 @@ templates:
   - show partitions, leaders and isr for a topic
   - kafka-topics describe
   - how many partitions does {TOPIC} have
+  - kafka-topics --describe {TOPIC}
+  - who leads each partition of {TOPIC}?
+  - i need partitions, leaders and isr
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -327,6 +400,11 @@ templates:
   - which partitions are missing replicas
   - list partitions where isr is smaller than replicas
   - check for under replicated partitions on {BOOTSTRAP}
+  - kafka under replicated partitions
+  - are any kafka partitions missing replicas?
+  - i need partitions with shrunk isr
+  - only problem partitions
+  - a broker died, check replication
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -343,6 +421,10 @@ templates:
   - show topics with non-default configs
   - which topics have custom settings
   - describe only topics with overrides
+  - which kafka topics have custom configs?
+  - i need topics with non default settings
+  - only overridden topics
+  - audit topic config drift
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -359,6 +441,10 @@ templates:
   - add partitions to an existing kafka topic
   - alter topic partition count
   - scale topic {TOPIC} up to more partitions
+  - kafka-topics --alter --partitions {PARTITIONS}
+  - how do i give {TOPIC} {PARTITIONS} partitions?
+  - alter partitions, not retention
+  - consumers can't keep up, add partitions
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -381,6 +467,11 @@ templates:
   - remove a kafka topic
   - drop topic {TOPIC} from the cluster
   - kafka-topics delete
+  - kafka-topics --delete {TOPIC}
+  - how do i remove topic {TOPIC} from kafka?
+  - i need a topic deleted
+  - delete the topic, not its data retention
+  - clean up the abandoned test topic
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -401,6 +492,9 @@ templates:
   - tail a topic from the start with the console consumer
   - kafka console consumer from beginning
   - dump everything in {TOPIC}
+  - kafka-console-consumer --from-beginning {TOPIC}
+  - how do i see every message in {TOPIC} with the kafka console consumer?
+  - from the start, not new messages
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -420,6 +514,10 @@ templates:
   - consume only new messages from now on
   - follow a kafka topic live
   - console consumer tail latest
+  - kafka-console-consumer {TOPIC} latest
+  - i need a live tail of a topic
+  - new messages only, not history
+  - check events arrive as the app sends them
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -439,6 +537,10 @@ templates:
   - peek at a few messages from a kafka topic
   - consume {N} messages from the start and exit
   - sample some records from a topic
+  - kafka-console-consumer --max-messages {N}
+  - how do i read just {N} messages from {TOPIC}?
+  - a few messages, then exit
+  - see what the records look like
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -461,6 +563,10 @@ templates:
   - read a topic with a named consumer group so offsets are committed
   - console consumer with group id
   - join consumer group {GROUP} and print messages
+  - kafka-console-consumer --group {GROUP}
+  - how do i read {TOPIC} as group {GROUP} with the kafka console consumer?
+  - i need a console consumer that commits offsets
+  - test the group before deploying the app
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -483,6 +589,11 @@ templates:
   - show message key and timestamp with the console consumer
   - read a topic with keys visible
   - print key, timestamp and value for each kafka record
+  - kafka consumer print.key print.timestamp
+  - how do i see keys and timestamps in {TOPIC}?
+  - i need key, time and value per record
+  - with keys and timestamps, not values only
+  - check event times on the kafka topic
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -502,6 +613,10 @@ templates:
   - read keys and values as csv style lines
   - console consumer with key separator
   - print key,value for each message
+  - kafka consumer key.separator comma
+  - how do i print key,value lines from {TOPIC}?
+  - i need keys and values as csv style
+  - custom separator, not tabs
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -521,6 +636,8 @@ templates:
   - consume one partition from a specific offset
   - replay messages from a given offset
   - console consumer partition and offset
+  - how do i start reading partition {PARTITION} at offset {OFFSET} with the kafka console consumer?
+  - re read the records after the outage
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -546,6 +663,11 @@ templates:
   - consume json events and format with jq
   - pretty-print kafka json values
   - peek at json records in a topic
+  - kafka consume json | jq
+  - how do i pretty print json events from {TOPIC}?
+  - i need {N} readable json messages
+  - formatted json, not raw lines
+  - inspect the event payload shape
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -568,6 +690,11 @@ templates:
   - how many records can i read from this topic
   - consume everything and count lines
   - read the topic until idle and count messages
+  - kafka count messages {TOPIC}
+  - how many records can i read from {TOPIC}?
+  - i need a message count by consuming
+  - count by reading, not offsets
+  - verify the backfill wrote everything
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -587,6 +714,11 @@ templates:
   - find records matching a string in a kafka topic
   - grep a topic for an id
   - look for a value in kafka messages
+  - kafka consume grep {PATTERN}
+  - is {PATTERN} anywhere in {TOPIC}?
+  - i need records containing a string
+  - search, don't dump everything
+  - find the event for one order id
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -609,6 +741,11 @@ templates:
   - console consumer with client properties for auth
   - read a topic on a secured kafka cluster
   - consume with --command-config
+  - kafka-console-consumer --command-config
+  - how do i consume {TOPIC} on a secured kafka with {CLIENT_CONFIG}?
+  - i need the console consumer with auth
+  - with client properties, not plaintext
+  - the sasl cluster refuses my consumer
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -632,6 +769,10 @@ templates:
   - send test messages to a kafka topic by typing them
   - open a console producer
   - kafka console producer
+  - kafka-console-producer {TOPIC}
+  - how do i type messages into {TOPIC} with the kafka console producer?
+  - i need an interactive kafka producer
+  - send a few test events
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -651,6 +792,11 @@ templates:
   - send messages with keys using the console producer
   - console producer parse key with colon separator
   - write key and value records
+  - kafka-console-producer parse.key
+  - how do i send key:value records to {TOPIC} with kafka scripts?
+  - i need keyed messages from the console
+  - with keys, not values only
+  - test which partition keys land in
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -670,6 +816,10 @@ templates:
   - pipe a file into kafka
   - produce every line of a file as a record
   - bulk send messages from a file with the console producer
+  - kafka-console-producer < {FILE}
+  - how do i load every line of {FILE} into {TOPIC}?
+  - i need a file sent to kafka
+  - replay saved events into kafka
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -693,6 +843,11 @@ templates:
   - publish a single test record to kafka
   - echo a message into a topic
   - quickly produce one message without typing interactively
+  - echo {MESSAGE} | kafka-console-producer
+  - how do i send one message {MESSAGE} without an interactive prompt?
+  - i need a single kafka record from a script
+  - one message, not a session
+  - smoke test the topic from ci
   vars:
   - name: MESSAGE
     default: hello kafka
@@ -715,6 +870,10 @@ templates:
   - console producer with sasl ssl properties
   - send messages to a cluster that needs auth
   - kafka producer with command config file
+  - kafka-console-producer --command-config
+  - how do i produce to {TOPIC} on a sasl cluster?
+  - i need the kafka console producer with auth
+  - the secure cluster rejects my producer
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -738,6 +897,9 @@ templates:
   - show all kafka consumer groups on {BOOTSTRAP}
   - what consumer groups exist
   - kafka-consumer-groups list
+  - which consumer groups are on the kafka cluster?
+  - i need group names with kafka scripts
+  - find the group id the app uses
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -755,6 +917,7 @@ templates:
   - check consumer lag
   - current offset vs log end offset for a group
   - is my consumer group behind
+  - per partition lag, not a total
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -774,6 +937,9 @@ templates:
   - sum the lag across all partitions for a group
   - how many messages behind is {GROUP} overall
   - one number for consumer group lag
+  - kafka group total lag {GROUP}
+  - what's the overall lag of {GROUP}?
+  - the lag alert needs one number
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -793,6 +959,9 @@ templates:
   - show lag for every group on the cluster
   - dump offsets for all consumer groups
   - kafka consumer groups describe all
+  - what's the lag of every consumer group?
+  - i need offsets for all groups
+  - find whichever consumer is behind
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -809,6 +978,10 @@ templates:
   - which consumers are in this group
   - list active members and their hosts
   - describe group members
+  - which consumers belong to group {GROUP}?
+  - i need group members and their hosts
+  - members, not lag
+  - check every pod joined the group
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -828,6 +1001,10 @@ templates:
   - is the group stable or rebalancing
   - show consumer group state and coordinator
   - check group state
+  - is group {GROUP} stable or rebalancing?
+  - i need a group's state and coordinator
+  - state, not members
+  - consumers keep rebalancing, check the group
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -847,6 +1024,9 @@ templates:
   - dry run an offset reset to the beginning
   - show what a reset to earliest would do without applying it
   - plan rewinding a consumer group
+  - kafka reset offsets earliest dry run
+  - what would rewinding {GROUP} to the start of {TOPIC} do?
+  - plan reprocessing before applying it
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -869,6 +1049,11 @@ templates:
   - rewind a consumer group to the beginning of a topic
   - make the group reprocess everything
   - apply an offset reset to earliest
+  - kafka reset offsets earliest execute
+  - how do i make {GROUP} reread all of {TOPIC}?
+  - i need the group rewound for real
+  - execute, not a dry run
+  - reprocess everything after fixing the bug
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -891,6 +1076,11 @@ templates:
   - move a group to the end so it ignores the backlog
   - reset offsets to latest and apply
   - jump consumers past old messages
+  - kafka reset offsets latest execute
+  - how do i make {GROUP} skip the backlog on {TOPIC}?
+  - i need the group moved to the end
+  - to latest, not earliest
+  - old messages are junk, skip them
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -913,6 +1103,10 @@ templates:
   - dry run rewinding a group to a point in time
   - what offsets would a reset to a date give
   - plan a time based offset reset
+  - kafka reset to-datetime dry run
+  - where would {GROUP} land if rewound to {DATETIME}?
+  - i need a preview of a time based reset
+  - check offsets before replaying since {DATETIME}
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -938,6 +1132,9 @@ templates:
   - rewind a consumer group to a timestamp and apply
   - replay messages since a given time
   - execute a to-datetime offset reset
+  - how do i replay {TOPIC} for {GROUP} from {DATETIME}?
+  - i need the group rewound to a timestamp
+  - reprocess everything since the bad deploy at {DATETIME}
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -963,6 +1160,11 @@ templates:
   - dry run rewinding a group by a duration
   - what would rewinding one hour look like
   - plan a by-duration offset reset
+  - kafka reset by-duration {DURATION} dry run
+  - what would moving {GROUP} back {DURATION} look like?
+  - i need a preview of a duration rewind
+  - dry run by duration, not by date
+  - plan replaying the last stretch of data
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -988,6 +1190,10 @@ templates:
   - remove an old inactive consumer group
   - drop committed offsets by deleting the group
   - kafka-consumer-groups delete
+  - how do i remove consumer group {GROUP}?
+  - i need a stale group deleted
+  - delete the group, not reset it
+  - the old service's group still shows lag
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1007,6 +1213,11 @@ templates:
   - describe topic configs
   - what retention does {TOPIC} have
   - kafka-configs describe topic
+  - kafka-configs describe topic {TOPIC}
+  - what overrides does {TOPIC} have?
+  - i need a topic's custom configs
+  - overrides only, not defaults
+  - check retention on {TOPIC}
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1026,6 +1237,11 @@ templates:
   - full effective config of a topic
   - list every topic setting, not just overrides
   - describe all topic configs
+  - kafka-configs --describe --all {TOPIC}
+  - what's every effective setting on {TOPIC}?
+  - i need all topic configs with defaults
+  - all configs, not just overrides
+  - compare {TOPIC} with broker defaults
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1045,6 +1261,11 @@ templates:
   - change how long a topic keeps data
   - alter topic retention
   - update retention on a kafka topic
+  - kafka-configs retention.ms {RETENTION_MS}
+  - how do i keep {TOPIC} data for {RETENTION_MS} ms?
+  - i need retention changed on a topic
+  - alter retention, not partitions
+  - the topic fills the disk, shorten retention
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1067,6 +1288,11 @@ templates:
   - reset topic retention back to the broker default
   - delete the retention.ms config from a topic
   - undo custom retention
+  - kafka-configs --delete-config retention.ms
+  - how do i put {TOPIC} back on default retention?
+  - i need the retention override removed
+  - remove the override, don't set a new value
+  - undo the temporary retention change
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1086,6 +1312,11 @@ templates:
   - describe broker settings
   - what dynamic configs does this broker have
   - kafka-configs describe broker
+  - kafka-configs broker {BROKER_ID}
+  - what dynamic settings does broker {BROKER_ID} have?
+  - i need a broker's configs
+  - broker configs, not topic configs
+  - check what changed on broker {BROKER_ID}
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1105,6 +1336,11 @@ templates:
   - show end offsets per partition
   - high watermark for each partition
   - kafka-get-offsets latest
+  - kafka-get-offsets {TOPIC}
+  - what's the end offset of each partition of {TOPIC}?
+  - i need high watermarks per partition
+  - latest, not earliest
+  - see whether the producer is still writing
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1124,6 +1360,11 @@ templates:
   - show start offsets per partition
   - lowest available offset in each partition
   - where does retention start for this topic
+  - kafka-get-offsets --time earliest
+  - what's the oldest offset left in {TOPIC}?
+  - i need start offsets per partition
+  - earliest, not latest
+  - check how far back retention reaches
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1143,6 +1384,11 @@ templates:
   - roughly how many messages have been written to this topic
   - add up latest offsets across partitions
   - total offset count for a topic
+  - kafka sum end offsets {TOPIC}
+  - roughly how many messages has {TOPIC} received?
+  - i need total end offsets
+  - one sum, not per partition
+  - estimate topic volume quickly
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1162,6 +1408,11 @@ templates:
   - total size in bytes of a topic across brokers
   - topic size on disk
   - sum log dir sizes for a topic
+  - kafka-log-dirs size {TOPIC}
+  - how many bytes does {TOPIC} take on disk?
+  - i need a topic's total size
+  - one topic's size, not every log dir
+  - find which topic eats the disk
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1181,6 +1432,11 @@ templates:
   - show broker log dirs and partition sizes
   - kafka-log-dirs describe
   - what is stored in each broker's log directory
+  - kafka-log-dirs --describe
+  - what's in each broker's log directory?
+  - i need log dirs and partition sizes
+  - all log dirs, not one topic
+  - a broker disk is nearly full
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

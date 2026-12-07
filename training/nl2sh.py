@@ -64,6 +64,7 @@ CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
 SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
+EXTRA_ROWS = 2  # context and resampled-value rows per template beyond one row per phrasing
 EVAL_TARGET = 240
 SEED = 20261126
 
@@ -881,7 +882,7 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
     envs = {v: env_bin(name, v) for v in pinned}
     # a version counts as checked only if its env really holds one of this tool's binaries
     checked = [v for v, b in envs.items() if b and any((b / x).exists() for x in cfg.get("binaries") or [])]
-    limits = {t["id"]: max(per, len(t["intents"])) for t in temps}
+    limits = {t["id"]: max(per, len(t["intents"]) + EXTRA_ROWS) for t in temps}
     counts: Counter[str] = Counter()
     seen: set[str] = set()
     retained: list[dict[str, Any]] = []
@@ -898,14 +899,32 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
             retained.append(p)
             counts[tid] += 1
             seen.add(user_text(p).lower())
+    # Eval pins point at generated rows, so every pinned row is generated even when new phrasings or a new
+    # budget change which variants the sampler picks.
+    pins_file = DATA / "eval-pins.jsonl"
+    pinned_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    if pins_file.exists():
+        for line in pins_file.read_text().splitlines():
+            pin = json.loads(line)
+            if pin["tool"] == name:
+                pinned_rows[pin["template_id"]].append(pin)
+    row_fields = ("ctx", "text", "cmd", "intent_idx", "kind", "destructive", "values", "context_facts")
     pairs = []
     for t in temps:
         tid = t["id"]
-        if len(str(t["body"])) > MAX_CMD_CHARS or counts[tid] >= limits[tid]:
+        if len(str(t["body"])) > MAX_CMD_CHARS:
             continue
-        for p in expand_template(t, cfg, limits[tid], stable_rng(tid)):
+        # a refill whose retained rows already fill the budget still adds the pinned rows it lacks
+        rows = expand_template(t, cfg, limits[tid], stable_rng(tid)) if counts[tid] < limits[tid] else []
+        made = {(r["intent_idx"], user_text(r), r["cmd"]) for r in rows}
+        for pin in pinned_rows[tid]:
+            if (pin["intent_idx"], user_text(pin), pin["cmd"]) not in made and pair_fits(t, pin):
+                rows.append({k: pin[k] for k in row_fields if k in pin})
+        pin_keys = {(pin["intent_idx"], user_text(pin), pin["cmd"]) for pin in pinned_rows[tid]}
+        for p in rows:
             if user_text(p).lower() in seen:
                 continue
+            p["_pin"] = (p["intent_idx"], user_text(p), p["cmd"]) in pin_keys
             p.update({"tool": name, "template_id": t["id"], "group": t.get("group", ""),
                       "verified": t.get("verified", "docs"), "_vars": t.get("vars") or [], "_body": t["body"],
                       "_spec": t.get("versions")})
@@ -969,18 +988,22 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
     if refill:
         parser_binaries = {*PARSER_BINARIES.values(), *UNPINNED_PARSER_BINARIES.values(),
                            "spark-submit", "jq"}
-        for p in kept:
+        # pinned rows are taken first and don't count against the budget, so the merge's eval-pin check still
+        # passes; the part keeps the generated order
+        taken: set[int] = set()
+        for p in sorted(kept, key=lambda p: not p["_pin"]):
             tid = p["template_id"]
             key = user_text(p).lower()
             needs_parser = p["_body"].split(maxsplit=1)[0] in parser_binaries
-            if (key in seen or counts[tid] >= limits[tid]
+            if (key in seen or (counts[tid] >= limits[tid] and not p["_pin"])
                     or (needs_parser and any(validator == "bash" or status.startswith("skipped")
                                              for validator, status, _ in res_of[p["_cmd"]].values()))
                     or (pinned and needs_parser and set(checked) != set(pinned))):
                 continue
-            retained.append(p)
+            taken.add(id(p))
             counts[tid] += 1
             seen.add(key)
+        retained += [p for p in kept if id(p) in taken]
         kept = [p for p in retained if p["template_id"] not in dropped]
 
     PARTS.mkdir(parents=True, exist_ok=True)

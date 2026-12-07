@@ -68,6 +68,29 @@ templates:
   use example.com / placeholders.
 - Write intents in your own words. Don't copy doc prose; command syntax is fact and fine to reproduce.
 
+## Phrasings
+- About 9 intents per template, so no template is trained far more than its neighbours. The generator makes one row
+  per intent plus `EXTRA_ROWS` context and resampled-value rows.
+- Mix the styles in each template: a terse or flag-style form, a question, an "i need ..." form, a contrast with the
+  look-alike command ("X, not Y") and a situational one ("the job is stuck, cancel it").
+- Name the CLI where tools compete (kafka scripts, kcat, rpk and confluent; snowsql and snow; the REST API through
+  curl and the tool's own CLI), at least in the terse and contrast forms. A short contrast that names no tool
+  ("list, don't describe") reads the same for every CLI, so keep those rare.
+- Append new intents at the end of the list. Eval pins point at intent positions.
+- Keep new intents well away from eval requests: none should share half its words with one.
+
+## The preferred command
+When several commands answer a request, the body is the preferred one. Its correct alternatives belong in the eval
+row's `alternates`, so they still score as right. In order:
+1. One process beats a pipeline: use the CLI's own filter, sort or limit flag over `| head`, `| grep` or `| jq`.
+2. Ask the tool for the shape you need (`--output json`, `--query`, `--format csv`) instead of parsing a table; no
+   `cat file |` into a tool that reads files, and no trailing `| jq .` just to pretty-print.
+3. Read-only unless asked: list, describe and dry-run forms come before anything that changes state.
+4. No cap or pager the request didn't ask for. When a cap is the point, it goes up front as a var (`LIMIT=`).
+5. One spelling per flag across a tool's templates (`head -n N`, not `head -N`).
+6. Fewest moving parts: no flag that repeats the CLI's default unless the request names it.
+7. Quote every `$VAR`; pass values into SQL and jq through variables or `--arg`, not by splicing.
+
 ## Versions
 - `versions:` lists the CLI versions the build checks every template against. Each one gets its own environment under
   `$NL2SH_CACHE/envs/<tool>-<version>/bin` (`python nl2sh.py setup-envs --only <tool>` makes it: pip installs into a
