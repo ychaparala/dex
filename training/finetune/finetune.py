@@ -498,7 +498,7 @@ def train(args: argparse.Namespace) -> None:
                 loss = answer_loss(
                     hidden, labels, model.base_model.model.lm_head, count, args.loss_chunk
                 )
-            return (loss, None) if return_outputs else loss
+            return (loss, {}) if return_outputs else loss
 
     trainer = AnswerTrainer(
         model=peft_model,

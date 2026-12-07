@@ -235,6 +235,46 @@ def test_answer_loss_matches_full_cross_entropy() -> None:
     assert torch.allclose(torch.autograd.grad(chunked, model.lm_head.weight)[0], grads, atol=1e-6)
 
 
+def test_check_set_prediction_returns_only_loss(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    pytest.importorskip("peft")
+    monkeypatch.setenv("ACCELERATE_USE_CPU", "true")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    config = transformers.Qwen2Config(
+        vocab_size=16,
+        hidden_size=8,
+        intermediate_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+    )
+    model = transformers.Qwen2ForCausalLM(config)
+    monkeypatch.setattr(
+        transformers.AutoModelForCausalLM, "from_pretrained", lambda *a, **kw: model
+    )
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: chars)
+
+    class PredictionCheckedError(Exception):
+        pass
+
+    def predict(trainer: Any, **kwargs: Any) -> None:
+        batch = {"input_ids": torch.tensor([[1, 2]]), "labels": torch.tensor([[-100, 2]])}
+        loss, logits, labels = trainer.prediction_step(trainer.model, batch, True)
+        assert torch.isfinite(loss)
+        assert logits is None and labels is None
+        raise PredictionCheckedError
+
+    monkeypatch.setattr(transformers.Trainer, "train", predict)
+    data = tmp_path / "train.jsonl"
+    with TRAIN.open() as source:
+        data.write_text(source.readline())
+    with pytest.raises(PredictionCheckedError):
+        ft.train(ft.parse_args(["--data", str(data), "--out", str(tmp_path / "model")]))
+
+
 def test_distributed_run_is_refused_before_torch_loads(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("WORLD_SIZE", "2")
     monkeypatch.setitem(sys.modules, "torch", None)  # the check must come before any import
