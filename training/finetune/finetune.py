@@ -77,6 +77,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument(
         "--subset", type=positive, help="train on N pairs spread evenly over every tool"
     )
+    ap.add_argument(
+        "--dev",
+        type=positive,
+        help="hold out N pairs as a check set, score it after each epoch and keep the best epoch",
+    )
     save = ap.add_mutually_exclusive_group()
     save.add_argument(
         "--save-steps", type=positive, help="save a resumable checkpoint every N steps"
@@ -107,7 +112,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                 "(Transformers ignores the revision for local paths)."
             )
     args.save_strategy = "no"
-    if args.save_every_epoch:
+    if args.dev and args.save_steps:
+        ap.error("--dev saves and scores at epoch boundaries; drop --save-steps")
+    if args.save_every_epoch or args.dev:
         args.save_strategy = "epoch"
     elif args.save_steps:
         args.save_strategy = "steps"
@@ -201,6 +208,55 @@ def subset(tools: Sequence[str], n: int, seed: int) -> list[int]:
     return sorted(picked)
 
 
+def words(text: str) -> set[str]:
+    """The lowercase words of a request, for comparing phrasings."""
+    return set(text.lower().split())
+
+
+def dev_split(
+    rows: Sequence[tuple[str, str, str]], n: int, seed: int
+) -> tuple[list[int], list[int]]:
+    """Choose a check set of n pairs and the training pairs that would leak it.
+
+    The check set is spread over the tools as ``subset`` spreads a subset, with at most one pair
+    per template, so it scores phrasings the model hasn't trained on, not one template many times.
+    A training pair of the same template whose request shares half its words with a check request
+    (word-set Jaccard >= 0.5, as ``nl2sh.py merge`` uses for the held-out slice) would let the model
+    recall the answer, so it is dropped from training too.
+
+    Args:
+        rows: (tool, template id, request) of each training pair.
+        n: How many pairs to hold out.
+        seed: Seeds the choice.
+
+    Returns:
+        The check set's indices and the indices dropped from training, both ascending.
+
+    Raises:
+        ValueError: n is smaller than the number of tools or larger than the number of templates.
+    """
+    first: dict[str, int] = {}
+    rng = random.Random(seed)  # nosec B311  # picks training data, not a secret
+    order = list(range(len(rows)))
+    rng.shuffle(order)
+    for i in order:
+        first.setdefault(rows[i][1], i)
+    candidates = sorted(first.values())
+    if n > len(candidates):
+        raise ValueError(f"--dev must be at most {len(candidates)}, one per template, got {n}")
+    picked = [candidates[i] for i in subset([rows[i][0] for i in candidates], n, seed)]
+    held = {rows[i][1]: words(rows[i][2]) for i in picked}
+    chosen = set(picked)
+    dropped = []
+    for i, (_, template, request) in enumerate(rows):
+        if i in chosen or template not in held:
+            continue
+        mine, theirs = words(request), held[template]
+        if len(mine & theirs) >= 0.5 * len(mine | theirs):
+            dropped.append(i)
+    return picked, dropped
+
+
 def answer_loss(
     hidden: Any, labels: Any, head: Callable[[Any], Any], count: Any, chunk: int
 ) -> Any:
@@ -236,26 +292,32 @@ def answer_loss(
     return total / count
 
 
-def run_identity(args: argparse.Namespace, data: bytes, picked: list[int] | None) -> dict[str, Any]:
+def run_identity(
+    args: argparse.Namespace, data: bytes, picked: list[int] | None, dev: list[int] | None = None
+) -> dict[str, Any]:
     """Describe what a run trains on, so a resume can check it continues the same run.
 
     Args:
         args: The options from :func:`parse_args`.
         data: The training data file's bytes.
         picked: The ``--subset`` indices, or None for all pairs.
+        dev: The ``--dev`` check set's indices, or None without one.
 
     Returns:
-        The base model, data and subset hashes, seed, max length and LoRA settings, as JSON values.
+        The base model, data, subset and check set hashes, seed, max length and LoRA settings, as
+        JSON values. A run saved before ``--dev`` existed has no check set field: it reads as None.
     """
     base = str(Path(args.base).resolve()) if Path(args.base).is_dir() else args.base
     subset_hash = (
         None if picked is None else hashlib.sha256(json.dumps(picked).encode()).hexdigest()
     )
+    dev_hash = None if dev is None else hashlib.sha256(json.dumps(dev).encode()).hexdigest()
     return {
         "base": base,
         "revision": args.revision,
         "data_sha256": hashlib.sha256(data).hexdigest(),
         "subset_sha256": subset_hash,
+        "dev_sha256": dev_hash,
         "seed": args.seed,
         "max_len": args.max_len,
         "rank": args.rank,
@@ -339,11 +401,30 @@ def train(args: argparse.Namespace) -> None:
     set_seed(args.seed)
     pairs = load_pairs(args.data)
     with args.data.open(encoding="utf-8") as f:
-        tools = [json.loads(line)["meta"]["tool"] for line in f]
+        records = [json.loads(line) for line in f]
+    tools = [r["meta"]["tool"] for r in records]
+    dev: list[int] | None = None
+    dev_rows: list[dict[str, list[int]]] = []
+    out_of_train: set[int] = set()
+    if args.dev:
+        keys = [
+            (r["meta"]["tool"], r["meta"]["template_id"], r["messages"][1]["content"])
+            for r in records
+        ]
+        dev, leaks = dev_split(keys, args.dev, args.seed)
+        print(f"check set: {len(dev)} pairs, {len(leaks)} near-duplicates dropped from training")
+        out_of_train = set(dev) | set(leaks)
     tokenizer = AutoTokenizer.from_pretrained(args.base, revision=args.revision)
     encoded = [example(tokenizer, p, t, args.max_len) for p, t in pairs]
-    kept = [(e, tool) for e, tool in zip(encoded, tools, strict=True) if e is not None]
-    print(f"{len(kept)} pairs, {len(pairs) - len(kept)} dropped as longer than {args.max_len}")
+    if dev is not None:
+        dev_rows = [e for e in (encoded[i] for i in dev) if e is not None]
+    kept = [
+        (e, tool)
+        for i, (e, tool) in enumerate(zip(encoded, tools, strict=True))
+        if e is not None and i not in out_of_train
+    ]
+    too_long = sum(e is None for i, e in enumerate(encoded) if i not in out_of_train)
+    print(f"{len(kept)} pairs, {too_long} dropped as longer than {args.max_len}")
     picked = subset([tool for _, tool in kept], args.subset, args.seed) if args.subset else None
     if picked is not None:
         kept = [kept[i] for i in picked]
@@ -351,8 +432,11 @@ def train(args: argparse.Namespace) -> None:
     rows = [e for e, _ in kept]
 
     checkpoints = args.out.with_name(args.out.name + "-checkpoints")
-    identity = run_identity(args, args.data.read_bytes(), picked)
+    identity = run_identity(args, args.data.read_bytes(), picked, dev)
     start_run(checkpoints, identity, args.resume, args.save_strategy != "no")
+    if dev is not None:  # the check set, for scoring the saved epochs with nl2sh.py later
+        with (checkpoints / "dev.jsonl").open("w", encoding="utf-8") as f:
+            f.writelines(json.dumps(records[i], ensure_ascii=False) + "\n" for i in dev)
     # The checkpoint to resume from comes from the directory whose run.json was just checked.
     last = get_last_checkpoint(str(checkpoints)) if args.resume else None  # type: ignore[no-untyped-call, unused-ignore]
     if args.resume and last is None:
@@ -386,6 +470,12 @@ def train(args: argparse.Namespace) -> None:
         activation_checkpointing=args.checkpointing,
         activation_checkpointing_kwargs={"use_reentrant": False},
         train_sampling_strategy="group_by_length" if args.group_by_length else "random",
+        # with a check set: score it after each epoch and merge the epoch with the lowest loss on it
+        eval_strategy="epoch" if args.dev else "no",
+        per_device_eval_batch_size=args.batch,
+        load_best_model_at_end=bool(args.dev),
+        metric_for_best_model="eval_loss" if args.dev else None,
+        greater_is_better=False if args.dev else None,
     )
     if training_args.world_size > 1 or training_args.n_gpu > 1:  # a launcher, or DataParallel
         raise SystemExit(SINGLE)
@@ -414,9 +504,15 @@ def train(args: argparse.Namespace) -> None:
         model=peft_model,
         args=training_args,
         train_dataset=rows,
+        eval_dataset=dev_rows or None,
         data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=IGNORE),
     )
     trainer.train(resume_from_checkpoint=last)
+    if args.dev:
+        for log in trainer.state.log_history:
+            if "eval_loss" in log:
+                print(f"epoch {log['epoch']:g}: check set loss {log['eval_loss']:.4f}")
+        print("merging the best epoch:", trainer.state.best_model_checkpoint)
     merged = peft_model.merge_and_unload()
     assert isinstance(merged, PreTrainedModel)  # nosec B101  # narrows the type for save_pretrained
     merged.save_pretrained(args.out)

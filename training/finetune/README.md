@@ -87,6 +87,25 @@ revision string recorded in that file, including an explicit `--revision main` f
 with that value. `--resume` stops and names each field that differs. A new saving run refuses a
 checkpoint directory that already holds a run. Resume it or choose another `--out`.
 
+### Picking the epoch with a check set
+
+`--dev N` holds out N training pairs as a check set and scores it after each epoch. It then merges the epoch with
+the lowest loss on it, not simply the last one. The check set takes at most one pair per template, spread over the
+tools like `--subset`. Training pairs of the same template whose request shares half its words with a check request
+are dropped as well, as `nl2sh.py merge` does for the held-out slice, so the check set measures new phrasings, not
+recall. `--dev 300` holds out 300 pairs and drops another 202 from the current 5,400. `--dev` saves a checkpoint
+at every epoch, so it can't be combined with `--save-steps`. The run prints each epoch's check set loss and writes
+the check set to `<out>-checkpoints/dev.jsonl`.
+
+Run 3a's training loss fell to 0.05 by epoch 3, which suggests the model memorizes the templates. To choose the
+number of epochs for a release, train once with `--dev 300 --epochs 3 --save-total-limit 3` and read the check
+set losses. Then either ship that run, which already merged the best epoch, or retrain on all pairs for that many
+epochs:
+
+```sh
+uv run python training/finetune/finetune.py --dev 300 --epochs 3 --save-total-limit 3
+```
+
 Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
 GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
 
