@@ -47,14 +47,15 @@ dex would show. [training/finetune/README.md](../training/finetune/README.md) ex
 
 ### Comparable eval runs
 
-`score` is deterministic: the same predictions give byte-identical reports whatever the row order or
-`PYTHONHASHSEED`. Run-to-run differences come from the predictions and from the eval's size.
+`score` is deterministic: the same predictions give identical reports whatever the row order or `PYTHONHASHSEED`,
+apart from the predictions file's path and SHA-256, which change with its bytes. Run-to-run differences come from the
+predictions and from the eval's size.
 
 - **Predictions.** `predict` asks for greedy decoding (`temperature 0`, `top_k 1`) and turns off prompt caching, so a
   row's answer doesn't depend on the rows before it. Serve with one slot (`-np 1`): with more slots, llama.cpp
   batches concurrent requests together and a different batch can change a greedy answer. Keep the backend, the
   llama.cpp build and the thread count fixed between runs you compare. CUDA and CPU builds round differently.
-- **Pin what you compare.** Every score report starts with the SHA-256 of `eval.jsonl` and of the predictions file.
+- **Pin what you compare.** Every score report prints the SHA-256 of `eval.jsonl` and of the predictions file.
   Record the GGUF's SHA-256 and the llama.cpp build beside them, and compare only runs on the same eval hash.
 - **Noise.** With 228 rows, one model's normalized match has a 95% interval about 6 points either side. Compare two
   models on the same rows with `score first.jsonl --compare second.jsonl`, which counts the rows each one gains and

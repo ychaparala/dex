@@ -6,8 +6,11 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
+import re
 import shutil
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -543,9 +546,47 @@ def test_predict_asks_for_greedy_uncached_completions(
     out = tmp_path / "predictions.jsonl"
     nl2sh.predict(argparse.Namespace(endpoint="http://127.0.0.1:1/v1", model="local", out=out))
     assert bodies and all(
-        b["temperature"] == 0 and b["top_k"] == 1 and b["cache_prompt"] is False for b in bodies
+        b["temperature"] == 0
+        and b["top_k"] == 1
+        and b["seed"] == nl2sh.SEED
+        and b["cache_prompt"] is False
+        for b in bodies
     )
     assert len(out.read_text().splitlines()) == len(bodies)
+
+
+def test_score_report_ignores_row_order_and_hash_seed(tmp_path: Path) -> None:
+    rows = [json.loads(line) for line in (TRAINING / "data/eval.jsonl").read_text().splitlines()]
+    preds = [
+        {
+            "user": r["messages"][1]["content"],
+            "prediction": "ls" if i % 3 else r["messages"][2]["content"],
+        }
+        for i, r in enumerate(rows)
+    ]
+    reports = []
+    for seed in ("0", "12345"):
+        path = tmp_path / f"{seed}.jsonl"
+        path.write_text("".join(f"{json.dumps(p)}\n" for p in preds))
+        preds.reverse()
+        out = subprocess.run(  # nosec B603  # our own interpreter and script
+            [
+                sys.executable,
+                str(TRAINING / "nl2sh.py"),
+                "score",
+                str(path),
+                "--compare",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+        ).stdout
+        # the path and the predictions hash name the file, whose bytes differ with the row order
+        reports.append(re.sub(r"predictions sha256=\w+", "", out.replace(str(path), "")))
+    assert "paired SEMANTIC" in reports[0]
+    assert reports[0] == reports[1]
 
 
 def test_merge_holds_out_every_variant_of_an_intent(
