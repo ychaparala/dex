@@ -67,7 +67,7 @@ templates:
       - hit the endpoint and show nicely formatted json
       - curl {URL} | jq
       - how do i make a json response from {URL} readable?
-      - i need {URL} fetched and pretty printed
+      - i need an api response pretty printed
       - pretty json, not raw text
     vars:
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/status, "http://localhost:8080/health", https://data.example.com/api/datasets]}
@@ -219,7 +219,7 @@ templates:
       - curl -O a release tarball
       - wget-style download with curl
       - curl -O {URL}
-      - how do i download {URL} and keep its file name?
+      - save {URL} under the name the server gives it
       - i need the file saved as the server names it
       - keep the remote name, don't choose one
       - grab the release archive with curl
@@ -276,7 +276,7 @@ templates:
       - upload a file with http put
       - send a file to a presigned url
       - curl -T upload
-      - curl -T {FILE} {URL}
+      - curl -T to upload a local file to a presigned url
       - how do i put {FILE} to a presigned url?
       - i need a file uploaded with http put
       - put, not a multipart form
@@ -626,7 +626,7 @@ templates:
       - databricks jobs list endpoint
       - which jobs does the databricks api list?
       - i need job ids and names over rest
-      - via curl, not the databricks cli
+      - list databricks jobs via curl, not the databricks cli
       - find the job id before triggering it over http
     body: 'curl -sS "$DATABRICKS_HOST/api/2.2/jobs/list?limit=100" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq -r ''.jobs[] | [.job_id, .settings.name] | @tsv'''
     destructive: false

@@ -70,11 +70,11 @@ templates:
 - id: argo.submit
   group: submit
   intents:
-  - submit workflow {FILE}
+  - start an argo run of the workflow in {FILE}
   - run an argo workflow from a yaml file
   - argo submit
   - start a workflow from this manifest
-  - argo submit {FILE}
+  - argo submit the spec in {FILE}
   - how do i run the argo workflow in {FILE}?
   - i need {FILE} submitted to argo in {NAMESPACE}
   - submit and return, don't watch
@@ -462,7 +462,7 @@ templates:
   group: cron
   intents:
   - list cron workflows
-  - show scheduled workflows in {NAMESPACE}
+  - which cron workflows are scheduled in {NAMESPACE}
   - argo cron list
   - what cronworkflows are defined
   - argo cron list {NAMESPACE}

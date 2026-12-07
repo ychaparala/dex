@@ -79,7 +79,7 @@ templates:
   - kcat -L
   - what topics and partitions does this cluster have
   - kcat -L {BOOTSTRAP}
-  - what topics and brokers are on {BOOTSTRAP} according to kcat?
+  - kcat -L against {BOOTSTRAP} to see the cluster layout
   - i need the full cluster metadata from kcat
   - kcat metadata for every topic, not one
   - first look at an unknown kafka cluster with kcat

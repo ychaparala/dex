@@ -84,7 +84,7 @@ templates:
   group: inspect
   intents:
   - show the first {LIMIT} rows of {FILE}
-  - peek at a parquet file
+  - peek at the first rows of a parquet
   - preview parquet data in the terminal
   - what's in this parquet, first few rows
   - head a parquet with duckdb
@@ -247,7 +247,7 @@ templates:
   group: inspect
   intents:
   - show parquet row groups and column stats for {FILE}
-  - parquet metadata
+  - parquet footer stats per column chunk
   - how is this parquet compressed
   - row group sizes of a parquet
   - parquet_metadata
@@ -323,7 +323,7 @@ templates:
   - query a folder of parquet files
   - total rows over a glob
   - duckdb count {GLOB}
-  - how many rows are in all files matching {GLOB}?
+  - how many records does {GLOB} add up to?
   - i need one row count over many parquet files
   - a total across files, not per file
   - check the whole folder of parquet loaded

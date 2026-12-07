@@ -159,7 +159,7 @@ templates:
   - use a different prefect profile
   - change active profile
   - prefect profile use
-  - prefect profile {PROFILE}
+  - prefect profile use {PROFILE} from now on
   - i need prefect using the {PROFILE} profile
   - switch profile, don't edit it
   - move from cloud back to the local profile
@@ -286,7 +286,7 @@ templates:
   - what are the last {LIMIT} prefect flow runs?
   - i need recent flow runs
   - all recent runs, not only failed
-  - see what prefect ran overnight
+  - the nightly batch just finished, list recent flow runs
   vars:
   - {name: LIMIT, default: '20', samples: ['10', '50']}
   body: prefect flow-run ls --limit "$LIMIT"
@@ -351,8 +351,8 @@ templates:
   - make a new prefect work pool
   - prefect work-pool create
   - add a work pool of type process
-  - prefect work-pool create {POOL} process
-  - how do i create a process work pool called {POOL}?
+  - new prefect pool {POOL} of type process
+  - how do i add a prefect pool named {POOL} that runs flows as local processes?
   - i need a new prefect work pool
   - create a pool, don't start a worker
   - set up a pool for the on-prem flows

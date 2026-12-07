@@ -69,15 +69,19 @@ templates:
 - Write intents in your own words. Don't copy doc prose; command syntax is fact and fine to reproduce.
 
 ## Phrasings
-- About 9 intents per template, so no template is trained far more than its neighbours. The generator makes one row
-  per intent plus `EXTRA_ROWS` context and resampled-value rows.
+- About 9 intents per template, so no template is trained far more than its neighbours. Each template's row budget
+  is its even share of `target_pairs`, but never less than one row per intent plus `EXTRA_ROWS`: `EXTRA_ROWS` is a
+  floor, not an exact count of extra rows. The generator fills the budget with one row per intent, then context and
+  resampled-value rows. Eval pins are generated on top and don't count against it.
 - Mix the styles in each template: a terse or flag-style form, a question, an "i need ..." form, a contrast with the
   look-alike command ("X, not Y") and a situational one ("the job is stuck, cancel it").
 - Name the CLI where tools compete (kafka scripts, kcat, rpk and confluent; snowsql and snow; the REST API through
   curl and the tool's own CLI), at least in the terse and contrast forms. A short contrast that names no tool
   ("list, don't describe") reads the same for every CLI, so keep those rare.
 - Append new intents at the end of the list. Eval pins point at intent positions.
-- Keep new intents well away from eval requests: none should share half its words with one.
+- Keep new intents well away from eval requests: none should share half its words with one. `lint` fails when a row
+  an intent generates shares half its words (word-set Jaccard >= 0.5) with a held-out request of the same tool, since
+  `merge` would drop that row from train. The held-out pin's own intent is exempt: it is held out whole.
 
 ## The preferred command
 When several commands answer a request, the body is the preferred one. Its correct alternatives belong in the eval

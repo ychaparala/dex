@@ -263,7 +263,7 @@ templates:
   - confluent cluster describe {CLUSTER_ID}
   - what's the bootstrap endpoint of confluent cluster {CLUSTER_ID}?
   - i need confluent cluster details
-  - configure a client against confluent cloud
+  - i need the cluster endpoint to configure a client against confluent cloud
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -342,7 +342,7 @@ templates:
 - id: confluent.topic.create_compacted
   group: topics
   intents:
-  - create a compacted topic {TOPIC} in confluent cloud
+  - new compacted confluent topic {TOPIC}
   - make a log-compacted kafka topic with confluent
   - confluent topic with cleanup.policy compact
   - new compacted changelog topic
@@ -752,7 +752,7 @@ templates:
 - id: confluent.group.describe
   group: consumer-groups
   intents:
-  - describe consumer group {GROUP}
+  - show the state of consumer group {GROUP}
   - show members and state of a confluent consumer group
   - inspect consumer group {GROUP} in confluent
   - who is in this consumer group

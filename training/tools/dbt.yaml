@@ -29,7 +29,7 @@ templates:
   group: run
   intents:
   - run all dbt models
-  - dbt run
+  - dbt run all models
   - run every model in the project
   - execute the dbt project models
   - materialize all models
@@ -46,7 +46,7 @@ templates:
   group: run
   intents:
   - run model {MODEL}
-  - dbt run just {MODEL}
+  - dbt run only the {MODEL} model
   - build only one model
   - rebuild the {MODEL} model
   - dbt run --select {MODEL}
@@ -175,7 +175,7 @@ templates:
   - dbt run on {TARGET}
   - run models in a different environment
   - use target {TARGET} for this run
-  - dbt run --target {TARGET}
+  - dbt run against the {TARGET} output
   - how do i run dbt against {TARGET}?
   - i need models built in {TARGET}
   - target {TARGET}, not my default
@@ -192,7 +192,7 @@ templates:
   - run {MODEL} against {TARGET}
   - build one model in the {TARGET} environment
   - dbt run model on a specific target
-  - run {MODEL} on target {TARGET}
+  - dbt run of model {MODEL} against target {TARGET}
   - dbt run {MODEL} --target {TARGET}
   - how do i build only {MODEL} in {TARGET}?
   - i need one dbt model run on the {TARGET} target
@@ -243,11 +243,11 @@ templates:
 - id: dbt.run.threads
   group: run
   intents:
-  - run dbt with {THREADS} threads
+  - run dbt models {THREADS} at a time
   - speed up dbt run with more parallelism
   - dbt run using {THREADS} threads
   - set thread count for this run
-  - dbt run --threads {THREADS}
+  - dbt run with the --threads flag set to {THREADS}
   - how do i make dbt run use {THREADS} threads?
   - i need a faster dbt run
   - more threads, same models
@@ -364,7 +364,7 @@ templates:
   group: test
   intents:
   - run dbt tests
-  - dbt test
+  - dbt test every model
   - test all models
   - run data tests across the project
   - dbt test all
@@ -380,7 +380,7 @@ templates:
 - id: dbt.test.select
   group: test
   intents:
-  - test {MODEL}
+  - run the tests on {MODEL}
   - run tests for one model
   - dbt test just {MODEL}
   - check data tests on a model
@@ -813,7 +813,7 @@ templates:
 - id: dbt.source.freshness
   group: sources
   intents:
-  - check source freshness
+  - are my dbt sources fresh
   - dbt source freshness
   - are my sources stale
   - how fresh is the raw data
@@ -833,7 +833,7 @@ templates:
   - freshness for one source only
   - is the {SOURCE} source up to date
   - dbt source freshness for a single source
-  - dbt freshness source:{SOURCE}
+  - dbt source freshness --select source:{SOURCE}
   - is the {SOURCE} source fresh?
   - i need freshness for one source
   - one source, not all

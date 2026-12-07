@@ -56,7 +56,7 @@ templates:
     intents:
       - add the {REPO_NAME} helm repo from {REPO_URL}
       - register a chart repository
-      - helm repo add the airflow charts
+      - register the airflow chart source with helm
       - add the spark operator helm repository
       - helm repo add {REPO_NAME}
       - how do i add the {REPO_NAME} chart repo?

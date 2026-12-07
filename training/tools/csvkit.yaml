@@ -77,7 +77,7 @@ templates:
       - drop all other csv columns
       - csvcut -c specific columns
       - csvcut -c {COLUMN_LIST}
-      - how do i keep only {COLUMN_LIST} from {FILE}?
+      - how do i drop every column except {COLUMN_LIST} in {FILE}?
       - i need a csv with just a few columns
       - select columns, not rows
       - keep just {COLUMN_LIST} before sharing the file
@@ -190,7 +190,7 @@ templates:
     group: convert
     intents:
       - convert excel sheet {SHEET} of {FILE} to csv
-      - turn an xlsx into a csv
+      - excel workbook to csv
       - in2csv a spreadsheet tab
       - export one sheet of a workbook as csv
       - in2csv --sheet {SHEET}

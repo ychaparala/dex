@@ -268,8 +268,8 @@ templates:
       - what dataproc clusters are running
       - show my dataproc clusters
       - gcloud dataproc clusters list
-      - dataproc clusters {REGION}
-      - which dataproc clusters exist in {REGION}?
+      - dataproc inventory for {REGION}
+      - what dataproc clusters are up over in {REGION} right now?
       - i need my dataproc clusters
     vars:
       - {name: REGION, default: us-central1, samples: [us-central1, europe-west1, asia-southeast1]}
@@ -281,7 +281,7 @@ templates:
   - id: gcloud.dataproc.jobs_list
     group: dataproc
     intents:
-      - list active dataproc jobs in {REGION}
+      - which dataproc jobs are still running in {REGION}
       - which dataproc jobs are currently running
       - show running spark jobs on dataproc
       - dataproc jobs that are still active

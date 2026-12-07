@@ -200,7 +200,7 @@ templates:
   - how do i run one snowflake query with snowsql?
   - i need {QUERY} run on {CONN} and then exit
   - one query, not a file
-  - run {QUERY} quickly in snowflake with snowsql
+  - "one-off snowsql query: {QUERY}"
   vars:
   - name: CONN
     default: default
@@ -450,7 +450,7 @@ templates:
   - parameterize a snowsql script
   - snowsql -D
   - how do i pass a table name into a snowsql script?
-  - i need {FILE} run with tablename set to {TABLE}
+  - execute {FILE} and substitute {TABLE} for &tablename
   - run a file with a variable substituted
   - reuse one snowsql script for different tables
   vars:

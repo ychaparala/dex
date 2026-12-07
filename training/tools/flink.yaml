@@ -214,7 +214,7 @@ templates:
   - what flink jobs ran before, including cancelled ones?
   - i need the full flink job history
   - all jobs, not just running ones
-  - see why yesterday's job isn't there anymore
+  - yesterday's job left the running list, show finished jobs too
   vars: []
   body: flink list -a
   destructive: false
@@ -248,7 +248,7 @@ templates:
   - flink stop --savepointPath
   - suspend a flink job with savepoint
   - how do i stop {JOB_ID} and keep its state?
-  - i need a graceful stop with a savepoint in {SAVEPOINT_DIR}
+  - shut the job down cleanly, savepoint goes to {SAVEPOINT_DIR}
   - stop with a savepoint, don't drain
   - stop the job with a savepoint before an upgrade
   vars:
@@ -293,7 +293,7 @@ templates:
   - snapshot the state of a running job
   - flink savepoint {JOB_ID}
   - how do i snapshot {JOB_ID} without stopping it?
-  - i need a savepoint in {SAVEPOINT_DIR}
+  - snapshot the running job into {SAVEPOINT_DIR} without stopping it
   - savepoint only, keep the job running
   - back up the job state before a config change
   vars:
@@ -335,7 +335,7 @@ templates:
   - flink info
   - inspect what a job jar would execute
   - flink info {JAR}
-  - what execution plan would {JAR} produce?
+  - what would flink do with {JAR}, as a json plan?
   - i need the flink job graph without running it
   - show the plan, don't submit
   - check the operator chain of a new jar

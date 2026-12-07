@@ -49,7 +49,7 @@ templates:
   - install the kafka command line tools from the apache tarball
   - get the kafka binaries so i have kafka-topics.sh
   - fetch the kafka release archive and extract it
-  - apache kafka {KAFKA_VERSION} tgz
+  - kafka release {KAFKA_VERSION} tarball from the apache archive
   - how do i get the apache kafka shell scripts on my machine?
   - i need kafka-topics.sh installed
   - the apache tarball, not docker
@@ -139,7 +139,7 @@ templates:
   - start a kafka broker with {CONFIG}
   - run the kafka server in the foreground
   - launch kafka locally from the tarball
-  - kafka-server-start with server.properties
+  - kafka-server-start.sh using the default server.properties
   - how do i run a kafka broker with {CONFIG}?
   - i need apache kafka running in this terminal
   - foreground, not daemon
@@ -213,7 +213,7 @@ templates:
   - list kafka topics on {BOOTSTRAP}
   - show all topics
   - what topics exist on the cluster
-  - kafka-topics list
+  - kafka-topics.sh --list
   - print every kafka topic name
   - which topics does the kafka broker at {BOOTSTRAP} have?
   - i need topic names with kafka-topics
@@ -566,7 +566,7 @@ templates:
   - kafka-console-consumer --group {GROUP}
   - how do i read {TOPIC} as group {GROUP} with the kafka console consumer?
   - i need a console consumer that commits offsets
-  - test the group before deploying the app
+  - read {TOPIC} as group {GROUP} before deploying the app
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

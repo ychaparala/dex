@@ -65,7 +65,7 @@ CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
 SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
-EXTRA_ROWS = 2  # context and resampled-value rows per template beyond one row per phrasing
+EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasing plus this many (see budgets)
 EVAL_TARGET = 240
 NEAR_DUPLICATE = 0.5  # word-set Jaccard at which a train request counts as a held-out request reworded
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
@@ -323,7 +323,8 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
         installs(tools)
     except ValueError as e:
         errs.append(str(e))
-    return errs
+    # expanding needs well-formed templates, so this runs last
+    return errs or heldout_near_duplicates(tools)
 
 
 def installs(tools: dict[str, dict[str, Any]]) -> dict[str, dict[str, list[str]]]:
@@ -503,6 +504,11 @@ def expand_template(
 
 def user_text(p: dict[str, Any]) -> str:
     return prompt.user(p["text"], p["ctx"])
+
+
+def pin_key(p: dict[str, Any]) -> tuple[str, str, int, str, str]:
+    """A pinned row's full identity: the same prompt from another template or command is a different row."""
+    return p["tool"], p["template_id"], p["intent_idx"], user_text(p), p["cmd"]
 
 
 # -------------------------------------------------------------------------------------------------------- validation
@@ -876,60 +882,81 @@ def parser_checked_counts(
     return pinned, unpinned
 
 
+def budgets(cfg: dict[str, Any]) -> dict[str, int]:
+    """Rows wanted per template: an even share of the tool's target, but at least one per phrasing plus EXTRA_ROWS."""
+    temps = cfg["templates"]
+    per = max(1, round(cfg["target_pairs"] / max(1, len(temps))))
+    return {t["id"]: max(per, len(t["intents"]) + EXTRA_ROWS) for t in temps}
+
+
 def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool = False) -> dict[str, Any]:
     """Expand one tool, validate every distinct command on each pinned version, tag versions, write its part."""
     temps = cfg["templates"]
     primary = next(iter(cfg.get("binaries") or []), None)
-    per = max(1, round(cfg["target_pairs"] / max(1, len(temps))))
     pinned = [str(v["version"]) for v in cfg.get("versions") or []]
     envs = {v: env_bin(name, v) for v in pinned}
     # a version counts as checked only if its env really holds one of this tool's binaries
     checked = [v for v, b in envs.items() if b and any((b / x).exists() for x in cfg.get("binaries") or [])]
-    limits = {t["id"]: max(per, len(t["intents"]) + EXTRA_ROWS) for t in temps}
+    limits = budgets(cfg)
+    by_id = {t["id"]: t for t in temps if len(str(t["body"])) <= MAX_CMD_CHARS}
+    # Eval pins point at generated rows, so every pinned row is generated even when new phrasings or a new
+    # budget change which variants the sampler picks. Pins never count against a template's budget.
+    pinned_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    claimed: dict[tuple[str, str, str], str] = {}
+    for pins_file in sorted(DATA.glob("eval*-pins.jsonl")):  # seen and held-out pins
+        for number, line in enumerate(pins_file.read_text().splitlines(), 1):
+            pin = json.loads(line)
+            if pin["tool"] != name:
+                continue
+            where = f"{pins_file.name}:{number}"
+            if instance(pin) in claimed:
+                raise ValueError(f"{where} and {claimed[instance(pin)]} pin the same template instance "
+                                 f"({pin['template_id']} {pin['values']}); keep one")
+            claimed[instance(pin)] = where
+            if pin["template_id"] in by_id and pair_fits(by_id[pin["template_id"]], pin):
+                pinned_rows[pin["template_id"]].append(pin)
+    pin_keys = {pin_key(pin) for pins in pinned_rows.values() for pin in pins}
+    pin_prompts = {user_text(pin).lower() for pins in pinned_rows.values() for pin in pins}
     counts: Counter[str] = Counter()
     seen: set[str] = set()
     retained: list[dict[str, Any]] = []
     if refill and (part := PARTS / f"{name}.jsonl").exists():
         previous = [json.loads(line) for line in part.read_text().splitlines()]
         summary = json.loads((PARTS / f"{name}.summary.json").read_text())
-        by_id = {t["id"]: t for t in temps}
         for p in previous:
             tid = p["template_id"]
-            if tid not in by_id or user_text(p).lower() in seen or not pair_fits(by_id[tid], p):
+            key = user_text(p).lower()
+            is_pin = pin_key(p) in pin_keys
+            # an ordinary row with a pin's prompt would hide the pin, so the pin wins
+            if (tid not in by_id or key in seen or (key in pin_prompts and not is_pin)
+                    or not pair_fits(by_id[tid], p)):
                 continue
             pinned_counts, unpinned_counts = parser_checked_counts([p], {name: summary}, {name: cfg})
             p.update(pinned_parser_pass=bool(pinned_counts[name]), unpinned_parser_pass=bool(unpinned_counts[name]))
             retained.append(p)
-            counts[tid] += 1
-            seen.add(user_text(p).lower())
-    # Eval pins point at generated rows, so every pinned row is generated even when new phrasings or a new
-    # budget change which variants the sampler picks.
-    pinned_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for pins_file in sorted(DATA.glob("eval*-pins.jsonl")):  # seen and held-out pins
-        for line in pins_file.read_text().splitlines():
-            pin = json.loads(line)
-            if pin["tool"] == name:
-                pinned_rows[pin["template_id"]].append(pin)
+            counts[tid] += not is_pin
+            seen.add(key)
     row_fields = ("ctx", "text", "cmd", "intent_idx", "kind", "destructive", "values", "context_facts")
     pairs = []
     for t in temps:
         tid = t["id"]
-        if len(str(t["body"])) > MAX_CMD_CHARS:
+        if tid not in by_id:
             continue
         # a refill whose retained rows already fill the budget still adds the pinned rows it lacks
         rows = expand_template(t, cfg, limits[tid], stable_rng(tid)) if counts[tid] < limits[tid] else []
-        made = {(r["intent_idx"], user_text(r), r["cmd"]) for r in rows}
-        for pin in pinned_rows[tid]:
-            if (pin["intent_idx"], user_text(pin), pin["cmd"]) not in made and pair_fits(t, pin):
-                rows.append({k: pin[k] for k in row_fields if k in pin})
-        pin_keys = {(pin["intent_idx"], user_text(pin), pin["cmd"]) for pin in pinned_rows[tid]}
         for p in rows:
-            if user_text(p).lower() in seen:
+            p.update(tool=name, template_id=tid)
+        made = {pin_key(r) for r in rows}
+        for pin in pinned_rows[tid]:
+            if pin_key(pin) not in made:
+                made.add(pin_key(pin))
+                rows.append({k: pin[k] for k in (*row_fields, "tool", "template_id") if k in pin})
+        for p in rows:
+            p["_pin"] = pin_key(p) in pin_keys
+            if user_text(p).lower() in seen or (user_text(p).lower() in pin_prompts and not p["_pin"]):
                 continue
-            p["_pin"] = (p["intent_idx"], user_text(p), p["cmd"]) in pin_keys
-            p.update({"tool": name, "template_id": t["id"], "group": t.get("group", ""),
-                      "verified": t.get("verified", "docs"), "_vars": t.get("vars") or [], "_body": t["body"],
-                      "_spec": t.get("versions")})
+            p.update({"group": t.get("group", ""), "verified": t.get("verified", "docs"),
+                      "_vars": t.get("vars") or [], "_body": t["body"], "_spec": t.get("versions")})
             pairs.append(p)
 
     tilde = sorted({p["template_id"] for p in pairs if QUOTED_TILDE.search(p["cmd"])})
@@ -1003,7 +1030,7 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
                     or (pinned and needs_parser and set(checked) != set(pinned))):
                 continue
             taken.add(id(p))
-            counts[tid] += 1
+            counts[tid] += not p["_pin"]
             seen.add(key)
         retained += [p for p in kept if id(p) in taken]
         kept = [p for p in retained if p["template_id"] not in dropped]
@@ -1023,12 +1050,9 @@ def check_eval_pins(
     pins: list[dict[str, Any]], parts: list[dict[str, Any]], tools: dict[str, dict[str, Any]]
 ) -> None:
     """Require current evidence for each pinned prompt and command."""
-    def key(row: dict[str, Any]) -> tuple[str, str, int, str, str]:
-        return row["tool"], row["template_id"], row["intent_idx"], user_text(row), row["cmd"]
-
     by_key = defaultdict(list)
     for row in parts:
-        by_key[key(row)].append(row)
+        by_key[pin_key(row)].append(row)
     templates = {name: {t["id"]: t for t in cfg["templates"]} for name, cfg in tools.items()}
     dropped = {}
     for name in {pin["tool"] for pin in pins}:
@@ -1050,7 +1074,7 @@ def check_eval_pins(
              or (pin["validation"].startswith("skipped") and row["validation"] == pin["validation"]))
             and set(pin.get("valid_versions") or []) <= set(row.get("valid_versions") or [])
             and set(pin.get("checked_versions") or []) <= set(row.get("checked_versions") or [])
-            for row in by_key[key(pin)]
+            for row in by_key[pin_key(pin)]
         ):
             reason = "no matching part row with compatible validation"
         if reason:
@@ -1066,6 +1090,28 @@ def instance(row: dict[str, Any]) -> tuple[str, str, str]:
 
 def word_set(text: str) -> set[str]:
     return set(re.findall(r"\w+", text.lower()))
+
+
+def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
+    """Phrasings whose generated rows merge would drop as a held-out request reworded, so they never train."""
+    path = DATA / "eval-heldout-pins.jsonl"
+    pins = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    errs = []
+    for name, cfg in tools.items():
+        requests = [(pin, word_set(pin["text"])) for pin in pins if pin["tool"] == name]
+        limits = budgets(cfg)
+        for t in cfg["templates"] if requests else []:
+            # a held-out pin's own phrasing is held out whole, which is intended
+            own = {pin["intent_idx"] for pin, _ in requests if pin["template_id"] == t["id"]}
+            hits: dict[int, tuple[str, str]] = {}
+            for row in expand_template(t, cfg, limits[t["id"]], stable_rng(t["id"])):
+                words = word_set(row["text"])
+                for pin, held in requests:
+                    if row["intent_idx"] not in own and len(words & held) >= NEAR_DUPLICATE * len(words | held):
+                        hits.setdefault(row["intent_idx"], (row["text"], pin["text"]))
+            errs += [f"tools/{name}.yaml: {t['id']} intent {i} ({t['intents'][i]!r}): {text!r} is a near-duplicate "
+                     f"of held-out request {held_text!r}; reword it" for i, (text, held_text) in sorted(hits.items())]
+    return errs
 
 
 def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:

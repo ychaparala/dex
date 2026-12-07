@@ -171,7 +171,7 @@ templates:
   - id: aws-emr.steps.add-hive
     group: steps
     intents:
-      - run hive script {SCRIPT} as an emr step
+      - add a hive step that runs {SCRIPT}
       - submit a hive step to cluster {CLUSTER_ID}
       - add a hive query file step
       - execute an hql file on emr
@@ -297,7 +297,7 @@ templates:
   - id: aws-emr.steps.list-by-state
     group: steps
     intents:
-      - list {STATE} steps on {CLUSTER_ID}
+      - filter the steps of {CLUSTER_ID} to state {STATE}
       - show only steps in state {STATE}
       - which steps are currently running on the cluster
       - filter emr steps by status
@@ -322,7 +322,7 @@ templates:
       - which steps failed on {CLUSTER_ID}
       - show the emr steps that failed
       - emr failed steps
-      - did any emr steps fail on {CLUSTER_ID}?
+      - did a step fail on {CLUSTER_ID}?
       - i need the list of failed steps on the cluster
       - only failed steps, not the full history
       - find which steps broke on the emr cluster last night
@@ -648,7 +648,7 @@ templates:
   - id: aws-emr.cluster.master-dns
     group: clusters
     intents:
-      - get the master node dns of {CLUSTER_ID}
+      - public dns name of the emr primary for {CLUSTER_ID}
       - what's the primary node hostname of my emr cluster
       - master public dns for the cluster
       - emr master address
@@ -691,7 +691,7 @@ templates:
       - get master node private address
       - emr list-instances for master
       - emr master private ip
-      - what's the private address of the emr master on {CLUSTER_ID}?
+      - which internal address does the emr primary on {CLUSTER_ID} have?
       - i need the primary node ip inside the vpc
       - private ip, not public dns
       - connect to the master from a bastion
@@ -792,7 +792,7 @@ templates:
       - block until the emr cluster is up
       - wait for the new cluster to be ready
       - emr wait cluster-running
-      - emr wait running {CLUSTER_ID}
+      - block on {CLUSTER_ID} with emr wait
       - how do i pause a script until emr cluster {CLUSTER_ID} is up?
       - i need to block until the cluster runs
       - wait, don't poll by hand
