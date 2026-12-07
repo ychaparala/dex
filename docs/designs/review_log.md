@@ -203,3 +203,19 @@ first version's `eval-heldout-pins.jsonl`.
 | H8 | The note should state explicit acceptance criteria: answerability, CLI validity, no scorer-level overlap. | Fixed: "Acceptance criteria" in the note and the results file; `merge` enforces validity and overlap. |
 | H9 | The note should say the held-out score measures new value combinations within known templates, not unseen command shapes, which would be a separate benchmark. | Fixed: "What the held-out score measures". |
 | H10 | Score reports should identify the exact slice files by hash. | Fixed with #36: each slice block prints its slice file's SHA-256 next to the predictions' SHA-256. The block header names the file, and the release gate quotes the hash. After the merge, a two-slice paired `score --compare` printed `e1a52cc1…` for the seen block and `1dc04a7c…` for the held-out block, each equal to `sha256sum` of that slice file, with each predictions file's own hash. |
+
+## Review of vendor-examples
+
+A reviewer with a fresh context read only the first draft (an `examples` command importing tldr-pages), `NOTICE`,
+the licence table in `training/README.md` and the snapshot code it cites.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| VE1 | `NOTICE` is a static file that `package_model.py` copies as is, so attribution can't be generated per row. | Fixed: one fixed CC BY block in `NOTICE` covers each CC BY source the data cites; no code change. |
+| VE2 | Existing gap: `NOTICE` lacks kubectl (kubernetes/website), azure (Microsoft Learn), gcloud (CC BY 4.0) and jq (CC BY 3.0), and the README table lists kubectl and gcloud as Apache-2.0. | Fixed: step 1 corrects both, before any new source. |
+| VE3 | CC BY has no share-alike, but tldr descriptions used as intents would need attribution and a change notice (CC BY 4.0 §3(a)) and go against `TOOL_SPEC.md`'s own-words rule. | Fixed: tldr descriptions aren't used as intents; intents are hand-written. |
+| VE4 | Example lists and descriptions used while writing shouldn't be committed. | Fixed: source text stays outside the repository; committed files hold commands, links and hand-written intents. |
+| VE5 | kubectl and helm are cobra CLIs, so the existing `snapshot` pipeline can save their examples. | Fixed: add them to `EXAMPLE_LICENSES` (and `COBRA_TOOLS` where missing). |
+| VE6 | tldr targets general use and has little for the core data-engineering tools. | Fixed: hand-written batches start with the `priority: core` tools; a tldr lister comes later, in its own note, only if finding commands proves to be the bottleneck. |
+| VE7 | #48 used AWS CLI examples, so the AWS CLI's own `NOTICE` may have to be carried (Apache-2.0 §4(d)). | Marked "confirm" for the maintainer, with whether command syntax alone triggers attribution. |
+| VE8 | A new `examples` command for every source is more code before knowing it helps. | Fixed: it is now an alternative. |
