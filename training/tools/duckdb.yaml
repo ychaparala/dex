@@ -37,6 +37,11 @@ templates:
   - curl install duckdb cli
   - get the duckdb binary on linux
   - one-liner to install duckdb
+  - duckdb install script
+  - how do i install duckdb on linux?
+  - i need the duckdb cli here
+  - the curl installer, not brew
+  - set up duckdb to query files on a server
   vars: []
   body: curl https://install.duckdb.org | sh
   destructive: false
@@ -49,6 +54,10 @@ templates:
   - install duckdb on my mac
   - get duckdb cli from homebrew
   - homebrew duckdb
+  - brew duckdb
+  - how do i install duckdb on a mac?
+  - i need duckdb from homebrew
+  - get duckdb on my laptop for quick analysis
   vars: []
   body: brew install duckdb
   destructive: false
@@ -61,6 +70,11 @@ templates:
   - duckdb --version
   - check duckdb works
   - print the duckdb version
+  - duckdb -version
+  - which duckdb version is installed?
+  - i need my duckdb version
+  - version only, no query
+  - check duckdb supports the new secret syntax
   vars: []
   body: duckdb -version
   destructive: false
@@ -74,6 +88,11 @@ templates:
   - preview parquet data in the terminal
   - what's in this parquet, first few rows
   - head a parquet with duckdb
+  - duckdb parquet head
+  - what do the first rows of this parquet look like?
+  - i need a quick look at {FILE} in the terminal
+  - first rows of a parquet, not its schema or stats
+  - eyeball some parquet records with duckdb
   vars:
   - name: FILE
     default: data.parquet
@@ -99,6 +118,11 @@ templates:
   - peek at a csv with duckdb
   - look at a csv nicely formatted
   - head of a csv as a table
+  - duckdb read_csv limit
+  - what do the first rows of this csv look like?
+  - i need the top of {FILE} as a table
+  - first rows of a csv, not a row count
+  - check a csv's columns line up using duckdb
   vars:
   - name: FILE
     default: data.csv
@@ -124,6 +148,11 @@ templates:
   - read a json or ndjson file with duckdb
   - preview newline delimited json
   - peek at jsonl data
+  - duckdb read_json limit
+  - what's in this json file, as a table?
+  - i need the first rows of {FILE} with duckdb
+  - first rows of ndjson as a table, not jq
+  - look at a jsonl export in tabular form
   vars:
   - name: FILE
     default: events.json
@@ -148,6 +177,11 @@ templates:
   - count rows in a parquet or csv file
   - row count of a data file
   - duckdb count star on a file
+  - duckdb count(*)
+  - how many records does this file have?
+  - i need the row count of {FILE}
+  - only the number of rows, not the data
+  - check the export has the expected number of rows
   vars:
   - name: FILE
     default: data.parquet
@@ -167,6 +201,11 @@ templates:
   - what columns and types does this file have
   - describe a parquet file
   - list column names and types
+  - duckdb describe
+  - what are the column types in {FILE}?
+  - i need the column names and types of a data file
+  - logical columns and types, not parquet internals
+  - check the schema before loading the file
   vars:
   - name: FILE
     default: data.parquet
@@ -187,6 +226,11 @@ templates:
   - min max nulls distinct per column
   - summarize a dataset with duckdb
   - quick data profiling of a file
+  - duckdb summarize
+  - what do the values in each column of {FILE} look like?
+  - i need min, max and null counts for every column
+  - stats per column, not the schema alone
+  - profile a new dataset before modelling it
   vars:
   - name: FILE
     default: data.parquet
@@ -206,6 +250,11 @@ templates:
   - parquet metadata
   - how is this parquet compressed
   - row group sizes of a parquet
+  - parquet_metadata
+  - how are the row groups of {FILE} laid out?
+  - i need compression and size per column chunk
+  - row group and column chunk details, not the file footer
+  - find out why a parquet file is so big
   vars:
   - name: FILE
     default: data.parquet
@@ -225,6 +274,11 @@ templates:
   - parquet logical and physical types
   - dump parquet_schema
   - what parquet types are stored
+  - parquet_schema
+  - what physical types does {FILE} use?
+  - i need the parquet logical and repetition types
+  - parquet's own schema, not duckdb's describe
+  - check if a column is stored as int96 or timestamp
   vars:
   - name: FILE
     default: data.parquet
@@ -244,6 +298,11 @@ templates:
   - parquet file metadata created_by
   - number of row groups in {FILE}
   - parquet footer info
+  - parquet_file_metadata
+  - which tool wrote this parquet file?
+  - i need created_by and the row count from the parquet footer
+  - file level metadata, not per row group
+  - check what library and version produced {FILE}
   vars:
   - name: FILE
     default: data.parquet
@@ -263,6 +322,11 @@ templates:
   - read many parquet files at once
   - query a folder of parquet files
   - total rows over a glob
+  - duckdb count {GLOB}
+  - how many rows are in all files matching {GLOB}?
+  - i need one row count over many parquet files
+  - a total across files, not per file
+  - check the whole folder of parquet loaded
   vars:
   - name: GLOB
     default: data/*.parquet
@@ -280,6 +344,10 @@ templates:
   - which file has how many rows
   - group rows by source file
   - count rows in each csv in a folder
+  - duckdb rows per file {GLOB}
+  - which csv in {GLOB} has the most rows?
+  - i need row counts broken down by file
+  - find the export with the fewest rows in the folder
   vars:
   - name: GLOB
     default: data/*.csv
@@ -297,6 +365,11 @@ templates:
   - query parquet with partition columns like dt=
   - use hive_partitioning to read a dataset
   - read a partitioned folder with dt= directories
+  - duckdb hive_partitioning {DIR}
+  - how do i read the partitioned parquet under {DIR}?
+  - i need partition columns from dt= folders
+  - hive partitioned read, not a single file
+  - query the event lake folder with its date partitions
   vars:
   - name: DIR
     default: warehouse/events
@@ -314,6 +387,11 @@ templates:
   - read s3://{BUCKET}/{KEY} with duckdb
   - duckdb s3 credential chain
   - count rows of a file in s3
+  - duckdb s3 count {KEY}
+  - how many rows are in s3://{BUCKET}/{KEY}?
+  - i need duckdb to read s3 with my aws creds
+  - count on s3, not a preview
+  - check the s3 export row count without downloading
   vars:
   - name: BUCKET
     default: <bucket>
@@ -336,6 +414,10 @@ templates:
   - preview an s3 parquet without downloading it
   - head a file on s3 with duckdb
   - look at s3 data quickly
+  - duckdb s3 head {KEY}
+  - i need a quick look at an s3 parquet
+  - preview rows, not a count
+  - eyeball the data that landed in s3
   vars:
   - name: BUCKET
     default: <bucket>
@@ -357,6 +439,10 @@ templates:
   - csv to parquet with duckdb
   - turn a csv into a zstd parquet
   - write a csv out as parquet
+  - duckdb csv to parquet zstd
+  - how do i convert {FILE} to parquet with duckdb?
+  - csv to parquet, not the other way
+  - shrink a big csv before uploading it
   vars:
   - name: FILE
     default: data.csv
@@ -381,6 +467,9 @@ templates:
   - parquet to csv
   - export a parquet as csv with a header
   - dump parquet into csv
+  - duckdb parquet to csv
+  - i need parquet exported as {OUT_FILE} with a header
+  - give the analyst a csv they can open in excel
   vars:
   - name: FILE
     default: data.parquet
@@ -405,6 +494,9 @@ templates:
   - ndjson to parquet
   - turn api json dump into parquet
   - json to parquet with duckdb
+  - duckdb json to parquet
+  - i need json records saved as parquet
+  - store the api dump in a columnar format
   vars:
   - name: FILE
     default: events.json
@@ -427,6 +519,11 @@ templates:
   - hive partition a dataset by a column
   - split a file into partitioned parquet
   - partition_by export
+  - duckdb copy partition_by {COLUMN}
+  - how do i split {FILE} into folders by {COLUMN}?
+  - i need partitioned parquet written to {DIR}
+  - partitioned output, not one file
+  - lay out the data lake by date
   vars:
   - name: FILE
     default: data.parquet
@@ -456,6 +553,11 @@ templates:
   - select rows matching a condition from a file
   - grep-like filter on a parquet with sql
   - show matching rows
+  - duckdb where {WHERE}
+  - which rows of {FILE} match {WHERE}?
+  - i need rows filtered with sql
+  - filter rows, don't aggregate
+  - pull the failed records out of the parquet
   vars:
   - name: FILE
     default: data.parquet
@@ -482,6 +584,9 @@ templates:
   - top values of a column
   - value counts for a column
   - frequency of each value
+  - duckdb group by {COLUMN} count
+  - i need value counts sorted by frequency
+  - counts per value, not distinct count
   vars:
   - name: COLUMN
     default: status
@@ -507,6 +612,11 @@ templates:
   - count unique values of a column
   - cardinality of a column
   - number of unique ids
+  - duckdb count distinct {COLUMN}
+  - how many unique {COLUMN} values does {FILE} have?
+  - i need the cardinality of a column
+  - one number, not the values
+  - how many users are in the export
   vars:
   - name: COLUMN
     default: user_id
@@ -531,6 +641,11 @@ templates:
   - check a key is unique
   - show ids that appear more than once
   - duplicate key check
+  - duckdb duplicate {COLUMN}
+  - is {COLUMN} unique in {FILE}?
+  - i need keys that appear more than once
+  - duplicates only, not all counts
+  - the load failed on a unique constraint, find the dupes
   vars:
   - name: COLUMN
     default: id
@@ -555,6 +670,11 @@ templates:
   - join two files with duckdb
   - combine a parquet and a csv on a key
   - inner join two data files
+  - duckdb join {LEFT} {RIGHT}
+  - how do i join {LEFT} with {RIGHT} on {KEY}?
+  - i need two files combined on a key
+  - inner join, not anti join
+  - enrich orders with customer names
   vars:
   - name: LEFT
     default: orders.parquet
@@ -584,6 +704,11 @@ templates:
   - rows missing from the other file
   - anti join two files
   - diff keys between two datasets
+  - duckdb anti join {KEY}
+  - which {KEY} values are in {LEFT} but missing from {RIGHT}?
+  - i need rows only in the first file
+  - anti join, not a regular join
+  - find orders that didn't make it to the old extract
   vars:
   - name: LEFT
     default: orders.parquet
@@ -611,6 +736,11 @@ templates:
   - duckdb csv output mode
   - run {QUERY} and output csv
   - csv output from duckdb for piping
+  - duckdb -csv {QUERY}
+  - how do i get {QUERY} as csv on stdout?
+  - i need duckdb output in csv mode
+  - csv to stdout, not a file
+  - pipe duckdb results into another tool
   vars:
   - name: QUERY
     default: select * from 'data.parquet' limit 10
@@ -627,6 +757,9 @@ templates:
   - duckdb json output into jq
   - convert rows to json objects
   - query a file and process with jq
+  - duckdb -json | jq
+  - i need duckdb json into jq
+  - check one record's fields with jq
   vars:
   - name: FILE
     default: data.parquet
@@ -646,6 +779,11 @@ templates:
   - print a wide row one column per line
   - duckdb line mode
   - expanded display of a row
+  - duckdb -line one row
+  - how do i see one wide row of {FILE} vertically?
+  - i need one record with a column per line
+  - line mode, not a table
+  - inspect a row with too many columns
   vars:
   - name: FILE
     default: data.parquet
@@ -665,6 +803,11 @@ templates:
   - query results as markdown for a PR
   - duckdb markdown output
   - paste-able markdown table
+  - duckdb -markdown
+  - how do i get {QUERY} as a markdown table?
+  - i need results i can paste into a pr
+  - markdown, not box
+  - share query results in a github comment
   vars:
   - name: QUERY
     default: select * from 'data.parquet' limit 10
@@ -681,6 +824,11 @@ templates:
   - show results with box drawing
   - duckdb box mode
   - nicely bordered query output
+  - duckdb -box
+  - how do i show {QUERY} with box borders?
+  - i need neatly bordered duckdb output
+  - box mode, not markdown
+  - make the result easy to read in the terminal
   vars:
   - name: QUERY
     default: select * from 'data.parquet' limit 10
@@ -697,6 +845,10 @@ templates:
   - bare values without headers
   - duckdb output for xargs
   - noheader list mode output
+  - duckdb -noheader -list
+  - how do i print only the distinct {COLUMN} values?
+  - i need bare values one per line
+  - no headers, not a table
   vars:
   - name: COLUMN
     default: country
@@ -721,6 +873,11 @@ templates:
   - pipe a csv into duckdb
   - read csv from a pipe with duckdb
   - aggregate output of another command with sql
+  - duckdb read_csv /dev/stdin
+  - how do i query a csv piped into duckdb?
+  - i need sql over csv from a pipe
+  - stdin csv, not a file path
+  - count rows of another command's csv output
   vars:
   - name: FILE
     default: data.csv
@@ -740,6 +897,11 @@ templates:
   - query newline json from stdin
   - read json piped from another tool
   - sql over a json stream
+  - curl | duckdb read_json
+  - how do i query json from curl with duckdb?
+  - i need sql over json piped from {URL}
+  - json on stdin, not a file
+  - explore an api response with sql
   vars:
   - name: URL
     default: https://api.example.com/items
@@ -756,6 +918,11 @@ templates:
   - start the duckdb shell on a file
   - create or open a .duckdb file
   - interactive duckdb with a saved db
+  - duckdb {DB}
+  - how do i open {DB} in the duckdb shell?
+  - i need an interactive session on a .duckdb file
+  - read write, not readonly
+  - keep working on the analytics database
   vars:
   - name: DB
     default: analytics.duckdb
@@ -774,6 +941,11 @@ templates:
   - inspect a duckdb file without locking writes
   - readonly duckdb session
   - open a database safely without changes
+  - duckdb -readonly {DB}
+  - how do i open {DB} without risking changes?
+  - i need a read only duckdb session
+  - readonly, not a normal open
+  - inspect the file while the job writes to it
   vars:
   - name: DB
     default: analytics.duckdb
@@ -791,6 +963,10 @@ templates:
   - create a table from a csv in a duckdb file
   - import a file into duckdb
   - persist a parquet as a duckdb table
+  - duckdb create table {TABLE} from {FILE}
+  - i need a file persisted as a duckdb table
+  - create a table, don't just query the file
+  - save the parquet into the local warehouse
   vars:
   - name: DB
     default: analytics.duckdb
@@ -820,6 +996,9 @@ templates:
   - show tables of a duckdb database
   - what tables are in this duckdb file
   - duckdb show all tables
+  - i need the table list of a duckdb file
+  - tables, not columns
+  - see what the pipeline wrote to the database
   vars:
   - name: DB
     default: analytics.duckdb
@@ -837,6 +1016,9 @@ templates:
   - execute a .sql file in duckdb
   - duckdb -f script
   - apply sql file to a duckdb database
+  - duckdb -f {SQL_FILE}
+  - i need a sql script applied to the duckdb file
+  - rebuild the transforms from the sql file
   vars:
   - name: DB
     default: analytics.duckdb
@@ -859,6 +1041,11 @@ templates:
   - attach postgres database {PG_DB} on {PG_HOST}
   - read postgres data with duckdb
   - duckdb postgres scanner
+  - duckdb attach postgres
+  - how do i read {TABLE} from postgres with duckdb?
+  - i need duckdb to query postgres on {PG_HOST}
+  - postgres, not sqlite
+  - join postgres data with local files
   vars:
   - name: PG_DB
     default: <dbname>
@@ -886,6 +1073,10 @@ templates:
   - export a postgres table to parquet with duckdb
   - postgres to parquet
   - dump postgres data to a parquet file
+  - duckdb postgres to parquet
+  - how do i dump {TABLE} from postgres to parquet?
+  - export to parquet, not a preview
+  - snapshot the orders table into the lake
   vars:
   - name: PG_DB
     default: <dbname>
@@ -911,6 +1102,11 @@ templates:
   - list tables in sqlite file {SQLITE_DB} via duckdb
   - attach sqlite in duckdb
   - read sqlite tables from duckdb
+  - duckdb attach sqlite
+  - which tables does {SQLITE_DB} have, read through duckdb?
+  - i need duckdb to open a sqlite file
+  - sqlite, not postgres
+  - query the app's sqlite file with duckdb
   vars:
   - name: SQLITE_DB
     default: app.sqlite

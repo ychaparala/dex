@@ -36,6 +36,10 @@ templates:
   - download the clickhouse binary
   - curl install clickhouse
   - get clickhouse client and local
+  - curl clickhouse.com | sh
+  - how do i install clickhouse on linux?
+  - i need the clickhouse binary in this directory
+  - set up clickhouse local to query files on a server
   vars: []
   body: curl https://clickhouse.com/ | sh
   destructive: false
@@ -48,6 +52,11 @@ templates:
   - install clickhouse on mac
   - clickhouse via homebrew cask
   - get clickhouse client on macos
+  - brew cask clickhouse
+  - how do i install clickhouse with homebrew?
+  - i need clickhouse on my macbook
+  - homebrew cask, not the curl script
+  - get clickhouse client on mac to reach our cloud cluster
   vars: []
   body: brew install --cask clickhouse
   destructive: false
@@ -60,6 +69,11 @@ templates:
   - open clickhouse client over tls
   - clickhouse client login to cloud
   - interactive clickhouse session prompting for password
+  - clickhouse client --secure {CH_HOST}
+  - how do i connect to clickhouse at {CH_HOST}?
+  - i need an interactive clickhouse session that asks for my password
+  - secure clickhouse shell, not a single query
+  - log in to clickhouse cloud at {CH_HOST} from the terminal
   vars:
   - name: CH_HOST
     default: localhost
@@ -82,6 +96,11 @@ templates:
   - one-off clickhouse query
   - clickhouse client --query
   - query clickhouse from bash
+  - clickhouse --query
+  - how do i run one query against clickhouse from the shell?
+  - i need the result of {QUERY} from clickhouse
+  - single clickhouse query with default output, no file
+  - run {QUERY} in clickhouse without opening the client
   vars:
   - name: CH_HOST
     default: localhost
@@ -105,6 +124,11 @@ templates:
   - save clickhouse results as csv
   - csv with names from clickhouse
   - dump a clickhouse query to a file
+  - clickhouse CSVWithNames
+  - how do i save a clickhouse query to csv?
+  - i need {QUERY} written to {OUT_FILE} with headers from clickhouse
+  - clickhouse csv with a header row into a file, not on screen
+  - export clickhouse results for a spreadsheet
   vars:
   - name: CH_HOST
     default: localhost
@@ -130,6 +154,11 @@ templates:
   - readable clickhouse output
   - prettycompact format
   - nicely formatted clickhouse results
+  - clickhouse PrettyCompact
+  - how do i make clickhouse output readable?
+  - i want {QUERY} shown as a clickhouse table
+  - clickhouse pretty table on screen, not csv
+  - show a few rows from clickhouse in a nice grid
   vars:
   - name: CH_HOST
     default: localhost
@@ -151,6 +180,11 @@ templates:
   - insert a csv with header into clickhouse
   - bulk load csv via clickhouse client
   - pipe a file into a clickhouse insert
+  - clickhouse insert csvwithnames from {FILE}
+  - how do i load {FILE} into clickhouse table {TABLE}?
+  - i need {FILE} inserted into {TABLE} on clickhouse
+  - insert a csv with a header row into clickhouse, not parquet
+  - push yesterday's export into the clickhouse events table
   vars:
   - name: CH_HOST
     default: localhost
@@ -179,6 +213,10 @@ templates:
   - execute a script with clickhouse client
   - clickhouse --queries-file
   - apply ddl from a file
+  - how do i run a .sql file on clickhouse?
+  - i need {FILE} executed on the clickhouse server
+  - run statements from a file, not a single query
+  - apply a migration script to clickhouse with clickhouse client
   vars:
   - name: CH_HOST
     default: localhost
@@ -201,6 +239,10 @@ templates:
   - show clickhouse tables
   - what tables exist in clickhouse
   - clickhouse show tables
+  - which clickhouse tables are in {DATABASE}?
+  - i need the table list for one clickhouse database
+  - table names only, no data
+  - see what tables exist before querying
   vars:
   - name: CH_HOST
     default: localhost
@@ -223,6 +265,11 @@ templates:
   - count rows of {FILE} without a server
   - clickhouse local on a parquet
   - sql over a file with clickhouse
+  - clickhouse local count {FILE}
+  - how many rows are in {FILE} using clickhouse local?
+  - i need a row count of {FILE} with no clickhouse server
+  - clickhouse-local on a file, not a remote query
+  - sanity check a parquet export with clickhouse
   vars:
   - name: FILE
     default: data.parquet
@@ -241,6 +288,11 @@ templates:
   - csv to parquet using clickhouse
   - transform file formats with clickhouse-local
   - rewrite a csv as parquet
+  - clickhouse local csv to parquet
+  - how do i convert {FILE} to parquet with clickhouse local?
+  - i need {FILE} rewritten as {OUT_FILE} with clickhouse
+  - convert the format with clickhouse local, don't load it anywhere
+  - shrink a big csv into parquet using clickhouse
   vars:
   - name: FILE
     default: data.csv

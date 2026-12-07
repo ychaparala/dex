@@ -46,6 +46,11 @@ templates:
       - check curl version and supported protocols
       - curl version
       - does my curl support --json, show version
+      - curl -V
+      - what version of curl do i have?
+      - i need to know if my curl is recent
+      - the curl version, not a request
+      - a curl flag isn't recognized, check the version
     body: curl --version
     destructive: false
     source: "local: curl --help all"
@@ -60,6 +65,10 @@ templates:
       - GET a json endpoint and make it readable
       - curl a url and pipe to jq
       - hit the endpoint and show nicely formatted json
+      - curl {URL} | jq
+      - how do i make a json response from {URL} readable?
+      - i need {URL} fetched and pretty printed
+      - pretty json, not raw text
     vars:
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/status, "http://localhost:8080/health", https://data.example.com/api/datasets]}
     body: curl -sS "$URL" | jq .
@@ -74,6 +83,11 @@ templates:
       - call an api with an authorization header
       - send a request with Authorization Bearer token
       - curl with auth header and accept json
+      - curl bearer token $API_TOKEN {URL}
+      - how do i call {URL} with my api token?
+      - i need an authenticated GET with a bearer header
+      - bearer token, not basic auth
+      - the api returns 401 without my token
     vars:
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, https://data.example.com/api/tables]}
     body: 'curl -sS -H "Authorization: Bearer $API_TOKEN" -H ''Accept: application/json'' "$URL"'
@@ -88,6 +102,11 @@ templates:
       - curl with a username and get prompted for the password
       - basic authentication request
       - send user credentials with curl -u
+      - curl -u {USER_NAME} {URL}
+      - how do i send basic auth to {URL} as {USER_NAME}?
+      - i need curl to ask me for the password
+      - basic auth, not a bearer token
+      - the admin page wants a username and password
     vars:
       - {name: USER_NAME, default: admin, samples: [etl_user, svc-reporting]}
       - {name: URL, default: https://api.example.com/v1/items, samples: ["http://localhost:8080/api/v1/health", https://registry.example.com/v2/_catalog]}
@@ -104,6 +123,9 @@ templates:
       - post a payload from a file and fail on http errors but show the body
       - curl -d @file.json with content type json
       - upload json body from disk to an api
+      - curl post {FILE} to {URL}
+      - how do i send the json in {FILE} to {URL}?
+      - i need a file posted as the request body
     vars:
       - {name: FILE, default: payload.json, samples: [request.json, job_config.json, event.json], ctx: local_file}
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, "http://localhost:8000/ingest"]}
@@ -119,6 +141,10 @@ templates:
       - send json with curl --json
       - quick POST of a json object
       - call a webhook with a json message
+      - curl --json webhook {URL}
+      - how do i post a short json message to {URL}?
+      - i need a quick json post to a webhook
+      - tell the chat webhook the pipeline finished
     vars:
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://hooks.example.com/services/T000/B000/XXXX, "http://localhost:8000/events"]}
     body: "curl -sS --json '{\"text\": \"pipeline finished\"}' \"$URL\""
@@ -133,6 +159,11 @@ templates:
       - curl with retries for a flaky endpoint
       - retry the request on failure with a 2 second delay
       - make curl keep trying when the server errors
+      - curl --retry {RETRIES} {URL}
+      - how do i make curl retry {URL} on errors?
+      - i need {URL} fetched even when the server is flaky
+      - retry on any error, not just timeouts
+      - the endpoint sometimes 503s, keep trying
     vars:
       - {name: RETRIES, default: "5", samples: ["3", "10"]}
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
@@ -148,6 +179,11 @@ templates:
       - curl that follows 301 and 302
       - get the final page after redirects
       - fetch a url with -L
+      - curl -L {URL}
+      - how do i make curl follow redirects?
+      - i need the page {URL} ends up at
+      - follow redirects, don't stop at the 302
+      - the link returns moved permanently
     vars:
       - {name: URL, default: https://example.com/download/latest, samples: [https://example.com/docs, https://example.com/releases/latest]}
     body: curl -sSL "$URL"
@@ -162,6 +198,11 @@ templates:
       - save a remote file under a name I choose
       - curl download to a specific file name
       - grab a file from the web into {OUT_FILE}
+      - curl -o {OUT_FILE} {URL}
+      - how do i save {URL} under the name {OUT_FILE}?
+      - i need {URL} downloaded with my own file name
+      - pick the name, don't keep the server's
+      - save the export as {OUT_FILE}
     vars:
       - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/exports/sales_2026.csv.gz, https://data.example.com/dumps/events.parquet]}
       - {name: OUT_FILE, default: file.csv, samples: [sales.csv.gz, events.parquet, raw/input.csv]}
@@ -177,6 +218,11 @@ templates:
       - save a file with the same name as on the server
       - curl -O a release tarball
       - wget-style download with curl
+      - curl -O {URL}
+      - how do i download {URL} and keep its file name?
+      - i need the file saved as the server names it
+      - keep the remote name, don't choose one
+      - grab the release archive with curl
     vars:
       - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/releases/tool-1.4.2-linux-amd64.tar.gz, https://data.example.com/dumps/events.parquet]}
     body: curl -sSLO "$URL"
@@ -191,6 +237,11 @@ templates:
       - continue downloading where it stopped
       - restart a big file download without starting over
       - curl continue at offset automatically
+      - curl -C - {URL}
+      - how do i pick up a half finished download of {URL}?
+      - i need the big download continued
+      - resume, don't start over
+      - the wifi dropped mid download
     vars:
       - {name: URL, default: https://example.com/data/big.tar.gz, samples: [https://example.com/dumps/warehouse_backup.tar.gz, https://data.example.com/archive/2025.parquet]}
     body: curl -sSL -C - -O "$URL"
@@ -205,6 +256,11 @@ templates:
       - send a file with a form post
       - curl -F file upload
       - post a csv as multipart/form-data
+      - curl -F file=@{FILE} {URL}
+      - how do i upload {FILE} through a form to {URL}?
+      - i need a multipart file upload
+      - a form upload, not a put
+      - the api wants multipart form data
     vars:
       - {name: FILE, default: data.csv, samples: [report.csv, logo.png, export.zip], ctx: local_file}
       - {name: URL, default: https://api.example.com/v1/upload, samples: [https://api.example.com/v1/files, "http://localhost:8000/upload"]}
@@ -220,6 +276,11 @@ templates:
       - upload a file with http put
       - send a file to a presigned url
       - curl -T upload
+      - curl -T {FILE} {URL}
+      - how do i put {FILE} to a presigned url?
+      - i need a file uploaded with http put
+      - put, not a multipart form
+      - upload the csv to the signed s3 link
     vars:
       - {name: FILE, default: data.csv, samples: [export.parquet, backup.tar.gz], ctx: local_file}
       - {name: URL, default: <presigned-url>, samples: ["https://storage.example.com/bucket/export.parquet?sig=abc123"]}
@@ -235,6 +296,11 @@ templates:
       - is this endpoint returning 200
       - check the response code without the body
       - what status does the health check return
+      - curl http code {URL}
+      - what status code does {URL} return?
+      - i need just the response code
+      - status only, no body
+      - is the service up, check its http code
     vars:
       - {name: URL, default: https://api.example.com/health, samples: ["http://localhost:8080/health", https://example.com/status]}
     body: curl -s -o /dev/null -w '%{http_code}\n' "$URL"
@@ -249,6 +315,11 @@ templates:
       - measure total response time with curl
       - time the http call
       - show connect and total time of a request
+      - curl time_total {URL}
+      - how slow is {URL}?
+      - i need connect and total time for a request
+      - timing, not the body
+      - the api feels slow, measure it
     vars:
       - {name: URL, default: https://api.example.com/health, samples: ["http://localhost:8080/api/v2/version", https://example.com/]}
     body: "curl -s -o /dev/null -w 'connect: %{time_connect}s total: %{time_total}s\\n' \"$URL\""
@@ -263,6 +334,10 @@ templates:
       - do a HEAD request
       - check content-length and content-type of a file without downloading
       - curl -I
+      - what headers does {URL} send back?
+      - i need the file size before downloading
+      - headers only, not the content
+      - check the content type of a url
     vars:
       - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/exports/sales.csv.gz, https://api.example.com/health]}
     body: curl -sSI "$URL"
@@ -277,6 +352,10 @@ templates:
       - show the full request and response headers
       - why is this api call failing, show details
       - verbose curl
+      - curl -v {URL}
+      - how do i see everything curl sends and receives?
+      - i need verbose output for a failing call
+      - the request fails and i can't tell why
     vars:
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, "http://localhost:8080/api/v2/dags"]}
     body: curl -v "$URL"
@@ -291,6 +370,11 @@ templates:
       - curl with a max time limit
       - don't let the request hang forever
       - set connect timeout and overall timeout
+      - curl --max-time {MAX_SECONDS} {URL}
+      - how do i stop curl waiting more than {MAX_SECONDS} seconds?
+      - i need a request that can't hang
+      - time limits, not retries
+      - the cron job hangs on a dead endpoint
     vars:
       - {name: MAX_SECONDS, default: "30", samples: ["10", "60", "120"]}
       - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
@@ -306,6 +390,11 @@ templates:
       - send query string params safely encoded
       - curl -G with --data-urlencode
       - search an api with a query that has spaces
+      - curl -G --data-urlencode q={QUERY}
+      - how do i search {URL} for {QUERY} with curl?
+      - i need a query string with spaces encoded
+      - encoded params, not pasted into the url
+      - the search term has spaces and breaks the url
     vars:
       - {name: URL, default: https://api.example.com/v1/search, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
       - {name: QUERY, default: daily sales, samples: [orders 2026, customer churn]}
@@ -322,6 +411,11 @@ templates:
       - log in to the airflow rest api and print the jwt
       - fetch an access token from airflow's /auth/token
       - generate a bearer token for airflow api calls
+      - curl airflow /auth/token
+      - how do i get a jwt from the airflow 3 api with curl?
+      - i need an airflow api bearer token
+      - a token over http, not the airflow cli
+      - my curl calls to airflow need a token first
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com", "http://airflow-api-server:8080"]}
     body: "curl -sS -X POST \"$AIRFLOW_URL/auth/token\" -H 'Content-Type: application/json' -d \"{\\\"username\\\": \\\"$AIRFLOW_USER\\\", \\\"password\\\": \\\"$AIRFLOW_PASSWORD\\\"}\" | jq -r .access_token"
@@ -336,6 +430,11 @@ templates:
       - which dags does airflow have, via api v2
       - get dag ids from the airflow api with my token
       - airflow rest api list dags
+      - curl airflow api v2 dags
+      - which dags does the airflow rest api list?
+      - i need dag ids from airflow over http
+      - rest api, not airflow dags list
+      - a script needs dag names from the webserver
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com", "http://airflow-api-server:8080"]}
     body: 'curl -sS "$AIRFLOW_URL/api/v2/dags?limit=100" -H "Authorization: Bearer $AIRFLOW_TOKEN" | jq -r ''.dags[].dag_id'''
@@ -350,6 +449,10 @@ templates:
       - start a dag run with a rest call
       - kick off {DAG_ID} via api v2
       - create a new dag run over http
+      - curl post dagRuns {DAG_ID}
+      - how do i trigger {DAG_ID} with a rest call?
+      - via the api, not the airflow cli
+      - an external system has to start {DAG_ID}
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com", "http://airflow-api-server:8080"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events, refresh_marts], ctx: airflow_dag}
@@ -365,6 +468,10 @@ templates:
       - start a dag run and pass a json config
       - api v2 trigger with run parameters
       - kick off a dag with conf over rest
+      - curl dagRuns with conf {CONF}
+      - how do i trigger {DAG_ID} over the api and pass {CONF}?
+      - i need a dag run with config started via rest
+      - rerun {DAG_ID} for a date through the api
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
@@ -381,6 +488,10 @@ templates:
       - check if my airflow run succeeded via the api
       - get dag run status from airflow 3 rest
       - is the dag run still running
+      - curl dag run state {RUN_ID}
+      - did run {RUN_ID} of {DAG_ID} finish, per the api?
+      - one run's state, not a history
+      - poll the airflow run from a script
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
@@ -397,6 +508,11 @@ templates:
       - list recent dag runs via the airflow api
       - recent run ids and status for a dag, newest first
       - airflow api v2 dag run history
+      - curl recent dagRuns {DAG_ID}
+      - what are the latest runs of {DAG_ID} over the api?
+      - i need recent run states for a dag via rest
+      - the last ten runs, not one
+      - see whether {DAG_ID} has been failing lately
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, refresh_marts], ctx: airflow_dag}
@@ -413,6 +529,11 @@ templates:
       - airflow v1 api list dags using basic auth
       - get dag ids from an airflow 2.x webserver
       - old airflow api, which dags exist
+      - curl airflow api v1 dags basic auth
+      - how do i list dags on an airflow 2 webserver with curl?
+      - i need dag ids from the old airflow api
+      - airflow 2 with basic auth, not airflow 3
+      - our legacy airflow still runs 2.x
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow2.example.com", "http://airflow-webserver:8080"]}
     body: curl -sS -u "$AIRFLOW_USER:$AIRFLOW_PASSWORD" "$AIRFLOW_URL/api/v1/dags?limit=100" | jq -r '.dags[].dag_id'
@@ -427,6 +548,11 @@ templates:
       - start a dag run on airflow 2.x with curl and basic auth
       - api v1 trigger dag with empty conf
       - create a dag run on the old airflow api
+      - curl api v1 dagRuns {DAG_ID}
+      - how do i trigger {DAG_ID} on airflow 2 over http?
+      - i need a run started on the legacy airflow api
+      - airflow 2 stable api, not v2
+      - the old scheduler needs a manual run
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow2.example.com", "http://airflow-webserver:8080"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
@@ -443,6 +569,11 @@ templates:
       - run a databricks job now using curl
       - jobs run-now over http with my token
       - start job {JOB_ID} in the workspace via api
+      - curl databricks run-now {JOB_ID}
+      - how do i start databricks job {JOB_ID} with curl?
+      - i need a databricks job run via the rest api
+      - rest api, not the databricks cli
+      - trigger the job from a machine without the cli
     vars:
       - {name: JOB_ID, default: <job-id>, samples: ["123456789", "987654321012"]}
     body: "curl -sS -X POST \"$DATABRICKS_HOST/api/2.2/jobs/run-now\" -H \"Authorization: Bearer $DATABRICKS_TOKEN\" -d \"{\\\"job_id\\\": $JOB_ID}\""
@@ -457,6 +588,9 @@ templates:
       - trigger a databricks job and pass job parameters via rest
       - run-now with job_parameters json
       - start a parameterized databricks job with curl
+      - curl run-now job_parameters run_date
+      - how do i pass run_date={RUN_DATE} when starting job {JOB_ID} over rest?
+      - i need a parameterized databricks run via curl
     vars:
       - {name: JOB_ID, default: <job-id>, samples: ["123456789", "987654321012"]}
       - {name: RUN_DATE, default: "2026-01-01", samples: ["2026-03-15", "2025-12-31"]}
@@ -472,6 +606,10 @@ templates:
       - did my databricks job run finish, via rest
       - get run status from the jobs api
       - jobs runs get with curl
+      - curl databricks runs/get {RUN_ID}
+      - what state is databricks run {RUN_ID} in, via rest?
+      - i need a databricks run's status over http
+      - a script waits on the databricks run
     vars:
       - {name: RUN_ID, default: <run-id>, samples: ["556677889900", "112233445566"]}
     body: 'curl -sS "$DATABRICKS_HOST/api/2.2/jobs/runs/get?run_id=$RUN_ID" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq ''.status'''
@@ -486,6 +624,10 @@ templates:
       - show job ids and names in my workspace via rest
       - what jobs exist in databricks, curl
       - databricks jobs list endpoint
+      - which jobs does the databricks api list?
+      - i need job ids and names over rest
+      - via curl, not the databricks cli
+      - find the job id before triggering it over http
     body: 'curl -sS "$DATABRICKS_HOST/api/2.2/jobs/list?limit=100" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq -r ''.jobs[] | [.job_id, .settings.name] | @tsv'''
     destructive: false
     source: https://github.com/databricks/databricks-sdk-py/blob/main/databricks/sdk/service/jobs.py
@@ -498,6 +640,10 @@ templates:
       - which clusters are running in the workspace, rest api
       - clusters list via the databricks api
       - show cluster ids, names and states
+      - curl databricks clusters/list
+      - which databricks clusters are up, per the rest api?
+      - i need cluster states over http
+      - check for idle databricks clusters from a script
     body: 'curl -sS "$DATABRICKS_HOST/api/2.1/clusters/list" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq -r ''.clusters[] | [.cluster_id, .cluster_name, .state] | @tsv'''
     destructive: false
     source: https://github.com/databricks/databricks-sdk-py/blob/main/databricks/sdk/service/compute.py
@@ -511,6 +657,11 @@ templates:
       - submit a sql statement to snowflake over rest
       - call snowflake /api/v2/statements with curl
       - execute a snowflake query over http with a jwt bearer token
+      - curl snowflake api/v2/statements jwt
+      - how do i run sql in snowflake over http with a key pair token?
+      - i need "{SQL}" sent to the snowflake sql api
+      - jwt auth, not oauth
+      - a service without snowsql must query snowflake
     vars:
       - {name: ACCOUNT, default: <account-identifier>, samples: [myorg-myaccount, acme-analytics]}
       - {name: SQL, default: select current_version(), samples: [select count(*) from analytics.public.orders, select current_user()]}
@@ -526,6 +677,11 @@ templates:
       - send "{SQL}" to snowflake rest using oauth bearer
       - snowflake statements api oauth curl
       - run sql in snowflake via http and oauth
+      - curl snowflake statements oauth
+      - how do i call the snowflake sql api with an oauth token?
+      - i need "{SQL}" run over rest with oauth
+      - oauth, not a key pair jwt
+      - our sso token should run a snowflake query
     vars:
       - {name: ACCOUNT, default: <account-identifier>, samples: [myorg-myaccount, acme-analytics]}
       - {name: SQL, default: select current_version(), samples: [select count(*) from raw.events, show warehouses]}
@@ -541,6 +697,11 @@ templates:
       - fetch results of an async snowflake sql api query
       - poll a statement handle in the snowflake rest api
       - get the result set for a statement handle
+      - curl snowflake statement {HANDLE}
+      - is snowflake statement {HANDLE} done, and what did it return?
+      - i need rows for a statement handle
+      - poll a handle, don't submit sql
+      - the snowflake query was async, get its results
     vars:
       - {name: ACCOUNT, default: <account-identifier>, samples: [myorg-myaccount, acme-analytics]}
       - {name: HANDLE, default: <statement-handle>, samples: [01b2c3d4-0000-1a2b-0000-000123456789]}
@@ -557,6 +718,11 @@ templates:
       - kafka rest v3 list topics with api key and secret
       - which topics exist, using confluent's rest endpoint
       - get topic names over http from confluent
+      - curl kafka rest v3 topics
+      - which topics does the confluent rest api list for {CLUSTER_ID}?
+      - i need topic names over http
+      - rest api, not the confluent cli
+      - a script needs topic names without kafka tools
     vars:
       - {name: REST_ENDPOINT, default: <rest-endpoint>, samples: ["https://pkc-xxxxx.us-east-1.aws.confluent.cloud:443"]}
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [lkc-abc123, lkc-9x8y7z]}
@@ -572,6 +738,11 @@ templates:
       - send a test message to confluent cloud over http
       - post a record to a kafka topic via rest v3
       - write one event to {TOPIC} using curl
+      - curl kafka rest records {TOPIC}
+      - how do i send one record to {TOPIC} over http?
+      - i need a test event posted with curl
+      - rest api, not a kafka producer
+      - a webhook should write to {TOPIC}
     vars:
       - {name: REST_ENDPOINT, default: <rest-endpoint>, samples: ["https://pkc-xxxxx.us-east-1.aws.confluent.cloud:443"]}
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [lkc-abc123, lkc-9x8y7z]}
@@ -589,6 +760,11 @@ templates:
       - which schemas are registered
       - show all subjects in the schema registry at {SR_URL}
       - schema registry subjects via curl
+      - curl {SR_URL}/subjects
+      - which subjects are in the local schema registry?
+      - i need schema subjects over http
+      - local registry, no auth
+      - check the registry before deploying a consumer
     vars:
       - {name: SR_URL, default: "http://localhost:8081", samples: ["https://psrc-xxxxx.us-east-1.aws.confluent.cloud", "http://schema-registry:8081"]}
     body: curl -sS "$SR_URL/subjects" | jq -r '.[]'
@@ -603,6 +779,11 @@ templates:
       - show the newest version of the {SUBJECT} schema, pretty printed
       - what does the current avro schema look like
       - fetch latest registered schema from schema registry
+      - curl subjects {SUBJECT} versions latest
+      - what does the latest {SUBJECT} schema look like?
+      - i need the current schema pretty printed via curl
+      - latest version, not every subject
+      - check which fields the producer must send
     vars:
       - {name: SR_URL, default: "http://localhost:8081", samples: ["http://schema-registry:8081"]}
       - {name: SUBJECT, default: <subject>, samples: [orders-value, page_views-value, customers-key]}
@@ -618,6 +799,11 @@ templates:
       - schema registry subjects using basic auth key and secret
       - which subjects exist in my cloud schema registry
       - authenticated call to list schema subjects
+      - curl -u sr key subjects
+      - how do i list subjects in confluent cloud schema registry with curl?
+      - i need registry subjects with my api key
+      - with auth, not a local registry
+      - the cloud registry returns 401 without credentials
     vars:
       - {name: SR_URL, default: <schema-registry-url>, samples: ["https://psrc-xxxxx.us-east-1.aws.confluent.cloud"]}
     body: curl -sS -u "$SR_API_KEY:$SR_API_SECRET" "$SR_URL/subjects" | jq -r '.[]'
@@ -633,6 +819,11 @@ templates:
       - which connectors are deployed
       - show connector names on the connect cluster at {CONNECT_URL}
       - kafka connect rest list
+      - connect rest connectors
+      - which connectors are on the kafka connect cluster?
+      - i need the connector names from {CONNECT_URL}
+      - kafka connect connector names only, not their status
+      - see what's deployed on kafka connect before adding a sink
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083", "http://kafka-connect.internal:8083"]}
     body: curl -sS "$CONNECT_URL/connectors" | jq -r '.[]'
@@ -647,6 +838,10 @@ templates:
       - is my kafka connect connector running
       - check connector and task states
       - why is the {CONNECTOR} connector failing
+      - is the {CONNECTOR} connector healthy?
+      - i need the task states of a kafka connect connector
+      - status of one connector, don't restart it
+      - the sink stopped writing, check the kafka connect connector state
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [postgres-orders-source, s3-sink-events, debezium-customers]}
@@ -662,6 +857,11 @@ templates:
       - deploy a new connector with a json config
       - post connector definition to kafka connect
       - register a sink connector
+      - post connector json
+      - how do i create a kafka connect connector from a json file?
+      - i need the connector in {FILE} deployed to kafka connect
+      - create a new connector, not restart an existing one
+      - register the s3 sink on kafka connect from its config file
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: FILE, default: connector.json, samples: [s3-sink.json, debezium-postgres.json], ctx: local_file}
@@ -677,6 +877,11 @@ templates:
       - restart a broken kafka connect connector
       - bounce only the failed tasks of a connector
       - kafka connect restart including tasks
+      - kafka connect restart failed tasks
+      - how do i restart only the failed tasks of a connector?
+      - i need {CONNECTOR} and its failed tasks restarted
+      - restart failed tasks, don't pause or delete
+      - a kafka connect task died overnight, bounce it
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [postgres-orders-source, s3-sink-events]}
@@ -692,6 +897,11 @@ templates:
       - temporarily stop a kafka connect connector
       - pause the sink while we fix the target
       - kafka connect pause
+      - pause connector
+      - how do i pause a kafka connect connector?
+      - i need {CONNECTOR} paused for a bit
+      - pause, don't delete, so it can resume later
+      - hold the kafka connect sink while the database is down
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [s3-sink-events, jdbc-sink-orders]}
@@ -707,6 +917,11 @@ templates:
       - unpause a kafka connect connector
       - start the paused connector again
       - kafka connect resume
+      - unpause connector
+      - how do i resume a paused kafka connect connector?
+      - i need {CONNECTOR} running again
+      - resume a paused connector, not restart failed tasks
+      - the database is back, resume the kafka connect sink
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [s3-sink-events, jdbc-sink-orders]}
@@ -722,6 +937,11 @@ templates:
       - remove a kafka connect connector for good
       - tear down the {CONNECTOR} connector
       - kafka connect delete connector
+      - delete kafka connect connector
+      - how do i remove a connector from kafka connect?
+      - i want {CONNECTOR} deleted
+      - delete the connector entirely, not pause it
+      - clean up an old kafka connect source we no longer use
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
       - {name: CONNECTOR, default: <connector-name>, samples: [old-jdbc-source, test-s3-sink]}
@@ -738,6 +958,11 @@ templates:
       - show finished spark apps via the history server rest api
       - spark history server applications list
       - get app ids and names of recent spark jobs
+      - curl history server applications
+      - which spark apps finished recently, per the history server?
+      - i need the last {LIMIT} completed spark apps
+      - completed apps, not one app's jobs
+      - find the app id of last night's spark run
     vars:
       - {name: SHS_URL, default: "http://localhost:18080", samples: ["http://spark-history:18080", "http://emr-master.internal:18080"]}
       - {name: LIMIT, default: "20", samples: ["10", "50"]}
@@ -753,6 +978,10 @@ templates:
       - which spark jobs failed in app {APP_ID}
       - get job status for a spark app from the history server
       - spark rest api jobs of an application
+      - curl applications {APP_ID} jobs
+      - which jobs in spark app {APP_ID} failed?
+      - i need job statuses for a spark app
+      - the spark run was slow, see which job
     vars:
       - {name: SHS_URL, default: "http://localhost:18080", samples: ["http://spark-history:18080"]}
       - {name: APP_ID, default: <application-id>, samples: [application_1710000000000_0042, app-20260315081500-0003]}

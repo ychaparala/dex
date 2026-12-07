@@ -32,6 +32,11 @@ templates:
   - install the airbyte cli with the official script
   - get abctl on linux or mac
   - download airbyte's abctl
+  - curl install abctl
+  - how do i install abctl on linux?
+  - i need the abctl cli on this machine
+  - install abctl with the script, not homebrew
+  - new laptop, set up the airbyte command line tool
   vars: []
   body: curl -LsfS https://get.airbyte.com | bash -
   destructive: false
@@ -44,6 +49,11 @@ templates:
   - brew install abctl
   - get the airbyte cli via brew
   - set up abctl on my mac
+  - brew tap airbytehq then install abctl
+  - how do i get abctl through homebrew?
+  - i need abctl installed with brew
+  - homebrew install of abctl, not the curl script
+  - setting up airbyte locally on macos, get abctl first
   vars: []
   body: brew tap airbytehq/tap && brew install abctl
   destructive: false
@@ -56,6 +66,11 @@ templates:
   - which abctl version do I have
   - check the airbyte cli version
   - show abctl version
+  - abctl version check
+  - what version of abctl is installed?
+  - i need to know my abctl version
+  - abctl's own version, not the airbyte server version
+  - before upgrading airbyte, see which abctl i'm on
   vars: []
   body: abctl version
   destructive: false
@@ -68,6 +83,11 @@ templates:
   - deploy airbyte on my machine with abctl
   - abctl local install
   - spin up a local airbyte
+  - abctl install
+  - how do i get airbyte running on my laptop?
+  - i need a local airbyte instance, default settings
+  - plain local airbyte install, nothing custom
+  - set up airbyte on this machine so i can try a connector
   vars: []
   body: abctl local install
   destructive: false
@@ -80,6 +100,11 @@ templates:
   - run airbyte locally on a small laptop
   - abctl install low resource
   - lightweight local airbyte install
+  - abctl --low-resource-mode
+  - can airbyte run on a machine with only 8gb of ram?
+  - i want local airbyte but my laptop is underpowered
+  - local airbyte install that uses less cpu and memory
+  - my machine is slow, install airbyte with fewer resources
   vars: []
   body: abctl local install --low-resource-mode
   destructive: false
@@ -92,6 +117,11 @@ templates:
   - run local airbyte on a different port without opening a browser
   - abctl install with a custom port
   - airbyte local on {PORT}
+  - abctl --port {PORT}
+  - how do i install airbyte on port {PORT} since 8000 is already taken?
+  - i need airbyte on port {PORT} and no browser popping up
+  - local airbyte install on port {PORT}, headless
+  - put the local airbyte ui on port {PORT} on a remote box
   vars:
   - {name: PORT, default: '8000', samples: ['8001', '9000']}
   body: abctl local install --port "$PORT" --no-browser
@@ -105,6 +135,11 @@ templates:
   - abctl install using a values file
   - customize local airbyte with helm values
   - deploy airbyte locally with my config file
+  - abctl --values
+  - how do i pass my own helm values to a local airbyte install?
+  - i want to install airbyte locally with {VALUES_FILE}
+  - local airbyte install with overrides from a yaml values file
+  - install airbyte with custom resource limits from a values file
   vars:
   - {name: VALUES_FILE, default: values.yaml, samples: [airbyte-values.yaml, config/values.yaml], ctx: local_file}
   body: abctl local install --values "$VALUES_FILE"
@@ -118,6 +153,11 @@ templates:
   - is my local airbyte running
   - abctl local status
   - show the airbyte install status
+  - airbyte status
+  - did the local airbyte install finish?
+  - can you check whether airbyte is up on my machine
+  - status of local airbyte, not the login
+  - is the abctl kind cluster healthy
   vars: []
   body: abctl local status
   destructive: false
@@ -130,6 +170,11 @@ templates:
   - show airbyte username and password
   - abctl local credentials
   - what are my airbyte credentials
+  - airbyte login
+  - what's the password for my local airbyte?
+  - i forgot how to log into local airbyte
+  - print the local airbyte email and password without changing them
+  - show me the credentials abctl created
   vars: []
   body: abctl local credentials
   destructive: false
@@ -142,6 +187,11 @@ templates:
   - set a new airbyte login password
   - abctl credentials set password
   - update airbyte password from my environment
+  - abctl credentials --password
+  - how do i reset the local airbyte password?
+  - i want to change my airbyte password to the one in NEW_AIRBYTE_PASSWORD
+  - set the airbyte password rather than just showing it
+  - rotate the local airbyte login password
   vars: []
   body: abctl local credentials --password "$NEW_AIRBYTE_PASSWORD"
   destructive: false
@@ -154,6 +204,11 @@ templates:
   - remove the local airbyte install
   - abctl local uninstall
   - tear down airbyte on my machine
+  - abctl uninstall
+  - how do i remove airbyte but keep my data?
+  - i'm done testing, uninstall local airbyte
+  - uninstall local airbyte and keep connections and data on disk
+  - remove the airbyte kind cluster from my laptop
   vars: []
   body: abctl local uninstall
   destructive: true
@@ -166,6 +221,11 @@ templates:
   - remove local airbyte including persisted data
   - abctl uninstall with persisted
   - completely wipe local airbyte
+  - abctl uninstall --persisted
+  - how do i uninstall airbyte and remove its data too?
+  - i want a clean slate, delete airbyte and everything it stored
+  - uninstall local airbyte including the persisted volume
+  - nuke local airbyte with all connections and sync history
   vars: []
   body: abctl local uninstall --persisted
   destructive: true

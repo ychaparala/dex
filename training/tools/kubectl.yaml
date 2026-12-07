@@ -29,6 +29,10 @@ templates:
       - download the latest stable kubectl binary and put it on my path
       - set up kubectl on an amd64 linux box
       - get kubectl the official way
+      - kubectl stable linux amd64
+      - how do i install kubectl on linux?
+      - i need kubectl on this server
+      - the ci runner needs kubectl to deploy
     body: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/tasks/tools/install-kubectl-linux.md
@@ -41,6 +45,11 @@ templates:
       - kubectl client version
       - check kubectl version without contacting the cluster
       - show kubectl version
+      - kubectl version --client
+      - what kubectl version is installed?
+      - i need my kubectl client version
+      - client only, don't contact the cluster
+      - check kubectl is within one minor of the cluster
     body: kubectl version --client
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/generated/kubectl_version/_index.md
@@ -53,6 +62,9 @@ templates:
       - which kubernetes clusters can kubectl talk to
       - show all kubectl contexts and the current one
       - kubectl config get-contexts
+      - which clusters can kubectl reach?
+      - i need my kube contexts and the current one
+      - see what clusters are in my kubeconfig
     body: kubectl config get-contexts
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -65,6 +77,11 @@ templates:
       - use the {CONTEXT} cluster
       - change my current kube context
       - point kubectl at another cluster
+      - kubectl use-context {CONTEXT}
+      - how do i point kubectl at {CONTEXT}?
+      - i need kubectl on the {CONTEXT} cluster
+      - switch context, not namespace
+      - move from staging to the prod cluster
     vars:
       - {name: CONTEXT, default: <context>, samples: [prod-eks, staging, kind-local], ctx: k8s_context}
     body: kubectl config use-context "$CONTEXT"
@@ -79,6 +96,11 @@ templates:
       - set the namespace for the current kubectl context
       - stop typing -n every time, default to {NAMESPACE}
       - change default namespace in kubectl
+      - kubectl default ns {NAMESPACE}
+      - how do i make {NAMESPACE} the default namespace?
+      - i need kubectl to use {NAMESPACE} without -n
+      - change the namespace, not the cluster
+      - i keep forgetting -n, set a default
     vars:
       - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl config set-context --current --namespace="$NAMESPACE"
@@ -94,6 +116,10 @@ templates:
       - show pods with node and ip
       - kubectl get pods wide
       - check pod status in the {NAMESPACE} namespace
+      - kubectl pods -o wide
+      - which pods are in {NAMESPACE}?
+      - i need pods with their nodes and ips
+      - every pod, not only broken ones
     vars:
       - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o wide
@@ -108,6 +134,11 @@ templates:
       - which pods are pending or failed
       - find broken pods in a namespace
       - list pods that aren't in the Running phase
+      - kubectl pods phase != Running
+      - which pods in {NAMESPACE} aren't running?
+      - i need pending or failed pods
+      - only unhealthy pods, not all
+      - something is down, find the broken pods
     vars:
       - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" --field-selector=status.phase!=Running
@@ -122,6 +153,10 @@ templates:
       - get pod names with jsonpath
       - list just the names of the pods
       - pod names for scripting
+      - kubectl pod names jsonpath
+      - how do i print only pod names in {NAMESPACE}?
+      - i need pod names one per line
+      - loop over pods in a script
     vars:
       - {name: NAMESPACE, default: default, samples: [data, airflow], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
@@ -136,6 +171,11 @@ templates:
       - why is my pod not starting, check events
       - kubectl events newest last
       - list cluster events in order
+      - kubectl events by time
+      - what happened recently in {NAMESPACE}?
+      - i need namespace events in time order
+      - events for the namespace, not one pod
+      - pods won't schedule, check the events
     vars:
       - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get events -n "$NAMESPACE" --sort-by=.metadata.creationTimestamp
@@ -150,6 +190,11 @@ templates:
       - show details and events for a pod
       - why is {POD} crashlooping, describe it
       - kubectl describe pod in {NAMESPACE}
+      - kubectl describe {POD}
+      - why is pod {POD} failing?
+      - i need the details and events of {POD}
+      - describe, don't fetch logs
+      - the pod is stuck in pending, see why
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, spark-pi-driver, kafka-0]}
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs, data], ctx: k8s_namespace}
@@ -165,6 +210,11 @@ templates:
       - follow pod logs live
       - stream logs from {POD} starting with the last 100 lines
       - kubectl logs -f
+      - kubectl logs -f {POD}
+      - how do i stream {POD}'s logs?
+      - i need the last 100 lines of {POD} and then live output
+      - follow live, not the previous container
+      - watch the job pod while it runs
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, spark-pi-driver]}
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
@@ -180,6 +230,11 @@ templates:
       - why did my pod restart, logs before the crash
       - kubectl logs --previous
       - see the last run's logs of a crashlooping pod
+      - kubectl logs --previous {POD}
+      - what did {POD} log before it crashed?
+      - i need logs from the container that died
+      - previous container, not the current one
+      - the pod restarted, see the crash output
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, kafka-connect-5f7d9c-abcde]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -195,6 +250,11 @@ templates:
       - get logs from one container of a multi-container pod
       - kubectl logs -c sidecar
       - show the {CONTAINER} container logs
+      - kubectl logs -c {CONTAINER}
+      - how do i see logs of container {CONTAINER} in {POD}?
+      - i need one container's logs from a multi container pod
+      - one container, not the default
+      - check the sidecar's output
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, airflow-scheduler-7c9d8f6b5-x2k4j]}
       - {name: CONTAINER, default: <container>, samples: [worker, git-sync, scheduler]}
@@ -211,6 +271,11 @@ templates:
       - grep the pod logs for exceptions
       - find ERROR lines in a pod's output
       - which errors did the pod log
+      - kubectl logs | grep error
+      - which errors did {POD} log?
+      - i need exception lines from a pod's logs
+      - only errors, not the full log
+      - find the stack trace in a noisy pod
     vars:
       - {name: POD, default: <pod-name>, samples: [spark-pi-driver, airflow-worker-0]}
       - {name: NAMESPACE, default: default, samples: [spark-jobs, airflow], ctx: k8s_namespace}
@@ -226,6 +291,11 @@ templates:
       - exec into the pod with bash
       - get an interactive terminal inside a container
       - kubectl exec -it into {POD}
+      - kubectl exec -it {POD} bash
+      - how do i get a shell inside {POD}?
+      - i need bash in a running pod
+      - interactive shell, not a single command
+      - look at the mounted config inside the pod
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, postgres-0]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -241,6 +311,11 @@ templates:
       - use the airflow cli inside the cluster
       - exec an airflow command in {POD}
       - list dags from the airflow pod
+      - kubectl exec airflow dags list
+      - how do i list dags from the airflow pod?
+      - i need the airflow cli run inside the cluster
+      - exec into the pod, not local airflow
+      - check which dags the k8s scheduler loaded
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-0, airflow-scheduler-7c9d8f6b5-x2k4j]}
       - {name: NAMESPACE, default: airflow, samples: [airflow, orchestration], ctx: k8s_namespace}
@@ -256,6 +331,10 @@ templates:
       - open airflow ui locally from the cluster
       - forward service {SERVICE} port 8080
       - access the airflow api server on my laptop
+      - kubectl port-forward airflow 8080
+      - how do i open the airflow ui running in kubernetes?
+      - forward the airflow service, not the spark ui
+      - reach the cluster's airflow from my laptop
     vars:
       - {name: SERVICE, default: airflow-api-server, samples: [airflow-api-server, airflow-webserver]}
       - {name: NAMESPACE, default: airflow, samples: [airflow, orchestration], ctx: k8s_namespace}
@@ -271,6 +350,11 @@ templates:
       - view spark ui for a job running on kubernetes
       - port-forward the spark driver
       - open the spark web ui from a k8s pod
+      - kubectl port-forward 4040
+      - how do i see the spark ui of driver {POD}?
+      - i need the spark driver ui on localhost
+      - forward the spark driver, not airflow
+      - debug a slow spark job running on k8s
     vars:
       - {name: POD, default: <pod-name>, samples: [spark-pi-driver, daily-sales-driver]}
       - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
@@ -286,6 +370,11 @@ templates:
       - create or update resources from a yaml file
       - kubectl apply -f
       - deploy this manifest to {NAMESPACE}
+      - kubectl apply -f {FILE}
+      - how do i deploy {FILE} to {NAMESPACE}?
+      - i need the resources in {FILE} created or updated
+      - apply for real, not a diff
+      - roll out the new config map
     vars:
       - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, spark-app.yaml, k8s/], ctx: local_file}
       - {name: NAMESPACE, default: default, samples: [data, spark-jobs], ctx: k8s_namespace}
@@ -301,6 +390,11 @@ templates:
       - diff a manifest against the live cluster
       - preview kubectl apply changes
       - kubectl diff
+      - kubectl diff -f {FILE}
+      - what would applying {FILE} change?
+      - i need a diff of {FILE} against the cluster
+      - preview only, change nothing
+      - review the change before applying it
     vars:
       - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, values-rendered.yaml], ctx: local_file}
     body: kubectl diff -f "$FILE"
@@ -315,6 +409,10 @@ templates:
       - remove everything from this manifest
       - kubectl delete -f
       - tear down what this yaml created
+      - kubectl delete -f {FILE}
+      - how do i remove everything {FILE} created?
+      - i need the manifest's resources deleted
+      - delete by file, not one pod
     vars:
       - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, spark-app.yaml], ctx: local_file}
     body: kubectl delete -f "$FILE"
@@ -329,6 +427,11 @@ templates:
       - kill a stuck pod
       - remove a pod in {NAMESPACE}
       - kubectl delete pod
+      - kubectl delete pod {POD}
+      - how do i force {POD} to be recreated?
+      - i need a stuck pod removed
+      - one pod, not the deployment
+      - the pod hangs, kill it and let it come back
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, kafka-connect-5f7d9c-abcde]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -344,6 +447,11 @@ templates:
       - do a rolling restart of the airflow scheduler
       - bounce all pods of a deployment
       - kubectl rollout restart
+      - kubectl rollout restart {DEPLOYMENT}
+      - how do i restart all pods of {DEPLOYMENT}?
+      - i need a rolling restart of the deployment
+      - restart, don't change replicas
+      - pick up the new secret by bouncing the pods
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-scheduler, kafka-connect, trino-worker]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -359,6 +467,11 @@ templates:
       - is the deployment rollout finished
       - kubectl rollout status
       - wait for the new pods to be ready
+      - kubectl rollout status {DEPLOYMENT}
+      - has the rollout of {DEPLOYMENT} finished?
+      - i need to wait until the new pods are ready
+      - watch the rollout, don't restart it
+      - block the deploy script until pods are up
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-scheduler, kafka-connect]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -373,6 +486,12 @@ templates:
       - scale {DEPLOYMENT} to {REPLICAS} replicas
       - add more workers to a deployment
       - kubectl scale replicas
+      - kubectl scale --replicas {REPLICAS}
+      - how do i run {REPLICAS} copies of {DEPLOYMENT}?
+      - i need more replicas of a deployment
+      - scale up, not restart
+      - the queue is backing up, add workers
+      - set the replica count of {DEPLOYMENT}
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-worker, trino-worker, kafka-connect]}
       - {name: REPLICAS, default: "3", samples: ["2", "5"]}
@@ -389,6 +508,12 @@ templates:
       - scale {DEPLOYMENT} down to zero
       - scale a deployment down to zero
       - stop all pods of a deployment but keep the deployment
+      - kubectl scale to 0
+      - how do i stop every pod of {DEPLOYMENT} but keep it?
+      - i need {DEPLOYMENT} scaled down to nothing
+      - zero replicas, don't delete the deployment
+      - pause the consumer during the migration
+      - turn the deployment off for the night
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-worker, trino-worker, kafka-connect]}
       - {name: REPLICAS, default: "0"}
@@ -405,6 +530,11 @@ templates:
       - show pod cpu and memory usage
       - kubectl top pods sorted by memory
       - resource usage of pods
+      - kubectl top pods memory
+      - which pods use the most memory in {NAMESPACE}?
+      - i need pod cpu and memory usage
+      - usage numbers, not pod status
+      - the node is under pressure, find the hungry pods
     vars:
       - {name: NAMESPACE, default: default, samples: [spark-jobs, airflow], ctx: k8s_namespace}
     body: kubectl top pod -n "$NAMESPACE" --sort-by=memory
@@ -419,6 +549,11 @@ templates:
       - download a file from a pod to my machine
       - kubectl cp from a container
       - grab a log file from inside the pod
+      - kubectl cp {POD}:{REMOTE_PATH}
+      - how do i copy {REMOTE_PATH} out of {POD}?
+      - i need a file from a pod on my machine
+      - copy out of the pod, not into it
+      - get the job's output csv from the pod
     vars:
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, spark-pi-driver]}
@@ -436,6 +571,11 @@ templates:
       - upload a file into a running container
       - kubectl cp to a pod
       - put a local file inside the pod at {REMOTE_PATH}
+      - kubectl cp {LOCAL_PATH} to {POD}
+      - how do i put {LOCAL_PATH} inside {POD}?
+      - i need a local file in a running pod
+      - copy into the pod, not out
+      - give the pod a test input file
     vars:
       - {name: LOCAL_PATH, default: ./data.csv, samples: [./seed.sql, ./dags/new_dag.py]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -453,6 +593,11 @@ templates:
       - store db credentials in a kubernetes secret
       - kubectl create secret generic from literal values
       - make a generic secret with username and password
+      - kubectl secret from literal
+      - how do i store db credentials in secret {SECRET}?
+      - i need a generic secret with username and password
+      - literal values, not a file
+      - move the db password out of the manifest
     vars:
       - {name: SECRET, default: <secret-name>, samples: [postgres-credentials, snowflake-creds]}
       - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
@@ -468,6 +613,10 @@ templates:
       - put a service account key file into a k8s secret
       - kubectl create secret generic --from-file
       - store a credentials json as a secret
+      - kubectl secret --from-file {FILE}
+      - how do i turn {FILE} into a kubernetes secret?
+      - i need a key file stored as a secret
+      - mount the gcp key in the pod through a secret
     vars:
       - {name: SECRET, default: <secret-name>, samples: [gcp-sa-key, kafka-client-certs]}
       - {name: FILE, default: key.json, samples: [sa-key.json, client.keystore.jks], ctx: local_file}
@@ -484,6 +633,11 @@ templates:
       - show sparkapplication status from the spark operator
       - kubectl get sparkapp
       - which spark jobs did the operator run
+      - kubectl get sparkapplications
+      - which spark applications ran in {NAMESPACE}?
+      - i need sparkapplication statuses
+      - spark operator apps, not plain pods
+      - check last night's spark operator jobs
     vars:
       - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
     body: kubectl get sparkapplications -n "$NAMESPACE"
@@ -498,6 +652,10 @@ templates:
       - why did my sparkapplication fail
       - show events and state of a spark operator job
       - kubectl describe sparkapp
+      - kubectl describe sparkapp {APP}
+      - why did spark application {APP} fail?
+      - i need events and state of a sparkapplication
+      - the spark operator job errored, see why
     vars:
       - {name: APP, default: <spark-app>, samples: [spark-pi, daily-sales-etl]}
       - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
@@ -513,6 +671,11 @@ templates:
       - remove a finished sparkapp so it can be resubmitted
       - kubectl delete sparkapp
       - clean up a spark operator job
+      - kubectl delete sparkapp {APP}
+      - how do i remove spark application {APP}?
+      - i need {APP} deleted so i can resubmit it
+      - delete the sparkapplication, not its pods
+      - clear the old run before submitting again
     vars:
       - {name: APP, default: <spark-app>, samples: [spark-pi, daily-sales-etl]}
       - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}

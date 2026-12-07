@@ -39,6 +39,11 @@ templates:
   - download the argo cli binary
   - set up the argo command line tool
   - install argo cli from github releases
+  - argo cli {VERSION} linux binary
+  - how do i install the argo workflows cli on linux?
+  - i need the argo cli at version {VERSION}
+  - download the argo binary, not the server
+  - set up argo on the build agent
   vars:
   - {name: VERSION, default: v4.1.7, samples: [v4.1.6, v3.7.4]}
   body: curl -sLO "https://github.com/argoproj/argo-workflows/releases/download/$VERSION/argo-linux-amd64.gz" && gunzip argo-linux-amd64.gz && chmod +x argo-linux-amd64 && sudo mv argo-linux-amd64 /usr/local/bin/argo
@@ -52,6 +57,11 @@ templates:
   - which argo workflows cli version is installed
   - check argo cli version
   - show argo version info
+  - argo cli version
+  - which argo cli version do i have?
+  - i need the argo workflows cli version
+  - the argo cli version, not the controller
+  - check argo matches the cluster before submitting
   vars: []
   body: argo version
   destructive: false
@@ -64,6 +74,11 @@ templates:
   - run an argo workflow from a yaml file
   - argo submit
   - start a workflow from this manifest
+  - argo submit {FILE}
+  - how do i run the argo workflow in {FILE}?
+  - i need {FILE} submitted to argo in {NAMESPACE}
+  - submit and return, don't watch
+  - start the etl workflow on argo
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: FILE, default: workflow.yaml, samples: [etl-workflow.yaml, wf/hello-world.yaml], ctx: local_file}
@@ -78,6 +93,11 @@ templates:
   - run a workflow and follow progress until done
   - argo submit with watch
   - submit and wait while showing status
+  - argo submit --watch {FILE}
+  - how do i submit {FILE} and follow it until it finishes?
+  - i need to watch the argo workflow after submitting
+  - submit and watch, not fire and forget
+  - run the backfill on argo and keep an eye on it
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: FILE, default: workflow.yaml, samples: [etl-workflow.yaml, wf/hello-world.yaml], ctx: local_file}
@@ -92,6 +112,11 @@ templates:
   - pass an input parameter when submitting a workflow
   - argo submit -p
   - run a workflow overriding a parameter
+  - argo submit -p {PARAM}
+  - how do i submit {FILE} with {PARAM}?
+  - i need the argo workflow run with parameter {PARAM}
+  - override a parameter, don't use the defaults
+  - rerun the argo pipeline for one specific date
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: FILE, default: workflow.yaml, samples: [etl-workflow.yaml, wf/hello-world.yaml], ctx: local_file}
@@ -107,6 +132,11 @@ templates:
   - submit a workflow from a workflowtemplate
   - start a run from an existing template
   - argo submit --from workflowtemplate
+  - argo submit --from workflowtemplate/{TEMPLATE}
+  - how do i start a run of argo template {TEMPLATE}?
+  - i need a workflow created from {TEMPLATE}
+  - from a workflowtemplate, not a yaml file
+  - launch the shared etl template on argo
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: TEMPLATE, default: etl-template, samples: [daily-ingest, dbt-run]}
@@ -121,6 +151,11 @@ templates:
   - run a cron workflow immediately
   - manually kick off a cronworkflow
   - submit from cronwf
+  - argo submit --from cronwf/{CRON}
+  - how do i run cron workflow {CRON} right now?
+  - i need {CRON} triggered outside its schedule
+  - trigger the cron workflow once, don't change its schedule
+  - the nightly argo run was missed, kick it off
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: CRON, default: nightly-etl, samples: [hourly-sync, weekly-report]}
@@ -135,6 +170,11 @@ templates:
   - argo list
   - show argo workflows
   - what workflows ran recently
+  - argo list {NAMESPACE}
+  - what argo workflows exist in {NAMESPACE}?
+  - i need the recent argo workflows
+  - all workflows in one namespace, not just running
+  - see what argo ran today
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   body: argo list -n "$NAMESPACE"
@@ -148,6 +188,10 @@ templates:
   - which argo workflows are running right now
   - show in-progress workflows in all namespaces
   - argo list running
+  - argo list --running all namespaces
+  - which argo workflows are still running?
+  - i need in-progress argo workflows across namespaces
+  - check nothing is running before a cluster upgrade
   vars: []
   body: argo list -A --running
   destructive: false
@@ -160,6 +204,10 @@ templates:
   - show workflows that failed
   - which argo workflows errored
   - find failed workflows
+  - argo list --status Failed
+  - which argo workflows failed in {NAMESPACE}?
+  - i need the failed argo workflows
+  - find the argo jobs that broke overnight
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   body: argo list -n "$NAMESPACE" --status Failed
@@ -173,6 +221,10 @@ templates:
   - show the status of the latest workflow
   - describe an argo workflow
   - argo get
+  - argo get {WORKFLOW}
+  - what's the status of argo workflow {WORKFLOW}?
+  - i need the step tree of the latest argo workflow
+  - see which step of the argo workflow is stuck
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -187,6 +239,11 @@ templates:
   - argo logs for the latest workflow
   - print workflow logs
   - get logs from all pods of a workflow
+  - argo logs {WORKFLOW}
+  - how do i see the logs of argo workflow {WORKFLOW}?
+  - i need logs from every pod of the workflow
+  - print logs once, don't follow
+  - read what the argo workflow printed
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -201,6 +258,11 @@ templates:
   - stream argo workflow logs
   - tail workflow logs live
   - argo logs -f
+  - argo logs -f {WORKFLOW}
+  - how do i stream logs from a running argo workflow?
+  - i need {WORKFLOW}'s logs live
+  - follow, not a one-time dump
+  - watch the argo backfill as it runs
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -215,6 +277,11 @@ templates:
   - grep argo logs for errors
   - find lines matching a pattern in workflow logs
   - filter workflow logs
+  - argo logs --grep {PATTERN}
+  - which lines of {WORKFLOW}'s logs contain {PATTERN}?
+  - i need argo log lines matching a pattern
+  - filter logs, don't print everything
+  - find the error in a long argo log
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -230,6 +297,11 @@ templates:
   - rerun the failed steps of a workflow
   - argo retry
   - retry the latest failed workflow
+  - argo retry {WORKFLOW}
+  - how do i rerun only the failed steps of {WORKFLOW}?
+  - i need the failed argo workflow retried
+  - retry failed steps, not a full resubmit
+  - a flaky step failed, retry the argo workflow
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -244,6 +316,11 @@ templates:
   - run a workflow again from scratch
   - argo resubmit
   - submit a copy of an old workflow
+  - argo resubmit {WORKFLOW}
+  - how do i run {WORKFLOW} again from the start?
+  - i need a fresh copy of an old argo workflow
+  - resubmit from scratch, not retry
+  - rerun last week's argo workflow exactly
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -258,6 +335,11 @@ templates:
   - gracefully stop a running workflow, running exit handlers
   - argo stop
   - halt a workflow
+  - argo stop {WORKFLOW}
+  - how do i stop {WORKFLOW} but still run exit handlers?
+  - i need a running argo workflow halted gracefully
+  - stop gracefully, not terminate
+  - stop the argo run cleanly before maintenance
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -272,6 +354,11 @@ templates:
   - kill a workflow without exit handlers
   - argo terminate
   - force end a running workflow
+  - argo terminate {WORKFLOW}
+  - how do i kill {WORKFLOW} right now?
+  - i need an argo workflow ended without exit handlers
+  - terminate, not a graceful stop
+  - a runaway argo workflow is burning nodes, kill it
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -286,6 +373,11 @@ templates:
   - remove an argo workflow
   - argo delete
   - clean up a workflow
+  - argo delete {WORKFLOW}
+  - how do i remove argo workflow {WORKFLOW}?
+  - i need one workflow deleted
+  - delete one workflow, not all completed ones
+  - clean up a test run on argo
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: WORKFLOW, default: '@latest', samples: [etl-daily-7x2kq, hello-world-abc12, backfill-orders-9fz3m]}
@@ -300,6 +392,11 @@ templates:
   - clean up old finished workflows
   - purge completed workflows past a certain age
   - argo delete --completed --older
+  - argo delete --completed --older {AGE}
+  - how do i clean up finished argo workflows older than {AGE}?
+  - i need old completed workflows purged
+  - only completed and old, not one workflow
+  - the argo ui is slow, remove old finished runs
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: AGE, default: 7d, samples: [1d, 30d, 12h]}
@@ -314,6 +411,11 @@ templates:
   - validate an argo workflow manifest
   - argo lint
   - check workflow yaml for errors
+  - argo lint {FILE}
+  - is the argo manifest {FILE} valid?
+  - i need {FILE} checked before submitting
+  - lint only, don't submit
+  - catch yaml errors in the argo workflow in ci
   vars:
   - {name: FILE, default: workflow.yaml, samples: [etl-workflow.yaml, wf/hello-world.yaml], ctx: local_file}
   body: argo lint "$FILE"
@@ -327,6 +429,11 @@ templates:
   - show workflowtemplates in {NAMESPACE}
   - argo template list
   - what workflow templates exist
+  - argo templates {NAMESPACE}
+  - which workflow templates exist in {NAMESPACE}?
+  - i need the list of argo workflow templates
+  - templates, not cron workflows
+  - find the template name to submit from
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   body: argo template list -n "$NAMESPACE"
@@ -340,6 +447,10 @@ templates:
   - register a workflowtemplate
   - argo template create
   - add a reusable workflow template
+  - argo template create {FILE}
+  - how do i register {FILE} as a workflow template?
+  - i need a reusable argo template from {FILE}
+  - share the etl steps as an argo template
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: FILE, default: workflow-template.yaml, samples: [templates/etl.yaml, dbt-template.yaml], ctx: local_file}
@@ -354,6 +465,11 @@ templates:
   - show scheduled workflows in {NAMESPACE}
   - argo cron list
   - what cronworkflows are defined
+  - argo cron list {NAMESPACE}
+  - which cron workflows are defined in {NAMESPACE}?
+  - i need the scheduled argo workflows
+  - cron workflows, not templates
+  - check when the nightly argo job runs
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   body: argo cron list -n "$NAMESPACE"
@@ -367,6 +483,10 @@ templates:
   - schedule a workflow with a cronworkflow manifest
   - argo cron create
   - add a scheduled workflow
+  - argo cron create {FILE}
+  - how do i schedule the workflow in {FILE}?
+  - i need a cron workflow created from {FILE}
+  - make the argo etl run every night
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: FILE, default: cron-workflow.yaml, samples: [nightly-etl-cron.yaml, cron/hourly.yaml], ctx: local_file}
@@ -381,6 +501,11 @@ templates:
   - pause a scheduled workflow
   - stop a cronworkflow from firing
   - argo cron suspend
+  - argo cron suspend {CRON}
+  - how do i pause cron workflow {CRON}?
+  - i need {CRON} to stop firing for now
+  - suspend, don't delete
+  - pause the nightly argo job during the migration
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: CRON, default: nightly-etl, samples: [hourly-sync, weekly-report]}
@@ -395,6 +520,11 @@ templates:
   - unpause a scheduled workflow
   - turn a cronworkflow back on
   - argo cron resume
+  - argo cron resume {CRON}
+  - how do i turn cron workflow {CRON} back on?
+  - i need {CRON} scheduled again
+  - resume, not trigger once
+  - migration done, unpause the nightly argo job
   vars:
   - {name: NAMESPACE, default: argo, samples: [data-pipelines, workflows, default], ctx: k8s_namespace}
   - {name: CRON, default: nightly-etl, samples: [hourly-sync, weekly-report]}

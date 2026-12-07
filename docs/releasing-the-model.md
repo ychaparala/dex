@@ -69,9 +69,10 @@ uv publish dist/model/dex_model-0.1.0-py3-none-any.whl
 
 Then check a clean install offline from PyPI's files: `uv tool install dex-cli --with dex-model==0.1.0`.
 
-After the first release, request the size increase for `dex-model` on PyPI's support tracker (pypi/support, "File
-size limit request"), naming the project, the size (about 400 MB) and why (one model file, uploaded only when the
-model changes). Once granted, later versions use `--single`; the parts are no longer needed.
+After this first, useful release, request the size increase for `dex-model` on PyPI's support tracker (pypi/support,
+"File size limit request"), with the project link, the index (PyPI), the wheel size needed (about 400 MB) and why
+(one model file, uploaded only when the model changes). PyPI decides case by case. Once granted, later versions may
+use `--single` with `--max-wheel-mib` set to the granted limit; the parts are then no longer needed.
 
 ## Pin it in dex-cli
 
@@ -88,7 +89,8 @@ Then `uv lock`, and release dex-cli as in CONTRIBUTING.md.
 
 ## Updating the model
 
-A new model is a new `dex-model` version (and the same version of every part), uploaded as above, plus a dex-cli
+A new model must pass the release gate first (see [The release model](#the-release-model)), then ships as a new
+`dex-model` version (and the same version of every part), uploaded as above, plus a dex-cli
 release that bumps the pin. Part file names carry the version, so a half-finished upgrade fails loudly ("more than one
 model" or "part k is missing") instead of loading mixed parts, and the warm process restarts on the new model (its
 socket key includes the model path and inode). If a new version has fewer parts, or moves to `--single`, the old

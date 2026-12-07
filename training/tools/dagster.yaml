@@ -48,6 +48,10 @@ templates:
   - pip install dagster and the web ui
   - set up dagster, webserver and dg cli
   - get dagster installed in this venv
+  - pip install dagster webserver dg
+  - how do i install dagster with the ui?
+  - i need dagster, its webserver and the dg cli
+  - install dagster, don't scaffold a project
   vars: []
   body: pip install dagster dagster-webserver dagster-dg-cli
   destructive: false
@@ -60,6 +64,10 @@ templates:
   - scaffold a dagster project with uvx
   - start a dagster project
   - create-dagster project
+  - create-dagster project {PROJECT}
+  - how do i start a new dagster project called {PROJECT}?
+  - i need a dagster project scaffolded
+  - new orchestration repo, generate the dagster layout
   vars:
   - {name: PROJECT, default: my-project, samples: [analytics-pipelines, dagster-etl]}
   body: uvx create-dagster@latest project "$PROJECT"
@@ -73,6 +81,11 @@ templates:
   - which dagster is installed
   - check the dagster version
   - show dagster cli version
+  - dagster -v
+  - which dagster version is installed?
+  - i need my dagster version
+  - dagster's version, not dg's
+  - check dagster before upgrading
   vars: []
   body: dagster --version
   destructive: false
@@ -85,6 +98,10 @@ templates:
   - run the dagster ui for this project
   - dg dev
   - launch local dagster webserver and daemon
+  - how do i run this dagster project locally?
+  - i need the dagster ui up for my project
+  - dg dev, not dagster dev with a file
+  - test my assets in the local dagster ui
   vars: []
   body: dg dev
   destructive: false
@@ -97,6 +114,11 @@ templates:
   - start the dagster ui loading definitions from a file
   - dagster dev with a python file
   - launch local dagster for {FILE}
+  - dagster dev -f {FILE}
+  - how do i start the dagster ui from {FILE}?
+  - i need dagster dev loading {FILE}
+  - load from a file, not a module
+  - try a single definitions file in the ui
   vars:
   - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster dev -f "$FILE"
@@ -110,6 +132,11 @@ templates:
   - run the dagster ui on a different port
   - dagster dev with a module and port
   - launch dagster webserver on port {PORT}
+  - dagster dev -m {MODULE} -p {PORT}
+  - how do i run dagster dev for {MODULE} on port {PORT}?
+  - i need the dagster ui on port {PORT} instead
+  - module and port, not a file
+  - port 3000 is taken, start dagster on {PORT}
   vars:
   - {name: MODULE, default: my_project.definitions, samples: [analytics.defs, etl_pipelines]}
   - {name: PORT, default: '3000', samples: ['3001', '8080']}
@@ -124,6 +151,10 @@ templates:
   - show all assets jobs and schedules with dg
   - dg list defs
   - what definitions does this dagster project have
+  - what assets, jobs and schedules does this dagster project have?
+  - i need every dagster definition listed
+  - list defs, don't validate them
+  - see what the project defines before editing
   vars: []
   body: dg list defs
   destructive: false
@@ -136,6 +167,10 @@ templates:
   - check my dagster defs load
   - dg check defs
   - do the definitions have errors
+  - do my dagster definitions load without errors?
+  - i need the dagster defs checked
+  - check with dg, not the old dagster command
+  - validate the code location before pushing
   vars: []
   body: dg check defs
   destructive: false
@@ -148,6 +183,11 @@ templates:
   - check that dagster can load this file
   - dagster definitions validate
   - test code location loads without errors
+  - dagster definitions validate -f {FILE}
+  - can dagster load {FILE}?
+  - i need {FILE} validated
+  - validate a file, don't start the ui
+  - ci check that the dagster code location loads
   vars:
   - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster definitions validate -f "$FILE"
@@ -161,6 +201,11 @@ templates:
   - launch a run for {ASSET}
   - dg launch assets
   - run a dagster asset from the cli
+  - dg launch {ASSET}
+  - how do i materialize {ASSET} from the cli?
+  - i need a run of asset {ASSET}
+  - whole asset, not one partition
+  - refresh the orders asset by hand
   vars:
   - {name: ASSET, default: orders, samples: [daily_sales, customer_dim, raw_events]}
   body: dg launch --assets "$ASSET"
@@ -174,6 +219,11 @@ templates:
   - run one partition of an asset
   - dg launch an asset partition
   - backfill a single day of {ASSET}
+  - dg launch {ASSET} --partition {PARTITION}
+  - how do i run {ASSET} for {PARTITION} only?
+  - i need one partition of {ASSET} materialized
+  - one partition, not the whole asset
+  - rerun a single bad day of daily sales
   vars:
   - {name: ASSET, default: daily_sales, samples: [orders, events]}
   - {name: PARTITION, default: '2025-06-01', samples: ['2025-01-31', '2024-12-25']}
@@ -188,6 +238,11 @@ templates:
   - dagster asset materialize
   - run an asset with the dagster cli
   - materialize assets selected by name
+  - dagster asset materialize {ASSET}
+  - how do i materialize {ASSET} from {MODULE} with the dagster cli?
+  - i need {ASSET} built using the module
+  - dagster asset command with a module, not dg launch
+  - rebuild the asset on a box without dg
   vars:
   - {name: ASSET, default: orders, samples: [daily_sales, customer_dim]}
   - {name: MODULE, default: my_project.definitions, samples: [analytics.defs, etl_pipelines]}
@@ -202,6 +257,11 @@ templates:
   - dagster asset list
   - show all asset keys
   - which assets are defined
+  - dagster asset list -f {FILE}
+  - which assets are defined in {FILE}?
+  - i need the asset keys from a definitions file
+  - assets only, not jobs
+  - check the new asset was picked up
   vars:
   - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster asset list -f "$FILE"
@@ -215,6 +275,11 @@ templates:
   - dagster job list
   - what jobs are defined
   - show dagster jobs
+  - dagster job list -f {FILE}
+  - which jobs does {FILE} define?
+  - i need the dagster job names
+  - jobs, not assets
+  - find the job name to execute
   vars:
   - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster job list -f "$FILE"
@@ -228,6 +293,11 @@ templates:
   - run a dagster job in process
   - dagster job execute
   - run job {JOB} locally
+  - dagster job execute -j {JOB}
+  - how do i run job {JOB} in process?
+  - i need {JOB} executed locally
+  - execute in process, not launch on the daemon
+  - debug the daily refresh job on my laptop
   vars:
   - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   - {name: JOB, default: daily_refresh, samples: [etl_job, backfill_job]}
@@ -242,6 +312,11 @@ templates:
   - where is the dagster instance storing data
   - dagster instance info
   - print DAGSTER_HOME instance config
+  - dagster instance details
+  - where does the dagster instance store its data?
+  - i need the dagster instance config
+  - instance info, not definitions
+  - check which DAGSTER_HOME is being used
   vars: []
   body: dagster instance info
   destructive: false
@@ -254,6 +329,11 @@ templates:
   - run schedules and sensors daemon
   - dagster-daemon run
   - launch the daemon process for production
+  - dagster-daemon
+  - how do i run dagster schedules and sensors?
+  - i need the dagster daemon running
+  - the daemon, not the webserver
+  - schedules aren't firing, start the daemon
   vars: []
   body: dagster-daemon run
   destructive: false

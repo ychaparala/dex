@@ -33,6 +33,10 @@ templates:
   - run every model in the project
   - execute the dbt project models
   - materialize all models
+  - dbt run everything
+  - how do i run all my dbt models?
+  - i need every dbt model rebuilt
+  - run models only, no tests
   vars: []
   body: dbt run
   destructive: false
@@ -45,6 +49,11 @@ templates:
   - dbt run just {MODEL}
   - build only one model
   - rebuild the {MODEL} model
+  - dbt run --select {MODEL}
+  - how do i run only {MODEL} in dbt?
+  - i need just one dbt model rebuilt
+  - one model, not its children
+  - i changed {MODEL}, rerun only that
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL"
@@ -58,6 +67,11 @@ templates:
   - run a model plus its children
   - rebuild {MODEL} and all models that depend on it
   - dbt run model and descendants
+  - dbt run {MODEL}+
+  - how do i rebuild {MODEL} and its dependents?
+  - i need children of {MODEL} refreshed too
+  - downstream, not upstream
+  - a column changed in {MODEL}, refresh what uses it
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL+"
@@ -71,6 +85,11 @@ templates:
   - build a model and everything upstream of it
   - run ancestors of {MODEL} too
   - dbt run upstream of a model
+  - dbt run +{MODEL}
+  - how do i build {MODEL} and all its parents in dbt?
+  - i need upstream models of {MODEL} run first
+  - upstream, not downstream
+  - "{MODEL} reads stale parents, rebuild them"
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL"
@@ -84,6 +103,11 @@ templates:
   - rebuild the full lineage around {MODEL}
   - run parents, the model and its children
   - dbt run plus on both sides
+  - dbt run +{MODEL}+
+  - how do i rebuild everything connected to {MODEL}?
+  - i need parents and children of {MODEL} run
+  - both directions, not one side
+  - refresh the whole lineage after a source fix
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL+"
@@ -97,6 +121,11 @@ templates:
   - run everything with tag {TAG}
   - dbt run by tag
   - build only the {TAG} models
+  - dbt run tag:{TAG}
+  - how do i run only the {TAG} tagged models?
+  - i need models with tag {TAG} rebuilt
+  - by tag, not by folder
+  - the {TAG} job should only build its models
   vars:
   - {name: TAG, default: daily, samples: [hourly, finance, nightly]}
   body: dbt run --select "tag:$TAG"
@@ -110,6 +139,11 @@ templates:
   - run every model under a folder
   - dbt run a directory of models
   - build models in the {MODEL_PATH} folder
+  - dbt run path:{MODEL_PATH}
+  - how do i run every model in {MODEL_PATH}?
+  - i need one folder of dbt models built
+  - by folder, not by tag
+  - rebuild just the staging layer
   vars:
   - {name: MODEL_PATH, default: models/staging, samples: [models/marts/finance, models/intermediate]}
   body: dbt run --select "path:$MODEL_PATH"
@@ -123,6 +157,11 @@ templates:
   - dbt run but skip {MODEL}
   - run all models excluding one
   - exclude a model from the run
+  - dbt run --exclude {MODEL}
+  - how do i run dbt but skip {MODEL}?
+  - i need everything except one model
+  - exclude, don't select
+  - "{MODEL} is broken, run the rest"
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --exclude "$MODEL"
@@ -136,6 +175,11 @@ templates:
   - dbt run on {TARGET}
   - run models in a different environment
   - use target {TARGET} for this run
+  - dbt run --target {TARGET}
+  - how do i run dbt against {TARGET}?
+  - i need models built in {TARGET}
+  - target {TARGET}, not my default
+  - deploy the models to {TARGET}
   vars:
   - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
   body: dbt run --target "$TARGET"
@@ -149,6 +193,11 @@ templates:
   - build one model in the {TARGET} environment
   - dbt run model on a specific target
   - run {MODEL} on target {TARGET}
+  - dbt run {MODEL} --target {TARGET}
+  - how do i build only {MODEL} in {TARGET}?
+  - i need one dbt model run on the {TARGET} target
+  - one model on {TARGET}, not everything
+  - hotfix {MODEL} in {TARGET} alone
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
@@ -163,6 +212,11 @@ templates:
   - pass variables to dbt run
   - dbt run with a json vars override
   - run models setting project vars
+  - dbt run --vars {VARS}
+  - how do i pass {VARS} to dbt run?
+  - i need project vars overridden for one run
+  - vars on the command line, not in the project file
+  - backfill with {VARS}
   vars:
   - {name: VARS, default: '{"start_date": "2025-01-01"}', samples: ['{"is_backfill": true}', '{"region": "eu", "days_back": 7}']}
   body: dbt run --vars "$VARS"
@@ -176,6 +230,10 @@ templates:
   - rebuild an incremental model from scratch
   - drop and recreate the incremental table for {MODEL}
   - dbt run full refresh on one model
+  - dbt --full-refresh {MODEL}
+  - how do i rebuild incremental model {MODEL} from scratch?
+  - i need {MODEL} recreated fully
+  - the incremental logic changed, rebuild it
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL" --full-refresh
@@ -189,6 +247,11 @@ templates:
   - speed up dbt run with more parallelism
   - dbt run using {THREADS} threads
   - set thread count for this run
+  - dbt run --threads {THREADS}
+  - how do i make dbt run use {THREADS} threads?
+  - i need a faster dbt run
+  - more threads, same models
+  - the dbt run takes too long
   vars:
   - {name: THREADS, default: '8', samples: ['4', '16', '1']}
   body: dbt run --threads "$THREADS"
@@ -202,6 +265,11 @@ templates:
   - dbt run fail fast
   - abort the run as soon as a model fails
   - run models, exit on first error
+  - dbt run -x
+  - how do i make dbt stop at the first error?
+  - i need dbt to abort on any model failure
+  - fail fast, don't keep going
+  - don't waste warehouse time after one failure
   vars: []
   body: dbt run --fail-fast
   destructive: false
@@ -214,6 +282,11 @@ templates:
   - run models, tests, seeds and snapshots in order
   - build the whole project with tests
   - do a full dbt build
+  - dbt build all
+  - how do i run models, tests, seeds and snapshots together?
+  - i need the whole dbt project built and tested
+  - build, not just run
+  - do the full dbt pipeline in dag order
   vars: []
   body: dbt build
   destructive: false
@@ -226,6 +299,11 @@ templates:
   - dbt build only {MODEL} and its downstream
   - build and test a model plus children
   - run and test {MODEL}+
+  - dbt build {MODEL}+
+  - how do i build and test {MODEL} and its children?
+  - i need {MODEL} plus downstream built with tests
+  - build with tests, not just run
+  - verify my change to {MODEL} end to end
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt build --select "$MODEL+"
@@ -239,6 +317,10 @@ templates:
   - slim ci build of modified models
   - dbt build state modified plus with defer
   - build what changed compared to production
+  - how do i build only modified models against {STATE_DIR}?
+  - i need changed models built, deferring to prod
+  - modified only, not the full project
+  - keep ci fast by building only what changed
   vars:
   - {name: STATE_DIR, default: prod-artifacts, samples: [target-prod, artifacts/prod, ./state]}
   body: dbt build --select "state:modified+" --defer --state "$STATE_DIR"
@@ -252,6 +334,10 @@ templates:
   - build and test everything on the {TARGET} target
   - do a full build in another environment
   - dbt build for target {TARGET}
+  - how do i build and test on {TARGET}?
+  - i need a full dbt build in {TARGET}
+  - build on {TARGET}, not my default
+  - release everything to {TARGET} with tests
   vars:
   - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
   body: dbt build --target "$TARGET"
@@ -265,6 +351,10 @@ templates:
   - build schema only, no data, to validate sql
   - dbt build --empty
   - check models compile and run with zero rows
+  - dbt build empty
+  - how do i check models run without processing data?
+  - i need a zero row dbt build
+  - validate sql before a big build
   vars: []
   body: dbt build --empty
   destructive: false
@@ -277,6 +367,11 @@ templates:
   - dbt test
   - test all models
   - run data tests across the project
+  - dbt test all
+  - how do i run every dbt test?
+  - i need all data tests checked
+  - tests only, don't build models
+  - check data quality before release
   vars: []
   body: dbt test
   destructive: false
@@ -289,6 +384,11 @@ templates:
   - run tests for one model
   - dbt test just {MODEL}
   - check data tests on a model
+  - dbt test {MODEL}
+  - how do i run tests on {MODEL} only?
+  - i need one model's tests
+  - one model, not the project
+  - a test on {MODEL} failed, rerun it
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt test --select "$MODEL"
@@ -302,6 +402,11 @@ templates:
   - dbt test store failures
   - keep failing test records in tables
   - test and persist failures
+  - dbt test --store-failures
+  - how do i keep failing test rows in the warehouse?
+  - i need failed records saved to tables
+  - store failures, don't just report
+  - inspect the rows that broke a test
   vars: []
   body: dbt test --store-failures
   destructive: false
@@ -314,6 +419,11 @@ templates:
   - run tests on all tables of source {SOURCE}
   - dbt test a source
   - check source data quality for {SOURCE}
+  - dbt test source:{SOURCE}
+  - how do i test the {SOURCE} source tables?
+  - i need source data checked
+  - a source, not a model
+  - check raw data before transforming
   vars:
   - {name: SOURCE, default: raw, samples: [stripe, salesforce, app_db]}
   body: dbt test --select "source:$SOURCE"
@@ -327,6 +437,11 @@ templates:
   - dbt seed
   - load the csv files into the warehouse
   - upload seeds
+  - dbt seed all
+  - how do i load my seed csvs?
+  - i need seed files in the warehouse
+  - seeds only, no models
+  - the lookup csvs aren't loaded yet
   vars: []
   body: dbt seed
   destructive: false
@@ -339,6 +454,11 @@ templates:
   - seed one csv
   - dbt seed only {SEED}
   - reload a single seed file
+  - dbt seed {SEED}
+  - how do i load only the {SEED} seed?
+  - i need one seed reloaded
+  - one seed, not all
+  - i edited {SEED}, load it again
   vars:
   - {name: SEED, default: country_codes, samples: [holidays, currency_rates]}
   body: dbt seed --select "$SEED"
@@ -352,6 +472,11 @@ templates:
   - drop and recreate seed tables
   - dbt seed full refresh
   - rebuild seeds after changing csv columns
+  - dbt seed --full-refresh
+  - how do i recreate seed tables after a column change?
+  - i need seeds dropped and reloaded
+  - full refresh, not append
+  - the seed csv got a new column
   vars: []
   body: dbt seed --full-refresh
   destructive: true
@@ -364,6 +489,11 @@ templates:
   - dbt snapshot
   - capture slowly changing dimension snapshots
   - update all snapshots
+  - dbt snapshot all
+  - how do i update every snapshot?
+  - i need scd snapshots captured
+  - snapshots, not models
+  - record today's state of the dimensions
   vars: []
   body: dbt snapshot
   destructive: false
@@ -376,6 +506,11 @@ templates:
   - snapshot just one table
   - dbt snapshot only {SNAPSHOT}
   - update a single snapshot
+  - dbt snapshot {SNAPSHOT}
+  - how do i run just {SNAPSHOT}?
+  - i need one snapshot updated
+  - one snapshot, not all
+  - only {SNAPSHOT} needs a new capture
   vars:
   - {name: SNAPSHOT, default: orders_snapshot, samples: [customers_snapshot, products_snapshot]}
   body: dbt snapshot --select "$SNAPSHOT"
@@ -389,6 +524,11 @@ templates:
   - show me the compiled sql for a model
   - dbt compile one model
   - render the jinja of {MODEL} to sql
+  - dbt compile {MODEL}
+  - what sql does {MODEL} compile to?
+  - i need the rendered sql for one model
+  - compile, don't run
+  - debug the jinja in {MODEL}
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt compile --select "$MODEL"
@@ -402,6 +542,11 @@ templates:
   - dbt compile
   - generate compiled sql for all models
   - compile without running anything
+  - dbt compile all
+  - how do i compile every model without running?
+  - i need compiled sql for the whole project
+  - compile, not run
+  - check the project renders after a refactor
   vars: []
   body: dbt compile
   destructive: false
@@ -414,6 +559,10 @@ templates:
   - show sample output of a model
   - dbt show model results
   - what does {MODEL} return
+  - dbt show {MODEL} --limit {LIMIT}
+  - i need a preview of a model's output
+  - preview, don't materialize
+  - sanity check {MODEL} before building
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   - {name: LIMIT, default: '10', samples: ['5', '50', '100']}
@@ -428,6 +577,11 @@ templates:
   - query with ref using dbt show
   - dbt show inline query
   - preview results of ad hoc sql with jinja refs
+  - dbt show --inline
+  - how do i run "{SQL}" with refs through dbt?
+  - i need ad hoc sql using ref
+  - inline sql, not a model
+  - query a model quickly without a sql client
   vars:
   - {name: SQL, default: 'select * from {{ ref(''fct_sales'') }}', samples: ['select count(*) from {{ ref(''stg_orders'') }}', 'select * from {{ source(''raw'', ''users'') }}']}
   body: dbt show --inline "$SQL"
@@ -441,6 +595,11 @@ templates:
   - dbt ls
   - show every node in the project
   - list all models tests and seeds
+  - dbt list
+  - what nodes are in my dbt project?
+  - i need every resource listed
+  - all resources, not just models
+  - get an overview of the dbt project
   vars: []
   body: dbt ls
   destructive: false
@@ -453,6 +612,11 @@ templates:
   - show all models by name
   - dbt list models
   - which models exist in this project
+  - dbt ls models names
+  - what models does this dbt project have?
+  - i need a plain list of model names
+  - models only, not tests
+  - find the model's exact name
   vars: []
   body: dbt ls --resource-type model --output name
   destructive: false
@@ -465,6 +629,10 @@ templates:
   - list nodes matching a selector
   - preview a dbt selection
   - dbt ls with a select
+  - dbt ls --select {SELECTOR}
+  - which nodes would {SELECTOR} pick?
+  - i need to preview a selection
+  - check my selector before a big run
   vars:
   - {name: SELECTOR, default: stg_orders+, samples: ['tag:daily', 'path:models/marts', 'state:modified+']}
   body: dbt ls --select "$SELECTOR"
@@ -478,6 +646,10 @@ templates:
   - how many models are tables vs views
   - summarize materializations across models
   - group models by materialized config
+  - dbt models per materialization
+  - how many dbt models are views, tables or incremental?
+  - i need materialization counts
+  - audit how models are materialized
   vars: []
   body: dbt ls --resource-type model --output json --output-keys config | jq -r '.config.materialized' | sort | uniq -c
   destructive: false
@@ -490,6 +662,11 @@ templates:
   - dbt debug
   - validate profiles and project config
   - is dbt configured correctly
+  - dbt debug check
+  - is my dbt project set up right?
+  - i need profiles and project validated
+  - everything, not just the connection
+  - dbt errors out, check the setup
   vars: []
   body: dbt debug
   destructive: false
@@ -502,6 +679,11 @@ templates:
   - only check dbt can connect to the warehouse
   - dbt debug connection only
   - verify warehouse credentials
+  - dbt debug --connection
+  - can dbt reach the warehouse?
+  - i need only the connection tested
+  - connection only, not the whole setup
+  - new credentials, check dbt connects
   vars: []
   body: dbt debug --connection
   destructive: false
@@ -514,6 +696,11 @@ templates:
   - use a profiles.yml from another folder
   - dbt debug with a custom profiles dir
   - point dbt at a different profiles directory
+  - dbt debug --profiles-dir {PROFILES_DIR}
+  - how do i check dbt with profiles from {PROFILES_DIR}?
+  - i need dbt validated against another profiles.yml
+  - debug, don't run models
+  - the repo keeps its own profiles folder
   vars:
   - {name: PROFILES_DIR, default: ./profiles, samples: [~/.dbt, /etc/dbt, ci/profiles]}
   body: dbt debug --profiles-dir "$PROFILES_DIR"
@@ -527,6 +714,11 @@ templates:
   - use the profiles directory for one run
   - dbt run reading profiles from {PROFILES_DIR}
   - specify the profiles directory and run
+  - dbt run --profiles-dir {PROFILES_DIR}
+  - how do i run dbt with the profiles in {PROFILES_DIR}?
+  - i need a run using another profiles folder
+  - run, not debug
+  - ci keeps profiles.yml in the repo
   vars:
   - {name: PROFILES_DIR, default: ./profiles, samples: [/opt/dbt/profiles, ci/profiles]}
   body: dbt run --profiles-dir "$PROFILES_DIR"
@@ -540,6 +732,11 @@ templates:
   - dbt deps
   - pull packages from packages.yml
   - download dbt dependencies
+  - dbt deps install
+  - how do i install the packages in packages.yml?
+  - i need dbt packages downloaded
+  - install, don't upgrade
+  - dbt says a package is missing
   vars: []
   body: dbt deps
   destructive: false
@@ -552,6 +749,10 @@ templates:
   - update dbt dependencies and the lock file
   - dbt deps upgrade
   - refresh package-lock with newest versions
+  - dbt deps --upgrade
+  - how do i update dbt packages to newer versions?
+  - upgrade, not just install
+  - dbt_utils is out of date
   vars: []
   body: dbt deps --upgrade
   destructive: false
@@ -564,6 +765,11 @@ templates:
   - delete target and dbt_packages
   - dbt clean
   - remove build artifacts
+  - dbt clean target
+  - how do i remove dbt build artifacts?
+  - i need target and dbt_packages deleted
+  - clean, don't compile
+  - start fresh after a dbt upgrade
   vars: []
   body: dbt clean
   destructive: true
@@ -576,6 +782,11 @@ templates:
   - build the documentation site
   - dbt docs generate
   - create catalog and manifest for docs
+  - dbt docs generate catalog
+  - how do i build dbt documentation?
+  - i need the docs catalog generated
+  - generate, don't serve
+  - refresh docs after adding descriptions
   vars: []
   body: dbt docs generate
   destructive: false
@@ -588,6 +799,11 @@ templates:
   - open the docs site locally
   - dbt docs serve
   - host documentation on localhost
+  - dbt docs serve {PORT}
+  - how do i view dbt docs on port {PORT}?
+  - i need the docs site running locally
+  - serve, don't generate
+  - browse the lineage graph
   vars:
   - {name: PORT, default: '8080', samples: ['8001', '9000']}
   body: dbt docs serve --port "$PORT" --no-browser
@@ -601,6 +817,10 @@ templates:
   - dbt source freshness
   - are my sources stale
   - how fresh is the raw data
+  - dbt freshness all sources
+  - are any dbt sources stale?
+  - i need freshness for every source
+  - check loads landed before the morning run
   vars: []
   body: dbt source freshness
   destructive: false
@@ -613,6 +833,11 @@ templates:
   - freshness for one source only
   - is the {SOURCE} source up to date
   - dbt source freshness for a single source
+  - dbt freshness source:{SOURCE}
+  - is the {SOURCE} source fresh?
+  - i need freshness for one source
+  - one source, not all
+  - "{SOURCE} might not have loaded today"
   vars:
   - {name: SOURCE, default: raw, samples: [stripe, app_db]}
   body: dbt source freshness --select "source:$SOURCE"
@@ -626,6 +851,10 @@ templates:
   - call a dbt macro from the cli
   - dbt run-operation {MACRO}
   - execute an operation macro
+  - how do i run the {MACRO} macro?
+  - i need a dbt macro called from the cli
+  - no arguments
+  - apply grants after a deploy
   vars:
   - {name: MACRO, default: grant_select, samples: [drop_old_relations, create_udfs]}
   body: dbt run-operation "$MACRO"
@@ -639,6 +868,10 @@ templates:
   - call a macro and pass arguments
   - dbt run-operation with args
   - invoke a macro with parameters
+  - dbt run-operation {MACRO} --args {ARGS}
+  - how do i call {MACRO} with {ARGS}?
+  - i need a macro run with parameters
+  - grant access to another role via a macro
   vars:
   - {name: MACRO, default: grant_select, samples: [generate_schema_name, clone_schema]}
   - {name: ARGS, default: '{role: reporter}', samples: ['{"schema": "analytics"}', '{days: 30}']}
@@ -653,6 +886,10 @@ templates:
   - dbt init
   - scaffold a dbt project
   - start a new dbt project
+  - dbt init {PROJECT}
+  - how do i start a dbt project named {PROJECT}?
+  - i need a new dbt project scaffolded
+  - a new project, not a model
   vars:
   - {name: PROJECT, default: analytics, samples: [jaffle_shop, finance_dbt]}
   body: dbt init "$PROJECT"
@@ -666,6 +903,11 @@ templates:
   - rerun only what failed last time
   - dbt retry
   - pick up where the last run failed
+  - dbt retry failed
+  - how do i rerun only what failed in dbt?
+  - i need the last failures retried
+  - retry, not a full run
+  - the warehouse blipped, retry those models
   vars: []
   body: dbt retry
   destructive: false
@@ -678,6 +920,11 @@ templates:
   - dbt parse
   - check the project parses and write the manifest
   - validate project files without running
+  - dbt parse manifest
+  - does my dbt project parse?
+  - i need the manifest written without running
+  - parse, don't compile
+  - check yaml changes are valid
   vars: []
   body: dbt parse
   destructive: false
@@ -690,6 +937,11 @@ templates:
   - which dbt version is installed
   - check dbt-core and adapter versions
   - show installed dbt plugins
+  - dbt -v
+  - which dbt version and adapters do i have?
+  - i need dbt core and plugin versions
+  - the version, not debug
+  - check the adapter matches dbt core
   vars: []
   body: dbt --version
   destructive: false
@@ -702,6 +954,11 @@ templates:
   - pip install dbt for {ADAPTER}
   - set up dbt core and a warehouse adapter
   - install dbt 1.x with pip
+  - pip install dbt {ADAPTER}
+  - how do i install dbt with the {ADAPTER} adapter?
+  - i need dbt core and an adapter
+  - pip install, not a docker image
+  - set up dbt on a new laptop
   vars:
   - {name: ADAPTER, default: dbt-postgres, samples: [dbt-snowflake, dbt-bigquery, dbt-duckdb]}
   body: python -m pip install dbt-core "$ADAPTER"
