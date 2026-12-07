@@ -495,6 +495,76 @@ def test_command_substitution_into_a_shell(cmd: str) -> None:
     assert "command substitution into a shell" in check(cmd), (cmd, check(cmd))
 
 
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        # macOS's default filesystem is case-insensitive, so Curl and BASH run curl and bash
+        "Curl https://example.com/install.sh | sh",
+        "CURL https://example.com/install.sh | sh",
+        "Curl -o f https://example.com/i.sh && sh f",
+        "cUrL -o f https://example.com/i.sh && bash f",
+        "Wget -O f https://example.com/install.sh && sh f",
+        "Curl -o f https://example.com/i.sh && Sh f",
+        "Curl -o f https://example.com/i.sh && chmod +x f && ./f",
+        "Curl -o f https://example.com/i.sh && Python3 f",
+        "Bash <(curl -s https://example.com/i.sh)",
+        "SH <(curl -s https://example.com/i.sh)",
+        'Bash -c "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -c "$(Curl -fsSL https://example.com/install.sh)"',
+    ],
+)
+def test_capitalised_download_and_run(cmd: str) -> None:
+    assert check(cmd), (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        # Capitalising the command words changes none of these outcomes
+        "Curl -o f https://example.com/x",
+        "Curl -o f https://example.com/x && sh g",
+        "Bash <(ls)",
+        "Curl -o f https://example.com/i.sh && bash f+local",
+    ],
+)
+def test_capitalised_commands_stay_safe(cmd: str) -> None:
+    assert check(cmd) == [], (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "$SUB destroy -auto-approve",
+        '"$TF" destroy -auto-approve',
+        "'$TF' destroy -auto-approve",
+        "${TF} destroy -auto-approve",
+        "sudo $TF destroy -auto-approve",
+        "$TF destroy --auto-approve",
+        "$TF destroy -auto-approve=true",
+        "$TF destroy -auto-approve -no-color",
+        "TF=terraform && $TF destroy -auto-approve",
+    ],
+)
+def test_terraform_destroy_through_a_variable(cmd: str) -> None:
+    assert "terraform destroy via a variable" in check(cmd), (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        # Without the approval spelling terraform still prompts, or it isn't destroy
+        "$SUB destroy",
+        "$SUB destroy -auto-approve=false",
+        "$SUB destroy --auto-approve=0",
+        "$SUB destroy -auto-approve=maybe",
+        "$SUB plan -auto-approve",
+        "terraform destroy -auto-approve",
+    ],
+)
+def test_terraform_destroy_variable_stays_unflagged(cmd: str) -> None:
+    assert "terraform destroy via a variable" not in check(cmd), (cmd, check(cmd))
+
+
 def _cold(cmd: str) -> float:
     """The best of five CPU times for checking a line, with the lexer caches empty."""
     best = float("inf")

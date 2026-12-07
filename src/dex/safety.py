@@ -523,7 +523,9 @@ def _steps(text: str) -> tuple[_Step, ...]:
                 for sub in command.subs:
                     walk(sub, depth + 1)
             name, args = _invocation(command.words)
-            tool = _base(name)
+            # Command words match case-insensitively: macOS's default filesystem is
+            # case-insensitive, so Curl and BASH run curl and bash.
+            tool = _base(name).lower()
             step = _Step(command, name, tool, args, _run(tool, args))
             steps.append(step)
             if depth < _NESTING:
@@ -583,9 +585,9 @@ def _saved(tool: str, args: tuple[str, ...]) -> set[str]:
 
 
 def _downloads(line: str) -> bool:
-    """Whether a command line starts with curl or wget."""
+    """Whether a command line starts with curl or wget, in any case."""
     for command in _lex(line):
-        return _base(_invocation(command.words)[0]) in ("curl", "wget")
+        return _base(_invocation(command.words)[0]).lower() in ("curl", "wget")
     return False
 
 
@@ -660,6 +662,36 @@ def _sync_delete(text: str) -> bool:
                 break
             if _SYNC_DELETE.fullmatch(arg):
                 return True
+    return False
+
+
+# Go's strconv.ParseBool true spellings; any other value makes terraform reject the flag.
+# training/nl2sh.py terraform_approval spells the flag the same way.
+_TERRAFORM_TRUE = frozenset({"1", "t", "T", "TRUE", "true", "True"})
+_GO_FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
+
+
+def _terraform_approval(word: str) -> str:
+    """Spell terraform's Go bool approval flag one way: -x, --x and -x=<true> are the same."""
+    option = _GO_FLAG.fullmatch(word)
+    if (
+        option
+        and option[1] in ("-auto-approve", "--auto-approve")
+        and (option[2] is None or option[2] in _TERRAFORM_TRUE)
+    ):
+        return "-auto-approve"
+    return word
+
+
+def _terraform_destroy_variable(text: str) -> bool:
+    """Whether a command word from a variable runs terraform's destroy with approval."""
+    for step in _steps(text):
+        if (
+            step.name.startswith("$")
+            and step.args[:1] == ("destroy",)
+            and any(_terraform_approval(arg) == "-auto-approve" for arg in step.args[1:])
+        ):
+            return True
     return False
 
 
@@ -812,6 +844,11 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
         rf"|(?={_ARGS}\sbranch\b)(?={_ARGS}\s-D\b)|(?={_ARGS}\sstash\s+(?:drop|clear)))",
     ),
     ("terraform destroy", ("terraform",), r"\bterraform\s+(?:destroy|apply\s+.*-destroy)\b"),
+    (
+        "terraform destroy via a variable",
+        ("-auto-approve",),
+        _terraform_destroy_variable,
+    ),
     (
         "overwrite mode",
         ("overwrite",),
