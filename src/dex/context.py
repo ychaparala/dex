@@ -300,7 +300,7 @@ SOURCES: list[Source] = [
         ],
         aws,
     ),
-    Source("databricks", ["databricks", "dbfs", "unity catalog", "dlt", "bundle"], databricks),
+    Source("databricks", ["databricks", "dbfs", "unity catalog", "bundle"], databricks),
     Source("snowflake", ["snowflake", "snow", "snowsql", "snowpark"], snowflake),
     Source("kafka", ["kafka", "confluent", "topic", "topics", "consumer", "producer"], kafka),
     Source(
