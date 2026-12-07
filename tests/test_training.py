@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
+import os
+import re
 import shutil
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -473,6 +477,72 @@ def test_build_part_validates_each_command_once_per_version(
     assert tuple(count[tool] for count in current) == tuple(len(rows) * flag for flag in expected)
 
 
+def test_predict_asks_for_greedy_uncached_completions(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bodies = []
+
+    class Reply:
+        def __enter__(self) -> Reply:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def read(self) -> bytes:
+            return json.dumps({"choices": [{"message": {"content": "ls"}}]}).encode()
+
+    def urlopen(request: Any, timeout: int) -> Reply:
+        bodies.append(json.loads(request.data))
+        return Reply()
+
+    monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
+    out = tmp_path / "predictions.jsonl"
+    nl2sh.predict(argparse.Namespace(endpoint="http://127.0.0.1:1/v1", model="local", out=out))
+    assert bodies and all(
+        b["temperature"] == 0
+        and b["top_k"] == 1
+        and b["seed"] == nl2sh.SEED
+        and b["cache_prompt"] is False
+        for b in bodies
+    )
+    assert len(out.read_text().splitlines()) == len(bodies)
+
+
+def test_score_report_ignores_row_order_and_hash_seed(tmp_path: Path) -> None:
+    rows = [json.loads(line) for line in (TRAINING / "data/eval.jsonl").read_text().splitlines()]
+    preds = [
+        {
+            "user": r["messages"][1]["content"],
+            "prediction": "ls" if i % 3 else r["messages"][2]["content"],
+        }
+        for i, r in enumerate(rows)
+    ]
+    reports = []
+    for seed in ("0", "12345"):
+        path = tmp_path / f"{seed}.jsonl"
+        path.write_text("".join(f"{json.dumps(p)}\n" for p in preds))
+        preds.reverse()
+        out = subprocess.run(  # nosec B603  # our own interpreter and script
+            [
+                sys.executable,
+                str(TRAINING / "nl2sh.py"),
+                "score",
+                str(path),
+                "--compare",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+        ).stdout
+        # the path and the predictions hash name the file, whose bytes differ with the row order
+        reports.append(re.sub(r"predictions sha256=\w+", "", out.replace(str(path), "")))
+    assert "paired SEMANTIC" in reports[0]
+    assert reports[0] == reports[1]
+
+
 def test_merge_holds_out_every_variant_of_an_intent(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -825,9 +895,15 @@ def test_scoring_and_paired_comparison(
         "flag_f1=1.000  values_match=0.750\n"
         "  sample             0/4\n"
     )
-    assert output.splitlines(keepends=True)[1:3] == strict_prefix.splitlines(keepends=True)
+    eval_hash = hashlib.sha256((tmp_path / "eval.jsonl").read_bytes()).hexdigest()
+    first_hash = hashlib.sha256(first.read_bytes()).hexdigest()
+    hashes = f"eval sha256={eval_hash}  predictions sha256={first_hash}\n"
+    assert output.splitlines(keepends=True)[1:4] == [
+        hashes,
+        *strict_prefix.splitlines(keepends=True),
+    ]
     assert nl2sh.score(argparse.Namespace(predictions=first, strict_only=True)) == 0
-    assert capsys.readouterr().out == strict_prefix
+    assert capsys.readouterr().out == hashes + strict_prefix
     assert "flag_f1=" not in output.partition("95% Wilson intervals")[2].partition(str(second))[0]
     assert "unsafe-miss eval rows (zero-based)=[1, 2]" in output
     assert "normalized=0.000 [0.000, 0.490] (0/4)" in output
@@ -1009,7 +1085,8 @@ def test_non_paired_score_requires_complete_eval(
     )
     assert nl2sh.main() == 0
     accepted = capsys.readouterr()
-    assert accepted.out.startswith(f"n={2 - int(missing)}  exact=1.000")
+    assert accepted.out.startswith("eval sha256=")
+    assert accepted.out.splitlines()[1].startswith(f"n={2 - int(missing)}  exact=1.000")
     assert "warning:" in accepted.err and "Scoring the matched subset" in accepted.err
 
 

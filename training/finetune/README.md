@@ -103,7 +103,9 @@ GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
 concurrent predict shards scored all 246 eval pairs in 75 s instead of 122 s. `nl2sh.py predict` sends one request
 at a time and has no option to shard, so it doesn't use the extra slots yet. That needs a `--workers N` option in
 `predict` (or `--shard i/N`) that splits `data/eval.jsonl`, runs the shards concurrently and writes one predictions
-file with each eval pair exactly once. That change belongs in `nl2sh.py`, not here.
+file with each eval pair exactly once. That change belongs in `nl2sh.py`, not here. Use the extra slots only for a
+quick look: concurrent requests are batched together, which can change greedy answers, so runs you compare should use
+`-np 1`.
 
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
 dex would show.

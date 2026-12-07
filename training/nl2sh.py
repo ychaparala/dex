@@ -2367,6 +2367,9 @@ def score_predictions(
         print(f"warning: {message}. Scoring the matched subset.", file=sys.stderr)
     if not n:
         return {}
+    # Scores are comparable only on the same eval file and predictions, so every report names both.
+    print(f"eval sha256={hashlib.sha256(eval_path.read_bytes()).hexdigest()}  "
+          f"predictions sha256={hashlib.sha256(path.read_bytes()).hexdigest()}", file=output)
     print(f"n={n}  exact={em/n:.3f}  normalized={nm/n:.3f}  command_head={hd/n:.3f}  "
           f"flag_f1={sum(f1s)/n:.3f}  values_match={varok/n:.3f}", file=output)
     for tool, (count, strict, _, _) in sorted(per_tool.items()):
@@ -2467,8 +2470,10 @@ def predict(args: argparse.Namespace) -> int:
         for line in [line for name in EVAL_SLICES.values() if (DATA / name).exists()
                      for line in (DATA / name).read_text().splitlines()]:
             r = json.loads(line)
-            body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "max_tokens": 200,
-                    "stop": ["\n"]}
+            # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
+            # rows ran before it.
+            body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
+                    "cache_prompt": False, "max_tokens": 200, "stop": ["\n"]}
             req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
                 text = json.loads(resp.read())["choices"][0]["message"]["content"].strip()
