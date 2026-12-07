@@ -436,7 +436,9 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     i = 0
     while i < len(words):
         word = words[i]
-        launcher = _LAUNCHERS.get(_base(word).lower())
+        # A bare launcher name matches in any case (SUDO, Env); a path keeps its exact
+        # case, so a saved ./Sudo stays the command word for the download-and-run check.
+        launcher = _LAUNCHERS.get(_base(word) if "/" in word else word.lower())
         if launcher is not None:
             values, operands = launcher
             i += 1
@@ -919,6 +921,9 @@ def _expanded(line: str) -> str:
     return head + sep + _REF.sub(lambda m: values.get(m[1] or m[2], m[0]), rest)
 
 
+_UNQUOTE = str.maketrans("", "", "\"'\\")
+
+
 def check(
     line: str, assigned: Iterable[str] = (), environ: Mapping[str, str] | None = None
 ) -> list[str]:
@@ -935,6 +940,9 @@ def check(
     # Keep the original spelling for rules that already warn on a literal newline.
     spellings = dict.fromkeys((line, _CONTINUATION.sub(r"\1", line)))
     lows = [spelling.lower() for spelling in spellings]
+    # Needles also see the line with quotes and backslashes taken out, the way the shell
+    # joins des"troy" or -auto-app\rove into one word: one linear pass.
+    lows.append(lows[-1].translate(_UNQUOTE))
     texts = {}
     for spelling in spellings:
         full = _expanded(spelling)
