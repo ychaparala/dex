@@ -162,3 +162,20 @@ package and dbt's docs upstream (the package was inspected as data, not run).
 | D5 | The note claimed dbt deprecates the `dbt-core` name; the cited page doesn't say so. | Fixed: claim removed; the OSS install page is cited for uv. |
 | D6 | Side effects were incomplete (tool env, link, cache, dependencies, managed Python). | Fixed: listed in "Side effects". |
 | D7 | Prefer a docs-only hint until v2 compatibility is settled. | The maintainer chose the dbt-oss offer (alternative 2). The docs-only hint stays recorded as alternative 1. |
+
+## Review of model-under-pypi-limit
+
+A reviewer with fresh context read `model-under-pypi-limit.md`, AGENTS.md, §11.2, `docs/releasing-the-model.md`,
+`training/package/package_model.py` and the measurements in `training/results/q5k-embedding.md`, without rerunning
+quantization or packaging.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| P1 | Option 1 still recommended `q5_K` (fallback `q4_K`) and a future GPU run, although both K-quant overrides fail (896 isn't a multiple of 256) and the chosen build is measured. | Fixed: option 1 now describes shrinking the tied embedding, names `q4_0` as chosen, compares against standard Q4_K_M from the same checkpoint, and keeps the failed K-quant attempts as history. |
+| P2 | The runbook still presented the choice as open, gave the failing `q5_K` flag, and packaged a generic `dex.gguf`; `--quant` only labels the manifest. | Fixed: the runbook builds `dex-release.gguf` with `--token-embedding-type q4_0`, packages exactly the evaluated GGUF, and records the quantize command, llama.cpp revision and splitter version in the release notes. `docs/training.md` and the finetune README point to it. A later `--single` release ships the same evaluated GGUF. |
+| P3 | A non-significant McNemar result doesn't establish equal accuracy, and offsetting unsafe counts can hide a worse row; "triaged by hand" left the consequence undefined. | Fixed: the gate is named a regression screen (exact McNemar, α = 0.05, strict and semantic), every new unsafe row needs a recorded disposition, and an unresolved, materially worse row holds the release. |
+| P4 | "Holds on both runs" covered only two checkpoints; nothing repeated the gate for a new model, and the report's stricter "no new unsafe rows" criterion was superseded without saying so. | Fixed: a per-checkpoint release gate, including absolute scores and a wheel rebuild and size check, and the note says the maintainer replaced the report's criterion. |
+| P5 | Sizes mixed units and artifacts. | Fixed: the limit is 100 MiB (104,857,600 bytes) per file, 200 MiB for organization projects; tensor and wheel sizes are labelled, and headroom is quoted from the largest wheel (6.26 MiB for `q4_0`). |
+| P6 | §11.2 blurred eligibility for an increase with approval. | Fixed: PyPI considers a request only once an under-limit release exists and decides case by case; the useful split release comes first. |
+| P7 | Untested embedding types and the tied-head tradeoff weren't distinguished from measurements. | Fixed: `q4_1`, `iq4_nl` and `q5_1` are marked untested and `q5_1`'s fit is an estimate; the note explains why the output head can't stay Q8_0 alone. |
+| P8 | The user-visible section omitted rule 1 and the install footprint. | Fixed: the note states what the install adds, that inference is offline and suggestions still go through the safety checks, and that the prompt contract is unchanged. |
