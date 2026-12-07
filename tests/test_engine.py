@@ -303,3 +303,59 @@ def test_first_part_ignores_other_names(dirs: Dirs) -> None:
         (package / name).write_text("x")
     assert engine._first_part(str(package)) == ""
     assert engine._first_part(str(package / "missing")) == ""
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "dex-0.1-00001-of-00000.gguf",  # a set of no parts
+        "dex--00001-of-00001.gguf",  # no version
+        "dex-0.1-00001-of-0000².gguf",  # a digit to isdigit(), not to int()
+    ],
+)
+def test_first_part_rejects_malformed_names(dirs: Dirs, name: str) -> None:
+    package = dirs.home / "dex_model"
+    package.mkdir()
+    (package / name).write_text("x")
+    assert engine._first_part(str(package)) == ""
+    # nor do they make a whole set look like one of two models
+    first = _split(package, count=2)
+    assert engine._first_part(str(package)) == str(first)
+
+
+def _namespace(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    """Two sys.path entries sharing the ``dex_model`` namespace package, in that order."""
+    one = _package(dirs, "one", gguf=False, init=False)
+    two = _package(dirs, "two", gguf=False, init=False)
+    monkeypatch.setattr(sys, "path", [str(one.parent), str(two.parent)])
+    return one, two
+
+
+def test_model_single_file_wins_across_locations(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    one, two = _namespace(dirs, monkeypatch)
+    (two / "dex.gguf").write_text("x")
+    _split(one)
+    assert engine.model_path() == str(two / "dex.gguf")
+    (one / "dex-0.1.0-00003-of-00003.gguf").unlink()  # incomplete: still no error
+    assert engine.model_path() == str(two / "dex.gguf")
+
+
+def test_model_split_broken_set_does_not_hide_a_whole_one(
+    dirs: Dirs, no_model_package: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    one, two = _namespace(dirs, monkeypatch)
+    _split(one, skip=2)
+    with pytest.raises(engine.ModelError, match="part 2 of the model is missing"):
+        engine.model_path()
+    first = _split(two, "0.2.0")
+    assert engine.model_path() == str(first)
+
+
+def test_model_files(dirs: Dirs) -> None:
+    assert engine.model_files("/m/dex.gguf") == ["/m/dex.gguf"]
+    assert engine.model_files("/m/dex-1.0-00001-of-00002.gguf") == [
+        "/m/dex-1.0-00001-of-00002.gguf",
+        "/m/dex-1.0-00002-of-00002.gguf",
+    ]

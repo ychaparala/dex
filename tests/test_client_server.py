@@ -404,6 +404,21 @@ def test_socket_path(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.socket_path(str(short_dir / "missing"), "auto").endswith(".sock")
 
 
+def test_socket_path_covers_every_part(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(short_dir))
+    for k in (1, 2):
+        (short_dir / f"dex-1.0-0000{k}-of-00002.gguf").write_text("a")
+    first = str(short_dir / "dex-1.0-00001-of-00002.gguf")
+    one = client.socket_path(first, "auto")
+    # part 2 replaced in place by a reinstall: same size and mtime, new inode
+    last = short_dir / "dex-1.0-00002-of-00002.gguf"
+    st = last.stat()
+    Path(f"{last}.new").write_text("b")
+    os.utime(f"{last}.new", ns=(st.st_atime_ns, st.st_mtime_ns))
+    Path(f"{last}.new").rename(last)
+    assert one != client.socket_path(first, "auto")
+
+
 def test_server_command() -> None:
     cmd = client.server_command("/r/s.sock", "/m.gguf", "auto", 15.0)
     assert cmd == [
@@ -512,7 +527,9 @@ def test_warm_process_listens_on_no_tcp_port(short_dir: Path) -> None:
             if sock.exists() or proc.poll() is not None:
                 break
             threading.Event().wait(0.1)
-        assert sock.exists(), proc.stderr.read() if proc.stderr else ""
+        if not sock.exists():
+            proc.kill()  # read stderr only from a dead child: a live one never closes it
+            pytest.fail(proc.communicate()[1].decode(errors="replace"))
         assert _tcp_listeners(proc.pid) == set()
         assert client.call(path, {"op": "stop"}, None, timeout=10) is not None
         proc.wait(10)

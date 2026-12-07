@@ -38,7 +38,8 @@ MIB = 1024 * 1024
 PYPI_LIMIT_MIB = 100  # PyPI's default per-file limit
 PART_MB = 95  # llama-gguf-split's M is 10**6 bytes; leaves room for the wheel around it
 DATE = (1980, 1, 1, 0, 0, 0)  # the earliest a zip can hold: same bytes on every build
-VERSION = re.compile(r"[0-9]+(\.[0-9]+)*((a|b|rc)[0-9]+)?(\.post[0-9]+)?(\.dev[0-9]+)?")
+N = "(0|[1-9][0-9]*)"  # normalized: no leading zeros, as wheel file names need
+VERSION = re.compile(rf"{N}(\.{N})*((a|b|rc){N})?(\.post{N})?(\.dev{N})?")
 QUANT = re.compile(r"[A-Za-z0-9_]+")
 
 
@@ -163,16 +164,22 @@ def build(
         out: Where the wheels go.
         tool: ``llama-gguf-split`` to split with; None writes the single-file wheel.
         part_mb: Most bytes per part, in millions, as ``llama-gguf-split`` counts them.
-        max_wheel_bytes: Every wheel must be smaller than this (PyPI's file limit).
+        max_wheel_bytes: Every wheel must be smaller than this (PyPI's file limit). Split
+            wheels can't raise it past PyPI's default: only ``--single`` waits for an increase.
 
     Raises:
-        PackageError: A bad version or quant, or a wheel at or over the limit (none are
-            left behind then).
+        PackageError: A bad version, quant or limit, or a wheel at or over the limit. A
+            failed build leaves ``out`` as it was.
     """
     if not VERSION.fullmatch(version):
-        raise PackageError(f"{version!r} isn't a plain PEP 440 version")
+        raise PackageError(f"{version!r} isn't a normalized PEP 440 version")
     if not QUANT.fullmatch(quant):
         raise PackageError(f"{quant!r} isn't a quantization name")
+    if tool and max_wheel_bytes > PYPI_LIMIT_MIB * MIB:
+        raise PackageError(
+            f"split wheels must stay under PyPI's default {PYPI_LIMIT_MIB} MiB;"
+            " a raised limit is only for --single"
+        )
     out.mkdir(parents=True, exist_ok=True)
     parts_info: list[dict[str, object]] = []
     manifest: dict[str, object] = {
@@ -189,6 +196,8 @@ def build(
     wheels: list[Path] = []
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         work = Path(tmp)
+        staging = work / "wheels"  # out changes only once every wheel has passed
+        staging.mkdir()
         files: dict[str, Path] = {}
         if tool:
             prefix = f"dex-{version}"
@@ -198,7 +207,9 @@ def build(
                 name = f"dex-model-{i}"
                 summary = f"Part {i} of {len(parts)} of the dex model; install dex-model."
                 wheels.append(
-                    write_wheel(out, name, version, {f"dex_model/{part.name}": part}, summary, [])
+                    write_wheel(
+                        staging, name, version, {f"dex_model/{part.name}": part}, summary, []
+                    )
                 )
                 size, digest = part.stat().st_size, sha256(part)
                 parts_info.append(
@@ -210,17 +221,16 @@ def build(
         files["dex_model/manifest.json"].write_text(json.dumps(manifest, indent=2) + "\n")
         requires = [f"{p['package']}=={version}" for p in parts_info]
         summary = "The model that dex runs, a fine-tuned Qwen2.5-Coder-0.5B GGUF."
-        wheels.append(write_wheel(out, "dex-model", version, files, summary, requires))
-    if too_big := [
-        f"{w.name} ({w.stat().st_size})" for w in wheels if w.stat().st_size >= max_wheel_bytes
-    ]:
-        for w in wheels:  # leave no partial set behind to upload
-            w.unlink()
-        raise PackageError(
-            f"wheels at or over {max_wheel_bytes} bytes: {', '.join(too_big)}."
-            " A part holding one tensor larger than the limit can't be split further:"
-            " quantize that tensor smaller, or ship --single once PyPI raises the limit."
-        )
+        wheels.append(write_wheel(staging, "dex-model", version, files, summary, requires))
+        if too_big := [
+            f"{w.name} ({w.stat().st_size})" for w in wheels if w.stat().st_size >= max_wheel_bytes
+        ]:
+            raise PackageError(
+                f"wheels at or over {max_wheel_bytes} bytes: {', '.join(too_big)}."
+                " A part holding one tensor larger than the limit can't be split further:"
+                " quantize that tensor smaller, or ship --single once PyPI raises the limit."
+            )
+        wheels = [w.replace(out / w.name) for w in wheels]
     return wheels
 
 
@@ -234,7 +244,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--single", action="store_true", help="one wheel holding dex.gguf, no parts")
     ap.add_argument("--gguf-split", help="llama-gguf-split (default: $LLAMA_GGUF_SPLIT or PATH)")
     ap.add_argument("--part-mb", type=int, default=PART_MB, help="most MB (10**6) per part")
-    ap.add_argument("--max-wheel-mib", type=int, default=PYPI_LIMIT_MIB, help="PyPI file limit")
+    ap.add_argument(
+        "--max-wheel-mib",
+        type=int,
+        default=PYPI_LIMIT_MIB,
+        help="PyPI file limit; above the default only with --single",
+    )
     args = ap.parse_args(argv)
     tool = None
     if not args.single:
