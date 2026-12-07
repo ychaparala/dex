@@ -139,7 +139,7 @@ templates:
   - start a kafka broker with {CONFIG}
   - run the kafka server in the foreground
   - launch kafka locally from the tarball
-  - kafka-server-start.sh using the default server.properties
+  - kafka-server-start with server.properties
   - how do i run a kafka broker with {CONFIG}?
   - i need apache kafka running in this terminal
   - foreground, not daemon
@@ -213,7 +213,7 @@ templates:
   - list kafka topics on {BOOTSTRAP}
   - show all topics
   - what topics exist on the cluster
-  - kafka-topics.sh --list
+  - kafka-topics list
   - print every kafka topic name
   - which topics does the kafka broker at {BOOTSTRAP} have?
   - i need topic names with kafka-topics

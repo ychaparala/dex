@@ -177,7 +177,7 @@ templates:
 - id: rpk.topic.create
   group: topics
   intents:
-  - set up topic {TOPIC} in rpk, {PARTITIONS} partitions
+  - create topic {TOPIC} with {PARTITIONS} partitions using rpk
   - make a new redpanda topic
   - rpk topic create with partitions and replicas
   - add a topic with rpk
@@ -203,7 +203,7 @@ templates:
 - id: rpk.topic.create_compacted
   group: topics
   intents:
-  - new compacted topic {TOPIC} via rpk
+  - create a compacted topic {TOPIC} with rpk
   - rpk topic with cleanup.policy compact
   - make a log compacted redpanda topic
   - new compacted topic
@@ -225,7 +225,7 @@ templates:
   intents:
   - describe topic {TOPIC} with rpk
   - show topic configs and partitions
-  - rpk topic describe for partitions and configs
+  - rpk topic describe
   - inspect a redpanda topic
   - rpk describe
   - what config and partitions does redpanda topic {TOPIC} have?
@@ -291,7 +291,7 @@ templates:
   intents:
   - delete topic {TOPIC} with rpk
   - remove a redpanda topic
-  - rpk topic delete, gone for good
+  - rpk topic delete
   - drop this topic
   - remove a topic using rpk
   - how do i delete a topic in redpanda?

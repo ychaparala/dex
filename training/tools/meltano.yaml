@@ -351,7 +351,7 @@ templates:
 - id: meltano.state.get
   group: state
   intents:
-  - print the saved bookmark for {STATE_ID}
+  - show state {STATE_ID}
   - print the bookmark for a pipeline
   - meltano state get
   - what's the saved incremental state

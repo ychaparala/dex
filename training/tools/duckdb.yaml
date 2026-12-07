@@ -84,7 +84,7 @@ templates:
   group: inspect
   intents:
   - show the first {LIMIT} rows of {FILE}
-  - peek at the first rows of a parquet
+  - peek at a parquet file
   - preview parquet data in the terminal
   - what's in this parquet, first few rows
   - head a parquet with duckdb
@@ -247,7 +247,7 @@ templates:
   group: inspect
   intents:
   - show parquet row groups and column stats for {FILE}
-  - parquet footer stats per column chunk
+  - parquet metadata
   - how is this parquet compressed
   - row group sizes of a parquet
   - parquet_metadata

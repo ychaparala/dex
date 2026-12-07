@@ -81,7 +81,9 @@ templates:
 - Append new intents at the end of the list. Eval pins point at intent positions.
 - Keep new intents well away from eval requests: none should share half its words with one. `lint` fails when a row
   an intent generates shares half its words (word-set Jaccard >= 0.5) with a held-out request of the same tool, since
-  `merge` would drop that row from train. The held-out pin's own intent is exempt: it is held out whole.
+  `merge` would drop that row from train. The held-out pin's own intent is exempt: it is held out whole. Older intents
+  whose rows are already in the committed parts are listed in `NEAR_DUPLICATE_GRANDFATHERED` until the next full rebuild
+  rewords them.
 
 ## The preferred command
 When several commands answer a request, the body is the preferred one. Its correct alternatives belong in the eval

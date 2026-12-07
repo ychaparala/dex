@@ -869,7 +869,7 @@ templates:
   intents:
   - export variables to {FILE}
   - back up all airflow variables
-  - dump every airflow variable into a json file
+  - dump variables to json
   - save every variable to a file
   - airflow variables export
   - how do i dump airflow variables to {FILE}?

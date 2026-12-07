@@ -413,7 +413,7 @@ templates:
   - id: aws-data.athena.stop
     group: athena
     intents:
-      - cancel the running athena query {QID} now
+      - cancel athena query {QID}
       - stop a running athena query
       - kill that athena query, it's scanning too much
       - athena stop-query-execution

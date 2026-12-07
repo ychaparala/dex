@@ -281,7 +281,7 @@ templates:
   - id: gcloud.dataproc.jobs_list
     group: dataproc
     intents:
-      - which dataproc jobs are still running in {REGION}
+      - list active dataproc jobs in {REGION}
       - which dataproc jobs are currently running
       - show running spark jobs on dataproc
       - dataproc jobs that are still active

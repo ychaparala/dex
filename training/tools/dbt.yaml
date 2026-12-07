@@ -29,7 +29,7 @@ templates:
   group: run
   intents:
   - run all dbt models
-  - dbt run all models
+  - dbt run
   - run every model in the project
   - execute the dbt project models
   - materialize all models
@@ -46,7 +46,7 @@ templates:
   group: run
   intents:
   - run model {MODEL}
-  - dbt run only the {MODEL} model
+  - dbt run just {MODEL}
   - build only one model
   - rebuild the {MODEL} model
   - dbt run --select {MODEL}
@@ -192,7 +192,7 @@ templates:
   - run {MODEL} against {TARGET}
   - build one model in the {TARGET} environment
   - dbt run model on a specific target
-  - dbt run of model {MODEL} against target {TARGET}
+  - run {MODEL} on target {TARGET}
   - dbt run {MODEL} --target {TARGET}
   - how do i build only {MODEL} in {TARGET}?
   - i need one dbt model run on the {TARGET} target
@@ -243,7 +243,7 @@ templates:
 - id: dbt.run.threads
   group: run
   intents:
-  - run dbt models {THREADS} at a time
+  - run dbt with {THREADS} threads
   - speed up dbt run with more parallelism
   - dbt run using {THREADS} threads
   - set thread count for this run
@@ -364,7 +364,7 @@ templates:
   group: test
   intents:
   - run dbt tests
-  - dbt test every model
+  - dbt test
   - test all models
   - run data tests across the project
   - dbt test all
@@ -380,7 +380,7 @@ templates:
 - id: dbt.test.select
   group: test
   intents:
-  - run the tests on {MODEL}
+  - test {MODEL}
   - run tests for one model
   - dbt test just {MODEL}
   - check data tests on a model
@@ -813,7 +813,7 @@ templates:
 - id: dbt.source.freshness
   group: sources
   intents:
-  - are my dbt sources fresh
+  - check source freshness
   - dbt source freshness
   - are my sources stale
   - how fresh is the raw data

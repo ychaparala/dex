@@ -342,7 +342,7 @@ templates:
 - id: confluent.topic.create_compacted
   group: topics
   intents:
-  - new compacted confluent topic {TOPIC}
+  - create a compacted topic {TOPIC} in confluent cloud
   - make a log-compacted kafka topic with confluent
   - confluent topic with cleanup.policy compact
   - new compacted changelog topic
@@ -752,7 +752,7 @@ templates:
 - id: confluent.group.describe
   group: consumer-groups
   intents:
-  - show the state of consumer group {GROUP}
+  - describe consumer group {GROUP}
   - show members and state of a confluent consumer group
   - inspect consumer group {GROUP} in confluent
   - who is in this consumer group

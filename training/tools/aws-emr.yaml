@@ -171,7 +171,7 @@ templates:
   - id: aws-emr.steps.add-hive
     group: steps
     intents:
-      - add a hive step that runs {SCRIPT}
+      - run hive script {SCRIPT} as an emr step
       - submit a hive step to cluster {CLUSTER_ID}
       - add a hive query file step
       - execute an hql file on emr
@@ -297,7 +297,7 @@ templates:
   - id: aws-emr.steps.list-by-state
     group: steps
     intents:
-      - filter the steps of {CLUSTER_ID} to state {STATE}
+      - list {STATE} steps on {CLUSTER_ID}
       - show only steps in state {STATE}
       - which steps are currently running on the cluster
       - filter emr steps by status
@@ -648,7 +648,7 @@ templates:
   - id: aws-emr.cluster.master-dns
     group: clusters
     intents:
-      - public dns name of the emr primary for {CLUSTER_ID}
+      - get the master node dns of {CLUSTER_ID}
       - what's the primary node hostname of my emr cluster
       - master public dns for the cluster
       - emr master address

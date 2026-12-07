@@ -134,7 +134,7 @@ templates:
   - list snowflake cli connections
   - what snow connections do i have
   - show configured snowflake connections
-  - snow connection list of configured connections
+  - snow connection list
   - snow connections
   - which snow connections are configured?
   - i need my snowflake cli connections

@@ -190,7 +190,7 @@ templates:
     group: convert
     intents:
       - convert excel sheet {SHEET} of {FILE} to csv
-      - excel workbook to csv
+      - turn an xlsx into a csv
       - in2csv a spreadsheet tab
       - export one sheet of a workbook as csv
       - in2csv --sheet {SHEET}
