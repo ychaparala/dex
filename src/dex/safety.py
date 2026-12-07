@@ -431,13 +431,23 @@ def _run(tool: str, args: tuple[str, ...]) -> _Run | None:
     return _Run(operand, inline, not inline and (stdin or operand in ("", "-")))
 
 
-def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
-    """Return the command word and its arguments, past assignments and launchers."""
+def _invocation(
+    words: tuple[str, ...],
+) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """Return the command word, its arguments and the words that run.
+
+    The words that run are each launcher word, then the command word: a saved file can be
+    any of them (`./sudo`), so being a launcher never hides a word from that check.
+    """
+    chain: list[str] = []
     i = 0
     while i < len(words):
         word = words[i]
-        launcher = _LAUNCHERS.get(_base(word))
+        # Launcher names match in any case, bare or as a path (SUDO, /usr/bin/Env): on a
+        # case-insensitive filesystem they run sudo and env.
+        launcher = _LAUNCHERS.get(_base(word).lower())
         if launcher is not None:
+            chain.append(word)
             values, operands = launcher
             i += 1
             while i < len(words) and words[i].startswith("-") and words[i] != "-":
@@ -449,20 +459,28 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
         elif _NAME.fullmatch(word):
             i += 1
         else:
-            return word, words[i + 1 :]
-    return "", ()
+            chain.append(word)
+            return word, words[i + 1 :], tuple(chain)
+    return "", (), tuple(chain)
 
 
 class _Step:
     """A command that runs, with its command word, arguments and interpreter reading."""
 
-    __slots__ = ("args", "command", "name", "run", "tool")
+    __slots__ = ("args", "chain", "command", "name", "run", "tool")
 
     def __init__(
-        self, command: _Command, name: str, tool: str, args: tuple[str, ...], run: _Run | None
+        self,
+        command: _Command,
+        name: str,
+        tool: str,
+        args: tuple[str, ...],
+        run: _Run | None,
+        chain: tuple[str, ...],
     ) -> None:
         self.command = command
         self.name = name
+        self.chain = chain
         self.tool = tool
         self.args = args
         self.run = run
@@ -522,9 +540,11 @@ def _steps(text: str) -> tuple[_Step, ...]:
             if depth < _NESTING:
                 for sub in command.subs:
                     walk(sub, depth + 1)
-            name, args = _invocation(command.words)
-            tool = _base(name)
-            step = _Step(command, name, tool, args, _run(tool, args))
+            name, args, chain = _invocation(command.words)
+            # Command words match case-insensitively: macOS's default filesystem is
+            # case-insensitive, so Curl and BASH run curl and bash.
+            tool = _base(name).lower()
+            step = _Step(command, name, tool, args, _run(tool, args), chain)
             steps.append(step)
             if depth < _NESTING:
                 for executed in _executed(step):
@@ -583,9 +603,9 @@ def _saved(tool: str, args: tuple[str, ...]) -> set[str]:
 
 
 def _downloads(line: str) -> bool:
-    """Whether a command line starts with curl or wget."""
+    """Whether a command line starts with curl or wget, in any case."""
     for command in _lex(line):
-        return _base(_invocation(command.words)[0]) in ("curl", "wget")
+        return _base(_invocation(command.words)[0]).lower() in ("curl", "wget")
     return False
 
 
@@ -598,13 +618,16 @@ def _download_and_run(text: str) -> bool:
     """
     saved: set[str] = set()
     for step in _steps(text):
-        if step.tool in ("curl", "wget"):
-            saved |= _saved(step.tool, step.args)
-        elif saved and (
-            _plain(step.name) in saved
+        # The run check is independent of the downloader and launcher readings: every
+        # word that runs (`./Curl`, `./sudo`, `PATH=.:$PATH Sudo`) compares, with its case,
+        # against the files saved by earlier steps.
+        if saved and (
+            any(_plain(word) in saved for word in step.chain)
             or (step.run and not step.run.inline and _plain(step.run.operand) in saved)
         ):
             return True
+        if step.tool in ("curl", "wget"):
+            saved |= _saved(step.tool, step.args)
     return False
 
 
@@ -663,6 +686,40 @@ def _sync_delete(text: str) -> bool:
     return False
 
 
+# Go's strconv.ParseBool true spellings; any other value makes terraform reject the flag.
+# training/nl2sh.py terraform_approval spells the flag the same way.
+_TERRAFORM_TRUE = frozenset({"1", "t", "T", "TRUE", "true", "True"})
+_GO_FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
+
+
+def _terraform_approval(word: str) -> str:
+    """Spell terraform's Go bool approval flag one way: -x, --x and -x=<true> are the same."""
+    option = _GO_FLAG.fullmatch(word)
+    if (
+        option
+        and option[1] in ("-auto-approve", "--auto-approve")
+        and (option[2] is None or option[2] in _TERRAFORM_TRUE)
+    ):
+        return "-auto-approve"
+    return word
+
+
+def _terraform_destroy_variable(text: str) -> bool:
+    """Whether a command word from a variable runs terraform's destroy with approval."""
+    for step in _steps(text):
+        args = step.args
+        # terraform extracts a leading global -chdir=DIR before the subcommand.
+        if args[:1] and args[0].startswith("-chdir=") and len(args[0]) > len("-chdir="):
+            args = args[1:]
+        if (
+            step.name.startswith("$")
+            and args[:1] == ("destroy",)
+            and any(_terraform_approval(arg) == "-auto-approve" for arg in args[1:])
+        ):
+            return True
+    return False
+
+
 # Each rule: a name for the warning, needles, and a pattern. A pattern is compiled and
 # run only when one of its needles is in the lowercased line, which keeps startup fast:
 # compiling every pattern up front costs about 5 ms on each request. Every match of a
@@ -688,7 +745,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ("chmod or chown -R", ("chmod", "chown"), rf"{_START}(?:chmod|chown)\s+(?:\S+\s+)*-\w*R"),
     ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b" rf"|\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
-    ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
+    ("pipe into a shell", ("|",), r"(?i)\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     ("download and run", ("curl", "wget"), _download_and_run),
     ("process substitution into a shell", ("<(",), _process_substitution),
     ("command substitution into a shell", ("curl", "wget"), _command_substitution),
@@ -813,6 +870,13 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ),
     ("terraform destroy", ("terraform",), r"\bterraform\s+(?:destroy|apply\s+.*-destroy)\b"),
     (
+        "terraform destroy via a variable",
+        # destroy and approve survive the flag being quoted (-auto-"approve"), which the
+        # tokenized rule still reads as -auto-approve.
+        ("destroy", "approve"),
+        _terraform_destroy_variable,
+    ),
+    (
         "overwrite mode",
         ("overwrite",),
         r"(?i)\bmode\s*[=(]\s*[\"']?overwrite\b|--mode[=\s]+overwrite\b|--overwrite\b"
@@ -874,6 +938,9 @@ def _expanded(line: str) -> str:
     return head + sep + _REF.sub(lambda m: values.get(m[1] or m[2], m[0]), rest)
 
 
+_UNQUOTE = str.maketrans("", "", "\"'\\")
+
+
 def check(
     line: str, assigned: Iterable[str] = (), environ: Mapping[str, str] | None = None
 ) -> list[str]:
@@ -890,6 +957,9 @@ def check(
     # Keep the original spelling for rules that already warn on a literal newline.
     spellings = dict.fromkeys((line, _CONTINUATION.sub(r"\1", line)))
     lows = [spelling.lower() for spelling in spellings]
+    # Needles also see the line with quotes and backslashes taken out, the way the shell
+    # joins des"troy" or -auto-app\rove into one word: one linear pass.
+    lows.append(lows[-1].translate(_UNQUOTE))
     texts = {}
     for spelling in spellings:
         full = _expanded(spelling)
