@@ -203,3 +203,19 @@ first version's `eval-heldout-pins.jsonl`.
 | H8 | The note should state explicit acceptance criteria: answerability, CLI validity, no scorer-level overlap. | Fixed: "Acceptance criteria" in the note and the results file; `merge` enforces validity and overlap. |
 | H9 | The note should say the held-out score measures new value combinations within known templates, not unseen command shapes, which would be a separate benchmark. | Fixed: "What the held-out score measures". |
 | H10 | Score reports should identify the exact slice files by hash. | Fixed with #36: each slice block prints its slice file's SHA-256 next to the predictions' SHA-256. The block header names the file, and the release gate quotes the hash. After the merge, a two-slice paired `score --compare` printed `e1a52cc1…` for the seen block and `1dc04a7c…` for the held-out block, each equal to `sha256sum` of that slice file, with each predictions file's own hash. |
+
+## Review of installed-clis
+
+A reviewer with a fresh context read only the first draft (a context line listing installed CLIs) and the code and
+data it cites. The revised note is titled "Answer with a CLI the user has".
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| IC1 | Homebrew and Confluent Platform install the Kafka scripts without `.sh`. | Fixed: the table lists both spellings. |
+| IC2 | Some groups mixed tools that do different jobs (`confluent kafka topic consume`, `gsutil`, `rclone`, `sqlite3`). | Fixed: the table holds only same-job alternatives; the note says why each other one stays out. |
+| IC3 | The install hint only covers the generated line, and the Kafka scripts aren't in `installs.json`, so a missing script gets no hint. | Fixed: they are added, with both spellings. |
+| IC4 | A context line costs a `PATH` scan on every request (1.69 ms at 16 entries, 6.2 ms at 64) and is sent on many requests where the first pick was fine. | Fixed: the proposal costs nothing when the first pick is installed and one more model call on a confirmed miss. |
+| IC5 | Aliases, shell functions and docker wrappers aren't on `PATH`. | Fixed: the risk is stated; the stderr line "dex: X not found, using Y" says what dex did, and naming a tool turns the retry off. |
+| IC6 | Most training intents for the alternative CLIs already name the tool (kcat 79%), so the model follows a named tool. | Fixed: the retry adds " with <alternative>" to the request, wording the training data already has, so no prompt or data change. |
+| IC7 | A context line would duplicate the `SOURCES` keywords. | Fixed: the context line is now an alternative; the retry needs no keywords. |
+| IC8 | The first draft's training plan was incomplete. | Fixed: the retry needs no retraining; the second answer goes through the same parse and safety checks. |
