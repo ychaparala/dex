@@ -300,3 +300,77 @@ def test_resume_checks_the_directory_run_json(tmp_path: Path) -> None:
     ft.start_run(tmp_path, _identity(), resume=True, save=True)
     with pytest.raises(SystemExit, match="in data_sha256;"):
         ft.start_run(tmp_path, _identity(data=b"edited"), resume=True, save=True)
+
+
+def test_dev_turns_on_epoch_saving_and_excludes_save_steps(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = ft.parse_args(["--dev", "300"])
+    assert (args.dev, args.save_strategy) == (300, "epoch")
+    assert ft.parse_args([]).dev is None
+    with pytest.raises(SystemExit):
+        ft.parse_args(["--dev", "300", "--save-steps", "50"])
+    assert "--dev saves and scores at epoch boundaries" in capsys.readouterr().err
+
+
+def _rows() -> list[tuple[str, str, str]]:
+    rows = []
+    for tool in ("aws", "dbt", "jq"):
+        for template in range(4):
+            for phrasing in (
+                "list the jobs in prod",
+                "list jobs in prod now",
+                "show me what failed",
+            ):
+                rows.append((tool, f"{tool}.{template}", f"{phrasing} {template}"))
+    return rows
+
+
+def test_dev_split_takes_one_pair_per_template_over_every_tool() -> None:
+    rows = _rows()
+    dev, dropped = ft.dev_split(rows, 6, seed=0)
+    assert len(dev) == 6
+    assert Counter(rows[i][0] for i in dev) == {"aws": 2, "dbt": 2, "jq": 2}
+    assert len({rows[i][1] for i in dev}) == 6
+    assert ft.dev_split(rows, 6, seed=0) == (dev, dropped)  # the seed fixes the choice
+    assert not set(dev) & set(dropped)
+
+
+def test_dev_split_drops_near_duplicate_training_pairs() -> None:
+    rows = _rows()
+    dev, dropped = ft.dev_split(rows, 3, seed=1)
+    for i in dropped:
+        template, request = rows[i][1], ft.words(rows[i][2])
+        held = [ft.words(rows[j][2]) for j in dev if rows[j][1] == template]
+        assert held and len(request & held[0]) >= 0.5 * len(request | held[0])
+    kept = set(range(len(rows))) - set(dev) - set(dropped)
+    for i in kept:
+        for j in dev:
+            if rows[i][1] == rows[j][1]:
+                a, b = ft.words(rows[i][2]), ft.words(rows[j][2])
+                assert len(a & b) < 0.5 * len(a | b)
+
+
+@pytest.mark.parametrize("n", [2, 13])
+def test_dev_split_size_must_fit(n: int) -> None:
+    with pytest.raises(ValueError, match=r"--(dev|subset) must be"):
+        ft.dev_split(_rows(), n, seed=0)
+
+
+def test_dev_split_runs_on_the_shipped_training_data() -> None:
+    records = [json.loads(line) for line in TRAIN.read_text().splitlines()]
+    keys = [
+        (r["meta"]["tool"], r["meta"]["template_id"], r["messages"][1]["content"]) for r in records
+    ]
+    dev, dropped = ft.dev_split(keys, 300, seed=0)
+    assert len(dev) == 300 and len({keys[i][1] for i in dev}) == 300
+    assert len(dropped) < len(records) // 10
+
+
+def test_resume_tells_check_sets_apart_and_reads_old_runs() -> None:
+    args = ft.parse_args(["--dev", "300"])
+    with_dev = ft.run_identity(args, b"data", None, [1, 2])
+    with pytest.raises(SystemExit, match="dev_sha256"):
+        ft.check_resume(with_dev, ft.run_identity(args, b"data", None, [1, 3]))
+    old_run = {k: v for k, v in _identity().items() if k != "dev_sha256"}
+    ft.check_resume(old_run, _identity())  # saved before --dev existed
