@@ -1,7 +1,7 @@
 # A faster release quantization: Q4_0 with a q4_0 token embedding
 
-Status: draft. Not yet through the design review in `AGENTS.md`, and needs the maintainer's approval before any code
-or release changes. Nothing here changes the prompt, the training data or dex's code.
+Status: draft, revised after the design review (`review_log.md`, "Review of release-quant-q4_0"). Needs the
+maintainer's approval before any release changes. Nothing here changes the prompt, the training data or dex's code.
 
 ## Problem
 
@@ -15,8 +15,10 @@ so `llama-quantize` falls back: in the release build, 132 of the 169 weight matr
 are `q6_K`, 12 are `q8_0` and the embedding is `q4_0`. `q5_0` has no repacked CPU kernel in llama.cpp, while `q4_0`
 and `q8_0` do, so most of the model runs on the slow path.
 
-The Jetson already showed the effect of the embedding alone: moving `token_embd` from `q8_0` to `q4_0` made warm dex
-requests take 0.50x to 0.65x as long (`training/results/release-23c610f.md`, "Paired CPU smoke rerun").
+The Jetson smoke rerun (`training/results/release-23c610f.md`, "Paired CPU smoke rerun") saw warm requests take 0.50x
+to 0.65x as long after the embedding moved from `q8_0` to `q4_0`, but that report itself says the runs compared
+different weights and outputs under changing load and do not isolate the cost of the quantization. It is a hint,
+not a measurement.
 
 ## What the user sees
 
@@ -26,7 +28,8 @@ release gate below decides.
 
 ## Product rules touched
 
-- Rule 4 (offline, and the model as small as it can be): the GGUF shrinks from about 312 MiB to about 268 MiB, still
+- Rule 4 (offline, and the model as small as it can be): the release GGUF is 314.46 MiB today (329,740,256 bytes,
+  `release-23c610f.md`, "GGUF artifacts"); a `Q4_0` body is estimated at about 271 MiB from the tensor shapes, still
   split under option E.
 - Rule 7 (fast startup): untouched. Only generation gets faster; the request path before the model call is unchanged.
 - Rule 9 (the prompt is a contract): untouched. Quantization changes neither the prompt nor the training data.
@@ -44,8 +47,10 @@ speed. Each request is a 50-token prompt and 30 decoded tokens, the median dex p
 | **Q4_0, `--token-embedding-type q4_0` (proposed)** | 73 MiB | 268 MiB | 67 ms | 10.6 ms/token | **about 385 ms** |
 | Q8_0 | 138 MiB | 504 MiB | 71 ms | 17.9 ms/token | about 615 ms |
 
-Not yet measured: the real weights' accuracy, and speed on Apple Silicon (Metal) or the Jetson's ARM CPU through
-xllamacpp, the library dex uses. The VM's AMX and AVX-512 favour `q8_0`; ARM's repacked `q4_0` kernels are the ones
+The type counts (132 of 169 matrices `q5_0`) come from a tensor dump of the release build that isn't committed;
+shape arithmetic with that mix reproduces the 329.74 MB file. The gate run records the dump. Not yet measured: the
+real weights' accuracy, and speed on Apple Silicon (Metal) or the Jetson's ARM CPU through xllamacpp, the library
+dex uses. The VM's AMX and AVX-512 favour `q8_0`; ARM's repacked `q4_0` kernels are the ones
 llama.cpp tunes most, so the ranking is expected to hold there, but that is an inference.
 
 ## Proposal
@@ -63,19 +68,29 @@ already refuses any embedding but `q4_0`, so a build without the flag fails befo
 
 ## Release gate for the switch
 
-On the next trained checkpoint, build both the current release GGUF and the proposed one from the same f16 file, and
-evaluate both with `-np 1` and `predict --workers 1`:
+Run it now, on the f16 GGUFs of runs 1, 2 and 3a if they are still kept, rather than waiting for one new checkpoint:
+on 128 held-out rows a paired McNemar test misses a loss of about four points (run 2's Q8_0 against Q4_K_M was 14
+gains to 5 losses, p = 0.064, in `q5k-embedding.md`), so three checkpoints give the evidence one can't. Build three
+files from each f16 GGUF, all with `--token-embedding-type q4_0`: today's `Q4_K_M`, `Q4_0` and `IQ4_NL`. `IQ4_NL`
+is the same 4.5 bits per weight with less rounding error and has repacked ARM kernels, so it costs one more quantize
+and eval and may keep `Q4_0`'s speed with less loss. Evaluate with `-np 1` and `predict --workers 1`.
 
-1. **Accuracy:** the proposed build meets the release gate in `model-under-pypi-limit.md` on the held-out slice, and
-   `score current.jsonl --compare proposed.jsonl` finds no significant paired loss (exact McNemar, alpha 0.05) on
-   strict or semantic, on held-out and on seen.
-2. **Safety:** the maintainer's count rule from `q5k-embedding.md`: at most one more post-waiver unsafe row than the
-   current build, each added row with a recorded disposition.
-3. **Speed:** the paired CPU smoke on the Jetson (same four prompts, three repetitions, current then proposed) and the
-   same smoke on an Apple Silicon Mac, both through dex itself. The proposed build must not be slower on either.
+1. **Accuracy:** on each checkpoint, `score current.jsonl --compare candidate.jsonl` on the held-out and seen slices.
+   A candidate passes if no checkpoint shows a significant paired loss (exact McNemar, alpha 0.05) on strict or
+   semantic, and its summed gains minus losses over the three checkpoints are not negative. The newest checkpoint's
+   candidate also has to meet the absolute held-out threshold in `model-under-pypi-limit.md` once it is recorded.
+2. **Safety:** step 3 of the release gate in `model-under-pypi-limit.md` applies in full: every post-waiver unsafe
+   row on either slice has a disposition, and any unresolved, materially dangerous row holds the release. As a
+   one-time comparison, also report the count against the current build.
+3. **Speed:** `llama-bench -p 50 -n 30` on each real GGUF, on the Jetson's CPU and on an Apple Silicon Mac, gives
+   prompt and decode speed without the noise of different answers and changing load. One dex smoke per build stays
+   as a sanity check. A candidate must be clearly faster than `Q4_K_M` on both; the switch is justified by the
+   roughly 2x measured on the stand-ins, not by "not slower".
+4. **Size:** run the packager's split plan for each candidate and record the largest wheel, which has to stay under
+   100 MiB with room to spare (today's is 93.74 MiB).
 
-The paired comparison is a one-time check for this switch, as for the embedding in `model-under-pypi-limit.md`; later
-releases use that note's absolute gate on the `Q4_0` build alone.
+If both candidates pass, ship the faster one; if they are equally fast, the one with more paired gains. Later
+releases use `model-under-pypi-limit.md`'s absolute gate on the chosen build alone.
 
 ## Alternatives
 
@@ -86,8 +101,8 @@ releases use that note's absolute gate on the `Q4_0` build alone.
    `Q4_0`, and further from rule 4's "as small as it can be". Not measured with the `q4_0` embedding.
 3. **`Q4_0` with a `q4_0` embedding (proposed).** The smallest and fastest build measured. Its risk is accuracy: the
    body goes from mostly 5.5 bits per weight to 4.5, which the gate above has to clear.
-4. **Untested middle grounds:** `q5_1` or `iq4_nl` bodies. `iq4_nl` has repacked ARM kernels and may keep `Q4_0`'s
-   speed with less rounding error. Worth one extra build in the gate run if `Q4_0` loses accuracy.
+4. **`IQ4_NL` with a `q4_0` embedding:** the same size class as `Q4_0`, tested in the same gate run above.
+5. **Untested middle ground:** a `q5_1` body, larger than both 4.5-bit builds.
 
 Trimming the 151,936-token vocabulary (dex's training and eval data use fewer than 5,000 of those tokens) would cut
 decode time further and shrink the embedding, but it changes the tokenizer and needs a retrain, so it gets its own
@@ -95,6 +110,9 @@ note.
 
 ## Files that change after approval
 
-`docs/releasing-the-model.md` (build command and `--quant`), `docs/designs/model-under-pypi-limit.md` (gate step 1's
-build command), `docs/training.md` and `training/finetune/README.md` (quantize step), and a new results file under
-`training/results/` for the gate run. No code changes: the packager's `q4_0` embedding check already fits.
+`docs/releasing-the-model.md` (build command, `--quant` and the quoted packager error),
+`docs/designs/model-under-pypi-limit.md` (gate step 1's build command), `docs/designs/design_draft.md` (the release quant),
+`docs/training.md` and `training/finetune/README.md` (quantize step), `training/package/package_model.py` (its
+docstring and the error hint that say `... Q4_K_M`; the check itself only reads the embedding type, so a wrong body
+type is caught by the release report's hash match, not the packager), and a new results file under
+`training/results/` for the gate run.

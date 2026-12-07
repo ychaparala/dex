@@ -203,3 +203,19 @@ first version's `eval-heldout-pins.jsonl`.
 | H8 | The note should state explicit acceptance criteria: answerability, CLI validity, no scorer-level overlap. | Fixed: "Acceptance criteria" in the note and the results file; `merge` enforces validity and overlap. |
 | H9 | The note should say the held-out score measures new value combinations within known templates, not unseen command shapes, which would be a separate benchmark. | Fixed: "What the held-out score measures". |
 | H10 | Score reports should identify the exact slice files by hash. | Fixed with #36: each slice block prints its slice file's SHA-256 next to the predictions' SHA-256. The block header names the file, and the release gate quotes the hash. After the merge, a two-slice paired `score --compare` printed `e1a52cc1…` for the seen block and `1dc04a7c…` for the held-out block, each equal to `sha256sum` of that slice file, with each predictions file's own hash. |
+
+## Review of release-quant-q4_0
+
+A reviewer with a fresh context read only the note `release-quant-q4_0.md`, the results files it cites,
+`model-under-pypi-limit.md` and the packager.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| Q1 | A 128-row McNemar test misses a loss of about four points, and the threshold in `model-under-pypi-limit.md` isn't recorded yet. | Fixed: the gate runs now on the f16 GGUFs of runs 1, 2 and 3a, and a candidate passes only with no significant loss on any checkpoint and non-negative summed gains. |
+| Q2 | The Jetson 0.50x to 0.65x smoke result compares different weights and outputs under changing load. | Fixed: the note calls it a hint, as `release-23c610f.md` does. |
+| Q3 | Speed should be measured without the noise of different answers. | Fixed: `llama-bench -p 50 -n 30` on the real GGUFs on the Jetson and an Apple Silicon Mac, with one dex smoke as a sanity check. |
+| Q4 | The safety gate counted new unsafe rows instead of applying the current gate. | Fixed: step 3 of `model-under-pypi-limit.md` applies in full; the count is a one-time comparison. |
+| Q5 | `package_model.py`'s docstring and error hint, `releasing-the-model.md` and `design_draft.md` say `Q4_K_M`, and the packager doesn't check the body type. | Fixed: all are in the files list; the note says the release report's hash match catches a wrong body. |
+| Q6 | The release GGUF is 314.46 MiB, not 312, and the 132-of-169 type count isn't in a committed result. | Fixed: sizes corrected (`Q4_0` about 271 MiB), and the gate run records the tensor dump. |
+| Q7 | The note didn't record the largest wheel. | Fixed: step 4 records the split plan's largest wheel for each candidate (today's is 93.74 MiB). |
+| Q8 | `IQ4_NL` is the same size and may keep `Q4_0`'s speed with less loss. | Fixed: both candidates are built and gated in the same run. |
