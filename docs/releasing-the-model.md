@@ -34,6 +34,20 @@ uv run python training/package/package_model.py --gguf training/outputs/dex-rele
     --version 0.1.0 --quant Q4_K_M --out dist/model --single --max-wheel-mib 500   # after the PyPI increase
 ```
 
+The packager enforces the provenance step of the [release gate](designs/model-under-pypi-limit.md#release-gate): it
+reads `token_embd.weight`'s type from the GGUF header and refuses anything but `q4_0`, before it writes anything:
+
+```text
+package_model: training/outputs/dex-release.gguf: token_embd.weight is q8_0, expected q4_0. Build the release GGUF
+with `llama-quantize --token-embedding-type q4_0 ... Q4_K_M`, or, for a file that passed the release gate itself,
+pass --allow-embedding-type q8_0
+```
+
+Rebuild it as in [The release model](#the-release-model). `--allow-embedding-type TYPE`, given once, accepts exactly
+one other type, only for a differently built file that passed the release gate itself; the release notes say why.
+The manifest records the type as `gguf.token_embd_type`, next to the full GGUF's `gguf.sha256`, which the release
+report must match.
+
 The build checks that merging the parts and splitting again gives the same parts byte for byte, that every wheel is
 under the limit (it builds in a staging directory and touches `--out` only when every wheel passes; split wheels
 may not raise `--max-wheel-mib` past PyPI's default 100), and writes `dex_model/manifest.json` into `dex-model`: model version,
