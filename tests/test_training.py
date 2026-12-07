@@ -658,8 +658,18 @@ def test_lint_flags_phrasings_near_a_heldout_request(
     template["vars"][0]["samples"] = ["B"]
     errs = nl2sh.heldout_near_duplicates({"toy": cfg})
     assert len(errs) == 1 and "toy.echo intent 3 ('pin {X} now')" in errs[0], errs
-    # grandfathering exempts a phrasing only from the held-out request it collided with
-    entry = ("toy.echo", "pin {X} now")
+    # a new rendering of a grandfathered phrasing is checked again, whichever way the entry names it
+    monkeypatch.setattr(
+        nl2sh,
+        "NEAR_DUPLICATE_GRANDFATHERED",
+        {("toy.echo", "pin B now", "pin B"), ("toy.echo", "pin {X} now", "pin B")},
+    )
+    template["vars"][0]["samples"] = ["B extra"]
+    errs = nl2sh.heldout_near_duplicates({"toy": cfg})
+    assert len(errs) == 1 and "'pin B extra now' is a near-duplicate" in errs[0], errs
+    template["vars"][0]["samples"] = ["B"]
+    # an entry exempts one rendered request, and only from the held-out request it collided with
+    entry = ("toy.echo", "pin B now")
     monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "another request")})
     assert len(nl2sh.heldout_near_duplicates({"toy": cfg})) == 1
     monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "pin B")})

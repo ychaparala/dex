@@ -1099,39 +1099,41 @@ def word_set(text: str) -> set[str]:
     return set(re.findall(r"\w+", text.lower()))
 
 
-# shortcut: phrasings from before #29 that trip heldout_near_duplicates but have rows in the committed parts, so
-# rewording them now would leave those rows stale. Reword them in the next full rebuild and delete this list.
-NEAR_DUPLICATE_GRANDFATHERED = {  # (template id, phrasing, held-out request it collided with)
+# shortcut: rows of phrasings from before #29 that trip heldout_near_duplicates, while those phrasings have rows in
+# the committed parts, so rewording them now would leave those rows stale. Each entry is one known collision: the
+# template, the rendered request and the held-out request; any other rendering is still checked. Reword the phrasings
+# in the next full rebuild and delete this list.
+NEAR_DUPLICATE_GRANDFATHERED = {
     ("airflow.variables.export", "dump variables to json", "export variables to vars_backup.json"),
-    ("argo.cron.list", "show scheduled workflows in {NAMESPACE}", "show workflowtemplates in default"),
-    ("argo.submit", "submit workflow {FILE}", "lint workflow wf/hello-world.yaml"),
-    ("aws-data.athena.stop", "cancel athena query {QID}", "show full details of athena query 0f9e8d7c-6b5a-4321-9876-fedcba012345"),
-    ("aws-emr.cluster.master-dns", "get the master node dns of {CLUSTER_ID}", "private ip of the master node on j-3UN6WX5RRO2AG"),
-    ("aws-emr.cluster.terminate", "terminate emr cluster {CLUSTER_ID}", "list steps on emr cluster j-1K48ZPLW9HCBT"),
-    ("aws-emr.steps.add-hive", "run hive script {SCRIPT} as an emr step", "run shell script s3://acme-data/scripts/install_deps.sh from s3 as an emr step"),
-    ("aws-emr.steps.list-by-state", "list {STATE} steps on {CLUSTER_ID}", "list steps on emr cluster j-1K48ZPLW9HCBT"),
-    ("confluent.group.describe", "describe consumer group {GROUP}", "inspect consumer group etl-loader in confluent"),
-    ("confluent.topic.create_compacted", "create a compacted topic {TOPIC} in confluent cloud", "create topic payments with 24 partitions in confluent cloud"),
+    ("argo.cron.list", "show scheduled workflows in default", "show workflowtemplates in default"),
+    ("argo.submit", "submit workflow wf/hello-world.yaml", "lint workflow wf/hello-world.yaml"),
+    ("aws-data.athena.stop", "cancel athena query 0f9e8d7c-6b5a-4321-9876-fedcba012345", "show full details of athena query 0f9e8d7c-6b5a-4321-9876-fedcba012345"),
+    ("aws-emr.cluster.master-dns", "get the master node dns of j-3UN6WX5RRO2AG", "private ip of the master node on j-3UN6WX5RRO2AG"),
+    ("aws-emr.cluster.terminate", "terminate emr cluster j-1K48ZPLW9HCBT", "list steps on emr cluster j-1K48ZPLW9HCBT"),
+    ("aws-emr.steps.add-hive", "run hive script s3://acme-data/hive/daily_rollup.q as an emr step", "run shell script s3://acme-data/scripts/install_deps.sh from s3 as an emr step"),
+    ("aws-emr.steps.list-by-state", "list CANCELLED steps on j-1K48ZPLW9HCBT", "list steps on emr cluster j-1K48ZPLW9HCBT"),
+    ("confluent.group.describe", "describe consumer group etl-loader", "inspect consumer group etl-loader in confluent"),
+    ("confluent.topic.create_compacted", "create a compacted topic payments in confluent cloud", "create topic payments with 24 partitions in confluent cloud"),
     ("csvkit.in2csv_excel", "turn an xlsx into a csv", "turn a csv into pretty json"),
-    ("databricks.clusters.permanent_delete", "permanently delete cluster {CLUSTER_ID}", "clusters delete (terminate) 0123-456789-abcde123"),
-    ("databricks.clusters.terminate", "terminate cluster {CLUSTER_ID}", "clusters delete (terminate) 0123-456789-abcde123"),
+    ("databricks.clusters.permanent_delete", "permanently delete cluster 0123-456789-abcde123", "clusters delete (terminate) 0123-456789-abcde123"),
+    ("databricks.clusters.terminate", "terminate cluster 0123-456789-abcde123", "clusters delete (terminate) 0123-456789-abcde123"),
     ("dbt.run", "dbt run", "dbt run on ci"),
-    ("dbt.run.select", "dbt run just {MODEL}", "dbt test just int_order_items"),
-    ("dbt.run.select.target", "run {MODEL} on target {TARGET}", "dbt run on ci"),
-    ("dbt.run.threads", "run dbt with {THREADS} threads", "dbt run using 16 threads"),
+    ("dbt.run.select", "dbt run just int_order_items", "dbt test just int_order_items"),
+    ("dbt.run.select.target", "run fct_sales on target ci", "dbt run on ci"),
+    ("dbt.run.threads", "run dbt with 16 threads", "dbt run using 16 threads"),
     ("dbt.source.freshness", "check source freshness", "check freshness of source stripe"),
     ("dbt.test", "dbt test", "dbt test just int_order_items"),
-    ("dbt.test.select", "test {MODEL}", "dbt test just int_order_items"),
+    ("dbt.test.select", "test int_order_items", "dbt test just int_order_items"),
     ("duckdb.parquet.head", "peek at a parquet file", "describe a parquet file"),
     ("duckdb.parquet.metadata", "parquet metadata", "parquet file metadata created_by"),
-    ("gcloud.dataproc.jobs_list", "list active dataproc jobs in {REGION}", "list dataproc clusters in europe-west1"),
+    ("gcloud.dataproc.jobs_list", "list active dataproc jobs in europe-west1", "list dataproc clusters in europe-west1"),
     ("helm.repo.add", "helm repo add the airflow charts", "add the apache-airflow helm repo from https://charts.bitnami.com/bitnami"),
     ("kafka.server.start", "kafka-server-start with server.properties", "start a kafka broker with config/broker.properties"),
     ("kafka.topics.list", "kafka-topics list", "list kafka topics on localhost:29092"),
-    ("meltano.state.get", "show state {STATE_ID}", "run tap-postgres to target-snowflake ignoring saved state"),
-    ("rpk.topic.create", "create topic {TOPIC} with {PARTITIONS} partitions using rpk", "delete topic user-events with rpk"),
-    ("rpk.topic.create_compacted", "create a compacted topic {TOPIC} with rpk", "delete topic user-events with rpk"),
-    ("rpk.topic.create_compacted", "create a compacted topic {TOPIC} with rpk", "describe topic payments with rpk"),
+    ("meltano.state.get", "show state prod:tap-postgres-to-target-snowflake", "run tap-postgres to target-snowflake ignoring saved state"),
+    ("rpk.topic.create", "create topic user-events with 3 partitions using rpk", "delete topic user-events with rpk"),
+    ("rpk.topic.create_compacted", "create a compacted topic payments with rpk", "describe topic payments with rpk"),
+    ("rpk.topic.create_compacted", "create a compacted topic user-events with rpk", "delete topic user-events with rpk"),
     ("rpk.topic.delete", "rpk topic delete", "delete topic user-events with rpk"),
     ("rpk.topic.describe", "rpk topic describe", "describe topic payments with rpk"),
     ("snowflake-cli.connection.list", "snow connection list", "snow connection test"),
@@ -1160,7 +1162,7 @@ def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
                 i = row["intent_idx"]
                 words = word_set(row["text"])
                 for pin, held in requests:
-                    if (i not in own and (t["id"], t["intents"][i], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
+                    if (i not in own and (t["id"], row["text"], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
                             and len(words & held) >= NEAR_DUPLICATE * len(words | held)):
                         hits.setdefault(i, (row["text"], pin["text"]))
             errs += [f"tools/{name}.yaml: {t['id']} intent {i} ({t['intents'][i]!r}): {text!r} is a near-duplicate "
