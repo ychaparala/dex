@@ -436,7 +436,7 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     i = 0
     while i < len(words):
         word = words[i]
-        launcher = _LAUNCHERS.get(_base(word))
+        launcher = _LAUNCHERS.get(_base(word).lower())
         if launcher is not None:
             values, operands = launcher
             i += 1
@@ -602,7 +602,9 @@ def _download_and_run(text: str) -> bool:
     for step in _steps(text):
         if step.tool in ("curl", "wget"):
             saved |= _saved(step.tool, step.args)
-        elif saved and (
+        # The run check is independent of the downloader check: a capitalised file name
+        # lower-cases to a downloader tool and must still compare against the saved files.
+        if saved and (
             _plain(step.name) in saved
             or (step.run and not step.run.inline and _plain(step.run.operand) in saved)
         ):
@@ -686,10 +688,14 @@ def _terraform_approval(word: str) -> str:
 def _terraform_destroy_variable(text: str) -> bool:
     """Whether a command word from a variable runs terraform's destroy with approval."""
     for step in _steps(text):
+        args = step.args
+        # terraform extracts a leading global -chdir=DIR before the subcommand.
+        if args[:1] and args[0].startswith("-chdir=") and len(args[0]) > len("-chdir="):
+            args = args[1:]
         if (
             step.name.startswith("$")
-            and step.args[:1] == ("destroy",)
-            and any(_terraform_approval(arg) == "-auto-approve" for arg in step.args[1:])
+            and args[:1] == ("destroy",)
+            and any(_terraform_approval(arg) == "-auto-approve" for arg in args[1:])
         ):
             return True
     return False
@@ -720,7 +726,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ("chmod or chown -R", ("chmod", "chown"), rf"{_START}(?:chmod|chown)\s+(?:\S+\s+)*-\w*R"),
     ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b" rf"|\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
-    ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
+    ("pipe into a shell", ("|",), r"(?i)\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
     ("download and run", ("curl", "wget"), _download_and_run),
     ("process substitution into a shell", ("<(",), _process_substitution),
     ("command substitution into a shell", ("curl", "wget"), _command_substitution),
@@ -846,7 +852,9 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ("terraform destroy", ("terraform",), r"\bterraform\s+(?:destroy|apply\s+.*-destroy)\b"),
     (
         "terraform destroy via a variable",
-        ("-auto-approve",),
+        # destroy and approve survive the flag being quoted (-auto-"approve"), which the
+        # tokenized rule still reads as -auto-approve.
+        ("destroy", "approve"),
         _terraform_destroy_variable,
     ),
     (
