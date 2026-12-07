@@ -254,7 +254,7 @@ templates:
 - id: snowflake-cli.sql.json
   group: sql
   intents:
-  - get query results as json and pipe to jq
+  - get query results as json
   - snow sql json output
   - run {QUERY} and return json
   - machine readable snowflake query output
@@ -275,7 +275,7 @@ templates:
     - prod
     - analytics
     ctx: snowflake_connection
-  body: snow sql -q "$QUERY" -c "$CONN" --format json | jq .
+  body: snow sql -q "$QUERY" -c "$CONN" --format json
   destructive: false
   source: https://github.com/snowflakedb/snowflake-cli/blob/main/tests/__snapshots__/test_help_messages.ambr
   verified: source
