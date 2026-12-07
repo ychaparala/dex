@@ -107,7 +107,7 @@ templates:
     - '5'
     - '50'
     - '100'
-  body: duckdb -c "select * from '$FILE' limit $LIMIT" | less -S
+  body: duckdb -c "select * from '$FILE' limit $LIMIT"
   destructive: false
   source: https://duckdb.org/docs/2.0/clients/cli/arguments.html
   verified: docs
@@ -239,7 +239,7 @@ templates:
     - events.parquet
     - users.json
     ctx: local_file
-  body: duckdb -c "summarize select * from '$FILE'" | less -S
+  body: duckdb -c "summarize select * from '$FILE'"
   destructive: false
   source: https://duckdb.org/docs/2.0/clients/cli/arguments.html
   verified: docs

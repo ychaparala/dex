@@ -204,6 +204,22 @@ first version's `eval-heldout-pins.jsonl`.
 | H9 | The note should say the held-out score measures new value combinations within known templates, not unseen command shapes, which would be a separate benchmark. | Fixed: "What the held-out score measures". |
 | H10 | Score reports should identify the exact slice files by hash. | Fixed with #36: each slice block prints its slice file's SHA-256 next to the predictions' SHA-256. The block header names the file, and the release gate quotes the hash. After the merge, a two-slice paired `score --compare` printed `e1a52cc1…` for the seen block and `1dc04a7c…` for the held-out block, each equal to `sha256sum` of that slice file, with each predictions file's own hash. |
 
+## Review of placeholder-defaults
+
+A reviewer with a fresh context read only the note `placeholder-defaults.md` and the code, templates and data it
+cites. Counts are against main at ee02c76.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| PD1 | Some "made-up" defaults are values the request writes out (77 rows); replacing them would teach the model to drop what the user said. | Fixed: the script lists those templates for a person to decide, and a value the request writes out stays. |
+| PD2 | `NAMESPACE=default` is not conventional for argo, helm and kubectl: the held-out acceptance criteria already reject it. | Fixed: the `default` exception covers only connections and profiles; a namespace becomes `<namespace>`. |
+| PD3 | Placeholders embedded in a URI or path (135 rows, 48 templates) would be missed by a whole-value check. | Fixed: the invented segment becomes a placeholder segment and the rest of the value stays. |
+| PD4 | New placeholder names need `DUMMY` entries, or validation substitutes invalid text (`example-query` is not SQL or jq). | Fixed: `DUMMY` gets an entry for each new name in SQL, jq or another parsed position (`<query>` to `select 1`), and the rebuild reports any template the change drops. |
+| PD5 | `hidden_values` only catches non-default values, which is why the defaults slipped through. | Fixed: `lint` fails on a default that isn't a placeholder, a conventional value or marked `keep_default`, so new templates follow the rule. |
+| PD6 | Adding alternates for the old concrete values would reward the invented values the change removes. | Fixed: changed pins get no alternates; earlier runs are rescored instead, and `semantic_match` already accepts a placeholder against a concrete reference. |
+| PD7 | Alternative 1 (fix the YAML defaults by script plus a lint, about 985 variables) was rejected for the wrong reason; it is smaller than a generator rule and keeps YAML and data in step. | Fixed: alternative 1 is now the proposal; the generator rule is the alternative. |
+| PD8 | The note belongs in `docs/designs/`, and the counts should state what they include. | Fixed: moved, and the counts are given both ways (2,119 rows from 636 templates; 2,261 from 661 counting values with a placeholder inside). The held-out slice has none. |
+
 ## Review of installed-clis
 
 A reviewer with a fresh context read only the first draft (a context line listing installed CLIs) and the code and
