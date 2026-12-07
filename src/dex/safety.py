@@ -495,11 +495,19 @@ def _executed(step: _Step) -> list[str | tuple[str, ...]]:
             i += 2 if args[i] in _WATCH_VALUES else 1
         return [" ".join(args[i:])] if i < len(args) else []
     if tool == "find":
+        # One forward pass: an action runs to its ; or +, and the next starts after it, so
+        # an -exec word inside an action's arguments is an argument, not another action.
         runs: list[str | tuple[str, ...]] = []
+        start = None
         for i, arg in enumerate(args):
-            if arg in _FIND_EXEC:
-                end = next((j for j in range(i + 1, len(args)) if args[j] in (";", "+")), None)
-                runs.append(args[i + 1 : end])
+            if start is None:
+                if arg in _FIND_EXEC:
+                    start = i + 1
+            elif arg in (";", "+"):
+                runs.append(args[start:i])
+                start = None
+        if start is not None:
+            runs.append(args[start:])
         return runs
     return []
 
@@ -605,8 +613,9 @@ def _process_substitution(text: str) -> bool:
     for step in _steps(text):
         run = step.run
         if run is not None:
-            # A < redirection feeds the interpreter only when it runs no code or script.
-            sources = [*(step.command.inputs if run.reads_stdin else ())]
+            # The last < redirection feeds the interpreter, and only when it runs no code
+            # or script.
+            sources = [*(step.command.inputs[-1:] if run.reads_stdin else ())]
             if not run.inline:
                 sources.append(run.operand)
             if any(s in step.command.psubs and _downloads(_inner(s)) for s in sources):
