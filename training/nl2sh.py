@@ -1460,11 +1460,12 @@ def head(body: str, n: int = 3) -> list[str]:
 
 # Preserve quotes and operators, including the distinction between '$NAME' and "$NAME".
 _OP = r"(?:[0-9]*[<>][<>|&]?|&&|\|\||[|;&])"
+_ANSI_C = r"\$'(?:[^'\\]|\\.)*'"  # $'...' allows \' inside, unlike '...'.
 _TOKEN = re.compile(
-    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
+    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|{_ANSI_C}|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
 )
 _REF = r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))"
-_WORD_REF = re.compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
+_WORD_REF = re.compile(_ANSI_C + r"""|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
 _DOUBLE_REF = re.compile(r"\\.|" + _REF)
 _ASSIGN = re.compile(r"([A-Za-z_]\w*)=(.*)", re.ASCII)
 _FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
@@ -1572,9 +1573,12 @@ def may_split_fields(word: str) -> bool:
             quote = word[index]
             end = index + 1
             while end < len(word) and word[end] != quote:
-                end += 2 if word[end] == "\\" and escapes else 1
-            if quote == '"' and _DOUBLE_QUOTED_SPLIT.search(word, index, end):
-                return True
+                if word[end] == "\\" and escapes:
+                    end += 2  # \$@ is literal text.
+                    continue
+                if quote == '"' and _DOUBLE_QUOTED_SPLIT.match(word, end):
+                    return True
+                end += 1
             index = end + 1
             continue
         # Unquoted parameter, command and arithmetic expansion, globs and brace expansion.
@@ -1687,7 +1691,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
                 go_flag_next = (value is not None or word == "-auto-approve") and not (
                     terraform_rejects(word, subcommand=operands == 1)
                 )
-            elif executable == "terraform" and value in _TERRAFORM_TRUE:
+            elif executable == "terraform" and value in _TERRAFORM_TRUE and not split:
                 word = terraform_approval(word)  # Kept from before; no continuation past a positional.
             result.append((word,))
             parse_options = False

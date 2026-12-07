@@ -1654,6 +1654,42 @@ def test_recursion_and_approval_flags_per_command(
             (False, True),
             id="terraform-global-chdir-is-scope",
         ),
+        pytest.param(
+            "SUB='apply --' && terraform -chdir=x $SUB -auto-approve=true",
+            "SUB='apply --' && terraform -chdir=x $SUB -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-subcommand-kept",
+        ),
+        pytest.param(
+            "terraform $SUB -auto-approve=true",
+            "terraform $SUB -auto-approve",
+            (False, False),
+            id="terraform-approval-after-bare-split-subcommand-kept",
+        ),
+        pytest.param(
+            "terraform apply $PLAN -auto-approve=true",
+            "terraform apply $PLAN -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-positional-kept",
+        ),
+        pytest.param(
+            'terraform destroy -var="a=\\$@" -auto-approve=true',
+            'terraform destroy -var="a=\\$@" -auto-approve',
+            (True, False),
+            id="terraform-approval-after-escaped-dollar-at",
+        ),
+        pytest.param(
+            "terraform destroy -var=$'a\\'b' -auto-approve=true",
+            "terraform destroy -var=$'a\\'b' -auto-approve",
+            (True, False),
+            id="terraform-approval-after-ansi-c-escaped-quote",
+        ),
+        pytest.param(
+            "terraform destroy -var=$'a\\'b' -auto-approve",
+            "terraform destroy -var=$'a\\'b'",
+            (False, True),
+            id="terraform-ansi-c-destroy-approval-widens",
+        ),
     ],
 )
 def test_terraform_auto_approve_truthy_inline(
@@ -1680,6 +1716,11 @@ def test_terraform_auto_approve_truthy_inline(
         ('-var="$@"', True),
         ('-var="${a[@]}"', True),
         ("-lock='a'$LOCK", True),
+        ('-var="a=\\$@"', False),
+        ('-var="a=\\${a[@]}"', False),
+        ('-var="${UNSET:-"$@"}"', True),
+        ("-var=$'a\\'b'", False),
+        ("-var=$'a\\'$b'", False),
     ],
 )
 def test_may_split_fields(word: str, splits: bool) -> None:
