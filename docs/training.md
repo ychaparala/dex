@@ -6,7 +6,7 @@ Everything for it lives in [training/](../training/); its [README](../training/R
 ## The data
 
 `training/tools/*.yaml` holds 1,127 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
-expands them into 5,400 training, 228 seen eval and 128 held-out eval pairs in `training/data/`, checking every
+expands them into 8,332 training, 228 seen eval and 128 held-out eval pairs in `training/data/`, checking every
 command with `bash -n` and, where the CLI can run offline, with the CLI's own parser on each pinned version.
 `data/` is committed, so fine-tuning needs neither the validators nor the per-version CLI installs.
 

@@ -1,12 +1,12 @@
 {
  "templates": 10,
- "pairs": 66,
+ "pairs": 111,
  "dropped_templates": {},
  "versions_pinned": [],
  "versions_checked": [],
  "per_version_status": {
   "None": {
-   "ok": 7
+   "ok": 65
   }
  }
 }
