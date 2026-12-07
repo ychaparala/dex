@@ -7,7 +7,9 @@ commands from train. `data/eval.jsonl` is byte-identical (SHA-256
 ## Acceptance criteria for a held-out row
 
 1. **Answerable.** Every variable value in the reference is named in the request, shown in the context lines, a
-   `<placeholder>`, or the literal `default` for a connection or profile the context doesn't name. The command adds
+   `<placeholder>`, or the literal `default` for a connection or profile the context doesn't name (AWS or
+   Databricks profile, Snowflake connection). A Kubernetes namespace counts only when the request or context
+   names it. The command adds
    no consequential choice the request didn't ask for: no row limits, pagers, `--yes`, overwrite, deploy mode, auth
    mode, invented query, payload, field list, branch or mount path. Every row was read by hand against this rule.
 2. **Valid.** The pin matches a current part row whose validation is `ok` or `ok-some-versions` (`check_eval_pins`).
@@ -48,7 +50,7 @@ train, in part order. It kept a row only when it met criteria 1 to 3 above, and 
 
 Quotas were proportional to each tool's train rows, 130 in total, at least 2 per tool. Candidates were taken in a
 fixed shuffled order (`stable_rng("heldout", tool)`), and templates rejected in the manual review were excluded
-before rerunning. The result has 61 plain, 54 resampled and 13 context rows; 9 are destructive.
+before rerunning. The result has 61 plain, 53 resampled and 14 context rows; 9 are destructive.
 
 Tools short of their quota:
 
@@ -92,11 +94,11 @@ One databricks and one snowflake-cli row are `bash -n` only too.
 | duckdb | 6 | duckdb-sql-parse 6 | 269 | 251 | 18 | 0 |
 | flink | 2 | bash 2 | 91 | 86 | 5 | 0 |
 | gcloud | 5 | bash 5 | 224 | 216 | 8 | 0 |
-| helm | 2 | bash 2 | 72 | 67 | 5 | 0 |
+| helm | 2 | bash 2 | 72 | 68 | 4 | 0 |
 | jq | 3 | bash 3 | 130 | 125 | 5 | 0 |
 | kafka | 6 | bash 6 | 276 | 265 | 11 | 0 |
 | kcat | 2 | bash 2 | 109 | 107 | 2 | 0 |
-| kubectl | 4 | bash 4 | 161 | 156 | 5 | 0 |
+| kubectl | 4 | bash 4 | 161 | 155 | 6 | 0 |
 | meltano | 2 | bash 2 | 74 | 72 | 2 | 0 |
 | mysql | 0 | - | 67 | 67 | 0 | 0 |
 | prefect | 2 | bash 2 | 94 | 90 | 4 | 0 |
@@ -112,10 +114,24 @@ One databricks and one snowflake-cli row are `bash -n` only too.
 | yq | 2 | bash 2 | 65 | 59 | 6 | 0 |
 | total | 128 | | 5733 | 5437 | 296 | 0 |
 
-## Rows changed after review (PR #37, first version → this version)
+## Rows changed after review
 
-The first version had 133 rows. 54 were removed for the reasons below and 49 were added; the other 79 are
-unchanged. Row numbers are one-based lines of `eval-heldout-pins.jsonl` in each version.
+Row numbers are one-based lines of `eval-heldout-pins.jsonl` in each version.
+
+### Second review (be25d9d → this version)
+
+Rows 83 (`helm.rollback`), 98 (`kubectl.port_forward.spark_ui`) and 99 (`kubectl.spark.delete_app`) used
+`NAMESPACE=default` that neither the request nor the context named. The `default` exception now covers only
+connections and profiles. The three rows were replaced by `helm.uninstall` (`helm uninstall in data`),
+`kubectl.port_forward.spark_ui` with the namespace from the context (`Kubernetes namespace is data`), and
+`kubectl.get.pods` (`list pods in namespace airflow`). `kubectl.secret.from_literal`, which the rerun also offered,
+was excluded because it invents a username and a password variable. The audit then found no unstated value in any
+held-out row, and every namespace value (argo, helm and kubectl rows) is named in the request or context.
+
+### First review (c5f2f3b → be25d9d), as of this version
+
+The first version had 133 rows. Compared with it, 56 were removed for the reasons below and 51 added; the other 77
+are unchanged.
 
 | v1 row | Template | Request | Why it was removed |
 |---:|---|---|---|
@@ -160,6 +176,8 @@ unchanged. Row numbers are one-based lines of `eval-heldout-pins.jsonl` in each 
 | 94 | kafka.consume.sasl | consume clickstream.v1 from a sasl_ssl cluster using config/client-ssl.properties | states no source for `BOOTSTRAP=localhost:9092` |
 | 95 | kcat.consume.json_jq | consume clickstream.v1 as json envelopes and pull out the payload | states no source for `BOOTSTRAP=localhost:9092` |
 | 96 | kcat.produce.echo | send one message ping to user-events with kcat | states no source for `BOOTSTRAP=localhost:9092` |
+| 99 | kubectl.port_forward.spark_ui | forward the spark ui of driver pod daily-sales-driver to localhost 4040 | states no source for `NAMESPACE=default` |
+| 100 | kubectl.spark.delete_app | delete spark application spark-pi | states no source for `NAMESPACE=default` |
 | 102 | meltano.run.env | use the dev environment for this sync | states no source for `TAP=tap-github`, `TARGET=target-postgres` |
 | 103 | mysql.file | execute a .sql file with mysql | states no source for `MYSQL_HOST=localhost`, `MYSQL_USER=root` |
 | 104 | mysql.dump | dump database analytics to backup.sql | states no source for `MYSQL_HOST=localhost`, `MYSQL_USER=root` |
@@ -205,8 +223,8 @@ unchanged. Row numbers are one-based lines of `eval-heldout-pins.jsonl` in each 
 | 80 | gcloud.storage.cp_upload | upload events.parquet to gs://acme-raw/uploads/ |
 | 81 | gcloud.gsutil.cp_parallel | gsutil -m cp -r ./output to gs://etl-staging/batch/ |
 | 82 | gcloud.dataproc.clusters_list | list dataproc clusters in europe-west1 |
-| 83 | helm.rollback | roll back airflow to revision 5 |
-| 84 | helm.repo.add | add the apache-airflow helm repo from https://charts.bitnami.com/bitnami |
+| 83 | helm.repo.add | add the apache-airflow helm repo from https://charts.bitnami.com/bitnami |
+| 84 | helm.uninstall | helm uninstall in data |
 | 85 | jq.select_eq | keep only objects in orders.json where status is RUNNING |
 | 86 | jq.length | count records in a json file |
 | 87 | jq.pretty | pretty print config.json |
@@ -216,6 +234,8 @@ unchanged. Row numbers are one-based lines of `eval-heldout-pins.jsonl` in each 
 | 93 | kafka.quorum.status | show kraft metadata quorum status on localhost:29092 |
 | 94 | kcat.docker.metadata | run kcat from docker to list brokers on broker1.example.com:9092 |
 | 95 | kcat.metadata | list brokers and topics on broker1.example.com:9092 with kcat |
+| 98 | kubectl.port_forward.spark_ui | view spark ui for a job running on kubernetes |
+| 99 | kubectl.get.pods | list pods in namespace airflow |
 | 101 | meltano.config.list | list settings for tap-postgres |
 | 104 | psql.connect.flags | connect to warehouse on 10.0.0.12 as app |
 | 105 | psql.connect.uri | open psql on postgresql://etl@db.example.com:5432/analytics |

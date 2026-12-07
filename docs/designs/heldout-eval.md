@@ -32,7 +32,8 @@ flags). That needs a separate benchmark, because a template held out whole is al
 ## Acceptance criteria for a held-out row
 
 1. **Answerable.** Every value in the reference is named in the request, shown in the context lines, a
-   `<placeholder>`, or the literal `default` for a connection or profile the context doesn't name. The command makes
+   `<placeholder>`, or the literal `default` for a connection or profile the context doesn't name (never for a
+   Kubernetes namespace, which the request or context must name). The command makes
    no consequential choice the request didn't ask for (row limits, pagers, `--yes`, overwrite, deploy or auth mode,
    invented queries, payloads, fields, branches or paths). Checked by a script for values and by hand for the rest.
 2. **Valid.** The pin matches a current part row with `ok` or `ok-some-versions` validation; `check_eval_pins`

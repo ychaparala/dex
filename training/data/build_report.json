@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-07T02:37:50Z",
+ "built_at": "2026-12-07T03:12:57Z",
  "train": 5437,
  "eval": 228,
  "eval_heldout": 128,
@@ -413,10 +413,10 @@
    "unpinned_parser_pairs": 0
   },
   "helm": {
-   "train": 67,
+   "train": 68,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 4,
+   "destructive_train": 3,
    "templates": 14,
    "versions_pinned": [],
    "versions_checked": [],
@@ -481,10 +481,10 @@
    "unpinned_parser_pairs": 0
   },
   "kubectl": {
-   "train": 156,
+   "train": 155,
    "eval": 4,
    "eval_heldout": 4,
-   "destructive_train": 18,
+   "destructive_train": 19,
    "templates": 34,
    "versions_pinned": [],
    "versions_checked": [],

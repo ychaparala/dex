@@ -83,10 +83,10 @@ running them.
 | docker | standard | 19 | 83 | 2 | 2 | 0 | 0 |
 | flink | standard | 19 | 86 | 2 | 2 | 0 | 0 |
 | gcloud | standard | 47 | 216 | 5 | 5 | 0 | 0 |
-| helm | standard | 14 | 67 | 2 | 2 | 0 | 0 |
+| helm | standard | 14 | 68 | 2 | 2 | 0 | 0 |
 | jq | standard | 25 | 125 | 3 | 3 | 0 | 0 |
 | kcat | standard | 23 | 107 | 3 | 2 | 0 | 0 |
-| kubectl | standard | 34 | 156 | 4 | 4 | 0 | 0 |
+| kubectl | standard | 34 | 155 | 4 | 4 | 0 | 0 |
 | meltano | standard | 19 | 72 | 2 | 2 | 0 | 0 |
 | mysql | standard | 12 | 67 | 2 | 0 | 0 | 0 |
 | prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
