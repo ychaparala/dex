@@ -207,10 +207,6 @@ first version's `eval-heldout-pins.jsonl`.
 ## Review of placeholder-defaults
 
 A reviewer with a fresh context read only the note `placeholder-defaults.md` and the code, templates and data it
-
-## Review of background-context
-
-A reviewer with a fresh context read only the note `background-context.md` and the code, templates and data it
 cites. Counts are against main at ee02c76.
 
 | # | Finding | Decision |
@@ -224,6 +220,13 @@ cites. Counts are against main at ee02c76.
 | PD7 | Alternative 1 (fix the YAML defaults by script plus a lint, about 985 variables) was rejected for the wrong reason; it is smaller than a generator rule and keeps YAML and data in step. | Fixed: alternative 1 is now the proposal; the generator rule is the alternative. |
 | PD8 | The note belongs in `docs/designs/`, and the counts should state what they include. | Fixed: moved, and the counts are given both ways (2,119 rows from 636 templates; 2,261 from 661 counting values with a placeholder inside). The held-out slice has none. |
 
+## Review of background-context
+
+A reviewer with a fresh context read only the note `background-context.md` and the code, templates and data it
+cites. Counts are against main at ee02c76.
+
+| # | Finding | Decision |
+| --- | --- | --- |
 | BC1 | Every template but one sits at the row floor, so new background rows would push out the rows that teach copying a fact. | Fixed: facts are added to a share of existing plain and resampled rows; no new rows and no budget change. New rows are an alternative. |
 | BC2 | `load_eval`, `paired()` and the slice check key on the prompt, and the background prompt differs, so the comparison wouldn't pair. | Fixed: the background slices (124 seen, 60 held-out rows) are paired by eval row. |
 | BC3 | `semantic_match` treats every prompt token as stated, so a context line can flip a match by itself (`PROFILE=sandbox` passes bare and fails with an AWS region line). | Fixed: the comparison uses normalized match. |
