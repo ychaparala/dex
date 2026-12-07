@@ -76,9 +76,13 @@ timed, and its quality against the old recipe is untested. Recipes on the Jetson
 - **DEV**, measured at about 5 min end to end: `--subset 1500 --epochs 1 --lr 5e-4 --lr-schedule constant`. Its
   6.1% exact score shows the pipeline works, not how good the model is.
 - **DEV on all data**: `--epochs 1`, an estimated 14-18 min to a score.
-- **RELEASE**: the defaults (3 epochs), an estimated 35-42 min through export and score. Add `--save-steps 100` to
-  keep resumable checkpoints, and `--resume` to carry on after a crash; it refuses checkpoints from a different
-  base, data, subset, seed, max length or LoRA setting. Training runs in one process on one GPU.
+- **RELEASE**, in two runs. First `--dev 300 --epochs 3 --save-total-limit 3`, which holds out a check set, scores
+  it after each epoch and merges the epoch with the lowest check-set loss; note which epoch that was. Then train on
+  all pairs for that many epochs: `--epochs E --save-steps 100`, an estimated 14-42 min through export and score
+  for one to three epochs. Run 3a's training loss reached 0.05 by epoch 3, so the default three epochs may overfit;
+  the first run decides instead of a guess. `--save-steps 100` keeps resumable checkpoints, and `--resume` carries on
+  after a crash; it refuses checkpoints from a different base, data, subset, seed, max length or LoRA setting.
+  Training runs in one process on one GPU.
 
 Check `torch.cuda.is_available()` first; the locked PyPI torch works with the Jetson's CUDA 13.2. If memory runs
 short, `--batch 8 --grad-accum 2` keeps the effective batch of 16. The finetune README has the measurements and

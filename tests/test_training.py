@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import random
@@ -2423,6 +2424,39 @@ def test_score_reports_each_slice_and_combined(
     write(tmp_path / "none.jsonl", [{"user": "unknown", "prediction": "ls"}])
     assert nl2sh.score(argparse.Namespace(predictions=tmp_path / "none.jsonl")) == 1
     assert "no predictions matched eval.jsonl or eval-heldout.jsonl" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("ls", (1, 1, False, False, False)),
+        ('FILE=a.csv && cat "$FILE" | duckdb -c "select 1"', (6, 2, False, False, True)),
+        ('URL=x && curl -sS "$URL" | jq .', (6, 2, False, True, False)),
+        ('URL=x && curl -sS "$URL" | jq -r .id', (7, 2, False, False, False)),
+        ('A=1 && psql "$A" -c "select 1 | 2" | less -S', (7, 2, True, False, False)),
+        ("A=1 && a | b || c | d", (7, 4, False, False, False)),
+    ],
+)
+def test_lean_features(command: str, expected: tuple[int, int, bool, bool, bool]) -> None:
+    assert nl2sh.lean_features(command) == expected
+
+
+def test_lean_report_counts_only_what_the_reference_lacks() -> None:
+    out = io.StringIO()
+    nl2sh.lean_report(
+        [
+            ('F=a && duckdb -c "select 1" | less -S', 'F=a && duckdb -c "select 1"'),
+            ('U=x && curl -sS "$U" | jq .', 'U=x && curl -sS "$U" | jq .'),
+            ('F=a && cat "$F" | jq .', 'F=a && jq . "$F"'),
+        ],
+        out,
+    )
+    report = out.getvalue()
+    assert "extra pipe stages=0.667" in report and "(2/3)" in report
+    assert "added pager=0.333 [0.061, 0.792] (1/3)" in report
+    assert "added `| jq .`=0.333" in report
+    assert "added `cat FILE |`=0.333" in report
+    assert "mean command words: prediction=5.67 reference=4.00" in report
 
 
 @pytest.mark.parametrize(

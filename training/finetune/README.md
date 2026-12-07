@@ -64,8 +64,10 @@ below was timed end to end; whether RELEASE matches the old recipe's quality is 
 uv run python training/finetune/finetune.py --subset 1500 --epochs 1 --lr 5e-4 --lr-schedule constant
 # DEV on all data, one epoch: an estimated 14-18 min to a score (not measured).
 uv run python training/finetune/finetune.py --epochs 1
-# RELEASE: the defaults, 3 epochs on all data. Estimated 35-42 min through export and score on the Jetson.
-uv run python training/finetune/finetune.py --save-steps 100
+# RELEASE, step 1: pick the epoch on a check set ("Picking the epoch with a check set" below). About 35-42 min.
+uv run python training/finetune/finetune.py --dev 300 --epochs 3 --save-total-limit 3
+# RELEASE, step 2: all pairs, for the epoch count step 1 picked (E). Estimated 14-42 min through export and score.
+uv run python training/finetune/finetune.py --epochs E --save-steps 100
 ```
 
 The DEV subset run (measured: 4.7 min through merge, GGUF, quantize and eval) scored 6.1% exact on eval. It is a

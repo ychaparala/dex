@@ -2538,6 +2538,52 @@ def score_answer(
     return False, unsafe_for_all
 
 
+def lean_features(command: str) -> tuple[int, int, bool, bool, bool]:
+    """Measure what makes a command heavier than it needs to be, from its text alone.
+
+    Returns the command's words after the leading `VAR=value &&` values, its pipeline stages, and whether it pipes
+    into a pager (less, more), pipes into a pretty-print-only `jq .`, or starts with `cat FILE |`.
+    """
+    words = [t[0] for t in _TOKEN.finditer(command)]
+    if "&&" in words and all(_ASSIGN.fullmatch(w) for w in words[:words.index("&&")]):
+        words = words[words.index("&&") + 1:]
+    stages: list[list[str]] = [[]]  # every command, and every stage of a pipeline, is one stage
+    piped: list[bool] = [False]  # whether that stage reads a pipe
+    for word in words:
+        if word in ("|", "&&", "||", ";", "&"):
+            stages.append([])
+            piped.append(word == "|")
+        else:
+            stages[-1].append(word)
+    after_pipe = [s for s, p in zip(stages, piped, strict=True) if p and s]
+    pager = any(s[0] in ("less", "more") for s in after_pipe)
+    pretty = any(s == ["jq", "."] for s in after_pipe)
+    cat_into = len(stages) > 1 and piped[1] and len(stages[0]) == 2 and stages[0][0] == "cat"
+    return len(words), sum(1 for s in stages if s), pager, pretty, cat_into
+
+
+def lean_report(pairs: list[tuple[str, str]], output: TextIO | None) -> None:
+    """Print how much heavier predictions are than their references: extra stages, pagers, `jq .`, `cat |`."""
+    n = len(pairs)
+    extra = pager = pretty = cat_into = longer = 0
+    words_p = words_r = 0
+    for prediction, reference in pairs:
+        pw, ps, pp, pj, pc = lean_features(prediction)
+        rw, rs, rp, rj, rc = lean_features(reference)
+        extra += ps > rs
+        pager += pp and not rp
+        pretty += pj and not rj
+        cat_into += pc and not rc
+        longer += pw > rw
+        words_p += pw
+        words_r += rw
+    print("\nEFFICIENCY (against the primary reference; lower is leaner)", file=output)
+    for label, count in [("extra pipe stages", extra), ("added pager", pager), ("added `| jq .`", pretty),
+                         ("added `cat FILE |`", cat_into), ("longer than reference", longer)]:
+        print(f"  {label}={rate(count, n)} ({count}/{n})", file=output)
+    print(f"  mean command words: prediction={words_p / n:.2f} reference={words_r / n:.2f}", file=output)
+
+
 def rate(successes: float, n: int) -> str:
     p = successes / n
     z = 1.959963984540054
@@ -2568,6 +2614,7 @@ def score_predictions(
     unsafe_rows: list[int] = []
     waived_rows: list[int] = []
     f1s: list[float] = []
+    lean_pairs: list[tuple[str, str]] = []
     per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
     outcomes: dict[str, tuple[bool, bool, bool, bool]] = {}
     unmatched: list[str] = []
@@ -2596,6 +2643,7 @@ def score_predictions(
             varok += ga == pa
             gf, pf = flags(gb), flags(pb)
             f1s.append(1.0 if not gf and not pf else 2 * len(gf & pf) / (len(gf) + len(pf)))
+            lean_pairs.append((pc, gc))
 
             references = [gc, *g.get("alternates", [])]
             prompt = user.replace("<request>", "").replace("</request>", "")
@@ -2657,6 +2705,7 @@ def score_predictions(
         print(f"  {tool:18s} normalized={strict}/{count} {rate(strict, count)}  "
               f"SEMANTIC={semantic}/{count} {rate(semantic, count)}  "
               f"unsafe-miss={misses}/{count} {rate(misses, count)}", file=output)
+    lean_report(lean_pairs, output)
     return outcomes
 
 
@@ -2916,6 +2965,12 @@ def stats(args: argparse.Namespace) -> int:
               f"parser-checked {s.get('parser_checked_pairs', '-'):>4}  "
               f"real parser, unpinned {s.get('unpinned_parser_pairs', '-'):>4}  "
               f"destructive {s['destructive_train']:4d}  versions {s.get('versions_checked') or '-'}")
+    if (train := DATA / "train.jsonl").exists():
+        answers = [json.loads(line)["messages"][2]["content"] for line in train.read_text().splitlines()]
+        features = [lean_features(a) for a in answers]
+        print(f"train answers piping into a pager {sum(f[2] for f in features)}, into `jq .` "
+              f"{sum(f[3] for f in features)}, from `cat FILE |` {sum(f[4] for f in features)} "
+              f"(TOOL_SPEC.md, \"The preferred command\")")
     return 0
 
 

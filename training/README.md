@@ -232,6 +232,13 @@ the original output through EOF. Paired mode joins on the full user turn and req
 requests in both inputs. It reports second-file gains and losses with a two-sided exact McNemar p-value for
 normalized and semantic match.
 
+EFFICIENCY prints after the safety lines and measures goal two, the leanest command, against each row's primary
+reference: how many predictions have more pipeline stages (commands chained with `&&` count too), add a pager
+(`| less`, `| more`), add a pretty-print-only `| jq .`, start with `cat FILE |` into a tool that can read the file,
+or have more words than the reference (values up front excluded), and the mean word counts of both. It reads text
+only. `stats` prints the same three counts for the training answers, which TOOL_SPEC.md's preferred-command rules
+say should be rare.
+
 Eval rows may have an optional top-level `"alternates": ["full command", "another full command"]` field.
 Each entry is a nonempty command string using the same format as the primary answer, and differs from the
 primary and from the other alternates. Add an alternate only when a careful reviewer would accept it as doing
