@@ -23,6 +23,11 @@ templates:
       - download the latest yq binary
       - get the go version of yq
       - set up yq for editing yaml
+      - wget the yq linux binary
+      - how do i install the go yq on linux?
+      - i need yq in /usr/local/bin
+      - mikefarah's yq, not the python yq wrapper
+      - the ci image has no yq, install it
     body: sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/local/bin/yq && sudo chmod +x /usr/local/bin/yq
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/README.md
@@ -36,6 +41,11 @@ templates:
       - what image does this deployment use
       - yq read a nested key
       - print one setting from the yaml
+      - yq get value
+      - what is {YAML_PATH} set to in {FILE}?
+      - i need one value out of a yaml file
+      - read a single key, don't edit anything
+      - check the configured image tag in the values file
     vars:
       - {name: YAML_PATH, default: .image.tag, samples: [.image.tag, ".spec.template.spec.containers[0].image", .executor, .dags.gitSync.repo]}
       - {name: FILE, default: values.yaml, samples: [values.yaml, deployment.yaml, docker-compose.yml], ctx: local_file}
@@ -51,6 +61,11 @@ templates:
       - what sections does this yaml have
       - show the services in a compose file
       - yq keys
+      - yaml keys
+      - what top-level keys are in {FILE}?
+      - i want a list of the sections in this yaml
+      - just key names, not the values
+      - see what a big yaml file is made of
     vars:
       - {name: YAML_PATH, default: ., samples: [., .services, .spec]}
       - {name: FILE, default: values.yaml, samples: [docker-compose.yml, values.yaml], ctx: local_file}
@@ -66,6 +81,11 @@ templates:
       - change the image tag in the helm values file
       - edit a yaml value from the command line
       - yq -i update a key
+      - yq -i set
+      - how do i change a yaml value from the command line?
+      - i need {YAML_PATH} set to {VALUE} in {FILE}
+      - edit the file in place, don't just print it
+      - bump a version in the yaml without opening an editor
     vars:
       - {name: YAML_PATH, default: .image.tag, samples: [.image.tag, .replicas, .config.core.parallelism]}
       - {name: VALUE, default: "1.0.0", samples: ["3.4.0", "2026.03.15", latest]}
@@ -82,6 +102,11 @@ templates:
       - update yaml with a value from an env var
       - yq strenv in place edit
       - write $TAG into values.yaml
+      - yq strenv
+      - how do i write an environment variable into a yaml file?
+      - i need .image.tag in {FILE} set from $TAG
+      - set the value from TAG in the environment, not typed in
+      - "ci step: update the image tag in values.yaml from TAG"
     vars:
       - {name: FILE, default: values.yaml, samples: [values.yaml, chart/values.yaml], ctx: local_file}
     body: yq -i '.image.tag = strenv(TAG)' "$FILE"
@@ -96,6 +121,11 @@ templates:
       - remove a key from yaml output
       - yq del a field
       - drop a section of the yaml
+      - yq del
+      - how do i see a yaml file without one key?
+      - i need {FILE} printed with {YAML_PATH} removed
+      - print without the key, leave the file unchanged
+      - strip a section before sharing the yaml
     vars:
       - {name: YAML_PATH, default: .metadata.annotations, samples: [.metadata.annotations, .status, .resources]}
       - {name: FILE, default: values.yaml, samples: [deployment.yaml, values.yaml], ctx: local_file}
@@ -111,6 +141,10 @@ templates:
       - yaml to json with yq
       - output this yaml as json
       - turn a k8s manifest into json
+      - yq -o=json {FILE}
+      - i need {FILE} as json
+      - yaml to json, not json to yaml
+      - feed a helm values file to a tool that only reads json
     vars:
       - {name: FILE, default: values.yaml, samples: [values.yaml, config.yml, deployment.yaml], ctx: local_file}
     body: yq -o=json "$FILE"
@@ -125,6 +159,11 @@ templates:
       - json to yaml with yq
       - pretty print json as yaml
       - read a json file and output yaml
+      - yq -P {FILE}
+      - how do i convert {FILE} from json to yaml?
+      - i need {FILE} printed as yaml
+      - json to yaml, not yaml to json
+      - make an api response readable as yaml
     vars:
       - {name: FILE, default: data.json, samples: [config.json, response.json], ctx: local_file}
     body: yq -P -oy "$FILE"
@@ -139,6 +178,11 @@ templates:
       - filter a yaml list by name
       - yq select where name equals
       - show only the matching item from a yaml array
+      - yq select name
+      - how do i pick one item from a yaml list by its name?
+      - i need the container called {NAME} from {FILE}
+      - filter the list by name, don't print the rest
+      - show just the sidecar container's spec
     vars:
       - {name: NAME, default: <name>, samples: [scheduler, worker, spark-driver]}
       - {name: FILE, default: deployment.yaml, samples: [deployment.yaml, pod.yaml], ctx: local_file}
@@ -154,6 +198,11 @@ templates:
       - deep merge two yaml files, the second wins
       - combine base and override values files
       - yq eval-all merge
+      - yq ireduce merge of two files
+      - how do i merge {OVERRIDE_FILE} into {FILE} with yq?
+      - i need one values file with prod overrides applied
+      - deep merge, not just append the files
+      - combine the base helm values with the prod values before deploying
     vars:
       - {name: FILE, default: values.yaml, samples: [values.yaml, base.yaml], ctx: local_file}
       - {name: OVERRIDE_FILE, default: values-prod.yaml, samples: [values-prod.yaml, override.yaml]}

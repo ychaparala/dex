@@ -38,6 +38,11 @@ templates:
       - how do I get the az command on debian
       - install az cli with microsoft's one-line deb script
       - set up azure command line tools on linux
+      - az cli deb install script
+      - how do i install the azure cli on ubuntu?
+      - i need the az command on this debian box
+      - microsoft's script, not pip
+      - the build server needs az to deploy
     body: "curl -fsSL 'https://azurecliprod.blob.core.windows.net/$root/deb_install.sh' | sudo bash"
     destructive: false
     source: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-linux
@@ -50,6 +55,10 @@ templates:
       - az version
       - check installed az cli and extension versions
       - show azure cli version
+      - az --version check
+      - which azure cli version is installed?
+      - i need my az cli and extension versions
+      - check az before adding extensions
     body: az version
     destructive: false
     source: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-linux
@@ -62,6 +71,11 @@ templates:
       - add the databricks extension to azure cli
       - enable az {EXTENSION} commands
       - az extension add
+      - az extension add {EXTENSION}
+      - how do i add the {EXTENSION} extension to az?
+      - i need az {EXTENSION} commands available
+      - add an extension, don't upgrade az
+      - az databricks says the command is missing
     vars:
       - {name: EXTENSION, default: databricks, samples: [databricks, datafactory]}
     body: az extension add --name "$EXTENSION"
@@ -76,6 +90,11 @@ templates:
       - az login in the browser
       - sign in to my azure account from the terminal
       - authenticate the azure cli
+      - az login browser
+      - how do i sign in to azure from the terminal?
+      - i need the az cli logged in as me
+      - interactive login, not a service principal
+      - az says i'm not logged in
     body: az login
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/profile/_help.py
@@ -88,6 +107,11 @@ templates:
       - az login with app id and client secret for ci
       - authenticate a service principal in tenant {TENANT_ID}
       - non-interactive azure login for a pipeline
+      - az login --service-principal
+      - how do i log in to azure as a service principal?
+      - i need a non-interactive az login for ci
+      - service principal, not my user
+      - the pipeline needs azure credentials from env vars
     vars:
       - {name: TENANT_ID, default: <tenant-id>, samples: [00000000-0000-0000-0000-000000000000]}
     body: az login --service-principal --username "$AZURE_CLIENT_ID" --password "$AZURE_CLIENT_SECRET" --tenant "$TENANT_ID"
@@ -102,6 +126,9 @@ templates:
       - set the default subscription
       - use a different azure subscription
       - az account set
+      - az account set {SUBSCRIPTION}
+      - i need az pointed at another subscription
+      - resources aren't showing, i'm in the wrong subscription
     vars:
       - {name: SUBSCRIPTION, default: <subscription-id>, samples: [data-prod, analytics-dev]}
     body: az account set --subscription "$SUBSCRIPTION"
@@ -116,6 +143,10 @@ templates:
       - which subscriptions can I use
       - show subscriptions as a table
       - az account list
+      - az subscriptions table
+      - which azure subscriptions can i use?
+      - i need my subscriptions as a table
+      - find the subscription id for prod
     body: az account list --output table
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/profile/_help.py
@@ -128,6 +159,9 @@ templates:
       - show the current az account
       - what subscription is active
       - who am I logged in as in azure
+      - which subscription is az using right now?
+      - i need the active azure account
+      - confirm i'm in dev before deleting anything
     body: az account show --output table
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/profile/_help.py
@@ -140,6 +174,11 @@ templates:
       - what files are in this azure container
       - show blob names in a storage account container
       - az storage blob list with my azure ad login
+      - az blob list {CONTAINER} {PREFIX}
+      - what blobs are in {CONTAINER} under {PREFIX}?
+      - i need blob names from a storage container
+      - names only, using my login, not an account key
+      - check the export landed in azure storage
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, landing, exports]}
@@ -156,6 +195,10 @@ templates:
       - put a local file into blob storage
       - az storage blob upload using login auth
       - copy this csv to an azure container
+      - az blob upload {FILE}
+      - how do i put {FILE} into container {CONTAINER}?
+      - i need one file uploaded to azure blob storage
+      - share the csv through azure storage
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, landing]}
@@ -173,6 +216,11 @@ templates:
       - get a file out of azure blob storage
       - az storage blob download to a local path
       - fetch one blob to my machine
+      - az blob download {BLOB}
+      - how do i get {BLOB} from {CONTAINER}?
+      - i need a blob saved to my machine
+      - download one blob, not a directory
+      - pull the report {BLOB} from azure storage
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, exports]}
@@ -190,6 +238,10 @@ templates:
       - bulk upload a directory to azure blob storage
       - az storage blob upload-batch
       - push all files in a folder to blob storage
+      - az blob upload-batch {LOCAL_DIR}
+      - how do i upload all of {LOCAL_DIR} to {CONTAINER}?
+      - i need a folder pushed to blob storage
+      - copy the day's exports into azure
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, landing]}
@@ -206,6 +258,11 @@ templates:
       - browse a data lake directory with az
       - az storage fs file list
       - what's in this adls folder
+      - az fs file list {DIR_PATH}
+      - what's in adls folder {DIR_PATH}?
+      - i need the files in a data lake directory
+      - adls gen2 listing, not blob containers
+      - check the lake partition was written
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: FILESYSTEM, default: <filesystem>, samples: [raw, curated, bronze]}
@@ -222,6 +279,11 @@ templates:
       - recursively copy a folder into the data lake
       - az storage fs directory upload recursive
       - push a directory to adls
+      - az fs directory upload --recursive
+      - how do i copy {LOCAL_DIR} into adls?
+      - i need a local folder uploaded to the data lake
+      - upload a directory to adls, not blob batch
+      - land the raw files in the lake
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: FILESYSTEM, default: <filesystem>, samples: [raw, bronze]}
@@ -239,6 +301,11 @@ templates:
       - pull a folder from the data lake recursively
       - az storage fs directory download
       - copy an adls gen2 directory to my laptop
+      - az fs directory download --recursive
+      - how do i download adls folder {DIR_PATH}?
+      - i need a data lake directory on my laptop
+      - download from adls, not upload
+      - pull a lake partition to debug locally
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: FILESYSTEM, default: <filesystem>, samples: [curated, gold]}
@@ -256,6 +323,11 @@ templates:
       - which databricks workspaces do we have in azure
       - az databricks workspace list as a table
       - show databricks workspaces
+      - az databricks workspaces {RESOURCE_GROUP}
+      - which databricks workspaces are in {RESOURCE_GROUP}?
+      - i need azure databricks workspaces as a table
+      - list workspaces via az, not the databricks cli
+      - find the workspace url for the team
     vars:
       - {name: RESOURCE_GROUP, default: <resource-group>, samples: [rg-data-prod, rg-analytics-dev]}
     body: az databricks workspace list --resource-group "$RESOURCE_GROUP" -o table
@@ -270,6 +342,11 @@ templates:
       - run a python spark job on azure synapse
       - az synapse spark job submit for pyspark
       - kick off a synapse spark batch with two small executors
+      - az synapse spark job submit {MAIN_FILE}
+      - how do i run a pyspark job on synapse pool {POOL}?
+      - i need {MAIN_FILE} submitted to azure synapse
+      - synapse spark, not databricks
+      - run the pyspark etl on our synapse pool
     vars:
       - {name: WORKSPACE, default: <workspace>, samples: [synw-prod, synw-dev]}
       - {name: POOL, default: <spark-pool>, samples: [pool01, etlpool]}
@@ -286,6 +363,11 @@ templates:
       - which synapse spark batches are running
       - az synapse spark job list
       - show recent synapse spark jobs
+      - az synapse spark jobs {POOL}
+      - which spark jobs ran on synapse pool {POOL}?
+      - i need recent synapse spark batches
+      - list jobs, don't submit
+      - check if my synapse job is still running
     vars:
       - {name: WORKSPACE, default: <workspace>, samples: [synw-prod, synw-dev]}
       - {name: POOL, default: <spark-pool>, samples: [pool01, etlpool]}
@@ -301,6 +383,11 @@ templates:
       - run an azure data factory pipeline from the cli
       - az datafactory pipeline create-run
       - start a data factory pipeline run now
+      - az datafactory create-run {PIPELINE}
+      - how do i trigger adf pipeline {PIPELINE}?
+      - i need a data factory run started now
+      - start a run, don't check one
+      - kick off the adf load by hand
     vars:
       - {name: RESOURCE_GROUP, default: <resource-group>, samples: [rg-data-prod, rg-analytics-dev]}
       - {name: FACTORY, default: <factory-name>, samples: [adf-data-prod, adf-ingest]}
@@ -317,6 +404,11 @@ templates:
       - did my data factory run succeed
       - az datafactory pipeline-run show
       - get the state of a data factory pipeline run
+      - az datafactory run status {RUN_ID}
+      - did data factory run {RUN_ID} succeed?
+      - i need the status of one adf run
+      - status of a run, don't start one
+      - check the adf pipeline before the report refresh
     vars:
       - {name: RESOURCE_GROUP, default: <resource-group>, samples: [rg-data-prod]}
       - {name: FACTORY, default: <factory-name>, samples: [adf-data-prod, adf-ingest]}

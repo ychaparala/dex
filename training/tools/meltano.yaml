@@ -36,6 +36,11 @@ templates:
   - install the meltano cli with uv
   - uv tool install meltano
   - set up meltano as a standalone tool
+  - uv install meltano
+  - how do i install meltano with uv?
+  - i need the meltano cli installed
+  - uv tool install, not pipx
+  - new machine, set up meltano as a global tool
   vars: []
   body: uv tool install meltano
   destructive: false
@@ -48,6 +53,11 @@ templates:
   - pipx install meltano
   - get meltano in an isolated env using pipx
   - set up meltano via pipx
+  - pipx meltano
+  - how do i install meltano using pipx?
+  - i need meltano in its own pipx environment
+  - pipx install, not uv
+  - get meltano without touching my project venv
   vars: []
   body: pipx install meltano
   destructive: false
@@ -60,6 +70,11 @@ templates:
   - which meltano version is installed
   - check meltano version
   - show meltano cli version
+  - meltano -v
+  - what meltano version is this?
+  - i need the installed meltano version
+  - the meltano version, not a plugin's
+  - check meltano before upgrading the project
   vars: []
   body: meltano --version
   destructive: false
@@ -72,6 +87,11 @@ templates:
   - meltano init
   - start a new meltano project
   - scaffold an elt project with meltano
+  - meltano init {PROJECT}
+  - how do i start a meltano project named {PROJECT}?
+  - i need a new meltano project
+  - create a project, don't add plugins yet
+  - kick off a new elt repo with meltano
   vars:
   - {name: PROJECT, default: my-meltano-project, samples: [elt-pipelines, github-to-postgres]}
   body: meltano init "$PROJECT"
@@ -85,6 +105,11 @@ templates:
   - add a tap to my meltano project
   - meltano add a source plugin
   - install the {TAP} extractor
+  - meltano add {TAP}
+  - how do i add the {TAP} extractor?
+  - i need {TAP} added to meltano.yml
+  - add an extractor, not a loader
+  - start pulling data from github with meltano
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano add "$TAP"
@@ -98,6 +123,11 @@ templates:
   - add a target to meltano
   - meltano add a destination plugin
   - install the {TARGET} loader
+  - meltano add {TARGET}
+  - how do i add {TARGET} as a loader?
+  - i need {TARGET} in my meltano project
+  - add a loader, not an extractor
+  - send the meltano data to postgres, add the target
   vars:
   - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano add "$TARGET"
@@ -111,6 +141,11 @@ templates:
   - meltano install
   - set up every plugin's virtualenv
   - install project plugins after cloning
+  - meltano install all plugins
+  - how do i install the plugins after cloning a meltano repo?
+  - i need every plugin in meltano.yml installed
+  - install the project's plugins, not meltano itself
+  - fresh checkout of the meltano project, get it ready to run
   vars: []
   body: meltano install
   destructive: false
@@ -123,6 +158,10 @@ templates:
   - what can I configure on this plugin
   - meltano config list
   - show config options and current values for a tap
+  - what settings does {TAP} have?
+  - i need to see which options a tap accepts
+  - list available settings, change nothing
+  - find the setting name for the api token
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config list "$TAP"
@@ -136,6 +175,10 @@ templates:
   - configure a meltano plugin setting
   - meltano config set
   - change a tap's setting
+  - how do i change a meltano plugin setting?
+  - i need {SETTING} on {TAP} set to {VALUE}
+  - set one setting, don't print the config
+  - point the tap at a new start date
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   - {name: SETTING, default: start_date, samples: [repositories, batch_size]}
@@ -151,6 +194,10 @@ templates:
   - show the effective plugin configuration as json
   - meltano config print
   - dump plugin config
+  - what config will {TAP} actually run with?
+  - i want the resolved plugin config as json
+  - print the effective config, not the list of options
+  - check which values come from env vars
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config print "$TAP"
@@ -164,6 +211,10 @@ templates:
   - check that the tap can connect
   - meltano config test
   - validate extractor credentials
+  - do my tap credentials work?
+  - i need to check that {TAP} can connect
+  - test the connection, don't run a sync
+  - verify the extractor config before scheduling it
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config test "$TAP"
@@ -177,6 +228,11 @@ templates:
   - show which streams and properties are selected
   - meltano select --list
   - what tables can the tap extract
+  - meltano select {TAP} --list --all
+  - what streams can {TAP} extract?
+  - i need to see which streams are selected in {TAP}
+  - list selections, change nothing
+  - before syncing, check what tables the tap will pull
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano select "$TAP" --list --all
@@ -190,6 +246,11 @@ templates:
   - only extract the {STREAM} stream
   - meltano select a stream
   - include a table in extraction
+  - meltano select {TAP} {STREAM}
+  - how do i extract only {STREAM} from {TAP}?
+  - i need {STREAM} selected with all its fields
+  - select one stream, don't list them
+  - we only care about commits, limit the tap to that stream
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   - {name: STREAM, default: commits, samples: [issues, public-orders, customers]}
@@ -204,6 +265,10 @@ templates:
   - sync data from the tap to the target
   - meltano run an el pipeline
   - load data with meltano
+  - meltano run {TAP} {TARGET}
+  - how do i sync {TAP} into {TARGET}?
+  - i need the {TAP} data loaded into {TARGET}
+  - load the latest github data into postgres
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
@@ -218,6 +283,9 @@ templates:
   - full refresh sync with meltano
   - re-extract everything from scratch
   - meltano run --full-refresh
+  - how do i resync everything from {TAP} ignoring state?
+  - i need a full reload of {TAP} into {TARGET}
+  - the target table got truncated, re-extract all history
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
@@ -232,6 +300,11 @@ templates:
   - meltano run against prod
   - run a pipeline in a specific meltano environment
   - use the {MELTANO_ENV} environment for this sync
+  - meltano --environment {MELTANO_ENV} run
+  - how do i run {TAP} to {TARGET} in {MELTANO_ENV}?
+  - i need the sync to use the {MELTANO_ENV} environment
+  - named environment, not the default one
+  - push the pipeline against production config
   vars:
   - {name: MELTANO_ENV, default: prod, samples: [dev, staging]}
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
@@ -247,6 +320,11 @@ templates:
   - discover streams and save the catalog
   - meltano invoke dump catalog
   - see the schema the tap discovers
+  - meltano invoke --dump catalog {TAP}
+  - how do i save the discovered catalog of {TAP}?
+  - i need {TAP}'s catalog written to catalog.json
+  - dump the catalog, don't run a sync
+  - see what schema the tap reports for each stream
   vars:
   - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano invoke --dump catalog "$TAP" > catalog.json
@@ -260,6 +338,11 @@ templates:
   - show saved pipeline state
   - meltano state list
   - which incremental states exist
+  - meltano state ids
+  - which state ids does meltano have saved?
+  - i need the list of saved pipeline states
+  - list state ids, not one state's contents
+  - find the state id of the github pipeline
   vars: []
   body: meltano state list
   destructive: false
@@ -272,6 +355,10 @@ templates:
   - print the bookmark for a pipeline
   - meltano state get
   - what's the saved incremental state
+  - meltano state get {STATE_ID}
+  - what bookmark is saved for {STATE_ID}?
+  - show one state, not the list
+  - check where the incremental sync will resume
   vars:
   - {name: STATE_ID, default: 'dev:tap-github-to-target-postgres', samples: ['prod:tap-postgres-to-target-snowflake', 'staging:tap-stripe-to-target-duckdb']}
   body: meltano state get "$STATE_ID"

@@ -54,6 +54,9 @@ templates:
   - how do i get the confluent command on my mac
   - set up confluent cli via brew
   - install confluent cloud cli on macos
+  - brew confluent cli
+  - how do i install the confluent cli with brew?
+  - i need the confluent command on my mac
   vars: []
   body: brew install confluentinc/tap/cli
   destructive: false
@@ -66,6 +69,9 @@ templates:
   - download latest confluent cli on linux with curl
   - get the confluent binary using the install script
   - curl install confluent cli
+  - how do i install the confluent cli on linux?
+  - i need the latest confluent binary
+  - the ci box needs the confluent cli
   vars: []
   body: curl -sL --http1.1 https://cnfl.io/cli | sh -s -- latest
   destructive: false
@@ -78,6 +84,11 @@ templates:
   - confluent cli version
   - check confluent version
   - print the installed confluent cli version
+  - confluent cli version check
+  - which confluent cli version is installed?
+  - i need my confluent cli version
+  - the cli version, not the cluster's
+  - check confluent before updating it
   vars: []
   body: confluent version
   destructive: false
@@ -90,6 +101,11 @@ templates:
   - upgrade confluent cli
   - self-update confluent
   - is there a newer confluent cli, update it
+  - confluent self update
+  - how do i upgrade the confluent cli?
+  - i need the newest confluent cli
+  - update the cli, don't just print its version
+  - a confluent command is missing, update the cli
   vars: []
   body: confluent update
   destructive: false
@@ -103,6 +119,10 @@ templates:
   - sign in to confluent cloud so i stay logged in
   - login to confluent with --save
   - authenticate the confluent cli and keep the session
+  - confluent login --save
+  - how do i log in to confluent cloud and stay logged in?
+  - i need confluent credentials saved
+  - save the login, no specific org
   vars: []
   body: confluent login --save
   destructive: false
@@ -115,6 +135,10 @@ templates:
   - confluent login to a specific org
   - sign in to org {ORG_ID} on confluent cloud
   - authenticate against a different confluent organization
+  - confluent login --organization {ORG_ID}
+  - how do i log in to confluent org {ORG_ID}?
+  - i need the confluent cli in another organization
+  - switch to the client's confluent org
   vars:
   - name: ORG_ID
     default: <organization-id>
@@ -130,6 +154,11 @@ templates:
   - which confluent contexts are configured
   - show confluent login contexts
   - confluent context list
+  - confluent contexts
+  - which confluent cli contexts do i have?
+  - i need my confluent login contexts
+  - contexts, not environments
+  - check which confluent login is active
   vars: []
   body: confluent context list
   destructive: false
@@ -142,6 +171,10 @@ templates:
   - show all my confluent environments
   - what environments do i have in confluent cloud
   - confluent env list
+  - confluent envs
+  - which confluent cloud environments exist?
+  - i need my confluent environments
+  - find the prod confluent environment id
   vars: []
   body: confluent environment list
   destructive: false
@@ -154,6 +187,11 @@ templates:
   - use environment {ENV_ID} in confluent cli
   - set the active confluent environment
   - change my current confluent cloud environment
+  - confluent env use {ENV_ID}
+  - how do i switch to confluent environment {ENV_ID}?
+  - i need the confluent cli in {ENV_ID}
+  - switch environment, not cluster
+  - move confluent from dev to prod
   vars:
   - name: ENV_ID
     default: <environment-id>
@@ -169,6 +207,11 @@ templates:
   - show my confluent kafka clusters
   - what kafka clusters are in this environment
   - confluent kafka cluster list
+  - confluent kafka clusters
+  - which confluent kafka clusters are in this environment?
+  - i need confluent clusters in the current env
+  - this environment, not all
+  - find the confluent cluster id
   vars: []
   body: confluent kafka cluster list
   destructive: false
@@ -181,6 +224,10 @@ templates:
   - show every confluent cloud cluster in all environments
   - find all my kafka clusters regardless of environment
   - confluent cluster list everywhere
+  - confluent clusters --all
+  - which confluent kafka clusters exist in every environment?
+  - i need all confluent clusters across environments
+  - audit every confluent cloud cluster
   vars: []
   body: confluent kafka cluster list --all
   destructive: false
@@ -193,6 +240,11 @@ templates:
   - switch the confluent cli to cluster {CLUSTER_ID}
   - set the active kafka cluster in confluent
   - make this cluster the default for topic commands
+  - confluent cluster use {CLUSTER_ID}
+  - how do i make {CLUSTER_ID} the active confluent cluster?
+  - i need confluent topic commands to hit {CLUSTER_ID}
+  - use a cluster, don't describe it
+  - topic commands go to the wrong confluent cluster
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -208,6 +260,10 @@ templates:
   - show details and bootstrap endpoint of a confluent cluster
   - get the bootstrap server for cluster {CLUSTER_ID}
   - info about my confluent cloud kafka cluster
+  - confluent cluster describe {CLUSTER_ID}
+  - what's the bootstrap endpoint of confluent cluster {CLUSTER_ID}?
+  - i need confluent cluster details
+  - configure a client against confluent cloud
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -224,6 +280,11 @@ templates:
   - what topics exist on the current confluent cluster
   - confluent topic names only
   - print just the topic names from confluent
+  - confluent topics
+  - what topics are on my confluent cloud cluster?
+  - i need the confluent topic names only
+  - confluent topic names, not one topic's config
+  - see which confluent cloud topics exist
   vars: []
   body: confluent kafka topic list -o json | jq -r '.[].name'
   destructive: false
@@ -236,6 +297,11 @@ templates:
   - make a new confluent kafka topic
   - confluent create topic {TOPIC}
   - add a kafka topic with a set partition count
+  - confluent topic create --partitions
+  - how do i create a topic in confluent cloud?
+  - i need {TOPIC} created in confluent with {PARTITIONS} partitions
+  - plain confluent topic with partitions, default retention
+  - add a topic for the new service in confluent cloud
   vars:
   - name: TOPIC
     default: orders
@@ -254,6 +320,11 @@ templates:
   - make a confluent topic with custom retention
   - new kafka topic in confluent with retention.ms set
   - create a topic that keeps data for a limited time
+  - confluent create retention.ms
+  - how do i create a confluent topic that keeps data for a set time?
+  - i need a new confluent topic {TOPIC} with {RETENTION_MS} ms retention
+  - create with retention, don't update an existing topic
+  - new confluent topic that only keeps a week of data
   vars:
   - name: TOPIC
     default: orders
@@ -275,6 +346,11 @@ templates:
   - make a log-compacted kafka topic with confluent
   - confluent topic with cleanup.policy compact
   - new compacted changelog topic
+  - confluent create compact
+  - how do i make a compacted topic in confluent cloud?
+  - i need confluent topic {TOPIC} compacted, only if it doesn't exist
+  - compaction, not time based retention
+  - create a confluent changelog topic that keeps the latest value per key
   vars:
   - name: TOPIC
     default: orders
@@ -290,6 +366,11 @@ templates:
   - show configs of kafka topic {TOPIC} in confluent
   - what are the settings on this confluent topic
   - inspect a topic with the confluent cli
+  - confluent topic describe
+  - what settings does confluent topic {TOPIC} have?
+  - i need the config of one confluent topic
+  - describe one confluent topic, not list them
+  - check the confluent topic's retention and partitions
   vars:
   - name: TOPIC
     default: orders
@@ -305,6 +386,11 @@ templates:
   - update retention.ms on a confluent topic
   - set topic {TOPIC} retention with confluent cli
   - modify how long a confluent topic keeps data
+  - confluent topic update retention
+  - how do i change retention on an existing confluent topic?
+  - i need confluent topic {TOPIC} kept for {RETENTION_MS} ms
+  - update the existing confluent topic, don't create one
+  - shorten retention on a confluent topic that's costing too much
   vars:
   - name: TOPIC
     default: orders
@@ -323,6 +409,11 @@ templates:
   - remove kafka topic {TOPIC} from confluent cloud
   - drop a topic with the confluent cli
   - get rid of this confluent topic
+  - confluent topic delete
+  - how do i delete a topic in confluent cloud?
+  - i want confluent topic {TOPIC} removed
+  - delete the confluent topic, not its schema
+  - clean up an old test topic in confluent cloud
   vars:
   - name: TOPIC
     default: orders
@@ -339,6 +430,10 @@ templates:
   - tail {TOPIC} from offset zero
   - confluent consume from start
   - show me every message in this topic
+  - confluent consume {TOPIC} from start
+  - how do i read every message in {TOPIC} with confluent?
+  - i need {TOPIC} from offset zero via confluent
+  - from the beginning, plain values
   vars:
   - name: TOPIC
     default: orders
@@ -354,6 +449,10 @@ templates:
   - read a confluent topic with a named group showing message keys
   - confluent consume with group id and keys
   - consume messages with keys using a specific consumer group
+  - confluent consume --group {GROUP} --print-key
+  - how do i consume {TOPIC} as group {GROUP} with keys in confluent?
+  - i need confluent to show keys under a named group
+  - check keys the orders consumer receives in confluent
   vars:
   - name: TOPIC
     default: orders
@@ -372,6 +471,11 @@ templates:
   - read an avro topic with confluent and decode it
   - decode avro values from a confluent topic
   - confluent consume avro from beginning
+  - confluent consume avro {TOPIC}
+  - how do i decode avro messages from {TOPIC} with confluent?
+  - i need readable avro values via schema registry
+  - avro decoding, not raw bytes
+  - the confluent topic prints gibberish, decode the avro
   vars:
   - name: TOPIC
     default: orders
@@ -387,6 +491,11 @@ templates:
   - read a confluent topic with offsets and timestamps
   - confluent consume print offset and time
   - see where each message sits in the topic
+  - confluent consume offset timestamp
+  - where does each message in {TOPIC} sit, per confluent?
+  - i need partition, offset and time for each record
+  - with metadata, not just values
+  - trace a late event through the confluent topic
   vars:
   - name: TOPIC
     default: orders
@@ -402,6 +511,10 @@ templates:
   - read one partition from a given offset in confluent
   - confluent consume specific partition and offset
   - replay a partition from a known offset
+  - confluent consume --partition --offset
+  - how do i read partition {PARTITION} of {TOPIC} from offset {OFFSET} in confluent?
+  - i need confluent to start at a known offset
+  - replay the records after the bad deploy in confluent
   vars:
   - name: TOPIC
     default: orders
@@ -423,6 +536,11 @@ templates:
   - send messages to a confluent topic from the terminal
   - open a producer on {TOPIC}
   - confluent produce
+  - confluent produce {TOPIC}
+  - how do i send messages to {TOPIC} with confluent?
+  - i need a confluent producer in my terminal
+  - no keys, plain values
+  - push a test event to confluent cloud
   vars:
   - name: TOPIC
     default: orders
@@ -438,6 +556,11 @@ templates:
   - send messages with keys using confluent produce
   - confluent produce parse key with colon delimiter
   - write key value records to a topic
+  - confluent produce --parse-key
+  - how do i send key:value lines with confluent?
+  - i need keyed records in {TOPIC} via confluent
+  - parse keys, not plain values
+  - test partitioning on confluent cloud
   vars:
   - name: TOPIC
     default: orders
@@ -453,6 +576,10 @@ templates:
   - pipe a file into a confluent topic
   - produce each line of a file as a message
   - bulk send messages from a text file with confluent
+  - confluent produce < {FILE}
+  - how do i load {FILE} into {TOPIC} with confluent?
+  - i need each line of a file sent via confluent
+  - replay a saved batch of events to confluent
   vars:
   - name: TOPIC
     default: orders
@@ -472,6 +599,11 @@ templates:
   - send avro records with a local schema file
   - confluent produce with avro value format
   - write avro data to a topic via schema registry
+  - confluent produce avro --schema
+  - how do i produce avro to {TOPIC} with {SCHEMA_FILE}?
+  - i need avro records sent through confluent
+  - avro with a schema, not plain text
+  - test the avro consumer with real records
   vars:
   - name: TOPIC
     default: orders
@@ -491,6 +623,11 @@ templates:
   - make a new confluent api key for my cluster
   - generate kafka credentials in confluent cloud
   - new api key and secret for a cluster
+  - confluent api-key create {CLUSTER_ID}
+  - how do i make an api key for confluent cluster {CLUSTER_ID}?
+  - i need new confluent kafka credentials
+  - create a key, don't switch to it
+  - give the new service its own confluent key
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -506,6 +643,10 @@ templates:
   - make a cluster api key and set it active
   - generate a key so i can consume and produce from the cli
   - confluent api-key create with --use
+  - how do i create a confluent api key and use it right away?
+  - i need a key for {CLUSTER_ID} set active in the cli
+  - create and use, not just create
+  - consume from the cli, it needs a confluent key
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -521,6 +662,10 @@ templates:
   - show confluent api keys on my kafka cluster
   - which api keys exist for this cluster
   - confluent api-key list for a resource
+  - confluent api keys {CLUSTER_ID}
+  - which api keys exist on confluent cluster {CLUSTER_ID}?
+  - i need the confluent keys for a cluster
+  - audit old confluent keys before rotating
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -536,6 +681,9 @@ templates:
   - save an api key and secret in the confluent cli
   - register a key i already have with confluent
   - confluent api-key store with the secret from env
+  - how do i save an existing api key in the confluent cli?
+  - store an existing key, don't create one
+  - a teammate gave me a confluent key, register it
   vars:
   - name: API_KEY
     default: <api-key>
@@ -554,6 +702,10 @@ templates:
   - set the active confluent api key
   - switch which api key the cli uses
   - confluent api-key use
+  - how do i make the confluent cli use key {API_KEY}?
+  - i need a different confluent api key active
+  - use an existing key, don't create one
+  - commands are denied, switch confluent keys
   vars:
   - name: API_KEY
     default: <api-key>
@@ -569,6 +721,10 @@ templates:
   - revoke an api key in confluent cloud
   - remove an old api key
   - confluent api-key delete
+  - how do i revoke confluent key {API_KEY}?
+  - i need an old confluent api key removed
+  - delete a key, don't list them
+  - the confluent key leaked, revoke it
   vars:
   - name: API_KEY
     default: <api-key>
@@ -584,6 +740,10 @@ templates:
   - show kafka consumer groups in confluent cloud
   - what consumer groups exist
   - confluent consumer group list
+  - confluent consumer groups
+  - which consumer groups exist on the confluent cluster?
+  - i need confluent consumer group names
+  - find the group id of the orders app in confluent
   vars: []
   body: confluent kafka consumer group list
   destructive: false
@@ -596,6 +756,10 @@ templates:
   - show members and state of a confluent consumer group
   - inspect consumer group {GROUP} in confluent
   - who is in this consumer group
+  - who is in confluent consumer group {GROUP}?
+  - i need members and state of a confluent group
+  - describe, not lag
+  - check whether the confluent consumers are connected
   vars:
   - name: GROUP
     default: orders-consumer
@@ -611,6 +775,10 @@ templates:
   - how far behind is consumer group {GROUP}
   - total consumer lag in confluent cloud
   - check if my consumers are keeping up
+  - confluent lag summarize {GROUP}
+  - how far behind is {GROUP} on confluent cloud?
+  - i need total lag for a confluent group
+  - alerts fired, check confluent consumer lag
   vars:
   - name: GROUP
     default: orders-consumer
@@ -626,6 +794,10 @@ templates:
   - show lag of each partition for a confluent consumer group
   - partition level consumer lag
   - confluent lag list for group
+  - confluent lag list {GROUP}
+  - which partitions of {GROUP} lag on confluent?
+  - i need per partition lag in confluent
+  - one confluent partition seems stuck, find it
   vars:
   - name: GROUP
     default: orders-consumer
@@ -641,6 +813,11 @@ templates:
   - show all subjects in confluent schema registry
   - what schemas are registered
   - confluent sr subject list
+  - confluent schema subjects
+  - which subjects are in confluent schema registry?
+  - i need registered schema subjects
+  - subjects, not one schema
+  - find the subject name for the orders topic
   vars: []
   body: confluent schema-registry subject list
   destructive: false
@@ -653,6 +830,11 @@ templates:
   - describe the newest version of a schema registry subject
   - get current avro schema for {SUBJECT}
   - print the latest registered schema
+  - confluent schema latest {SUBJECT}
+  - what's the newest schema for {SUBJECT}?
+  - i need the current registered schema
+  - latest version, not the subject list
+  - check a field was added to the schema
   vars:
   - name: SUBJECT
     default: orders-value
@@ -668,6 +850,11 @@ templates:
   - create a new schema version in schema registry
   - upload an avsc file to confluent schema registry
   - register a schema for a topic value
+  - confluent schema create {SUBJECT}
+  - how do i register {SCHEMA_FILE} under {SUBJECT}?
+  - i need a new schema version in confluent
+  - create a version, don't describe
+  - publish the updated avro schema
   vars:
   - name: SUBJECT
     default: orders-value
@@ -687,6 +874,11 @@ templates:
   - show managed kafka connect connectors
   - what connectors are running on my cluster
   - confluent connect cluster list
+  - confluent connectors
+  - which managed connectors run on my confluent cluster?
+  - i need the confluent cloud connectors list
+  - managed connectors, not a local connect worker
+  - check the s3 sink exists on confluent
   vars: []
   body: confluent connect cluster list
   destructive: false
@@ -699,6 +891,10 @@ templates:
   - show active confluent flink statements
   - which flink statements are running
   - confluent flink statement list running
+  - confluent flink statements running
+  - which flink sql statements are running in confluent?
+  - i need active confluent flink statements
+  - find the confluent flink job that's eating the pool
   vars: []
   body: confluent flink statement list --status running
   destructive: false
@@ -711,6 +907,11 @@ templates:
   - start an interactive flink sql shell in confluent cloud
   - run flink sql interactively against my cluster
   - confluent flink shell
+  - confluent flink shell {POOL_ID}
+  - how do i run flink sql interactively in confluent cloud?
+  - i need a confluent flink shell on pool {POOL_ID}
+  - confluent cloud flink, not a local sql client
+  - explore topics with flink sql on confluent
   vars:
   - name: POOL_ID
     default: <compute-pool-id>
@@ -726,6 +927,10 @@ templates:
   - spin up confluent local kafka in docker
   - run kafka locally using confluent local
   - confluent local kafka start
+  - how do i start a local kafka with the confluent cli?
+  - i need confluent local kafka running
+  - local docker kafka, not confluent cloud
+  - test against kafka on my laptop with confluent
   vars: []
   body: confluent local kafka start
   destructive: false
@@ -738,6 +943,9 @@ templates:
   - shut down confluent local kafka
   - turn off the local kafka container from confluent
   - confluent local kafka stop
+  - i need confluent local kafka shut down
+  - stop local, not a cloud cluster
+  - done testing, turn off confluent local kafka
   vars: []
   body: confluent local kafka stop
   destructive: false
