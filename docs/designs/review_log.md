@@ -252,6 +252,22 @@ cites. Counts are against main at ee02c76.
 | BC7 | A rule that an added fact must not equal a value in the command is too broad; at runtime a named file is also in the listing. | Fixed: a fact may agree with the command; `hidden_values` already stops a fact from explaining a value the request doesn't give. |
 | BC8 | The step changing `pair_fits` and the leak checks isn't needed. | Fixed: they already re-render `render_context` and check `hidden_values`, so they stay as they are. |
 
+## Review of release-quant-q4_0
+
+A reviewer with a fresh context read only the note `release-quant-q4_0.md`, the results files it cites,
+`model-under-pypi-limit.md` and the packager.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| Q1 | A 128-row McNemar test misses a loss of about four points, and the threshold in `model-under-pypi-limit.md` isn't recorded yet. | Fixed: the gate runs now on the f16 GGUFs of runs 1, 2 and 3a, and a candidate passes only with no significant loss on any checkpoint and non-negative summed gains. |
+| Q2 | The Jetson 0.50x to 0.65x smoke result compares different weights and outputs under changing load. | Fixed: the note calls it a hint, as `release-23c610f.md` does. |
+| Q3 | Speed should be measured without the noise of different answers. | Fixed: `llama-bench -p 50 -n 30` on the real GGUFs on the Jetson and an Apple Silicon Mac, with one dex smoke as a sanity check. |
+| Q4 | The safety gate counted new unsafe rows instead of applying the current gate. | Fixed: step 3 of `model-under-pypi-limit.md` applies in full; the count is a one-time comparison. |
+| Q5 | `package_model.py`'s docstring and error hint, `releasing-the-model.md` and `design_draft.md` say `Q4_K_M`, and the packager doesn't check the body type. | Fixed: all are in the files list; the note says the release report's hash match catches a wrong body. |
+| Q6 | The release GGUF is 314.46 MiB, not 312, and the 132-of-169 type count isn't in a committed result. | Fixed: sizes corrected (`Q4_0` about 271 MiB), and the gate run records the tensor dump. |
+| Q7 | The note didn't record the largest wheel. | Fixed: step 4 records the split plan's largest wheel for each candidate (today's is 93.74 MiB). |
+| Q8 | `IQ4_NL` is the same size and may keep `Q4_0`'s speed with less loss. | Fixed: both candidates are built and gated in the same run. |
+
 ## Review of vendor-examples
 
 A reviewer with a fresh context read only the first draft (an `examples` command importing tldr-pages), `NOTICE`,
