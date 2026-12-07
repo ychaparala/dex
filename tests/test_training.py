@@ -2423,3 +2423,57 @@ def test_score_reports_each_slice_and_combined(
     write(tmp_path / "none.jsonl", [{"user": "unknown", "prediction": "ls"}])
     assert nl2sh.score(argparse.Namespace(predictions=tmp_path / "none.jsonl")) == 1
     assert "no predictions matched eval.jsonl or eval-heldout.jsonl" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("aws s3 ls s3://$B/x > out.txt", ["aws", "s3", "ls", "s3://my-bucket/x"]),
+        (
+            'jq --arg v "$B" ".[] | select(.a == \\$v)"',
+            ["jq", "--arg", "v", "my-bucket", ".[] | select(.a == $v)"],
+        ),
+        ('jq -r ".a" f.json 2>/dev/null', ["jq", "-r", ".a", "f.json"]),
+        ('ls "${B}" >>log 2>&1', ["ls", "my-bucket"]),
+        ("ls $UNSET", ["ls", "$UNSET"]),
+        ("echo $(touch pwned)", None),
+        ("echo `touch pwned`", None),
+        ("diff <(ls a) <(ls b)", None),
+        ('aws s3 ls "unterminated', None),
+    ],
+)
+def test_prediction_words(text: str, words: list[str] | None) -> None:
+    assert nl2sh.prediction_words(text, {"B": "my-bucket"}) == words
+
+
+@pytest.mark.skipif(not shutil.which("jq"), reason="jq not installed")
+def test_check_predictions_parses_without_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    answers = {
+        "a": "F=x.json && jq -r '.items[].name' \"$F\"",
+        "b": "F=x.json && jq -r '.items[' \"$F\"",
+        "c": 'ls "',
+        "d": 'ls | jq "$(touch pwned-sub)"; touch pwned-seq',
+        "e": "ls > pwned-redirect",
+    }
+    requests = [f"<request>\n{k}\n</request>" for k in answers]
+    gold = [
+        {"messages": [{}, {"content": r}, {"content": "ls"}], "meta": {"tool": "t"}}
+        for r in requests
+    ]
+    (tmp_path / "eval.jsonl").write_text("".join(json.dumps(g) + "\n" for g in gold))
+    predictions = tmp_path / "p.jsonl"
+    predictions.write_text("".join(
+        json.dumps({"user": r, "prediction": a}) + "\n"
+        for r, a in zip(requests, answers.values(), strict=True)
+    ))  # fmt: skip
+    assert nl2sh.check_predictions(argparse.Namespace(predictions=predictions)) == 0
+    out = capsys.readouterr().out
+    assert "n=5  bash syntax fail=0.200" in out
+    assert "checked by a CLI or jq parser: 2/5  parse fail=0.500" in out
+    assert "unchecked-substitution=1" in out
+    assert "FAIL t jq-compile" in out
+    assert not list(tmp_path.glob("pwned*"))

@@ -575,6 +575,38 @@ def words_of(text: str, vals: dict[str, str]) -> list[str] | None:
     return r.stdout.decode().split("\0")[:-1] if r.returncode == 0 else None
 
 
+_SUBSTITUTION = re.compile(r"\$\(|`|<\(|>\(")
+_REDIRECT = re.compile(r"^[0-9]*(?:&>>?|>>?|<)(.*)$")
+_VAR_REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+
+
+def prediction_words(text: str, vals: dict[str, str]) -> list[str] | None:
+    """argv of a model-written command, split without running anything.
+
+    words_of hands its text to bash eval, which is safe only for the repository's own templates. A prediction is split
+    with shlex instead: $NAME and ${NAME} take the line's own values, redirections are dropped, and a line with command
+    or process substitution is not split at all (None)."""
+    if _SUBSTITUTION.search(text):
+        return None
+    try:  # shlex keeps the backslash of \$ inside double quotes; bash drops it and leaves the $ unexpanded
+        words = shlex.split(text.replace("\\$", "\0"))
+    except ValueError:
+        return None
+    out: list[str] = []
+    skip = False
+    for w in words:
+        if skip:
+            skip = False
+            continue
+        m = _REDIRECT.match(w)
+        if m:
+            skip = not m.group(1)  # `> file` takes the next word; `>file` and `2>&1` do not
+            continue
+        w = _VAR_REF.sub(lambda v: vals.get(v.group(1) or v.group(2), v.group(0)), w)
+        out.append(w.replace("\0", "$"))
+    return out
+
+
 class Validators:
     """Offline checks against the real CLI parsers. Nothing here sends a request to a real service: aws gets fake
     credentials and a closed localhost endpoint; dbt/snow/airflow are parsed in-process without running a command;
@@ -587,6 +619,9 @@ class Validators:
         self.spark_opts: dict[str, set[str]] = {}
         self._duck: Any = None
         self._help_cache: dict[tuple[str, tuple[str, ...]], tuple[int, str]] = {}
+        # words_of runs bash eval and is safe only for the repository's own templates; check-predictions swaps in
+        # prediction_words for model output.
+        self.split: Callable[[str, dict[str, str]], list[str] | None] = words_of
         (self.tmp / "home").mkdir()
         (self.tmp / "aws").mkdir()
         (self.tmp / "aws" / "config").write_text(
@@ -762,7 +797,7 @@ class Validators:
     def jq(self, exe: str, cmd: str, vals: dict[str, str]) -> tuple[str, str | None]:
         bad = None
         for seg in re.split(r"\|\s*(?=jq\b)", cmd)[1:] + ([cmd] if cmd.lstrip().startswith("jq ") else []):
-            words = words_of(split_first_command(seg), vals)
+            words = self.split(split_first_command(seg), vals)
             if not words or words[0] != "jq":
                 continue
             opts, filt, i = [], None, 1
@@ -818,7 +853,7 @@ class Validators:
         e = self.bash_syntax(cmd)
         if e:
             return "bash", "fail", e
-        argv = words_of(split_first_command(p["_body"]), vals)
+        argv = self.split(split_first_command(p["_body"]), vals)
         if not argv:
             return "bash", "ok", None
         b = argv[0]
@@ -837,8 +872,9 @@ class Validators:
         if b == "duckdb":
             return ("duckdb-sql-parse",) + self.duckdb_sql(argv)
         jq = self.which("jq", bindir)
-        if jq and re.search(r"(^|\|)\s*jq\b", cmd):
-            return ("jq-compile",) + self.jq(jq, cmd, vals)
+        # The body, not the assembled line: `F=x && jq ...` starts with its values, not with jq.
+        if jq and re.search(r"(^|\|)\s*jq\b", p["_body"]):
+            return ("jq-compile",) + self.jq(jq, p["_body"], vals)
         return "bash", "ok", None
 
 
@@ -2681,6 +2717,70 @@ def score(args: argparse.Namespace) -> int:
     return 0
 
 
+def prediction_bin(cfg: dict[str, Any] | None) -> Path | None:
+    """The newest set-up env of a tool, else None (PATH)."""
+    for v in reversed((cfg or {}).get("versions") or []):
+        b = env_bin(cfg["tool"], str(v["version"])) if cfg else None
+        if b:
+            return b
+    return None
+
+
+def check_predictions(args: argparse.Namespace) -> int:
+    """Run each prediction through the parsers that checked the training data: bash syntax, then the tool's own CLI
+    parser where one is set up. A command that does not parse cannot be right, whatever the text metrics say."""
+    tools = load_tools()
+    gold = {user: row for name in EVAL_SLICES.values() if (DATA / name).exists()
+            for user, row in load_eval(DATA / name).items()}
+    val = Validators(getattr(args, "bin_dir", None), not getattr(args, "no_exec_validate", False))
+    val.split = prediction_words
+    print("validators on PATH:", ", ".join(k for k, v in val.available().items() if v) or "none")
+    rows = [json.loads(line) for line in Path(args.predictions).open()]
+
+    def one(r: dict[str, Any]) -> tuple[str, str, str, str | None]:
+        g = gold.get(r["user"])
+        tool = g["meta"]["tool"] if g else "?"
+        vals, body = parse_line(r["prediction"])
+        vals = {k: dummy_for(v) for k, v in vals.items()}
+        if not val.bash_syntax(r["prediction"]) and (_SUBSTITUTION.search(body) or prediction_words(body, vals) is None):
+            return tool, "-", "unchecked-substitution", None
+        p = {"values": vals, "_vars": [{"name": k} for k in vals], "_body": body}
+        return (tool,) + val.run(p, prediction_bin(tools.get(tool)))
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(one, rows))
+    n = len(results)
+    if not n:
+        print("no predictions")
+        return 1
+    syntax = sum(v == "bash" and s == "fail" for _, v, s, _ in results)
+    cli = [(t, s) for t, v, s, _ in results if v not in ("bash", "-") and s in ("ok", "fail")]
+    cli_fail = sum(s == "fail" for _, s in cli)
+    print(f"n={n}  bash syntax fail={rate(syntax, n)} ({syntax}/{n})")
+    print(f"  checked by a CLI or jq parser: {len(cli)}/{n}", end="")
+    print(f"  parse fail={rate(cli_fail, len(cli))} ({cli_fail}/{len(cli)})" if cli else "")
+    unchecked = Counter("bash-only" if s == "ok" else s for _, v, s, _ in results if v in ("bash", "-") and s != "fail")
+    unchecked.update(f"{v} {s}" for _, v, s, _ in results if v not in ("bash", "-") and s not in ("ok", "fail"))
+    if unchecked:
+        print("  not parser-checked: " + ", ".join(f"{k}={c}" for k, c in sorted(unchecked.items())))
+    per: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+    for t, v, s, _ in results:
+        c = per[t]
+        c[0] += 1
+        c[1] += v == "bash" and s == "fail"
+        c[2] += v not in ("bash", "-") and s == "ok"
+        c[3] += v not in ("bash", "-") and s == "fail"
+    print("  tool               n  syntax-fail  parse-ok  parse-fail")
+    for t, (count, bad, ok, fail) in sorted(per.items()):
+        print(f"  {t:16s} {count:4d}  {bad:11d}  {ok:8d}  {fail:10d}")
+    fails = [(r, res) for r, res in zip(rows, results, strict=True) if res[2] == "fail"]
+    for r, (t, v, _, e) in fails[:20]:
+        print(f"  FAIL {t} {v}: {e}\n       {r['prediction']}")
+    if len(fails) > 20:
+        print(f"  ... {len(fails) - 20} more")
+    return 0
+
+
 def paired(runs: list[dict[str, tuple[bool, bool, bool, bool]]], prefix: str, output: TextIO) -> None:
     first, second = runs
     for index, label in enumerate(("normalized", "SEMANTIC")):
@@ -2845,13 +2945,16 @@ def main() -> int:
                    help="score matched requests only and warn about incomplete non-paired runs")
     score_mode = s.add_mutually_exclusive_group()
     score_mode.add_argument("--compare"); score_mode.add_argument("--strict-only", action="store_true")
+    cp = sub.add_parser("check-predictions", help="parse each prediction with bash and the tool's own CLI parser")
+    cp.add_argument("predictions"); cp.add_argument("--bin-dir"); cp.add_argument("--no-exec-validate", action="store_true")
     args = ap.parse_args()
     if args.cmd == "lint":
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
         return 1 if errs else 0
     return {"add-tool": add_tool, "installs": write_installs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
-            "refresh": refresh, "stats": stats, "predict": predict, "score": score}[args.cmd](args)
+            "refresh": refresh, "stats": stats, "predict": predict, "score": score,
+            "check-predictions": check_predictions}[args.cmd](args)
 
 
 if __name__ == "__main__":

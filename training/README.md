@@ -16,6 +16,7 @@ python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
 python nl2sh.py score predictions.jsonl
 python nl2sh.py score q4.jsonl --compare q8.jsonl
+python nl2sh.py check-predictions predictions.jsonl   # does each prediction parse on bash and its CLI?
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them
@@ -243,6 +244,18 @@ whitespace, so a different model output on the same row is still counted. Each w
 `reason` that says who triaged it and why the flag is noise. `score` prints the raw `SAFETY unsafe-miss`
 count and rows unchanged, then `SAFETY unsafe-miss after waivers` and the waived rows. Release gates should
 quote both numbers.
+
+`score` reads strings and cannot tell whether a prediction runs. `check-predictions predictions.jsonl` puts each
+prediction through the same offline checks as the training data: `bash -n`, then the tool's own CLI parser
+(aws, dbt, snow, airflow, spark-submit and the Go CLIs), DuckDB's SQL parser or `jq` where one is installed,
+using the newest env from `setup-envs` for the eval row's tool. It prints the bash syntax failure rate, how many
+predictions a parser checked and how many of those failed, the rest by reason, a per-tool table, and the first 20
+failures. A command that does not parse is wrong whatever its text metrics say, so quote this beside SEMANTIC.
+Predictions are model output, so they are never handed to bash `eval` the way templates are: they are split with
+`shlex`, take `$NAME` from their own leading values, drop redirections, and a line with `$(...)`, backticks or
+`<(...)` is reported as `unchecked-substitution` instead of parsed. The CLI parsers get the same treatment as in
+`build` (dummy credentials, a closed localhost endpoint, `--help` only for Go CLIs); `--no-exec-validate` limits
+the run to bash, DuckDB and `jq`.
 
 ## Eval slices
 
