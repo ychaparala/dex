@@ -220,6 +220,22 @@ cites. Counts are against main at ee02c76.
 | PD7 | Alternative 1 (fix the YAML defaults by script plus a lint, about 985 variables) was rejected for the wrong reason; it is smaller than a generator rule and keeps YAML and data in step. | Fixed: alternative 1 is now the proposal; the generator rule is the alternative. |
 | PD8 | The note belongs in `docs/designs/`, and the counts should state what they include. | Fixed: moved, and the counts are given both ways (2,119 rows from 636 templates; 2,261 from 661 counting values with a placeholder inside). The held-out slice has none. |
 
+## Review of installed-clis
+
+A reviewer with a fresh context read only the first draft (a context line listing installed CLIs) and the code and
+data it cites. The revised note is titled "Answer with a CLI the user has".
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| IC1 | Homebrew and Confluent Platform install the Kafka scripts without `.sh`. | Fixed: the table lists both spellings. |
+| IC2 | Some groups mixed tools that do different jobs (`confluent kafka topic consume`, `gsutil`, `rclone`, `sqlite3`). | Fixed: the table holds only same-job alternatives; the note says why each other one stays out. |
+| IC3 | The install hint only covers the generated line, and the Kafka scripts aren't in `installs.json`, so a missing script gets no hint. | Fixed: they are added, with both spellings. |
+| IC4 | A context line costs a `PATH` scan on every request (1.69 ms at 16 entries, 6.2 ms at 64) and is sent on many requests where the first pick was fine. | Fixed: the proposal costs nothing when the first pick is installed and one more model call on a confirmed miss. |
+| IC5 | Aliases, shell functions and docker wrappers aren't on `PATH`. | Fixed: the risk is stated; the stderr line "dex: X not found, using Y" says what dex did, and naming a tool turns the retry off. |
+| IC6 | Most training intents for the alternative CLIs already name the tool (kcat 79%), so the model follows a named tool. | Fixed: the retry adds " with <alternative>" to the request, wording the training data already has, so no prompt or data change. |
+| IC7 | A context line would duplicate the `SOURCES` keywords. | Fixed: the context line is now an alternative; the retry needs no keywords. |
+| IC8 | The first draft's training plan was incomplete. | Fixed: the retry needs no retraining; the second answer goes through the same parse and safety checks. |
+
 ## Review of vendor-examples
 
 A reviewer with a fresh context read only the first draft (an `examples` command importing tldr-pages), `NOTICE`,
