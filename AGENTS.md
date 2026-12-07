@@ -40,12 +40,17 @@ remediate, then code.
   dependencies, the prompt or the training format) starts with a short design note in `docs/designs/`: what the user
   sees, any side effect on their machine, which product rules it touches, and at least two alternatives with why
   this one wins. The maintainer approves the note before any code is written. Agreeing to a plan in chat doesn't skip the
-  note. Bug fixes and internal changes that alter none of the above skip the gate.
+  note. Bug fixes and internal changes that alter none of the above skip the gate. So do training-data fixes that keep
+  the format and bring templates, phrasings or eval pins in line with the product rules (an unasked flag, pipe or
+  value removed, a missing phrasing added), and changes to the scoring and validation tools: the pull request says
+  which rule the data broke and what the rebuild changed.
 - **Design review.** Before the maintainer sees the note, a reviewer with fresh context (who reads only the note, these rules
   and the code it names) checks it against the product rules and argues for the best alternative. Findings and
   decisions go in `docs/designs/review_log.md`. Fix or decline each one, then ask for approval.
 - **Code review.** Codex reviews the pull request's code afterwards. CI and Codex check that the code is right, not
   that the idea is, which is why the design review comes first.
+- **Run reports.** Report a training or eval run as one table (each slice's scores with their intervals, the unsafe
+  rows and their dispositions, and the GGUF, eval and predictions hashes) plus anything unexpected, not a narrative.
 
 ## Standards
 
