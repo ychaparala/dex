@@ -46,7 +46,7 @@ templates:
       - aligned preview, not stats
     vars:
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv, export_2026.csv], ctx: local_file}
-    body: head -n 20 "$FILE" | csvlook | less -S
+    body: head -n 20 "$FILE" | csvlook
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvlook.rst
     verified: docs

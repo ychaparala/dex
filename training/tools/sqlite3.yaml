@@ -154,8 +154,8 @@ templates:
   group: export
   intents:
   - get rows from {TABLE} as json
-  - sqlite json output piped to jq
-  - query sqlite and process with jq
+  - sqlite json output
+  - query sqlite and get json back
   - sqlite3 -json
   - sqlite3 -json {TABLE}
   - how do i get sqlite rows as json?
@@ -173,7 +173,7 @@ templates:
     default: users
     samples:
     - orders
-  body: sqlite3 -json "$DB" "select * from $TABLE limit 10" | jq .
+  body: sqlite3 -json "$DB" "select * from $TABLE limit 10"
   destructive: false
   source: https://sqlite.org/cli.html
   verified: docs

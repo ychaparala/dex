@@ -804,7 +804,7 @@ templates:
   - name: APP_ID
     default: <application-id>
     samples: [application_1764000000000_0042, application_1731000000000_1187]
-  body: yarn logs -applicationId "$APP_ID" | less
+  body: yarn logs -applicationId "$APP_ID"
   destructive: false
   source: https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/YarnCommands.html
   verified: docs

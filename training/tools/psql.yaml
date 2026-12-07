@@ -302,7 +302,7 @@ templates:
     - postgresql://etl@db.example.com:5432/analytics
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
-  body: psql "$PG_URI" -c '\dt *.*' | less -S
+  body: psql "$PG_URI" -c '\dt *.*'
   destructive: false
   source: https://www.postgresql.org/docs/current/app-psql.html
   verified: help
@@ -615,7 +615,7 @@ templates:
     samples:
     - backup.dump
     ctx: local_file
-  body: pg_restore -l "$DUMP_FILE" | less
+  body: pg_restore -l "$DUMP_FILE"
   destructive: false
   source: https://www.postgresql.org/docs/current/app-pgrestore.html
   verified: help
