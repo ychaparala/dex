@@ -82,7 +82,7 @@ def test_truncated() -> None:
 
 
 def test_every_training_answer_parses() -> None:
-    for name in ("train.jsonl", "eval.jsonl"):
+    for name in ("train.jsonl", "eval.jsonl", "eval-heldout.jsonl"):
         for line in (DATA / name).read_text().splitlines():
             answer = json.loads(line)["messages"][2]["content"]
             assert parse(answer).line == answer

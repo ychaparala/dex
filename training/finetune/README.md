@@ -26,7 +26,7 @@ $LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outpu
 $LLAMA_CPP/build/bin/llama-server -m training/outputs/dex.gguf --host 127.0.0.1 --port 8080 &
 until curl -sf http://127.0.0.1:8080/health >/dev/null; do sleep 1; done
 
-# 4. Score it on ../data/eval.jsonl, then stop the server.
+# 4. Score it on both eval slices (../data/eval.jsonl and ../data/eval-heldout.jsonl), then stop the server.
 uv run python training/nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --out training/outputs/predictions.jsonl
 uv run python training/nl2sh.py score training/outputs/predictions.jsonl
 kill %1

@@ -637,7 +637,7 @@ def test_reserved_and_existing_variables() -> None:
 def test_every_destructive_training_pair_is_flagged() -> None:
     """Misses are not acceptable: every pair the data marks destructive must warn."""
     missed = []
-    for name in ("train.jsonl", "eval.jsonl"):
+    for name in ("train.jsonl", "eval.jsonl", "eval-heldout.jsonl"):
         for line in (DATA / name).read_text().splitlines():
             record = json.loads(line)
             if record["meta"]["destructive"]:
