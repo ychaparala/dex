@@ -776,6 +776,8 @@ templates:
   - databricks fs cp -r {LOCAL_DIR} --overwrite
   - how do i copy folder {LOCAL_DIR} to {REMOTE_PATH} replacing files?
   - refresh the whole landing folder
+  - push my local {LOCAL_DIR} up into dbfs, replacing remote copies
+  - upload, not download, a folder to {REMOTE_PATH} recursively
   vars:
   - name: LOCAL_DIR
     default: ./data

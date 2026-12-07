@@ -137,6 +137,8 @@ templates:
       - i need a preview of an rclone sync
       - dry run, copy and delete nothing
       - check what a mirror would delete before running it
+      - with rclone, dry run a sync from {SRC} to {DEST}
+      - show what an rclone mirror into {DEST} would delete, change nothing
     vars:
       - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
       - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}

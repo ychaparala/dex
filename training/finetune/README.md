@@ -95,7 +95,7 @@ checkpoint directory that already holds a run. Resume it or choose another `--ou
 the lowest loss on it, not simply the last one. The check set takes at most one pair per template, spread over the
 tools like `--subset`. Training pairs of the same template whose request shares half its words with a check request
 are dropped as well, as `nl2sh.py merge` does for the held-out slice, so the check set measures new phrasings, not
-recall. `--dev 300` holds out 300 pairs and drops another 202 from the current 5,400. `--dev` saves a checkpoint
+recall. `--dev 300` holds out 300 pairs and drops another 251 from the current 8,332. `--dev` saves a checkpoint
 at every epoch, so it can't be combined with `--save-steps`. The run prints each epoch's check set loss and writes
 the check set to `<out>-checkpoints/dev.jsonl`.
 
