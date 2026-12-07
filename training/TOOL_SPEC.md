@@ -82,8 +82,9 @@ templates:
 - Keep new intents well away from eval requests: none should share half its words with one. `lint` fails when a row
   an intent generates shares half its words (word-set Jaccard >= 0.5) with a held-out request of the same tool, since
   `merge` would drop that row from train. The held-out pin's own intent is exempt: it is held out whole. Older intents
-  whose rows are already in the committed parts are listed in `NEAR_DUPLICATE_GRANDFATHERED` until the next full rebuild
-  rewords them.
+  whose rows are already in the committed parts are listed in `NEAR_DUPLICATE_GRANDFATHERED`, each with the held-out
+  request it collided with, until the next full rebuild rewords them. The check covers word overlap only: a row with a
+  held-out pin's template and values is still dropped at merge however it is worded.
 
 ## The preferred command
 When several commands answer a request, the body is the preferred one. Its correct alternatives belong in the eval

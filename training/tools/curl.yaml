@@ -219,8 +219,8 @@ templates:
       - curl -O a release tarball
       - wget-style download with curl
       - curl -O {URL}
-      - save {URL} under the name the server gives it
-      - i need the file saved as the server names it
+      - save a download under the file name at the end of its url
+      - i need the file saved under the name in its url
       - keep the remote name, don't choose one
       - grab the release archive with curl
     vars:

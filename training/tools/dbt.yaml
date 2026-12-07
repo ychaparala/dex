@@ -419,7 +419,7 @@ templates:
   - run tests on all tables of source {SOURCE}
   - dbt test a source
   - check source data quality for {SOURCE}
-  - dbt test source:{SOURCE}
+  - dbt test with a source:{SOURCE} selector
   - how do i test the {SOURCE} source tables?
   - i need source data checked
   - a source, not a model

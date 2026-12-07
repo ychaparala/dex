@@ -635,7 +635,7 @@ templates:
       - print the emr cluster status
       - cluster state only
       - check if the cluster is ready
-      - emr cluster state {CLUSTER_ID}
+      - emr cluster state for {CLUSTER_ID} as plain text
       - is emr cluster {CLUSTER_ID} up yet?
       - i need just the cluster state
     vars:

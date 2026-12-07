@@ -438,9 +438,11 @@ def pair_fits(template: dict[str, Any], pair: dict[str, Any]) -> bool:
 
 
 def expand_template(
-    t: dict[str, Any], cfg: dict[str, Any], n_wanted: int, rng: random.Random
+    t: dict[str, Any], cfg: dict[str, Any], n_wanted: int, rng: random.Random,
+    pinned: Collection[tuple[int, str, str]] = (),
 ) -> list[dict[str, Any]]:
-    """Every intent once (defaults or a sample), then context variants and resampled values up to the budget."""
+    """Every intent once (defaults or a sample), then context variants and resampled values until n_wanted rows that
+    aren't eval pins (keyed by intent index, user prompt and command) exist."""
     vars_ = t.get("vars") or []
     defaults = {v["name"]: str(v["default"]) for v in vars_}
     samples = {v["name"]: [str(s) for s in v.get("samples") or []] for v in vars_}
@@ -448,8 +450,10 @@ def expand_template(
     pats = [re.compile(p) for p in cfg.get("destructive_patterns") or []]
     out: list[dict[str, Any]] = []
     seen: set[tuple[tuple[str, ...], str, str]] = set()
+    pins_made = 0
 
     def make(i: int, kind: str, pick: dict[str, str], facts: dict[str, list[str]]) -> None:
+        nonlocal pins_made
         values = dict(defaults)
         values.update(pick)
         text = INTENT_REF.sub(lambda m: values[m.group(1)], t["intents"][i])
@@ -461,6 +465,7 @@ def expand_template(
         if key in seen:
             return
         seen.add(key)
+        pins_made += (i, prompt.user(text, ctx_lines), cmd) in pinned
         out.append({"ctx": list(ctx_lines), "text": text, "cmd": cmd, "intent_idx": i, "kind": kind,
                     "destructive": bool(t.get("destructive")) or any(p.search(cmd) for p in pats),
                     "values": values, **({"context_facts": facts} if facts else {})})
@@ -487,11 +492,11 @@ def expand_template(
         make(i, "plain", sample_for(intent), {})
     order = list(range(len(t["intents"])))
     for _ in range(6):
-        if len(out) >= n_wanted:
+        if len(out) - pins_made >= n_wanted:
             break
         rng.shuffle(order)
         for i in order:
-            if len(out) >= n_wanted:
+            if len(out) - pins_made >= n_wanted:
                 break
             if ctxvars and rng.random() < 0.6:
                 ctx_variant(i)
@@ -943,7 +948,9 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
         if tid not in by_id:
             continue
         # a refill whose retained rows already fill the budget still adds the pinned rows it lacks
-        rows = expand_template(t, cfg, limits[tid], stable_rng(tid)) if counts[tid] < limits[tid] else []
+        template_pins = {pin_key(pin)[2:] for pin in pinned_rows[tid]}
+        rows = (expand_template(t, cfg, limits[tid], stable_rng(tid), template_pins)
+                if counts[tid] < limits[tid] else [])
         for p in rows:
             p.update(tool=name, template_id=tid)
         made = {pin_key(r) for r in rows}
@@ -1094,58 +1101,68 @@ def word_set(text: str) -> set[str]:
 
 # shortcut: phrasings from before #29 that trip heldout_near_duplicates but have rows in the committed parts, so
 # rewording them now would leave those rows stale. Reword them in the next full rebuild and delete this list.
-NEAR_DUPLICATE_GRANDFATHERED = {
-    ("airflow.variables.export", "dump variables to json"),
-    ("argo.cron.list", "show scheduled workflows in {NAMESPACE}"),
-    ("argo.submit", "submit workflow {FILE}"),
-    ("aws-data.athena.stop", "cancel athena query {QID}"),
-    ("aws-emr.cluster.master-dns", "get the master node dns of {CLUSTER_ID}"),
-    ("aws-emr.steps.add-hive", "run hive script {SCRIPT} as an emr step"),
-    ("aws-emr.steps.list-by-state", "list {STATE} steps on {CLUSTER_ID}"),
-    ("confluent.group.describe", "describe consumer group {GROUP}"),
-    ("confluent.topic.create_compacted", "create a compacted topic {TOPIC} in confluent cloud"),
-    ("csvkit.in2csv_excel", "turn an xlsx into a csv"),
-    ("dbt.run", "dbt run"),
-    ("dbt.run.select", "dbt run just {MODEL}"),
-    ("dbt.run.select.target", "run {MODEL} on target {TARGET}"),
-    ("dbt.run.threads", "run dbt with {THREADS} threads"),
-    ("dbt.source.freshness", "check source freshness"),
-    ("dbt.test", "dbt test"),
-    ("dbt.test.select", "test {MODEL}"),
-    ("duckdb.parquet.head", "peek at a parquet file"),
-    ("duckdb.parquet.metadata", "parquet metadata"),
-    ("gcloud.dataproc.jobs_list", "list active dataproc jobs in {REGION}"),
-    ("helm.repo.add", "helm repo add the airflow charts"),
-    ("kafka.server.start", "kafka-server-start with server.properties"),
-    ("kafka.topics.list", "kafka-topics list"),
-    ("meltano.state.get", "show state {STATE_ID}"),
-    ("rpk.topic.create", "create topic {TOPIC} with {PARTITIONS} partitions using rpk"),
-    ("rpk.topic.create_compacted", "create a compacted topic {TOPIC} with rpk"),
-    ("rpk.topic.delete", "rpk topic delete"),
-    ("rpk.topic.describe", "rpk topic describe"),
-    ("snowflake-cli.connection.list", "snow connection list"),
+NEAR_DUPLICATE_GRANDFATHERED = {  # (template id, phrasing, held-out request it collided with)
+    ("airflow.variables.export", "dump variables to json", "export variables to vars_backup.json"),
+    ("argo.cron.list", "show scheduled workflows in {NAMESPACE}", "show workflowtemplates in default"),
+    ("argo.submit", "submit workflow {FILE}", "lint workflow wf/hello-world.yaml"),
+    ("aws-data.athena.stop", "cancel athena query {QID}", "show full details of athena query 0f9e8d7c-6b5a-4321-9876-fedcba012345"),
+    ("aws-emr.cluster.master-dns", "get the master node dns of {CLUSTER_ID}", "private ip of the master node on j-3UN6WX5RRO2AG"),
+    ("aws-emr.cluster.terminate", "terminate emr cluster {CLUSTER_ID}", "list steps on emr cluster j-1K48ZPLW9HCBT"),
+    ("aws-emr.steps.add-hive", "run hive script {SCRIPT} as an emr step", "run shell script s3://acme-data/scripts/install_deps.sh from s3 as an emr step"),
+    ("aws-emr.steps.list-by-state", "list {STATE} steps on {CLUSTER_ID}", "list steps on emr cluster j-1K48ZPLW9HCBT"),
+    ("confluent.group.describe", "describe consumer group {GROUP}", "inspect consumer group etl-loader in confluent"),
+    ("confluent.topic.create_compacted", "create a compacted topic {TOPIC} in confluent cloud", "create topic payments with 24 partitions in confluent cloud"),
+    ("csvkit.in2csv_excel", "turn an xlsx into a csv", "turn a csv into pretty json"),
+    ("databricks.clusters.permanent_delete", "permanently delete cluster {CLUSTER_ID}", "clusters delete (terminate) 0123-456789-abcde123"),
+    ("databricks.clusters.terminate", "terminate cluster {CLUSTER_ID}", "clusters delete (terminate) 0123-456789-abcde123"),
+    ("dbt.run", "dbt run", "dbt run on ci"),
+    ("dbt.run.select", "dbt run just {MODEL}", "dbt test just int_order_items"),
+    ("dbt.run.select.target", "run {MODEL} on target {TARGET}", "dbt run on ci"),
+    ("dbt.run.threads", "run dbt with {THREADS} threads", "dbt run using 16 threads"),
+    ("dbt.source.freshness", "check source freshness", "check freshness of source stripe"),
+    ("dbt.test", "dbt test", "dbt test just int_order_items"),
+    ("dbt.test.select", "test {MODEL}", "dbt test just int_order_items"),
+    ("duckdb.parquet.head", "peek at a parquet file", "describe a parquet file"),
+    ("duckdb.parquet.metadata", "parquet metadata", "parquet file metadata created_by"),
+    ("gcloud.dataproc.jobs_list", "list active dataproc jobs in {REGION}", "list dataproc clusters in europe-west1"),
+    ("helm.repo.add", "helm repo add the airflow charts", "add the apache-airflow helm repo from https://charts.bitnami.com/bitnami"),
+    ("kafka.server.start", "kafka-server-start with server.properties", "start a kafka broker with config/broker.properties"),
+    ("kafka.topics.list", "kafka-topics list", "list kafka topics on localhost:29092"),
+    ("meltano.state.get", "show state {STATE_ID}", "run tap-postgres to target-snowflake ignoring saved state"),
+    ("rpk.topic.create", "create topic {TOPIC} with {PARTITIONS} partitions using rpk", "delete topic user-events with rpk"),
+    ("rpk.topic.create_compacted", "create a compacted topic {TOPIC} with rpk", "delete topic user-events with rpk"),
+    ("rpk.topic.create_compacted", "create a compacted topic {TOPIC} with rpk", "describe topic payments with rpk"),
+    ("rpk.topic.delete", "rpk topic delete", "delete topic user-events with rpk"),
+    ("rpk.topic.describe", "rpk topic describe", "describe topic payments with rpk"),
+    ("snowflake-cli.connection.list", "snow connection list", "snow connection test"),
 }
 
 
 def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
     """Phrasings whose generated rows merge would drop as a held-out request reworded, so they never train."""
-    path = DATA / "eval-heldout-pins.jsonl"
-    pins = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    pins = defaultdict(list)
+    for path in sorted(DATA.glob("eval*-pins.jsonl")):
+        for line in path.read_text().splitlines():
+            pin = json.loads(line)
+            pins[path.name].append(pin)
     errs = []
     for name, cfg in tools.items():
-        requests = [(pin, word_set(pin["text"])) for pin in pins if pin["tool"] == name]
+        requests = [(pin, word_set(pin["text"])) for pin in pins["eval-heldout-pins.jsonl"] if pin["tool"] == name]
         limits = budgets(cfg)
         for t in cfg["templates"] if requests else []:
             # a held-out pin's own phrasing is held out whole, which is intended
             own = {pin["intent_idx"] for pin, _ in requests if pin["template_id"] == t["id"]}
+            # generate the rows a build would: pins don't count against the budget
+            template_pins = {pin_key(pin)[2:] for file in pins.values() for pin in file
+                             if (pin["tool"], pin["template_id"]) == (name, t["id"])}
             hits: dict[int, tuple[str, str]] = {}
-            for row in expand_template(t, cfg, limits[t["id"]], stable_rng(t["id"])):
+            for row in expand_template(t, cfg, limits[t["id"]], stable_rng(t["id"]), template_pins):
+                i = row["intent_idx"]
                 words = word_set(row["text"])
                 for pin, held in requests:
-                    if (row["intent_idx"] not in own and (t["id"], t["intents"][row["intent_idx"]])
-                            not in NEAR_DUPLICATE_GRANDFATHERED
+                    if (i not in own and (t["id"], t["intents"][i], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
                             and len(words & held) >= NEAR_DUPLICATE * len(words | held)):
-                        hits.setdefault(row["intent_idx"], (row["text"], pin["text"]))
+                        hits.setdefault(i, (row["text"], pin["text"]))
             errs += [f"tools/{name}.yaml: {t['id']} intent {i} ({t['intents'][i]!r}): {text!r} is a near-duplicate "
                      f"of held-out request {held_text!r}; reword it" for i, (text, held_text) in sorted(hits.items())]
     return errs

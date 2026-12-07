@@ -49,7 +49,7 @@ templates:
   - install the kafka command line tools from the apache tarball
   - get the kafka binaries so i have kafka-topics.sh
   - fetch the kafka release archive and extract it
-  - kafka release {KAFKA_VERSION} tarball from the apache archive
+  - fetch the kafka {KAFKA_VERSION} tarball from the apache archive and extract it
   - how do i get the apache kafka shell scripts on my machine?
   - i need kafka-topics.sh installed
   - the apache tarball, not docker

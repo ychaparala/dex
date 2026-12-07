@@ -263,8 +263,10 @@ Eval has two slices, scored separately.
 template, same values), and every row of the same tool whose request shares at least half its words with a held-out
 request (word-set Jaccard >= 0.5), after prompt deduplication so train only loses rows. It then fails if any train answer equals
 a held-out reference or alternate after `normalize`, or would score as a SEMANTIC match for it (`check_no_leak`).
-`lint` fails earlier, on the tool configs, when a phrasing would generate a row that this merge filter drops, so
-new phrasings don't lose rows silently.
+`lint` fails earlier, on the tool configs, when a phrasing would generate a row that shares half its words with a
+held-out request, so new phrasings don't lose rows silently to that word-overlap filter. It checks only that lexical
+(Jaccard) overlap. The instance filter still drops any row with the same template and values as a held-out pin, and
+no rewording avoids that: on the committed parts it drops 18 rows that no other filter would.
 
 **Release gates use the held-out slice**: quote its normalized and SEMANTIC rates with their intervals and both
 unsafe-miss counts, with the slice file's hash from the report. The seen slice and the combined line are for

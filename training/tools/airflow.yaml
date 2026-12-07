@@ -958,7 +958,7 @@ templates:
   - what is {OPTION} set to in airflow config
   - read one airflow setting
   - show an airflow config option
-  - airflow config get-value {SECTION} {OPTION}
+  - show the effective {SECTION} {OPTION} setting in airflow
   - what's {OPTION} set to in the {SECTION} section?
   - i need one airflow config value
   - one value, not a section

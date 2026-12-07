@@ -594,6 +594,25 @@ def test_refill_keeps_pins_outside_the_budget(
     assert _part_texts(tmp_path) == ["one A", "two A", "pin A", "pin B"]
 
 
+def test_a_sampled_pin_does_not_use_up_the_budget(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {})
+    template = cfg["templates"][0]
+    template["vars"][0]["samples"] = ["A", "C"]
+    cfg["target_pairs"] = 4
+    # pin the `pin {X}` row the sampler itself generates, so it collides with a sampled candidate
+    sampled = nl2sh.expand_template(template, cfg, 4, nl2sh.stable_rng("toy.echo"))
+    pin = next(row for row in sampled if row["intent_idx"] == 2)
+    pin_row = _toy_row(template, 2, pin["values"]["X"])
+    (tmp_path / "eval-pins.jsonl").write_text(json.dumps(pin_row) + "\n")
+    for _ in range(2):  # a refill into an empty cache, then one that keeps the earlier part
+        nl2sh.build_part("toy", cfg, val, refill=True)
+        texts = _part_texts(tmp_path)
+        assert pin_row["text"] in texts
+        assert len(texts) - 1 == 4, texts
+
+
 def test_refill_drops_an_ordinary_row_that_hides_a_pin(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -619,9 +638,10 @@ def test_refill_drops_an_ordinary_row_that_hides_a_pin(
 def test_build_part_rejects_two_pins_of_one_instance(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    cfg, val = _pin_tool(
-        monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"], "eval-heldout-pins.jsonl": ["B"]}
-    )
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"]})
+    # another phrasing (intent 0) of the same template with the same values is the same instance
+    other = _toy_row(cfg["templates"][0], 0, "B")
+    (tmp_path / "eval-heldout-pins.jsonl").write_text(json.dumps(other) + "\n")
     with pytest.raises(
         ValueError, match=re.escape("eval-pins.jsonl:1 and eval-heldout-pins.jsonl:1 pin the same")
     ):
@@ -638,6 +658,12 @@ def test_lint_flags_phrasings_near_a_heldout_request(
     template["vars"][0]["samples"] = ["B"]
     errs = nl2sh.heldout_near_duplicates({"toy": cfg})
     assert len(errs) == 1 and "toy.echo intent 3 ('pin {X} now')" in errs[0], errs
+    # grandfathering exempts a phrasing only from the held-out request it collided with
+    entry = ("toy.echo", "pin {X} now")
+    monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "another request")})
+    assert len(nl2sh.heldout_near_duplicates({"toy": cfg})) == 1
+    monkeypatch.setattr(nl2sh, "NEAR_DUPLICATE_GRANDFATHERED", {(*entry, "pin B")})
+    assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
     template["intents"][3] = "echo the value {X} back to me"
     assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
 
