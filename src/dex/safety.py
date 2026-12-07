@@ -17,7 +17,8 @@ from __future__ import annotations
 
 import re
 import shlex
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
+from functools import lru_cache
 
 # A command word starts the line or follows a separator, a quote, sudo, env or a path.
 _START = r"(?:^|[\s;&|(`\"'])(?:sudo\s+|command\s+|exec\s+|env\s+)*(?:\\|/[\w./-]*/)?"
@@ -48,29 +49,224 @@ _REMOVE_SUBCOMMANDS = (
     r"|snow\s+stage\s+remove"
 )
 
-# Interpreters that run a downloaded file or a process substitution.
+# Interpreters that run a file or a process substitution.
 _RUNNERS = "sh|bash|zsh|python3?|perl|ruby|node"
-# The file curl or wget writes, in one scan of its arguments. wget -O, -o or
-# --output-document, and curl -o or --output, name it with a separate or attached value
-# (group 1 or 2), with a leading ./ dropped so `-o ./f` and `sh f` name the same file. curl
-# -O and --remote-name (group 3) save under the URL's last path segment (group 4), found
-# from its :// because that is cheaper to scan for than the start of a word. The run that
-# follows refers to the file as _SAVED.
-_VALUE = r"""[\"']?(?:\./)?([^\s;&|\"']+)"""
-_DOWNLOAD = (
-    rf"(?:wget\b(?={_ARGS}\s-(?:\w*?[oO]\s*|-output-document(?:=|\s+)){_VALUE})"
-    rf"|curl\b(?={_ARGS}\s-(?:(?:\w*?o\s*|-output(?:=|\s+)){_VALUE}"
-    r"|(\w*O|-remote-name(?:-all)?)(?=\s|$)))"
-    rf"(?(3)(?={_ARGS}(?:://|[\"']\w+://)[^\s;&|\"']*/([^\s/;&|\"'?#]+))))"
+# A command word in command position: at the start of the line or after a separator, a
+# quote or a brace, past sudo/command/exec/env and any directory. Unlike _START, a space
+# alone doesn't make a command position, so `ls bash <(...)` isn't a shell running it.
+_COMMAND = (
+    r"(?:^|[;&|(){}`\"'\n])\s*(?:(?:[\w.-]*/)*(?:sudo|command|exec|env|nohup)\s+)*(?:[\w.-]*/)*"
 )
-_SAVED = r"(?:\1|\2|\4)"
+
+# Download-then-run and rsync deletes are checked on shell words rather than with a
+# regex: a lookahead that captures a file name and looks for it again rescans the line
+# from every curl and turns quadratic or worse. The lexer below is one linear pass. It
+# keeps quoting (so "my data.json" is one word) and splits commands at ; & | ( ) and
+# newlines. A word that still holds a space or separator once unquoted (`bash -c '...'`,
+# `ssh host "..."`) is lexed again as commands of its own, down to _NESTING levels.
+_LEX = re.compile(
+    r"""(?P<sep>[;&|()\n])|(?P<space>[^\S\n]+)|\\\n|\\(?P<esc>.)|\\$"""
+    r"""|'(?P<single>[^']*)'?|"(?P<double>(?:[^"\\]|\\.)*)"?|(?P<bare>[^\s;&|()'"\\]+)""",
+    re.S,
+)
+_DOUBLE_ESCAPE = re.compile(r"""\\([\\"$`\n])""")
+_SPLITS = re.compile(r"[\s;&|()]")
+_NESTING = 3
+# Words that come before the command they run.
+_WRAPPERS = frozenset(
+    {"sudo", "doas", "command", "exec", "env", "nohup", "time", "nice", "!", "{",
+     "if", "then", "else", "elif", "while", "until", "do"}
+)  # fmt: skip
+_WRAPPER_VALUES = frozenset({"-u", "-g", "-h", "-p", "-C", "-D", "-r", "-t", "-U", "-T", "-S"})
+# Short options whose value follows (attached, or as the next word), and the output ones.
+_CURL_VALUES = frozenset("AbcCdDeEFHKmoPQrtTuUwxXyYz")
+_WGET_VALUES = frozenset("aABDeiIloOPQRtTUwX")
+_PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
+# Per interpreter: short-option letters that mean no script file follows (-c code), and
+# options that take the next word as their value.
+_INTERPRETERS: dict[str, tuple[str, frozenset[str]]] = {
+    "python": ("cm", frozenset({"-W", "-X", "-Q"})),
+    "perl": ("eE", frozenset({"-I", "-M", "-m"})),
+    "ruby": ("e", frozenset({"-I", "-r", "-C"})),
+    "node": ("ep", frozenset({"-r", "--require", "--import", "--loader", "--eval", "--print"})),
+}
+_SHELLS = frozenset({"sh", "bash", "zsh", "source", "."})
+_SHELL_VALUES = frozenset({"--rcfile", "--init-file"})
+_SYNC = re.compile(r"(?<!\w)r?sync(?!\w)")
+_SYNC_DELETE = re.compile(r"--(?:del(?:ete[\w-]*)?|remove-source-files)(?:=.*)?", re.S)
+
+
+@lru_cache(maxsize=32)
+def _lex(text: str) -> tuple[tuple[str, ...], ...]:
+    """Split a line into commands of unquoted words."""
+    commands: list[tuple[str, ...]] = []
+    words: list[str] = []
+    word: list[str] = []
+    quoted = False
+    for m in _LEX.finditer(text):
+        kind = m.lastgroup
+        if kind in ("sep", "space", None):
+            if m[0] in ("\\\n", "\\"):
+                continue
+            if word or quoted:
+                words.append("".join(word))
+                word, quoted = [], False
+            if kind == "sep" and words:
+                commands.append(tuple(words))
+                words = []
+        elif kind == "double":
+            word.append(_DOUBLE_ESCAPE.sub(lambda e: "" if e[1] == "\n" else e[1], m[kind]))
+            quoted = True
+        else:
+            word.append(m[kind])
+            quoted = quoted or kind == "single"
+    if word or quoted:
+        words.append("".join(word))
+    if words:
+        commands.append(tuple(words))
+    return tuple(commands)
+
+
+def _commands(text: str, depth: int = 0) -> Iterable[tuple[str, ...]]:
+    """Yield the line's commands in order, each nested command line before its host."""
+    for words in _lex(text):
+        if depth < _NESTING:
+            for word in words:
+                if _SPLITS.search(word):
+                    yield from _commands(word, depth + 1)
+        yield words
+
+
+def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
+    """Return the command word and its arguments, past assignments and wrappers."""
+    i, wrapped = 0, False
+    while i < len(words):
+        word = words[i]
+        if word in _WRAPPERS:
+            i, wrapped = i + 1, True
+        elif wrapped and word.startswith("-"):
+            i += 2 if word in _WRAPPER_VALUES else 1
+        elif _NAME.fullmatch(word):
+            i += 1
+        else:
+            return word, words[i + 1 :]
+    return "", ()
+
+
+def _plain(path: str) -> str:
+    """Drop leading ./ so `./f` and `f` compare equal."""
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
+def _url_name(url: str) -> str:
+    """The last segment of a URL's path, which curl -O saves under ('' if none)."""
+    url = url.split("#", 1)[0].split("?", 1)[0]
+    _, sep, rest = url.partition("://")
+    _, slash, path = (rest if sep else url).partition("/")
+    return path.rpartition("/")[2] if slash else ""
+
+
+def _saved(tool: str, args: tuple[str, ...]) -> set[str]:
+    """The files a curl or wget invocation writes."""
+    curl = tool == "curl"
+    values, output = (_CURL_VALUES, "o") if curl else (_WGET_VALUES, "O")
+    long_output = "--output" if curl else "--output-document"
+    files: list[str] = []
+    operands: list[str] = []
+    remote = False
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        after = args[i + 1] if i + 1 < len(args) else ""
+        i += 1
+        if arg.startswith("--"):
+            name, eq, value = arg.partition("=")
+            if name == long_output:
+                files.append(value if eq else after)
+                i += not eq
+            remote = remote or (curl and name in ("--remote-name", "--remote-name-all"))
+        elif arg.startswith("-") and len(arg) > 1:
+            for j, letter in enumerate(arg[1:], 2):
+                if letter in values:
+                    value = arg[j:] or after
+                    i += not arg[j:]
+                    if letter == output:
+                        files.append(value)
+                    break
+                remote = remote or (curl and letter == "O")
+        else:
+            operands.append(arg)
+    if remote:
+        files.extend(_url_name(url) for url in operands)
+    return {_plain(f) for f in files} - {"", "-"}
+
+
+def _script(name: str, args: tuple[str, ...]) -> str:
+    """The file an interpreter runs ('' if it runs none or isn't one)."""
+    tool = name.rpartition("/")[2]
+    shell = tool in _SHELLS
+    kind = "python" if _PYTHON.fullmatch(tool) else tool
+    if not shell and kind not in _INTERPRETERS:
+        return ""
+    stops, takes_value = ("", _SHELL_VALUES) if shell else _INTERPRETERS[kind]
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            return args[i + 1] if i + 1 < len(args) else ""
+        if len(arg) < 2 or arg[0] not in ("-+" if shell else "-"):
+            return arg
+        if arg in takes_value:
+            i += 2
+        elif arg.startswith("--"):
+            i += 1
+        elif any(letter in stops for letter in arg[1:]):
+            return ""
+        else:
+            # bash -o errexit, -O extglob, +o posix: a set or shopt option name follows.
+            i += 2 if shell and ("o" in arg or "O" in arg) else 1
+    return ""
+
+
+def _download_and_run(text: str) -> bool:
+    """Whether a file curl or wget wrote is run later in the line.
+
+    The run is the file as the command (`./f`, `/tmp/f`, also after chmod +x) or as the
+    script an interpreter in _RUNNERS, source or . is given. Names compare as whole
+    shell words, ignoring a leading ./.
+    """
+    saved: set[str] = set()
+    for words in _commands(text):
+        name, args = _invocation(words)
+        tool = name.rpartition("/")[2]
+        if tool in ("curl", "wget"):
+            saved |= _saved(tool, args)
+        elif saved and (_plain(name) in saved or _plain(_script(name, args)) in saved):
+            return True
+    return False
+
+
+def _sync_delete(text: str) -> bool:
+    """Whether an rsync or sync invocation passes a delete option."""
+    for words in _commands(text):
+        for i, word in enumerate(words):
+            if _SYNC.search(word):
+                if any(_SYNC_DELETE.fullmatch(arg) for arg in words[i + 1 :]):
+                    return True
+                break
+    return False
+
 
 # Each rule: a name for the warning, needles, and a pattern. A pattern is compiled and
 # run only when one of its needles is in the lowercased line, which keeps startup fast:
 # compiling every pattern up front costs about 5 ms on each request. Every match of a
 # pattern must contain one of its needles; tests/test_safety.py checks the rules
 # against every destructive pair in the training data.
-RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
+# A pattern may instead be a function of the line, for rules a regex can't check in
+# linear time.
+RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     # Files and the shell
     ("rm", ("rm",), rf"{_START}rm(?=\s|$)"),
     ("hdfs rm", ("-rm",), r"\s-rm(?:r|dir)?(?=\s)"),
@@ -89,32 +285,19 @@ RULES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("crontab -r", ("crontab",), r"\bcrontab\s+(?:-\w+\s+)*-r\b" rf"|\bcrontab\b{_ARGS}\s-\w*r\b"),
     ("kill", ("kill",), rf"{_START}(?:kill|pkill|killall)\b|\s--?kill\b"),
     ("pipe into a shell", ("|",), r"\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b"),
-    # The file curl or wget wrote runs later in the line: by an interpreter, as ./f, or
-    # after chmod +x. _DOWNLOAD captures the file, the lookahead after it requires the run.
-    (
-        "download and run",
-        ("curl", "wget"),
-        rf"\b{_DOWNLOAD}"
-        rf"(?={_ARGS}(?:&&|[;&|])\s*(?:chmod\s+\S+\s+[\"']?(?:\./)?{_SAVED}[\"']?\s*(?:&&|[;&|])\s*)?"
-        rf"(?:sudo\s+)?(?:(?:{_RUNNERS}|source|\.)\s+(?:-[\w-]+\s+)*)?"
-        rf"[\"']?(?:\./)?{_SAVED}(?![\w./-]))",
-    ),
+    ("download and run", ("curl", "wget"), _download_and_run),
     (
         "process substitution into a shell",
         ("<(",),
-        rf"(?:{_START}(?:{_RUNNERS}|source)|(?:^|[;&|(`\"'])\s*\.)"
-        r"(?:\s+-[\w-]+)*\s*(?:<\s*)?<\(\s*(?:curl|wget)\b",
+        rf"{_COMMAND}(?:{_RUNNERS}|source|\.)(?:\s+[-+][\w-]+)*\s*(?:<\s*)?<\(\s*(?:curl|wget)\b",
     ),
     (
         "command substitution into a shell",
         ("curl", "wget"),
-        rf"{_START}(?:sh|bash|zsh)\s+(?:-[\w-]+\s+)*-\w*c\s*[\"']?(?:\$\(|`)\s*(?:curl|wget)\b",
+        rf"{_COMMAND}(?:sh|bash|zsh)\s+(?:[-+][\w-]+\s+)*-(?=\w*c)(?>\w+)\s*[\"']?(?:\$\(|`)"
+        r"\s*(?:curl|wget)\b",
     ),
-    (
-        "sync --delete",
-        ("sync",),
-        r"\b(?:rsync|sync)\b.*\s--(?:del(?:ete[\w-]*)?|remove-source-files)(?=\s|=|$)",
-    ),
+    ("sync --delete", ("sync",), _sync_delete),
     (
         "rclone sync, move or delete",
         ("rclone",),
@@ -320,7 +503,7 @@ def check(
         name
         for name, needles, pattern in RULES
         if any(n in low for low in lows for n in needles)
-        and any(re.search(pattern, text) for text in texts)
+        and any(pattern(text) if callable(pattern) else re.search(pattern, text) for text in texts)
     ]
     if ">" in line and re.search(_REDIRECT, re.sub(_QUOTED, "Q", line)):
         hits.append("redirect")

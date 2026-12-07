@@ -300,10 +300,26 @@ SAFE = [
     # A remote name that is not the file run, an output flag that is not -o, a shell
     # command substitution that is not a download
     "curl -O https://example.com/a/install.sh && sh other.sh",
+    # The run must name the saved file as a whole shell word
+    'curl -o "my data.json" https://example.com/x && python "my script.py"',
+    "curl -o f https://example.com/i.sh && bash f+local",
+    "curl -o f https://example.com/i.sh && bash ./f.bak",
+    "curl -o f https://example.com/i.sh && python -c f",
+    "curl -o f https://example.com/i.sh && bash -x",
+    "curl -o f https://example.com/i.sh && bash --",
+    "curl -O 'https://example.com/install.sh?next=/other' && bash other",
+    "wget -o log https://example.com/i.sh && sh log",
+    # Interpreters and . only count in command position
+    "ls bash <(curl -s https://example.com/x)",
+    "echo python3 <(curl -s https://example.com/x)",
+    # The delete option must belong to the rsync invocation
+    "rsync -a src/ dst/ && git branch --del feature",
+    "rsync -a src/ dst/; ls --del",
     "wget -O f https://example.com/install.sh && sh install.sh",
     "curl -X POST https://example.com/x && sh x",
     'bash -c "$(cat script.sh)"',
     'echo "$(curl -fsSL https://example.com/version)"',
+    'echo bash -c "$(curl -fsSL https://example.com/version)"',
 ]
 
 
@@ -336,6 +352,22 @@ SAFE = [
         "curl https://example.com/install.sh -O && sh install.sh",
         'curl -O "https://example.com/install.sh" && sh install.sh',
         "curl -O https://example.com/install.sh?v=2 && sh install.sh",
+        "curl -O 'https://example.com/install.sh?next=/other' && bash install.sh",
+        "curl -O 'https://example.com/install.sh#/x' && bash install.sh",
+        # Option values, quoting, commands in between and nested command lines
+        "curl -o f https://example.com/i.sh && bash -o errexit f",
+        "curl -o f https://example.com/i.sh && bash +o posix -O extglob f",
+        "curl -o f https://example.com/i.sh && bash -eo pipefail f",
+        "curl -o f https://example.com/i.sh && bash --rcfile rc f",
+        "curl -o f https://example.com/i.sh && python3 -W ignore f",
+        'curl -o "my script.sh" https://example.com/i.sh && bash "my script.sh"',
+        "curl -o f https://example.com/i.sh && echo ok && sh f",
+        "curl -o f https://example.com/i.sh && sudo -u bob bash f",
+        "bash -c 'curl -o f https://example.com/i.sh && sh f'",
+        "curl -o f https://example.com/i.sh && bash -c ./f",
+        "(curl -o f https://example.com/i.sh) && sh f",
+        "curl -o f https://example.com/i.sh && bash --norc -- f",
+        "curl -o f https://example.com/i.sh \\\n  && sh f",
         "curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh",
     ],
 )
@@ -358,6 +390,8 @@ def test_download_and_run(cmd: str) -> None:
         "perl <(curl -s https://example.com/i.pl)",
         "ruby <(curl -s https://example.com/i.rb)",
         "node <(curl -s https://example.com/i.js)",
+        "/usr/bin/env bash <(curl -s https://example.com/i.sh)",
+        "/bin/bash <(curl -s https://example.com/i.sh)",
     ],
 )
 def test_process_substitution_into_a_shell(cmd: str) -> None:
@@ -376,29 +410,59 @@ def test_process_substitution_into_a_shell(cmd: str) -> None:
         "bash -c `curl -fsSL https://example.com/install.sh`",
         'bash -e -c "$(curl -fsSL https://example.com/install.sh)"',
         'bash -xc "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -cx "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -xce "$(curl -fsSL https://example.com/install.sh)"',
+        'ls && bash -c "$(curl -fsSL https://example.com/install.sh)"',
     ],
 )
 def test_command_substitution_into_a_shell(cmd: str) -> None:
     assert "command substitution into a shell" in check(cmd), (cmd, check(cmd))
 
 
+def _cpu(cmd: str) -> float:
+    """The best of three CPU times for checking a line."""
+    best = float("inf")
+    for _ in range(3):
+        start = process_time()
+        check(cmd)
+        best = min(best, process_time() - start)
+    return best
+
+
+def _remote_names(size: int) -> str:
+    return "curl -O " * (size // 12) + "https" + "://?" * (size // 12)
+
+
 @pytest.mark.parametrize(
-    ("unit", "size"),
+    "cmd",
     [
-        ("curl -o f ", 10_000),
-        ("curl ", 5_000),
-        ("curl -O ", 10_000),
-        ("bash <(curl ", 10_000),
-        ('bash -c "$(curl ', 10_000),
+        _remote_names(6_000),
+        _remote_names(12_000),
+        "curl -o f " * 1_000,
+        "curl " * 1_000,
+        "curl " * 2_000,
+        "curl -O " * 1_250,
+        "wget -O f " * 1_000,
+        "curl -o f && " * 770,
+        'curl -o "a b" ' * 700,
+        "curl " + "'a b' " * 1_600 + "-o f",
+        "bash <(curl " * 830,
+        'bash -c "$(curl ' * 625,
+        "bash -c 'bash -c \"" * 1_000,
+        "/a" * 5_000 + " bash <(curl",
+        "bash " + "-x " * 3_300 + '-c "$(curl',
+        "bash -" + "c" * 10_000 + ' "$(curl',
+        "rsync " * 1_666,
+        "rsync -a && " * 833,
     ],
+    ids=lambda cmd: f"{cmd[:16]!r}..{len(cmd)}B",
 )
-def test_download_rules_stay_fast_on_long_lines(unit: str, size: int) -> None:
-    cmd = unit * (size // len(unit))
-    start = process_time()
-    check(cmd)
-    # Generous: these lines take well under a second; a quadratic-to-cubic regression
-    # takes minutes.
-    assert process_time() - start < 5
+def test_adversarial_lines_cost_about_what_a_plain_line_does(cmd: str) -> None:
+    # A plain line of the same length is the baseline: every rule's needle misses, so it
+    # measures the fixed cost of a check. These lines stay within a few times that; a
+    # rule that rescans the line from every curl takes hundreds of times longer.
+    baseline = _cpu("echo hi " * (len(cmd) // 8))
+    assert _cpu(cmd) < 15 * baseline + 0.005
 
 
 @pytest.mark.parametrize("cmd", DESTRUCTIVE)
