@@ -235,3 +235,19 @@ data it cites. The revised note is titled "Answer with a CLI the user has".
 | IC6 | Most training intents for the alternative CLIs already name the tool (kcat 79%), so the model follows a named tool. | Fixed: the retry adds " with <alternative>" to the request, wording the training data already has, so no prompt or data change. |
 | IC7 | A context line would duplicate the `SOURCES` keywords. | Fixed: the context line is now an alternative; the retry needs no keywords. |
 | IC8 | The first draft's training plan was incomplete. | Fixed: the retry needs no retraining; the second answer goes through the same parse and safety checks. |
+
+## Review of background-context
+
+A reviewer with a fresh context read only the note `background-context.md` and the code, templates and data it
+cites. Counts are against main at ee02c76.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| BC1 | Every template but one sits at the row floor, so new background rows would push out the rows that teach copying a fact. | Fixed: facts are added to a share of existing plain and resampled rows; no new rows and no budget change. New rows are an alternative. |
+| BC2 | `load_eval`, `paired()` and the slice check key on the prompt, and the background prompt differs, so the comparison wouldn't pair. | Fixed: the background slices (124 seen, 60 held-out rows) are paired by eval row. |
+| BC3 | `semantic_match` treats every prompt token as stated, so a context line can flip a match by itself (`PROFILE=sandbox` passes bare and fails with an AWS region line). | Fixed: the comparison uses normalized match. |
+| BC4 | The per-source table had wrong counts. | Fixed: recounted (files 1,193/242, aws 640/32, kafka 450/44, airflow 404/24, snowflake 234/85, databricks 191/9, kubernetes 189/42, gcp 152/1, dbt 104/2). |
+| BC5 | Sources fire at very different rates: `files` on almost any request, `kafka` and `dbt` only with an environment variable. | Fixed: the share of rows per source follows its runtime rate, high for `files`, low for `kafka` and `dbt`. |
+| BC6 | `CTX["local_file"]` is empty, so file facts have no pool. | Fixed: file facts come from the template's own file samples, as context rows already do. |
+| BC7 | A rule that an added fact must not equal a value in the command is too broad; at runtime a named file is also in the listing. | Fixed: a fact may agree with the command; `hidden_values` already stops a fact from explaining a value the request doesn't give. |
+| BC8 | The step changing `pair_fits` and the leak checks isn't needed. | Fixed: they already re-render `render_context` and check `hidden_values`, so they stay as they are. |
