@@ -267,3 +267,19 @@ A reviewer with a fresh context read only the note `release-quant-q4_0.md`, the 
 | Q6 | The release GGUF is 314.46 MiB, not 312, and the 132-of-169 type count isn't in a committed result. | Fixed: sizes corrected (`Q4_0` about 271 MiB), and the gate run records the tensor dump. |
 | Q7 | The note didn't record the largest wheel. | Fixed: step 4 records the split plan's largest wheel for each candidate (today's is 93.74 MiB). |
 | Q8 | `IQ4_NL` is the same size and may keep `Q4_0`'s speed with less loss. | Fixed: both candidates are built and gated in the same run. |
+
+## Review of vendor-examples
+
+A reviewer with a fresh context read only the first draft (an `examples` command importing tldr-pages), `NOTICE`,
+the licence table in `training/README.md` and the snapshot code it cites.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| VE1 | `NOTICE` is a static file that `package_model.py` copies as is, so attribution can't be generated per row. | Fixed: one fixed CC BY block in `NOTICE` covers each CC BY source the data cites; no code change. |
+| VE2 | Existing gap: `NOTICE` lacks kubectl (kubernetes/website), azure (Microsoft Learn), gcloud (CC BY 4.0) and jq (CC BY 3.0), and the README table lists kubectl and gcloud as Apache-2.0. | Fixed: step 1 corrects both, before any new source. |
+| VE3 | CC BY has no share-alike, but tldr descriptions used as intents would need attribution and a change notice (CC BY 4.0 §3(a)) and go against `TOOL_SPEC.md`'s own-words rule. | Fixed: tldr descriptions aren't used as intents; intents are hand-written. |
+| VE4 | Example lists and descriptions used while writing shouldn't be committed. | Fixed: source text stays outside the repository; committed files hold commands, links and hand-written intents. |
+| VE5 | kubectl and helm are cobra CLIs, so the existing `snapshot` pipeline can save their examples. | Fixed: add them to `EXAMPLE_LICENSES` (and `COBRA_TOOLS` where missing). |
+| VE6 | tldr targets general use and has little for the core data-engineering tools. | Fixed: hand-written batches start with the `priority: core` tools; a tldr lister comes later, in its own note, only if finding commands proves to be the bottleneck. |
+| VE7 | #48 used AWS CLI examples, so the AWS CLI's own `NOTICE` may have to be carried (Apache-2.0 §4(d)). | Marked "confirm" for the maintainer, with whether command syntax alone triggers attribution. |
+| VE8 | A new `examples` command for every source is more code before knowing it helps. | Fixed: it is now an alternative. |
