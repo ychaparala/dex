@@ -939,6 +939,62 @@ def test_subcommand_headings_ignore_flags_and_prose() -> None:
     assert not nl2sh.HAS_SUBCOMMANDS.search("Run this tool to list available commands\n")
 
 
+ARGO_SUBMIT_HELP = """Submit a workflow
+
+Usage:
+  argo submit [FILE... | --from `kind/name] [flags]
+
+Examples:
+  # Submit multiple workflows from files:
+
+    argo submit my-wf.yaml
+
+  # Submit and wait for completion:
+
+    argo submit --wait my-wf.yaml
+
+Flags:
+      --wait   wait for the workflow to complete
+"""
+
+
+def test_help_examples_keeps_the_examples_section() -> None:
+    assert nl2sh.help_examples(ARGO_SUBMIT_HELP) == (
+        "# Submit multiple workflows from files:\n\n  argo submit my-wf.yaml\n\n"
+        "# Submit and wait for completion:\n\n  argo submit --wait my-wf.yaml"
+    )
+    assert nl2sh.help_examples("Usage:\n  argo version\n\nFlags:\n  --short\n") is None
+    assert nl2sh.help_examples("Examples:\n\nFlags:\n  --short\n") is None
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_cobra_tree_collects_examples(tmp_path: Path) -> None:
+    exe = tmp_path / "argo"
+    root_help = (
+        "Usage:\n  argo [command]\n\nAvailable Commands:\n  submit      Submit a workflow\n\n"
+        "Flags:\n  --help\n"
+    )
+    exe.write_text(
+        "#!/usr/bin/env bash\n"
+        f"if [ \"$1\" = submit ]; then cat <<'EOF'\n{ARGO_SUBMIT_HELP}EOF\n"
+        f"else cat <<'EOF'\n{root_help}EOF\nfi\n"
+    )
+    exe.chmod(0o755)
+    examples: dict[str, str] = {}
+
+    tree = nl2sh.cobra_tree(str(exe), tmp_path, examples=examples)
+
+    assert tree == {"argo": ["--help"], "argo submit": ["--wait"]}
+    assert list(examples) == ["argo submit"]
+    assert "argo submit --wait my-wf.yaml" in examples["argo submit"]
+    assert nl2sh.cobra_tree(str(exe), tmp_path) == tree
+
+
+def test_example_licenses_cover_only_cobra_tools() -> None:
+    assert set(nl2sh.EXAMPLE_LICENSES) <= set(nl2sh.COBRA_TOOLS)
+    assert "databricks" not in nl2sh.EXAMPLE_LICENSES
+
+
 def test_check_docs_rejects_local_file_urls(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

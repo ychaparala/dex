@@ -110,6 +110,11 @@ row's `alternates`, so they still score as right. In order:
   its environment, snapshots its command and flag tree, diffs that against the previous snapshot, re-hashes the doc pages
   in `sources:`, and rebuilds only that tool.
 
+- For a cobra CLI whose license allows reusing its help text (`EXAMPLE_LICENSES` in `nl2sh.py`, argo for now),
+  `snapshot` also saves each command's `Examples:` section to `snapshots/<tool>/<version>.examples.json`, with that
+  license. Turn an example into a template like any other source: keep the command syntax, write your own phrasings,
+  and list the source and its license under `sources:`.
+
 ## Install commands
 - `install:` tells dex how to put a missing CLI on PATH. When a command dex suggests uses a binary that isn't
   installed, dex prints the command unchanged and a hint on stderr (`duckdb not found, install with: brew install

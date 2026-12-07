@@ -11,6 +11,8 @@ sources:
     license: "Apache-2.0 (boto/botocore repo)"
   - url: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/index.html
     license: "vendor docs; facts only"
+  - url: https://github.com/aws/aws-cli/tree/develop/awscli/examples
+    license: "Apache-2.0 (aws/aws-cli repo); command syntax from the examples, phrasings our own"
 destructive_patterns:
   - '\baws s3 rm\b'
   - '\baws s3 rb\b'
@@ -539,3 +541,41 @@ templates:
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3
     verified: help
+  # ---------------- From the AWS CLI examples (Apache-2.0) ----------------
+  - id: aws-s3.s3api.list-object-versions
+    group: s3api
+    intents:
+      - list every version of objects under {PREFIX} in {BUCKET}
+      - show old versions of an s3 object
+      - aws s3api list-object-versions
+      - s3 object versions
+      - s3api versions for a prefix
+      - which versions of {PREFIX} does the bucket keep?
+      - i need the version ids for an s3 key
+      - versions, not just the current object
+      - someone overwrote the file, find its earlier versions
+    vars:
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
+      - {name: PREFIX, default: index.html, samples: [exports/orders.csv, config/settings.json]}
+    body: aws s3api list-object-versions --bucket "$BUCKET" --prefix "$PREFIX"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/s3api/list-object-versions.rst
+    verified: docs
+  - id: aws-s3.s3api.get-bucket-lifecycle-configuration
+    group: s3api
+    intents:
+      - show the lifecycle rules of bucket {BUCKET}
+      - which s3 lifecycle rules expire or move objects
+      - aws s3api get-bucket-lifecycle-configuration
+      - bucket lifecycle config
+      - s3 lifecycle rules for {BUCKET}
+      - how long does {BUCKET} keep objects before expiring them?
+      - i need a bucket's lifecycle policy
+      - lifecycle rules, not the bucket policy
+      - files keep disappearing from the bucket, check the lifecycle rules
+    vars:
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
+    body: aws s3api get-bucket-lifecycle-configuration --bucket "$BUCKET"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/s3api/get-bucket-lifecycle-configuration.rst
+    verified: docs
