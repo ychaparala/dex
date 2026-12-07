@@ -336,7 +336,10 @@ def test_no_embedding_tensor(tmp_path: Path) -> None:
 
 
 def _corrupt(good: bytes) -> dict[str, bytes]:
+    """Broken copies of ``good``, a GGUF whose only tensor is ``token_embd.weight``."""
     huge = struct.pack("<Q", 2**63)
+    entry = good.index(_s("token_embd.weight"))
+    table = entry + len(_s("token_embd.weight")) + 4 + 8 + 4 + 8  # 1 dim, type, offset
     return {
         "empty": b"",
         "magic": b"GGML" + good[4:],
@@ -359,6 +362,8 @@ def _corrupt(good: bytes) -> dict[str, bytes]:
             _s("token_embd.weight") + struct.pack("<I", 1),
             _s("token_embd.weight") + struct.pack("<I", 2**31),
         ),
+        "tensor table ends after token_embd": good[:8] + struct.pack("<Q", 2) + good[16:table],
+        "token_embd twice": good[:8] + struct.pack("<Q", 2) + good[16:table] + good[entry:table],
         "unknown ggml type": good.replace(
             _s("token_embd.weight") + struct.pack("<IQI", 1, 2048, 2),
             _s("token_embd.weight") + struct.pack("<IQI", 1, 2048, 31),
@@ -384,17 +389,88 @@ def _corrupt(good: bytes) -> dict[str, bytes]:
         "nested array",
         "bad value type",
         "too many dims",
+        "tensor table ends after token_embd",
+        "token_embd twice",
         "unknown ggml type",
         "garbage",
     ],
 )
 def test_bad_headers_fail_cleanly(tmp_path: Path, case: str) -> None:
-    good = tiny_gguf(tmp_path / "good.gguf", (9,)).read_bytes()
+    good = tiny_gguf(tmp_path / "good.gguf", ()).read_bytes()
+    assert pm.embedding_type(tmp_path / "good.gguf") == "q4_0"
     cases = _corrupt(good)
-    assert len(cases) == 16
+    assert len(cases) == 18
     body = cases[case]
     assert body != good
     bad = tmp_path / "bad.gguf"
     bad.write_bytes(body)
     with pytest.raises(pm.PackageError):  # never MemoryError, struct.error or a hang
         pm.embedding_type(bad)
+
+
+def _sparse_gguf(path: Path) -> Path:
+    """A GGUF whose one metadata key declares 256 MiB, held as a hole in a sparse file."""
+    key = 256 * MIB
+    head = b"GGUF" + struct.pack("<IQQ", 3, 1, 1) + struct.pack("<Q", key)
+    with path.open("wb") as f:
+        f.write(head)
+        f.truncate(len(head) + key + 64)  # zeros after the key: a u8 value, an empty tensor
+    return path
+
+
+def test_huge_lengths_are_skipped_not_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    gguf = _sparse_gguf(tmp_path / "sparse.gguf")
+    sizes: list[int] = []
+    take = pm._Reader.take
+
+    def spy(self: Any, n: int) -> bytes:
+        sizes.append(n)
+        result: bytes = take(self, n)
+        return result
+
+    monkeypatch.setattr(pm._Reader, "take", spy)
+    with pytest.raises(pm.PackageError, match=r"no token_embd\.weight tensor"):
+        pm.embedding_type(gguf)
+    good = tiny_gguf(tmp_path / "good.gguf", (9, 9))
+    assert pm.embedding_type(good) == "q4_0"
+    assert max(sizes) == len("token_embd.weight")  # only fixed sizes and that one name
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_AS is enforced on Linux")
+def test_huge_lengths_fit_in_little_memory(tmp_path: Path) -> None:
+    gguf = _sparse_gguf(tmp_path / "sparse.gguf")
+    code = (
+        "import importlib.util, resource, sys\n"
+        "from pathlib import Path\n"
+        "spec = importlib.util.spec_from_file_location('pm', sys.argv[1])\n"
+        "pm = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(pm)\n"
+        "resource.setrlimit(resource.RLIMIT_AS, (96 * 2**20, 96 * 2**20))\n"
+        "try:\n"
+        "    pm.embedding_type(Path(sys.argv[2]))\n"
+        "except pm.PackageError as e:\n"
+        "    print(e)\n"
+    )
+    done = subprocess.run(  # nosec B603
+        [sys.executable, "-c", code, str(PACKAGE / "package_model.py"), str(gguf)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "no token_embd.weight tensor" in done.stdout
+
+
+def test_allow_embedding_type_once_and_not_empty(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gguf = tiny_gguf(tmp_path / "dex.gguf", (9,), embd="q8_0")
+    args = ["--gguf", str(gguf), "--version", "1.0", "--quant", "Q4_K_M", "--out", str(tmp_path)]
+    assert pm.main([*args, "--single", "--allow-embedding-type", ""]) == 1
+    assert "'' isn't a ggml type name" in capsys.readouterr().err
+    with pytest.raises(pm.PackageError, match="isn't a ggml type name"):
+        pm.build(gguf, "1.0", "Q4_K_M", tmp_path, allow_embedding="")
+    flag = ["--allow-embedding-type", "q8_0"]
+    with pytest.raises(SystemExit):
+        pm.main([*args, "--single", *flag, *flag])
+    assert "only once" in capsys.readouterr().err
+    assert not list(tmp_path.glob("*.whl"))

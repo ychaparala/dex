@@ -5,17 +5,22 @@ file limit for `dex-model`, the GGUF is split into parts under 100 MiB, one whee
 `dex-model-N`), which `dex-model` pins exactly (option E, N9). Wheels only, never an sdist. Nothing here uploads by
 itself.
 
-## Open: the current Q4_K_M can't be split under 100 MiB
+## The release model
 
-`llama-gguf-split` cuts only between tensors. In `dex-Q4_K_M.gguf` the tied token embedding (`token_embd`, 151,936 x
-896 at Q8_0) is one 144 MB tensor, so one part is always about 144 MB (`--dry-run --split-max-size 95M`: parts of 5,
-144, 94, 93 and 59 MB). `package_model.py` refuses to write any wheel then. Choices, for the maintainer (each changes
-the shipped model or the release path, so it needs a design note under the design gate):
+`llama-gguf-split` cuts only between tensors, and the standard Q4_K_M's tied token embedding is one 137.94 MiB tensor.
+The release GGUF is therefore Q4_K_M with a `q4_0` token embedding, which splits into wheels under 100 MiB
+([designs/model-under-pypi-limit.md](designs/model-under-pypi-limit.md)). Build it from the trained f16 GGUF:
 
-1. Quantize `token_embd` smaller (`llama-quantize --token-embedding-type q5_K`: about 94 MB), then re-run the eval.
-2. Release a small first `dex-model` (for example a tiny placeholder) so PyPI can grant the size increase, then ship
-   the single-file wheel (`--single`).
-3. A model under 100 MB (design §11.2 option C).
+```sh
+$LLAMA_CPP/build/bin/llama-quantize --token-embedding-type q4_0 \
+    training/outputs/dex-f16.gguf training/outputs/dex-release.gguf Q4_K_M
+```
+
+Before packaging, the model must pass the release gate in that note: evaluate `dex-release.gguf` itself on the
+held-out eval slice against the recorded threshold, and record every unsafe row's disposition. `package_model.py`
+refuses a GGUF whose token embedding isn't `q4_0` and writes the GGUF's SHA-256 into the manifest; the release report
+must show the same hash. The release notes record the `llama-quantize` command, the llama.cpp revision and
+`llama-gguf-split --version`.
 
 ## Build
 
@@ -38,10 +43,10 @@ with `llama-quantize --token-embedding-type q4_0 ... Q4_K_M`, or, for a file tha
 pass --allow-embedding-type q8_0
 ```
 
-Rebuild with `llama-quantize --token-embedding-type q4_0 training/outputs/dex-f16.gguf
-training/outputs/dex-release.gguf Q4_K_M`. `--allow-embedding-type TYPE` accepts exactly one other type, only for a
-differently built file that passed the release gate itself; the release notes say why. The manifest records the type
-as `gguf.token_embd_type`, next to the full GGUF's `gguf.sha256`, which the release report must match.
+Rebuild it as in [The release model](#the-release-model). `--allow-embedding-type TYPE`, given once, accepts exactly
+one other type, only for a differently built file that passed the release gate itself; the release notes say why.
+The manifest records the type as `gguf.token_embd_type`, next to the full GGUF's `gguf.sha256`, which the release
+report must match.
 
 The build checks that merging the parts and splitting again gives the same parts byte for byte, that every wheel is
 under the limit (it builds in a staging directory and touches `--out` only when every wheel passes; split wheels

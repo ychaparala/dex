@@ -74,7 +74,11 @@ def sha256(path: Path) -> str:
 
 
 class _Reader:
-    """Little-endian reads that never ask for more bytes than the file has left."""
+    """Little-endian header reads, never past the file's end.
+
+    Only fixed sizes and one tensor name are ever read (at most 17 bytes); every other string
+    is skipped with a seek, so a huge declared length can't make a huge allocation.
+    """
 
     def __init__(self, f: BinaryIO, size: int, path: Path) -> None:
         self.f, self.left, self.path = f, size, path
@@ -99,8 +103,13 @@ class _Reader:
         value: int = struct.unpack("<Q", self.take(8))[0]
         return value
 
-    def string(self) -> bytes:
-        return self.take(self.u64())
+    def is_string(self, text: bytes) -> bool:
+        """Read a string and return whether it's ``text``; read it only if the lengths match."""
+        n = self.u64()
+        if n != len(text):
+            self.skip(n)
+            return False
+        return self.take(n) == text
 
 
 def embedding_type(gguf: Path) -> str:
@@ -118,10 +127,11 @@ def embedding_type(gguf: Path) -> str:
             raise PackageError(f"{gguf}: GGUF version {version} isn't supported (2 or 3)")
         tensors, kvs = r.u64(), r.u64()
         for _ in range(kvs):
-            r.string()
+            r.skip(r.u64())  # the key
             kind = r.u32()
             count = 1
-            if kind == 9:  # array: element type and count, never nested
+            if kind == 9:  # array: element type and count; an array of arrays is refused below,
+                # as llama.cpp b12977's gguf.cpp refuses it when it loads the model
                 kind, count = r.u32(), r.u64()
             if kind == 8:
                 for _ in range(count):  # bounded: each string costs at least 8 bytes
@@ -130,19 +140,24 @@ def embedding_type(gguf: Path) -> str:
                 r.skip(count * GGUF_SIZES[kind])
             else:
                 raise PackageError(f"{gguf} isn't a GGUF: metadata value type {kind}")
-        for _ in range(tensors):
-            name = r.string()
+        found: str | None = None
+        for _ in range(tensors):  # the whole table: a truncated one isn't a model
+            embedding = r.is_string(EMBEDDING.encode())
             dims = r.u32()
             if dims > 4:  # GGML_MAX_DIMS
                 raise PackageError(f"{gguf} isn't a GGUF: a tensor with {dims} dimensions")
             r.skip(8 * dims)
             kind = r.u32()
             r.skip(8)  # offset
-            if name == EMBEDDING.encode():
+            if embedding:
+                if found:
+                    raise PackageError(f"{gguf} isn't a GGUF: {EMBEDDING} twice")
                 if kind not in GGML_TYPES:
                     raise PackageError(f"{gguf}: {EMBEDDING} has unknown ggml type {kind}")
-                return GGML_TYPES[kind]
-    raise PackageError(f"{gguf} has no {EMBEDDING} tensor")
+                found = GGML_TYPES[kind]
+    if not found:
+        raise PackageError(f"{gguf} has no {EMBEDDING} tensor")
+    return found
 
 
 def check_embedding(gguf: Path, allow: str | None = None) -> str:
@@ -290,7 +305,9 @@ def build(
             f"split wheels must stay under PyPI's default {PYPI_LIMIT_MIB} MiB;"
             " a raised limit is only for --single"
         )
-    if allow_embedding and allow_embedding.lower() not in {t.lower() for t in GGML_TYPES.values()}:
+    if allow_embedding is not None and allow_embedding.lower() not in {
+        t.lower() for t in GGML_TYPES.values()
+    }:
         raise PackageError(f"{allow_embedding!r} isn't a ggml type name")
     embd = check_embedding(gguf, allow_embedding)
     out.mkdir(parents=True, exist_ok=True)
@@ -366,10 +383,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--allow-embedding-type",
         metavar="TYPE",
+        action="append",
         help=f"accept this token_embd type instead of {RELEASE_EMBEDDING}, for a file that"
         " passed the release gate itself",
     )
     args = ap.parse_args(argv)
+    allow = args.allow_embedding_type or [None]
+    if len(allow) > 1:
+        ap.error("--allow-embedding-type may be given only once")
     tool = None
     if not args.single:
         tool = (
@@ -388,7 +409,7 @@ def main(argv: list[str] | None = None) -> int:
             tool=tool,
             part_mb=args.part_mb,
             max_wheel_bytes=args.max_wheel_mib * MIB,
-            allow_embedding=args.allow_embedding_type,
+            allow_embedding=allow[0],
         )
     except (PackageError, subprocess.CalledProcessError, OSError) as e:
         print(f"package_model: {e}", file=sys.stderr)
