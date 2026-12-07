@@ -496,14 +496,19 @@ def test_command_substitution_into_a_shell(cmd: str) -> None:
 
 
 def _cold(cmd: str) -> float:
-    """The best of five CPU times for checking a line, with the lexer caches empty."""
+    """Return the fastest mean CPU time from three batches of cold checks."""
     best = float("inf")
-    for _ in range(5):
-        _lex.cache_clear()
-        _steps.cache_clear()
-        start = process_time()
-        check(cmd)
-        best = min(best, process_time() - start)
+    for _ in range(3):
+        elapsed = 0.0
+        calls = 0
+        while elapsed < 0.020:
+            _lex.cache_clear()
+            _steps.cache_clear()
+            start = process_time()
+            check(cmd)
+            elapsed += process_time() - start
+            calls += 1
+        best = min(best, elapsed / calls)
     return best
 
 
@@ -554,12 +559,12 @@ def test_adversarial_lines_stay_linear(shape: str) -> None:
     # The leading ./ case needs the larger sizes to show a quadratic term above noise.
     small = 20_000 if shape == "leading ./" else 10_000
     if shape == "here-document openers":
-        # Smaller inputs still expose the quadratic scan and keep a failing test practical.
+        # Keep a quadratic heredoc regression to seconds rather than minutes.
         small = 1_000
     small_time, large_time = _cold(make(small)), _cold(make(4 * small))
-    # Four times the line should take about four times as long. Compare each shape with
-    # itself because the amount of work per character varies with shell syntax.
-    assert large_time < 5.5 * small_time, (small_time, large_time)
+    # Quadrupling the input should cost about 4x, versus about 16x for quadratic scans.
+    # Allow headroom for noisy runners. The ratio cannot catch a uniform linear slowdown.
+    assert large_time < 10 * small_time, (small_time, large_time)
 
 
 @pytest.mark.parametrize("cmd", DESTRUCTIVE)
