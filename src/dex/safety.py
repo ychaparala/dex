@@ -431,15 +431,23 @@ def _run(tool: str, args: tuple[str, ...]) -> _Run | None:
     return _Run(operand, inline, not inline and (stdin or operand in ("", "-")))
 
 
-def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
-    """Return the command word and its arguments, past assignments and launchers."""
+def _invocation(
+    words: tuple[str, ...],
+) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """Return the command word, its arguments and the words that run.
+
+    The words that run are each launcher word, then the command word: a saved file can be
+    any of them (`./sudo`), so being a launcher never hides a word from that check.
+    """
+    chain: list[str] = []
     i = 0
     while i < len(words):
         word = words[i]
-        # A bare launcher name matches in any case (SUDO, Env); a path keeps its exact
-        # case, so a saved ./Sudo stays the command word for the download-and-run check.
-        launcher = _LAUNCHERS.get(_base(word) if "/" in word else word.lower())
+        # Launcher names match in any case, bare or as a path (SUDO, /usr/bin/Env): on a
+        # case-insensitive filesystem they run sudo and env.
+        launcher = _LAUNCHERS.get(_base(word).lower())
         if launcher is not None:
+            chain.append(word)
             values, operands = launcher
             i += 1
             while i < len(words) and words[i].startswith("-") and words[i] != "-":
@@ -451,20 +459,28 @@ def _invocation(words: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
         elif _NAME.fullmatch(word):
             i += 1
         else:
-            return word, words[i + 1 :]
-    return "", ()
+            chain.append(word)
+            return word, words[i + 1 :], tuple(chain)
+    return "", (), tuple(chain)
 
 
 class _Step:
     """A command that runs, with its command word, arguments and interpreter reading."""
 
-    __slots__ = ("args", "command", "name", "run", "tool")
+    __slots__ = ("args", "chain", "command", "name", "run", "tool")
 
     def __init__(
-        self, command: _Command, name: str, tool: str, args: tuple[str, ...], run: _Run | None
+        self,
+        command: _Command,
+        name: str,
+        tool: str,
+        args: tuple[str, ...],
+        run: _Run | None,
+        chain: tuple[str, ...],
     ) -> None:
         self.command = command
         self.name = name
+        self.chain = chain
         self.tool = tool
         self.args = args
         self.run = run
@@ -524,11 +540,11 @@ def _steps(text: str) -> tuple[_Step, ...]:
             if depth < _NESTING:
                 for sub in command.subs:
                     walk(sub, depth + 1)
-            name, args = _invocation(command.words)
+            name, args, chain = _invocation(command.words)
             # Command words match case-insensitively: macOS's default filesystem is
             # case-insensitive, so Curl and BASH run curl and bash.
             tool = _base(name).lower()
-            step = _Step(command, name, tool, args, _run(tool, args))
+            step = _Step(command, name, tool, args, _run(tool, args), chain)
             steps.append(step)
             if depth < _NESTING:
                 for executed in _executed(step):
@@ -602,15 +618,16 @@ def _download_and_run(text: str) -> bool:
     """
     saved: set[str] = set()
     for step in _steps(text):
-        if step.tool in ("curl", "wget"):
-            saved |= _saved(step.tool, step.args)
-        # The run check is independent of the downloader check: a capitalised file name
-        # lower-cases to a downloader tool and must still compare against the saved files.
+        # The run check is independent of the downloader and launcher readings: every
+        # word that runs (`./Curl`, `./sudo`, `PATH=.:$PATH Sudo`) compares, with its case,
+        # against the files saved by earlier steps.
         if saved and (
-            _plain(step.name) in saved
+            any(_plain(word) in saved for word in step.chain)
             or (step.run and not step.run.inline and _plain(step.run.operand) in saved)
         ):
             return True
+        if step.tool in ("curl", "wget"):
+            saved |= _saved(step.tool, step.args)
     return False
 
 

