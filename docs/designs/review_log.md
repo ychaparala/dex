@@ -162,3 +162,21 @@ package and dbt's docs upstream (the package was inspected as data, not run).
 | D5 | The note claimed dbt deprecates the `dbt-core` name; the cited page doesn't say so. | Fixed: claim removed; the OSS install page is cited for uv. |
 | D6 | Side effects were incomplete (tool env, link, cache, dependencies, managed Python). | Fixed: listed in "Side effects". |
 | D7 | Prefer a docs-only hint until v2 compatibility is settled. | The maintainer chose the dbt-oss offer (alternative 2). The docs-only hint stays recorded as alternative 1. |
+
+## Review of heldout-eval
+
+Codex reviewed PR #37 (head c5f2f3b) and the note `heldout-eval.md` together. Rows are one-based lines of the
+first version's `eval-heldout-pins.jsonl`.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| H1 | Semantic leak: held-out row 117 (`apply ddl/create_tables.sql to snowflake`, `CONN=default`) is a SEMANTIC match for train's `CONN=dev` answer, which the normalized-string check misses. | Fixed: `check_no_leak` also fails on any train answer that `score_answer` matches against a held-out reference or alternate for its request. A sound prefilter keeps merge fast: only answers with the same word skeleton are checked. It found only row 117, which is replaced. A test covers the renamed-variable case. |
+| H2 | Answerability: rows 3, 7 and 59 invent consequential values or contradict the request (rules 2 and 3). Audit all 133. | Fixed: a script rejects any value not named in the request or context, not a placeholder, and not a `default` connection or profile. Then every selected row was read by hand, and 32 templates that add unrequested limits, pagers, `--yes`, overwrite, deploy or auth modes, or invented queries, payloads, fields, branches or paths were excluded. 54 rows removed and 49 added; `training/results/heldout-eval.md` lists each with its reason. trino and mysql now have no rows, because every template defaults to an unnamed server or user. |
+| H3 | A held-out-only predictions file fails, because `score` always activates the seen slice. | Fixed: `score` scores exactly the slices the file covers. `--compare` fails when the two files cover different slices. |
+| H4 | Compatibility with PR #36: `score_predictions` gains a required `eval_path`, and each block should print its own slice's hash. Tests should not depend on hash lines. | Fixed: `score_predictions` takes the same `eval_path` keyword (used in its incomplete-run message) and each slice passes `DATA / EVAL_SLICES[label]`. The slice tests compare reports with hash lines stripped. A local merge with #36 was tested; see the PR. |
+| H5 | Train delta was 314 removals and 1 addition: kafka part row 175 entered train because held-out filtering ran before prompt deduplication. | Fixed: deduplication runs first, and a dropped held-out row keeps its dedup slot. Train now differs from main by 296 removals and no additions. A test covers a duplicate prompt that would have taken a dropped row's place. |
+| H6 | `--compare` paths should print as the user typed them (`./x` stays `./x`). | Fixed: paths print as given, in the blocks and the combined line. |
+| H7 | The results should say which tools' references have only `bash -n` evidence. | Fixed: listed in `results/heldout-eval.md`, "Validation evidence". |
+| H8 | The note should state explicit acceptance criteria: answerability, CLI validity, no scorer-level overlap. | Fixed: "Acceptance criteria" in the note and the results file; `merge` enforces validity and overlap. |
+| H9 | The note should say the held-out score measures new value combinations within known templates, not unseen command shapes, which would be a separate benchmark. | Fixed: "What the held-out score measures". |
+| H10 | Score reports should identify the exact slice files by hash. | Fixed with #36: each slice block prints its slice file's SHA-256 next to the predictions' SHA-256. The block header names the file, and the release gate quotes the hash. |

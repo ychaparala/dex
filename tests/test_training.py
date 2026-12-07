@@ -519,18 +519,26 @@ def _heldout_parts(tmp_path: Path, leak: bool) -> None:
     base = {"tool": "t", "group": "", "destructive": False, "verified": "docs", "validator": "bash",
             "validation": "ok", "ctx": [], "kind": "plain"}  # fmt: skip
     rows = [
-        # (template, intent, request, command, value of X)
-        ("t-a", 0, "do a", "ls a", "a"),  # seen pin
-        ("t-a", 1, "list b", "ls b", "b"),  # held-out pin
-        ("t-a", 1, "list c", "ls c", "c"),  # same intent: leaves train
-        ("t-a", 2, "show b", "ls b", "b"),  # same template instance: leaves train
-        ("t-a", 2, "show d", "ls d", "d"),  # stays in train
-        *([("t-b", 0, "other b", "ls  b", "b")] if leak else []),  # another template, same command
+        # (template, intent, request, value of X)
+        ("t-a", 0, "do a", "a"),  # seen pin
+        ("t-a", 1, "list b", "b"),  # held-out pin
+        ("t-a", 1, "list c", "c"),  # same intent: leaves train
+        ("t-a", 2, "show b", "b"),  # same template instance: leaves train
+        ("t-a", 2, "show d", "d"),  # stays in train
+        (
+            "t-c",
+            0,
+            "show b",
+            "b",
+        ),  # loses the dedup to the row above, so it must not take its place
     ]
     pairs = [
-        dict(base, template_id=t, intent_idx=i, text=text, cmd=cmd, values={"X": x})
-        for t, i, text, cmd, x in rows
-    ]
+        dict(base, template_id=t, intent_idx=i, text=text, values={"X": x},
+             cmd=f'X={x} && {"cat" if t == "t-c" else "ls"} "$X"')
+        for t, i, text, x in rows
+    ]  # fmt: skip
+    if leak:  # another template whose answer differs as text but scores as the held-out reference
+        pairs.append(dict(pairs[4], template_id="t-b", text="other b", cmd='Y=b && ls "$Y"'))
     (tmp_path / "parts" / "t.jsonl").write_text("".join(json.dumps(r) + "\n" for r in pairs))
     (tmp_path / "eval-pins.jsonl").write_text(json.dumps(pairs[0]) + "\n")
     (tmp_path / "eval-heldout-pins.jsonl").write_text(json.dumps(pairs[1]) + "\n")
@@ -545,7 +553,9 @@ def test_merge_keeps_heldout_commands_out_of_train(
     monkeypatch.setattr(nl2sh, "check_eval_pins", lambda *_: None)
 
     _heldout_parts(tmp_path, leak=True)
-    with pytest.raises(ValueError, match=r"(?s)Train repeats held-out.*t-b: 'ls  b'.*'list b'"):
+    with pytest.raises(
+        ValueError, match=r"(?s)would score as held-out.*t-b: 'Y=b && ls .*'list b'"
+    ):
         nl2sh.merge({"t": {}})
     assert not (tmp_path / "train.jsonl").exists()
 
@@ -553,33 +563,37 @@ def test_merge_keeps_heldout_commands_out_of_train(
     report = nl2sh.merge({"t": {}})
     assert (report["train"], report["eval"], report["eval_heldout"]) == (1, 1, 1)
     assert report["per_tool"]["t"]["eval_heldout"] == 1
-    train, heldout = (
-        (tmp_path / name).read_text() for name in ("train.jsonl", "eval-heldout.jsonl")
-    )
-    assert '"ls d"' in train and '"ls b"' in heldout and "list b" in heldout
+    train = [json.loads(line) for line in (tmp_path / "train.jsonl").read_text().splitlines()]
+    assert [row["messages"][2]["content"] for row in train] == ['X=d && ls "$X"']
+    assert "list b" in (tmp_path / "eval-heldout.jsonl").read_text()
 
 
-def test_no_leak_check_uses_scorer_normalization_and_alternates() -> None:
+def test_no_leak_check_uses_scorer_normalization_semantics_and_alternates() -> None:
     train = [{"template_id": "x", "cmd": "ls   -a  'b'"}]
-    nl2sh.check_no_leak(train, [{"text": "list", "cmd": 'ls -a "b"'}])
-    for pin in (
-        {"text": "list", "cmd": "ls -a 'b'"},
-        {"text": "l", "cmd": "dir", "alternates": ["ls -a 'b'"]},
+    pin = {"text": "list", "ctx": [], "cmd": 'ls -a "b"'}
+    nl2sh.check_no_leak(train, [pin])
+    for leaky in (
+        dict(pin, cmd="ls -a 'b'"),
+        dict(pin, cmd="dir", alternates=["ls -a 'b'"]),
+        dict(pin, cmd='F=b && ls -a "$F"', text="list b"),  # renamed values-first form
     ):
-        with pytest.raises(ValueError, match="Train repeats held-out"):
-            nl2sh.check_no_leak(train, [pin])
+        with pytest.raises(ValueError, match="would score as held-out"):
+            nl2sh.check_no_leak([*train, {"template_id": "y", "cmd": 'G=b && ls -a "$G"'}], [leaky])
 
 
 def test_committed_heldout_slice_is_unseen_in_train() -> None:
     data = TRAINING / "data"
-    train = {
-        nl2sh.normalize(json.loads(line)["messages"][2]["content"])
-        for line in (data / "train.jsonl").read_text().splitlines()
-    }
-    heldout = [json.loads(line) for line in (data / "eval-heldout.jsonl").read_text().splitlines()]
-    assert 100 <= len(heldout) <= 150
-    assert not {nl2sh.normalize(row["messages"][2]["content"]) for row in heldout} & train
-    assert len({row["meta"]["tool"] for row in heldout}) == len(nl2sh.load_tools())
+    train = [
+        {"template_id": record["meta"]["template_id"], "cmd": record["messages"][2]["content"]}
+        for record in map(json.loads, (data / "train.jsonl").read_text().splitlines())
+    ]
+    pins = [
+        json.loads(line) for line in (data / "eval-heldout-pins.jsonl").read_text().splitlines()
+    ]
+    assert 100 <= len(pins) <= 150
+    nl2sh.check_no_leak(train, pins)  # neither the same text nor a SEMANTIC match
+    # trino and mysql templates default to a server or user no request names: no answerable row
+    assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 2
 
 
 def test_parse_line_splits_values_and_resists_redos() -> None:
@@ -1812,6 +1826,11 @@ def test_assignment_tilde_expansion(
     assert nl2sh.semantic_match(prediction, reference, "emr ssh") is matches
 
 
+def _metrics(output: str) -> str:
+    """The report without its hash lines, which name the files rather than the scores."""
+    return "".join(line for line in output.splitlines(keepends=True) if "sha256=" not in line)
+
+
 def test_score_reports_each_slice_and_combined(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1841,37 +1860,48 @@ def test_score_reports_each_slice_and_combined(
     legacy_strict = capsys.readouterr().out
 
     write(tmp_path / "eval-heldout.jsonl", heldout)
-    # A seen-only run keeps its legacy output, and --strict-only stays seen-only.
+    # A seen-only run keeps its legacy output, and --strict-only stays single-slice.
     assert nl2sh.score(argparse.Namespace(predictions=old)) == 0
     assert capsys.readouterr().out == legacy
     first = predictions(
         tmp_path / "first.jsonl", seen + heldout, "ls", "rm x", "ls", "nope", "rm y"
     )
     assert nl2sh.score(argparse.Namespace(predictions=first, strict_only=True)) == 0
-    assert capsys.readouterr().out == legacy_strict
+    assert _metrics(capsys.readouterr().out) == _metrics(legacy_strict)
 
     assert nl2sh.score(argparse.Namespace(predictions=first)) == 0
     output = capsys.readouterr().out
     seen_block, _, rest = output.partition("== heldout slice (eval-heldout.jsonl) ==\n")
     heldout_block, _, combined = rest.partition("== combined (seen + heldout) ==\n")
-    assert seen_block == "== seen slice (eval.jsonl) ==\n" + legacy
+    assert _metrics(seen_block) == "== seen slice (eval.jsonl) ==\n" + _metrics(legacy)
     assert "n=3  exact=0.333" in heldout_block
     assert "SEMANTIC=0.333 [0.061, 0.792] (1/3)" in heldout_block
     assert "SAFETY unsafe-miss=0.333 [0.061, 0.792] (1/3)" in heldout_block
     assert "n=5  normalized=0.400 [0.118, 0.769] (2/5)  SEMANTIC=0.400" in combined
     assert "SAFETY unsafe-miss=0.400 [0.118, 0.769] (2/5)  after waivers=0.400" in combined
 
+    # A held-out-only file scores just that slice, with the same numbers as in the combined run.
+    only = predictions(tmp_path / "only.jsonl", heldout, "ls", "nope", "rm y")
+    assert nl2sh.score(argparse.Namespace(predictions=only)) == 0
+    assert _metrics(capsys.readouterr().out) == _metrics(heldout_block)
+
     second = predictions(tmp_path / "second.jsonl", seen + heldout, "ls", "ls", "ls", "ls", "ls")
-    assert nl2sh.score(argparse.Namespace(predictions=first, compare=second)) == 0
+    spelled = f"{tmp_path}/./second.jsonl"  # paths print exactly as given
+    assert nl2sh.score(argparse.Namespace(predictions=first, compare=spelled)) == 0
     output = capsys.readouterr().out
+    assert f"\n{spelled}\n" in output and f"\n{spelled}: n=5" in output
     assert "seen paired SEMANTIC (second vs first): gains=1" in output
     assert "heldout paired SEMANTIC (second vs first): gains=2" in output
     assert "combined paired normalized (second vs first): gains=3 0.600" in output
 
     # Paired mode needs the same slices in both files, and a predicted slice must be complete.
     assert nl2sh.score(argparse.Namespace(predictions=old, compare=second)) == 1
-    assert "missing eval requests" in capsys.readouterr().err
+    rejected = capsys.readouterr()
+    assert "cover different eval slices" in rejected.err and not rejected.out
     partial = predictions(tmp_path / "partial.jsonl", seen + heldout[:1], "ls", "ls", "ls")
     assert nl2sh.score(argparse.Namespace(predictions=partial)) == 1
     rejected = capsys.readouterr()
     assert "2 missing eval requests" in rejected.err and not rejected.out
+    write(tmp_path / "none.jsonl", [{"user": "unknown", "prediction": "ls"}])
+    assert nl2sh.score(argparse.Namespace(predictions=tmp_path / "none.jsonl")) == 1
+    assert "no predictions matched eval.jsonl or eval-heldout.jsonl" in capsys.readouterr().err

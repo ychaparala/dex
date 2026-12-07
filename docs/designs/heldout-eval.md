@@ -1,38 +1,64 @@
 # Held-out eval slice
 
-Status: written with the code (PR on `polly/heldout-eval`); needs the maintainer's approval and a fresh-context
-design review before merge.
+Status: written with the code (PR #37) and revised after the design review by Codex (see `review_log.md`,
+"Review of heldout-eval"). Needs the maintainer's approval before merge.
 
 ## Problem
 
 212 of the 228 eval reference commands appear verbatim in `training/data/train.jsonl` as the answer to another
-phrasing. The eval mostly measures recall, so it can't gate a release on generalization.
+phrasing (214 with a SEMANTIC match). The eval mostly measures recall, so it can't gate a release on
+generalization.
 
 ## What the user sees
 
 Nothing at runtime: dex's output, prompt, context lines, reads, side effects and dependencies are unchanged. The
-shipped model is trained on 313 fewer rows (5,420 instead of 5,733; every template keeps train rows). Maintainers
-get a second eval file and per-slice `score` output.
+shipped model is trained on 296 fewer rows (5,437 instead of 5,733), and every template keeps train rows.
+Maintainers get a second eval file and per-slice `score` output.
 
 ## Product rules touched
 
-Rule 9 (the prompt is a contract): the training format is unchanged; only which rows go to train changes. No other
-rule is touched.
+- Rule 9 (the prompt is a contract): the training format is unchanged; only which rows go to train changes.
+- Rules 2 and 3 shape the acceptance criteria below: a held-out reference does only what its request asks, and
+  values the request doesn't give stay placeholders.
+
+No other rule is touched.
+
+## What the held-out score measures
+
+The score for new value combinations within known templates. The model has seen each command shape with other
+values and must apply it to values the request names. It doesn't measure unseen command shapes (new subcommands or
+flags). That needs a separate benchmark, because a template held out whole is also lost from train.
+
+## Acceptance criteria for a held-out row
+
+1. **Answerable.** Every value in the reference is named in the request, shown in the context lines, a
+   `<placeholder>`, or the literal `default` for a connection or profile the context doesn't name. The command makes
+   no consequential choice the request didn't ask for (row limits, pagers, `--yes`, overwrite, deploy or auth mode,
+   invented queries, payloads, fields, branches or paths). Checked by a script for values and by hand for the rest.
+2. **Valid.** The pin matches a current part row with `ok` or `ok-some-versions` validation; `check_eval_pins`
+   enforces it at every merge.
+3. **No scorer-level overlap with train.** No train answer equals the reference after `normalize`, and none is a
+   SEMANTIC match (`score_answer`) for the reference and its request. `merge` fails otherwise (`check_no_leak`).
+4. **Train only loses rows.** Held-out rows are dropped after prompt deduplication, so no new row enters train.
 
 ## Design
 
-A pins file `data/eval-heldout-pins.jsonl` lists part rows; `merge` emits them to `data/eval-heldout.jsonl`, drops
-their intents, requests and template instances (template plus values) from train, and fails if a train answer
-still equals a held-out reference after the scorer's normalization. `eval.jsonl` stays as the "seen" slice.
-`predict` runs both; `score` reports each slice it finds in the predictions plus a combined line.
+- A pins file `data/eval-heldout-pins.jsonl` lists part rows, and `merge` emits them to `data/eval-heldout.jsonl`.
+- `merge` drops from train each held-out pin's intent, request text and template instance (template plus values),
+  then runs the no-leak check.
+- `eval.jsonl` stays as the "seen" slice.
+- `predict` runs both slices.
+- `score` scores exactly the slices a predictions file covers. Each block names its slice file, and after PR #36 each
+  block also prints that file's SHA-256 and the predictions' SHA-256, so a report identifies the exact slice files it
+  scored. A combined line follows. `--compare` requires both files to cover the same slices.
 
 ## Alternatives
 
 1. **Drop train rows whose command matches a current eval reference.** Keeps one eval, but removes 212 commands
    and most rows of templates without variables, so whole templates leave train. Rejected: shrinks train far more
    and changes what earlier reports measured.
-2. **Hold out whole templates.** The cleanest "unseen" test, but the model can't know a subcommand or flag it never
-   saw, so it measures the base model's prior, and every held-out template is lost from train. Rejected.
-3. **Hold out template instances (chosen).** The model has seen the command shape with other values and must
-   apply it to new values the request names. Costs about 2.4 train rows per eval row and keeps the old eval
-   comparable.
+2. **Hold out whole templates.** Tests unseen command shapes, but the model can't know a subcommand or flag it never
+   saw, so it mostly measures the base model's prior, and every held-out template is lost from train. Rejected for
+   this gate; it fits a separate benchmark.
+3. **Hold out template instances (chosen).** The model has seen the command shape with other values and must apply
+   it to new values the request names. Costs about 2.3 train rows per eval row and keeps the old eval comparable.

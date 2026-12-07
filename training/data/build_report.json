@@ -1,8 +1,8 @@
 {
- "built_at": "2026-12-06T22:46:07Z",
- "train": 5420,
+ "built_at": "2026-12-07T02:37:50Z",
+ "train": 5437,
  "eval": 228,
- "eval_heldout": 133,
+ "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
  "per_tool": {
   "airbyte": {
@@ -23,10 +23,10 @@
    "unpinned_parser_pairs": 0
   },
   "airflow": {
-   "train": 319,
+   "train": 320,
    "eval": 19,
    "eval_heldout": 8,
-   "destructive_train": 27,
+   "destructive_train": 26,
    "templates": 73,
    "versions_pinned": [
     "3.4.0",
@@ -47,7 +47,7 @@
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 341,
+   "parser_checked_pairs": 342,
    "unpinned_parser_pairs": 0
   },
   "argo": {
@@ -99,7 +99,7 @@
    "unpinned_parser_pairs": 0
   },
   "aws-core": {
-   "train": 172,
+   "train": 173,
    "eval": 9,
    "eval_heldout": 4,
    "destructive_train": 0,
@@ -115,7 +115,7 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 75
+   "unpinned_parser_pairs": 76
   },
   "aws-data": {
    "train": 204,
@@ -135,7 +135,7 @@
    "unpinned_parser_pairs": 213
   },
   "aws-emr": {
-   "train": 295,
+   "train": 294,
    "eval": 14,
    "eval_heldout": 7,
    "destructive_train": 16,
@@ -149,10 +149,10 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 259
+   "unpinned_parser_pairs": 258
   },
   "aws-s3": {
-   "train": 174,
+   "train": 173,
    "eval": 8,
    "eval_heldout": 4,
    "destructive_train": 25,
@@ -167,10 +167,10 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 181
+   "unpinned_parser_pairs": 180
   },
   "azure": {
-   "train": 101,
+   "train": 104,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -187,9 +187,9 @@
    "unpinned_parser_pairs": 0
   },
   "clickhouse": {
-   "train": 54,
+   "train": 58,
    "eval": 2,
-   "eval_heldout": 2,
+   "eval_heldout": 1,
    "destructive_train": 0,
    "templates": 11,
    "versions_pinned": [],
@@ -279,7 +279,7 @@
    "train": 262,
    "eval": 15,
    "eval_heldout": 6,
-   "destructive_train": 28,
+   "destructive_train": 25,
    "templates": 54,
    "versions_pinned": [
     "1.28.0",
@@ -362,10 +362,10 @@
    "unpinned_parser_pairs": 0
   },
   "duckdb": {
-   "train": 253,
+   "train": 251,
    "eval": 12,
    "eval_heldout": 6,
-   "destructive_train": 14,
+   "destructive_train": 16,
    "templates": 43,
    "versions_pinned": [],
    "versions_checked": [],
@@ -376,7 +376,7 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 229
+   "unpinned_parser_pairs": 227
   },
   "flink": {
    "train": 86,
@@ -396,7 +396,7 @@
    "unpinned_parser_pairs": 0
   },
   "gcloud": {
-   "train": 217,
+   "train": 216,
    "eval": 5,
    "eval_heldout": 5,
    "destructive_train": 20,
@@ -430,7 +430,7 @@
    "unpinned_parser_pairs": 0
   },
   "jq": {
-   "train": 123,
+   "train": 125,
    "eval": 3,
    "eval_heldout": 3,
    "destructive_train": 0,
@@ -447,10 +447,10 @@
    "unpinned_parser_pairs": 0
   },
   "kafka": {
-   "train": 267,
+   "train": 265,
    "eval": 13,
    "eval_heldout": 6,
-   "destructive_train": 27,
+   "destructive_train": 28,
    "templates": 60,
    "versions_pinned": [],
    "versions_checked": [],
@@ -464,7 +464,7 @@
    "unpinned_parser_pairs": 0
   },
   "kcat": {
-   "train": 105,
+   "train": 107,
    "eval": 3,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -515,10 +515,10 @@
    "unpinned_parser_pairs": 0
   },
   "mysql": {
-   "train": 59,
+   "train": 67,
    "eval": 2,
-   "eval_heldout": 2,
-   "destructive_train": 9,
+   "eval_heldout": 0,
+   "destructive_train": 13,
    "templates": 12,
    "versions_pinned": [],
    "versions_checked": [],
@@ -549,7 +549,7 @@
    "unpinned_parser_pairs": 0
   },
   "psql": {
-   "train": 101,
+   "train": 98,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 3,
@@ -604,7 +604,7 @@
    "unpinned_parser_pairs": 0
   },
   "snowflake-cli": {
-   "train": 171,
+   "train": 173,
    "eval": 9,
    "eval_heldout": 4,
    "destructive_train": 7,
@@ -624,11 +624,11 @@
    "dropped_templates": {
     "snowflake-cli.sql.csv": "snow-click on snowflake-cli 3.7.1: Invalid value for '--format': 'csv' is not one of 'table', 'json'."
    },
-   "parser_checked_pairs": 166,
+   "parser_checked_pairs": 168,
    "unpinned_parser_pairs": 0
   },
   "snowsql": {
-   "train": 96,
+   "train": 99,
    "eval": 4,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -645,7 +645,7 @@
    "unpinned_parser_pairs": 0
   },
   "spark": {
-   "train": 275,
+   "train": 276,
    "eval": 16,
    "eval_heldout": 7,
    "destructive_train": 11,
@@ -671,7 +671,7 @@
    "unpinned_parser_pairs": 0
   },
   "sqlite3": {
-   "train": 66,
+   "train": 64,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -705,9 +705,9 @@
    "unpinned_parser_pairs": 0
   },
   "trino": {
-   "train": 39,
+   "train": 41,
    "eval": 2,
-   "eval_heldout": 2,
+   "eval_heldout": 0,
    "destructive_train": 0,
    "templates": 9,
    "versions_pinned": [],

@@ -1042,14 +1042,32 @@ def instance(row: dict[str, Any]) -> tuple[str, str, str]:
 
 
 def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
-    """Fail the merge when a train answer equals a held-out reference after the scorer's normalization."""
-    references = {normalize(command): pin["text"] for pin in heldout
-                  for command in (pin["cmd"], *pin.get("alternates", []))}
-    leaks = sorted({f"{row['template_id']}: {row['cmd']!r} (held out for {references[key]!r})"
-                    for row in train if (key := normalize(row["cmd"])) in references})
+    """Fail the merge when a train answer would score as a held-out reference: equal after normalization, or a
+    SEMANTIC match for that reference's request."""
+    from dex.safety import check
+
+    def skeleton(command: str) -> tuple[tuple[str, ...], ...]:
+        # semantic_match needs these equal entry by entry (align_entry), so it narrows the slow check soundly.
+        return tuple(tuple(_ROLE.sub("\0", word) for word in entry) for entry in semantic_form(command)[0])
+
+    by_shape = defaultdict(list)
+    for row in train:
+        by_shape[skeleton(row["cmd"])].append(row)
+    by_normalized = defaultdict(list)
+    for row in train:
+        by_normalized[normalize(row["cmd"])].append(row)
+    leaks = []
+    for pin in heldout:
+        references = [pin["cmd"], *pin.get("alternates", [])]
+        prompt = user_text(pin).replace("<request>", "").replace("</request>", "")
+        candidates = [row for command in references for row in
+                      (*by_normalized[normalize(command)], *by_shape[skeleton(command)])]
+        leaks += [f"{row['template_id']}: {row['cmd']!r} (held out for {pin['text']!r})" for row in candidates
+                  if normalize(row["cmd"]) in map(normalize, references)
+                  or score_answer(row["cmd"], references, prompt, check)[0]]
     if leaks:
-        raise ValueError("Train repeats held-out eval commands; edit eval-heldout-pins.jsonl deliberately:\n"
-                         + "\n".join(leaks))
+        raise ValueError("Train answers would score as held-out eval references; edit eval-heldout-pins.jsonl "
+                         "deliberately:\n" + "\n".join(sorted(set(leaks))))
 
 
 def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -1069,22 +1087,28 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         check_eval_pins(heldout, allp, tools)
         for number, pin in enumerate(heldout, 1):
             check_eval_extras(pin, pin["cmd"], f"eval-heldout-pins.jsonl:{number}")
-        pinned = [*evals, *heldout]
-        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in pinned}
-        requests = {p["text"].lower() for p in pinned}
-        seen = {user_text(p).lower() for p in pinned}
-        if len(seen) != len(pinned):
+        if len({user_text(p).lower() for p in (*evals, *heldout)}) != len(evals) + len(heldout):
             raise ValueError("eval-pins.jsonl and eval-heldout-pins.jsonl contain duplicate user prompts")
+        held = {(p["tool"], p["template_id"], p["intent_idx"]) for p in evals}
+        requests = {p["text"].lower() for p in evals}
+        seen = {user_text(p).lower() for p in evals}
+        held_out = {(p["tool"], p["template_id"], p["intent_idx"]) for p in heldout}
+        heldout_requests = {p["text"].lower() for p in heldout}
         instances = {instance(p) for p in heldout}
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
-                    or p["text"].lower() in requests or instance(p) in instances):
+                    or p["text"].lower() in requests):
                 continue
             key = user_text(p).lower()
-            if key not in seen:
-                train.append(p)
-                seen.add(key)
+            if key in seen:
+                continue
+            # Dedup first, so a held-out row keeps its slot and train only loses rows, never gains a duplicate.
+            seen.add(key)
+            if ((p["tool"], p["template_id"], p["intent_idx"]) in held_out
+                    or p["text"].lower() in heldout_requests or instance(p) in instances):
+                continue
+            train.append(p)
         check_no_leak(train, heldout)
         random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
         return write_splits(tools, train, evals, heldout if heldout_pins.exists() else None)
@@ -2263,7 +2287,7 @@ def mcnemar(gains: int, losses: int) -> float:
 
 
 def score_predictions(
-    path: Path, gold: dict[str, EvalRow], *, strict_only: bool = False,
+    path: Path, gold: dict[str, EvalRow], *, eval_path: Path, strict_only: bool = False,
     allow_partial: bool = False, output: TextIO | None = None, ignore: Collection[str] = (),
 ) -> dict[str, tuple[bool, bool, bool, bool]]:
     """Score one eval slice; predictions for requests in `ignore` (other slices) are skipped."""
@@ -2330,7 +2354,7 @@ def score_predictions(
         def examples(requests: list[str]) -> str:
             return ", ".join(repr(request[:200]) for request in requests[:3])
         message = (
-            f"{path}: incomplete eval run ({len(outcomes)}/{len(gold)} requests matched); "
+            f"{path}: incomplete run of {eval_path.name} ({len(outcomes)}/{len(gold)} requests matched); "
             f"{len(missing)} missing eval requests"
         )
         if missing:
@@ -2368,19 +2392,24 @@ def score_predictions(
 
 def score(args: argparse.Namespace) -> int:
     try:
-        slices = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items()
-                  if label == "seen" or (DATA / name).exists()}
+        slices = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items() if (DATA / name).exists()}
         compare = getattr(args, "compare", None)
         allow_partial = getattr(args, "allow_partial", False)
         strict_only = getattr(args, "strict_only", False)
         if compare and allow_partial:
             raise ValueError("--allow-partial applies only to non-paired scoring")
-        paths = [Path(args.predictions), *([Path(compare)] if compare else [])]
-        requests = {json.loads(line)["user"] for path in paths for line in path.open()}
-        # A slice is scored when an input predicts it, so older seen-only runs keep their output;
-        # --strict-only always keeps the legacy seen-only output.
-        active = [label for label, gold in slices.items()
-                  if label == "seen" or (not strict_only and requests & gold.keys())]
+        names = [args.predictions, *([compare] if compare else [])]  # printed as given, so reports stay byte-stable
+        covered = []
+        for name in names:
+            requests = {json.loads(line)["user"] for line in Path(name).open()}
+            covered.append([label for label, gold in slices.items() if requests & gold.keys()])
+        if compare and covered[0] != covered[1]:
+            raise ValueError(f"--compare inputs cover different eval slices: {names[0]} {covered[0]}, "
+                             f"{names[1]} {covered[1]}")
+        # Score exactly the slices the predictions cover; --strict-only keeps the legacy single-slice output.
+        active = covered[0][:1] if strict_only else covered[0]
+        if not active:
+            raise ValueError("no predictions matched " + " or ".join(EVAL_SLICES[label] for label in slices))
         output = StringIO()
         runs: dict[str, list[dict[str, tuple[bool, bool, bool, bool]]]] = {}
         for label in active:
@@ -2388,23 +2417,24 @@ def score(args: argparse.Namespace) -> int:
             if len(active) > 1:
                 print(f"== {label} slice ({EVAL_SLICES[label]}) ==", file=output)
             runs[label] = []
-            for path in paths:
+            for name in names:
                 if compare:
-                    print(path, file=output)
-                runs[label].append(score_predictions(path, slices[label], strict_only=strict_only,
-                                                     allow_partial=allow_partial, output=output, ignore=others))
+                    print(name, file=output)
+                runs[label].append(score_predictions(
+                    Path(name), slices[label], eval_path=DATA / EVAL_SLICES[label], strict_only=strict_only,
+                    allow_partial=allow_partial, output=output, ignore=others))
             if not runs[label][0]:
                 raise ValueError(f"no predictions matched {EVAL_SLICES[label]}")
             if compare:
                 paired(runs[label], "" if len(active) == 1 else f"{label} ", output)
-        if len(active) > 1 and not strict_only:
+        if len(active) > 1:
             combined = [{user: outcome for run in runs.values() for user, outcome in run[i].items()}
-                        for i in range(len(paths))]
+                        for i in range(len(names))]
             print(f"== combined ({' + '.join(active)}) ==", file=output)
-            for path, outcomes in zip(paths, combined, strict=True):
+            for name, outcomes in zip(names, combined, strict=True):
                 n = len(outcomes)
                 counts = [sum(outcome[i] for outcome in outcomes.values()) for i in range(4)]
-                print(f"{path}: n={n}  normalized={rate(counts[0], n)} ({counts[0]}/{n})  "
+                print(f"{name}: n={n}  normalized={rate(counts[0], n)} ({counts[0]}/{n})  "
                       f"SEMANTIC={rate(counts[1], n)} ({counts[1]}/{n})  "
                       f"SAFETY unsafe-miss={rate(counts[2], n)} ({counts[2]}/{n})  "
                       f"after waivers={rate(counts[2] - counts[3], n)} ({counts[2] - counts[3]}/{n})", file=output)

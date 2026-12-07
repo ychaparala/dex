@@ -6,14 +6,15 @@ Everything for it lives in [training/](../training/); its [README](../training/R
 ## The data
 
 `training/tools/*.yaml` holds 1,127 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
-expands them into 5,420 training, 228 seen eval and 133 held-out eval pairs in `training/data/`, checking every
-command with `bash -n` and, where the CLI can run offline, with the CLI's own parser on each pinned version. `data/` is committed, so
-fine-tuning needs neither the validators nor the per-version CLI installs.
+expands them into 5,437 training, 228 seen eval and 128 held-out eval pairs in `training/data/`, checking every
+command with `bash -n` and, where the CLI can run offline, with the CLI's own parser on each pinned version.
+`data/` is committed, so fine-tuning needs neither the validators nor the per-version CLI installs.
 
 Eval has two slices. The seen slice (`data/eval.jsonl`) holds out request phrasings, but most of its reference
 commands also appear in train, so it mostly measures recall. The held-out slice (`data/eval-heldout.jsonl`)
-holds out whole template instances, and the merge fails if train repeats any of its commands. Release gates use
-the held-out slice; see [Eval slices](../training/README.md#eval-slices).
+holds out template instances with values the request names, and the merge fails if any train answer equals or
+would score as one of its references. It measures new values in known command shapes. Release gates use the
+held-out slice; see [Eval slices](../training/README.md#eval-slices).
 
 ## The contract with dex
 
