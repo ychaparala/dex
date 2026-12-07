@@ -2,7 +2,8 @@
 
 Status: the maintainer chose option 1 with a `q4_0` token embedding; the design review is in `review_log.md`
 ("Review of model-under-pypi-limit"). `training/package/package_model.py` builds either layout and refuses to write a
-wheel over its limit.
+wheel over its limit. On 2026-12-07 the maintainer set the gate's held-out semantic floor at 31.0470%, the lowest Wilson
+lower bound across run 3a's three seeds (`training/results/release-23c610f-seeds.md`).
 
 ## Problem
 

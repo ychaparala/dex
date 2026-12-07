@@ -1,6 +1,6 @@
 # Choosing the epoch with a check set
 
-Status: written with the code. Needs the maintainer's approval before merge.
+Status: approved by the maintainer on 2026-12-07. The next release run picks its epoch count this way.
 
 ## Problem
 

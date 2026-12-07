@@ -1,7 +1,7 @@
 # A faster release quantization: Q4_0 with a q4_0 token embedding
 
-Status: draft, revised after the design review (`review_log.md`, "Review of release-quant-q4_0"). Needs the
-maintainer's approval before any release changes. Nothing here changes the prompt, the training data or dex's code.
+Status: shelved by the maintainer on 2026-12-07. Plain Q4_0 failed the switch gate on all three seeds of run 3a
+(`training/results/release-23c610f-seeds.md`), so the release keeps Q4_K_M with a q4_0 token embedding. Nothing here changes the prompt, the training data or dex's code.
 
 ## Problem
 
