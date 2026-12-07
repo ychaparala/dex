@@ -27,6 +27,8 @@ sources:
     license: "Apache-2.0 (aws/aws-cli repo)"
   - url: https://github.com/boto/botocore/tree/develop/botocore/data
     license: "Apache-2.0 (boto/botocore repo)"
+  - url: https://github.com/aws/aws-cli/tree/develop/awscli/examples
+    license: "Apache-2.0 (aws/aws-cli repo); command syntax from the examples, phrasings our own"
 destructive_patterns:
   - '\baws lambda delete-function\b'
   - '\baws secretsmanager delete-secret\b'
@@ -659,3 +661,40 @@ templates:
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/ec2
     verified: help
+  # ---------------- From the AWS CLI examples (Apache-2.0) ----------------
+  - id: aws-core.lambda.list-event-source-mappings
+    group: lambda
+    intents:
+      - list event source mappings for lambda {FUNCTION}
+      - which queues or streams trigger this lambda
+      - aws lambda list-event-source-mappings
+      - lambda triggers
+      - lambda event sources for {FUNCTION}
+      - what feeds events into {FUNCTION}?
+      - i need the kinesis or sqs mappings of a function
+      - event source mappings, not the function config
+      - the lambda stopped getting records, check its mappings
+    vars:
+      - {name: FUNCTION, default: <function-name>, samples: [my-function, notify-slack, ingest-events]}
+    body: aws lambda list-event-source-mappings --function-name "$FUNCTION"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/lambda/list-event-source-mappings.rst
+    verified: docs
+  - id: aws-core.secretsmanager.list-secrets
+    group: secrets
+    intents:
+      - list secrets whose name contains {NAME}
+      - find a secret in secrets manager by name
+      - aws secretsmanager list-secrets with a name filter
+      - search secrets by name
+      - secretsmanager list-secrets {NAME}
+      - which secrets match {NAME}?
+      - i need the secret names that match a filter
+      - list secrets, don't read their values
+      - forgot the exact secret name, search for it
+    vars:
+      - {name: NAME, default: prod, samples: [redshift, snowflake, etl]}
+    body: aws secretsmanager list-secrets --filter Key=name,Values="$NAME"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/secretsmanager/list-secrets.rst
+    verified: docs

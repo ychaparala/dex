@@ -25,6 +25,8 @@ sources:
     license: "Apache-2.0 (aws/aws-cli repo)"
   - url: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/index.html
     license: "vendor docs; facts only"
+  - url: https://github.com/aws/aws-cli/tree/develop/awscli/examples
+    license: "Apache-2.0 (aws/aws-cli repo); command syntax from the examples, phrasings our own"
 destructive_patterns:
   - '\bstop-query-execution\b'
   - '\bstop-execution\b'
@@ -834,3 +836,151 @@ templates:
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/mwaa
     verified: help
+  # ---------------- From the AWS CLI examples (Apache-2.0) ----------------
+  - id: aws-data.athena.list-databases
+    group: athena
+    intents:
+      - list the databases athena can see
+      - which databases are in the athena data catalog
+      - athena list-databases
+      - show databases in AwsDataCatalog
+      - athena databases
+      - what databases does athena know about?
+      - i need the database names in the athena catalog
+      - athena databases, not glue jobs
+      - before writing a query, see which databases athena has
+    vars: []
+    body: aws athena list-databases --catalog-name AwsDataCatalog
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/athena/list-databases.rst
+    verified: docs
+  - id: aws-data.athena.list-table-metadata
+    group: athena
+    intents:
+      - list table metadata in athena database {DATABASE}
+      - show the columns and types of every table in an athena database
+      - athena list-table-metadata
+      - athena table metadata for {DATABASE}
+      - athena tables with their schemas
+      - how do i see table schemas in {DATABASE} through athena?
+      - i need table metadata for one athena database
+      - table metadata from athena, not glue
+      - check which partition keys the athena tables use
+    vars:
+      - {name: DATABASE, default: sampledb, samples: [geography, web_logs, analytics]}
+    body: aws athena list-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/athena/list-table-metadata.rst
+    verified: docs
+  - id: aws-data.athena.get-table-metadata
+    group: athena
+    intents:
+      - get athena metadata for table {TABLE} in {DATABASE}
+      - show one table's columns and partition keys in athena
+      - athena get-table-metadata
+      - athena table schema for {TABLE}
+      - describe a table through athena
+      - what columns does athena list for {TABLE}?
+      - i need one athena table's metadata
+      - one table's metadata, not the whole database
+      - the query fails on a column, check the table schema in athena
+    vars:
+      - {name: DATABASE, default: sampledb, samples: [geography, web_logs]}
+      - {name: TABLE, default: <table>, samples: [counties, page_views, orders]}
+    body: aws athena get-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE" --table-name "$TABLE"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/athena/get-table-metadata.rst
+    verified: docs
+  - id: aws-data.glue.get-job
+    group: glue
+    intents:
+      - show the definition of glue job {JOB_NAME}
+      - get a glue job's script location and settings
+      - aws glue get-job
+      - glue job config
+      - glue get-job {JOB_NAME}
+      - how is glue job {JOB_NAME} configured?
+      - i need the settings of one glue job
+      - the job's definition, not its runs
+      - check which worker type a glue job uses
+    vars:
+      - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, my-testing-job]}
+    body: aws glue get-job --job-name "$JOB_NAME"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/glue/get-job.rst
+    verified: docs
+  - id: aws-data.glue.batch-stop-job-run
+    group: glue
+    intents:
+      - stop run {RUN_ID} of glue job {JOB_NAME}
+      - stop a running glue job run
+      - aws glue batch-stop-job-run
+      - kill a glue job run
+      - glue stop job run
+      - how do i stop a glue run that's still going?
+      - i need glue run {RUN_ID} stopped
+      - stop one glue run, not the crawler
+      - the glue job is stuck, stop that run
+    vars:
+      - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, my-testing-job]}
+      - {name: RUN_ID, default: <job-run-id>, samples: [jr_0a1b2c3d4e5f60718293a4b5c6d7e8f9, jr_852f1de1f29fb62e]}
+    body: aws glue batch-stop-job-run --job-name "$JOB_NAME" --job-run-ids "$RUN_ID"
+    destructive: true
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/glue/batch-stop-job-run.rst
+    verified: docs
+  - id: aws-data.kinesis.list-shards
+    group: kinesis
+    intents:
+      - list the shards of kinesis stream {STREAM}
+      - show shard ids for a stream
+      - aws kinesis list-shards
+      - kinesis shards
+      - kinesis list-shards {STREAM}
+      - how many shards does {STREAM} have?
+      - i need the shard ids of a kinesis stream
+      - shards, not the stream summary
+      - before reading records, find the shard ids
+    vars:
+      - {name: STREAM, default: <stream-name>, samples: [samplestream, clickstream, orders-events]}
+    body: aws kinesis list-shards --stream-name "$STREAM"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/kinesis/list-shards.rst
+    verified: docs
+  - id: aws-data.kinesis.get-shard-iterator
+    group: kinesis
+    intents:
+      - get a shard iterator for {SHARD_ID} on {STREAM}
+      - start reading a kinesis shard from the latest record
+      - aws kinesis get-shard-iterator
+      - kinesis shard iterator
+      - kinesis iterator for one shard
+      - how do i get an iterator to read new records from a shard?
+      - i need a LATEST shard iterator
+      - an iterator, not the records themselves
+      - tail new events on a shard, get the iterator first
+    vars:
+      - {name: STREAM, default: <stream-name>, samples: [samplestream, clickstream]}
+      - {name: SHARD_ID, default: shardId-000000000000, samples: [shardId-000000000001, shardId-000000000003]}
+    body: aws kinesis get-shard-iterator --stream-name "$STREAM" --shard-id "$SHARD_ID" --shard-iterator-type LATEST --query ShardIterator --output text
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/kinesis/get-shard-iterator.rst
+    verified: docs
+  - id: aws-data.dynamodb.get-item
+    group: dynamodb
+    intents:
+      - get one item from dynamodb table {TABLE} by the key in {KEY_FILE}
+      - read a single dynamodb item by primary key
+      - aws dynamodb get-item
+      - fetch an item by key
+      - dynamodb get-item with a key file
+      - how do i look up one item in {TABLE}?
+      - i need a single row from dynamodb by its key
+      - one item by key, not a scan
+      - check what's stored for this key
+    vars:
+      - {name: TABLE, default: <table>, samples: [MusicCollection, user-sessions, orders]}
+      - {name: KEY_FILE, default: key.json, samples: [item_key.json, lookup.json], ctx: local_file}
+    body: aws dynamodb get-item --table-name "$TABLE" --key "file://$KEY_FILE"
+    destructive: false
+    source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/dynamodb/get-item.rst
+    verified: docs

@@ -33,6 +33,7 @@ import shutil
 import subprocess  # nosec B404  # offline validators and explicit setup commands need child processes
 import sys
 import tempfile
+import textwrap
 import time
 import urllib.request
 from collections import Counter, defaultdict
@@ -1465,10 +1466,31 @@ PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
            "airflow": ("airflow", "", "airflow"),
            "spark": ("spark", "", "spark-submit")}
 COBRA_TOOLS = {"databricks": "databricks", "confluent": "confluent", "astro": "astro", "argo": "argo", "rpk": "rpk"}
+# Cobra CLIs whose help text may be reused as training material, with the license that allows it. The others are
+# left out: the Databricks License limits use to Databricks services, the confluent CLI is under the Confluent
+# Community License, rpk under the Redpanda Community License, and astro adds the Commons Clause to Apache-2.0.
+EXAMPLE_LICENSES = {"argo": "Apache-2.0 (argoproj/argo-workflows)"}
 
 
-def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict[str, list[str]]:
-    """Walk a cobra CLI's help: 'Available Commands' sections give subcommands, 'Flags' sections give flags."""
+def help_examples(help_text: str) -> str | None:
+    """Return the dedented body of a cobra help page's 'Examples:' section, or None when it has none."""
+    m = re.search(r"(?m)^Examples?:[ \t]*\n", help_text)
+    if not m:
+        return None
+    lines = []
+    for line in help_text[m.end():].splitlines():
+        if line.strip() and not line[0].isspace():
+            break  # the next unindented heading ends the section
+        lines.append(line)
+    body = textwrap.dedent("\n".join(lines)).strip()
+    return body or None
+
+
+def cobra_tree(exe: str, home: Path, max_depth: int = 3,
+               examples: dict[str, str] | None = None) -> dict[str, list[str]]:
+    """Walk a cobra CLI's help: 'Available Commands' sections give subcommands, 'Flags' sections give flags.
+
+    When `examples` is given, each command's 'Examples:' section is stored in it under the command's name."""
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "NO_COLOR": "1"}
     out = {}
 
@@ -1477,7 +1499,10 @@ def cobra_tree(exe: str, home: Path, max_depth: int = 3) -> dict[str, list[str]]
         txt = r.stdout + r.stderr
         if r.returncode or usage_depth(txt) != len(path) + 1:
             return
-        out[" ".join([Path(exe).name] + path)] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
+        name = " ".join([Path(exe).name] + path)
+        out[name] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
+        if examples is not None and (example := help_examples(txt)):
+            examples[name] = example
         if len(path) >= max_depth:
             return
         subs = []
@@ -1503,7 +1528,12 @@ def snapshot_tool(name: str, cfg: dict[str, Any]) -> list[str]:
             continue
         if name in COBRA_TOOLS:
             home = Path(tempfile.mkdtemp(prefix="nl2sh-home-"))
-            tree = cobra_tree(str(b / COBRA_TOOLS[name]), home)
+            examples: dict[str, str] | None = {} if name in EXAMPLE_LICENSES else None
+            tree = cobra_tree(str(b / COBRA_TOOLS[name]), home, examples=examples)
+            if examples:
+                (SNAP / name).mkdir(parents=True, exist_ok=True)
+                (SNAP / name / f"{ver}.examples.json").write_text(json.dumps(
+                    {"license": EXAMPLE_LICENSES[name], "examples": examples}, indent=1, sort_keys=True))
         elif kind and kind[0] == "spark":
             r = subprocess.run([str(b / "spark-submit"), "--help"], capture_output=True, text=True, timeout=180)  # nosec B603  # runs the pinned Spark binary in help mode
             tree = {"spark-submit": sorted(set(re.findall(r"^\s+(--[a-z-]+)", r.stdout + r.stderr, re.M)))}
