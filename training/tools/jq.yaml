@@ -23,6 +23,11 @@ templates:
       - get the jq json tool
       - apt install jq
       - I need jq on this debian box
+      - apt jq
+      - how do i install jq on ubuntu?
+      - i need jq on this machine
+      - the jq package from apt, not yq
+      - the deploy script parses json, install jq first
     body: sudo apt-get install -y jq
     destructive: false
     source: https://jqlang.org/download/
@@ -35,6 +40,11 @@ templates:
       - jq version
       - check if jq is installed
       - print the jq version
+      - jq -V
+      - what jq version is installed?
+      - i need my jq version
+      - jq's version, not yq's
+      - check jq is new enough for --args
     body: jq --version
     destructive: false
     source: "local: jq --help"
@@ -48,6 +58,9 @@ templates:
       - show json nicely indented and colored
       - jq . a file
       - make a minified json readable
+      - jq . {FILE}
+      - i need {FILE} indented and colored
+      - pretty print, don't change any values
     vars:
       - {name: FILE, default: data.json, samples: [response.json, config.json, orders.json], ctx: local_file}
     body: jq . "$FILE"
@@ -62,6 +75,10 @@ templates:
       - read one value out of a json file
       - extract a nested key without quotes
       - jq -r a single field
+      - what is the {FIELD} value in {FILE}?
+      - i need the raw {FIELD} from a json object
+      - one field as plain text, not quoted json
+      - grab the name out of an api response for a script
     vars:
       - {name: FIELD, default: name, samples: [name, version, db.host, metadata.owner]}
       - {name: FILE, default: data.json, samples: [config.json, manifest.json, package.json], ctx: local_file}
@@ -77,6 +94,10 @@ templates:
       - pull one field out of each object in a json array
       - print all ids from a json list, one per line
       - map an array to just one attribute
+      - how do i list {FIELD} for every item in {FILE}?
+      - i need each element's {FIELD}, one per line
+      - one field from every element, not just the first
+      - collect all ids from a json array for a loop
     vars:
       - {name: FIELD, default: id, samples: [id, name, email, order_id]}
       - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
@@ -92,6 +113,11 @@ templates:
       - filter a json array by a field value
       - find records with status failed
       - jq select where field equals a string
+      - jq select {FIELD} == {VALUE}
+      - which records in {FILE} have {FIELD} equal to {VALUE}?
+      - i need the objects where {FIELD} is {VALUE}
+      - filter by a string match, not a number
+      - show only the failed jobs from the api dump
     vars:
       - {name: FIELD, default: status, samples: [status, country, state]}
       - {name: VALUE, default: failed, samples: [failed, shipped, US, RUNNING]}
@@ -108,6 +134,11 @@ templates:
       - filter json objects by a numeric threshold
       - which orders are above 100
       - jq numeric comparison select
+      - jq select {FIELD} > {MIN}
+      - which records have {FIELD} over {MIN}?
+      - i need ids where {FIELD} is above {MIN}
+      - numeric filter, not a string match
+      - find the big orders in the json export
     vars:
       - {name: FIELD, default: amount, samples: [amount, duration, rows]}
       - {name: MIN, default: "100", samples: ["0", "1000", "3600"]}
@@ -124,6 +155,11 @@ templates:
       - trim a json array down to a few fields
       - project selected keys from every record
       - jq map to a smaller object
+      - jq map id name amount
+      - how do i keep only id, name and amount in each record?
+      - i need a slimmer json array with three fields
+      - keep a few keys, don't delete one
+      - shrink the api response before sharing it
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, export.json], ctx: local_file}
     body: jq 'map({id, name, amount})' "$FILE"
@@ -138,6 +174,10 @@ templates:
       - count records in a json file
       - length of a json list
       - number of items returned by the api
+      - jq length {FILE}
+      - how many items does the json array in {FILE} have?
+      - count the elements, don't print them
+      - check the api returned the full page of results
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, response.json], ctx: local_file}
     body: jq 'length' "$FILE"
@@ -152,6 +192,11 @@ templates:
       - list the fields of a json object
       - show the schema-ish keys of the first element
       - jq keys of first item
+      - jq first record keys
+      - which fields does the first object in {FILE} have?
+      - i need the key names of a json record
+      - key names only, not values
+      - learn the shape of an unfamiliar json file
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, events.json], ctx: local_file}
     body: jq -c '.[0] | keys' "$FILE"
@@ -166,6 +211,10 @@ templates:
       - show all nested keys of a json config
       - flatten json paths to see the structure
       - what paths exist in this json
+      - jq leaf paths dotted
+      - i need every leaf key of a json config as a dotted path
+      - all paths, not just top level keys
+      - map out a deeply nested config before editing it
     vars:
       - {name: FILE, default: config.json, samples: [config.json, values.json, settings.json], ctx: local_file}
     body: jq -r 'paths(scalars) | map(tostring) | join(".")' "$FILE"
@@ -180,6 +229,11 @@ templates:
       - turn json records into csv rows with jq
       - export id, name and amount as csv to {OUT_FILE}
       - jq @csv
+      - json to csv
+      - how do i turn a json array into a csv file?
+      - i need {FILE} as csv in {OUT_FILE}
+      - write csv rows with id, name and amount, not ndjson
+      - make a spreadsheet-friendly file from the api json
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
       - {name: OUT_FILE, default: out.csv, samples: [orders.csv, users.csv]}
@@ -195,6 +249,11 @@ templates:
       - compact json output
       - strip whitespace from a json file
       - jq -c
+      - minify json
+      - how do i put a json file on one line?
+      - i need {FILE} compacted for a curl payload
+      - remove whitespace, don't change the structure
+      - squash pretty-printed json down to a single line
     vars:
       - {name: FILE, default: data.json, samples: [config.json, payload.json], ctx: local_file}
     body: jq -c . "$FILE"
@@ -209,6 +268,11 @@ templates:
       - write one record per line from {FILE}
       - json array to ndjson / jsonl
       - explode a json list into lines for bigquery load
+      - json array to jsonl
+      - how do i convert a json list to one object per line?
+      - i need {FILE} as newline-delimited json in {OUT_FILE}
+      - one record per line into a file, the opposite of slurp
+      - prep a json array for a bulk load that wants jsonl
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, export.json], ctx: local_file}
       - {name: OUT_FILE, default: out.ndjson, samples: [orders.ndjson, export.jsonl]}
@@ -224,6 +288,11 @@ templates:
       - slurp jsonl lines into an array
       - combine newline-delimited json into a list
       - jq -s
+      - jsonl to json array
+      - how do i merge newline-delimited json into one array?
+      - i need {FILE} wrapped in a single list
+      - slurp lines into an array, the opposite of exploding a list
+      - read a jsonl log as one json document
     vars:
       - {name: FILE, default: events.ndjson, samples: [events.ndjson, logs.jsonl], ctx: local_file}
     body: jq -s . "$FILE"
@@ -238,6 +307,10 @@ templates:
       - grep ndjson by level with jq
       - filter newline-delimited json records
       - show error events from a jsonl file
+      - jq -c level ERROR
+      - i need just the ERROR events from a jsonl log
+      - filter line by line, don't slurp the file
+      - pull the errors out of last night's json logs
     vars:
       - {name: FILE, default: events.ndjson, samples: [app.ndjson, events.jsonl], ctx: local_file}
     body: jq -c 'select(.level == "ERROR")' "$FILE"
@@ -252,6 +325,11 @@ templates:
       - group events by status and count them
       - how many rows per value of a field, with jq
       - jq group_by and length
+      - jq group_by {FIELD} count
+      - how many records are there per {FIELD} in {FILE}?
+      - i need counts grouped by {FIELD}
+      - counts per value, not a total
+      - see how events split by status
     vars:
       - {name: FIELD, default: status, samples: [status, level, country]}
       - {name: FILE, default: events.ndjson, samples: [events.ndjson, orders.jsonl], ctx: local_file}
@@ -267,6 +345,11 @@ templates:
       - total amount from a json list
       - add up a numeric field with jq
       - what's the total of all amounts
+      - jq add {FIELD}
+      - what is the total of {FIELD} across {FILE}?
+      - i need the sum of a numeric json field
+      - one total, not a per group count
+      - add up all order amounts in the export
     vars:
       - {name: FIELD, default: amount, samples: [amount, bytes, rows]}
       - {name: FILE, default: data.json, samples: [orders.json, usage.json], ctx: local_file}
@@ -282,6 +365,11 @@ templates:
       - count distinct countries and sort by frequency
       - frequency table of a json field
       - which values appear most often
+      - jq {FIELD} frequency
+      - which {FIELD} values show up most in {FILE}?
+      - i need the most common {FIELD} values with counts
+      - frequency of values, not their sum
+      - see which countries most customers come from
     vars:
       - {name: FIELD, default: country, samples: [country, status, event_type]}
       - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
@@ -297,6 +385,11 @@ templates:
       - sort a json array by date descending and take the top few
       - latest entries first with jq
       - jq sort_by reverse limit
+      - jq sort_by created_at newest 5
+      - what are the five most recent records in {FILE}?
+      - i need the latest entries by created_at
+      - newest first, not oldest
+      - check the last few records the job wrote
     vars:
       - {name: FILE, default: data.json, samples: [orders.json, runs.json], ctx: local_file}
     body: jq 'sort_by(.created_at) | reverse | .[:5]' "$FILE"
@@ -311,6 +404,11 @@ templates:
       - change one key in a json config with jq
       - update a json field value safely with --arg
       - bump the version in a json file
+      - jq set .version {VALUE}
+      - how do i change version to {VALUE} in {FILE}?
+      - i need {FILE} written out with a new version
+      - update one key, don't delete anything
+      - bump the config version before release
     vars:
       - {name: VALUE, default: "2.0", samples: ["1.4.0", "2026.03.15"]}
       - {name: FILE, default: config.json, samples: [config.json, package.json], ctx: local_file}
@@ -327,6 +425,11 @@ templates:
       - drop a field from a json object
       - jq del a key before sharing the config
       - strip a secret from json output
+      - jq del .password
+      - how do i drop the password from {FILE}?
+      - i need {FILE} without its password field
+      - remove one key, don't change the others
+      - share the config with support without the secret
     vars:
       - {name: FILE, default: config.json, samples: [config.json, connection.json], ctx: local_file}
     body: jq 'del(.password)' "$FILE"
@@ -341,6 +444,11 @@ templates:
       - convert {FILE} into env style pairs
       - json to dotenv format
       - print each key and value as key=value
+      - json to env
+      - how do i turn a json config into KEY=value lines?
+      - i need {FILE} as dotenv pairs
+      - flat object to key=value, not csv
+      - make an env file out of a json object
     vars:
       - {name: FILE, default: config.json, samples: [settings.json, env.json], ctx: local_file}
     body: jq -r 'to_entries[] | "\(.key)=\(.value)"' "$FILE"
@@ -355,6 +463,10 @@ templates:
       - parse aws s3api list-buckets json
       - bucket names only, one per line
       - aws output piped through jq
+      - s3api list-buckets | jq names
+      - how do i print only bucket names with aws and jq?
+      - i need s3 bucket names one per line through jq
+      - parse the json with jq, not --query
     body: aws s3api list-buckets --output json | jq -r '.Buckets[].Name'
     destructive: false
     source: https://jqlang.org/manual/
@@ -367,6 +479,11 @@ templates:
       - parse kubectl get pods json to find unhealthy pods
       - jq over kubectl output
       - filter pod json by phase
+      - kubectl pods json | jq not running
+      - which pods in {NAMESPACE} aren't running, using jq?
+      - i need names of unhealthy pods from kubectl json
+      - filter the pod json with jq, not a field selector
+      - find broken pods after the deploy
     vars:
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o json | jq -r '.items[] | select(.status.phase != "Running") | .metadata.name'

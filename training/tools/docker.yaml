@@ -29,6 +29,11 @@ templates:
       - get docker engine on a fresh ubuntu box
       - set up docker quickly on a dev vm
       - install docker
+      - get.docker.com script
+      - how do i install docker on ubuntu?
+      - i need docker engine on this vm
+      - the convenience script, not docker desktop
+      - new build server, get docker running
     body: curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh
     destructive: false
     source: https://docs.docker.com/engine/install/ubuntu/
@@ -41,6 +46,11 @@ templates:
       - spin up a throwaway postgres database container
       - run postgres with a password and a data volume
       - give me a postgres to test my etl against
+      - docker postgres on {PORT}
+      - how do i run postgres locally in docker?
+      - i need a postgres container with a data volume
+      - a plain postgres container, not the whole compose stack
+      - spin up a database for my dbt tests
     vars:
       - {name: PORT, default: "5432", samples: ["5432", "5433", "15432"]}
     body: docker run -d --name pg -e POSTGRES_PASSWORD="$PGPASSWORD" -p "$PORT":5432 -v pgdata:/var/lib/postgresql/data postgres:17
@@ -55,6 +65,11 @@ templates:
       - start apache kafka on port 9092 for testing
       - spin up a dev kafka container
       - local kraft kafka with docker
+      - docker run apache kafka
+      - how do i start a kafka broker in docker?
+      - i need a local kafka on 9092
+      - one kafka container, not confluent's full platform
+      - test my producer against a throwaway kafka
     body: docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
     destructive: false
     source: https://hub.docker.com/r/apache/kafka
@@ -67,6 +82,11 @@ templates:
       - run airflow standalone in docker on port 8080
       - quick airflow sandbox with the official image
       - start the airflow image in standalone mode
+      - docker airflow standalone
+      - how do i try airflow in one docker container?
+      - i need an airflow sandbox on port 8080
+      - single standalone container, not docker compose
+      - demo airflow to the team without installing it
     body: docker run -it --rm -p 8080:8080 apache/airflow:3.4.0 standalone
     destructive: false
     source: https://hub.docker.com/r/apache/airflow
@@ -79,6 +99,11 @@ templates:
       - start a disposable container with the working dir mounted
       - interactive container that sees my local files
       - docker run -it --rm with a bind mount
+      - docker run -v $PWD {IMAGE} bash
+      - how do i open {IMAGE} with this folder mounted?
+      - i need a throwaway {IMAGE} shell that sees my files
+      - temporary container with a bind mount, not a new image
+      - test my script in a clean python container
     vars:
       - {name: IMAGE, default: python:3.12-slim, samples: [python:3.12-slim, apache/spark:latest, ubuntu:24.04]}
     body: docker run -it --rm -v "$PWD":/work -w /work "$IMAGE" bash
@@ -93,6 +118,11 @@ templates:
       - which containers are running
       - docker ps with names, status and ports
       - show my containers in a table
+      - docker ps -a table
+      - which docker containers exist, running or stopped?
+      - i need names, status and ports of my containers
+      - containers, not images
+      - check whether the postgres container is still up
     body: docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
     destructive: false
     source: "local: docker ps --help"
@@ -105,6 +135,11 @@ templates:
       - tail docker logs live
       - show the last 100 lines and keep streaming
       - docker logs -f
+      - docker logs -f {CONTAINER}
+      - how do i stream the logs of {CONTAINER}?
+      - i need to watch {CONTAINER}'s output live
+      - one container's logs, not compose logs
+      - the container keeps restarting, tail its log
     vars:
       - {name: CONTAINER, default: <container>, samples: [kafka, pg, airflow-scheduler-1]}
     body: docker logs -f --tail 100 "$CONTAINER"
@@ -119,6 +154,11 @@ templates:
       - exec into a running docker container
       - get bash inside the container
       - docker exec -it
+      - docker exec bash {CONTAINER}
+      - how do i get a shell inside {CONTAINER}?
+      - i need bash in a running container
+      - exec into a running container, not start a new one
+      - look at files inside the app container
     vars:
       - {name: CONTAINER, default: <container>, samples: [kafka, pg, airflow-scheduler-1]}
     body: docker exec -it "$CONTAINER" bash
@@ -133,6 +173,11 @@ templates:
       - connect to the dockerized postgres as postgres user
       - run psql in container {CONTAINER}
       - query the local docker database
+      - docker exec psql {CONTAINER}
+      - how do i open psql in the postgres container?
+      - i need a psql prompt inside {CONTAINER}
+      - psql inside docker, not on my host
+      - check the tables in the local docker postgres
     vars:
       - {name: CONTAINER, default: pg, samples: [pg, postgres, db-1]}
     body: docker exec -it "$CONTAINER" psql -U postgres
@@ -147,6 +192,11 @@ templates:
       - docker compose up detached
       - bring up all services and rebuild images
       - launch the local airflow stack with compose
+      - compose up -d --build
+      - how do i start my compose stack in the background?
+      - i need all services running with fresh images
+      - start and rebuild, detached, not just status
+      - boot the local dev environment from docker-compose.yml
     body: docker compose up -d --build
     destructive: false
     source: "local: docker compose up --help"
@@ -159,6 +209,11 @@ templates:
       - tail the {SERVICE} service logs in the stack
       - docker compose logs -f
       - watch what one compose service prints
+      - compose logs -f
+      - how do i see the logs of one compose service?
+      - i need to follow {SERVICE}'s output
+      - logs for one service, live, last 100 lines
+      - the webserver keeps crashing, watch its logs
     vars:
       - {name: SERVICE, default: <service>, samples: [airflow-scheduler, kafka, postgres]}
     body: docker compose logs -f --tail 100 "$SERVICE"
@@ -173,6 +228,11 @@ templates:
       - which compose containers are up
       - docker compose ps
       - is my local stack healthy
+      - compose status
+      - are my compose containers running?
+      - i want to see which services in the stack are up
+      - status only, start nothing
+      - check the stack before running tests
     body: docker compose ps
     destructive: false
     source: "local: docker compose ps --help"
@@ -185,6 +245,11 @@ templates:
       - shut down the local services but keep data
       - docker compose down
       - bring the stack down
+      - compose down
+      - how do i stop the compose stack and keep the database?
+      - i'm done for the day, shut the stack down
+      - stop and remove containers but keep volumes
+      - take the local services down without losing data
     body: docker compose down
     destructive: false
     source: "local: docker compose down --help"
@@ -197,6 +262,11 @@ templates:
       - docker compose down -v to reset all data
       - tear everything down including the database volume
       - start from scratch, remove compose volumes
+      - compose down -v
+      - how do i reset the compose stack including its data?
+      - i need a clean database, remove the volumes too
+      - stop everything and delete volumes, not just containers
+      - the local db is corrupted, wipe the stack and start over
     body: docker compose down -v
     destructive: true
     source: "local: docker compose down --help"
@@ -209,6 +279,11 @@ templates:
       - docker build with a tag
       - build my etl image
       - make a docker image from the Dockerfile here
+      - docker build -t {TAG}
+      - how do i build an image called {TAG}?
+      - i need the Dockerfile here built and tagged
+      - build an image, don't run it
+      - package the etl job as a docker image
     vars:
       - {name: TAG, default: myapp:latest, samples: [etl-job:0.3.1, airflow-custom:3.4.0, spark-app:dev]}
     body: docker build -t "$TAG" .
@@ -223,6 +298,11 @@ templates:
       - what images do I have locally
       - show images and their sizes
       - docker images
+      - docker image list
+      - which images are on this machine?
+      - i need to see my local images and sizes
+      - images, not containers
+      - find out which images eat the most disk
     body: docker images
     destructive: false
     source: "local: docker images --help"
@@ -235,6 +315,11 @@ templates:
       - get a file from inside a docker container
       - docker cp to my machine
       - pull a log file out of the container
+      - docker cp {CONTAINER}:{SRC_PATH}
+      - how do i copy {SRC_PATH} out of {CONTAINER}?
+      - i need a file from inside the container on my machine
+      - copy out of the container, not into it
+      - grab the csv the job wrote inside docker
     vars:
       - {name: CONTAINER, default: <container>, samples: [pg, airflow-scheduler-1]}
       - {name: SRC_PATH, default: /tmp/output.csv, samples: [/opt/airflow/logs, /tmp/dump.sql]}
@@ -251,6 +336,11 @@ templates:
       - show docker disk usage by images, containers and volumes
       - docker system df
       - why is my disk full, check docker
+      - docker disk usage
+      - how much space do docker images and volumes take?
+      - i need docker's disk usage summary
+      - show usage, delete nothing
+      - the laptop is out of space, see if docker is the cause
     body: docker system df
     destructive: false
     source: "local: docker system df --help"
@@ -263,6 +353,11 @@ templates:
       - free disk space used by docker
       - docker system prune everything without asking
       - remove stopped containers and unused images
+      - docker prune all
+      - how do i remove all unused docker images and containers?
+      - i need disk space back from docker
+      - prune everything unused, not only dangling images
+      - wipe old docker leftovers without prompting
     body: docker system prune -a -f
     destructive: true
     source: "local: docker system prune --help"

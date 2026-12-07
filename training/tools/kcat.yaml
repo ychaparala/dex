@@ -23,6 +23,11 @@ templates:
   - brew install kafkacat
   - get kcat on my mac
   - set up the kcat kafka client
+  - brew kcat
+  - how do i install kcat on macos?
+  - i need the kcat kafka client
+  - kcat via homebrew, not the docker image
+  - set up a quick kafka cli on my laptop with kcat
   vars: []
   body: brew install kcat
   destructive: false
@@ -35,6 +40,11 @@ templates:
   - use the kcat docker image without installing it
   - docker kcat metadata listing
   - list kafka metadata with kcat in a container
+  - kcat docker -L {BOOTSTRAP}
+  - how do i run kcat without installing it?
+  - i need kcat metadata from a container
+  - kcat in docker, not a local install
+  - inspect the kafka cluster from a box with only docker
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -51,6 +61,11 @@ templates:
   - check kcat and librdkafka version
   - kcat version
   - does my kcat build support avro
+  - kcat -V
+  - which kcat and librdkafka versions are installed?
+  - i need the kcat version
+  - kcat version, not the broker version
+  - check if my kcat build can decode avro
   vars: []
   body: kcat -V
   destructive: false
@@ -63,6 +78,11 @@ templates:
   - show kafka cluster metadata
   - kcat -L
   - what topics and partitions does this cluster have
+  - kcat -L {BOOTSTRAP}
+  - what topics and brokers are on {BOOTSTRAP} according to kcat?
+  - i need the full cluster metadata from kcat
+  - kcat metadata for every topic, not one
+  - first look at an unknown kafka cluster with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -79,6 +99,11 @@ templates:
   - metadata for one topic
   - kcat list a single topic
   - which broker leads each partition of this topic
+  - kcat -L -t {TOPIC}
+  - which broker leads each partition of {TOPIC} per kcat?
+  - i need kcat metadata for {TOPIC} only
+  - kcat one topic, not the whole cluster
+  - check {TOPIC}'s partitions after a broker restart with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -98,6 +123,11 @@ templates:
   - get all topic names from kcat metadata via jq
   - print just the topic names
   - kcat topic list
+  - kcat topic names json
+  - how do i get only topic names out of kcat?
+  - i need a plain list of topics from kcat
+  - kcat names only, not partitions or brokers
+  - loop over every kafka topic in a script using kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -114,6 +144,11 @@ templates:
   - dump a topic and stop at the end
   - kcat consume from beginning then quit
   - print every message currently in the topic
+  - kcat -C -o beginning -e
+  - how do i read a whole topic once with kcat?
+  - i need every message in {TOPIC} printed by kcat and then exit
+  - kcat from the start and stop at the end, not follow
+  - dump the topic contents to my terminal with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -133,6 +168,11 @@ templates:
   - tail the most recent messages with kcat
   - read the newest few records per partition and exit
   - kcat last messages
+  - kcat -o -{N} -e
+  - what were the last {N} messages on {TOPIC}, using kcat?
+  - i just want the most recent messages via kcat, then exit
+  - kcat newest messages only, not from the beginning
+  - check the latest events that landed in the topic with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -155,6 +195,11 @@ templates:
   - sample a few messages and exit
   - kcat consume limited count
   - peek at the start of a topic
+  - kcat -c {N}
+  - how do i grab only {N} messages from the start with kcat?
+  - i need a small kcat sample of {TOPIC}
+  - kcat first few messages from the beginning, then stop
+  - pull a handful of records with kcat to see the message format
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -177,6 +222,11 @@ templates:
   - tail a topic live
   - watch messages arrive in real time
   - kcat consume from end and keep running
+  - kcat -o end
+  - how do i watch {TOPIC} for new messages with kcat?
+  - i want kcat to show messages as they're produced
+  - "kcat: only new messages from now on, keep running"
+  - stream live topic traffic with kcat until i hit ctrl-c
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -196,6 +246,11 @@ templates:
   - kcat custom output format with key and offset
   - print each message with its metadata on one line
   - read a topic with partition offset key value columns
+  - kcat -f partition offset key value
+  - how do i see which partition and offset each message came from in kcat?
+  - i need offsets and keys next to each value in kcat output
+  - kcat printing partition, offset, key and value tab separated
+  - debug message ordering with kcat by showing offsets per partition
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -215,6 +270,11 @@ templates:
   - print key and value with kcat
   - show message keys
   - kcat key delimiter output
+  - "kcat -K :"
+  - how do i see message keys with kcat?
+  - i want key:value pairs from {TOPIC} with kcat
+  - kcat with keys separated by a colon, not the full metadata
+  - check with kcat which key each record was produced with
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -234,6 +294,11 @@ templates:
   - read messages with kcat -J and pipe to jq
   - get offset and payload as json
   - kcat json output with jq
+  - kcat -J | jq
+  - how do i get kcat output as json i can parse?
+  - i need partition, offset, key and payload as compact json from kcat
+  - kcat json envelope per message, filtered with jq
+  - pipe kcat messages into jq with their metadata
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -253,6 +318,11 @@ templates:
   - consume messages since a point in time with kcat
   - kcat start at epoch millis
   - replay a topic from a given time
+  - kcat -o s@
+  - how do i read messages from a specific time with kcat?
+  - i need everything since {TS_MS} on {TOPIC} via kcat
+  - kcat starting at a timestamp instead of an offset
+  - replay with kcat what came in after the incident started
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -275,6 +345,11 @@ templates:
   - join a balanced consumer group
   - kcat high-level consumer
   - read with a group id so offsets are stored
+  - kcat -G {GROUP}
+  - how do i consume as part of a consumer group with kcat?
+  - i need kcat to commit offsets under group {GROUP}
+  - kcat balanced group consumer, not a one-off read
+  - share partitions with other consumers using a kcat group id
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -297,6 +372,11 @@ templates:
   - read an avro topic with kcat
   - kcat avro deserialize values
   - consume avro and print as json
+  - kcat -s value=avro
+  - how do i read avro messages with kcat?
+  - i need kcat to decode {TOPIC} with the schema registry
+  - kcat deserializing avro values instead of printing raw bytes
+  - the topic looks like binary garbage, decode it in kcat with the registry
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -319,6 +399,11 @@ templates:
   - kcat with username and password auth
   - read a secured kafka topic using an api key
   - kcat sasl plain consume
+  - kcat sasl_ssl
+  - how do i consume from confluent cloud with kcat?
+  - i need kcat to read {TOPIC} with my api key and secret
+  - authenticated kcat consume over sasl plain
+  - read with kcat from a cluster that requires username and password
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -338,6 +423,11 @@ templates:
   - use a kcat config file for connection properties
   - kcat with -F properties file
   - read with saved auth config
+  - kcat -F {CONFIG}
+  - how do i keep kcat connection settings in a file?
+  - i want kcat to use my properties file for {TOPIC}
+  - consume with settings loaded from a config file, not -X flags
+  - reuse saved broker and auth config with kcat
   vars:
   - name: CONFIG
     default: kcat.conf
@@ -357,6 +447,11 @@ templates:
   - type messages into a topic using kcat
   - kcat producer
   - send lines from stdin to kafka
+  - kcat -P {TOPIC}
+  - how do i produce to {TOPIC} from the terminal with kcat?
+  - i need kcat to send what i type to {TOPIC}
+  - kcat producer without keys, from stdin
+  - push a few hand-written messages with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -376,6 +471,11 @@ templates:
   - send messages with keys via kcat
   - kcat produce with key delimiter
   - write key value pairs to a topic
+  - "kcat -P -K :"
+  - how do i send key:value lines with kcat?
+  - i need keyed messages in {TOPIC} via kcat
+  - kcat with a key delimiter, not plain values
+  - replay keyed events from a text file through kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -395,6 +495,11 @@ templates:
   - load a file into kafka line by line
   - kcat produce from file
   - bulk publish messages from a text file
+  - kcat -P -l {FILE}
+  - how do i publish each line of {FILE} with kcat?
+  - i need {FILE} loaded into {TOPIC} with kcat
+  - kcat from a file, not stdin
+  - backfill the topic from a jsonl export using kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -418,6 +523,11 @@ templates:
   - publish a single test record
   - echo a message into kafka with kcat
   - quick one-off produce
+  - echo {MESSAGE} | kcat -P
+  - how do i send a single test message with kcat?
+  - i need one record with {MESSAGE} in {TOPIC} via kcat
+  - kcat one message, not a file
+  - smoke test the topic with a single kcat message
   vars:
   - name: MESSAGE
     default: hello
@@ -440,6 +550,11 @@ templates:
   - which offset matches a given time
   - kcat query offset for timestamp
   - look up offset by time
+  - kcat -Q {TOPIC}:0:{TS_MS}
+  - which offset of {TOPIC} matches time {TS_MS} per kcat?
+  - i need the kcat offset for a timestamp in partition 0
+  - kcat offset lookup by time, don't consume
+  - find where to start replaying from midnight with kcat
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

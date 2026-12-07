@@ -25,6 +25,11 @@ templates:
   - brew cask snowsql
   - get the legacy snowflake client on mac
   - install snowsql on macos
+  - brew snowsql cask
+  - how do i install snowsql on a mac?
+  - i need the snowsql client installed
+  - snowsql, not the newer snow cli
+  - an old script needs snowsql, get it with homebrew
   vars: []
   body: brew install --cask snowflake-snowsql
   destructive: false
@@ -37,6 +42,11 @@ templates:
   - install snowsql from the downloaded bash script
   - set up snowsql on linux
   - execute snowsql-linux_x86_64.bash
+  - snowsql bash installer
+  - how do i install snowsql on linux?
+  - i need snowsql set up from the downloaded script
+  - linux installer script, not homebrew
+  - put snowsql on the etl server
   vars: []
   body: bash snowsql-linux_x86_64.bash
   destructive: false
@@ -49,6 +59,11 @@ templates:
   - snowsql -v
   - check snowsql is installed
   - print snowsql version
+  - snowsql version
+  - which snowsql version is installed?
+  - i need my snowsql version
+  - the snowsql client version, not the snowflake server
+  - check snowsql before running the legacy jobs
   vars: []
   body: snowsql -v
   destructive: false
@@ -61,6 +76,10 @@ templates:
   - connect to snowflake using a named connection
   - start snowsql -c {CONN}
   - snowsql interactive session from my config
+  - snowsql -c
+  - how do i open snowsql with a saved connection?
+  - i need a snowsql session using connection {CONN}
+  - start snowsql the way it's set up in my config
   vars:
   - name: CONN
     default: default
@@ -80,6 +99,11 @@ templates:
   - snowsql login with account user and warehouse
   - start snowsql with -a -u -w
   - open snowsql without a config entry
+  - snowsql -a -u -w
+  - how do i connect snowsql without a config file?
+  - i need snowsql logged in as {SF_USER} on {ACCOUNT}
+  - account, user and warehouse on the command line, no named connection
+  - connect snowsql on a new laptop with no config yet
   vars:
   - name: ACCOUNT
     default: <org-account>
@@ -107,6 +131,11 @@ templates:
   - snowsql with database schema and role set
   - open snowsql in a specific db, schema and role
   - set default db schema role on snowsql login
+  - snowsql -d -s -r
+  - how do i open snowsql in a specific database and role?
+  - i need snowsql connected to {DATABASE}.{SCHEMA} as {ROLE}
+  - named connection plus database, schema and role
+  - start snowsql already in the {SCHEMA} schema of {DATABASE}
   vars:
   - name: CONN
     default: default
@@ -141,6 +170,11 @@ templates:
   - snowsql external browser auth for {SF_USER}
   - connect via okta/sso in the browser
   - snowsql externalbrowser authenticator
+  - snowsql externalbrowser
+  - how do i log into snowsql with okta?
+  - i need snowsql to use browser sso for {SF_USER}
+  - sso login, not a password
+  - our snowflake uses single sign on, connect snowsql
   vars:
   - name: ACCOUNT
     default: <org-account>
@@ -163,6 +197,10 @@ templates:
   - execute one query and exit
   - snowsql -q
   - quick snowflake query from bash on {CONN}
+  - how do i run one snowflake query with snowsql?
+  - i need {QUERY} run on {CONN} and then exit
+  - one query, not a file
+  - run {QUERY} quickly in snowflake with snowsql
   vars:
   - name: CONN
     default: default
@@ -188,6 +226,10 @@ templates:
   - execute a script in batch mode
   - snowsql -f
   - apply {FILE} to snowflake
+  - how do i run a sql file with snowsql?
+  - i need {FILE} executed on snowflake
+  - run a file, keep going past errors
+  - apply a set of statements to snowflake with snowsql
   vars:
   - name: CONN
     default: default
@@ -213,6 +255,11 @@ templates:
   - batch sql that fails fast
   - snowsql script with exit_on_error
   - make snowsql exit when a statement fails
+  - snowsql exit_on_error
+  - how do i make a snowsql script stop when a statement fails?
+  - i need {FILE} run with fail fast
+  - "snowsql: run a file and stop at the first error"
+  - "ci job: run the snowflake migration and fail on errors"
   vars:
   - name: CONN
     default: default
@@ -238,6 +285,11 @@ templates:
   - save a query result to csv with snowsql
   - clean csv output from snowsql with a header
   - dump snowflake table to csv without the banner
+  - snowsql csv to {OUT_FILE}
+  - how do i save {QUERY} from snowflake to a csv with snowsql?
+  - i need snowsql results in {OUT_FILE} with a header
+  - snowsql csv file, not tsv on screen
+  - send finance a csv from snowflake using snowsql
   vars:
   - name: CONN
     default: default
@@ -266,6 +318,11 @@ templates:
   - print just the rows tab separated
   - snowsql quiet tsv output for scripting
   - snowsql output for piping into other commands
+  - snowsql tsv no header
+  - how do i get raw snowsql rows with no banner?
+  - i need bare values from {QUERY} via snowsql
+  - snowsql tsv without headers, not a csv file
+  - feed snowflake table names into a bash loop with snowsql
   vars:
   - name: CONN
     default: default
@@ -289,6 +346,11 @@ templates:
   - PUT a local file into a snowflake stage
   - stage a csv with snowsql
   - copy a file from my laptop to an internal stage
+  - snowsql PUT {LOCAL_FILE} {STAGE}
+  - how do i upload {LOCAL_FILE} to {STAGE} with snowsql?
+  - i need a local file staged in snowflake via snowsql
+  - PUT to a stage, not GET
+  - stage today's csv before copy into
   vars:
   - name: CONN
     default: default
@@ -318,6 +380,11 @@ templates:
   - GET a file from a stage
   - pull staged files down with snowsql
   - copy from internal stage to local
+  - snowsql GET {STAGE_FILE}
+  - how do i download {STAGE_FILE} with snowsql?
+  - i need a staged file copied to {LOCAL_DIR}
+  - GET from a stage, not PUT
+  - pull an unloaded file down from the snowflake stage
   vars:
   - name: CONN
     default: default
@@ -347,6 +414,11 @@ templates:
   - where are snowsql connections defined
   - open ~/.snowsql/config
   - add a named connection to snowsql
+  - edit ~/.snowsql/config
+  - where do i add a snowsql named connection?
+  - i need to change my snowsql connections
+  - open the snowsql config, not the snow cli config
+  - set up a prod connection for snowsql
   vars: []
   body: ${EDITOR:-vi} ~/.snowsql/config
   destructive: false
@@ -359,6 +431,11 @@ templates:
   - check snowsql environment variables
   - which SNOWSQL_ vars are exported
   - list snowsql env settings
+  - SNOWSQL_ env vars
+  - which SNOWSQL_ variables are set?
+  - i need to see what snowsql settings come from the environment
+  - variable names only, don't print the password
+  - snowsql keeps prompting, check if SNOWSQL_PWD is exported
   vars: []
   body: env | grep '^SNOWSQL_' | cut -d= -f1
   destructive: false
@@ -371,6 +448,11 @@ templates:
   - pass a variable into a snowsql script
   - snowsql -D variable substitution
   - parameterize a snowsql script
+  - snowsql -D
+  - how do i pass a table name into a snowsql script?
+  - i need {FILE} run with tablename set to {TABLE}
+  - run a file with a variable substituted
+  - reuse one snowsql script for different tables
   vars:
   - name: CONN
     default: default

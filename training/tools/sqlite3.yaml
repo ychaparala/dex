@@ -22,6 +22,11 @@ templates:
   - start the sqlite shell on a file
   - sqlite3 interactive session
   - inspect a .db file
+  - sqlite3 {DB}
+  - how do i open {DB} in the sqlite shell?
+  - i need an interactive sqlite session
+  - the sqlite shell, not a one-off query
+  - poke around the app's local database
   vars:
   - name: DB
     default: app.db
@@ -41,6 +46,11 @@ templates:
   - what tables does this sqlite file have
   - sqlite .tables
   - show sqlite tables
+  - sqlite3 {DB} .tables
+  - which tables are in {DB}?
+  - i need the table names in a sqlite file
+  - sqlite table names, not their schema
+  - see what the app stores in its sqlite file
   vars:
   - name: DB
     default: app.db
@@ -60,6 +70,11 @@ templates:
   - sqlite schema of a table
   - what columns does this sqlite table have
   - .schema in sqlite
+  - sqlite3 .schema {TABLE}
+  - how is {TABLE} defined in sqlite?
+  - i need the create statement of a sqlite table
+  - one sqlite table's definition, not the table list
+  - check column types before importing into sqlite
   vars:
   - name: DB
     default: app.db
@@ -84,6 +99,10 @@ templates:
   - query a sqlite file from bash
   - one-shot sqlite query
   - sqlite3 select from the command line
+  - sqlite3 -box {QUERY}
+  - i need one sqlite query's result as a table
+  - a quick sqlite query, not the shell
+  - count users in the sqlite file
   vars:
   - name: DB
     default: app.db
@@ -107,6 +126,10 @@ templates:
   - sqlite table to csv with headers
   - dump a sqlite query as csv
   - save sqlite data as csv
+  - sqlite3 -csv > {OUT_FILE}
+  - how do i export {TABLE} to csv from sqlite?
+  - i need a sqlite table in {OUT_FILE} with headers
+  - send the users table to a spreadsheet
   vars:
   - name: DB
     default: app.db
@@ -134,6 +157,10 @@ templates:
   - sqlite json output piped to jq
   - query sqlite and process with jq
   - sqlite3 -json
+  - sqlite3 -json {TABLE}
+  - how do i get sqlite rows as json?
+  - i need a few rows of {TABLE} as json
+  - feed sqlite rows into a jq filter
   vars:
   - name: DB
     default: app.db
@@ -157,6 +184,10 @@ templates:
   - load a csv into sqlite
   - sqlite .import csv with header row
   - create a sqlite table from a csv
+  - sqlite3 .import --csv
+  - how do i load {FILE} into sqlite?
+  - import a csv, don't export one
+  - query a csv with sql by loading it into sqlite
   vars:
   - name: DB
     default: app.db
@@ -187,6 +218,11 @@ templates:
   - back up a sqlite database as sql text
   - sqlite .dump
   - export the whole sqlite db as sql
+  - sqlite3 .dump > {OUT_FILE}
+  - how do i back up {DB} as sql text?
+  - i need a full sql dump of the sqlite file
+  - dump to sql, not csv
+  - save the database before a risky migration
   vars:
   - name: DB
     default: app.db
@@ -210,6 +246,11 @@ templates:
   - load a sql dump into a new sqlite file
   - restore sqlite from .dump output
   - sqlite restore from sql
+  - sqlite3 {NEW_DB} < {SQL_FILE}
+  - how do i rebuild a sqlite db from {SQL_FILE}?
+  - i need the dump loaded into a fresh file
+  - restore from sql, don't dump
+  - recover the app database from last night's dump
   vars:
   - name: NEW_DB
     default: restored.db
@@ -231,6 +272,11 @@ templates:
   - sqlite integrity check
   - is this sqlite file corrupt
   - pragma integrity_check
+  - sqlite integrity_check
+  - is {DB} corrupted?
+  - i need a corruption check on a sqlite file
+  - check only, repair nothing
+  - the app crashed mid write, verify the database
   vars:
   - name: DB
     default: app.db

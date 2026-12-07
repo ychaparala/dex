@@ -23,6 +23,10 @@ templates:
       - terraform version
       - check terraform and provider versions
       - show the terraform cli version
+      - tf version
+      - which terraform version am i running?
+      - i need the terraform and provider versions
+      - check terraform matches the required_version
     body: terraform version
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/version.mdx
@@ -35,6 +39,11 @@ templates:
       - terraform init
       - download providers and set up the backend
       - init terraform in the current folder
+      - tf init
+      - how do i set up this terraform folder?
+      - i need providers downloaded and the backend configured
+      - plain init, don't upgrade providers
+      - just cloned the infra repo, get terraform ready
     body: terraform init
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/init.mdx
@@ -47,6 +56,10 @@ templates:
       - terraform init -upgrade
       - update provider versions within constraints
       - refresh the lock file with newer providers
+      - tf init -upgrade
+      - how do i move providers to the newest allowed versions?
+      - init with upgrade, not a plain init
+      - a provider bug was fixed, pull the newer version
     body: terraform init -upgrade
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/init.mdx
@@ -59,6 +72,11 @@ templates:
       - plan changes and write the plan file
       - terraform plan -out
       - preview infra changes and keep the plan for apply
+      - tf plan -out {PLAN_FILE}
+      - how do i save a terraform plan to {PLAN_FILE}?
+      - i need a plan file i can apply later
+      - plan and save, don't apply
+      - review infra changes before the change window
     vars:
       - {name: PLAN_FILE, default: tfplan, samples: [tfplan, prod.tfplan, plan.out]}
     body: terraform plan -out="$PLAN_FILE"
@@ -73,6 +91,11 @@ templates:
       - terraform plan using a tfvars file for prod
       - run plan with -var-file and save the plan
       - plan the {VAR_FILE} environment
+      - tf plan -var-file {VAR_FILE}
+      - how do i plan with the values in {VAR_FILE}?
+      - i need a saved plan for the {VAR_FILE} environment
+      - plan with a tfvars file, not default variables
+      - preview what changes in prod
     vars:
       - {name: VAR_FILE, default: prod.tfvars, samples: [prod.tfvars, dev.tfvars, envs/staging.tfvars], ctx: local_file}
       - {name: PLAN_FILE, default: tfplan, samples: [prod.tfplan, staging.tfplan]}
@@ -88,6 +111,11 @@ templates:
       - terraform apply the plan file
       - make the planned changes happen
       - apply exactly what I reviewed in the plan
+      - tf apply {PLAN_FILE}
+      - how do i apply the plan i saved in {PLAN_FILE}?
+      - i need the reviewed plan applied
+      - apply the saved plan, not a fresh plan
+      - the plan was approved, roll it out
     vars:
       - {name: PLAN_FILE, default: tfplan, samples: [tfplan, prod.tfplan]}
     body: terraform apply "$PLAN_FILE"
@@ -102,6 +130,11 @@ templates:
       - tear down all the infrastructure terraform manages here
       - terraform destroy
       - delete the whole stack built by terraform
+      - tf destroy all
+      - how do i tear down everything this config created?
+      - i need all the resources in this stack destroyed
+      - destroy the whole stack, not one resource
+      - the sandbox is done, remove its infrastructure
     body: terraform destroy
     destructive: true
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/destroy.mdx
@@ -114,6 +147,11 @@ templates:
       - terraform fmt the whole repo
       - fix indentation in my .tf files
       - auto format hcl in all subfolders
+      - tf fmt -recursive
+      - how do i format every .tf file in the repo?
+      - i need my terraform code reformatted
+      - rewrite files, not just check them
+      - clean up formatting before opening a pr
     body: terraform fmt -recursive
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/fmt.mdx
@@ -126,6 +164,11 @@ templates:
       - are my tf files formatted
       - terraform fmt check and show diff
       - fail if terraform code is not formatted
+      - tf fmt -check -diff
+      - are my terraform files formatted correctly?
+      - i need ci to fail on unformatted terraform
+      - check and show a diff, change nothing
+      - add a formatting gate to the pipeline
     body: terraform fmt -check -diff -recursive
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/fmt.mdx
@@ -138,6 +181,11 @@ templates:
       - check my terraform code for errors
       - terraform validate
       - is this tf config syntactically valid
+      - tf validate
+      - is my terraform config valid?
+      - i need the terraform code checked for errors
+      - validate syntax, don't plan
+      - catch typos before running a plan
     body: terraform validate
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/validate.mdx
@@ -150,6 +198,11 @@ templates:
       - what does terraform currently manage
       - terraform state list
       - show all resource addresses in the state, filtered by {PATTERN}
+      - tf state list | grep {PATTERN}
+      - which resources matching {PATTERN} does terraform manage?
+      - i need resource addresses from the state
+      - list state, don't show one resource
+      - find the address of the bucket before importing
     vars:
       - {name: PATTERN, default: aws_s3_bucket, samples: [aws_s3_bucket, google_bigquery_dataset, module.airflow]}
     body: terraform state list | grep "$PATTERN"
@@ -164,6 +217,11 @@ templates:
       - get a terraform output with jq
       - read the {OUTPUT_NAME} terraform output in a script
       - terraform output -json piped to jq
+      - tf output -json | jq {OUTPUT_NAME}
+      - how do i read output {OUTPUT_NAME} with jq?
+      - i need the value of {OUTPUT_NAME} for a script
+      - json output parsed by jq, not -raw
+      - pass the bucket name from terraform to the deploy script
     vars:
       - {name: OUTPUT_NAME, default: bucket_name, samples: [bucket_name, cluster_endpoint, warehouse_id]}
     body: terraform output -json | jq -r ".$OUTPUT_NAME.value"
@@ -178,6 +236,10 @@ templates:
       - terraform output -raw
       - get one terraform output without quotes
       - show an output value plainly
+      - tf output -raw {OUTPUT_NAME}
+      - what is the value of output {OUTPUT_NAME}?
+      - i need one output with no quotes
+      - copy the endpoint terraform created
     vars:
       - {name: OUTPUT_NAME, default: <output-name>, samples: [bucket_name, kafka_bootstrap, db_host]}
     body: terraform output -raw "$OUTPUT_NAME"
@@ -192,6 +254,10 @@ templates:
       - select the {WORKSPACE} workspace
       - change terraform workspace
       - terraform workspace select
+      - tf workspace {WORKSPACE}
+      - i need terraform working in {WORKSPACE}
+      - select a workspace, don't list them
+      - move from prod back to the dev workspace
     vars:
       - {name: WORKSPACE, default: dev, samples: [dev, staging, prod]}
     body: terraform workspace select "$WORKSPACE"
@@ -206,6 +272,10 @@ templates:
       - which workspace am I in
       - terraform workspace list
       - show all workspaces
+      - tf workspaces
+      - which terraform workspaces exist?
+      - i need to see every workspace and the current one
+      - check i'm not in prod before applying
     body: terraform workspace list
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/workspace/list.mdx
@@ -218,6 +288,11 @@ templates:
       - bring an existing bucket under terraform management
       - terraform import a resource
       - adopt an already-created resource into state
+      - tf import {ADDRESS} {RESOURCE_ID}
+      - how do i adopt {RESOURCE_ID} into terraform?
+      - i need an existing resource added to state
+      - import an existing resource, don't create it
+      - the bucket was made by hand, bring it under terraform
     vars:
       - {name: ADDRESS, default: <resource-address>, samples: [aws_s3_bucket.raw, google_bigquery_dataset.analytics, module.kafka.aws_msk_cluster.this]}
       - {name: RESOURCE_ID, default: <resource-id>, samples: [acme-raw-data, projects/acme-analytics/datasets/analytics]}

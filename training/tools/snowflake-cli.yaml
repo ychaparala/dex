@@ -34,6 +34,11 @@ templates:
   - curl install snow cli
   - set up the snow command on linux
   - get the snowflake cli installer
+  - snow cli install script
+  - how do i install the snowflake cli on linux?
+  - i need the snow command on this box
+  - the snow cli, not snowsql
+  - set up snow on the ci runner
   vars: []
   body: curl -LsS https://sfc-repo.snowflakecomputing.com/snowflake-cli/install.sh | sh
   destructive: false
@@ -46,6 +51,11 @@ templates:
   - install snow on my mac
   - get the snowflake cli from homebrew
   - homebrew snowflake-cli
+  - brew snowflake-cli
+  - how do i get the snow cli on a mac?
+  - i need snowflake cli from homebrew
+  - homebrew snow, not the snowsql cask
+  - new laptop, install the snowflake cli
   vars: []
   body: brew install snowflake-cli
   destructive: false
@@ -58,6 +68,10 @@ templates:
   - install snow cli as a python tool
   - uv tool install snowflake cli
   - pip-style install of snowflake cli in an isolated env
+  - uv tool snowflake-cli
+  - how do i install the snow cli with uv?
+  - i need snowflake cli as an isolated python tool
+  - keep snow out of my project venv
   vars: []
   body: uv tool install snowflake-cli
   destructive: false
@@ -70,6 +84,10 @@ templates:
   - snow --version
   - check snowflake cli version
   - is the snow cli installed
+  - snow version
+  - which snow cli version do i have?
+  - i need the snowflake cli version
+  - check snow supports the streamlit commands
   vars: []
   body: snow --version
   destructive: false
@@ -82,6 +100,11 @@ templates:
   - create a new snow connection interactively
   - configure snowflake cli connection {NAME} for account {ACCOUNT}
   - set up a connection in config.toml
+  - snow connection add {NAME}
+  - how do i add a snow connection for {ACCOUNT}?
+  - i need a new snowflake connection named {NAME}
+  - add a connection, don't test one
+  - set up a browser login connection for snow
   vars:
   - name: NAME
     default: dev
@@ -112,6 +135,10 @@ templates:
   - what snow connections do i have
   - show configured snowflake connections
   - snow connection list
+  - snow connections
+  - which snow connections are configured?
+  - i need my snowflake cli connections
+  - find the name of the prod connection in snow
   vars: []
   body: snow connection list
   destructive: false
@@ -124,6 +151,11 @@ templates:
   - check i can connect to snowflake
   - verify connection {CONN} works
   - snow connection test
+  - snow connection test {CONN}
+  - does snow connection {CONN} work?
+  - i need to verify i can reach snowflake with {CONN}
+  - test, don't run a query
+  - after rotating the key, check the snow connection
   vars:
   - name: CONN
     default: default
@@ -143,6 +175,11 @@ templates:
   - set default snow connection
   - switch my default connection to {CONN}
   - change which snowflake connection is used by default
+  - snow set-default {CONN}
+  - how do i make {CONN} the default snow connection?
+  - i need snow to use {CONN} without -c
+  - change the default, don't add a connection
+  - stop typing -c on every snow command
   vars:
   - name: CONN
     default: default
@@ -162,6 +199,11 @@ templates:
   - execute sql with snow cli
   - snow sql -q on connection {CONN}
   - query snowflake from the terminal
+  - snow sql -q {QUERY}
+  - how do i run {QUERY} with the snow cli?
+  - i need one snowflake query run on {CONN}
+  - a table on screen, not json or csv
+  - quick check of the snowflake version with snow
   vars:
   - name: QUERY
     default: select current_version()
@@ -187,6 +229,10 @@ templates:
   - execute a .sql file with snow
   - snow sql -f {FILE}
   - apply a migration script to snowflake
+  - how do i run {FILE} with the snow cli?
+  - i need the snow cli to execute a sql file
+  - a file through snow, not one query
+  - deploy the view definitions with snow
   vars:
   - name: FILE
     default: query.sql
@@ -212,6 +258,10 @@ templates:
   - snow sql json output
   - run {QUERY} and return json
   - machine readable snowflake query output
+  - snow sql --format json
+  - how do i get {QUERY} as json from snow?
+  - i need snowflake results in json for jq
+  - feed snow query results to a script
   vars:
   - name: QUERY
     default: select * from analytics.public.orders limit 10
@@ -236,6 +286,11 @@ templates:
   - save a snowflake query to a csv file
   - snow sql csv output
   - dump {QUERY} into a csv
+  - snow sql --format csv > {OUT_FILE}
+  - how do i save {QUERY} to a csv with the snow cli?
+  - i need snow query output in {OUT_FILE}
+  - csv through snow, not snowsql
+  - export a report from snowflake with snow
   vars:
   - name: QUERY
     default: select * from analytics.public.orders
@@ -264,6 +319,11 @@ templates:
   - read the query from standard input
   - cat a sql file into snow sql
   - run sql passed through a pipe
+  - snow sql -i < pipe
+  - how do i pipe sql into snow?
+  - i need snow to read the query from stdin
+  - stdin, not -f
+  - generate sql in a script and pipe it to snowflake
   vars:
   - name: FILE
     default: query.sql
@@ -289,6 +349,11 @@ templates:
   - connect without a saved connection
   - snow sql with a temporary connection
   - query snowflake using only environment variables
+  - snow sql -x env vars
+  - how do i query snowflake with only env vars?
+  - i need snow to connect without a saved connection
+  - temporary connection, not config.toml
+  - the container has SNOWFLAKE_ variables but no config
   vars: []
   body: snow sql -x -q "select current_user()"
   destructive: false
@@ -301,6 +366,10 @@ templates:
   - put a local file on a snowflake stage
   - copy a csv into a stage
   - snow stage copy local to stage
+  - snow stage copy {LOCAL_FILE}
+  - how do i upload {LOCAL_FILE} to {STAGE} with snow?
+  - i need one file on a snowflake stage via snow
+  - stage the csv with the new snow cli
   vars:
   - name: LOCAL_FILE
     default: data.csv
@@ -332,6 +401,10 @@ templates:
   - copy a whole directory to a stage
   - push all files in a folder to snowflake
   - recursive stage upload
+  - snow stage copy --recursive
+  - how do i upload {LOCAL_DIR} to {STAGE} with snow?
+  - i need a whole folder staged in snowflake
+  - stage all the daily files at once
   vars:
   - name: LOCAL_DIR
     default: ./data
@@ -362,6 +435,10 @@ templates:
   - copy a stage to my machine
   - pull staged files locally
   - snow stage copy from stage
+  - how do i download {STAGE} with snow?
+  - i need staged files copied to my machine
+  - download from the stage, not upload
+  - pull the unloaded results down
   vars:
   - name: STAGE
     default: '@my_stage'
@@ -392,6 +469,9 @@ templates:
   - what's in this snowflake stage
   - show staged files
   - snow stage list-files
+  - snow stage list-files {STAGE}
+  - what files are on {STAGE}?
+  - check the file landed on the stage
   vars:
   - name: STAGE
     default: '@my_stage'
@@ -417,6 +497,10 @@ templates:
   - show tables with snow object list
   - what tables are in {DATABASE}
   - snow list tables
+  - which tables are in snowflake database {DATABASE}?
+  - i need snowflake table names via snow
+  - tables, not warehouses
+  - find a table in the analytics database
   vars:
   - name: DATABASE
     default: analytics
@@ -442,6 +526,11 @@ templates:
   - show snowflake warehouses
   - what warehouses can i use
   - snow object list warehouse on {CONN}
+  - snow warehouses
+  - which snowflake warehouses can i use?
+  - i need the warehouse list from snow
+  - warehouses, not tables
+  - pick a warehouse for the backfill
   vars:
   - name: CONN
     default: default
@@ -461,6 +550,8 @@ templates:
   - show columns of a snowflake table
   - what's the schema of {TABLE}
   - snow object describe table
+  - i need the schema of {TABLE} via snow
+  - check column types before loading into snowflake
   vars:
   - name: TABLE
     default: analytics.public.orders
@@ -485,6 +576,11 @@ templates:
   - push my streamlit app to snowflake, replacing it
   - snow streamlit deploy
   - redeploy streamlit app
+  - snow streamlit deploy --replace
+  - how do i push my streamlit app to snowflake?
+  - i need the streamlit app redeployed
+  - streamlit, not snowpark
+  - ship the dashboard changes to snowflake
   vars:
   - name: CONN
     default: default
@@ -504,6 +600,9 @@ templates:
   - package snowpark code
   - snow snowpark build
   - create the snowpark artifact zip
+  - how do i package my snowpark project?
+  - i need the snowpark artifact built
+  - prepare the udf zip before deploying
   vars: []
   body: snow snowpark build
   destructive: false
@@ -516,6 +615,11 @@ templates:
   - push snowpark project to snowflake, replacing existing
   - snow snowpark deploy
   - redeploy my udfs
+  - snow snowpark deploy --replace
+  - how do i deploy my snowpark functions?
+  - i need udfs and procedures pushed to snowflake
+  - deploy, don't just build
+  - release the new stored procedure
   vars:
   - name: CONN
     default: default
@@ -535,6 +639,11 @@ templates:
   - refresh the snowflake git repo object
   - snow git fetch
   - pull new changes into the snowflake git repository
+  - snow git fetch {REPO}
+  - how do i pull new commits into snowflake git repo {REPO}?
+  - i need the snowflake git repository refreshed
+  - fetch, don't list files
+  - snowflake doesn't see my latest push
   vars:
   - name: REPO
     default: <repo>
@@ -559,6 +668,11 @@ templates:
   - show files in a snowflake git repository
   - snow git list-files
   - browse the repo stage
+  - snow git list-files main
+  - what files are on main in {REPO}?
+  - i need the files of a snowflake git repo
+  - list files, don't fetch
+  - check the sql file exists in the repo stage
   vars:
   - name: REPO
     default: <repo>
@@ -583,6 +697,11 @@ templates:
   - remove a staged file
   - snow stage remove
   - clean a file off the snowflake stage
+  - snow stage remove {FILE_NAME}
+  - how do i delete {FILE_NAME} from {STAGE}?
+  - i need one staged file removed
+  - remove from a stage, don't download
+  - clear the bad file before reloading
   vars:
   - name: STAGE
     default: '@my_stage'
