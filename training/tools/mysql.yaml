@@ -28,6 +28,11 @@ templates:
   - get mysql and mysqldump on mac
   - brew install mysql-client
   - install mysql command line tools
+  - brew mysql-client
+  - how do i get the mysql cli on a mac?
+  - i need mysql and mysqldump commands installed
+  - just the mysql client, not a mysql server
+  - set up mysql tools before pulling a dump from prod
   vars: []
   body: brew install mysql-client
   destructive: false
@@ -40,6 +45,11 @@ templates:
   - open a mysql shell and prompt for the password
   - mysql login as {MYSQL_USER}
   - mysql -h -u -p
+  - mysql shell {DB}
+  - how do i log in to mysql on {MYSQL_HOST}?
+  - i need an interactive mysql session on {DB}
+  - open a mysql prompt, don't run a query
+  - poke around the app database in mysql by hand
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -69,6 +79,11 @@ templates:
   - execute one mysql statement and exit
   - mysql -e
   - quick query against mysql
+  - mysql run {QUERY}
+  - how do i run one query against mysql and exit?
+  - i need the result of {QUERY} from mysql
+  - single mysql statement and exit, not the interactive shell
+  - check how many orders there are, quickly, in mysql
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -103,6 +118,11 @@ templates:
   - mysql batch output for scripts
   - bare mysql results to pipe into other tools
   - mysql -B -N
+  - mysql batch no headers {QUERY}
+  - how do i get mysql output without the table borders?
+  - i need {QUERY} as plain tab separated lines
+  - tsv with no column names, not the pretty table
+  - loop over mysql rows in a bash script
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -136,6 +156,9 @@ templates:
   - execute a .sql file with mysql
   - feed a file into mysql
   - apply a migration to mysql
+  - mysql < {FILE}
+  - i need the sql in {FILE} applied to mysql
+  - apply tonight's schema change script to mysql
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -171,6 +194,10 @@ templates:
   - show mysql tables
   - what tables exist in this mysql database
   - mysql show tables
+  - mysql list tables {DB}
+  - i need the table names in this mysql database
+  - mysql table names only, not their columns
+  - find the right table before writing a mysql query
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -200,6 +227,11 @@ templates:
   - show columns of a mysql table
   - mysql table structure
   - what columns does {TABLE} have
+  - mysql describe {TABLE}
+  - what are the column types of {TABLE} in mysql?
+  - i need the structure of mysql table {TABLE}
+  - columns of one mysql table, not the list of tables
+  - check if {TABLE} has a created_at column in mysql
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -234,6 +266,11 @@ templates:
   - back up a mysql database consistently
   - mysqldump with single transaction and routines
   - take a mysql backup
+  - mysqldump --single-transaction
+  - how do i back up a mysql database without locking it?
+  - i need {DB} dumped to {OUT_FILE}
+  - full mysql dump with routines, uncompressed, to a file
+  - export the whole mysql database before an upgrade
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -268,6 +305,11 @@ templates:
   - compressed mysqldump
   - mysqldump piped to gzip
   - small backup file of a mysql db
+  - mysqldump | gzip
+  - how do i make a compressed mysql backup?
+  - i need a gzipped dump of {DB}
+  - full dump but gzip it, not plain sql
+  - the mysql backup is huge, compress it as it's written
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -297,6 +339,11 @@ templates:
   - mysqldump a single table
   - export one mysql table as sql
   - back up one table
+  - mysqldump one table
+  - how do i export a single mysql table?
+  - i need {TABLE} from {DB} as a sql file
+  - one table only, not the whole database
+  - copy one mysql table's rows and ddl to a file
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -330,6 +377,11 @@ templates:
   - mysqldump without data
   - export mysql ddl
   - create table statements for the whole db
+  - mysqldump --no-data
+  - how do i get just the mysql schema?
+  - i need create statements for {DB} without rows
+  - schema only, no data, no compression
+  - save the mysql table structure for review
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -359,6 +411,11 @@ templates:
   - load a gzipped mysql dump
   - import a .sql.gz backup into mysql
   - restore mysql from compressed dump
+  - gunzip | mysql
+  - how do i import a .sql.gz file into mysql?
+  - i need {DUMP_FILE} loaded into {DB}
+  - restore from a gzipped dump, not a plain .sql
+  - load the compressed mysql backup into the database
   vars:
   - name: DUMP_FILE
     default: dump.sql.gz

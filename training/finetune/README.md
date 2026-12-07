@@ -17,7 +17,8 @@ The default base, `Qwen/Qwen2.5-Coder-0.5B-Instruct`, is pinned to
 uv sync --extra train
 uv run python training/finetune/finetune.py
 
-# 2. Convert to GGUF and quantize (Q4_K_M, or Q8_0 for a larger, more exact model).
+# 2. Convert to GGUF and quantize (Q4_K_M, or Q8_0 for a larger, more exact model). The release build adds
+#    --token-embedding-type q4_0; see docs/releasing-the-model.md.
 python $LLAMA_CPP/convert_hf_to_gguf.py training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
 $LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M
 

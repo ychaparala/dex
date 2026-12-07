@@ -40,6 +40,10 @@ templates:
   - brew install astronomer cli
   - get the astro cli on my mac
   - set up astro cli via brew
+  - brew astro
+  - how do i install the astro cli on mac?
+  - i need the astronomer cli from homebrew
+  - set up astro to run airflow locally
   vars: []
   body: brew install astro
   destructive: false
@@ -52,6 +56,9 @@ templates:
   - install astro cli with the official script
   - curl install astronomer cli
   - get astro cli without brew
+  - how do i install the astro cli on linux?
+  - i need the astronomer cli on this linux box
+  - the ci image needs astro to deploy
   vars: []
   body: curl -sSL install.astronomer.io | sudo bash -s
   destructive: false
@@ -64,6 +71,11 @@ templates:
   - which version of the astro cli do I have
   - check astro version
   - show astro cli version
+  - astro cli version check
+  - what version of the astro cli is installed?
+  - i need my astro cli version
+  - the astro cli's version, not airflow's
+  - check astro before upgrading the project
   vars: []
   body: astro version
   destructive: false
@@ -76,6 +88,10 @@ templates:
   - authenticate the astro cli
   - sign in to astronomer
   - astro login
+  - astro login browser
+  - how do i sign in to astronomer from the cli?
+  - i need the astro cli logged in
+  - astro says i'm not authenticated
   vars: []
   body: astro login
   destructive: false
@@ -88,6 +104,11 @@ templates:
   - non interactive astro login for ci
   - authenticate astro cli using a token
   - astro login with token, no browser
+  - astro login --token-login
+  - how do i log in to astro in ci?
+  - i need astro authenticated with ASTRO_API_TOKEN
+  - token login, no browser
+  - the deploy job can't open a browser, use the token
   vars: []
   body: astro login --token-login "$ASTRO_API_TOKEN"
   destructive: false
@@ -100,6 +121,11 @@ templates:
   - initialize an astro airflow project here
   - astro dev init
   - scaffold a local airflow project with astro
+  - astro dev init here
+  - how do i start an astro project in this folder?
+  - i need an astro airflow project scaffolded
+  - default name and version
+  - new repo for airflow dags on astro
   vars: []
   body: astro dev init
   destructive: false
@@ -112,6 +138,11 @@ templates:
   - init an astro project with airflow version {AIRFLOW_VERSION}
   - new astro project pinned to an airflow version
   - scaffold astro project with a name
+  - astro dev init --name {NAME}
+  - how do i create astro project {NAME} on airflow {AIRFLOW_VERSION}?
+  - i need a named astro project pinned to an airflow version
+  - set name and version, not defaults
+  - start the sales pipelines project on astro
   vars:
   - {name: NAME, default: sales-pipelines, samples: [data-platform, marketing-etl]}
   - {name: AIRFLOW_VERSION, default: 3.1.0, samples: [2.10.5, 3.0.6]}
@@ -127,6 +158,10 @@ templates:
   - run airflow locally in docker
   - astro dev start
   - bring up my local airflow
+  - astro start local airflow
+  - how do i run my astro project locally?
+  - i need local airflow up through astro
+  - start, not restart
   vars: []
   body: astro dev start
   destructive: false
@@ -139,6 +174,11 @@ templates:
   - astro dev start but don't launch the ui
   - start local airflow headless
   - bring up astro dev env with no browser
+  - astro dev start --no-browser
+  - how do i start astro without it opening the ui?
+  - i need local airflow headless via astro
+  - no browser, otherwise a normal start
+  - start astro on a remote dev box
   vars: []
   body: astro dev start --no-browser
   destructive: false
@@ -151,6 +191,11 @@ templates:
   - shut down the astro dev environment
   - astro dev stop
   - pause my local astro containers
+  - astro dev stop containers
+  - how do i stop my local astro airflow?
+  - i need the astro containers stopped but kept
+  - stop, don't kill or wipe data
+  - done for the day, stop astro
   vars: []
   body: astro dev stop
   destructive: false
@@ -163,6 +208,10 @@ templates:
   - rebuild and restart the astro project
   - restart astro dev after changing requirements
   - astro dev restart
+  - how do i rebuild astro after changing requirements.txt?
+  - i need local astro airflow rebuilt and restarted
+  - restart, don't wipe the database
+  - a new package isn't picked up in astro
   vars: []
   body: astro dev restart
   destructive: false
@@ -175,6 +224,11 @@ templates:
   - tear down local airflow including the database
   - astro dev kill
   - wipe my local astro containers and volumes
+  - astro dev kill all data
+  - how do i wipe the local astro environment?
+  - i need astro's containers and volumes removed
+  - kill and delete data, not just stop
+  - local astro airflow is broken, start clean
   vars: []
   body: astro dev kill
   destructive: true
@@ -187,6 +241,10 @@ templates:
   - which astro dev containers are running
   - astro dev ps
   - show status of local airflow containers
+  - astro containers status
+  - which astro dev containers are running?
+  - i need the status of local astro airflow
+  - check the astro scheduler container came up
   vars: []
   body: astro dev ps
   destructive: false
@@ -199,6 +257,11 @@ templates:
   - astro dev logs
   - print logs from my local astro env
   - view the local airflow container logs
+  - astro logs all
+  - how do i see logs from my local astro airflow?
+  - i need the astro dev container logs
+  - all components, don't follow
+  - local astro airflow errored, read the logs
   vars: []
   body: astro dev logs
   destructive: false
@@ -211,6 +274,10 @@ templates:
   - tail scheduler logs in astro dev
   - stream astro scheduler logs
   - watch the scheduler log locally
+  - astro logs --scheduler -f
+  - how do i watch the astro scheduler log?
+  - i need the local scheduler logs live
+  - dags aren't being picked up in astro
   vars: []
   body: astro dev logs --scheduler --follow
   destructive: false
@@ -223,6 +290,10 @@ templates:
   - tail the airflow 3 api-server logs in astro
   - stream api server logs locally
   - watch the web ui logs in astro dev
+  - astro logs --api-server -f
+  - how do i follow the astro api server logs?
+  - i need the local airflow ui logs live
+  - the astro ui shows an error page
   vars: []
   body: astro dev logs --api-server --follow
   destructive: false
@@ -235,6 +306,10 @@ templates:
   - run airflow dags list through astro
   - astro dev run dags list
   - what dags does my local astro airflow see
+  - astro run dags list
+  - i need the dag list from the astro container
+  - through astro, not my host airflow
+  - check my new dag loaded in astro
   vars: []
   body: astro dev run dags list
   destructive: false
@@ -247,6 +322,11 @@ templates:
   - run a dag locally through astro dev run
   - kick off a dag in the astro dev env
   - astro dev run dags trigger
+  - astro run trigger {DAG_ID}
+  - how do i trigger {DAG_ID} in local astro?
+  - i need a run of {DAG_ID} in the astro env
+  - trigger a real run, not a test
+  - kick off the sales dag locally
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
   body: astro dev run dags trigger "$DAG_ID"
@@ -260,6 +340,11 @@ templates:
   - run airflow dags test via astro
   - debug a dag locally with astro dev run
   - astro run a single dag test
+  - astro run dags test {DAG_ID}
+  - how do i test {DAG_ID} inside astro?
+  - i need a dags test run in the astro container
+  - test run, not a scheduled trigger
+  - debug the dag end to end locally with astro
   vars:
   - {name: DAG_ID, default: daily_sales_etl, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
   body: astro dev run dags test "$DAG_ID"
@@ -273,6 +358,10 @@ templates:
   - bash into the astro scheduler
   - exec into the scheduler container
   - get a terminal inside local airflow
+  - astro bash scheduler
+  - how do i get a shell in the astro scheduler?
+  - the scheduler container, not a new one
+  - inspect installed packages in astro
   vars: []
   body: astro dev bash --scheduler
   destructive: false
@@ -285,6 +374,11 @@ templates:
   - astro dev pytest
   - run pytest inside the airflow image
   - test my dags with pytest via astro
+  - astro pytest all
+  - how do i run my astro project's tests?
+  - i need pytest run inside the astro image
+  - all tests, not one file
+  - run dag tests before pushing
   vars: []
   body: astro dev pytest
   destructive: false
@@ -297,6 +391,11 @@ templates:
   - run one test file in the astro container
   - astro pytest a specific file
   - test just {TEST_PATH}
+  - astro pytest {TEST_PATH}
+  - how do i run only {TEST_PATH} in astro?
+  - i need one test file run in the astro container
+  - one file, not the whole suite
+  - rerun the test that just failed
   vars:
   - {name: TEST_PATH, default: tests/dags/test_dag_example.py, samples: [tests/test_sales.py, tests/dags/]}
   body: astro dev pytest "$TEST_PATH"
@@ -310,6 +409,11 @@ templates:
   - check dags for import errors before deploying
   - astro dev parse
   - validate dags parse correctly
+  - astro parse dags
+  - do my dags have import errors per astro?
+  - i need astro to check my dags parse
+  - parse only, don't start airflow
+  - catch broken imports before an astro deploy
   vars: []
   body: astro dev parse
   destructive: false
@@ -322,6 +426,11 @@ templates:
   - check if my project works on a newer airflow
   - astro dev upgrade-test
   - run upgrade tests against a new airflow version
+  - astro upgrade-test {AIRFLOW_VERSION}
+  - will my astro project work on airflow {AIRFLOW_VERSION}?
+  - i need an upgrade test against a newer airflow
+  - test the upgrade, don't change the project
+  - plan the move to the next airflow release
   vars:
   - {name: AIRFLOW_VERSION, default: 3.1.0, samples: [3.0.6, 2.10.5]}
   body: astro dev upgrade-test --airflow-version "$AIRFLOW_VERSION"
@@ -335,6 +444,10 @@ templates:
   - save local airflow objects to the settings file
   - astro dev object export
   - dump local connections, variables and pools
+  - astro object export
+  - how do i save local connections and variables to airflow_settings.yaml?
+  - i need my astro connections and pools exported
+  - share the local astro connections with the team
   vars: []
   body: astro dev object export
   destructive: false
@@ -348,6 +461,10 @@ templates:
   - deploy the image and dags
   - astro deploy
   - ship the project to the deployment
+  - astro deploy {DEPLOYMENT_ID}
+  - how do i push my project to astro deployment {DEPLOYMENT_ID}?
+  - i need image and dags deployed to astronomer
+  - full deploy, not dags only
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deploy "$DEPLOYMENT_ID"
@@ -361,6 +478,11 @@ templates:
   - push just the dags folder to astro
   - dag-only deploy
   - fast deploy of dag changes without rebuilding the image
+  - astro deploy --dags
+  - how do i deploy only dag changes to astro?
+  - i need just the dags folder pushed to {DEPLOYMENT_ID}
+  - dags only, don't rebuild the image
+  - quick fix to a dag, ship it to astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deploy "$DEPLOYMENT_ID" --dags
@@ -374,6 +496,11 @@ templates:
   - run pytest then deploy
   - deploy with pytest gate
   - astro deploy after tests succeed
+  - astro deploy --pytest
+  - how do i deploy to astro only if tests pass?
+  - i need tests run before the astro deploy
+  - deploy with a test gate, not a plain deploy
+  - stop broken dags from reaching astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deploy "$DEPLOYMENT_ID" --pytest
@@ -387,6 +514,10 @@ templates:
   - deploy to {DEPLOYMENT_ID} and block until done
   - astro deploy and wait
   - deploy then wait for it to be ready
+  - astro deploy --wait
+  - how do i deploy and wait until astro is healthy?
+  - i need the astro deploy to block until ready
+  - the pipeline must know the astro deploy finished
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deploy "$DEPLOYMENT_ID" --wait
@@ -400,6 +531,10 @@ templates:
   - show deployments in my workspace
   - what deployments do I have
   - astro deployment list
+  - astro deployments
+  - which astro deployments are in my workspace?
+  - i need the astro deployment list
+  - find the deployment id to deploy to
   vars: []
   body: astro deployment list
   destructive: false
@@ -412,6 +547,10 @@ templates:
   - show every astro deployment in the org
   - all deployments, all workspaces
   - astro deployment list --all
+  - which astro deployments exist across all workspaces?
+  - i need every astro deployment in the org
+  - all workspaces, not just mine
+  - audit every airflow deployment on astronomer
   vars: []
   body: astro deployment list --all
   destructive: false
@@ -424,6 +563,11 @@ templates:
   - show the config of an astro deployment
   - describe deployment as yaml
   - get deployment details
+  - astro inspect {DEPLOYMENT_ID}
+  - how is astro deployment {DEPLOYMENT_ID} configured?
+  - i need the full astro deployment config
+  - everything, not one key
+  - compare dev and prod deployment settings on astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deployment inspect "$DEPLOYMENT_ID"
@@ -437,6 +581,11 @@ templates:
   - show just one field of a deployment
   - what's the airflow api url of my deployment
   - read a single key from deployment inspect
+  - astro inspect --key {KEY}
+  - what is {KEY} for deployment {DEPLOYMENT_ID}?
+  - i need one field from an astro deployment
+  - one key, not the whole config
+  - grab the cluster id for a script
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   - {name: KEY, default: configuration.cluster_id, samples: [metadata.airflow_api_url, configuration.runtime_version]}
@@ -451,6 +600,11 @@ templates:
   - astro deployment logs
   - view logs from an astro deployment
   - error logs for my deployment
+  - astro deployment logs --error
+  - what errors did astro deployment {DEPLOYMENT_ID} log?
+  - i need error logs from an astro deployment
+  - deployment logs, not local logs
+  - tasks fail on astro but not locally
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deployment logs "$DEPLOYMENT_ID" --error
@@ -464,6 +618,10 @@ templates:
   - show deployment env vars
   - what env vars are set on my deployment
   - astro deployment variable list
+  - astro deployment env vars
+  - which env vars are set on {DEPLOYMENT_ID}?
+  - i need the astro deployment's variables
+  - check the parallelism setting on astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   body: astro deployment variable list --deployment-id "$DEPLOYMENT_ID"
@@ -477,6 +635,11 @@ templates:
   - add an environment variable to an astro deployment
   - create a deployment variable
   - astro deployment variable create
+  - astro variable create {VAR_KEY}
+  - how do i set {VAR_KEY} to {VAR_VALUE} on astro?
+  - i need a plain env var added to the deployment
+  - plain variable, not a secret
+  - raise parallelism on the astro deployment
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   - {name: VAR_KEY, default: AIRFLOW__CORE__PARALLELISM, samples: [ENVIRONMENT, LOG_LEVEL]}
@@ -492,6 +655,11 @@ templates:
   - create a secret deployment variable
   - store a secret on an astro deployment
   - set a hidden env var on my deployment
+  - astro variable create --secret
+  - how do i add {VAR_KEY} as a secret on astro?
+  - i need a hidden env var on the deployment from API_KEY
+  - secret variable, not plain
+  - store the warehouse password on astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
   - {name: VAR_KEY, default: SNOWFLAKE_PASSWORD, samples: [SLACK_TOKEN, API_KEY]}
@@ -506,6 +674,10 @@ templates:
   - which workspaces can I access
   - show my astronomer workspaces
   - astro workspace list
+  - astro workspaces
+  - which astro workspaces can i access?
+  - i need my astronomer workspaces
+  - find the data team's workspace id
   vars: []
   body: astro workspace list
   destructive: false
@@ -518,6 +690,11 @@ templates:
   - change the active astro workspace
   - use a different workspace
   - astro workspace switch
+  - astro workspace switch {WORKSPACE_ID}
+  - how do i change to workspace {WORKSPACE_ID}?
+  - i need the astro cli in another workspace
+  - switch, don't list
+  - my deployments are missing, wrong workspace
   vars:
   - {name: WORKSPACE_ID, default: <workspace-id>, samples: [cl0wksp123abc456, cm1team456def789]}
   body: astro workspace switch "$WORKSPACE_ID"

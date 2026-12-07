@@ -36,7 +36,7 @@ then merges the adapter. From the repo root, with `LLAMA_CPP` set to your own bu
 uv sync --extra train
 uv run python training/finetune/finetune.py          # train and merge into training/outputs/merged
 python $LLAMA_CPP/convert_hf_to_gguf.py training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
-$LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M   # or Q8_0
+$LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M   # or Q8_0; release builds: docs/releasing-the-model.md
 $LLAMA_CPP/build/bin/llama-server -m training/outputs/dex.gguf --host 127.0.0.1 --port 8080 &
 until curl -sf http://127.0.0.1:8080/health >/dev/null; do sleep 1; done
 uv run python training/nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --out training/outputs/predictions.jsonl

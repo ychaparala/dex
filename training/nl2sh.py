@@ -65,6 +65,7 @@ CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
 SYSTEM_PROMPT = prompt.SYSTEM
 MAX_CMD_CHARS = 300
+EXTRA_ROWS = 2  # context and resampled-value rows per template beyond one row per phrasing
 EVAL_TARGET = 240
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
 SEED = 20261126
@@ -883,7 +884,7 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
     envs = {v: env_bin(name, v) for v in pinned}
     # a version counts as checked only if its env really holds one of this tool's binaries
     checked = [v for v, b in envs.items() if b and any((b / x).exists() for x in cfg.get("binaries") or [])]
-    limits = {t["id"]: max(per, len(t["intents"])) for t in temps}
+    limits = {t["id"]: max(per, len(t["intents"]) + EXTRA_ROWS) for t in temps}
     counts: Counter[str] = Counter()
     seen: set[str] = set()
     retained: list[dict[str, Any]] = []
@@ -900,14 +901,32 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
             retained.append(p)
             counts[tid] += 1
             seen.add(user_text(p).lower())
+    # Eval pins point at generated rows, so every pinned row is generated even when new phrasings or a new
+    # budget change which variants the sampler picks.
+    pins_file = DATA / "eval-pins.jsonl"
+    pinned_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    if pins_file.exists():
+        for line in pins_file.read_text().splitlines():
+            pin = json.loads(line)
+            if pin["tool"] == name:
+                pinned_rows[pin["template_id"]].append(pin)
+    row_fields = ("ctx", "text", "cmd", "intent_idx", "kind", "destructive", "values", "context_facts")
     pairs = []
     for t in temps:
         tid = t["id"]
-        if len(str(t["body"])) > MAX_CMD_CHARS or counts[tid] >= limits[tid]:
+        if len(str(t["body"])) > MAX_CMD_CHARS:
             continue
-        for p in expand_template(t, cfg, limits[tid], stable_rng(tid)):
+        # a refill whose retained rows already fill the budget still adds the pinned rows it lacks
+        rows = expand_template(t, cfg, limits[tid], stable_rng(tid)) if counts[tid] < limits[tid] else []
+        made = {(r["intent_idx"], user_text(r), r["cmd"]) for r in rows}
+        for pin in pinned_rows[tid]:
+            if (pin["intent_idx"], user_text(pin), pin["cmd"]) not in made and pair_fits(t, pin):
+                rows.append({k: pin[k] for k in row_fields if k in pin})
+        pin_keys = {(pin["intent_idx"], user_text(pin), pin["cmd"]) for pin in pinned_rows[tid]}
+        for p in rows:
             if user_text(p).lower() in seen:
                 continue
+            p["_pin"] = (p["intent_idx"], user_text(p), p["cmd"]) in pin_keys
             p.update({"tool": name, "template_id": t["id"], "group": t.get("group", ""),
                       "verified": t.get("verified", "docs"), "_vars": t.get("vars") or [], "_body": t["body"],
                       "_spec": t.get("versions")})
@@ -971,18 +990,22 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
     if refill:
         parser_binaries = {*PARSER_BINARIES.values(), *UNPINNED_PARSER_BINARIES.values(),
                            "spark-submit", "jq"}
-        for p in kept:
+        # pinned rows are taken first and don't count against the budget, so the merge's eval-pin check still
+        # passes; the part keeps the generated order
+        taken: set[int] = set()
+        for p in sorted(kept, key=lambda p: not p["_pin"]):
             tid = p["template_id"]
             key = user_text(p).lower()
             needs_parser = p["_body"].split(maxsplit=1)[0] in parser_binaries
-            if (key in seen or counts[tid] >= limits[tid]
+            if (key in seen or (counts[tid] >= limits[tid] and not p["_pin"])
                     or (needs_parser and any(validator == "bash" or status.startswith("skipped")
                                              for validator, status, _ in res_of[p["_cmd"]].values()))
                     or (pinned and needs_parser and set(checked) != set(pinned))):
                 continue
-            retained.append(p)
+            taken.add(id(p))
             counts[tid] += 1
             seen.add(key)
+        retained += [p for p in kept if id(p) in taken]
         kept = [p for p in retained if p["template_id"] not in dropped]
 
     PARTS.mkdir(parents=True, exist_ok=True)
@@ -1516,11 +1539,12 @@ def head(body: str, n: int = 3) -> list[str]:
 
 # Preserve quotes and operators, including the distinction between '$NAME' and "$NAME".
 _OP = r"(?:[0-9]*[<>][<>|&]?|&&|\|\||[|;&])"
+_ANSI_C = r"\$'(?:[^'\\]|\\.)*'"  # $'...' allows \' inside, unlike '...'.
 _TOKEN = re.compile(
-    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
+    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|{_ANSI_C}|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
 )
 _REF = r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))"
-_WORD_REF = re.compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
+_WORD_REF = re.compile(_ANSI_C + r"""|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
 _DOUBLE_REF = re.compile(r"\\.|" + _REF)
 _ASSIGN = re.compile(r"([A-Za-z_]\w*)=(.*)", re.ASCII)
 _FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
@@ -1609,6 +1633,58 @@ def terraform_approval(word: str) -> str:
     return word
 
 
+# Go's strconv.ParseBool false spellings; any other value makes terraform reject the flag.
+_TERRAFORM_FALSE = {"0", "f", "F", "FALSE", "false", "False"}
+_DOUBLE_QUOTED_SPLIT = re.compile(r"\$@|\$\{[^}]*@")  # "$@", "${a[@]}", "${!p@}"
+
+
+def may_split_fields(word: str) -> bool:
+    """Whether the shell could turn this word into a different number of arguments."""
+    index = 0
+    while index < len(word):
+        char = word[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char in "'\"" or word.startswith(("$'", '$"'), index):
+            escapes = char != "'"  # Backslash escapes work in "..." and $'...', not '...'.
+            index += char == "$"
+            quote = word[index]
+            end = index + 1
+            while end < len(word) and word[end] != quote:
+                if word[end] == "\\" and escapes:
+                    end += 2  # \$@ is literal text.
+                    continue
+                if quote == '"' and _DOUBLE_QUOTED_SPLIT.match(word, end):
+                    return True
+                end += 1
+            index = end + 1
+            continue
+        # Unquoted parameter, command and arithmetic expansion, globs and brace expansion.
+        if char in "$`*?[{(":
+            return True
+        index += 1
+    return False
+
+
+def terraform_chdir(words: list[str]) -> bool:
+    """Whether the first word is a -chdir=DIR that terraform extracts before the subcommand."""
+    return (bool(words) and words[0].startswith("-chdir=") and len(words[0]) > len("-chdir=")
+            and not may_split_fields(words[0]))
+
+
+def terraform_rejects(word: str, *, subcommand: bool) -> bool:
+    """Whether terraform's subcommand flag parsing errors out on this word."""
+    option = _FLAG.fullmatch(word)
+    if option is None:
+        return False
+    name, value = option.groups()
+    if name in {"-auto-approve", "--auto-approve"}:
+        return value is not None and value not in _TERRAFORM_TRUE | _TERRAFORM_FALSE
+    # -chdir is a global option, extracted only before the subcommand.
+    return subcommand and name in {"-chdir", "--chdir"}
+
+
 def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     """Sort option runs, preserving value bindings, operands, and shell operators."""
     result: list[tuple[str, ...]] = []
@@ -1618,6 +1694,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     parse_options = True
     go_flag_next = False  # terraform: the next word is known to start a Go flag
     operands = 0  # terraform: Go flag parsing stops at the first positional after the subcommand
+    split = False  # terraform: an earlier word may have expanded to extra arguments
     index = 0
 
     def order_key(entry: tuple[str, ...]) -> str:
@@ -1634,6 +1711,12 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             executable = word.rsplit("/", 1)[-1]
             executable_entry = (word,)
             result.append(executable_entry)
+            continue
+        if executable == "terraform" and may_split_fields(word):
+            split = True
+        if (executable == "terraform" and result[-1] is executable_entry and not options
+                and terraform_chdir([word])):
+            result.append((word,))  # Global; terraform removes it before parsing the subcommand.
             continue
         if (executable == "curl" and word in _CURL_FIRST_ONLY
                 and result[-1] is executable_entry and not options):
@@ -1681,11 +1764,13 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             # and that word as a barrier without assuming an option/value binding.
             result.extend(sorted(options, key=order_key))
             options.clear()
-            if executable == "terraform" and operands <= 1:
+            if executable == "terraform" and operands <= 1 and not split:
                 word = terraform_approval(word)
                 # A bare unknown Go flag may take the next word as its value.
-                go_flag_next = value is not None or word == "-auto-approve"
-            elif executable == "terraform" and value in _TERRAFORM_TRUE:
+                go_flag_next = (value is not None or word == "-auto-approve") and not (
+                    terraform_rejects(word, subcommand=operands == 1)
+                )
+            elif executable == "terraform" and value in _TERRAFORM_TRUE and not split:
                 word = terraform_approval(word)  # Kept from before; no continuation past a positional.
             result.append((word,))
             parse_options = False
@@ -1693,15 +1778,18 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
         # A stable sort preserves the order of repeated options.
         result.extend(sorted(options, key=order_key))
         options.clear()
-        if executable == "terraform" and go_flag_next:
+        if executable == "terraform" and go_flag_next and not split:
             word = terraform_approval(word)
             option = _FLAG.fullmatch(word)
-            go_flag_next = option is not None and (option[2] is not None or word == "-auto-approve")
+            go_flag_next = option is not None and (
+                option[2] is not None or word == "-auto-approve"
+            ) and not terraform_rejects(word, subcommand=True)
         result.append((word,))
         if word in {"|", "||", "&&", ";", "&"}:
             executable = ""
             parse_options = True
             operands = 0
+            split = False
         elif word == "--" or re.fullmatch(_OP, word) or executable in _LAUNCHERS:
             parse_options = False
         elif parse_options and executable == "terraform":
@@ -1964,6 +2052,8 @@ def scope_entries(
     widening_flags = {name: name for name in ("--recursive", "--all", *_RECURSIVE_SHORT.get(executable, ()))}
     protecting_flags = set()
     first_words = [entry[0] for entry in entries[1:3]]
+    if executable == "terraform" and terraform_chdir(first_words[:1]):
+        first_words = [entry[0] for entry in entries[2:4]]  # The global option precedes the subcommand.
     if executable == "kubectl":
         widening_flags.update({"-A": "--all-namespaces", "--all-namespaces": "--all-namespaces"})
     elif executable == "docker":

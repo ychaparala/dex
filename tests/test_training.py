@@ -477,6 +477,61 @@ def test_build_part_validates_each_command_once_per_version(
     assert tuple(count[tool] for count in current) == tuple(len(rows) * flag for flag in expected)
 
 
+def test_build_part_always_generates_pinned_eval_rows(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pins = [
+        json.loads(line) for line in (TRAINING / "data/eval-pins.jsonl").read_text().splitlines()
+    ]
+    pin = next(p for p in pins if p["kind"] != "plain")
+    tool = pin["tool"]
+    cfg = dict(nl2sh.load_tools()[tool], versions=[])
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    # a smaller budget changes which variants get sampled
+    monkeypatch.setattr(nl2sh, "EXTRA_ROWS", 0)
+
+    class Val:
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            return "bash", "ok", None
+
+    nl2sh.build_part(tool, cfg, Val())
+    rows = [
+        json.loads(line) for line in (tmp_path / "parts" / f"{tool}.jsonl").read_text().splitlines()
+    ]
+    key = (pin["template_id"], pin["intent_idx"], pin["text"], pin["cmd"], pin["ctx"])
+    assert key in [(r["template_id"], r["intent_idx"], r["text"], r["cmd"], r["ctx"]) for r in rows]
+
+
+def test_refill_build_keeps_every_pinned_eval_row(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pins = [
+        json.loads(line) for line in (TRAINING / "data/eval-pins.jsonl").read_text().splitlines()
+    ]
+    tool = "aws-core"
+    cfg = dict(nl2sh.load_tools()[tool], versions=[])
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+
+    class Val:
+        def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
+            return "aws-parse", "ok", None
+
+    # no earlier part, so sampled rows fill the refill budget before the pinned ones are added
+    nl2sh.build_part(tool, cfg, Val(), refill=True)
+    rows = {
+        (r["template_id"], r["intent_idx"], r["text"], r["cmd"], tuple(r["ctx"]))
+        for r in map(json.loads, (tmp_path / "parts" / f"{tool}.jsonl").read_text().splitlines())
+    }
+    wanted = {
+        (p["template_id"], p["intent_idx"], p["text"], p["cmd"], tuple(p["ctx"]))
+        for p in pins
+        if p["tool"] == tool
+    }
+    assert wanted and wanted <= rows
+
+
 def test_predict_asks_for_greedy_uncached_completions(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -1743,12 +1798,155 @@ def test_recursion_and_approval_flags_per_command(
             (False, True),
             id="terraform-terminator-kept-while-normalizing",
         ),
+        pytest.param(
+            "LOCK='false --' && terraform apply -lock=$LOCK -auto-approve=true",
+            "LOCK='false --' && terraform apply -lock=$LOCK -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform apply -target=a -lock=${LOCK} -auto-approve=true",
+            "terraform apply -target=a -lock=${LOCK} -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform apply -var-file=*.tfvars -auto-approve=true",
+            "terraform apply -var-file=*.tfvars -auto-approve",
+            (False, False),
+            id="terraform-approval-after-glob-kept",
+        ),
+        pytest.param(
+            "terraform apply -chdir=x --auto-approve",
+            "terraform apply -chdir=x -auto-approve",
+            (False, False),
+            id="terraform-approval-after-subcommand-chdir-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -chdir=x --auto-approve",
+            "terraform destroy -target=a -chdir=x -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-subcommand-chdir-kept",
+        ),
+        pytest.param(
+            "terraform destroy -auto-approve=bogus --auto-approve",
+            "terraform destroy -auto-approve=bogus -auto-approve",
+            (False, False),
+            id="terraform-approval-after-invalid-bool-kept",
+        ),
+        pytest.param(
+            "terraform destroy -target=a -auto-approve=bogus --auto-approve",
+            "terraform destroy -target=a -auto-approve=bogus -auto-approve",
+            (False, False),
+            id="terraform-approval-after-later-invalid-bool-kept",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve=true",
+            "terraform -chdir=x destroy -auto-approve",
+            (True, False),
+            id="terraform-global-chdir-approval-spellings",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -target=a --auto-approve",
+            "terraform -chdir=x destroy -target=a -auto-approve",
+            (True, False),
+            id="terraform-global-chdir-approval-after-barrier",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve",
+            "terraform -chdir=x destroy",
+            (False, True),
+            id="terraform-global-chdir-destroy-approval-widens",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve=false",
+            "terraform -chdir=x destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-inline-false",
+        ),
+        pytest.param(
+            "terraform -chdir=$D destroy -auto-approve=true",
+            "terraform -chdir=$D destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-split-expansion-kept",
+        ),
+        pytest.param(
+            "terraform -chdir=x destroy -auto-approve",
+            "terraform destroy -auto-approve",
+            (False, True),
+            id="terraform-global-chdir-is-scope",
+        ),
+        pytest.param(
+            "SUB='apply --' && terraform -chdir=x $SUB -auto-approve=true",
+            "SUB='apply --' && terraform -chdir=x $SUB -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-subcommand-kept",
+        ),
+        pytest.param(
+            "terraform $SUB -auto-approve=true",
+            "terraform $SUB -auto-approve",
+            (False, False),
+            id="terraform-approval-after-bare-split-subcommand-kept",
+        ),
+        pytest.param(
+            "terraform apply $PLAN -auto-approve=true",
+            "terraform apply $PLAN -auto-approve",
+            (False, False),
+            id="terraform-approval-after-split-positional-kept",
+        ),
+        pytest.param(
+            'terraform destroy -var="a=\\$@" -auto-approve=true',
+            'terraform destroy -var="a=\\$@" -auto-approve',
+            (True, False),
+            id="terraform-approval-after-escaped-dollar-at",
+        ),
+        pytest.param(
+            "terraform destroy -var=$'a\\'b' -auto-approve=true",
+            "terraform destroy -var=$'a\\'b' -auto-approve",
+            (True, False),
+            id="terraform-approval-after-ansi-c-escaped-quote",
+        ),
+        pytest.param(
+            "terraform destroy -var=$'a\\'b' -auto-approve",
+            "terraform destroy -var=$'a\\'b'",
+            (False, True),
+            id="terraform-ansi-c-destroy-approval-widens",
+        ),
     ],
 )
 def test_terraform_auto_approve_truthy_inline(
     prediction: str, reference: str, expected: tuple[bool, bool]
 ) -> None:
     assert nl2sh.score_answer(prediction, [reference], "", check) == expected
+
+
+@pytest.mark.parametrize(
+    ("word", "splits"),
+    [
+        ("-lock=false", False),
+        ("-lock='$LOCK'", False),
+        ('-lock="$LOCK"', False),
+        ('-lock="$(f)"', False),
+        ("-lock=\\$LOCK", False),
+        ("-var=$'a b'", False),
+        ("-lock=$LOCK", True),
+        ("-lock=${LOCK}", True),
+        ("-lock=$(f)", True),
+        ("-lock=`f`", True),
+        ("-var-file=*.tfvars", True),
+        ("-x{,y}", True),
+        ('-var="$@"', True),
+        ('-var="${a[@]}"', True),
+        ("-lock='a'$LOCK", True),
+        ('-var="a=\\$@"', False),
+        ('-var="a=\\${a[@]}"', False),
+        ('-var="${UNSET:-"$@"}"', True),
+        ("-var=$'a\\'b'", False),
+        ("-var=$'a\\'$b'", False),
+    ],
+)
+def test_may_split_fields(word: str, splits: bool) -> None:
+    assert nl2sh.may_split_fields(word) is splits
 
 
 def test_context_fixes_destructive_scope() -> None:

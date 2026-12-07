@@ -24,6 +24,11 @@ templates:
       - what buckets do I have
       - show all buckets in the account
       - aws s3 ls
+      - s3 bucket list
+      - which s3 buckets are in this account?
+      - i need every bucket name
+      - buckets only, not objects
+      - find the bucket the team uses for raw data
     vars: []
     body: aws s3 ls
     destructive: false
@@ -38,6 +43,10 @@ templates:
       - ls the s3 prefix
       - show the objects in {BUCKET} under {PREFIX}
       - browse an s3 path
+      - s3 ls s3://{BUCKET}/{PREFIX}
+      - what objects sit under {PREFIX} in {BUCKET}?
+      - i need the top level of an s3 folder
+      - one level, not recursive
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/sales/2025/, landing/]}
@@ -54,6 +63,10 @@ templates:
       - show all files under a prefix human readable with a summary
       - ls -R an s3 folder
       - list all objects and summarize
+      - s3 ls --recursive --summarize
+      - what's everywhere under s3://{BUCKET}/{PREFIX}?
+      - i need every object listed with sizes and a total
+      - full recursive listing, not just the total
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, exports/2025-06/]}
@@ -70,6 +83,8 @@ templates:
       - get the size of a bucket folder
       - how much data is under this path
       - s3 du
+      - s3 prefix total size
+      - the summary only, not every object
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/, logs/2025/]}
@@ -85,6 +100,11 @@ templates:
       - newest files in this s3 prefix
       - what landed last in the bucket folder
       - latest objects by date in s3
+      - s3 newest {N} files
+      - which files in s3://{BUCKET}/{PREFIX} changed most recently?
+      - i need the latest {N} objects under the prefix
+      - newest few, not the whole listing
+      - check what the job uploaded last
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [landing/, raw/clickstream/]}
@@ -101,6 +121,10 @@ templates:
       - how many files are in this s3 prefix
       - number of objects in the folder
       - count s3 files
+      - s3 object count
+      - how many objects are under s3://{BUCKET}/{PREFIX}?
+      - i need the number of files in an s3 folder
+      - check every partition file got written
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/2025/, staging/]}
@@ -117,6 +141,9 @@ templates:
       - put this file in the bucket
       - push a file up to s3
       - aws s3 cp file to bucket
+      - s3 cp {FILE} up
+      - how do i put {FILE} in s3://{BUCKET}/{PREFIX}?
+      - i need one local file uploaded to s3
     vars:
       - {name: FILE, default: data.csv, samples: [orders.parquet, export_2025.csv, model.tar.gz], ctx: local_file}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -133,6 +160,11 @@ templates:
       - copy a file from s3 to local
       - grab this object from the bucket
       - pull a file down from s3
+      - s3 cp down {KEY}
+      - how do i download s3://{BUCKET}/{KEY}?
+      - i need one object copied here
+      - one file down, not a sync
+      - download the report at {KEY} from the bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders_2025-06.csv, models/latest/model.pkl]}
@@ -148,6 +180,10 @@ templates:
       - copy a whole directory to s3://{BUCKET}/{PREFIX}
       - recursive upload of a local dir
       - cp -r to s3
+      - s3 cp --recursive {DIR}
+      - how do i copy the whole {DIR} folder to s3?
+      - copy everything, don't sync only changes
+      - push the build output to the bucket
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data/parquet, ./reports]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -164,6 +200,11 @@ templates:
       - cat an s3 file without downloading it
       - peek at a csv in s3
       - stream an s3 object to stdout and show the head
+      - s3 cp - | head
+      - what's at the top of s3://{BUCKET}/{KEY}?
+      - i need the first lines of an s3 file
+      - peek without saving the file
+      - check the csv header in s3
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, landing/users/part-0000.json]}
@@ -179,6 +220,11 @@ templates:
       - mirror a local folder to s3
       - upload only changed files to s3
       - aws s3 sync local to bucket
+      - s3 sync {DIR} up
+      - how do i upload only changed files from {DIR}?
+      - i need {DIR} mirrored to s3 without deletes
+      - sync, don't delete remote extras
+      - push today's new output files
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data, ./warehouse/exports]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -195,6 +241,11 @@ templates:
       - sync from s3 but just the parquet files
       - pull matching files from s3 with include and exclude
       - copy a filtered set of files down from the bucket
+      - s3 sync --include {PATTERN}
+      - how do i download only {PATTERN} files from s3://{BUCKET}/{PREFIX}?
+      - i need just the matching files pulled down
+      - filtered download, not everything
+      - grab only the parquet files from the bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [curated/orders/, raw/2025/06/]}
@@ -211,6 +262,11 @@ templates:
       - upload a folder excluding some files
       - sync to s3 and ignore temp files
       - mirror to the bucket without certain files
+      - s3 sync --exclude {PATTERN}
+      - how do i sync {DIR} to s3 skipping {PATTERN}?
+      - i need an upload that ignores some files
+      - exclude a pattern, don't delete anything
+      - upload output without the temp files
     vars:
       - {name: DIR, default: ./output, samples: [./project, ./data]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -228,6 +284,11 @@ templates:
       - sync and delete files in s3 that are gone locally
       - aws s3 sync with --delete
       - exact mirror upload, prune remote leftovers
+      - s3 sync --delete
+      - how do i make s3://{BUCKET}/{PREFIX} match {DIR} exactly?
+      - i need remote files removed if they're gone locally
+      - mirror with deletes, not a plain sync
+      - prune stale files in the bucket
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./site]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -244,6 +305,11 @@ templates:
       - preview what aws s3 sync would upload
       - show what sync would do without doing it
       - test the s3 sync first
+      - s3 sync --dryrun
+      - what would syncing {DIR} to s3 upload?
+      - i need a preview of an s3 sync
+      - dry run, upload nothing
+      - check the sync before running it on prod
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./data]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
@@ -260,6 +326,11 @@ templates:
       - rename an object in s3
       - move a file to another key in the bucket
       - aws s3 mv
+      - s3 mv {SRC} {DEST}
+      - how do i move s3://{BUCKET}/{SRC} to {DEST}?
+      - i need an object renamed in s3
+      - move, don't copy
+      - mark the file processed by moving it
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: SRC, default: incoming/file.csv, samples: [landing/orders.csv, tmp/report.parquet]}
@@ -276,6 +347,11 @@ templates:
       - remove one object from s3
       - rm a file in the bucket
       - get rid of this s3 file
+      - s3 rm {KEY}
+      - how do i delete s3://{BUCKET}/{KEY}?
+      - i need one object removed
+      - one object, not a whole prefix
+      - delete the bad upload
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [tmp/old_export.csv, landing/bad_file.json]}
@@ -292,6 +368,10 @@ templates:
       - wipe a folder in s3
       - rm -r on s3
       - clear out the staging prefix
+      - s3 rm --recursive {PREFIX}
+      - how do i delete everything under s3://{BUCKET}/{PREFIX}?
+      - i need a prefix emptied
+      - a whole prefix, not one object
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: tmp/, samples: [staging/run-42/, scratch/]}
@@ -307,6 +387,11 @@ templates:
       - make a new s3 bucket
       - aws s3 mb
       - set up a fresh bucket
+      - s3 mb {BUCKET}
+      - how do i create bucket {BUCKET} in {REGION}?
+      - i need a new s3 bucket
+      - make a bucket, don't delete one
+      - set up a bucket for the new project
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, team-scratch-2025]}
       - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
@@ -322,6 +407,11 @@ templates:
       - remove an s3 bucket even if it's not empty
       - aws s3 rb --force
       - nuke the sandbox bucket
+      - s3 rb --force
+      - how do i delete bucket {BUCKET} with its contents?
+      - i need a non-empty bucket removed
+      - remove the bucket, not one prefix
+      - clean up the old test bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, old-test-bucket]}
     body: aws s3 rb "s3://$BUCKET" --force
@@ -336,6 +426,11 @@ templates:
       - share an s3 file with a temporary link
       - generate a download link for an object
       - aws s3 presign
+      - s3 presign {KEY}
+      - how do i share s3://{BUCKET}/{KEY} with a temporary link?
+      - i need a download url valid for {EXPIRES_IN} seconds
+      - a presigned link, don't make it public
+      - send the file to a partner without bucket access
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/q2_report.csv, shared/sample.parquet]}
@@ -352,6 +447,10 @@ templates:
       - does this s3 key exist
       - get size and last modified of an object
       - s3api head-object
+      - s3api head-object {KEY}
+      - does {KEY} exist in {BUCKET}?
+      - i need an object's size and last modified
+      - metadata only, don't download
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, _SUCCESS, curated/sales/part-0000.parquet]}
@@ -367,6 +466,10 @@ templates:
       - s3api list-objects-v2 with key and size
       - show object keys with byte sizes
       - table of objects in an s3 prefix
+      - s3api list-objects-v2 table
+      - what keys and sizes are under {PREFIX}?
+      - i need a table of keys, sizes and dates
+      - compare file sizes across partitions
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: data/, samples: [raw/orders/, curated/]}
@@ -382,6 +485,11 @@ templates:
       - find the latest file in an s3 prefix
       - most recently modified key in the bucket path
       - get the last uploaded file name in s3
+      - s3api newest key
+      - which object under {PREFIX} is the newest?
+      - i need just the latest key in a prefix
+      - one key, not a list
+      - find the most recent export to load
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
       - {name: PREFIX, default: data/, samples: [landing/orders/, exports/]}
@@ -397,6 +505,11 @@ templates:
       - s3api get-object to a local file
       - download an object using the low level api
       - get-object and save it
+      - s3api get-object {KEY}
+      - how do i save {KEY} to {OUTFILE} with s3api?
+      - i need an object downloaded via the low level api
+      - s3api get-object, not aws s3 cp
+      - fetch the object and keep its metadata output
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [config/settings.json, exports/orders.csv]}
@@ -413,6 +526,11 @@ templates:
       - s3api put-object a local file
       - write an object with the low level api
       - upload with put-object
+      - s3api put-object {KEY}
+      - how do i upload {FILE} to key {KEY} with s3api?
+      - i need a put-object call for one file
+      - s3api put, not aws s3 cp
+      - write the marker file with the low level api
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: KEY, default: path/to/file.csv, samples: [markers/_SUCCESS, config/settings.json]}
