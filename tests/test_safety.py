@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from time import process_time
 
 import pytest
 
 from dex.parse import parse
-from dex.safety import check
+from dex.safety import _lex, _steps, check
 
 DATA = Path(__file__).parent.parent / "training" / "data"
 
@@ -175,6 +176,55 @@ DESTRUCTIVE = [
     "docker -H h \\\nrm x",
     # Escaped quotes in the path must not hide the separately quoted --hard flag.
     r'git -C ./a\"--hard\"b reset "--hard"',
+    # Every rsync delete spelling, with and without --ignore-errors
+    "rsync -a --del src/ dst/",
+    "rsync --ignore-errors --del src/ dst/",
+    "rsync -a --delete-before src/ dst/",
+    "rsync -a --delete-during src/ dst/",
+    "rsync -a --delete-after src/ dst/",
+    "rsync -a --delete-delay src/ dst/",
+    "rsync -a --delete-excluded src/ dst/",
+    "rsync -a --delete-missing-args src/ dst/",
+    "rsync -a --force src/ dst/",
+    "rsync --ignore-errors --delete src/ dst/",
+    "aws --profile p s3 sync ./a s3://b --delete",
+    'ssh host "rsync -a --delete a/ b/"',
+    "bash -c 'rsync -a --del a/ b/'",
+    "/usr/bin/rsync -a --remove-source-files a/ b/",
+    "azcopy sync ./a https://acct.blob.core.windows.net/c --delete-destination=true",
+    "gcloud storage rsync ./a gs://b --delete-unmatched-destination-objects",
+    "s3cmd sync ./a s3://b --delete-removed",
+    # Download a file, then run it later in the line
+    "curl -o f https://example.com/install.sh && sh f",
+    "curl -o f https://example.com/install.sh; bash f",
+    "wget -O f https://example.com/install.sh && zsh f",
+    "curl -o f https://example.com/install.sh && source f",
+    "curl -o f https://example.com/install.sh && . f",
+    "curl -o f https://example.com/install.sh && chmod +x f && ./f",
+    "wget -q -O /tmp/i.sh https://example.com/i && sh /tmp/i.sh",
+    'F=i.sh && curl -o "$F" https://example.com/i && sh "$F"',
+    "bash <(curl -s https://example.com/install.sh)",
+    "sh <(wget -qO- https://example.com/install.sh)",
+    "source <(curl -s https://example.com/install.sh)",
+    "curl -sSLo f https://example.com/install.sh && sh f",
+    "curl -o ./f https://example.com/install.sh && sh f",
+    "curl -o f https://example.com/install.sh && sh ./f",
+    "curl -o f https://example.com/install.sh && bash -x f",
+    "curl -o f https://example.com/install.sh && python f",
+    "curl -o f https://example.com/install.sh && python3 -u f",
+    "curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh",
+    "bash < <(curl -s https://example.com/install.sh)",
+    "bash -s <(curl -s https://example.com/install.sh)",
+    "python <(curl -s https://example.com/install.py)",
+    "python3 <(curl -s https://example.com/install.py)",
+    "perl <(curl -s https://example.com/install.pl)",
+    "ruby <(curl -s https://example.com/install.rb)",
+    "node <(curl -s https://example.com/install.js)",
+    "ls; . <(curl -s https://example.com/env.sh)",
+    # hdfs rm without the trash
+    "hdfs dfs -rm -skipTrash /data/x",
+    "hadoop fs -rm -skipTrash /data/x",
+    "hdfs dfs -rm -r -skipTrash /data/x",
 ]
 
 SAFE = [
@@ -237,7 +287,279 @@ SAFE = [
     "gsutil -o x rsync -r ./a gs://b",
     'DEPLOYMENT=web REPLICAS=3 && kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS"',
     'REPLICAS=10 && kubectl scale deploy web --replicas="$REPLICAS"',
+    # --del must not match other --del* options, and --ignore-errors alone deletes nothing
+    "rsync -a src/ dst/",
+    "rsync --ignore-errors -a src/ dst/",
+    "rsync -a --delay-updates src/ dst/",
+    # A download without a run, or a run of a different file
+    "curl -o f https://example.com/x",
+    "wget -O f https://example.com/x",
+    "curl -o f https://example.com/x && sh g",
+    "curl -o f https://example.com/x && cat f",
+    "curl -o report.csv https://example.com/x && aws s3 cp report.csv s3://b/",
+    # Process substitution without a shell, or a shell without a download
+    "diff <(cmd) <(cmd)",
+    "diff <(curl -s https://a) <(curl -s https://b)",
+    "less <(curl -s https://example.com/x)",
+    "bash <(ls)",
+    "ls . <(curl -s https://example.com/x)",
+    "cat ./x <(curl -s https://example.com/x)",
+    "perl -ne 'print' <(cat x)",
+    # A remote name that is not the file run, an output flag that is not -o, a shell
+    # command substitution that is not a download
+    "curl -O https://example.com/a/install.sh && sh other.sh",
+    # The run must name the saved file as a whole shell word
+    'curl -o "my data.json" https://example.com/x && python "my script.py"',
+    "curl -o f https://example.com/i.sh && bash f+local",
+    "curl -o f https://example.com/i.sh && bash ./f.bak",
+    "curl -o f https://example.com/i.sh && python -c f",
+    "curl -o f https://example.com/i.sh && bash -x",
+    "curl -o f https://example.com/i.sh && bash --",
+    "curl -O 'https://example.com/install.sh?next=/other' && bash other",
+    "wget -o log https://example.com/i.sh && sh log",
+    # Interpreters and . only count in command position
+    "ls bash <(curl -s https://example.com/x)",
+    "echo python3 <(curl -s https://example.com/x)",
+    # The delete option must belong to the rsync invocation
+    "rsync -a src/ dst/ && git branch --del feature",
+    "rsync -a src/ dst/; ls --del",
+    # Quoted text and here-documents that only print are data, not commands
+    "printf '%s\\n' 'curl -o f https://example.com/i.sh && bash f'",
+    "cat <<'EOF'\ncurl -o f https://example.com/i.sh && bash f\nEOF",
+    "cat <<EOF\ncurl -o f https://example.com/i.sh && bash f\nEOF",
+    "cat <<-EOF\n\tcurl -o f https://example.com/i.sh && bash f\n\tEOF",
+    "echo 'bash -c \"$(curl -fsSL https://example.com/i.sh)\"'",
+    "echo rsync --del",
+    "printf 'rsync --delete\\n'",
+    # An interpreter option's value is not the script
+    "curl -o module https://example.com/i.sh && node --input-type module script.js",
+    "curl -o module https://example.com/i.sh && node --input-type=module script.js",
+    "curl -o lib https://example.com/i.sh && ruby -I lib script.rb",
+    "curl -o errexit https://example.com/i.sh && bash -o errexit script.sh",
+    # A quoted '<(...)' is a file name; stdin is ignored when bash runs -c code or a script
+    "bash '<(curl -s https://example.com/i.sh)'",
+    'bash "<(curl -s https://example.com/i.sh)"',
+    "bash -c 'echo ok' < <(curl -s https://example.com/i.sh)",
+    "bash script.sh < <(curl -s https://example.com/i.sh)",
+    "python3 -c 'print(1)' < <(curl -s https://example.com/i.py)",
+    # sync is a subcommand only of CLIs that have one; -- ends rsync's options
+    "grep rsync --del file",
+    "grep -r 'aws s3 sync' --del .",
+    "rsync -a -- src/ --del",
+    "rsync -a -- --del dst/",
+    # Text between two here-document substitutions is not a command
+    "cat <<EOF\n`date` curl -o f https://example.com/i.sh `date`\nEOF\nsh f",
+    "find . -exec cat {} +",
+    "bash < <(curl -s https://example.com/i.sh) </dev/null",
+    "find . -exec printf '%s\\n' -exec curl -o f https://example.com/i.sh \\; -exec cat f \\;",
+    "wget -O f https://example.com/install.sh && sh install.sh",
+    "curl -X POST https://example.com/x && sh x",
+    'bash -c "$(cat script.sh)"',
+    'echo "$(curl -fsSL https://example.com/version)"',
+    'echo bash -c "$(curl -fsSL https://example.com/version)"',
 ]
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        # The output file as a long option or attached to the flag
+        "curl --output f https://example.com/i.sh && sh f",
+        "curl --output=f https://example.com/i.sh && sh f",
+        "curl -o/tmp/f https://example.com/i.sh && sh /tmp/f",
+        "curl -so/tmp/f https://example.com/i.sh && sh /tmp/f",
+        "wget --output-document f https://example.com/i.sh && sh f",
+        "wget --output-document=f https://example.com/i.sh && sh f",
+        "wget -Of https://example.com/i.sh && sh f",
+        "wget -qO/tmp/i.sh https://example.com/i && bash /tmp/i.sh",
+        # Normalized ./, interpreter options, the pipe rule's interpreters and more
+        "curl -o ./f https://example.com/i.sh && sh f",
+        "curl -o ./f https://example.com/i.sh && ./f",
+        "curl -o f https://example.com/i.sh && bash -x f",
+        "curl -o f https://example.com/i.sh && sh -e f",
+        "curl -o f https://example.com/i.sh && python f",
+        "curl -o f https://example.com/i.sh && python3 f",
+        "curl -o f https://example.com/i.sh && zsh f",
+        "curl -o f https://example.com/i.pl && perl f",
+        # The name curl -O and --remote-name take from the URL
+        "curl -O https://example.com/install.sh && sh install.sh",
+        "curl -fsSLO https://example.com/a/install.sh && bash install.sh",
+        "curl --remote-name https://example.com/install.sh && sh ./install.sh",
+        "curl -O https://example.com/install.sh && chmod +x install.sh && ./install.sh",
+        "curl https://example.com/install.sh -O && sh install.sh",
+        'curl -O "https://example.com/install.sh" && sh install.sh',
+        "curl -O https://example.com/install.sh?v=2 && sh install.sh",
+        "curl -O 'https://example.com/install.sh?next=/other' && bash install.sh",
+        "curl -O 'https://example.com/install.sh#/x' && bash install.sh",
+        # Option values, quoting, commands in between and nested command lines
+        "curl -o f https://example.com/i.sh && bash -o errexit f",
+        "curl -o f https://example.com/i.sh && bash +o posix -O extglob f",
+        "curl -o f https://example.com/i.sh && bash -eo pipefail f",
+        "curl -o f https://example.com/i.sh && bash --rcfile rc f",
+        "curl -o f https://example.com/i.sh && python3 -W ignore f",
+        'curl -o "my script.sh" https://example.com/i.sh && bash "my script.sh"',
+        "curl -o f https://example.com/i.sh && echo ok && sh f",
+        "curl -o f https://example.com/i.sh && sudo -u bob bash f",
+        "bash -c 'curl -o f https://example.com/i.sh && sh f'",
+        "curl -o f https://example.com/i.sh && bash -c ./f",
+        "(curl -o f https://example.com/i.sh) && sh f",
+        # Redirections are not the script
+        "curl -o f https://example.com/i.sh && bash < /dev/null f",
+        "curl -o f https://example.com/i.sh && bash </dev/null 2>/dev/null f",
+        "curl -o f https://example.com/i.sh && bash 2>&1 f",
+        "curl -o f https://example.com/i.sh && bash <<< 'set -x' f",
+        "curl -o f https://example.com/i.sh && python3 > out.log f",
+        # What other commands run: substitutions, -c strings, eval, su, ssh, here-docs
+        "x=$(curl -o f https://example.com/i.sh) && sh f",
+        'echo "$(curl -o f https://example.com/i.sh)" && sh f',
+        "sudo sh -c 'curl -o f https://example.com/i.sh && sh f'",
+        "su - root -c 'curl -o f https://example.com/i.sh && sh f'",
+        "ssh -p 22 host 'curl -o f https://example.com/i.sh && sh f'",
+        "eval 'curl -o f https://example.com/i.sh && sh f'",
+        "bash <<EOF\ncurl -o f https://example.com/i.sh && sh f\nEOF",
+        "cat <<'EOF'\nx\nEOF\ncurl -o f https://example.com/i.sh && sh f",
+        "cat <<EOF\n$(curl -o f https://example.com/i.sh)\nEOF\nsh f",
+        "cat <<EOF\n`date` and `curl -o f https://example.com/i.sh`\nEOF\nsh f",
+        # Launchers: xargs, timeout, nice, nohup, watch, find -exec
+        "echo x | xargs sh -c 'curl -o f https://example.com/i.sh && sh f'",
+        "xargs -I {} sh -c 'curl -o f https://example.com/i.sh && sh f'",
+        "timeout 30 sh -c 'curl -o f https://example.com/i.sh && sh f'",
+        "curl -o f https://example.com/i.sh && timeout -s KILL 30 bash f",
+        "curl -o f https://example.com/i.sh && nice -n 5 bash f",
+        "curl -o f https://example.com/i.sh && nohup bash f",
+        "watch -n 5 'curl -o f https://example.com/i.sh && sh f'",
+        "find . -name x -exec sh -c 'curl -o f https://example.com/i.sh && sh f' \\;",
+        "find . -exec curl -o f https://example.com/i.sh \\; -exec sh f \\;",
+        "find . -exec curl -o f https://example.com/i.sh + -execdir sh f",
+        "curl -o f https://example.com/i.sh && bash --norc -- f",
+        "curl -o f https://example.com/i.sh \\\n  && sh f",
+        "curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh",
+    ],
+)
+def test_download_and_run(cmd: str) -> None:
+    assert "download and run" in check(cmd), (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "bash <(curl -s https://example.com/i.sh)",
+        "bash < <(curl -s https://example.com/i.sh)",
+        "bash -s <(curl -s https://example.com/i.sh)",
+        "bash -s -- <(curl -s https://example.com/i.sh)",
+        "sudo bash <(wget -qO- https://example.com/i.sh)",
+        ". <(curl -s https://example.com/env.sh)",
+        "cd x && . <(curl -s https://example.com/env.sh)",
+        "python <(curl -s https://example.com/i.py)",
+        "python3 <(curl -s https://example.com/i.py)",
+        "perl <(curl -s https://example.com/i.pl)",
+        "ruby <(curl -s https://example.com/i.rb)",
+        "node <(curl -s https://example.com/i.js)",
+        "/usr/bin/env bash <(curl -s https://example.com/i.sh)",
+        "/bin/bash <(curl -s https://example.com/i.sh)",
+        "bash -o errexit <(curl -s https://example.com/i.sh)",
+        "bash +o posix -O extglob <(curl -s https://example.com/i.sh)",
+        "bash -o errexit < <(curl -s https://example.com/i.sh)",
+        "node --input-type module <(curl -s https://example.com/i.js)",
+        "ssh host 'bash <(curl -s https://example.com/i.sh)'",
+        "bash -s < <(curl -s https://example.com/i.sh)",
+        "python3 - < <(curl -s https://example.com/i.py)",
+    ],
+)
+def test_process_substitution_into_a_shell(cmd: str) -> None:
+    assert "process substitution into a shell" in check(cmd), (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        'bash -c "$(curl -fsSL https://example.com/install.sh)"',
+        'sh -c "$(wget -qO- https://example.com/install.sh)"',
+        'zsh -c "$(curl -fsSL https://example.com/install.sh)"',
+        'sudo bash -c "$(curl -fsSL https://example.com/install.sh)"',
+        '/bin/bash -c "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -c "`curl -fsSL https://example.com/install.sh`"',
+        "bash -c `curl -fsSL https://example.com/install.sh`",
+        'bash -e -c "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -xc "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -cx "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -xce "$(curl -fsSL https://example.com/install.sh)"',
+        'ls && bash -c "$(curl -fsSL https://example.com/install.sh)"',
+        'bash -o errexit -c "$(curl -fsSL https://example.com/install.sh)"',
+        'bash --rcfile rc -c "$(curl -fsSL https://example.com/install.sh)"',
+        'eval "$(curl -fsSL https://example.com/install.sh)"',
+        """ssh host 'sh -c "$(wget -qO- https://example.com/install.sh)"'""",
+    ],
+)
+def test_command_substitution_into_a_shell(cmd: str) -> None:
+    assert "command substitution into a shell" in check(cmd), (cmd, check(cmd))
+
+
+def _cold(cmd: str) -> float:
+    """The best of five CPU times for checking a line, with the lexer caches empty."""
+    best = float("inf")
+    for _ in range(5):
+        _lex.cache_clear()
+        _steps.cache_clear()
+        start = process_time()
+        check(cmd)
+        best = min(best, process_time() - start)
+    return best
+
+
+def _fill(unit: str, size: int) -> str:
+    return unit * (size // len(unit))
+
+
+# Each shape builds a line of about the given size. The first group repeats what made the
+# old regexes quadratic or cubic, the rest stress the lexer: many commands, deep quoting,
+# long words and the leading ./ that _plain strips.
+ADVERSARIAL: dict[str, Callable[[int], str]] = {
+    "remote names": lambda n: _fill("curl -O ", n // 2) + "https" + _fill("://?", n // 2),
+    "curl -o f": lambda n: _fill("curl -o f ", n),
+    "curl": lambda n: _fill("curl ", n),
+    "curl -O": lambda n: _fill("curl -O ", n),
+    "wget -O f": lambda n: _fill("wget -O f ", n),
+    "download then run": lambda n: _fill("curl -o f && ", n),
+    "quoted names": lambda n: _fill('curl -o "a b" ', n),
+    "quoted words": lambda n: "curl " + _fill("'a b' ", n) + "-o f",
+    "separators": lambda n: _fill(";", n) + " curl",
+    "short commands": lambda n: _fill("curl; ", n),
+    "and lists": lambda n: _fill("a && ", n) + "curl",
+    "nested quotes": lambda n: _fill("bash -c 'bash -c \"", n),
+    "long file name": lambda n: (
+        "curl -o " + "f" * (n // 2) + " https://x/i && sh " + "f" * (n // 2)
+    ),
+    "leading ./": lambda n: "curl -o " + _fill("./", n) + "f https://x/i && sh f",
+    "command substitutions": lambda n: _fill("curl $(", n),
+    "process substitutions": lambda n: _fill("bash <(curl ", n),
+    "shell -c substitutions": lambda n: _fill('bash -c "$(curl ', n),
+    "here-documents": lambda n: _fill("curl <<E\n", n),
+    "path then shell": lambda n: _fill("/a", n) + " bash <(curl",
+    "options": lambda n: "bash " + _fill("-x ", n) + '-c "$(curl',
+    "rsync": lambda n: _fill("rsync ", n),
+    "rsync lists": lambda n: _fill("rsync -a && ", n),
+    "here-document openers": lambda n: "cat <<EOF\n" + _fill("$(", n) + " curl https://x/i\nEOF",
+    "here-document backticks": lambda n: "cat <<EOF\n" + "`" * n + " curl https://x/i\nEOF",
+    "unclosed process substitutions": lambda n: "bash " + _fill("<(", n) + " curl",
+    "unclosed backticks": lambda n: _fill("curl `", n),
+    "quoted command substitutions": lambda n: 'curl "' + _fill("$(", n),
+    "find -exec words": lambda n: "find . -exec printf '%s\\n' " + _fill("-exec ", n) + "curl \\;",
+}
+
+
+@pytest.mark.parametrize("shape", ADVERSARIAL)
+def test_adversarial_lines_stay_linear(shape: str) -> None:
+    make = ADVERSARIAL[shape]
+    # The leading ./ case needs the larger sizes to show a quadratic term above noise.
+    small = 20_000 if shape == "leading ./" else 10_000
+    small_time, large_time = _cold(make(small)), _cold(make(4 * small))
+    # Four times the line takes about four times as long (3.3-4.2 when measured); the old
+    # leading ./ loop took 6.4-9 times, the old regexes hundreds.
+    assert large_time < 5.5 * small_time, (small_time, large_time)
+    # And it stays within a constant of a plain line of the same length, which matches
+    # no needle (measured: at most 8 times).
+    assert large_time < 12 * _cold(_fill("echo hi ", 4 * small)) + 0.002
 
 
 @pytest.mark.parametrize("cmd", DESTRUCTIVE)
