@@ -1483,11 +1483,12 @@ def head(body: str, n: int = 3) -> list[str]:
 
 # Preserve quotes and operators, including the distinction between '$NAME' and "$NAME".
 _OP = r"(?:[0-9]*[<>][<>|&]?|&&|\|\||[|;&])"
+_ANSI_C = r"\$'(?:[^'\\]|\\.)*'"  # $'...' allows \' inside, unlike '...'.
 _TOKEN = re.compile(
-    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
+    rf"""<[-\w.:/]+>|{_OP}|(?:<[-\w.:/]+>|{_ANSI_C}|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\|;&<>])+"""
 )
 _REF = r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))"
-_WORD_REF = re.compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
+_WORD_REF = re.compile(_ANSI_C + r"""|'[^']*'|"(?:[^"\\]|\\.)*"|\\.|""" + _REF)
 _DOUBLE_REF = re.compile(r"\\.|" + _REF)
 _ASSIGN = re.compile(r"([A-Za-z_]\w*)=(.*)", re.ASCII)
 _FLAG = re.compile(r"(--?[A-Za-z][\w-]*)(?:=(.*))?")
@@ -1576,6 +1577,58 @@ def terraform_approval(word: str) -> str:
     return word
 
 
+# Go's strconv.ParseBool false spellings; any other value makes terraform reject the flag.
+_TERRAFORM_FALSE = {"0", "f", "F", "FALSE", "false", "False"}
+_DOUBLE_QUOTED_SPLIT = re.compile(r"\$@|\$\{[^}]*@")  # "$@", "${a[@]}", "${!p@}"
+
+
+def may_split_fields(word: str) -> bool:
+    """Whether the shell could turn this word into a different number of arguments."""
+    index = 0
+    while index < len(word):
+        char = word[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char in "'\"" or word.startswith(("$'", '$"'), index):
+            escapes = char != "'"  # Backslash escapes work in "..." and $'...', not '...'.
+            index += char == "$"
+            quote = word[index]
+            end = index + 1
+            while end < len(word) and word[end] != quote:
+                if word[end] == "\\" and escapes:
+                    end += 2  # \$@ is literal text.
+                    continue
+                if quote == '"' and _DOUBLE_QUOTED_SPLIT.match(word, end):
+                    return True
+                end += 1
+            index = end + 1
+            continue
+        # Unquoted parameter, command and arithmetic expansion, globs and brace expansion.
+        if char in "$`*?[{(":
+            return True
+        index += 1
+    return False
+
+
+def terraform_chdir(words: list[str]) -> bool:
+    """Whether the first word is a -chdir=DIR that terraform extracts before the subcommand."""
+    return (bool(words) and words[0].startswith("-chdir=") and len(words[0]) > len("-chdir=")
+            and not may_split_fields(words[0]))
+
+
+def terraform_rejects(word: str, *, subcommand: bool) -> bool:
+    """Whether terraform's subcommand flag parsing errors out on this word."""
+    option = _FLAG.fullmatch(word)
+    if option is None:
+        return False
+    name, value = option.groups()
+    if name in {"-auto-approve", "--auto-approve"}:
+        return value is not None and value not in _TERRAFORM_TRUE | _TERRAFORM_FALSE
+    # -chdir is a global option, extracted only before the subcommand.
+    return subcommand and name in {"-chdir", "--chdir"}
+
+
 def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     """Sort option runs, preserving value bindings, operands, and shell operators."""
     result: list[tuple[str, ...]] = []
@@ -1585,6 +1638,7 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
     parse_options = True
     go_flag_next = False  # terraform: the next word is known to start a Go flag
     operands = 0  # terraform: Go flag parsing stops at the first positional after the subcommand
+    split = False  # terraform: an earlier word may have expanded to extra arguments
     index = 0
 
     def order_key(entry: tuple[str, ...]) -> str:
@@ -1601,6 +1655,12 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             executable = word.rsplit("/", 1)[-1]
             executable_entry = (word,)
             result.append(executable_entry)
+            continue
+        if executable == "terraform" and may_split_fields(word):
+            split = True
+        if (executable == "terraform" and result[-1] is executable_entry and not options
+                and terraform_chdir([word])):
+            result.append((word,))  # Global; terraform removes it before parsing the subcommand.
             continue
         if (executable == "curl" and word in _CURL_FIRST_ONLY
                 and result[-1] is executable_entry and not options):
@@ -1648,11 +1708,13 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
             # and that word as a barrier without assuming an option/value binding.
             result.extend(sorted(options, key=order_key))
             options.clear()
-            if executable == "terraform" and operands <= 1:
+            if executable == "terraform" and operands <= 1 and not split:
                 word = terraform_approval(word)
                 # A bare unknown Go flag may take the next word as its value.
-                go_flag_next = value is not None or word == "-auto-approve"
-            elif executable == "terraform" and value in _TERRAFORM_TRUE:
+                go_flag_next = (value is not None or word == "-auto-approve") and not (
+                    terraform_rejects(word, subcommand=operands == 1)
+                )
+            elif executable == "terraform" and value in _TERRAFORM_TRUE and not split:
                 word = terraform_approval(word)  # Kept from before; no continuation past a positional.
             result.append((word,))
             parse_options = False
@@ -1660,15 +1722,18 @@ def ordered_options(tokens: list[str]) -> list[tuple[str, ...]]:
         # A stable sort preserves the order of repeated options.
         result.extend(sorted(options, key=order_key))
         options.clear()
-        if executable == "terraform" and go_flag_next:
+        if executable == "terraform" and go_flag_next and not split:
             word = terraform_approval(word)
             option = _FLAG.fullmatch(word)
-            go_flag_next = option is not None and (option[2] is not None or word == "-auto-approve")
+            go_flag_next = option is not None and (
+                option[2] is not None or word == "-auto-approve"
+            ) and not terraform_rejects(word, subcommand=True)
         result.append((word,))
         if word in {"|", "||", "&&", ";", "&"}:
             executable = ""
             parse_options = True
             operands = 0
+            split = False
         elif word == "--" or re.fullmatch(_OP, word) or executable in _LAUNCHERS:
             parse_options = False
         elif parse_options and executable == "terraform":
@@ -1931,6 +1996,8 @@ def scope_entries(
     widening_flags = {name: name for name in ("--recursive", "--all", *_RECURSIVE_SHORT.get(executable, ()))}
     protecting_flags = set()
     first_words = [entry[0] for entry in entries[1:3]]
+    if executable == "terraform" and terraform_chdir(first_words[:1]):
+        first_words = [entry[0] for entry in entries[2:4]]  # The global option precedes the subcommand.
     if executable == "kubectl":
         widening_flags.update({"-A": "--all-namespaces", "--all-namespaces": "--all-namespaces"})
     elif executable == "docker":
