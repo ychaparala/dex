@@ -44,6 +44,7 @@ templates:
       - how do i start glue job {JOB_NAME}?
       - i need a glue job run with default arguments
       - plain run, no extra arguments
+      - start a glue job run by name
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers, clickstream-compaction]}
     body: aws glue start-job-run --job-name "$JOB_NAME"

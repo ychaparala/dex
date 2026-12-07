@@ -50,6 +50,7 @@ templates:
   - i need an interactive mysql session on {DB}
   - open a mysql prompt, don't run a query
   - poke around the app database in mysql by hand
+  - open a mysql shell on {MYSQL_HOST}, not psql
   vars:
   - name: MYSQL_HOST
     default: localhost
@@ -416,6 +417,7 @@ templates:
   - i need {DUMP_FILE} loaded into {DB}
   - restore from a gzipped dump, not a plain .sql
   - load the compressed mysql backup into the database
+  - load a gzipped mysql dump with the mysql client, not pg_restore
   vars:
   - name: DUMP_FILE
     default: dump.sql.gz

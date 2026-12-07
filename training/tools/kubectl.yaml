@@ -82,6 +82,7 @@ templates:
       - i need kubectl on the {CONTEXT} cluster
       - switch context, not namespace
       - move from staging to the prod cluster
+      - switch kubectl to another cluster context
     vars:
       - {name: CONTEXT, default: <context>, samples: [prod-eks, staging, kind-local], ctx: k8s_context}
     body: kubectl config use-context "$CONTEXT"
@@ -195,6 +196,7 @@ templates:
       - i need the details and events of {POD}
       - describe, don't fetch logs
       - the pod is stuck in pending, see why
+      - describe the pod that keeps failing
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, spark-pi-driver, kafka-0]}
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs, data], ctx: k8s_namespace}
@@ -554,6 +556,8 @@ templates:
       - i need a file from a pod on my machine
       - copy out of the pod, not into it
       - get the job's output csv from the pod
+      - pull a file off a pod with kubectl cp, not kubectl logs
+      - the file lives inside the container, copy it to my laptop
     vars:
       - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, spark-pi-driver]}
@@ -676,6 +680,7 @@ templates:
       - i need {APP} deleted so i can resubmit it
       - delete the sparkapplication, not its pods
       - clear the old run before submitting again
+      - "kubectl, not spark-submit: delete the operator's sparkapplication object"
     vars:
       - {name: APP, default: <spark-app>, samples: [spark-pi, daily-sales-etl]}
       - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}

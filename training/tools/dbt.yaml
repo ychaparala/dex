@@ -355,6 +355,8 @@ templates:
   - how do i check models run without processing data?
   - i need a zero row dbt build
   - validate sql before a big build
+  - dbt build against empty inputs, not a full refresh
+  - smoke test every model with no rows
   vars: []
   body: dbt build --empty
   destructive: false

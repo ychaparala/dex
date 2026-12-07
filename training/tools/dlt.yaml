@@ -224,6 +224,8 @@ templates:
   - i need {RESOURCE} dropped from {PIPELINE}
   - drop one resource's tables and state, keep the rest
   - the {RESOURCE} table got bad data, reset it so it reloads
+  - with dlt, wipe the {RESOURCE} resource so the next load starts fresh
+  - "dlt, not databricks: reset one resource of my pipeline"
   vars:
   - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   - {name: RESOURCE, default: issues, samples: [orders, users, events]}

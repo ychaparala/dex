@@ -644,6 +644,8 @@ templates:
   - i need the snowflake git repository refreshed
   - fetch, don't list files
   - snowflake doesn't see my latest push
+  - with snow, pull the newest commits into a snowflake git repo object
+  - update snowflake's copy of my git repository, not a dbt command
   vars:
   - name: REPO
     default: <repo>

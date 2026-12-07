@@ -245,6 +245,7 @@ templates:
   - i need confluent topic commands to hit {CLUSTER_ID}
   - use a cluster, don't describe it
   - topic commands go to the wrong confluent cluster
+  - point the confluent cli at a different kafka cluster
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>

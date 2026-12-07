@@ -223,6 +223,8 @@ templates:
       - i need the file saved under the name in its url
       - keep the remote name, don't choose one
       - grab the release archive with curl
+      - "curl -O: save the file named as it is on the server"
+      - grab a remote file with curl, not duckdb
     vars:
       - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/releases/tool-1.4.2-linux-amd64.tar.gz, https://data.example.com/dumps/events.parquet]}
     body: curl -sSLO "$URL"
@@ -453,6 +455,7 @@ templates:
       - how do i trigger {DAG_ID} with a rest call?
       - via the api, not the airflow cli
       - an external system has to start {DAG_ID}
+      - trigger a dag through the airflow 3 rest api with curl
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com", "http://airflow-api-server:8080"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events, refresh_marts], ctx: airflow_dag}

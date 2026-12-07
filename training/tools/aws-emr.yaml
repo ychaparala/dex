@@ -876,6 +876,8 @@ templates:
       - how do i end emr cluster {CLUSTER_ID}?
       - i need the cluster stopped for good
       - terminate, don't just resize
+      - terminate an emr cluster, not a databricks one
+      - shut down the aws emr cluster
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT, j-3UN6WX5RRO2AG]}
     body: aws emr terminate-clusters --cluster-ids "$CLUSTER_ID"

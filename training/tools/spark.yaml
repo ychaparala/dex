@@ -922,6 +922,8 @@ templates:
   - how do i stop spark driver {DRIVER_POD} on kubernetes?
   - i need a k8s spark app killed
   - the k8s spark job is stuck
+  - kill a spark driver on kubernetes with spark-submit
+  - spark-submit --kill, not kubectl delete
   vars:
   - name: NAMESPACE
     default: spark

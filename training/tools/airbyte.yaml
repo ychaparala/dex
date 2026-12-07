@@ -226,6 +226,8 @@ templates:
   - i want a clean slate, delete airbyte and everything it stored
   - uninstall local airbyte including the persisted volume
   - nuke local airbyte with all connections and sync history
+  - remove airbyte and its persisted data with abctl
+  - "fresh start: abctl uninstall that also deletes stored data"
   vars: []
   body: abctl local uninstall --persisted
   destructive: true
