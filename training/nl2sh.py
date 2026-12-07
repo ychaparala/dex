@@ -2667,17 +2667,24 @@ def predict(args: argparse.Namespace) -> int:
         raise ValueError("prediction endpoint must use HTTP or HTTPS")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
-    with Path(args.out).open("w") as out:
-        for line in [line for name in EVAL_SLICES.values() if (DATA / name).exists()
-                     for line in (DATA / name).read_text().splitlines()]:
-            r = json.loads(line)
-            # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
-            # rows ran before it.
-            body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
-                    "cache_prompt": False, "max_tokens": 200, "stop": ["\n"]}
-            req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
-                text = json.loads(resp.read())["choices"][0]["message"]["content"].strip()
+    workers = getattr(args, "workers", 1)
+    if workers < 1:
+        raise ValueError("--workers must be at least 1")
+    rows = [json.loads(line) for name in EVAL_SLICES.values() if (DATA / name).exists()
+            for line in (DATA / name).read_text().splitlines()]
+
+    def ask(r: dict[str, Any]) -> str:
+        # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
+        # rows ran before it.
+        body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
+                "cache_prompt": False, "max_tokens": 200, "stop": ["\n"]}
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
+            return str(json.loads(resp.read())["choices"][0]["message"]["content"]).strip()
+
+    # Several workers only fill several server slots (llama-server -np N); map keeps the file in eval order.
+    with ThreadPoolExecutor(max_workers=workers) as ex, Path(args.out).open("w") as out:
+        for r, text in zip(rows, ex.map(ask, rows), strict=True):
             out.write(json.dumps({"user": r["messages"][1]["content"], "prediction": text}) + "\n")
     print("wrote", args.out)
     return 0
@@ -2801,6 +2808,8 @@ def main() -> int:
     sub.add_parser("stats").add_argument("--write-readme", action="store_true")
     p = sub.add_parser("predict"); p.add_argument("--endpoint", required=True)
     p.add_argument("--model", default="local"); p.add_argument("--out", default="predictions.jsonl")
+    p.add_argument("--workers", type=int, default=1,
+                   help="concurrent requests; match llama-server -np, and keep 1 for runs you compare")
     s = sub.add_parser("score"); s.add_argument("predictions")
     s.add_argument("--allow-partial", action="store_true",
                    help="score matched requests only and warn about incomplete non-paired runs")

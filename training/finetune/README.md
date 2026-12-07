@@ -100,13 +100,11 @@ GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
 
 ### Faster eval
 
-`llama-server -np 4` serves four requests at once (give it `-c 4096`, 1,024 tokens per slot, and `-ngl 99`). Four
-concurrent predict shards scored all 246 eval pairs in 75 s instead of 122 s. `nl2sh.py predict` sends one request
-at a time and has no option to shard, so it doesn't use the extra slots yet. That needs a `--workers N` option in
-`predict` (or `--shard i/N`) that splits `data/eval.jsonl`, runs the shards concurrently and writes one predictions
-file with each eval pair exactly once. That change belongs in `nl2sh.py`, not here. Use the extra slots only for a
-quick look: concurrent requests are batched together, which can change greedy answers, so runs you compare should use
-`-np 1`.
+`llama-server -np 4` serves four requests at once (give it `-c 4096`, 1,024 tokens per slot, and `-ngl 99`), and
+`nl2sh.py predict --workers 4` keeps all four busy. The predictions file is the same set of rows, in eval order, as
+with one worker. Four concurrent predict shards scored all 246 eval pairs in 75 s instead of 122 s. Use the extra
+slots only for a quick look: concurrent requests are batched together, which can change greedy answers, so runs you
+compare (and the release gate) should use `-np 1` and the default `--workers 1`.
 
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
 dex would show.
