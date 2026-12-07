@@ -82,7 +82,7 @@ timed, and its quality against the old recipe is untested. Recipes on the Jetson
 
 Check `torch.cuda.is_available()` first; the locked PyPI torch works with the Jetson's CUDA 13.2. If memory runs
 short, `--batch 8 --grad-accum 2` keeps the effective batch of 16. The finetune README has the measurements and
-what a faster, sharded eval needs.
+how `predict --workers` speeds up a quick eval.
 
 Before the size is final, the 0.5B model gets an accuracy gate (the pass rate on the held-out eval slice) and a
 latency measurement on an Apple Silicon Mac, next to a smaller and a larger candidate.

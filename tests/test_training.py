@@ -7,10 +7,12 @@ import hashlib
 import importlib.util
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -948,6 +950,40 @@ def test_check_docs_rejects_local_file_urls(
     report = nl2sh.check_docs("tool", {"sources": [{"url": url}]})
 
     assert report == {"changed": [], "unreachable": [f"{url} (ValueError)"], "checked": 0}
+
+
+def test_predict_workers_keep_eval_order(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    class Reply:
+        def __init__(self, content: str) -> None:
+            self.content = content
+
+        def __enter__(self) -> Reply:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def read(self) -> bytes:
+            return json.dumps({"choices": [{"message": {"content": self.content}}]}).encode()
+
+    def urlopen(request: Any, timeout: int) -> Reply:
+        user = json.loads(request.data)["messages"][1]["content"]
+        time.sleep(random.random() / 1000)  # replies finish out of order
+        return Reply(user[::-1])
+
+    monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
+    serial, parallel = tmp_path / "serial.jsonl", tmp_path / "parallel.jsonl"
+    for out, workers in ((serial, 1), (parallel, 4)):
+        args = argparse.Namespace(
+            endpoint="http://127.0.0.1:1/v1", model="local", out=out, workers=workers
+        )
+        assert nl2sh.predict(args) == 0
+    assert parallel.read_bytes() == serial.read_bytes()
+    rows = [json.loads(line) for line in parallel.read_text().splitlines()]
+    assert all(r["prediction"] == r["user"][::-1] for r in rows)
+    with pytest.raises(ValueError, match="--workers"):
+        args.workers = 0
+        nl2sh.predict(args)
 
 
 def test_predict_rejects_local_file_endpoints_before_opening_output(tmp_path: Path) -> None:
