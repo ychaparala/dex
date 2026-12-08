@@ -1,6 +1,6 @@
 {
  "templates": 54,
- "pairs": 554,
+ "pairs": 557,
  "dropped_templates": {},
  "versions_pinned": [
   "1.28.0",
@@ -12,10 +12,10 @@
  ],
  "per_version_status": {
   "1.28.0": {
-   "ok": 303
+   "ok": 11
   },
   "0.299.2": {
-   "ok": 303
+   "ok": 11
   }
  }
 }

@@ -1,12 +1,13 @@
 {
- "templates": 42,
- "pairs": 233,
+ "templates": 50,
+ "pairs": 512,
  "dropped_templates": {},
  "versions_pinned": [],
  "versions_checked": [],
  "per_version_status": {
   "None": {
-   "ok": 2
+   "ok": 308,
+   "skipped-v2-only": 6
   }
  }
 }
