@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-08T03:39:44Z",
+ "built_at": "2026-12-08T03:58:53Z",
  "train": 10409,
  "eval": 228,
  "eval_heldout": 128,
@@ -161,8 +161,8 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 15,
-     "skipped-v2-only": 7
+     "skipped-v2-only": 7,
+     "ok": 7
     }
    },
    "dropped_templates": {},

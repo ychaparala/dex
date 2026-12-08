@@ -514,7 +514,7 @@ templates:
       - find the most recent export to load
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
-      - {name: PREFIX, default: data/, samples: [landing/orders/, exports/]}
+      - {name: PREFIX, default: <prefix>, samples: [landing/orders/, exports/]}
     body: aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'sort_by(Contents, &LastModified)[-1].Key' --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3

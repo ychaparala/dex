@@ -6,8 +6,8 @@
  "versions_checked": [],
  "per_version_status": {
   "None": {
-   "ok": 15,
-   "skipped-v2-only": 7
+   "skipped-v2-only": 7,
+   "ok": 7
   }
  }
 }
