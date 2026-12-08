@@ -350,6 +350,8 @@ templates:
   - i need kcat to commit offsets under group {GROUP}
   - kcat balanced group consumer, not a one-off read
   - share partitions with other consumers using a kcat group id
+  - just read {TOPIC} with kcat as group {GROUP}, don't reset anything
+  - read messages under a group id, no offset reset
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

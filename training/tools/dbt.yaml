@@ -108,6 +108,8 @@ templates:
   - i need parents and children of {MODEL} run
   - both directions, not one side
   - refresh the whole lineage after a source fix
+  - dbt run {MODEL} with parents and children, no full refresh
+  - plus on both sides of {MODEL}, a normal run
   vars:
   - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL+"

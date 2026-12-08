@@ -37,6 +37,25 @@ templates:
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
     verified: help
 
+  - id: aws-s3.ls.bucket
+    group: browse
+    intents:
+      - list files in s3 bucket {BUCKET}
+      - what's at the top level of bucket {BUCKET}
+      - ls a whole s3 bucket, one level
+      - show the contents of an s3 bucket
+      - s3 ls s3://{BUCKET}
+      - what's in bucket {BUCKET}?
+      - i need the top level of an s3 bucket listed
+      - the bucket root, not a prefix inside it
+      - see what folders a bucket has before digging in
+    vars:
+      - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
+    body: aws s3 ls "s3://$BUCKET"
+    destructive: false
+    source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
+    verified: help
+
   - id: aws-s3.ls.prefix
     group: browse
     intents:
@@ -51,7 +70,7 @@ templates:
       - one level, not recursive
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
-      - {name: PREFIX, default: data/, samples: [raw/orders/, curated/sales/2025/, landing/]}
+      - {name: PREFIX, default: <prefix>, samples: [raw/orders/, curated/sales/2025/, landing/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
@@ -71,7 +90,7 @@ templates:
       - full recursive listing, not just the total
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: data/, samples: [raw/orders/, exports/2025-06/]}
+      - {name: PREFIX, default: <prefix>, samples: [raw/orders/, exports/2025-06/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
@@ -89,7 +108,7 @@ templates:
       - the summary only, not every object
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake, raw-events-prod]}
-      - {name: PREFIX, default: data/, samples: [raw/orders/, curated/, logs/2025/]}
+      - {name: PREFIX, default: <prefix>, samples: [raw/orders/, curated/, logs/2025/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize | tail -n 2
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
@@ -109,7 +128,7 @@ templates:
       - check what the job uploaded last
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
-      - {name: PREFIX, default: data/, samples: [landing/, raw/clickstream/]}
+      - {name: PREFIX, default: <prefix>, samples: [landing/, raw/clickstream/]}
       - {name: N, default: "10", samples: ["5", "20"]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | sort | tail -n "$N"
     destructive: false
@@ -129,7 +148,7 @@ templates:
       - check every partition file got written
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: data/, samples: [raw/orders/2025/, staging/]}
+      - {name: PREFIX, default: <prefix>, samples: [raw/orders/2025/, staging/]}
     body: aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | wc -l
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/ls.html
@@ -250,7 +269,7 @@ templates:
       - grab only the parquet files from the bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: data/, samples: [curated/orders/, raw/2025/06/]}
+      - {name: PREFIX, default: <prefix>, samples: [curated/orders/, raw/2025/06/]}
       - {name: PATTERN, default: "*.parquet", samples: ["*.csv", "*.json", "*.gz"]}
     body: aws s3 sync "s3://$BUCKET/$PREFIX" . --exclude "*" --include "$PATTERN"
     destructive: false
@@ -294,7 +313,7 @@ templates:
     vars:
       - {name: DIR, default: ./output, samples: [./dist, ./site]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: output/, samples: [site/, artifacts/]}
+      - {name: PREFIX, default: <prefix>, samples: [site/, artifacts/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete
     destructive: true
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
@@ -336,8 +355,8 @@ templates:
       - mark the file processed by moving it
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: SRC, default: incoming/file.csv, samples: [landing/orders.csv, tmp/report.parquet]}
-      - {name: DEST, default: processed/file.csv, samples: [archive/orders.csv, final/report.parquet]}
+      - {name: SRC, default: <src-key>, samples: [landing/orders.csv, tmp/report.parquet]}
+      - {name: DEST, default: <dest-key>, samples: [archive/orders.csv, final/report.parquet]}
     body: aws s3 mv "s3://$BUCKET/$SRC" "s3://$BUCKET/$DEST"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/mv.html
@@ -377,7 +396,7 @@ templates:
       - a whole prefix, not one object
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: tmp/, samples: [staging/run-42/, scratch/]}
+      - {name: PREFIX, default: <prefix>, samples: [staging/run-42/, scratch/]}
     body: aws s3 rm "s3://$BUCKET/$PREFIX" --recursive
     destructive: true
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/rm.html
@@ -475,7 +494,7 @@ templates:
       - compare file sizes across partitions
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: data/, samples: [raw/orders/, curated/]}
+      - {name: PREFIX, default: <prefix>, samples: [raw/orders/, curated/]}
     body: aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'Contents[].[Key,Size,LastModified]' --output table
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3
@@ -495,7 +514,7 @@ templates:
       - find the most recent export to load
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
-      - {name: PREFIX, default: data/, samples: [landing/orders/, exports/]}
+      - {name: PREFIX, default: <prefix>, samples: [landing/orders/, exports/]}
     body: aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'sort_by(Contents, &LastModified)[-1].Key' --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3

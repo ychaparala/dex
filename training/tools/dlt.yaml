@@ -226,9 +226,13 @@ templates:
   - the {RESOURCE} table got bad data, reset it so it reloads
   - with dlt, wipe the {RESOURCE} resource so the next load starts fresh
   - "dlt, not databricks: reset one resource of my pipeline"
+  - dlt pipeline {PIPELINE} drop {RESOURCE}
+  - in dlt pipeline {PIPELINE}, drop the {RESOURCE} resource and its state
+  - forget the {RESOURCE} resource of {PIPELINE} so dlt loads it again
+  - dlt resource drop, not an azure resource group delete
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
-  - {name: RESOURCE, default: issues, samples: [orders, users, events]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: RESOURCE, default: <resource>, samples: [orders, users, events]}
   body: dlt pipeline "$PIPELINE" drop "$RESOURCE"
   destructive: true
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py

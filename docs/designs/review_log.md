@@ -284,6 +284,22 @@ the licence table in `training/README.md` and the snapshot code it cites.
 | VE7 | #48 used AWS CLI examples, so the AWS CLI's own `NOTICE` may have to be carried (Apache-2.0 §4(d)). | Marked "confirm" for the maintainer, with whether command syntax alone triggers attribution. |
 | VE8 | A new `examples` command for every source is more code before knowing it helps. | Fixed: it is now an alternative. |
 
+## Review of eval-matching-decoding
+
+A separate AI reviewer session with a fresh context read only the first draft, these rules, `src/dex/engine.py`,
+`src/dex/prompt.py` and `predict` in `training/nl2sh.py`. The maintainer has not reviewed the note yet.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| ED1 | The draft promised users "the command the eval scored", but the eval runs on CUDA and the measurement on CPU. | Fixed: the promise is the same answer on the same machine and thread count; the CUDA gap is named. |
+| ED2 | Sending `top_k: 1` and the eval seed changes nothing at temperature 0, and the requests still differ (chat template versus raw ChatML, stop strings). | Fixed: dropped; the note changes only `cache_prompt`. |
+| ED3 | Running one request twice can't catch the regression at a 3% rate. | Fixed: the smoke step replays the four changed rows after their preceding rows; all four fail with the cache on and pass with it off (measured). |
+| ED4 | The latency cost was measured on a 50-token prompt only. | Fixed: a 172-token prompt with six context lines measured too (0.77 s to 1.50 s); the Jetson number is required before approval. |
+| ED5 | The table had no interval or hashes. | Fixed: Wilson interval, GGUF and eval hashes, and the row split added. |
+| ED6 | The safety argument cited evidence not in the note. | Fixed: none of the eight answers matches a `dex.safety` rule; the `.tmp` answers are shown under cause 2. |
+| ED7 | Missing alternative: run the eval through dex's own engine. | Accepted as alternative 1 and recommended first, since it costs users nothing and needs no note. |
+| ED8 | Thread count can change answers too. | Fixed: named under "Not covered". |
+
 ## Review of local-files-tool
 
 A separate AI reviewer session with a fresh context read only the first draft of `local-files-tool.md`, `AGENTS.md`,

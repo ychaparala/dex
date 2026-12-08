@@ -857,6 +857,9 @@ templates:
       - i need protection removed
       - turn protection off, not on
       - terminate fails because the cluster is protected
+      - unprotect the cluster but leave it running
+      - remove termination protection only, don't terminate anything
+      - emr unprotect {CLUSTER_ID}
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
     body: aws emr modify-cluster-attributes --cluster-id "$CLUSTER_ID" --no-termination-protected

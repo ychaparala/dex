@@ -173,15 +173,16 @@ templates:
       - load {FILE} into a database table called {TABLE}
       - create a table and insert a csv into postgres
       - csvsql --db --insert
-      - import a csv into the database at $DATABASE_URL
+      - import a csv into the database at {DB_URL}
       - csvsql --db --insert {FILE}
-      - i need the csv inserted into the database at DATABASE_URL
+      - i need the csv inserted into the database at {DB_URL}
       - create and insert, not just print ddl
       - put the vendor csv into postgres quickly
     vars:
+      - {name: DB_URL, default: "postgresql://<user>@<host>:5432/<db>", samples: ["postgresql://etl@db.example.com:5432/analytics", "sqlite:///local.db"]}
       - {name: TABLE, default: <table>, samples: [orders_raw, stg_customers]}
       - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
-    body: csvsql --db "$DATABASE_URL" --tables "$TABLE" --insert "$FILE"
+    body: csvsql --db "$DB_URL" --tables "$TABLE" --insert "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvsql.rst
     verified: docs
