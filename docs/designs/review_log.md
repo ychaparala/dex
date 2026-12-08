@@ -299,3 +299,22 @@ A separate AI reviewer session with a fresh context read only the first draft, t
 | ED6 | The safety argument cited evidence not in the note. | Fixed: none of the eight answers matches a `dex.safety` rule; the `.tmp` answers are shown under cause 2. |
 | ED7 | Missing alternative: run the eval through dex's own engine. | Accepted as alternative 1 and recommended first, since it costs users nothing and needs no note. |
 | ED8 | Thread count can change answers too. | Fixed: named under "Not covered". |
+
+## Review of local-files-tool
+
+A separate AI reviewer session with a fresh context read only the first draft of `local-files-tool.md`, `AGENTS.md`,
+`CONTRIBUTING.md`, `training/TOOL_SPEC.md`, `training/README.md` and the code the note names, and ran
+`safety.check` on every proposed template. The maintainer has not reviewed the note yet.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| LF1 | Context rows on a `-delete` template would teach the model to delete what the working-directory listing shows. | Fixed: destructive targets default to `<dir>` and take no `ctx`; the note lists every default. |
+| LF2 | The `local_file` kind renders directories without the trailing `/`, can't generate distractor listings, and the files source doesn't fire on "disk", "space" or "directories". | Fixed: no context rows in this round; a directory ctx kind would be code and its own note. |
+| LF3 | `find "$DIR" -type d -empty -delete` also deletes `DIR` when it ends up empty. | Fixed: `-mindepth 1`. |
+| LF4 | `ls -lhS \| head` doesn't answer "largest files", and `sort -h` is missing on older macOS. | Fixed: `du -a "$DIR" \| sort -rn \| head -n "$N"`; per subdirectory is `du -h -d 1` with no sort; binaries list sort, head and wc. |
+| LF5 | Seen pins break the fixed seen slice, a no-value template can't be a held-out pin, and the 128-row comparison wasn't defined. `--refill` is for existing parts. | Fixed: 2 held-out pins from templates with values, none seen; the gate is quoted on a hash-recorded copy of today's file and on the new one; `build --only`. |
+| LF6 | Mixed `find` term order would score correct answers as misses. | Fixed: `-type` first everywhere, the other order as an alternate on the pins. |
+| LF7 | "Today" isn't `-mtime -1`, and `+7` means 8 or more whole days. | Fixed: intents say "in the last N days" and "more than N days old", no "today". |
+| LF8 | `wc -l FILE` competes with csvkit and duckdb row counts. | Fixed: dropped; no intent asks for data-file row counts. |
+| LF9 | The table showed 9 of 12 requests, the count method was unclear, there were no pass criteria, and the size estimate was low. | Fixed: all 12 in each directory, counting by pipeline stage, pass criteria stated, size 140 to 170 with a trim to the standard range. |
+| LF10 | Read-only first wasn't argued, "free disk space" is ambiguous, and the README scope line is a product decision. | Partly declined: read-only first is now an alternative, but empty-dir delete stays because the measured answer is `gcloud storage rm -r` on a bucket. "Free" and "free up" are split. The scope line is flagged for the maintainer. |
