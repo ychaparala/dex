@@ -2775,8 +2775,8 @@ def score(args: argparse.Namespace) -> int:
 
 
 def prediction_bin(cfg: dict[str, Any] | None) -> Path | None:
-    """The newest set-up env of a tool, else None (PATH)."""
-    for v in reversed((cfg or {}).get("versions") or []):
+    """The newest set-up env of a tool, else None (PATH). `versions:` lists the newest first."""
+    for v in (cfg or {}).get("versions") or []:
         b = env_bin(cfg["tool"], str(v["version"])) if cfg else None
         if b:
             return b
