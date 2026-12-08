@@ -174,10 +174,12 @@ templates:
       - which revisions does {RELEASE} have?
       - i need the revision list for a release
       - history only, don't roll back
-      - find the last good revision of airflow
+      - find the last good revision of {RELEASE}
+      - helm history of {RELEASE} in namespace {NAMESPACE}
+      - list revisions of a release in {NAMESPACE}
     vars:
-      - {name: RELEASE, default: airflow, samples: [airflow, kafka-ui]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: RELEASE, default: <release>, samples: [airflow, kafka-ui, spark-operator]}
+      - {name: NAMESPACE, default: default, samples: [data, orchestration, streaming], ctx: k8s_namespace}
     body: helm history "$RELEASE" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_history.md
@@ -189,16 +191,18 @@ templates:
       - roll back {RELEASE} to revision {REVISION}
       - undo the last bad helm upgrade
       - helm rollback a release
-      - revert the airflow release to an earlier version
+      - revert the {RELEASE} release to an earlier version
       - helm rollback {RELEASE} {REVISION}
       - how do i return {RELEASE} to revision {REVISION}?
       - i need the bad upgrade undone
       - roll back, not uninstall
       - the upgrade broke the scheduler, go back
+      - helm rollback in {NAMESPACE}
+      - roll back release {RELEASE} in namespace {NAMESPACE}
     vars:
-      - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
-      - {name: REVISION, default: "1", samples: ["2", "5", "11"]}
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-operator], ctx: k8s_namespace}
+      - {name: RELEASE, default: <release>, samples: [airflow, spark-operator, kafka-ui]}
+      - {name: REVISION, default: <revision>, samples: ["2", "5", "11"]}
+      - {name: NAMESPACE, default: default, samples: [data, orchestration, streaming], ctx: k8s_namespace}
     body: helm rollback "$RELEASE" "$REVISION" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_rollback.md
@@ -217,9 +221,13 @@ templates:
       - uninstall the release, not roll it back
       - take a release off the cluster with helm
       - "helm: delete one release from namespace {NAMESPACE}"
+      - uninstall a release that lives in the {NAMESPACE} namespace
+      - helm uninstall {RELEASE} from {NAMESPACE}
+      - remove a release with helm itself, not kubectl
+      - get rid of helm release {RELEASE} in the {NAMESPACE} namespace
     vars:
-      - {name: RELEASE, default: <release>, samples: [airflow-test, kafka-ui]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: RELEASE, default: <release>, samples: [airflow-test, kafka-ui, spark-operator]}
+      - {name: NAMESPACE, default: default, samples: [airflow, data, orchestration, streaming], ctx: k8s_namespace}
     body: helm uninstall "$RELEASE" -n "$NAMESPACE"
     destructive: true
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_uninstall.md
@@ -256,10 +264,11 @@ templates:
       - which values is {RELEASE} deployed with?
       - i need the overrides of an installed release
       - the release's values, not the chart defaults
-      - check what the deployed airflow was configured with
+      - check what the deployed {RELEASE} was configured with
+      - helm get values in {NAMESPACE}
     vars:
-      - {name: RELEASE, default: airflow, samples: [airflow, spark-operator]}
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-operator], ctx: k8s_namespace}
+      - {name: RELEASE, default: <release>, samples: [airflow, spark-operator, kafka-ui]}
+      - {name: NAMESPACE, default: default, samples: [data, orchestration, streaming], ctx: k8s_namespace}
     body: helm get values "$RELEASE" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/helm/helm-www/blob/main/docs/helm/helm_get_values.md

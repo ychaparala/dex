@@ -254,9 +254,10 @@ templates:
   - stop the job with a savepoint before an upgrade
   - stop a running flink job and keep a savepoint
   - "flink: savepoint then stop, not cancel"
+  - flink stop job id {JOB_ID}, savepoint to {SAVEPOINT_DIR}
   vars:
   - name: SAVEPOINT_DIR
-    default: s3://my-bucket/flink/savepoints
+    default: <savepoint-dir>
     samples: [/tmp/flink-savepoints, 'hdfs:///flink/savepoints']
   - name: JOB_ID
     default: <job-id>
@@ -278,7 +279,7 @@ templates:
   - retire the old streaming job cleanly
   vars:
   - name: SAVEPOINT_DIR
-    default: s3://my-bucket/flink/savepoints
+    default: <savepoint-dir>
     samples: [/tmp/flink-savepoints, 'hdfs:///flink/savepoints']
   - name: JOB_ID
     default: <job-id>
@@ -304,7 +305,7 @@ templates:
     default: <job-id>
     samples: [cca7bc1061d61cf15238e92312c2fc20, 99c59fead08c613763944f533bf90c0f]
   - name: SAVEPOINT_DIR
-    default: s3://my-bucket/flink/savepoints
+    default: <savepoint-dir>
     samples: [/tmp/flink-savepoints, 'hdfs:///flink/savepoints']
   body: flink savepoint "$JOB_ID" "$SAVEPOINT_DIR"
   destructive: false

@@ -86,9 +86,11 @@ templates:
       - i need {YAML_PATH} set to {VALUE} in {FILE}
       - edit the file in place, don't just print it
       - bump a version in the yaml without opening an editor
+      - write {VALUE} into {YAML_PATH} of {FILE}, editing the file
+      - yq in place, {YAML_PATH} becomes {VALUE}
     vars:
       - {name: YAML_PATH, default: .image.tag, samples: [.image.tag, .replicas, .config.core.parallelism]}
-      - {name: VALUE, default: "1.0.0", samples: ["3.4.0", "2026.03.15", latest]}
+      - {name: VALUE, default: <value>, samples: ["3.4.0", "2026.03.15", latest, stable, "5"]}
       - {name: FILE, default: values.yaml, samples: [values.yaml, values-prod.yaml], ctx: local_file}
     body: yq -i "$YAML_PATH = \"$VALUE\"" "$FILE"
     destructive: true

@@ -582,6 +582,7 @@ templates:
   - roll the database back to the backup, overwriting current tables
   - restore a postgres custom-format dump over existing tables with pg_restore
   - pg_restore with clean, not a mysql import
+  - restore over the existing tables of {PG_URI} from {DUMP_FILE}
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>
