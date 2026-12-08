@@ -24,3 +24,4 @@ training/**/checkpoint-*/
 coverage.xml
 htmlcov/
 .coverage
+.env

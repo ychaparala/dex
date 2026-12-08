@@ -1,6 +1,6 @@
 [project]
 name = "dex-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Plain-English requests in, ready-to-edit data engineering shell commands out, from a tiny local model."
 readme = "README.md"
 license = "MIT"
@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 # file comes from the dex-model package (see docs/architecture.md).
 dependencies = [
     "xllamacpp>=2026.11.12361",
+    "dex-model==0.1.0",
 ]
 keywords = ["cli", "shell", "data-engineering", "llm", "llama.cpp", "duckdb", "snowflake", "databricks", "aws"]
 classifiers = [

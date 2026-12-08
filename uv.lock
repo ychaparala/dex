@@ -402,9 +402,10 @@ wheels = [
 
 [[package]]
 name = "dex-cli"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
+    { name = "dex-model" },
     { name = "xllamacpp" },
 ]
 
@@ -435,6 +436,7 @@ dev = [
 requires-dist = [
     { name = "accelerate", marker = "extra == 'train'", specifier = ">=1.16.0" },
     { name = "datasets", marker = "extra == 'train'", specifier = ">=5.2.0" },
+    { name = "dex-model", specifier = "==0.1.0" },
     { name = "peft", marker = "extra == 'train'", specifier = ">=0.22.0" },
     { name = "pyyaml", marker = "extra == 'train'", specifier = ">=6.0.4" },
     { name = "torch", marker = "extra == 'train'", specifier = ">=2.15.0" },
@@ -454,6 +456,52 @@ dev = [
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
+]
+
+[[package]]
+name = "dex-model"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dex-model-1" },
+    { name = "dex-model-2" },
+    { name = "dex-model-3" },
+    { name = "dex-model-4" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/6c/a8568db6f152c02ab0036ab1ea11c8a8240e7a6afbf1a8258361b5e8bec0/dex_model-0.1.0-py3-none-any.whl", hash = "sha256:c43d90cf4964ba9608196e371e29b137c51195ea067686ef7876a40de3f938da", size = 15564, upload-time = "2026-12-08T02:32:28.309Z" },
+]
+
+[[package]]
+name = "dex-model-1"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7a/01/aad3d5325c7d2d6860d24c368480554ed609a5133595f2f1d2faf255e195/dex_model_1-0.1.0-py3-none-any.whl", hash = "sha256:2e8e372ffc96ff0b89be8eb9a1793559565e17ea6e687e1436f25e1aa2d76fdf", size = 98297857, upload-time = "2026-12-08T02:01:13.457Z" },
+]
+
+[[package]]
+name = "dex-model-2"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/e8/782261c8bf1bfc7082546a54b775b1c0d6932fa0e5d35955c889ccb2bb75/dex_model_2-0.1.0-py3-none-any.whl", hash = "sha256:87bc8a405bb1281bf2f9bf51fc7de4308b6b75fde6b78d320c1591c3eac68f9c", size = 93975297, upload-time = "2026-12-08T02:01:37.047Z" },
+]
+
+[[package]]
+name = "dex-model-3"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/05/be/63154ceb1d3e96473c936883a92ce809d886f134c21a07d6f8ccc2bf7c5f/dex_model_3-0.1.0-py3-none-any.whl", hash = "sha256:b70cc82454841e96852712cf20b7a2c2fbe6f104d1740142f7f853b4b59d9e28", size = 94610497, upload-time = "2026-12-08T02:02:03.485Z" },
+]
+
+[[package]]
+name = "dex-model-4"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6b/10/00702afb835a4f162d8630c6bd25df87133abeefd7f3e40a8de6fa7583ca/dex_model_4-0.1.0-py3-none-any.whl", hash = "sha256:281ba8540ff841994a85bd64eea2bc77aeb214c8364d6f20970bfe6af2c7db94", size = 42913633, upload-time = "2026-12-08T02:02:16.336Z" },
 ]
 
 [[package]]
