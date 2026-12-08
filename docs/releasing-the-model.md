@@ -77,12 +77,14 @@ parts are already live, is safe.
 
 ### One-time setup
 
-- On GitHub, create the environment `pypi-model` (Settings, Environments). Adding yourself as a required reviewer
-  makes every run wait for your approval.
-- On PyPI, add a trusted publisher to each of `dex-model-1` to `dex-model-N` and `dex-model` (the project's
-  Settings, Publishing): owner `ychaparala`, repository `dex`, workflow `release-model.yml`, environment
-  `pypi-model`. For a project that doesn't exist yet, add a pending publisher with the same values (Your account,
-  Publishing); the first upload creates the project.
+- On GitHub, create the environment `pypi-model` (Settings, Environments) and set its deployment branches to
+  `main` only, so no other branch can publish (the workflow also refuses to run from anything but `main`). Adding
+  yourself as a required reviewer makes every run wait for your approval.
+- On PyPI, for each of `dex-model-1` to `dex-model-N` and `dex-model` that already exists, add a trusted publisher
+  in the project's Settings, Publishing: owner `ychaparala`, repository `dex`, workflow `release-model.yml`,
+  environment `pypi-model`. Use a pending publisher (Your account, Publishing, same values) only for a project that
+  doesn't exist yet and that this workflow will create with its first upload. For 0.1.0, `dex-model` is created by
+  a manual token upload (see [By hand](#by-hand)), so add its publisher as a normal one after that project exists.
 - A personal PyPI account may create at most 4 new projects in any 24 hours
   ([pypi/support#12811](https://github.com/pypi/support/issues/12811)). With N parts, `dex-model` is new project
   N+1: if a split adds more than 4 new projects, the run fails partway once the limit hits. Re-run it the next day;

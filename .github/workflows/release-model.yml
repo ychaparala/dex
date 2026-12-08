@@ -25,8 +25,9 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
     steps:
-      - name: The version is a normalized release version
+      - name: Run from main, with a normalized release version
         run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "run this from main, not $GITHUB_REF"; exit 1; }
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))*$ ]] || { echo "bad version: $VERSION"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,23 +39,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "model-v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dist/model
-      - name: The wheels are exactly the committed ones, each under PyPI's limit
+      # Uploads exactly the verified files by name: the parts first, so dex-model never points at a part that
+      # isn't there, then dex-model.
+      - name: Verify the wheels against the committed hashes, then publish them
         run: |
           hashes="training/package/releases/$VERSION.sha256"
-          diff <(awk '{print $2}' "$hashes" | sort) <(ls dist/model | sort)
-          (cd dist/model && sha256sum --strict -c "../../$hashes")
-          for w in dist/model/*.whl; do
-            size=$(stat -c %s "$w")
-            (( size < 104857600 )) || { echo "$w is $size bytes, over PyPI's 100 MiB"; exit 1; }
+          meta="dex_model-$VERSION-py3-none-any.whl"
+          part_re="^dex_model_[1-9][0-9]*-${VERSION//./\\.}-py3-none-any\\.whl$"
+          mapfile -t names < <(awk '{print $2}' "$hashes")
+          parts=()
+          for n in "${names[@]}"; do
+            if [[ "$n" == "$meta" ]]; then :
+            elif [[ "$n" =~ $part_re ]]; then parts+=("dist/model/$n")
+            else echo "unexpected name in $hashes: $n"; exit 1; fi
           done
-      # Parts first, so dex-model never points at a part that isn't there.
-      - name: Publish the parts
-        run: |
-          shopt -s nullglob
-          parts=(dist/model/dex_model_[0-9]*-"$VERSION"-py3-none-any.whl)
-          (( ${#parts[@]} == 0 )) || uv publish --trusted-publishing always \
-            --check-url https://pypi.org/simple/ "${parts[@]}"
-      - name: Publish dex-model
-        run: |
-          uv publish --trusted-publishing always --check-url https://pypi.org/simple/ \
-            "dist/model/dex_model-$VERSION-py3-none-any.whl"
+          printf '%s\n' "${names[@]}" | grep -qxF "$meta" || { echo "$hashes lacks $meta"; exit 1; }
+          # Every entry, dotfiles included, must be in the hashes file, and every name there must be here.
+          diff <(printf '%s\n' "${names[@]}" | sort) <(find dist/model -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
+          (cd dist/model && sha256sum --strict -c "../../$hashes")
+          for n in "${names[@]}"; do
+            size=$(stat -c %s "dist/model/$n")
+            (( size < 104857600 )) || { echo "$n is $size bytes, over PyPI's 100 MiB"; exit 1; }
+          done
+          publish=(uv publish --trusted-publishing always --check-url https://pypi.org/simple/)
+          (( ${#parts[@]} == 0 )) || "${publish[@]}" "${parts[@]}"
+          "${publish[@]}" "dist/model/$meta"
