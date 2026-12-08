@@ -45,14 +45,10 @@ yq, psql, Trino and others. The full list, with counts, is in [training/README.m
 uv tool install dex-cli   # or: pipx install dex-cli
 ```
 
-The model comes as its own package, `dex-model`, which installs the GGUF into the same environment; nothing is
-downloaded when dex runs. Until a dex-cli release pins it, install it next to dex yourself:
+The model comes as its own package, `dex-model`, which dex-cli pins to one exact version and installs into the same
+environment; nothing is downloaded when dex runs.
 
-```sh
-uv tool install dex-cli --with dex-model   # or: pipx install dex-cli && pipx inject dex-cli dex-model
-```
-
-The model is about 400 MB. PyPI takes files up to 100 MB, so for now `dex-model` installs it as parts
+The model is about 330 MB. PyPI takes files up to 100 MB, so for now `dex-model` installs it as parts
 (`dex-model-1`, `dex-model-2`, ...) that land side by side in one folder; you only ever name `dex-model`. The
 model's weights are Apache-2.0, modified from Qwen2.5-Coder-0.5B-Instruct (see the wheel's `NOTICE`).
 
