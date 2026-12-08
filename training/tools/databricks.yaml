@@ -686,6 +686,9 @@ templates:
   - terminate, not permanent delete
   - stop paying for an idle cluster
   - stop a databricks cluster, not an emr one
+  - delete a databricks cluster so it can be restarted later
+  - delete the cluster but keep its config so it can restart
+  - databricks clusters delete, the reversible one
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>
@@ -707,7 +710,7 @@ templates:
   - how do i remove databricks cluster {CLUSTER_ID} for good?
   - i need a cluster definition purged
   - permanent, not just terminate
-  - clean up clusters nobody uses
+  - permanently remove databricks cluster {CLUSTER_ID}, it can't come back
   vars:
   - name: CLUSTER_ID
     default: <cluster-id>

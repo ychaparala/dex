@@ -567,6 +567,8 @@ templates:
   - how do i read {TOPIC} as group {GROUP} with the kafka console consumer?
   - i need a console consumer that commits offsets
   - read {TOPIC} as group {GROUP} before deploying the app
+  - only read {TOPIC} as group {GROUP}, leave the offsets alone
+  - consume with a group id, not an offset reset
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
