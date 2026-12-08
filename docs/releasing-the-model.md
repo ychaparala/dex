@@ -68,12 +68,15 @@ anywhere. The `release-model` workflow (`.github/workflows/release-model.yml`) r
 2. Create the GitHub Release `model-v<version>` and attach every wheel to it. The `model-` prefix keeps the tag out
    of the dex-cli release workflow's `v*` filter.
 3. Run the workflow with the version (Actions, release-model, Run workflow, or
-   `gh workflow run release-model.yml -f version=0.1.0`).
+   `gh workflow run release-model.yml -f version=0.1.1`).
 
 It downloads the release's `.whl` assets, fails unless they are exactly the files in the hashes file with matching
 SHA-256 and each under 100 MiB, then publishes the parts first and `dex-model` last, so `dex-model` never points at a
 part that isn't there. It skips files PyPI already has (`uv publish --check-url`), so a re-run, or a version whose
 parts are already live, is safe.
+
+0.1.0 is the exception: its four parts are live, and PyPI's new-project limit holds back `dex-model`, so its metawheel
+goes up by hand (see [By hand](#by-hand)). CI publishes from 0.1.1 on.
 
 ### One-time setup
 
