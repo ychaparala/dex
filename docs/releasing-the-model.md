@@ -60,7 +60,37 @@ commit) in the release notes so a rebuild can use the same one.
 
 ## Upload
 
-Parts first, then `dex-model`, so `dex-model` never points at a part that isn't there:
+CI publishes the exact wheels you built and gated, through PyPI's trusted publishing, so no API token is stored
+anywhere. The `release-model` workflow (`.github/workflows/release-model.yml`) runs only when started by hand:
+
+1. Commit the wheels' hashes as `training/package/releases/<version>.sha256` (`cd dist/model && sha256sum *.whl`)
+   and merge that.
+2. Create the GitHub Release `model-v<version>` and attach every wheel to it. The `model-` prefix keeps the tag out
+   of the dex-cli release workflow's `v*` filter.
+3. Run the workflow with the version (Actions, release-model, Run workflow, or
+   `gh workflow run release-model.yml -f version=0.1.0`).
+
+It downloads the release's `.whl` assets, fails unless they are exactly the files in the hashes file with matching
+SHA-256 and each under 100 MiB, then publishes the parts first and `dex-model` last, so `dex-model` never points at a
+part that isn't there. It skips files PyPI already has (`uv publish --check-url`), so a re-run, or a version whose
+parts are already live, is safe.
+
+### One-time setup
+
+- On GitHub, create the environment `pypi-model` (Settings, Environments). Adding yourself as a required reviewer
+  makes every run wait for your approval.
+- On PyPI, add a trusted publisher to each of `dex-model-1` to `dex-model-N` and `dex-model` (the project's
+  Settings, Publishing): owner `ychaparala`, repository `dex`, workflow `release-model.yml`, environment
+  `pypi-model`. For a project that doesn't exist yet, add a pending publisher with the same values (Your account,
+  Publishing); the first upload creates the project.
+- A personal PyPI account may create at most 4 new projects in any 24 hours
+  ([pypi/support#12811](https://github.com/pypi/support/issues/12811)). With N parts, `dex-model` is new project
+  N+1: if a split adds more than 4 new projects, the run fails partway once the limit hits. Re-run it the next day;
+  the files already up are skipped.
+
+### By hand
+
+The fallback, with a PyPI token, from the same wheels. Parts first, then `dex-model`:
 
 ```sh
 uv publish dist/model/dex_model_[0-9]*-0.1.0-*.whl
