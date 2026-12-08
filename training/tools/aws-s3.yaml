@@ -355,8 +355,8 @@ templates:
       - mark the file processed by moving it
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: SRC, default: incoming/file.csv, samples: [landing/orders.csv, tmp/report.parquet]}
-      - {name: DEST, default: processed/file.csv, samples: [archive/orders.csv, final/report.parquet]}
+      - {name: SRC, default: <src-key>, samples: [landing/orders.csv, tmp/report.parquet]}
+      - {name: DEST, default: <dest-key>, samples: [archive/orders.csv, final/report.parquet]}
     body: aws s3 mv "s3://$BUCKET/$SRC" "s3://$BUCKET/$DEST"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/mv.html
