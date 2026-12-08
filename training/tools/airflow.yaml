@@ -565,8 +565,8 @@ templates:
   - clear one task and everything after it for a single day
   - airflow clear with downstream, just that task's chain
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_REGEX, default: ^transform_sales$, samples: [^extract_orders$, ^stage_]}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_REGEX, default: <task-regex>, samples: [^extract_orders$, ^stage_]}
   - {name: START_DATE, default: '2025-06-01', samples: ['2025-05-31', '2025-04-15']}
   body: airflow tasks clear "$DAG_ID" -t "$TASK_REGEX" --downstream --start-date "$START_DATE" --end-date "$START_DATE" --yes
   destructive: false
@@ -740,7 +740,7 @@ templates:
   - remove a stored airflow connection by its id
   - delete connection {CONN_ID} from airflow's metadata db
   vars:
-  - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
+  - {name: CONN_ID, default: <conn-id>, samples: [snowflake_default, aws_default, my_mysql]}
   body: airflow connections delete "$CONN_ID"
   destructive: true
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
