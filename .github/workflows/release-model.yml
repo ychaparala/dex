@@ -1,0 +1,60 @@
+name: release-model
+
+# Publishes the model wheels the maintainer built and gated, attached to the GitHub Release `model-v<version>`, to
+# PyPI through trusted publishing. CI can't build them: the GGUF comes from a training run and isn't in git. Every
+# wheel must match training/package/releases/<version>.sha256. Files already on PyPI are skipped, so a re-run or a
+# partly published version is safe. The tag never matches release.yml's `v*` filter.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Model version, e.g. 0.1.0 (publishes the release model-v<version>)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi-model
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: The version is a normalized release version
+        run: |
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))*$ ]] || { echo "bad version: $VERSION"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.13"
+      - name: Download the release's wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "model-v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dist/model
+      - name: The wheels are exactly the committed ones, each under PyPI's limit
+        run: |
+          hashes="training/package/releases/$VERSION.sha256"
+          diff <(awk '{print $2}' "$hashes" | sort) <(ls dist/model | sort)
+          (cd dist/model && sha256sum --strict -c "../../$hashes")
+          for w in dist/model/*.whl; do
+            size=$(stat -c %s "$w")
+            (( size < 104857600 )) || { echo "$w is $size bytes, over PyPI's 100 MiB"; exit 1; }
+          done
+      # Parts first, so dex-model never points at a part that isn't there.
+      - name: Publish the parts
+        run: |
+          shopt -s nullglob
+          parts=(dist/model/dex_model_[0-9]*-"$VERSION"-py3-none-any.whl)
+          (( ${#parts[@]} == 0 )) || uv publish --trusted-publishing always \
+            --check-url https://pypi.org/simple/ "${parts[@]}"
+      - name: Publish dex-model
+        run: |
+          uv publish --trusted-publishing always --check-url https://pypi.org/simple/ \
+            "dist/model/dex_model-$VERSION-py3-none-any.whl"
