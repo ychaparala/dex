@@ -2495,6 +2495,20 @@ def test_prediction_words(text: str, words: list[str] | None) -> None:
     assert nl2sh.prediction_words(text, {"B": "my-bucket"}) == words
 
 
+def test_prediction_bin_prefers_the_newest_set_up_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    cfg = {"tool": "airflow", "versions": [{"version": "3.4.0"}, {"version": "2.10.5"}]}
+    assert nl2sh.prediction_bin(cfg) is None
+    old = tmp_path / "envs" / "airflow-2.10.5" / "bin"
+    old.mkdir(parents=True)
+    assert nl2sh.prediction_bin(cfg) == old
+    new = tmp_path / "envs" / "airflow-3.4.0" / "bin"
+    new.mkdir(parents=True)
+    assert nl2sh.prediction_bin(cfg) == new
+
+
 @pytest.mark.skipif(not shutil.which("jq"), reason="jq not installed")
 def test_check_predictions_parses_without_running(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
