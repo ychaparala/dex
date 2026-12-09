@@ -15,6 +15,7 @@ import re
 import shlex
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?==)")
+_HEAD_WORD = re.compile(r"[A-Z][A-Z0-9_]*=.*", re.S)
 _CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")
 # Commands that set a variable in the shell itself rather than for one command.
 _DECLARE = frozenset({"export", "declare", "typeset", "readonly", "local", "integer", "float"})
@@ -93,6 +94,27 @@ def assignments(line: str) -> tuple[list[str], bool]:
         else:
             command.append(token)
     return names, runs
+
+
+def body(line: str) -> str:
+    """Return the line without its ``VAR=value ... &&`` head, as the training data splits it.
+
+    The head is stripped only when every word before the first unquoted ``&&`` is a bare
+    ``NAME=value`` word with an upper-case name; otherwise the whole line is the body. This
+    is ``parse_line`` in ``training/nl2sh.py`` on shlex words, so quoted ``&&`` stays a value.
+    """
+    line = line.strip()
+    start = 0
+    while (i := line.find("&&", start)) > 0:
+        try:
+            words = shlex.split(line[:i])
+        except ValueError:  # this && is inside quotes or escaped: look for the next one
+            start = i + 2
+            continue
+        if line[i - 1].isspace() and words and all(_HEAD_WORD.fullmatch(w) for w in words):
+            return line[i + 2 :].strip()
+        break
+    return line
 
 
 def parse(text: str, *, truncated: bool = False) -> Answer:

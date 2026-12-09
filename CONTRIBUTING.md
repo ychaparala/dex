@@ -33,7 +33,7 @@ and are skipped when zsh isn't installed.
 
 - **The CLI's runtime is the standard library plus xllamacpp.** Add a runtime dependency only after a discussion.
 - **Startup time is a feature.** Don't import `pathlib`, `typing`, `contextlib` or `subprocess` on the request path
-  (`cli`, `client`, `context`, `engine`, `parse`, `prompt`, `safety`); a test checks this.
+  (`cli`, `client`, `context`, `engine`, `parse`, `prompt`, `safety`, `templates`); a test checks this.
 - **The prompt is a contract.** Change `prompt.py` or a context line's wording only together with the training data.
 - **The denylist leans broad.** A false warning is fine; a missed destructive command isn't.
 - **Model output is untrusted.** It's parsed and checked, never executed, and never trusted to be well-formed.

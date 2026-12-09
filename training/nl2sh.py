@@ -62,6 +62,7 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
 INSTALLS = ROOT.parent / "src" / "dex" / "installs.json"
+BODIES = ROOT.parent / "src" / "dex" / "templates.txt"  # dex warns on a body not in this list
 INSTALLERS = ROOT / "installers.yaml"  # how to get uv, pipx and brew themselves
 INSTALL_OS = ("macos", "linux", "any")
 DATA = ROOT / "data"
@@ -3080,6 +3081,14 @@ def write_grammar(args: argparse.Namespace) -> int:
     return 1 if rejected else 0
 
 
+def write_bodies(_args: argparse.Namespace) -> int:
+    """Write the sorted template bodies, one per line, for dex's unknown-template warning."""
+    text = "\n".join(sorted(template_bodies(load_tools()))) + "\n"
+    BODIES.write_text(text)
+    print(f"wrote {BODIES}: {text.count(chr(10))} bodies, sha256 {hashlib.sha256(text[:-1].encode()).hexdigest()}")
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------- template baseline
 def request_of(user: str) -> str:
     """The request text of a user turn, without its context lines."""
@@ -3451,6 +3460,7 @@ def main() -> int:
     a.add_argument("--category", default="files")
     sub.add_parser("lint")
     sub.add_parser("installs")
+    sub.add_parser("bodies", help="write src/dex/templates.txt, the template bodies dex was trained on")
     e = sub.add_parser("setup-envs"); e.add_argument("--only")
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")
@@ -3487,7 +3497,7 @@ def main() -> int:
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
         return 1 if errs else 0
-    return {"add-tool": add_tool, "installs": write_installs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
+    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
             "check-predictions": check_predictions, "grammar": write_grammar, "classify": classify,
             "values": value_check}[args.cmd](args)

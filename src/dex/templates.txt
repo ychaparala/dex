@@ -1,0 +1,1135 @@
+${EDITOR:-vi} ~/.snowsql/config
+abctl local credentials
+abctl local credentials --password "$NEW_AIRBYTE_PASSWORD"
+abctl local install
+abctl local install --low-resource-mode
+abctl local install --port "$PORT" --no-browser
+abctl local install --values "$VALUES_FILE"
+abctl local status
+abctl local uninstall
+abctl local uninstall --persisted
+abctl version
+airflow api-server --port "$PORT"
+airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE"
+airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE" --dry-run
+airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE" --reprocess-behavior failed --max-active-runs "$MAX_RUNS"
+airflow cheat-sheet
+airflow config get-value "$SECTION" "$OPTION"
+airflow config get-value core dags_folder
+airflow config list --section "$SECTION"
+airflow connections add "$CONN_ID" --conn-type "$CONN_TYPE" --conn-host "$CONN_HOST" --conn-login "$LOGIN" --conn-password "$DB_PASSWORD"
+airflow connections add "$CONN_ID" --conn-uri "$CONN_URI"
+airflow connections delete "$CONN_ID"
+airflow connections export "$FILE"
+airflow connections get "$CONN_ID" -o json
+airflow connections import "$FILE"
+airflow connections list
+airflow connections test "$CONN_ID"
+airflow dags backfill "$DAG_ID" -s "$START_DATE" -e "$END_DATE"
+airflow dags backfill "$DAG_ID" -s "$START_DATE" -e "$END_DATE" --rerun-failed-tasks
+airflow dags delete "$DAG_ID" --yes
+airflow dags details "$DAG_ID"
+airflow dags list
+airflow dags list -o json | jq -r '.[].dag_id'
+airflow dags list | grep -i "$PATTERN"
+airflow dags list-import-errors
+airflow dags list-runs "$DAG_ID"
+airflow dags list-runs "$DAG_ID" --state "$STATE"
+airflow dags list-runs "$DAG_ID" -o json | jq -r '.[] | [.run_id, .state] | @tsv'
+airflow dags list-runs -d "$DAG_ID"
+airflow dags next-execution "$DAG_ID"
+airflow dags pause "$DAG_ID"
+airflow dags pause "$PATTERN" --treat-dag-id-as-regex --yes
+airflow dags reserialize
+airflow dags show "$DAG_ID" --save "$FILE"
+airflow dags state "$DAG_ID" "$RUN_ID"
+airflow dags test "$DAG_ID" "$LOGICAL_DATE"
+airflow dags trigger "$DAG_ID"
+airflow dags trigger "$DAG_ID" --conf "$CONF"
+airflow dags trigger "$DAG_ID" --logical-date "$LOGICAL_DATE"
+airflow dags trigger "$DAG_ID" --run-id "$RUN_ID"
+airflow dags trigger "$DAG_ID" -e "$EXEC_DATE"
+airflow dags unpause "$DAG_ID"
+airflow db check
+airflow db clean --clean-before-timestamp "$TIMESTAMP" --dry-run
+airflow db clean --clean-before-timestamp "$TIMESTAMP" --yes
+airflow db migrate
+airflow info --anonymize
+airflow pools delete "$POOL"
+airflow pools list
+airflow pools set "$POOL" "$SLOTS" "$DESCRIPTION"
+airflow providers list
+airflow providers list | grep -i "$PROVIDER"
+airflow scheduler
+airflow standalone
+airflow tasks clear "$DAG_ID" --only-failed --start-date "$START_DATE" --yes
+airflow tasks clear "$DAG_ID" --task-regex "$TASK_REGEX" --start-date "$START_DATE" --end-date "$END_DATE" --yes
+airflow tasks clear "$DAG_ID" -t "$TASK_REGEX" --downstream --start-date "$START_DATE" --end-date "$START_DATE" --yes
+airflow tasks failed-deps "$DAG_ID" "$TASK_ID" "$RUN_ID"
+airflow tasks list "$DAG_ID"
+airflow tasks render "$DAG_ID" "$TASK_ID" "$RUN_ID"
+airflow tasks state "$DAG_ID" "$TASK_ID" "$RUN_ID"
+airflow tasks states-for-dag-run "$DAG_ID" "$RUN_ID"
+airflow tasks test "$DAG_ID" "$TASK_ID" "$LOGICAL_DATE"
+airflow users create --username "$USERNAME" --firstname "$FIRSTNAME" --lastname "$LASTNAME" --role "$ROLE" --email "$USERNAME@example.com" --use-random-password
+airflow variables delete "$KEY"
+airflow variables export "$FILE"
+airflow variables get "$KEY"
+airflow variables import "$FILE"
+airflow variables list
+airflow variables set "$KEY" "$VALUE"
+airflow variables set "$KEY" "$VALUE" --json
+airflow version
+airflow webserver -p "$PORT"
+argo cron create -n "$NAMESPACE" "$FILE"
+argo cron list -n "$NAMESPACE"
+argo cron resume -n "$NAMESPACE" "$CRON"
+argo cron suspend -n "$NAMESPACE" "$CRON"
+argo delete -n "$NAMESPACE" "$WORKFLOW"
+argo delete -n "$NAMESPACE" --completed --older "$AGE"
+argo get -n "$NAMESPACE" "$WORKFLOW"
+argo lint "$FILE"
+argo list -A --running
+argo list -n "$NAMESPACE"
+argo list -n "$NAMESPACE" --status Failed
+argo logs -n "$NAMESPACE" "$WORKFLOW"
+argo logs -n "$NAMESPACE" "$WORKFLOW" --follow
+argo logs -n "$NAMESPACE" "$WORKFLOW" --grep "$PATTERN"
+argo resubmit -n "$NAMESPACE" "$WORKFLOW"
+argo retry -n "$NAMESPACE" "$WORKFLOW"
+argo stop -n "$NAMESPACE" "$WORKFLOW"
+argo submit -n "$NAMESPACE" "$FILE"
+argo submit -n "$NAMESPACE" "$FILE" --watch
+argo submit -n "$NAMESPACE" "$FILE" -p "$PARAM"
+argo submit -n "$NAMESPACE" --from "cronwf/$CRON"
+argo submit -n "$NAMESPACE" --from "workflowtemplate/$TEMPLATE"
+argo template create -n "$NAMESPACE" "$FILE"
+argo template list -n "$NAMESPACE"
+argo terminate -n "$NAMESPACE" "$WORKFLOW"
+argo version
+astro deploy "$DEPLOYMENT_ID"
+astro deploy "$DEPLOYMENT_ID" --dags
+astro deploy "$DEPLOYMENT_ID" --pytest
+astro deploy "$DEPLOYMENT_ID" --wait
+astro deployment inspect "$DEPLOYMENT_ID"
+astro deployment inspect "$DEPLOYMENT_ID" --key "$KEY"
+astro deployment list
+astro deployment list --all
+astro deployment logs "$DEPLOYMENT_ID" --error
+astro deployment variable create --deployment-id "$DEPLOYMENT_ID" "$VAR_KEY=$API_KEY" --secret
+astro deployment variable create --deployment-id "$DEPLOYMENT_ID" "$VAR_KEY=$VAR_VALUE"
+astro deployment variable list --deployment-id "$DEPLOYMENT_ID"
+astro dev bash --scheduler
+astro dev init
+astro dev init --name "$NAME" --airflow-version "$AIRFLOW_VERSION"
+astro dev kill
+astro dev logs
+astro dev logs --api-server --follow
+astro dev logs --scheduler --follow
+astro dev object export
+astro dev parse
+astro dev ps
+astro dev pytest
+astro dev pytest "$TEST_PATH"
+astro dev restart
+astro dev run dags list
+astro dev run dags test "$DAG_ID"
+astro dev run dags trigger "$DAG_ID"
+astro dev start
+astro dev start --no-browser
+astro dev stop
+astro dev upgrade-test --airflow-version "$AIRFLOW_VERSION"
+astro login
+astro login --token-login "$ASTRO_API_TOKEN"
+astro version
+astro workspace list
+astro workspace switch "$WORKSPACE_ID"
+aws --version
+aws athena get-query-execution --query-execution-id "$QID"
+aws athena get-query-execution --query-execution-id "$QID" --query 'QueryExecution.Status.[State,StateChangeReason]' --output text
+aws athena get-query-results --query-execution-id "$QID" | jq -r '.ResultSet.Rows[] | [.Data[].VarCharValue] | @csv'
+aws athena get-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE" --table-name "$TABLE"
+aws athena list-databases --catalog-name AwsDataCatalog
+aws athena list-query-executions --work-group "$WORKGROUP" --max-items 10
+aws athena list-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE"
+aws athena list-work-groups --query 'WorkGroups[].[Name,State]' --output table
+aws athena start-query-execution --query-string "$SQL" --query-execution-context Database="$DATABASE" --work-group "$WORKGROUP" --query QueryExecutionId --output text
+aws athena start-query-execution --query-string "$SQL" --work-group "$WORKGROUP" --result-configuration OutputLocation="s3://$BUCKET/athena/"
+aws athena stop-query-execution --query-execution-id "$QID"
+aws configure --profile "$PROFILE"
+aws configure get region --profile "$PROFILE"
+aws configure list --profile "$PROFILE"
+aws configure list-profiles
+aws configure set region "$REGION" --profile "$PROFILE"
+aws configure sso
+aws dynamodb describe-table --table-name "$TABLE"
+aws dynamodb get-item --table-name "$TABLE" --key "file://$KEY_FILE"
+aws dynamodb list-tables --query TableNames --output text
+aws dynamodb query --table-name "$TABLE" --key-condition-expression "pk = :pk" --expression-attribute-values "{\":pk\":{\"S\":\"$PK\"}}"
+aws dynamodb scan --table-name "$TABLE" --select COUNT --query Count
+aws ec2 describe-instances --filters "Name=tag:Name,Values=$NAME" --query 'Reservations[].Instances[].[InstanceId,State.Name,PrivateIpAddress]' --output text
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[InstanceId,InstanceType,PrivateIpAddress]' --output table
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=$STEP_NAME,Jar=command-runner.jar,ActionOnFailure=CONTINUE,Args=[spark-submit,--deploy-mode,cluster,$SCRIPT]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=custom-jar,Jar=$JAR,ActionOnFailure=CONTINUE,Args=[$ARG]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=script,ActionOnFailure=CONTINUE,Jar=s3://$REGION.elasticmapreduce/libs/script-runner/script-runner.jar,Args=[$SCRIPT]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Hive,Name=hive-step,ActionOnFailure=CONTINUE,Args=[-f,$SCRIPT]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=$STEP_NAME,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-jar,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,--class,$MAIN_CLASS,$JAR]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT,--date,$RUN_DATE]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]" --profile "$PROFILE" --region "$REGION"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]" --query 'StepIds[0]' --output text
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,--conf,spark.executor.memory=$EXEC_MEM,$SCRIPT]"
+aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "file://$FILE"
+aws emr cancel-steps --cluster-id "$CLUSTER_ID" --step-ids "$STEP_ID"
+aws emr create-cluster --name "$NAME" --release-label "$RELEASE" --applications Name=Spark --instance-type m5.xlarge --instance-count 3 --use-default-roles --log-uri "s3://$BUCKET/emr-logs/" --auto-termination-policy IdleTimeout="$IDLE"
+aws emr create-cluster --name "$NAME" --release-label "$RELEASE" --applications Name=Spark Name=Hadoop --instance-type "$INSTANCE_TYPE" --instance-count "$COUNT" --use-default-roles
+aws emr create-cluster --name "$NAME" --release-label emr-7.5.0 --applications Name=Spark --instance-type m5.xlarge --instance-count 3 --use-default-roles --steps "Type=Spark,Name=main,ActionOnFailure=TERMINATE_CLUSTER,Args=[--deploy-mode,cluster,$SCRIPT]" --auto-terminate
+aws emr create-default-roles
+aws emr describe-cluster --cluster-id "$CLUSTER_ID"
+aws emr describe-cluster --cluster-id "$CLUSTER_ID" --query 'Cluster.InstanceGroups[].[Id,InstanceGroupType,InstanceType,RequestedInstanceCount,RunningInstanceCount]' --output table
+aws emr describe-cluster --cluster-id "$CLUSTER_ID" --query 'Cluster.LogUri' --output text
+aws emr describe-cluster --cluster-id "$CLUSTER_ID" --query 'Cluster.MasterPublicDnsName' --output text
+aws emr describe-cluster --cluster-id "$CLUSTER_ID" --query 'Cluster.Status.State' --output text
+aws emr describe-step --cluster-id "$CLUSTER_ID" --step-id "$STEP_ID"
+aws emr describe-step --cluster-id "$CLUSTER_ID" --step-id "$STEP_ID" --query 'Step.Status.FailureDetails'
+aws emr describe-step --cluster-id "$CLUSTER_ID" --step-id "$STEP_ID" --query 'Step.Status.State' --output text
+aws emr list-clusters --active --profile "$PROFILE" --region "$REGION"
+aws emr list-clusters --active --query 'Clusters[].[Id,Name,Status.State]' --output table
+aws emr list-clusters --failed
+aws emr list-clusters --terminated --created-after "$SINCE" --query 'Clusters[].[Id,Name,Status.State]' --output table
+aws emr list-instances --cluster-id "$CLUSTER_ID" --instance-group-types MASTER --query 'Instances[].PrivateIpAddress' --output text
+aws emr list-steps --cluster-id "$CLUSTER_ID"
+aws emr list-steps --cluster-id "$CLUSTER_ID" --max-items 1 --query 'Steps[0].[Id,Name,Status.State]' --output text
+aws emr list-steps --cluster-id "$CLUSTER_ID" --query 'Steps[].[Id,Name,Status.State]' --output table
+aws emr list-steps --cluster-id "$CLUSTER_ID" --step-states "$STATE"
+aws emr modify-cluster-attributes --cluster-id "$CLUSTER_ID" --no-termination-protected
+aws emr modify-cluster-attributes --cluster-id "$CLUSTER_ID" --termination-protected
+aws emr modify-instance-groups --cluster-id "$CLUSTER_ID" --instance-groups InstanceGroupId="$GROUP_ID",InstanceCount="$COUNT"
+aws emr ssh --cluster-id "$CLUSTER_ID" --key-pair-file "$KEY_FILE"
+aws emr terminate-clusters --cluster-ids "$CLUSTER_ID"
+aws emr wait cluster-running --cluster-id "$CLUSTER_ID"
+aws emr wait step-complete --cluster-id "$CLUSTER_ID" --step-id "$STEP_ID"
+aws emr-serverless cancel-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID"
+aws emr-serverless get-dashboard-for-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID" --query url --output text
+aws emr-serverless get-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID"
+aws emr-serverless get-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID" --query 'jobRun.[state,stateDetails]' --output text
+aws emr-serverless list-applications --query 'applications[].[id,name,state,releaseLabel]' --output table
+aws emr-serverless list-job-runs --application-id "$APP_ID" --query 'jobRuns[].[id,name,state,createdAt]' --output table
+aws emr-serverless list-job-runs --application-id "$APP_ID" --states "$STATE"
+aws emr-serverless start-application --application-id "$APP_ID"
+aws emr-serverless start-job-run --application-id "$APP_ID" --execution-role-arn "$ROLE_ARN" --job-driver "{\"sparkSubmit\":{\"entryPoint\":\"$SCRIPT\"}}"
+aws emr-serverless start-job-run --application-id "$APP_ID" --execution-role-arn "$ROLE_ARN" --name "$JOB_NAME" --job-driver "{\"sparkSubmit\":{\"entryPoint\":\"$SCRIPT\",\"sparkSubmitParameters\":\"--conf spark.executor.cores=4\"}}"
+aws emr-serverless stop-application --application-id "$APP_ID"
+aws glue batch-stop-job-run --job-name "$JOB_NAME" --job-run-ids "$RUN_ID"
+aws glue get-crawler --name "$CRAWLER" --query 'Crawler.[State,LastCrawl.Status]' --output text
+aws glue get-databases --query 'DatabaseList[].Name' --output text
+aws glue get-job --job-name "$JOB_NAME"
+aws glue get-job-run --job-name "$JOB_NAME" --run-id "$RUN_ID" --query 'JobRun.[JobRunState,ErrorMessage]' --output text
+aws glue get-job-runs --job-name "$JOB_NAME" --max-items 10 --query 'JobRuns[].[Id,JobRunState,StartedOn,ExecutionTime]' --output table
+aws glue get-jobs --query 'Jobs[].Name' --output text
+aws glue get-partitions --database-name "$DATABASE" --table-name "$TABLE" --max-items 20 --query 'Partitions[].Values' --output text
+aws glue get-table --database-name "$DATABASE" --name "$TABLE" --query 'Table.StorageDescriptor.Columns[].[Name,Type]' --output table
+aws glue get-table --database-name "$DATABASE" --name "$TABLE" --query 'Table.StorageDescriptor.Location' --output text
+aws glue get-tables --database-name "$DATABASE" --query 'TableList[].Name' --output text
+aws glue start-crawler --name "$CRAWLER"
+aws glue start-job-run --job-name "$JOB_NAME"
+aws glue start-job-run --job-name "$JOB_NAME" --arguments "{\"--run_date\":\"$RUN_DATE\"}"
+aws glue start-job-run --job-name "$JOB_NAME" --worker-type G.1X --number-of-workers "$WORKERS"
+aws iam list-roles --query 'Roles[].RoleName' --output text
+aws kafka get-bootstrap-brokers --cluster-arn "$CLUSTER_ARN"
+aws kafka list-clusters-v2 --query 'ClusterInfoList[].[ClusterName,State,ClusterArn]' --output table
+aws kinesis describe-stream-summary --stream-name "$STREAM"
+aws kinesis get-shard-iterator --stream-name "$STREAM" --shard-id "$SHARD_ID" --shard-iterator-type LATEST --query ShardIterator --output text
+aws kinesis list-shards --stream-name "$STREAM"
+aws kinesis list-streams --query 'StreamNames' --output text
+aws kinesis put-record --stream-name "$STREAM" --partition-key "$KEY" --data "$DATA" --cli-binary-format raw-in-base64-out
+aws lambda get-function --function-name "$FUNCTION" --query Configuration
+aws lambda invoke --function-name "$FUNCTION" --payload "$PAYLOAD" --cli-binary-format raw-in-base64-out response.json && cat response.json
+aws lambda list-event-source-mappings --function-name "$FUNCTION"
+aws lambda list-functions --query 'Functions[].[FunctionName,Runtime,LastModified]' --output table
+aws lambda update-function-code --function-name "$FUNCTION" --zip-file "fileb://$ZIP"
+aws logs describe-log-groups --log-group-name-prefix "$PREFIX" --query 'logGroups[].logGroupName' --output text
+aws logs describe-log-streams --log-group-name "$LOG_GROUP" --order-by LastEventTime --descending --max-items 5 --query 'logStreams[].logStreamName' --output text
+aws logs filter-log-events --log-group-name "$LOG_GROUP" --filter-pattern "$PATTERN" --max-items 50 --query 'events[].message' --output text
+aws logs get-log-events --log-group-name "$LOG_GROUP" --log-stream-name "$STREAM" --limit "$LIMIT" --query 'events[].message' --output text
+aws logs tail "$LOG_GROUP" --follow --since "$SINCE"
+aws logs tail "$LOG_GROUP" --since 1h --filter-pattern "$PATTERN"
+aws logs tail "/aws/lambda/$FUNCTION" --follow
+aws mwaa create-cli-token --name "$ENV_NAME"
+aws mwaa create-web-login-token --name "$ENV_NAME"
+aws mwaa list-environments
+aws redshift-data describe-statement --id "$STATEMENT_ID" --query '[Status,Error,ResultRows]' --output text
+aws redshift-data execute-statement --cluster-identifier "$CLUSTER" --database "$DATABASE" --db-user "$DB_USER" --sql "$SQL"
+aws redshift-data execute-statement --workgroup-name "$WORKGROUP" --database "$DATABASE" --sql "$SQL"
+aws redshift-data get-statement-result --id "$STATEMENT_ID" | jq -c '.Records[] | map(to_entries[0].value)'
+aws s3 cp "$DIR" "s3://$BUCKET/$PREFIX" --recursive
+aws s3 cp "$FILE" "s3://$BUCKET/$PREFIX"
+aws s3 cp "$LOG_URI/$CLUSTER_ID/steps/$STEP_ID/stderr.gz" - | gunzip | tail -n 100
+aws s3 cp "s3://$BUCKET/$KEY" - | head -n 20
+aws s3 cp "s3://$BUCKET/$KEY" .
+aws s3 ls
+aws s3 ls "$LOG_URI/$CLUSTER_ID/steps/$STEP_ID/"
+aws s3 ls "s3://$BUCKET"
+aws s3 ls "s3://$BUCKET/$PREFIX"
+aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize
+aws s3 ls "s3://$BUCKET/$PREFIX" --recursive --human-readable --summarize | tail -n 2
+aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | sort | tail -n "$N"
+aws s3 ls "s3://$BUCKET/$PREFIX" --recursive | wc -l
+aws s3 mb "s3://$BUCKET" --region "$REGION"
+aws s3 mv "s3://$BUCKET/$SRC" "s3://$BUCKET/$DEST"
+aws s3 presign "s3://$BUCKET/$KEY" --expires-in "$EXPIRES_IN"
+aws s3 rb "s3://$BUCKET" --force
+aws s3 rm "s3://$BUCKET/$KEY"
+aws s3 rm "s3://$BUCKET/$PREFIX" --recursive
+aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX"
+aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete
+aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --dryrun
+aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --exclude "$PATTERN"
+aws s3 sync "s3://$BUCKET/$PREFIX" . --exclude "*" --include "$PATTERN"
+aws s3api get-bucket-lifecycle-configuration --bucket "$BUCKET"
+aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUTFILE"
+aws s3api head-object --bucket "$BUCKET" --key "$KEY"
+aws s3api list-buckets --output json | jq -r '.Buckets[].Name'
+aws s3api list-object-versions --bucket "$BUCKET" --prefix "$PREFIX"
+aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'Contents[].[Key,Size,LastModified]' --output table
+aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'sort_by(Contents, &LastModified)[-1].Key' --output text
+aws s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$FILE"
+aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text
+aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text | jq -r ".$FIELD"
+aws secretsmanager list-secrets --filter Key=name,Values="$NAME"
+aws sso login --profile "$PROFILE"
+aws sso login --profile "$PROFILE" --use-device-code
+aws stepfunctions describe-execution --execution-arn "$EXECUTION_ARN" --query '[status,error,cause]' --output text
+aws stepfunctions list-executions --state-machine-arn "$STATE_MACHINE_ARN" --status-filter "$STATUS" --max-items 10
+aws stepfunctions list-state-machines --query 'stateMachines[].[name,stateMachineArn]' --output table
+aws stepfunctions start-execution --state-machine-arn "$STATE_MACHINE_ARN" --input "$INPUT"
+aws sts get-caller-identity
+aws sts get-caller-identity --profile "$PROFILE"
+aws sts get-caller-identity --query Account --output text
+az account list --output table
+az account set --subscription "$SUBSCRIPTION"
+az account show --output table
+az databricks workspace list --resource-group "$RESOURCE_GROUP" -o table
+az datafactory pipeline create-run --resource-group "$RESOURCE_GROUP" --factory-name "$FACTORY" --name "$PIPELINE"
+az datafactory pipeline-run show --resource-group "$RESOURCE_GROUP" --factory-name "$FACTORY" --run-id "$RUN_ID" --query status -o tsv
+az extension add --name "$EXTENSION"
+az login
+az login --service-principal --username "$AZURE_CLIENT_ID" --password "$AZURE_CLIENT_SECRET" --tenant "$TENANT_ID"
+az storage blob download --account-name "$ACCOUNT" -c "$CONTAINER" -n "$BLOB" -f "$FILE" --auth-mode login
+az storage blob list --account-name "$ACCOUNT" -c "$CONTAINER" --prefix "$PREFIX" --auth-mode login --query "[].name" -o tsv
+az storage blob upload --account-name "$ACCOUNT" -c "$CONTAINER" -f "$FILE" -n "$BLOB" --auth-mode login
+az storage blob upload-batch --account-name "$ACCOUNT" -d "$CONTAINER" -s "$LOCAL_DIR" --auth-mode login
+az storage fs directory download --account-name "$ACCOUNT" -f "$FILESYSTEM" -s "$DIR_PATH" -d "$LOCAL_DIR" --recursive --auth-mode login
+az storage fs directory upload --account-name "$ACCOUNT" -f "$FILESYSTEM" -s "$LOCAL_DIR" -d "$DIR_PATH" --recursive --auth-mode login
+az storage fs file list --account-name "$ACCOUNT" -f "$FILESYSTEM" --path "$DIR_PATH" --auth-mode login -o table
+az synapse spark job list --workspace-name "$WORKSPACE" --spark-pool-name "$POOL" -o table
+az synapse spark job submit --workspace-name "$WORKSPACE" --spark-pool-name "$POOL" --name pyspark-job --main-definition-file "$MAIN_FILE" --language PySpark --executors 2 --executor-size Small
+az version
+bash snowsql-linux_x86_64.bash
+bq extract --destination_format=CSV --compression=GZIP "$TABLE" "$GCS_URI"
+bq head -n "$LIMIT" "$TABLE"
+bq load --source_format=CSV --autodetect --skip_leading_rows=1 "$TABLE" "$GCS_URI"
+bq load --source_format=PARQUET "$TABLE" "$GCS_URI"
+bq ls --max_results=1000 "$DATASET"
+bq ls --project_id="$PROJECT"
+bq mk --dataset --location="$LOCATION" "$DATASET"
+bq query --use_legacy_sql=false "select count(*) from \`$TABLE\`"
+bq query --use_legacy_sql=false --format=csv --max_rows="$LIMIT" "select * from \`$TABLE\` limit $LIMIT" > "$OUT_FILE"
+bq rm -f -t "$TABLE"
+bq rm -r -f -d "$DATASET"
+bq show --schema --format=prettyjson "$TABLE"
+brew install --cask clickhouse
+brew install --cask snowflake-snowsql
+brew install astro
+brew install confluentinc/tap/cli
+brew install databricks/tap/databricks
+brew install duckdb
+brew install kcat
+brew install mysql-client
+brew install postgresql@17
+brew install redpanda-data/tap/redpanda
+brew install snowflake-cli
+brew install trino
+brew tap airbytehq/tap && brew install abctl
+cat "$FILE" | duckdb -c "select count(*) from read_csv('/dev/stdin')"
+cat "$FILE" | snow sql -i -c "$CONN"
+clickhouse client --host "$CH_HOST" --queries-file "$FILE"
+clickhouse client --host "$CH_HOST" --query "$QUERY"
+clickhouse client --host "$CH_HOST" --query "$QUERY" --format CSVWithNames > "$OUT_FILE"
+clickhouse client --host "$CH_HOST" --query "$QUERY" --format PrettyCompact
+clickhouse client --host "$CH_HOST" --query "INSERT INTO $TABLE FORMAT CSVWithNames" < "$FILE"
+clickhouse client --host "$CH_HOST" --secure --user "$CH_USER" --ask-password
+clickhouse client --host "$CH_HOST" -d "$DATABASE" --query "SHOW TABLES"
+clickhouse local --query "SELECT * FROM file('$FILE', CSVWithNames)" --output-format Parquet > "$OUT_FILE"
+clickhouse local --query "SELECT count() FROM file('$FILE')"
+confluent api-key create --resource "$CLUSTER_ID"
+confluent api-key create --resource "$CLUSTER_ID" --use
+confluent api-key delete "$API_KEY"
+confluent api-key list --resource "$CLUSTER_ID"
+confluent api-key store "$API_KEY" "$CONFLUENT_API_SECRET" --resource "$CLUSTER_ID"
+confluent api-key use "$API_KEY"
+confluent connect cluster list
+confluent context list
+confluent environment list
+confluent environment use "$ENV_ID"
+confluent flink shell --compute-pool "$POOL_ID"
+confluent flink statement list --status running
+confluent kafka cluster describe "$CLUSTER_ID"
+confluent kafka cluster list
+confluent kafka cluster list --all
+confluent kafka cluster use "$CLUSTER_ID"
+confluent kafka consumer group describe "$GROUP"
+confluent kafka consumer group lag list "$GROUP"
+confluent kafka consumer group lag summarize "$GROUP"
+confluent kafka consumer group list
+confluent kafka topic consume "$TOPIC" --from-beginning
+confluent kafka topic consume "$TOPIC" --from-beginning --print-key --print-offset --timestamp
+confluent kafka topic consume "$TOPIC" --group "$GROUP" --print-key
+confluent kafka topic consume "$TOPIC" --partition "$PARTITION" --offset "$OFFSET"
+confluent kafka topic consume "$TOPIC" --value-format avro --from-beginning
+confluent kafka topic create "$TOPIC" --config cleanup.policy=compact --if-not-exists
+confluent kafka topic create "$TOPIC" --partitions "$PARTITIONS"
+confluent kafka topic create "$TOPIC" --partitions "$PARTITIONS" --config retention.ms="$RETENTION_MS"
+confluent kafka topic delete "$TOPIC"
+confluent kafka topic describe "$TOPIC"
+confluent kafka topic list -o json | jq -r '.[].name'
+confluent kafka topic produce "$TOPIC"
+confluent kafka topic produce "$TOPIC" --parse-key --delimiter ":"
+confluent kafka topic produce "$TOPIC" --value-format avro --schema "$SCHEMA_FILE"
+confluent kafka topic produce "$TOPIC" < "$FILE"
+confluent kafka topic update "$TOPIC" --config retention.ms="$RETENTION_MS"
+confluent local kafka start
+confluent local kafka stop
+confluent login --organization "$ORG_ID"
+confluent login --save
+confluent schema-registry schema create --subject "$SUBJECT" --schema "$SCHEMA_FILE" --type avro
+confluent schema-registry schema describe --subject "$SUBJECT" --version latest
+confluent schema-registry subject list
+confluent update
+confluent version
+csvcut -c "$COLUMN_LIST" "$FILE"
+csvcut -n "$FILE"
+csvformat -t "$FILE" > "$OUT_FILE"
+csvgrep -c "$COLUMN" -m "$VALUE" "$FILE"
+csvgrep -c "$COLUMN" -r "$REGEX" "$FILE"
+csvjson -i 2 "$FILE"
+csvsort -c "$COLUMN" -r "$FILE" | head -n 20 | csvlook
+csvsql --db "$DB_URL" --tables "$TABLE" --insert "$FILE"
+csvsql --tables t --query "select $COLUMN, count(*) as n from t group by $COLUMN order by n desc" "$FILE" | csvlook
+csvsql -i "$DIALECT" "$FILE"
+csvstack $GLOB > "$OUT_FILE"
+csvstat "$FILE"
+csvstat --count "$FILE"
+curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg" && sudo installer -pkg AWSCLIV2.pkg -target /
+curl "https://awscli.amazonaws.com/awscli-exe-linux-$ARCH.zip" -o "awscliv2.zip" && unzip awscliv2.zip && sudo ./aws/install
+curl --version
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+curl -LsS https://sfc-repo.snowflakecomputing.com/snowflake-cli/install.sh | sh
+curl -LsfS https://get.airbyte.com | bash -
+curl -fLO "https://archive.apache.org/dist/kafka/$KAFKA_VERSION/kafka_2.13-$KAFKA_VERSION.tgz" && tar -xzf "kafka_2.13-$KAFKA_VERSION.tgz"
+curl -fLO "https://archive.apache.org/dist/spark/spark-$SPARK_VERSION/spark-$SPARK_VERSION-bin-hadoop3.tgz" && tar -xzf "spark-$SPARK_VERSION-bin-hadoop3.tgz"
+curl -fsSL 'https://azurecliprod.blob.core.windows.net/$root/deb_install.sh' | sudo bash
+curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh
+curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+curl -s "$URL" | duckdb -c "select * from read_json('/dev/stdin') limit 20"
+curl -s -o /dev/null -w '%{http_code}\n' "$URL"
+curl -s -o /dev/null -w 'connect: %{time_connect}s total: %{time_total}s\n' "$URL"
+curl -sL --http1.1 https://cnfl.io/cli | sh -s -- latest
+curl -sLO "https://github.com/argoproj/argo-workflows/releases/download/$VERSION/argo-linux-amd64.gz" && gunzip argo-linux-amd64.gz && chmod +x argo-linux-amd64 && sudo mv argo-linux-amd64 /usr/local/bin/argo
+curl -sS "$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns/$RUN_ID" -H "Authorization: Bearer $AIRFLOW_TOKEN" | jq -r .state
+curl -sS "$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns?order_by=-start_date&limit=10" -H "Authorization: Bearer $AIRFLOW_TOKEN" | jq -r '.dag_runs[] | [.dag_run_id, .state] | @tsv'
+curl -sS "$AIRFLOW_URL/api/v2/dags?limit=100" -H "Authorization: Bearer $AIRFLOW_TOKEN" | jq -r '.dags[].dag_id'
+curl -sS "$CONNECT_URL/connectors" | jq -r '.[]'
+curl -sS "$CONNECT_URL/connectors/$CONNECTOR/status"
+curl -sS "$DATABRICKS_HOST/api/2.1/clusters/list" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq -r '.clusters[] | [.cluster_id, .cluster_name, .state] | @tsv'
+curl -sS "$DATABRICKS_HOST/api/2.2/jobs/list?limit=100" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq -r '.jobs[] | [.job_id, .settings.name] | @tsv'
+curl -sS "$DATABRICKS_HOST/api/2.2/jobs/runs/get?run_id=$RUN_ID" -H "Authorization: Bearer $DATABRICKS_TOKEN" | jq '.status'
+curl -sS "$SHS_URL/api/v1/applications/$APP_ID/jobs" | jq -r '.[] | [.jobId, .status, .name] | @tsv'
+curl -sS "$SHS_URL/api/v1/applications?status=completed&limit=$LIMIT" | jq -r '.[] | [.id, .name] | @tsv'
+curl -sS "$SR_URL/subjects" | jq -r '.[]'
+curl -sS "$SR_URL/subjects/$SUBJECT/versions/latest" | jq -r .schema | jq .
+curl -sS "$URL" | jq .
+curl -sS "https://$ACCOUNT.snowflakecomputing.com/api/v2/statements" -H "Authorization: Bearer $SNOWFLAKE_JWT" -H 'X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT' --json "{\"statement\": \"$SQL\"}"
+curl -sS "https://$ACCOUNT.snowflakecomputing.com/api/v2/statements" -H "Authorization: Bearer $SNOWFLAKE_OAUTH_TOKEN" -H 'X-Snowflake-Authorization-Token-Type: OAUTH' --json "{\"statement\": \"$SQL\"}" | jq .data
+curl -sS "https://$ACCOUNT.snowflakecomputing.com/api/v2/statements/$HANDLE" -H "Authorization: Bearer $SNOWFLAKE_JWT" -H 'X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT' | jq .data
+curl -sS --connect-timeout 5 --max-time "$MAX_SECONDS" "$URL"
+curl -sS --fail --retry "$RETRIES" --retry-delay 2 --retry-all-errors "$URL"
+curl -sS --fail -T "$FILE" "$URL"
+curl -sS --fail-with-body -X POST "$URL" -H 'Content-Type: application/json' -d @"$FILE"
+curl -sS --json '{"text": "pipeline finished"}' "$URL"
+curl -sS -F "file=@$FILE" "$URL"
+curl -sS -G "$URL" --data-urlencode "q=$QUERY"
+curl -sS -H "Authorization: Bearer $API_TOKEN" -H 'Accept: application/json' "$URL"
+curl -sS -X DELETE "$CONNECT_URL/connectors/$CONNECTOR"
+curl -sS -X POST "$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns" -H "Authorization: Bearer $AIRFLOW_TOKEN" -H 'Content-Type: application/json' -d "{\"logical_date\": null, \"conf\": $CONF}"
+curl -sS -X POST "$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns" -H "Authorization: Bearer $AIRFLOW_TOKEN" -H 'Content-Type: application/json' -d '{"logical_date": null}'
+curl -sS -X POST "$AIRFLOW_URL/auth/token" -H 'Content-Type: application/json' -d "{\"username\": \"$AIRFLOW_USER\", \"password\": \"$AIRFLOW_PASSWORD\"}" | jq -r .access_token
+curl -sS -X POST "$CONNECT_URL/connectors" -H 'Content-Type: application/json' -d @"$FILE"
+curl -sS -X POST "$CONNECT_URL/connectors/$CONNECTOR/restart?includeTasks=true&onlyFailed=true"
+curl -sS -X POST "$DATABRICKS_HOST/api/2.2/jobs/run-now" -H "Authorization: Bearer $DATABRICKS_TOKEN" -d "{\"job_id\": $JOB_ID, \"job_parameters\": {\"run_date\": \"$RUN_DATE\"}}"
+curl -sS -X POST "$DATABRICKS_HOST/api/2.2/jobs/run-now" -H "Authorization: Bearer $DATABRICKS_TOKEN" -d "{\"job_id\": $JOB_ID}"
+curl -sS -X PUT "$CONNECT_URL/connectors/$CONNECTOR/pause"
+curl -sS -X PUT "$CONNECT_URL/connectors/$CONNECTOR/resume"
+curl -sS -u "$AIRFLOW_USER:$AIRFLOW_PASSWORD" "$AIRFLOW_URL/api/v1/dags?limit=100" | jq -r '.dags[].dag_id'
+curl -sS -u "$AIRFLOW_USER:$AIRFLOW_PASSWORD" -X POST "$AIRFLOW_URL/api/v1/dags/$DAG_ID/dagRuns" -H 'Content-Type: application/json' -d '{"conf": {}}'
+curl -sS -u "$CONFLUENT_API_KEY:$CONFLUENT_API_SECRET" "$REST_ENDPOINT/kafka/v3/clusters/$CLUSTER_ID/topics" | jq -r '.data[].topic_name'
+curl -sS -u "$CONFLUENT_API_KEY:$CONFLUENT_API_SECRET" "$REST_ENDPOINT/kafka/v3/clusters/$CLUSTER_ID/topics/$TOPIC/records" --json '{"value": {"type": "JSON", "data": {"id": 1}}}'
+curl -sS -u "$SR_API_KEY:$SR_API_SECRET" "$SR_URL/subjects" | jq -r '.[]'
+curl -sS -u "$USER_NAME" "$URL"
+curl -sSI "$URL"
+curl -sSL "$URL"
+curl -sSL --fail -o "$OUT_FILE" "$URL"
+curl -sSL -C - -O "$URL"
+curl -sSL install.astronomer.io | sudo bash -s
+curl -sSLO "$URL"
+curl -v "$URL"
+curl https://clickhouse.com/ | sh
+curl https://install.duckdb.org | sh
+curl https://sdk.cloud.google.com | bash
+dagster --version
+dagster asset list -f "$FILE"
+dagster asset materialize --select "$ASSET" -m "$MODULE"
+dagster definitions validate -f "$FILE"
+dagster dev -f "$FILE"
+dagster dev -m "$MODULE" -p "$PORT"
+dagster instance info
+dagster job execute -f "$FILE" -j "$JOB"
+dagster job list -f "$FILE"
+dagster-daemon run
+databricks auth describe --profile "$PROFILE"
+databricks auth login --host "$WORKSPACE_HOST"
+databricks auth login --host "$WORKSPACE_HOST" --profile "$PROFILE"
+databricks auth profiles
+databricks auth token --profile "$PROFILE" | jq -r .access_token
+databricks bundle deploy -t "$TARGET"
+databricks bundle destroy -t "$TARGET" --auto-approve
+databricks bundle init default-python
+databricks bundle run -t "$TARGET" "$RESOURCE"
+databricks bundle run -t "$TARGET" "$RESOURCE" --params run_date="$RUN_DATE"
+databricks bundle validate -t "$TARGET"
+databricks clusters delete "$CLUSTER_ID"
+databricks clusters get "$CLUSTER_ID"
+databricks clusters list --profile "$PROFILE"
+databricks clusters list -o json | jq -r '.[] | select(.state=="RUNNING") | "\(.cluster_id)\t\(.cluster_name)"'
+databricks clusters permanent-delete "$CLUSTER_ID"
+databricks clusters start "$CLUSTER_ID"
+databricks configure --host "$WORKSPACE_HOST"
+databricks current-user me --profile "$PROFILE" -o json | jq -r .userName
+databricks fs cat "$REMOTE_FILE" | head -20
+databricks fs cp "$LOCAL_FILE" "$REMOTE_PATH"
+databricks fs cp "$REMOTE_FILE" .
+databricks fs cp -r "$LOCAL_DIR" "$REMOTE_PATH" --overwrite
+databricks fs ls -l "$REMOTE_PATH"
+databricks fs rm -r "$REMOTE_PATH"
+databricks jobs cancel-run "$RUN_ID"
+databricks jobs get "$JOB_ID" -o json | jq .settings
+databricks jobs get-run "$RUN_ID" -o json | jq .state
+databricks jobs get-run-output "$RUN_ID" -o json | jq '{error, logs}'
+databricks jobs list --name "$JOB_NAME" -o json | jq -r '.[].job_id'
+databricks jobs list --profile "$PROFILE"
+databricks jobs list -o json | jq -r '.[] | "\(.job_id)\t\(.settings.name)"'
+databricks jobs list-runs --active-only
+databricks jobs list-runs --job-id "$JOB_ID" --limit "$LIMIT"
+databricks jobs run-now "$JOB_ID"
+databricks jobs run-now "$JOB_ID" --no-wait -o json | jq .run_id
+databricks jobs run-now --json "{\"job_id\": $JOB_ID, \"job_parameters\": {\"run_date\": \"$RUN_DATE\"}}"
+databricks jobs run-now --json @"$FILE"
+databricks jobs submit --json @"$FILE"
+databricks secrets create-scope "$SCOPE"
+databricks secrets list-scopes
+databricks secrets list-secrets "$SCOPE"
+databricks secrets put-secret "$SCOPE" "$KEY"
+databricks secrets put-secret "$SCOPE" "$KEY" < "$FILE"
+databricks version
+databricks warehouses list --profile "$PROFILE"
+databricks warehouses start "$WAREHOUSE_ID"
+databricks workspace export "$WS_PATH" --format SOURCE --file "$LOCAL_FILE"
+databricks workspace export-dir "$WS_PATH" "$LOCAL_DIR"
+databricks workspace import "$WS_PATH" --file "$LOCAL_FILE" --format AUTO
+databricks workspace list "$WS_PATH"
+dbt --version
+dbt build
+dbt build --empty
+dbt build --select "$MODEL+"
+dbt build --select "state:modified+" --defer --state "$STATE_DIR"
+dbt build --target "$TARGET"
+dbt clean
+dbt compile
+dbt compile --select "$MODEL"
+dbt debug
+dbt debug --connection
+dbt debug --profiles-dir "$PROFILES_DIR"
+dbt deps
+dbt deps --upgrade
+dbt docs generate
+dbt docs serve --port "$PORT" --no-browser
+dbt init "$PROJECT"
+dbt ls
+dbt ls --resource-type model --output json --output-keys config | jq -r '.config.materialized' | sort | uniq -c
+dbt ls --resource-type model --output name
+dbt ls --select "$SELECTOR"
+dbt parse
+dbt retry
+dbt run
+dbt run --exclude "$MODEL"
+dbt run --fail-fast
+dbt run --profiles-dir "$PROFILES_DIR"
+dbt run --select "$MODEL"
+dbt run --select "$MODEL" --full-refresh
+dbt run --select "$MODEL" --target "$TARGET"
+dbt run --select "$MODEL+"
+dbt run --select "+$MODEL"
+dbt run --select "+$MODEL+"
+dbt run --select "path:$MODEL_PATH"
+dbt run --select "tag:$TAG"
+dbt run --target "$TARGET"
+dbt run --threads "$THREADS"
+dbt run --vars "$VARS"
+dbt run-operation "$MACRO"
+dbt run-operation "$MACRO" --args "$ARGS"
+dbt seed
+dbt seed --full-refresh
+dbt seed --select "$SEED"
+dbt show --inline "$SQL"
+dbt show --select "$MODEL" --limit "$LIMIT"
+dbt snapshot
+dbt snapshot --select "$SNAPSHOT"
+dbt source freshness
+dbt source freshness --select "source:$SOURCE"
+dbt test
+dbt test --select "$MODEL"
+dbt test --select "source:$SOURCE"
+dbt test --store-failures
+dg check defs
+dg dev
+dg launch --assets "$ASSET"
+dg launch --assets "$ASSET" --partition "$PARTITION"
+dg list defs
+dlt --version
+dlt deploy "$SCRIPT" github-action --schedule "$CRON"
+dlt init "$SOURCE" "$DESTINATION"
+dlt init --list-destinations
+dlt init --list-sources
+dlt pipeline "$PIPELINE" abort-packages
+dlt pipeline "$PIPELINE" drop "$RESOURCE"
+dlt pipeline "$PIPELINE" failed-jobs
+dlt pipeline "$PIPELINE" info
+dlt pipeline "$PIPELINE" schema --format yaml
+dlt pipeline "$PIPELINE" show
+dlt pipeline "$PIPELINE" trace
+dlt pipeline --list-pipelines
+docker build -t "$TAG" .
+docker compose down
+docker compose down -v
+docker compose logs -f --tail 100 "$SERVICE"
+docker compose ps
+docker compose up -d --build
+docker cp "$CONTAINER:$SRC_PATH" "$DEST"
+docker exec -it "$CONTAINER" bash
+docker exec -it "$CONTAINER" psql -U postgres
+docker images
+docker logs -f --tail 100 "$CONTAINER"
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+docker run -d --name kafka -p 9092:9092 apache/kafka:4.4.0
+docker run -d --name pg -e POSTGRES_PASSWORD="$PGPASSWORD" -p "$PORT":5432 -v pgdata:/var/lib/postgresql/data postgres:17
+docker run -it --rm --network=host edenhill/kcat:1.7.1 -b "$BOOTSTRAP" -L
+docker run -it --rm -p 8080:8080 apache/airflow:3.4.0 standalone
+docker run -it --rm -v "$PWD":/work -w /work "$IMAGE" bash
+docker system df
+docker system prune -a -f
+duckdb "$DB"
+duckdb "$DB" -c "create or replace table $TABLE as select * from '$FILE'"
+duckdb "$DB" -c "show all tables"
+duckdb "$DB" -f "$SQL_FILE"
+duckdb -box -c "$QUERY"
+duckdb -c "attach '$SQLITE_DB' as s (type sqlite, read_only); show all tables"
+duckdb -c "attach 'dbname=$PG_DB host=$PG_HOST' as pg (type postgres, read_only); select * from pg.$TABLE limit 10"
+duckdb -c "attach 'dbname=$PG_DB' as pg (type postgres, read_only); copy pg.$TABLE to '$OUT_FILE' (format parquet)"
+duckdb -c "copy (select * from '$FILE') to '$DIR' (format parquet, partition_by ($COLUMN), overwrite_or_ignore)"
+duckdb -c "copy (select * from '$FILE') to '$OUT_FILE' (header, delimiter ',')"
+duckdb -c "copy (select * from read_csv('$FILE')) to '$OUT_FILE' (format parquet, compression zstd)"
+duckdb -c "copy (select * from read_json('$FILE')) to '$OUT_FILE' (format parquet)"
+duckdb -c "create secret (type s3, provider credential_chain); select * from 's3://$BUCKET/$KEY' limit 10"
+duckdb -c "create secret (type s3, provider credential_chain); select count(*) from read_parquet('s3://$BUCKET/$KEY')"
+duckdb -c "describe select * from '$FILE'"
+duckdb -c "select $COLUMN, count(*) n from '$FILE' group by all having n > 1 order by n desc limit 20"
+duckdb -c "select $COLUMN, count(*) n from '$FILE' group by all order by n desc limit 20"
+duckdb -c "select * from '$FILE' limit $LIMIT"
+duckdb -c "select * from '$FILE' where $WHERE limit 100"
+duckdb -c "select * from '$LEFT' anti join '$RIGHT' using ($KEY)"
+duckdb -c "select * from '$LEFT' l join '$RIGHT' r using ($KEY) limit 20"
+duckdb -c "select * from read_csv('$FILE') limit $LIMIT"
+duckdb -c "select * from read_json('$FILE') limit $LIMIT"
+duckdb -c "select * from read_parquet('$DIR/**/*.parquet', hive_partitioning=true) limit 10"
+duckdb -c "select count(*) from '$FILE'"
+duckdb -c "select count(*) from read_parquet('$GLOB')"
+duckdb -c "select count(distinct $COLUMN) from '$FILE'"
+duckdb -c "select filename, count(*) n from read_csv('$GLOB', filename=true, union_by_name=true) group by all order by n desc"
+duckdb -c "select name, type, logical_type, repetition_type from parquet_schema('$FILE')"
+duckdb -c "select row_group_id, column_id, path_in_schema, compression, total_compressed_size from parquet_metadata('$FILE')"
+duckdb -c "summarize select * from '$FILE'"
+duckdb -csv -c "$QUERY"
+duckdb -json -c "select * from '$FILE' limit 5" | jq '.[0]'
+duckdb -line -c "select * from '$FILE' limit 1"
+duckdb -line -c "select * from parquet_file_metadata('$FILE')"
+duckdb -markdown -c "$QUERY"
+duckdb -noheader -list -c "select distinct $COLUMN from '$FILE' order by 1"
+duckdb -readonly "$DB"
+duckdb -version
+echo "$MESSAGE" | kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
+echo "$MESSAGE" | kcat -b "$BOOTSTRAP" -P -t "$TOPIC"
+env | grep '^DATABRICKS_'
+env | grep '^SNOWSQL_' | cut -d= -f1
+eval "$(aws configure export-credentials --profile "$PROFILE" --format env)"
+eval "$(aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name "$SESSION" | jq -r '.Credentials | "export AWS_ACCESS_KEY_ID=\(.AccessKeyId) AWS_SECRET_ACCESS_KEY=\(.SecretAccessKey) AWS_SESSION_TOKEN=\(.SessionToken)"')"
+export AWS_PROFILE="$PROFILE" AWS_REGION="$REGION"
+flink cancel "$JOB_ID"
+flink checkpoint "$JOB_ID"
+flink info "$JAR"
+flink list
+flink list -a
+flink list -r
+flink run --detached "$JAR"
+flink run -d --fromSavepoint "$SAVEPOINT" "$JAR"
+flink run -d -p "$P" -c "$CLASS" "$JAR"
+flink run -d -py "$PY_FILE"
+flink run -m "$JOBMANAGER" -d "$JAR"
+flink savepoint "$JOB_ID" "$SAVEPOINT_DIR"
+flink stop --drain --savepointPath "$SAVEPOINT_DIR" "$JOB_ID"
+flink stop --savepointPath "$SAVEPOINT_DIR" "$JOB_ID"
+gcloud --version
+gcloud auth application-default login
+gcloud auth list
+gcloud auth login
+gcloud composer environments run "$COMPOSER_ENV" --location="$LOCATION" dags list
+gcloud composer environments run "$COMPOSER_ENV" --location="$LOCATION" dags trigger -- "$DAG_ID"
+gcloud config configurations activate "$NAME"
+gcloud config configurations create "$NAME"
+gcloud config list
+gcloud config set project "$PROJECT"
+gcloud dataflow jobs cancel "$JOB_ID" --region="$REGION"
+gcloud dataflow jobs list --region="$REGION" --status=active
+gcloud dataproc batches submit pyspark "$PY_FILE" --region="$REGION"
+gcloud dataproc clusters list --region="$REGION"
+gcloud dataproc jobs list --region="$REGION" --state-filter=active
+gcloud dataproc jobs submit pyspark "$PY_FILE" --cluster="$CLUSTER" --region="$REGION"
+gcloud dataproc jobs submit pyspark "$PY_FILE" --cluster="$CLUSTER" --region="$REGION" -- --date "$RUN_DATE"
+gcloud dataproc jobs submit spark --class="$CLASS" --jars="$JAR" --cluster="$CLUSTER" --region="$REGION"
+gcloud dataproc jobs wait "$JOB_ID" --region="$REGION"
+gcloud projects list
+gcloud storage buckets list --format="value(name)"
+gcloud storage cat "$GCS_FILE" | head -n 20
+gcloud storage cp "$FILE" "$GCS_PATH"
+gcloud storage cp -r "$GCS_PATH" "$LOCAL_DIR"
+gcloud storage du -s -r "$GCS_PATH"
+gcloud storage ls "$GCS_PATH"
+gcloud storage ls -l -r --readable-sizes "$GCS_PATH"
+gcloud storage rm -r "$GCS_PATH"
+gcloud storage rsync -r "$LOCAL_DIR" "$GCS_PATH"
+gcloud storage rsync -r --dry-run "$LOCAL_DIR" "$GCS_PATH"
+gsutil -m cp -r "$LOCAL_DIR" "$GCS_PATH"
+gsutil -m rsync -r "$LOCAL_DIR" "$GCS_PATH"
+gsutil du -sh "$GCS_PATH"
+gsutil ls "$GCS_PATH"
+gunzip -c "$DUMP_FILE" | mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB"
+head -n 20 "$FILE" | csvlook
+helm get values "$RELEASE" -n "$NAMESPACE"
+helm history "$RELEASE" -n "$NAMESPACE"
+helm install spark-operator spark-operator/spark-operator --namespace spark-operator --create-namespace --wait
+helm list -A
+helm repo add "$REPO_NAME" "$REPO_URL"
+helm repo update
+helm rollback "$RELEASE" "$REVISION" -n "$NAMESPACE"
+helm search repo "$KEYWORD" --versions | head -n 15
+helm show values "$CHART" > "$OUT_FILE"
+helm template "$RELEASE" "$CHART" -f "$VALUES_FILE"
+helm uninstall "$RELEASE" -n "$NAMESPACE"
+helm upgrade --install "$RELEASE" "$CHART" -f "$VALUES_FILE" -n "$NAMESPACE" --create-namespace
+helm version
+in2csv --sheet "$SHEET" "$FILE" > "$OUT_FILE"
+in2csv -f ndjson "$FILE" > "$OUT_FILE"
+jq "[.[].$FIELD] | add" "$FILE"
+jq 'del(.password)' "$FILE"
+jq 'length' "$FILE"
+jq 'map({id, name, amount})' "$FILE"
+jq 'sort_by(.created_at) | reverse | .[:5]' "$FILE"
+jq --arg v "$VALUE" ".[] | select(.$FIELD == \$v)" "$FILE"
+jq --arg v "$VALUE" '.version = $v' "$FILE" > "$OUT_FILE"
+jq --version
+jq -c '.[0] | keys' "$FILE"
+jq -c '.[]' "$FILE" > "$OUT_FILE"
+jq -c 'select(.level == "ERROR")' "$FILE"
+jq -c . "$FILE"
+jq -r ".$FIELD" "$FILE"
+jq -r ".[] | select(.$FIELD > $MIN) | .id" "$FILE"
+jq -r ".[].$FIELD" "$FILE"
+jq -r ".[].$FIELD" "$FILE" | sort | uniq -c | sort -rn | head
+jq -r '.[] | [.id, .name, .amount] | @csv' "$FILE" > "$OUT_FILE"
+jq -r 'paths(scalars) | map(tostring) | join(".")' "$FILE"
+jq -r 'to_entries[] | "\(.key)=\(.value)"' "$FILE"
+jq -s "group_by(.$FIELD) | map({key: .[0].$FIELD, count: length})" "$FILE"
+jq -s . "$FILE"
+jq . "$FILE"
+kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type brokers --entity-name "$BROKER_ID" --describe
+kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --alter --add-config retention.ms="$RETENTION_MS"
+kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --alter --delete-config retention.ms
+kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --describe
+kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --describe --all
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --command-config "$CLIENT_CONFIG" --from-beginning
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --formatter-property print.key=true --formatter-property key.separator=,
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --formatter-property print.key=true --formatter-property print.timestamp=true
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --max-messages "$N"
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --max-messages "$N" | jq .
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --timeout-ms 10000 | grep "$PATTERN"
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --timeout-ms 10000 | wc -l
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --group "$GROUP"
+kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --partition "$PARTITION" --offset "$OFFSET"
+kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
+kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --command-config "$CLIENT_CONFIG"
+kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --reader-property parse.key=true --reader-property key.separator=:
+kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" < "$FILE"
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --delete --group "$GROUP"
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --all-groups
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP"
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" --members
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" --state
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" | awk '$6 ~ /^[0-9]+$/ {sum += $6} END {print sum}'
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --by-duration "$DURATION" --dry-run
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-datetime "$DATETIME" --dry-run
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-datetime "$DATETIME" --execute
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-earliest --dry-run
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-earliest --execute
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-latest --execute
+kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --list
+kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
+kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --time earliest
+kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" | awk -F: '{sum += $3} END {print sum}'
+kafka-log-dirs.sh --bootstrap-server "$BOOTSTRAP" --describe
+kafka-log-dirs.sh --bootstrap-server "$BOOTSTRAP" --describe --topic-list "$TOPIC" | grep '^{' | jq '[.brokers[].logDirs[].partitions[].size] | add'
+kafka-metadata-quorum.sh --bootstrap-server "$BOOTSTRAP" describe --status
+kafka-server-start.sh "$CONFIG"
+kafka-server-start.sh -daemon config/server.properties
+kafka-server-stop.sh
+kafka-storage.sh format --standalone -t "$(kafka-storage.sh random-uuid)" -c "$CONFIG"
+kafka-storage.sh random-uuid
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --alter --topic "$TOPIC" --partitions "$PARTITIONS"
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --command-config "$CLIENT_CONFIG" --list
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --create --if-not-exists --topic "$TOPIC"
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --create --topic "$TOPIC" --partitions "$PARTITIONS" --config cleanup.policy=compact
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --create --topic "$TOPIC" --partitions "$PARTITIONS" --replication-factor "$RF"
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --delete --topic "$TOPIC"
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --describe --topic "$TOPIC"
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --describe --topics-with-overrides
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --describe --under-replicated-partitions
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --list
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --list --exclude-internal
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --list --exclude-internal | wc -l
+kafka-topics.sh --version
+kcat -F "$CONFIG" -C -t "$TOPIC" -o beginning -e
+kcat -V
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o -"$N" -e
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -c "$N"
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -J | jq -c '{partition, offset, key, payload}'
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -K :
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -f '%p\t%o\t%k\t%s\n'
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -s value=avro -r "$SCHEMA_REGISTRY_URL"
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o end
+kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o s@"$TS_MS" -e
+kcat -b "$BOOTSTRAP" -G "$GROUP" "$TOPIC"
+kcat -b "$BOOTSTRAP" -L
+kcat -b "$BOOTSTRAP" -L -J | jq -r '.topics[].topic'
+kcat -b "$BOOTSTRAP" -L -t "$TOPIC"
+kcat -b "$BOOTSTRAP" -P -t "$TOPIC"
+kcat -b "$BOOTSTRAP" -P -t "$TOPIC" -K :
+kcat -b "$BOOTSTRAP" -P -t "$TOPIC" -l "$FILE"
+kcat -b "$BOOTSTRAP" -Q -t "$TOPIC":0:"$TS_MS"
+kcat -b "$BOOTSTRAP" -X security.protocol=SASL_SSL -X sasl.mechanism=PLAIN -X sasl.username="$KAFKA_API_KEY" -X sasl.password="$KAFKA_API_SECRET" -C -t "$TOPIC" -o beginning -e
+kubectl apply -f "$FILE" -n "$NAMESPACE"
+kubectl config get-contexts
+kubectl config set-context --current --namespace="$NAMESPACE"
+kubectl config use-context "$CONTEXT"
+kubectl cp "$LOCAL_PATH" "$NAMESPACE/$POD:$REMOTE_PATH"
+kubectl cp "$NAMESPACE/$POD:$REMOTE_PATH" "$LOCAL_PATH"
+kubectl create secret generic "$SECRET" --from-file="$FILE" -n "$NAMESPACE"
+kubectl create secret generic "$SECRET" -n "$NAMESPACE" --from-literal=username=etl_user --from-literal=password="$DB_PASSWORD"
+kubectl delete -f "$FILE"
+kubectl delete pod "$POD" -n "$NAMESPACE"
+kubectl delete sparkapplication "$APP" -n "$NAMESPACE"
+kubectl describe pod "$POD" -n "$NAMESPACE"
+kubectl describe sparkapplication "$APP" -n "$NAMESPACE"
+kubectl diff -f "$FILE"
+kubectl exec -it "$POD" -n "$NAMESPACE" -- /bin/bash
+kubectl exec -n "$NAMESPACE" "$POD" -- airflow dags list
+kubectl get events -n "$NAMESPACE" --sort-by=.metadata.creationTimestamp
+kubectl get pods -n "$NAMESPACE" --field-selector=status.phase!=Running
+kubectl get pods -n "$NAMESPACE" -o json | jq -r '.items[] | select(.status.phase != "Running") | .metadata.name'
+kubectl get pods -n "$NAMESPACE" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
+kubectl get pods -n "$NAMESPACE" -o wide
+kubectl get sparkapplications -n "$NAMESPACE"
+kubectl logs "$POD" -c "$CONTAINER" -n "$NAMESPACE"
+kubectl logs "$POD" -n "$NAMESPACE" --previous
+kubectl logs "$POD" -n "$NAMESPACE" | grep -iE 'error|exception' | tail -n 50
+kubectl logs -f --tail=100 "$POD" -n "$NAMESPACE"
+kubectl port-forward "$POD" 4040:4040 -n "$NAMESPACE"
+kubectl port-forward "svc/$SERVICE" 8080:8080 -n "$NAMESPACE"
+kubectl rollout restart "deployment/$DEPLOYMENT" -n "$NAMESPACE"
+kubectl rollout status "deployment/$DEPLOYMENT" -n "$NAMESPACE"
+kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS" -n "$NAMESPACE"
+kubectl top pod -n "$NAMESPACE" --sort-by=memory
+kubectl version --client
+meltano --environment "$MELTANO_ENV" run "$TAP" "$TARGET"
+meltano --version
+meltano add "$TAP"
+meltano add "$TARGET"
+meltano config list "$TAP"
+meltano config print "$TAP"
+meltano config set "$TAP" "$SETTING" "$VALUE"
+meltano config test "$TAP"
+meltano init "$PROJECT"
+meltano install
+meltano invoke --dump catalog "$TAP" > catalog.json
+meltano run "$TAP" "$TARGET"
+meltano run --full-refresh "$TAP" "$TARGET"
+meltano select "$TAP" "$STREAM" "*"
+meltano select "$TAP" --list --all
+meltano state get "$STATE_ID"
+meltano state list
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB"
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB" -e "$QUERY"
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB" -e "describe $TABLE"
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB" -e "show tables"
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p "$DB" < "$FILE"
+mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p -B -N "$DB" -e "$QUERY"
+mysqldump -h "$MYSQL_HOST" -u "$MYSQL_USER" -p --no-data "$DB" > schema.sql
+mysqldump -h "$MYSQL_HOST" -u "$MYSQL_USER" -p --single-transaction "$DB" "$TABLE" > "$TABLE.sql"
+mysqldump -h "$MYSQL_HOST" -u "$MYSQL_USER" -p --single-transaction "$DB" | gzip > "$DB.sql.gz"
+mysqldump -h "$MYSQL_HOST" -u "$MYSQL_USER" -p --single-transaction --routines "$DB" > "$OUT_FILE"
+pg_dump --schema-only -d "$PG_URI" -f "$OUT_FILE"
+pg_dump -Fc -d "$PG_URI" -f "$OUT_FILE"
+pg_dump -Fc -t "$TABLE" -d "$PG_URI" -f "$OUT_FILE"
+pg_restore -d "$PG_URI" --clean --if-exists --no-owner "$DUMP_FILE"
+pg_restore -d "$PG_URI" --no-owner -j 4 "$DUMP_FILE"
+pg_restore -l "$DUMP_FILE"
+pip install "apache-airflow==$AIRFLOW_VERSION" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-$AIRFLOW_VERSION/constraints-$PYTHON_VERSION.txt"
+pip install "dlt[$EXTRA]"
+pip install -U prefect
+pip install csvkit
+pip install dagster dagster-webserver dagster-dg-cli
+pip install pyspark
+pipx install meltano
+prefect cloud login --key "$PREFECT_API_KEY"
+prefect config set PREFECT_API_URL="$API_URL"
+prefect config view
+prefect deploy "$ENTRYPOINT" --name "$NAME" --pool "$POOL"
+prefect deploy --all
+prefect deployment inspect "$DEPLOYMENT" --output json
+prefect deployment ls
+prefect deployment run "$DEPLOYMENT"
+prefect deployment run "$DEPLOYMENT" --param "$PARAM" --watch
+prefect flow-run cancel "$FLOW_RUN_ID"
+prefect flow-run logs "$FLOW_RUN_ID" --tail
+prefect flow-run ls --limit "$LIMIT"
+prefect flow-run ls --state-type FAILED
+prefect profile use "$PROFILE"
+prefect server start
+prefect server start --host 0.0.0.0 --port "$PORT"
+prefect version
+prefect work-pool create "$POOL" --type process
+prefect work-pool ls
+prefect worker start --pool "$POOL"
+psql "$PG_URI"
+psql "$PG_URI" --csv -c "$QUERY" > "$OUT_FILE"
+psql "$PG_URI" -At -c "$QUERY"
+psql "$PG_URI" -c "$QUERY"
+psql "$PG_URI" -c "\copy $TABLE from '$FILE' with (format csv, header)"
+psql "$PG_URI" -c "\copy $TABLE to '$OUT_FILE' with (format csv, header)"
+psql "$PG_URI" -c "\d+ $TABLE"
+psql "$PG_URI" -c "select relname, pg_size_pretty(pg_total_relation_size(relid)) from pg_statio_user_tables order by pg_total_relation_size(relid) desc limit 10"
+psql "$PG_URI" -c '\dt *.*'
+psql "$PG_URI" -v ON_ERROR_STOP=1 -f "$FILE"
+psql --version
+psql -h "$PG_HOST" -U "$PG_USER" -d "$PG_DB"
+psql -h "$PG_HOST" -U "$PG_USER" -d "$PG_DB" -w -c "select 1"
+psql -h "$PG_HOST" -U "$PG_USER" -l
+pyspark --driver-memory "$DRIVER_MEM"
+pyspark --master "local[*]"
+pyspark --packages io.delta:delta-spark_2.13:4.0.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
+pyspark --packages org.apache.spark:spark-sql-kafka-0-10_2.13:"$SPARK_VERSION"
+pyspark --remote "$REMOTE"
+python "$SCRIPT"
+python -m pip install dbt-core "$ADAPTER"
+rclone cat "$REMOTE_FILE" | head -n 20
+rclone check "$SRC" "$DEST" --one-way
+rclone config
+rclone copy "$SRC" "$DEST" -P
+rclone listremotes --long
+rclone ls "$REMOTE_PATH" | head -n 50
+rclone lsd "$REMOTE_PATH"
+rclone size "$REMOTE_PATH"
+rclone sync "$SRC" "$DEST" --dry-run
+rclone sync "$SRC" "$DEST" -P
+rpk --version
+rpk cluster health
+rpk cluster info
+rpk container purge
+rpk container start -n 1
+rpk group describe "$GROUP"
+rpk group list
+rpk group seek "$GROUP" --to start
+rpk profile create "$NAME" --set kafka_api.brokers="$BOOTSTRAP"
+rpk topic add-partitions "$TOPIC" --num "$NUM"
+rpk topic alter-config "$TOPIC" --set retention.ms="$RETENTION_MS"
+rpk topic consume "$TOPIC" -g "$GROUP"
+rpk topic consume "$TOPIC" -o start -f '%k\t%v\n'
+rpk topic consume "$TOPIC" -o start -n "$N"
+rpk topic create "$TOPIC" -c cleanup.policy=compact
+rpk topic create "$TOPIC" -p "$PARTITIONS" -r "$REPLICAS"
+rpk topic delete "$TOPIC"
+rpk topic describe "$TOPIC"
+rpk topic list -X brokers="$BOOTSTRAP"
+rpk topic produce "$TOPIC"
+rpk topic produce "$TOPIC" -k "$KEY"
+snow --version
+snow connection add --connection-name "$NAME" --account "$ACCOUNT" --user "$SF_USER" --authenticator externalbrowser
+snow connection list
+snow connection set-default "$CONN"
+snow connection test -c "$CONN"
+snow git fetch "$REPO" -c "$CONN"
+snow git list-files "@$REPO/branches/main/" -c "$CONN"
+snow object describe table "$TABLE" -c "$CONN"
+snow object list table --in database "$DATABASE" -c "$CONN"
+snow object list warehouse -c "$CONN"
+snow snowpark build
+snow snowpark deploy --replace -c "$CONN"
+snow sql -f "$FILE" -c "$CONN"
+snow sql -q "$QUERY" -c "$CONN"
+snow sql -q "$QUERY" -c "$CONN" --format csv > "$OUT_FILE"
+snow sql -q "$QUERY" -c "$CONN" --format json
+snow sql -x -q "select current_user()"
+snow stage copy "$LOCAL_DIR" "$STAGE" --recursive -c "$CONN"
+snow stage copy "$LOCAL_FILE" "$STAGE" -c "$CONN"
+snow stage copy "$STAGE" "$LOCAL_DIR" -c "$CONN"
+snow stage list-files "$STAGE" -c "$CONN"
+snow stage remove "$STAGE" "$FILE_NAME" -c "$CONN"
+snow streamlit deploy --replace -c "$CONN"
+snowsql -a "$ACCOUNT" -u "$SF_USER" --authenticator externalbrowser
+snowsql -a "$ACCOUNT" -u "$SF_USER" -w "$WAREHOUSE"
+snowsql -c "$CONN"
+snowsql -c "$CONN" -d "$DATABASE" -s "$SCHEMA" -r "$ROLE"
+snowsql -c "$CONN" -f "$FILE"
+snowsql -c "$CONN" -f "$FILE" -D tablename="$TABLE" -o variable_substitution=true
+snowsql -c "$CONN" -f "$FILE" -o exit_on_error=true
+snowsql -c "$CONN" -q "$QUERY"
+snowsql -c "$CONN" -q "$QUERY" -o output_format=csv -o header=true -o timing=false -o friendly=false > "$OUT_FILE"
+snowsql -c "$CONN" -q "$QUERY" -o output_format=tsv -o header=false -o timing=false -o friendly=false
+snowsql -c "$CONN" -q "GET $STAGE_FILE file://$LOCAL_DIR"
+snowsql -c "$CONN" -q "PUT file://$LOCAL_FILE $STAGE AUTO_COMPRESS=TRUE"
+snowsql -v
+spark-class org.apache.spark.deploy.worker.Worker "$MASTER_URL"
+spark-shell --jars "$JARS"
+spark-shell --master "local[*]"
+spark-sql --conf spark.sql.shuffle.partitions="$N" -f "$SQL_FILE"
+spark-sql --hivevar run_date="$RUN_DATE" -f "$SQL_FILE"
+spark-sql -S -e "$QUERY" | head -20
+spark-sql -e "$QUERY"
+spark-submit --class "$CLASS" --master "local[*]" "$JAR"
+spark-submit --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.dynamicAllocation.minExecutors="$MIN" --conf spark.dynamicAllocation.maxExecutors="$MAX" "$APP_PY"
+spark-submit --conf spark.eventLog.enabled=true --conf spark.eventLog.dir="s3a://$BUCKET/spark-events" "$APP_PY"
+spark-submit --conf spark.executor.memory="$EXEC_MEM" --conf spark.executor.cores="$EXEC_CORES" "$APP_PY"
+spark-submit --conf spark.executor.memoryOverhead="$OVERHEAD" "$APP_PY"
+spark-submit --conf spark.sql.adaptive.enabled=true --conf spark.sql.adaptive.coalescePartitions.enabled=true --conf spark.sql.adaptive.skewJoin.enabled=true "$APP_PY"
+spark-submit --conf spark.sql.shuffle.partitions="$N" "$APP_PY"
+spark-submit --files "$CONF_FILE" "$APP_PY"
+spark-submit --jars "$JARS" "$APP_PY"
+spark-submit --kill "$NAMESPACE:$DRIVER_POD" --master "$K8S_API"
+spark-submit --master "$K8S_API" --deploy-mode cluster --conf spark.kubernetes.namespace="$NAMESPACE" --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark --conf spark.kubernetes.container.image="$IMAGE" "$APP"
+spark-submit --master "$K8S_API" --deploy-mode cluster --name spark-job --conf spark.kubernetes.container.image="$IMAGE" "$APP"
+spark-submit --master "$MASTER_URL" --deploy-mode cluster --supervise --class "$CLASS" "$JAR"
+spark-submit --master "$MASTER_URL" --total-executor-cores "$TOTAL_CORES" "$APP_PY"
+spark-submit --master "local[$CORES]" --driver-memory "$DRIVER_MEM" "$APP_PY"
+spark-submit --master "local[*]" "$APP_PY"
+spark-submit --master "local[*]" "$APP_PY" "$INPUT" "$OUTPUT"
+spark-submit --master yarn --deploy-mode client "$APP_PY"
+spark-submit --master yarn --deploy-mode cluster --archives "$VENV_ARCHIVE#environment" --conf spark.pyspark.python=./environment/bin/python "$APP_PY"
+spark-submit --master yarn --deploy-mode cluster --class "$CLASS" "$JAR"
+spark-submit --master yarn --deploy-mode cluster --conf spark.yarn.maxAppAttempts=1 "$APP_PY"
+spark-submit --master yarn --deploy-mode cluster --name "$NAME" --queue "$QUEUE" "$APP_PY"
+spark-submit --master yarn --deploy-mode cluster --num-executors "$NUM_EXEC" --executor-cores "$EXEC_CORES" --executor-memory "$EXEC_MEM" --driver-memory 4g "$APP_PY"
+spark-submit --packages io.delta:delta-spark_2.13:4.0.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog "$APP_PY"
+spark-submit --packages org.apache.hadoop:hadoop-aws:3.4.1 "$APP_PY"
+spark-submit --packages org.apache.iceberg:iceberg-spark-runtime-4.0_2.13:1.10.0 --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions "$APP_PY"
+spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.13:"$SPARK_VERSION" "$APP_PY"
+spark-submit --properties-file "$PROPS" "$APP_PY"
+spark-submit --py-files "$PY_FILES" "$APP_PY"
+spark-submit --status "$NAMESPACE:$DRIVER_POD" --master "$K8S_API"
+spark-submit --verbose --master "local[*]" "$APP_PY"
+spark-submit --version
+sql-client.sh -f "$SQL_FILE"
+sql-client.sh -i "$INIT_FILE"
+sql-client.sh -j "$JAR"
+sqlite3 "$DB"
+sqlite3 "$DB" ".import --csv $FILE $TABLE"
+sqlite3 "$DB" ".schema $TABLE"
+sqlite3 "$DB" "pragma integrity_check"
+sqlite3 "$DB" .dump > "$OUT_FILE"
+sqlite3 "$DB" .tables
+sqlite3 "$NEW_DB" < "$SQL_FILE"
+sqlite3 -header -box "$DB" "$QUERY"
+sqlite3 -header -csv "$DB" "select * from $TABLE" > "$OUT_FILE"
+sqlite3 -json "$DB" "select * from $TABLE limit 10"
+start-cluster.sh
+start-connect-server.sh
+start-history-server.sh
+stop-cluster.sh
+stop-history-server.sh
+sudo -v ; curl https://rclone.org/install.sh | sudo bash
+sudo apt-get install -y jq
+sudo apt-get install -y postgresql-client
+sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/local/bin/yq && sudo chmod +x /usr/local/bin/yq
+terraform apply "$PLAN_FILE"
+terraform destroy
+terraform fmt -check -diff -recursive
+terraform fmt -recursive
+terraform import "$ADDRESS" "$RESOURCE_ID"
+terraform init
+terraform init -upgrade
+terraform output -json | jq -r ".$OUTPUT_NAME.value"
+terraform output -raw "$OUTPUT_NAME"
+terraform plan -out="$PLAN_FILE"
+terraform plan -var-file="$VAR_FILE" -out="$PLAN_FILE"
+terraform state list | grep "$PATTERN"
+terraform validate
+terraform version
+terraform workspace list
+terraform workspace select "$WORKSPACE"
+trino --server "$SERVER" --catalog "$CATALOG" --schema "$SCHEMA"
+trino --server "$SERVER" --execute "$QUERY"
+trino --server "$SERVER" --execute "$QUERY" --output-format CSV_HEADER > "$OUT_FILE"
+trino --server "$SERVER" --execute "SHOW CATALOGS"
+trino --server "$SERVER" --output-format TSV --execute "SHOW TABLES FROM $CATALOG.$SCHEMA"
+trino --server "$SERVER" --user "$TRINO_USER" --password
+trino --server "$SERVER" -f "$FILE"
+trino --version
+uv tool install meltano
+uv tool install snowflake-cli
+uvx create-dagster@latest project "$PROJECT"
+yarn application -kill "$APP_ID"
+yarn application -list -appStates FAILED,KILLED
+yarn application -list -appStates RUNNING
+yarn application -list -appTypes SPARK
+yarn application -status "$APP_ID"
+yarn logs -applicationId "$APP_ID"
+yarn logs -applicationId "$APP_ID" | grep -iE 'error|exception' | head -50
+yq "$YAML_PATH | keys" "$FILE"
+yq "$YAML_PATH" "$FILE"
+yq ".spec.template.spec.containers[] | select(.name == \"$NAME\")" "$FILE"
+yq "del($YAML_PATH)" "$FILE"
+yq -P -oy "$FILE"
+yq -i "$YAML_PATH = \"$VALUE\"" "$FILE"
+yq -i '.image.tag = strenv(TAG)' "$FILE"
+yq -o=json "$FILE"
+yq eval-all '. as $item ireduce ({}; . * $item)' "$FILE" "$OVERRIDE_FILE"

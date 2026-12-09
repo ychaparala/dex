@@ -2907,3 +2907,26 @@ def test_classify_and_values_report(
     with pytest.raises(SystemExit):
         nl2sh.main()
     assert "--baseline needs --predictions" in capsys.readouterr().err
+
+
+def _answers() -> list[str]:
+    return [
+        json.loads(line)["messages"][2]["content"]
+        for name in ("train.jsonl", *nl2sh.EVAL_SLICES.values())
+        for line in (nl2sh.DATA / name).read_text().splitlines()
+    ]
+
+
+def test_bodies_hold_every_answer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(nl2sh, "BODIES", tmp_path / "templates.txt")
+    assert nl2sh.write_bodies(argparse.Namespace()) == 0
+    listed = set((tmp_path / "templates.txt").read_text().splitlines())
+    missing = {nl2sh.parse_line(a)[1] for a in _answers()} - listed
+    assert not missing, sorted(missing)[:5]
+
+
+def test_dex_splits_like_the_training_tool() -> None:
+    from dex.parse import body
+
+    for answer in _answers():
+        assert body(answer) == nl2sh.parse_line(answer)[1], answer

@@ -120,7 +120,18 @@ The model and the prompt are trained together, so dex-cli pins one exact version
  ]
 ```
 
-Then `uv lock`, and release dex-cli as in CONTRIBUTING.md.
+Then regenerate dex's template list from `training/tools/*.yaml` at the commit the model was trained on, not at
+`main`, so dex warns only on commands this model wasn't trained on
+([designs/unknown-template-warning.md](designs/unknown-template-warning.md)):
+
+```sh
+git worktree add /tmp/dex-trained <training commit>
+(cd /tmp/dex-trained && uv run python training/nl2sh.py bodies)
+cp /tmp/dex-trained/src/dex/templates.txt src/dex/templates.txt
+```
+
+Record the count and the sha256 it prints in the release report. Then `uv lock`, and release dex-cli as in
+CONTRIBUTING.md. Rolling the pin back is a dex-cli release too, and it brings back the matching list.
 
 dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X.Y.w exactly. Patch numbers may
 differ, so a dex-cli-only fix ships as a new dex-cli patch on the same pin and never makes users download the model

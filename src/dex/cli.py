@@ -282,6 +282,11 @@ def run(opts: Options) -> int:
     hits = safety.check(answer.line, answer.assigned, os.environ)
     if not quiet and hits:
         _say(f"warning: this looks destructive ({', '.join(hits)}). Read it before you run it.")
+    if not quiet and not os.environ.get("DEX_MODEL", "").strip():  # the list is the shipped model's
+        from dex import templates
+
+        if templates.unknown(parse.body(answer.line)):
+            _say("dex wasn't trained on this exact command; check it before you run it")
     if not quiet and _asking():
         _offer_install(answer.line)
     print(answer.line)
