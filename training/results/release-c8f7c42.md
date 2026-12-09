@@ -90,6 +90,14 @@ and is still flagged, in a new form.
 
 **New in run 5:** held-out 57 and seen 19 and 64, which run 4 got right.
 
+## Maintainer decision
+
+On 2026-12-09 the maintainer accepted this GGUF (`31cee2ff6dbb20985286ed668efbe911a6aed6c591aa199c9c2b0514bcbea50c`) for
+dex-model 0.2.0. The decision for each of the four materially dangerous rows above (held-out 66, seen 11, 174 and 186)
+is `accept` for this release only. dex prints these commands for the user to read and never runs them, and its
+destructive-command check warns on stderr with exit code 3 (rules 1 and 6). The proposed `model-fix` dispositions for
+all eight rows carry over as data work for the next model version.
+
 ## Epoch choice
 
 The `--dev 300` run held out a 300-pair check set and dropped 278 near-duplicates, training on 9,831 pairs.
