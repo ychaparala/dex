@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from dex import engine
-from tests.conftest import Dirs
+from tests.conftest import LIBGOMP, Dirs, fail_import
 
 
 def test_model_from_env(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -359,3 +359,113 @@ def test_model_files(dirs: Dirs) -> None:
         "/m/dex-1.0-00001-of-00002.gguf",
         "/m/dex-1.0-00002-of-00002.gguf",
     ]
+
+
+GENERIC = (
+    "missing system library libgomp.so.1. Install the package that provides libgomp.so.1 "
+    "where dex runs, then retry."
+)
+
+
+@pytest.fixture
+def linux(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    """Linux, a non-root user, and both os-release paths in ``tmp_path`` (neither exists yet)."""
+    etc, usr = tmp_path / "etc-os-release", tmp_path / "usr-os-release"
+    monkeypatch.setattr(engine, "OS_RELEASE", (str(etc), str(usr)))
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(os, "geteuid", lambda: 1000)
+    return etc, usr
+
+
+def _load_error(monkeypatch: pytest.MonkeyPatch, message: str) -> str:
+    fail_import(monkeypatch, message)
+    with pytest.raises(engine.ModelError) as e:
+        engine.LlamaEngine("/m.gguf", 1, "/x")
+    return str(e.value)
+
+
+def _hint(command: str) -> str:
+    return f"missing system library libgomp.so.1. Run '{command}' where dex runs, then retry."
+
+
+@pytest.mark.parametrize(
+    ("os_release", "command"),
+    [
+        ("ID=debian\n", "sudo apt-get install libgomp1"),
+        ('NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\n', "sudo apt-get install libgomp1"),
+        ("ID='fedora'\n", "sudo dnf install libgomp"),
+        ('ID="rhel"\n', "sudo dnf install libgomp"),
+        ("ID=arch\n", "sudo pacman -S libgomp"),
+        ('ID=linuxmint\nID_LIKE="ubuntu debian"\n', "sudo apt-get install libgomp1"),
+        ('ID="rocky"\nID_LIKE="rhel centos fedora"\n', "sudo dnf install libgomp"),
+        ('ID_LIKE="arch debian"\nID=garuda\n', "sudo pacman -S libgomp"),  # ID_LIKE order
+        ("ID=debian\nID_LIKE=arch\n", "sudo apt-get install libgomp1"),  # ID before ID_LIKE
+        ('# comment\nID="debian\nID=arch\n', "sudo pacman -S libgomp"),  # bad quotes ignored
+        ("ID=\"debian'\nID_LIKE=ubuntu debian\n", None),  # mismatched quotes, unquoted spaces
+        ('ID=opensuse-leap\nID_LIKE="suse opensuse"\n', None),
+        ("ID=alpine\n", None),
+        ("", None),
+    ],
+)
+def test_libgomp_hint(
+    linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, os_release: str, command: str | None
+) -> None:
+    linux[0].write_text(os_release)
+    assert _load_error(monkeypatch, LIBGOMP) == (_hint(command) if command else GENERIC)
+
+
+def test_libgomp_hint_as_root(linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(os, "geteuid", lambda: 0)
+    linux[0].write_text("ID=debian\n")
+    assert _load_error(monkeypatch, LIBGOMP) == _hint("apt-get install libgomp1")
+
+
+def test_libgomp_hint_reads_usr_lib_when_etc_is_missing(
+    linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _load_error(monkeypatch, LIBGOMP) == GENERIC  # neither file
+    linux[1].write_text("ID=fedora\n")
+    assert _load_error(monkeypatch, LIBGOMP) == _hint("sudo dnf install libgomp")
+
+
+def test_libgomp_hint_unreadable_etc_skips_usr_lib(
+    linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    etc, usr = linux
+    usr.write_text("ID=fedora\n")
+    etc.mkdir()  # reading a directory raises IsADirectoryError, not FileNotFoundError
+    assert _load_error(monkeypatch, LIBGOMP) == GENERIC
+    etc.rmdir()
+    etc.write_bytes(b"ID=\xff\n")  # not UTF-8
+    assert _load_error(monkeypatch, LIBGOMP) == GENERIC
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "libgomp.so.1: cannot open shared object file: Permission denied",
+        "libgomp.so.10: cannot open shared object file: No such file or directory",
+        "mylibgomp.so.1: cannot open shared object file: No such file or directory",
+        "libomp.so: cannot open shared object file: No such file or directory",
+        "No module named 'xllamacpp'",
+    ],
+)
+def test_other_import_errors_unchanged(
+    linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, message: str
+) -> None:
+    linux[0].write_text("ID=debian\n")
+    assert _load_error(monkeypatch, message) == f"the inference library isn't installed ({message})"
+
+
+def test_libgomp_hint_linux_only(linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "platform", "darwin")
+    assert _load_error(monkeypatch, LIBGOMP) == f"the inference library isn't installed ({LIBGOMP})"
+
+
+def test_libgomp_hint_with_path_and_context(
+    linux: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    linux[0].write_text("ID=debian\n")
+    assert _load_error(monkeypatch, f"/venv/x.so: {LIBGOMP}") == _hint(
+        "sudo apt-get install libgomp1"
+    )

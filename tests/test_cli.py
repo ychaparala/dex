@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from dex import __version__, cli, client, engine, install
-from tests.conftest import Dirs, FakeEngine
+from tests.conftest import LIBGOMP, Dirs, FakeEngine, fail_import
 
 
 @pytest.fixture(autouse=True)
@@ -280,6 +280,23 @@ def test_errors_exit_1(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any)
 def test_model_missing(dirs: Dirs, no_model_package: None, capsys: Any) -> None:
     assert cli.main(["say", "hi"]) == 1
     assert "no model is installed" in capsys.readouterr().err
+
+
+def test_missing_libgomp_in_process(
+    model: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    monkeypatch.setenv("DEX_IDLE", "0")
+    monkeypatch.setenv("DEX_THREADS", "1")
+    (tmp_path / "os-release").write_text("ID=debian\n")
+    monkeypatch.setattr(engine, "OS_RELEASE", (str(tmp_path / "os-release"),))
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr("os.geteuid", lambda: 1000)
+    fail_import(monkeypatch, LIBGOMP)
+    assert cli.main(["say", "hi"]) == 1
+    assert capsys.readouterr().err == (
+        "dex: missing system library libgomp.so.1. "
+        "Run 'sudo apt-get install libgomp1' where dex runs, then retry.\n"
+    )
 
 
 def test_interrupt(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:

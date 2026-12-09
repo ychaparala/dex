@@ -21,6 +21,26 @@ from dex.safety import RESERVED
 DEX_VARS = (*RESERVED, "DEX_MODEL", "DEX_IDLE", "DEX_THREADS", "XDG_RUNTIME_DIR")
 
 
+LIBGOMP = "libgomp.so.1: cannot open shared object file: No such file or directory"
+
+
+class _FailingImport:
+    """A meta path finder that makes ``import xllamacpp`` raise ``ImportError(message)``."""
+
+    def __init__(self, message: str) -> None:
+        self.message = message
+
+    def find_spec(self, name: str, path: object, target: object = None) -> None:
+        if name == "xllamacpp":
+            raise ImportError(self.message)
+
+
+def fail_import(monkeypatch: pytest.MonkeyPatch, message: str) -> None:
+    """Make ``import xllamacpp`` raise ``ImportError(message)`` until the test ends."""
+    monkeypatch.delitem(sys.modules, "xllamacpp", raising=False)
+    monkeypatch.setattr(sys, "meta_path", [_FailingImport(message), *sys.meta_path])
+
+
 @dataclass
 class Dirs:
     home: Path

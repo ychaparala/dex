@@ -16,7 +16,7 @@ import pytest
 
 from dex import client, server
 from dex.engine import ModelError
-from tests.conftest import FakeEngine
+from tests.conftest import LIBGOMP, FakeEngine
 
 
 @pytest.fixture
@@ -240,6 +240,37 @@ def test_start_reports_a_crash(short_dir: Path) -> None:
     command = [sys.executable, "-c", "import sys; print('no model here'); sys.exit(1)"]
     with pytest.raises(client.ServerError, match="exited \\(no model here"):
         client.call(str(path), {"prompt": "P"}, command)
+
+
+def test_start_reports_missing_libgomp_whole(short_dir: Path) -> None:
+    os_release = short_dir / "os-release"
+    os_release.write_text("ID=debian\n")
+    finder = (
+        "class Fail:\n"
+        "    def find_spec(self, name, path, target=None):\n"
+        f"        if name == 'xllamacpp': raise ImportError({LIBGOMP!r})\n"
+    )
+    code = (
+        "import os, sys\n"
+        "from dex import engine, server\n"
+        f"{finder}"
+        "sys.meta_path.insert(0, Fail())\n"
+        "sys.platform, os.geteuid = 'linux', lambda: 1000\n"
+        f"engine.OS_RELEASE = ({str(os_release)!r},)\n"
+        "print('starting', flush=True)\n"
+        "sys.exit(server.main(sys.argv[1:]))\n"
+    )
+    path = short_dir / "g.sock"
+    args = ["--socket", str(path), "--model", "/m.gguf", "--threads", "1", "--idle", "1"]
+    with pytest.raises(client.ServerError) as e:
+        client.start(str(path), [sys.executable, "-c", code, *args])
+    hint = (
+        "missing system library libgomp.so.1. "
+        "Run 'sudo apt-get install libgomp1' where dex runs, then retry."
+    )
+    assert str(e.value) == (
+        f"the model process exited (starting / dex server: {hint}; log: {short_dir / 'g.log'})"
+    )
 
 
 def test_start_times_out(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
