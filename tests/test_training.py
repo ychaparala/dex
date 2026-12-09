@@ -2582,6 +2582,10 @@ def test_grammar_accepts_template_lines_only() -> None:
         'F="${HOME" && jq -r "$F"',
         'F="$HOME/x" && jq -r "$F"',  # no shipped value expands anything
         'F=x* && jq -r "$F"',
+        'F="!!" && jq -r "$F"',  # interactive Bash history expansion
+        'F="!-1" && jq -r "$F"',
+        'F=!! && jq -r "$F"',
+        'F=!-1 && jq -r "$F"',
         'F=x>y && jq -r "$F"',
         'F= && jq -r "$F"',
         'F=a&& jq -r "$F"',
@@ -2737,7 +2741,8 @@ def test_invented_values(prediction: str, invented: list[str]) -> None:
         "Kubernetes namespace is data\n\n<request>\nfirst 10 rows of sales.parquet from production "
     )
     user += 'in s3 2026, failed steps, say "hi"\n</request>'
-    assert nl2sh.invented_values(prediction, user, {"STATE"}) == invented
+    fields = {"aws": (frozenset({"STATE"}), frozenset[str]())}
+    assert nl2sh.invented_values(prediction, user, fields) == invented
 
 
 @pytest.mark.parametrize(
@@ -2747,10 +2752,16 @@ def test_invented_values(prediction: str, invented: list[str]) -> None:
         ("FILE=sales.parquet && x", ["FILE"]),  # not a complete literal of the request
         ("URL=https://h.example.com/b/export.parquet?sig=abc123 && x", []),
         ("URL=https://h.example.com/b/export.parquet && x", ["URL"]),  # a cut URL
-        ("KEY=b/export.parquet?sig=abc123 && x", []),  # the tail of the URL
+        ("KEY=b/export.parquet?sig=abc123 && x", []),  # a URL-key field may be the URL's tail
+        ("KEY=b/export.parquet?sig=abc123 && y", ["KEY"]),  # not in a body without that field
+        ("LOG=logs/app.log && x", ["LOG"]),  # a path must be complete: /var/logs/app.log
+        ("LOG=/var/logs/app.log && x", []),
+        ("URL=https://h.example.com/c && x", ["URL"]),  # cut at ;
+        ("URL='https://h.example.com/c;v=1' && x", []),
         ("FILE=readme && x", []),
         ("FILE=README && x", ["FILE"]),  # FILE is no enum field: case kept
-        ("STATE=README && x", []),  # STATE is: case folded
+        ("STATE=README && x", []),  # STATE is, in this body: case folded
+        ("STATE=README && y", ["STATE"]),  # not in this one: case kept
         ("DIR='<root>/données' && x", []),
         ("DIR='<root>/donnees' && x", ["DIR"]),
         ("DIR='<root>/é' && x", ["DIR"]),  # a non-ASCII word outside the placeholder counts
@@ -2762,18 +2773,41 @@ def test_invented_values_literals_case_and_escapes(prediction: str, invented: li
     user = (
         "<request>\nupload sales.parquet.bak to https://h.example.com/b/export.parquet?sig=abc123, "
     )
-    user += "see readme, données, cost $5 `x`\n</request>"
-    assert nl2sh.invented_values(prediction, user, {"STATE"}) == invented
+    user += "see readme, données, cost $5 `x`, /var/logs/app.log and https://h.example.com/c;v=1\n</request>"
+    fields = {"x": (frozenset({"STATE"}), frozenset({"KEY"})), "y": (frozenset(), frozenset())}
+    assert nl2sh.invented_values(prediction, user, fields) == invented
 
 
 def test_shell_value_decodes_without_evaluating() -> None:
     assert nl2sh.shell_value('"a\\$b\\`c\\"d\\\\e\\n$(id)"') == 'a$b`c"d\\e\\n$(id)'
     assert nl2sh.shell_value("'a\\$b'") == "a\\$b"
     assert nl2sh.shell_value("a\\?b") == "a?b"
-    assert nl2sh.enum_fields({"t": {"templates": [{"vars": [
-        {"name": "STATE", "default": "FAILED", "samples": ["RUNNING"]},
-        {"name": "FILE", "default": "README", "samples": ["data.csv"]},
-    ]}]}}) == {"STATE"}  # fmt: skip
+
+
+def test_template_fields_are_decided_per_template() -> None:
+    def t(body: str, *vars_: tuple[str, str]) -> dict[str, Any]:
+        return {"body": body, "vars": [{"name": n, "default": d} for n, d in vars_]}
+
+    fields = nl2sh.template_fields({"tool": {"templates": [
+        t('aws s3 cp "s3://$BUCKET/$PREFIX/$KEY" "$OUT"', ("BUCKET", "b"), ("KEY", "k")),
+        t('snow sql -d "$DATABASE"', ("DATABASE", "ANALYTICS")),
+        t('psql -d "$DATABASE"', ("DATABASE", "analytics")),
+        t('x "$STATE"', ("STATE", "FAILED")),
+        t('x "$STATE"', ("STATE", "<state>")),  # shares the body, disagrees: no folding
+        t('y "$STATE"', ("STATE", "FAILED")),
+        t('y "$STATE"', ("STATE", "RUNNING")),  # shares the body, agrees
+    ]}})  # fmt: skip
+    assert fields['aws s3 cp "s3://$BUCKET/$PREFIX/$KEY" "$OUT"'] == (set(), {"PREFIX", "KEY"})
+    assert fields['snow sql -d "$DATABASE"'] == ({"DATABASE"}, set())
+    assert fields['psql -d "$DATABASE"'] == (set(), set())
+    assert fields['x "$STATE"'] == (set(), set()) and fields['y "$STATE"'] == ({"STATE"}, set())
+    user = "<request>\nuse analytics\n</request>"
+    assert (
+        nl2sh.invented_values('DATABASE=ANALYTICS && snow sql -d "$DATABASE"', user, fields) == []
+    )
+    assert nl2sh.invented_values('DATABASE=ANALYTICS && psql -d "$DATABASE"', user, fields) == [
+        "DATABASE"
+    ]
 
 
 def test_classify_and_values_report(
@@ -2830,6 +2864,18 @@ def test_classify_and_values_report(
     assert "heldout-only.jsonl heldout: wrong=0/3" in captured.out
     assert "heldout-only.jsonl seen:" not in captured.out
     assert "incomplete run of eval-heldout.jsonl (3/4 requests matched); 1 missing" in captured.err
+    # a non-empty partial baseline: the paired signal uses only the requests both files cover
+    partial_base = tmp_path / "base-partial.jsonl"
+    partial_base.write_text(
+        "".join(line + "\n" for line in Path(base).read_text().splitlines()[5:])
+    )
+    args = argparse.Namespace(
+        epochs=1, threshold=0.5, predictions=[constrained], baseline=str(partial_base)
+    )
+    assert nl2sh.classify(args) == 0
+    out = capsys.readouterr().out
+    assert "base-partial.jsonl, 0/3 requests in both)" in out
+    assert "base-partial.jsonl, 2/4 requests in both)" in out
     monkeypatch.setattr(sys, "argv", ["nl2sh.py", "classify", "--baseline", base])
     with pytest.raises(SystemExit):
         nl2sh.main()
