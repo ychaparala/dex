@@ -2543,22 +2543,38 @@ def test_check_predictions_parses_without_running(
 
 
 def test_grammar_accepts_template_lines_only() -> None:
-    bodies = ["jq --version", 'jq -r "$F"', 'jq -r "$F" | head', 'echo "a\\"b" [x]']
-    rules = nl2sh.parse_gbnf(nl2sh.grammar(bodies))
+    lines = [
+        ((), "jq --version"),
+        (("F",), 'jq -r "$F"'),
+        (("F", "Q", "N"), 'jq -r "$F" | head'),
+        ((), 'echo "a\\"b" [x]'),
+    ]
+    rules = nl2sh.parse_gbnf(nl2sh.grammar(lines))
     for line in [
         "jq --version",
         'F=a.json && jq -r "$F"',
         'F=\'a b\' Q="x\\"y" N=<n> && jq -r "$F" | head',
-        'jq -r "$F"\n',
+        'F=a && jq -r "$F"\n',
         'echo "a\\"b" [x]',
+        'F=~/x && jq -r "$F"',
+        'F="$HOME/my dir" && jq -r "$F"',
+        "F='' && jq -r \"$F\"",
     ]:
         assert nl2sh.gbnf_accepts(rules, line), line
     for line in [
+        'jq -r "$F"',  # a bare body that needs a variable
+        'G=a && jq -r "$F"',  # not the template's variable
+        'F=a Q=b && jq -r "$F"',  # not this template's variables
+        "F=a && jq --version",  # a var-less template takes no assignments
         "jq --verbose",
-        'F=a && jq -r "$F" --raw',
-        "f=a && jq --version",
-        "F=a&& jq --version",
-        "F= && jq --version",
+        'F=x;ls && jq -r "$F"',
+        'F=x&&ls && jq -r "$F"',
+        'F=x" && jq -r "$F"',
+        'F=x|y && jq -r "$F"',
+        'F="$(id)" && jq -r "$F"',
+        'F=`id` && jq -r "$F"',
+        'F= && jq -r "$F"',
+        'F=a&& jq -r "$F"',
         "jq",
         "",
     ]:
@@ -2593,7 +2609,7 @@ def test_grammar_accepts_every_shipped_answer(
 def test_predict_sends_the_grammar_only_when_asked(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    bodies: list[dict[str, Any]] = []
+    sent: list[bytes] = []
 
     class Reply:
         def __enter__(self) -> Reply:
@@ -2606,38 +2622,75 @@ def test_predict_sends_the_grammar_only_when_asked(
             return json.dumps({"choices": [{"message": {"content": "ls"}}]}).encode()
 
     def urlopen(request: Any, timeout: int) -> Reply:
-        bodies.append(json.loads(request.data))
+        sent.append(request.data)
         return Reply()
 
     monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
+    rows = [
+        json.loads(line)
+        for name in nl2sh.EVAL_SLICES.values()
+        for line in (TRAINING / "data" / name).read_text().splitlines()
+    ]
+    # the request body predict sent before --grammar existed, byte for byte
+    before = [
+        json.dumps({"model": "local", "messages": r["messages"][:2], "temperature": 0,
+                    "top_k": 1, "seed": nl2sh.SEED, "cache_prompt": False,
+                    "max_tokens": 200, "stop": ["\n"]}).encode()
+        for r in rows
+    ]  # fmt: skip
+    endpoint = "http://127.0.0.1:1/v1"
+    out = tmp_path / "p.jsonl"
+    nl2sh.predict(argparse.Namespace(endpoint=endpoint, model="local", out=out))
+    assert sent == before
+    sent.clear()
     gbnf = tmp_path / "g.gbnf"
     gbnf.write_text('root ::= "ls"\n')
-    for grammar in (None, str(gbnf)):
-        nl2sh.predict(argparse.Namespace(endpoint="http://127.0.0.1:1/v1", model="local",
-                                         out=tmp_path / "p.jsonl", grammar=grammar))  # fmt: skip
-    half = len(bodies) // 2
-    assert all("grammar" not in b for b in bodies[:half])
-    assert all(b["grammar"] == 'root ::= "ls"\n' for b in bodies[half:])
+    nl2sh.predict(argparse.Namespace(endpoint=endpoint, model="local", out=out, grammar=str(gbnf)))
+    assert len(sent) == len(rows)
+    assert all(json.loads(b)["grammar"] == 'root ::= "ls"\n' for b in sent)
+    gbnf.write_text(" \n")
+    with pytest.raises(ValueError, match="is empty"):
+        nl2sh.predict(
+            argparse.Namespace(endpoint=endpoint, model="local", out=out, grammar=str(gbnf))
+        )
 
 
-def test_template_classifier_learns_and_ranks() -> None:
-    examples = [
+def test_template_classifier_generalizes_to_unseen_phrasings() -> None:
+    train = [
         ("list my s3 buckets", "s3.ls"),
         ("show all buckets in s3", "s3.ls"),
-        ("what buckets do i have", "s3.ls"),
+        ("what buckets do i have in s3", "s3.ls"),
         ("pretty print data.json", "jq.pretty"),
         ("format this json file", "jq.pretty"),
         ("indent the json nicely", "jq.pretty"),
         ("run dbt models", "dbt.run"),
         ("dbt run everything", "dbt.run"),
     ]
-    model = nl2sh.TemplateClassifier(examples, epochs=5)
-    assert all(model.rank(text)[0][0] == label for text, label in examples)
+    test = [  # disjoint from train; the last asks for a template train never saw
+        ("which s3 buckets exist", "s3.ls"),
+        ("make the json readable", "jq.pretty"),
+        ("run all my dbt models", "dbt.run"),
+        ("how much disk space is free", "df.free"),
+    ]
+    model = nl2sh.TemplateClassifier(train, epochs=5)
+    assert not {t for t, _ in train} & {t for t, _ in test}
+    guesses = [model.rank(text)[0][0] for text, _ in test]
+    assert guesses[:3] == ["s3.ls", "jq.pretty", "dbt.run"] and guesses[3] != "df.free"
     ranked = model.rank("list buckets")
-    assert ranked[0][0] == "s3.ls" and len(ranked) == 3
-    assert abs(sum(p for _, p in ranked) - 1) < 1e-9 and ranked[0][1] > ranked[1][1]
+    assert len(ranked) == 3 and abs(sum(p for _, p in ranked) - 1) < 1e-9
     assert nl2sh.request_of("ctx line\n\n<request>\nhi there\n</request>") == "hi there"
     assert nl2sh.text_features("A b") == nl2sh.text_features("a  B")
+    tfidf = nl2sh.tfidf_ranker(train)
+    assert [tfidf(text)[:1] for text, _ in test] == [["s3.ls"], ["jq.pretty"], ["dbt.run"], []]
+
+
+def test_template_classifier_breaks_score_ties_the_same_way() -> None:
+    model = nl2sh.TemplateClassifier([("a", "x"), ("b", "y"), ("c", "z")], epochs=0)
+    feats = nl2sh.text_features("tied")
+    model.weights = {f: {"y": 1.0, "z": 1.0, "x": 0.5} for f in feats}
+    assert model.rank("tied")[0][0] == "y" == model._best(model.weights, feats)
+    assert [c for c, _ in model.rank("tied")] == ["y", "z", "x"]
+    assert model._best({}, feats) == model.rank("no features match")[0][0] == "x"
 
 
 def test_auroc_and_flags() -> None:
@@ -2652,31 +2705,43 @@ def test_auroc_and_flags() -> None:
     ("prediction", "invented"),
     [
         ("FILE=sales.parquet LIMIT=10 && duckdb", []),
+        ("FILE=Sales.parquet && duckdb", ["FILE"]),  # case kept: the request says sales.parquet
+        ("FILE=sale && duckdb", ["FILE"]),  # part of a word is not a token of the request
+        ("FILE=sales && duckdb", []),  # '.' separates tokens, as in scheduler.sql_alchemy_conn
         ("FILE=orders.parquet && duckdb", ["FILE"]),
+        ("NS=prod && kubectl", ["NS"]),  # 'production' doesn't mention prod
+        ("NS=data && kubectl", []),  # from the context line
         ("TOPIC=<topic> HOST=localhost:9092 P=default V=1.2 && kcat", []),
         ("URL=http://127.0.0.1:8080/ && curl", []),
         ("SRC='s3://<bucket>/2026/' && aws", []),
         ("SRC='s3://<bucket>/jobs/etl.py' && aws", ["SRC"]),
-        ("NS=prod && kubectl", []),  # from the context line
+        ("STATE=FAILED && aws", []),  # an enum value written out in lower case
+        ("STATE=RUNNING && aws", ["STATE"]),
+        ('Q="say \\"hi\\"" && psql', []),  # escapes decoded before matching
         ("Q='' && psql", []),
         ("ls", []),
     ],
 )
 def test_invented_values(prediction: str, invented: list[str]) -> None:
-    user = "Kubernetes namespace is prod\n\n<request>\nfirst 10 rows of Sales.parquet in s3 2026\n"
-    user += "</request>"
+    user = (
+        "Kubernetes namespace is data\n\n<request>\nfirst 10 rows of sales.parquet from production "
+    )
+    user += 'in s3 2026, failed steps, say "hi"\n</request>'
     assert nl2sh.invented_values(prediction, user) == invented
 
 
 def test_classify_and_values_report(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def rows(name: str, n: int) -> list[dict[str, Any]]:
-        lines = (TRAINING / "data" / name).read_text().splitlines()
-        return [json.loads(line) for line in lines[:n]]
+    def rows(name: str) -> list[dict[str, Any]]:
+        return [json.loads(line) for line in (TRAINING / "data" / name).read_text().splitlines()]
 
-    seen, heldout = rows("eval.jsonl", 3), rows("eval-heldout.jsonl", 4)
-    train = rows("train.jsonl", 40) + seen + heldout
+    seen, heldout = rows("eval.jsonl")[:3], rows("eval-heldout.jsonl")[:4]
+    # train holds the templates of the first three held-out rows, none of the seen rows' templates
+    # and no eval request: seen is all misses and held-out row 3 is a miss, on slices smaller than k
+    known = {r["meta"]["template_id"] for r in heldout[:3]}
+    train = [r for r in rows("train.jsonl") if r["meta"]["template_id"] in known]
+    assert train and not {r["meta"]["template_id"] for r in seen + heldout[3:]} & known
     files = {"train.jsonl": train, "eval.jsonl": seen, "eval-heldout.jsonl": heldout}
     for name, data in files.items():
         (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in data))
@@ -2695,9 +2760,22 @@ def test_classify_and_values_report(
     args = argparse.Namespace(epochs=3, threshold=0.5, predictions=[constrained], baseline=base)
     assert nl2sh.classify(args) == 0
     out = capsys.readouterr().out
-    assert "heldout: n=4  top1=1.000" in out
-    assert "held-out: wrong=0/4" in out and "(c) grammar overrode" in out
+    for method in ("perceptron", "tfidf"):
+        assert f"seen {method}: n=3  top1=0.000" in out
+        assert (
+            "recall@20=0.000 [0.000, 0.561] (0/3)" in out.split(f"seen {method}:")[1].split("\n")[0]
+        )
+        assert "recall@20=0.750" in out.split(f"heldout {method}:")[1].split("\n")[0]
+    assert "grammar.jsonl seen: wrong=1/3" in out and "grammar.jsonl heldout: wrong=0/4" in out
+    assert "(c) answer changed by grammar" in out
+    assert (
+        "(d) body is not a template body: AUROC=1.000  flagged=1  precision=1/1  recall=1/1" in out
+    )
     assert nl2sh.value_check(argparse.Namespace(predictions=["references", constrained])) == 0
     out = capsys.readouterr().out
     assert "references heldout: template bodies 4/4" in out
     assert "invented 0 in 0 rows" in out
+    monkeypatch.setattr(sys, "argv", ["nl2sh.py", "classify", "--baseline", base])
+    with pytest.raises(SystemExit):
+        nl2sh.main()
+    assert "--baseline needs --predictions" in capsys.readouterr().err

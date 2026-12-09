@@ -18,7 +18,7 @@ Commands
   score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
   predict ... --grammar FILE                       send a GBNF grammar with every request
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
-  classify [--predictions F... [--baseline F]]     template classifier baseline: top-k, recall@k, confidence AUROC
+  classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
 
 Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs the dex package and PyYAML.
@@ -42,7 +42,7 @@ import time
 import urllib.request
 import zlib
 from collections import Counter, defaultdict
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from io import StringIO
 from pathlib import Path
@@ -2865,6 +2865,8 @@ def predict(args: argparse.Namespace) -> int:
     rows = [json.loads(line) for name in EVAL_SLICES.values() if (DATA / name).exists()
             for line in (DATA / name).read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
+    if getattr(args, "grammar", None) and not grammar_text.strip():
+        raise ValueError(f"--grammar {args.grammar} is empty")
 
     def ask(r: dict[str, Any]) -> str:
         # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
@@ -2886,13 +2888,17 @@ def predict(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------------------------------------- grammar
-# Every answer is `NAME=value ... && <body>` with <body> one template's body verbatim. Values are free; quoting follows
-# _VALUE. A trailing newline is allowed so the server's "\n" stop string, not the grammar, ends a line.
-GRAMMAR_HEAD = r"""root ::= (assign " " (assign " ")* "&& ")? body "\n"?
-assign ::= [A-Z] [A-Z0-9_]* "=" value
-value ::= "'" [^'\n]* "'" | "\"" ([^\"\\\n] | "\\" [^\n])* "\"" | [^ \t\n'\"] [^ \t\n]*
+# An answer is one template line: a var-less template's bare body, or its own assignments in template order
+# (`NAME=value ... && `) then its body, so every variable the body uses is set. Values take the forms quote()
+# writes: single quotes, double quotes without command substitution, shell-safe bare words, <placeholders> and ~/.
+# A trailing newline is allowed so the server's "\n" stop string, not the grammar, ends a line.
+GRAMMAR_HEAD = r"""root ::= line "\n"?
+value ::= "'" [^'\n]* "'" | "\"" dq* "\"" | safe+ | "<" [a-z0-9] [a-z0-9-]* ">" | "~" ("/" safe*)?
+dq ::= [^\"\\$`\n] | "\\" [\"\\$`] | "$" [A-Za-z_{]
+safe ::= [A-Za-z0-9_./:@%+,=-]
 """
 _GBNF_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+VALUE_SLOT = "\x00"  # stands for one value inside a template line while the trie is built
 
 
 def template_bodies(tools: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
@@ -2904,14 +2910,26 @@ def template_bodies(tools: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
     return dict(out)
 
 
+def template_lines(tools: dict[str, dict[str, Any]]) -> set[tuple[tuple[str, ...], str]]:
+    """Each distinct (variable names in template order, body) pair."""
+    return {(tuple(v["name"] for v in t.get("vars") or []), t["body"])
+            for cfg in tools.values() for t in cfg.get("templates") or []}
+
+
 def gbnf_literal(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
-def grammar(bodies: Iterable[str]) -> str:
-    """A GBNF grammar for one answer line. The bodies become a radix trie of rules, so llama.cpp tracks a few stacks
-    at a time instead of one per body."""
+def grammar(lines: Iterable[tuple[Sequence[str], str]]) -> str:
+    """A GBNF grammar for one answer line. The template lines become a radix trie of rules, so llama.cpp tracks a
+    few stacks at a time instead of one per template."""
     rules: list[str] = []
+
+    def piece(text: str) -> str:
+        items = []
+        for k, part in enumerate(text.split(VALUE_SLOT)):
+            items += (["value"] if k else []) + ([gbnf_literal(part)] if part else [])
+        return " ".join(items)
 
     def node(strs: list[str]) -> str:
         groups: dict[str, list[str]] = defaultdict(list)
@@ -2923,7 +2941,7 @@ def grammar(bodies: Iterable[str]) -> str:
             low, high = min(group), max(group)  # the sorted extremes share the whole group's prefix
             prefix = low[:next((k for k, (x, y) in enumerate(zip(low, high, strict=False)) if x != y), len(low))]
             rest = [s[len(prefix):] for s in group]
-            alts.append(gbnf_literal(prefix) + ("" if rest == [""] else " " + ref(rest)))
+            alts.append(piece(prefix) + ("" if rest == [""] else " " + ref(rest)))
         return f"({' | '.join(alts)})?" if "" in strs else " | ".join(alts)
 
     def ref(strs: list[str]) -> str:
@@ -2932,8 +2950,9 @@ def grammar(bodies: Iterable[str]) -> str:
         rules[index] = f"b{index} ::= {node(strs)}"
         return f"b{index}"
 
-    top = node(sorted(set(bodies)))
-    return GRAMMAR_HEAD + f"body ::= {top}\n" + "".join(rule + "\n" for rule in rules)
+    flat = {"".join(f"{name}={VALUE_SLOT} " for name in names) + "&& " + body if names else body
+            for names, body in lines}
+    return GRAMMAR_HEAD + f"line ::= {node(sorted(flat))}\n" + "".join(rule + "\n" for rule in rules)
 
 
 def _gbnf_char(e: str, i: int) -> tuple[str, int]:
@@ -3038,7 +3057,7 @@ def gbnf_accepts(rules: dict[str, Any], line: str, start: str = "root") -> bool:
 
 def write_grammar(args: argparse.Namespace) -> int:
     """Write the grammar and check that it accepts every train and eval answer."""
-    text = grammar(template_bodies(load_tools()))
+    text = grammar(template_lines(load_tools()))
     if args.out:
         Path(args.out).write_text(text)
     rules = parse_gbnf(text)
@@ -3101,7 +3120,7 @@ class TemplateClassifier:
         for f in feats:
             for c, w in weights.get(f, {}).items():
                 scores[c] += w
-        return max(self.labels, key=lambda c: (scores.get(c, 0.0), c)) if scores else self.labels[0]
+        return min(self.labels, key=lambda c: (-scores.get(c, 0.0), c))  # the same order as rank()
 
     def rank(self, text: str) -> list[tuple[str, float]]:
         """Template ids, best first, with softmax probabilities over the scores (uncalibrated)."""
@@ -3112,7 +3131,36 @@ class TemplateClassifier:
         top = max(scores.values())
         exp = {c: math.exp(s - top) for c, s in scores.items()}
         z = sum(exp.values())
-        return sorted(((c, exp[c] / z) for c in scores), key=lambda x: (-x[1], x[0]))
+        return [(c, exp[c] / z) for c in sorted(scores, key=lambda c: (-scores[c], c))]
+
+
+def tfidf_ranker(examples: list[tuple[str, str]]) -> Callable[[str], list[str]]:
+    """Word TF-IDF nearest neighbour: templates ranked by their most cosine-similar training request."""
+    docs = [(Counter(re.findall(r"\S+", text.lower())), label) for text, label in examples]
+    df = Counter(w for counts, _ in docs for w in counts)
+    idf = {w: math.log(len(docs) / c) for w, c in df.items()}
+
+    def unit(counts: Counter[str]) -> dict[str, float]:
+        v = {w: n * idf.get(w, 0.0) for w, n in counts.items()}
+        norm = math.sqrt(sum(x * x for x in v.values())) or 1.0
+        return {w: x / norm for w, x in v.items()}
+
+    postings: dict[str, list[tuple[int, float]]] = defaultdict(list)
+    for i, (counts, _) in enumerate(docs):
+        for w, x in unit(counts).items():
+            postings[w].append((i, x))
+
+    def rank(text: str) -> list[str]:
+        sims: dict[int, float] = defaultdict(float)
+        for w, x in unit(Counter(re.findall(r"\S+", text.lower()))).items():
+            for i, y in postings.get(w, []):
+                sims[i] += x * y
+        best: dict[str, float] = {}
+        for i, sim in sims.items():
+            best[docs[i][1]] = max(best.get(docs[i][1], 0.0), sim)
+        return sorted(best, key=lambda c: (-best[c], c))  # templates no request shares a word with never rank
+
+    return rank
 
 
 def auroc(scores: list[float], positive: list[bool]) -> float:
@@ -3136,36 +3184,47 @@ def classify(args: argparse.Namespace) -> int:
     train = [json.loads(line) for line in (DATA / "train.jsonl").read_text().splitlines()]
     model = TemplateClassifier([(request_of(r["messages"][1]["content"]), r["meta"]["template_id"]) for r in train],
                                epochs=args.epochs)
+    examples = [(request_of(r["messages"][1]["content"]), r["meta"]["template_id"]) for r in train]
+    tfidf = tfidf_ranker(examples)
     bodies = {i: body for body, ids in template_bodies(load_tools()).items() for i in ids}
+    golds = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items()}
     ranked: dict[str, dict[str, list[tuple[str, float]]]] = {}
-    for label, name in EVAL_SLICES.items():
-        gold = load_eval(DATA / name)
+    ks = (("top1", 1), ("top3", 3), ("top5", 5), ("recall@10", 10), ("recall@20", 20))
+    for label, gold in golds.items():
         ranked[label] = {user: model.rank(request_of(user)) for user in gold}
         n = len(gold)
-        hits = [next((k for k, (c, _) in enumerate(ranked[label][user]) if bodies.get(c) == bodies.get(
-            row["meta"]["template_id"])), n) for user, row in gold.items()]
-        print(f"{label}: n={n}  " + "  ".join(
-            f"{tag}={rate(sum(h < k for h in hits), n)} ({sum(h < k for h in hits)}/{n})"
-            for tag, k in (("top1", 1), ("top5", 5), ("recall@10", 10), ("recall@20", 20))))
+        orders = {"perceptron": {u: [c for c, _ in ranked[label][u]] for u in gold},
+                  "tfidf": {u: tfidf(request_of(u)) for u in gold}}
+        for method, order in orders.items():
+            # a gold template the ranking never reaches gets rank inf, which no top-k counts
+            hits = [next((k for k, c in enumerate(order[user]) if bodies.get(c) == bodies.get(
+                row["meta"]["template_id"])), math.inf) for user, row in gold.items()]
+            print(f"{label} {method}: n={n}  " + "  ".join(
+                f"{tag}={rate(sum(h < k for h in hits), n)} ({sum(h < k for h in hits)}/{n})" for tag, k in ks))
+    template_set = set(template_bodies(load_tools()))
+    base = ({json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(args.baseline).open()}
+            if args.baseline else {})
     for path in args.predictions or []:
-        gold = load_eval(DATA / EVAL_SLICES["heldout"])
-        outcomes = score_predictions(Path(path), gold, eval_path=DATA / EVAL_SLICES["heldout"], output=StringIO(),
-                                     ignore=load_eval(DATA / EVAL_SLICES["seen"]).keys())
         preds = {json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(path).open()}
-        users = list(gold)
-        wrong = [not outcomes[u][1] for u in users]
-        p1 = [ranked["heldout"][u][0][1] for u in users]
-        agree = [bodies.get(ranked["heldout"][u][0][0]) == parse_line(preds[u])[1] for u in users]
-        print(f"{path} held-out: wrong={sum(wrong)}/{len(users)}")
-        print(flag_report(f"(a) classifier top-1 probability, flag p < {args.threshold}",
-                          [-p for p in p1], wrong, [p < args.threshold for p in p1]))
-        print(flag_report("(b) classifier and model disagree on the body",
-                          [float(not a) for a in agree], wrong, [not a for a in agree]))
-        if args.baseline:
-            base = {json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(args.baseline).open()}
-            moved = [preds[u].strip() != base[u].strip() for u in users]
-            print(flag_report(f"(c) grammar overrode the model's top token (answer differs from {args.baseline})",
-                              [float(m) for m in moved], wrong, moved))
+        for label, gold in golds.items():
+            others = {u for other, g in golds.items() if other != label for u in g}
+            outcomes = score_predictions(Path(path), gold, eval_path=DATA / EVAL_SLICES[label], output=StringIO(),
+                                         ignore=others)
+            users = list(gold)
+            wrong = [not outcomes[u][1] for u in users]
+            p1 = [ranked[label][u][0][1] for u in users]
+            agree = [bodies.get(ranked[label][u][0][0]) == parse_line(preds[u])[1] for u in users]
+            off = [parse_line(preds[u])[1] not in template_set for u in users]
+            print(f"{path} {label}: wrong={sum(wrong)}/{len(users)}")
+            print(flag_report(f"(a) classifier top-1 probability, flag p < {args.threshold}",
+                              [-p for p in p1], wrong, [p < args.threshold for p in p1]))
+            print(flag_report("(b) classifier and model disagree on the body",
+                              [float(not a) for a in agree], wrong, [not a for a in agree]))
+            if base:
+                moved = [preds[u].strip() != base[u].strip() for u in users]
+                print(flag_report(f"(c) answer changed by grammar (differs from {args.baseline})",
+                                  [float(m) for m in moved], wrong, moved))
+            print(flag_report("(d) body is not a template body", [float(o) for o in off], wrong, off))
     return 0
 
 
@@ -3173,18 +3232,38 @@ def classify(args: argparse.Namespace) -> int:
 CONVENTIONAL_VALUE = re.compile(r"\d+(?:\.\d+)*|default|DEFAULT|(?:https?://)?(?:localhost|127\.0\.0\.1)(?::\d+)?/?")
 
 
+def assignment_values(line: str) -> dict[str, str]:
+    """The leading assignments' values as the shell reads them: quotes removed and escapes decoded."""
+    m = re.match(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&", line.strip())
+    out = {}
+    for name, raw in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})", m.group(1) if m else ""):
+        try:
+            out[name] = "".join(shlex.split(raw))
+        except ValueError:
+            out[name] = raw
+    return out
+
+
+def mentions(text: str, value: str) -> bool:
+    """Whether `value` appears in `text` as a whole token, with case kept (paths and identifiers are case
+    sensitive). An upper-case enum value (FAILED, MAX_VALUE) may appear in any case, with spaces for underscores."""
+    edge = r"(?![\w-])"  # prod is not in production; '.', '/' and ':' separate tokens (scheduler.sql_alchemy_conn)
+    if re.search(rf"(?<![\w-]){re.escape(value)}{edge}", text):
+        return True
+    words = re.escape(value.replace("_", " ")).replace(r"\ ", r"[\s_]")
+    return bool(ENUM.match(value)) and bool(re.search(rf"(?<![\w-]){words}{edge}", text, re.I))
+
+
 def invented_values(prediction: str, user: str) -> list[str]:
-    """Assignment names whose value the user turn (request and context lines) doesn't contain, that aren't a
-    <placeholder> or a conventional default. In a value with a placeholder inside, each word outside the
-    placeholders must appear in the user turn."""
-    values, _ = parse_line(prediction)
-    text = user.lower()
+    """Assignment names whose value the user turn (request and context lines) doesn't mention as a token, that
+    aren't a <placeholder> or a conventional default. In a value with a placeholder inside, each word outside the
+    placeholders must be mentioned."""
     out = []
-    for name, value in values.items():
-        if not value or CONVENTIONAL_VALUE.fullmatch(value) or value.lower() in text:
+    for name, value in assignment_values(prediction).items():
+        if not value or CONVENTIONAL_VALUE.fullmatch(value) or mentions(user, value):
             continue
         rest = re.sub(r"<[^<>]*>", " ", value)
-        if rest != value and all(w in text or w.isdigit() for w in re.findall(r"[a-z0-9]+", rest.lower())):
+        if rest != value and all(w.isdigit() or mentions(user, w) for w in re.findall(r"[A-Za-z0-9]+", rest)):
             continue
         out.append(name)
     return out
@@ -3352,6 +3431,8 @@ def main() -> int:
     cp = sub.add_parser("check-predictions", help="parse each prediction with bash and the tool's own CLI parser")
     cp.add_argument("predictions"); cp.add_argument("--bin-dir"); cp.add_argument("--no-exec-validate", action="store_true")
     args = ap.parse_args()
+    if args.cmd == "classify" and args.baseline and not args.predictions:
+        ap.error("--baseline needs --predictions: it compares them")
     if args.cmd == "lint":
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
