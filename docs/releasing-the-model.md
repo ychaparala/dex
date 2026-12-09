@@ -76,7 +76,7 @@ part that isn't there. It skips files PyPI already has (`uv publish --check-url`
 parts are already live, is safe.
 
 0.1.0 is the exception: its four parts are live, and PyPI's new-project limit holds back `dex-model`, so its metawheel
-goes up by hand (see [By hand](#by-hand)). CI publishes from 0.1.1 on.
+goes up by hand (see [By hand](#by-hand)). CI publishes from 0.2.0 on.
 
 ### One-time setup
 
@@ -138,5 +138,6 @@ installed but unused; the release notes should say `pip uninstall dex-model-k` f
 
 ## Rollback
 
-PyPI files can't be replaced. Yank the bad `dex-model` version on PyPI (parts can stay), and release dex-cli with the
-pin back on the previous model version, or a new model version.
+PyPI files can't be replaced. Yank the bad `dex-model` version on PyPI (parts can stay), then keep the shared
+major.minor: either also yank the dex-cli releases that pin it, so installs fall back to the previous line (for example
+dex-cli 0.1.x on dex-model 0.1.0), or ship a fixed model as a new patch of both (dex-model 0.2.1 with dex-cli 0.2.1).
