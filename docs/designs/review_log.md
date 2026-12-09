@@ -318,3 +318,17 @@ A separate AI reviewer session with a fresh context read only the first draft of
 | LF8 | `wc -l FILE` competes with csvkit and duckdb row counts. | Fixed: dropped; no intent asks for data-file row counts. |
 | LF9 | The table showed 9 of 12 requests, the count method was unclear, there were no pass criteria, and the size estimate was low. | Fixed: all 12 in each directory, counting by pipeline stage, pass criteria stated, size 140 to 170 with a trim to the standard range. |
 | LF10 | Read-only first wasn't argued, "free disk space" is ambiguous, and the README scope line is a product decision. | Partly declined: read-only first is now an alternative, but empty-dir delete stays because the measured answer is `gcloud storage rm -r` on a bucket. "Free" and "free up" are split. The scope line is flagged for the maintainer. |
+
+## Review of missing-openmp-runtime
+
+A reviewer with a fresh context read only the note `missing-openmp-runtime.md`, `AGENTS.md` and the code it names
+(`engine.py`, `server.py`, `client.py`, `cli.py`, `install.py`, `installs.json`).
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| OM1 | Blocking: the warm process's startup error reaches the client only as the log tail (last three lines joined with ` / `, last 300 characters), so the note's "travels in the error text" was imprecise. | Fixed: the note shows the exact background output. The hint is the final, short log line, so it arrives whole; `client.py` is unchanged. |
+| OM2 | The exit status is 1 on both paths; the note only implied it. | Fixed: stated explicitly. |
+| OM3 | Two independent substring checks could match a lookalike library or an unrelated clause. | Fixed: Linux only, exact `libgomp.so.1: cannot open shared object file: No such file or directory` diagnostic; permission errors, lookalike names and other import errors are tested to keep today's message. |
+| OM4 | The os-release read's scope should be explicit for rule 5. | Fixed: read as data for one stderr line only, no subprocess, never model context, no success-path work. |
+| OM5 | Quote handling, `ID_LIKE` order and the unreadable-file case were unspecified. | Fixed: bare or matching-quoted values; exact `ID`, then `ID_LIKE` tokens in file order; `/usr/lib/os-release` only on `FileNotFoundError`; other errors give the generic hint; all tested. |
+| OM6 | The reviewer argues for alternative 2 (generic hint only), which doesn't depend on distro ancestry, the package manager or `sudo`. | Declined: the maintainer asked for a distro-specific command. The generic hint remains the fallback for unknown distros and unreadable metadata, and the known misses (Amazon Linux 2, CentOS 7 `yum`) are recorded as shortcuts. |
