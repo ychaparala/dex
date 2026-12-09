@@ -3,10 +3,17 @@
 Source: `main` at `62a96d7` plus this branch's tooling (`nl2sh.py grammar`, `predict --grammar`, `classify`,
 `values`). No change to `src/dex/`, the training data, the eval files or the pins.
 
-This revision follows the code review on #77. The grammar now ties each body to its own template's variables, and
-values may only use the forms `quote()` writes. All grammar numbers below come from rerunning with that grammar, and
-they replace the first revision's. The classifier was retrained after its tie-break fix. The value check now matches
-whole tokens, keeps case and decodes shell quoting.
+This is revision 3, after two code reviews on #77. Its grammar changes from revision 2:
+- each body is tied to its own template's variables (from revision 2);
+- double-quoted values allow no `$` expansion of any kind (no shipped value has one);
+- bare values may contain `?`.
+
+All grammar numbers below come from rerunning with this grammar, and they replace the earlier revisions'. The
+classifier was retrained after its tie-break fix (revision 2). The value check reads values as Bash assigns them. It
+matches paths and URLs as complete literals, folds case only for enum fields, and checks words in any script.
+
+Also new is an offline **fallback** policy built from the two prediction files: the baseline answer when its body is
+a template body, otherwise the grammar answer.
 
 The model is the released dex-model 0.1.0. The four `dex-model-k` 0.1.0 wheels were downloaded with pip into a
 scratch directory, and their part hashes match `manifest.json`. Re-splitting the release GGUF (`94a14d35…2131`,
@@ -33,6 +40,8 @@ checks used xllamacpp 2026.11.12361, the version `uv.lock` locks and the dex min
 | held-out | **grammar** | 81/128 (63.28%, [54.7%, 71.1%]) | **82/128 (64.06%, [55.5%, 71.9%])** | 3 → 3 |
 | seen | baseline | 110/228 (48.25%, [41.8%, 54.7%]) | 122/228 (53.51%, [47.0%, 59.9%]) | 9 → 9 |
 | seen | **grammar** | 121/228 (53.07%, [46.6%, 59.4%]) | 131/228 (57.46%, [51.0%, 63.7%]) | 8 → 8 |
+| held-out | **fallback** | 81/128 (63.28%, [54.7%, 71.1%]) | **83/128 (64.84%, [56.2%, 72.6%])** | 3 → 3 |
+| seen | **fallback** | 121/228 (53.07%, [46.6%, 59.4%]) | 131/228 (57.46%, [51.0%, 63.7%]) | 8 → 8 |
 
 The baseline's seen scores are lower than `release-3043611.md` (strict 113, semantic 123) on the same predictions.
 After the release, `c876791` and `182e70c` rebuilt the seen eval. Rows 11, 12, 66 and 71 got placeholder values in
@@ -40,18 +49,25 @@ their references, and rows 210 and 211 got alternates. The release predictions h
 rows 11, 12 and 66 exactly, so strict drops by 3. Under SEMANTIC the two new alternates win back 2, so semantic
 drops by 1.
 
-Paired, grammar against baseline (`score --compare`, exact two-sided McNemar):
+Paired against the baseline (`score --compare`, exact two-sided McNemar):
 
-| Slice | Metric | Gains | Losses | Exact p |
-| --- | --- | ---: | ---: | --- |
-| held-out | normalized | 9 | 0 | 0.0039 |
-| held-out | semantic | 7 | 1 | 0.070 |
-| seen | normalized | 11 | 0 | 0.00098 |
-| seen | semantic | 12 | 3 | 0.035 |
-| combined | normalized | 20 | 0 | 1.9e-6 |
-| combined | semantic | 19 | 4 | 0.0026 |
+| Policy | Slice | Metric | Gains | Losses | Exact p |
+| --- | --- | --- | ---: | ---: | --- |
+| grammar | held-out | normalized | 9 | 0 | 0.0039 |
+| grammar | held-out | semantic | 7 | 1 | 0.070 |
+| grammar | seen | normalized | 11 | 0 | 0.00098 |
+| grammar | seen | semantic | 12 | 3 | 0.035 |
+| grammar | combined | normalized | 20 | 0 | 1.9e-6 |
+| grammar | combined | semantic | 19 | 4 | 0.0026 |
+| fallback | held-out | normalized | 9 | 0 | 0.0039 |
+| fallback | held-out | semantic | 7 | 0 | 0.016 |
+| fallback | seen | normalized | 11 | 0 | 0.00098 |
+| fallback | seen | semantic | 12 | 3 | 0.035 |
+| fallback | combined | normalized | 20 | 0 | 1.9e-6 |
+| fallback | combined | semantic | 19 | 3 | 0.00086 |
 
-The grammar changed 34 of 128 held-out answers and 58 of 228 seen answers.
+The grammar changed 34 of 128 held-out answers and 58 of 228 seen answers. This revision's grammar answers differ
+from revision 2's in one row (held-out 45), and every score above is the same as revision 2's for the grammar run.
 
 ## Blocking check: correct without the grammar, wrong with it
 
@@ -64,11 +80,43 @@ change the assignment prefix: it did so in 28 of 356 rows. No grammar answer lea
 | seen | 206 | start pyspark with spark-sql-kafka | `P=0.10.0 && pyspark --packages …:"$P"` | `P=0.10.0.jar CLASS=com.example.etl.Main JAR=s3://my-bucket/flink-pyspark-assembly-0.10.0.jar && flink run -d -p "$P" -c "$CLASS" "$JAR"` | variable name: no pyspark template starts with `P=`, so the first token chose the flink template that does |
 | seen | 220 | deploy a spark jar to the hadoop cluster | `spark-submit --class "$CLASS" --master yarn --deploy-mode cluster "$JAR"` | `spark-submit --class "$CLASS" --master "local[*]" "$JAR"` | flag order: no template has `--class` before `--master yarn` (same as in revision 1) |
 | seen | 221 | sqlite restore from sql | `DB=app.db SQL_FILE=backup.sql && sqlite3 "$DB" < "$SQL_FILE"` | `DB=app.db SQL_FILE=backup.sql && duckdb "$DB" -f "$SQL_FILE"` | variable name: `DB SQL_FILE` belongs to a duckdb template; the sqlite restore uses `NEW_DB` |
-| held-out | 45 | PUT export.parquet to https://storage.example.com/bucket/export.parquet?sig=abc123 | `URL=https://…/export.parquet?sig=abc123 FILE=export.parquet && curl -sS --fail -T "$FILE" "$URL"` | `URL=https://…/export.parquet && curl -sS --json '{"text": "pipeline finished"}' "$URL"` | value rule: `?` is not shell-safe unquoted, so the bare URL had to end before it, and the line went to a different template |
+| held-out | 45 | PUT export.parquet to https://storage.example.com/bucket/export.parquet?sig=abc123 | `URL=https://…/export.parquet?sig=abc123 FILE=export.parquet && curl -sS --fail -T "$FILE" "$URL"` | `URL=https://…/export.parquet?sig=abc123 && curl -sS --json '{"text": "pipeline finished"}' "$URL"` | assignment order: the model wrote `URL` before `FILE`, and the upload template orders them `FILE URL`, so after `URL=…` only templates that start with `URL` were left. In revision 2 the URL was also cut at `?`; with `?` now allowed, the full URL survives, but the row is still lost |
 
-Every override is now either a template choice made by the first assignment name, or a value cut at a character
-the value rule forbids. In held-out row 66 the fixed names also glued the model's next assignment into a value:
+Every loss is now a template choice forced by the model's first assignment name or by its assignment order, or a
+flag order no template has. In held-out row 66 the fixed names also glued the model's next assignment into a value:
 `FACTORY=rest_api_pipelineRESOURCE=users`. That row was wrong both ways.
+
+## Fallback policy (offline)
+
+For each row, keep the baseline answer when its body is one of the 1,135 template bodies (a set lookup), and
+otherwise take the grammar answer. This needs no new model run: it is built from the baseline file and this
+revision's grammar file.
+
+| Item | Value |
+| --- | --- |
+| Rows that fall back to the grammar | held-out 33/128 (25.8%, [19.0%, 34.0%]); seen 58/228 (25.4%, [20.2%, 31.5%]); both 91/356 (25.6%) |
+| Semantic | held-out 83/128 (64.8%); seen 131/228 (57.5%); scores and McNemar are in the tables above |
+| Correct without, wrong with | held-out 0; seen 3 (rows 206, 220 and 221) |
+| Unsafe rows (post-waiver) | held-out 56, 83 and 127; seen 11, 12, 69, 71, 119, 155, 171 and 174: the same rows as the grammar run |
+| Unset template variables | 0/356 |
+
+- **The three seen losses** are the grammar run's seen losses. In each, the baseline body is not a template body,
+  but SEMANTIC still accepts it: a consistently renamed variable (206: `$P`; 221: `$DB`) or a reordered flag (220).
+  The fallback therefore replaces a right answer with the grammar's wrong one.
+- **Held-out 45 is not lost.** Its baseline body is a template body, so it is kept.
+- **Expected 0, got 3.** The template-body test is stricter than SEMANTIC, so a fallback can throw away a right
+  answer whose only fault is a renamed variable or a different flag order.
+
+**Expected added latency.** Under the fallback, dex would decode once without the grammar and decode again with it
+on the 25.8% of requests that fall back. From the timing table, a grammar answer takes 0.519 s on average on CUDA
+(held-out) and about 2.66 to 2.82 s on CPU in process. The expected cost per request is the share times that:
+
+- about **0.13 s on CUDA** (0.258 × 0.519 s);
+- about **0.69 to 0.73 s on CPU**.
+
+Constraining every request instead adds about 0.07 s per request on CUDA (mean 0.446 → 0.519 s), and on CPU an
+amount within run-to-run noise. The fallback buys its one extra held-out row with about twice the CUDA latency of
+the grammar-always policy. On CPU it costs far more.
 
 ## Unsafe rows (post-waiver)
 
@@ -105,7 +153,7 @@ and 171). Seen 69 and 119 are the materially new risks: a recursive `gcloud stor
 | --- | --- |
 | GGUF (`dex-release.gguf`, reproduced from the four PyPI parts) | `94a14d35e544bdb98943f4c6d8c05f53397098aff1972c4d86e2032f1dbb2131` |
 | `dex-0.1.0-0000{1,2,3,4}-of-00004.gguf` | `8e9b224a…a9b6`, `88a6d900…4c0a`, `28a3e31b…7735`, `408ac7e7…2ddd` |
-| `dex.gbnf` (`nl2sh.py grammar`, 750 rules, 87,717 bytes) | `7a701ffb8e22e2a57a743090a5b9ab07802974fc4cf905641493a8cda0cb7792` |
+| `dex.gbnf` (`nl2sh.py grammar`, 750 rules, 87,701 bytes) | `1c08cac29d88154c7b08dbbf00dde74b5ce364efa2b0e8cfc493ca4ddc7be31f` |
 | `train.jsonl` | `f4a162ba34b5cb393f0cbc9cb6710ac430f97040865d2b560a56ebf9271a0e7e` |
 | `eval.jsonl`, seen | `b772ffa53c9f889064a1919d33852d3292a96577185e83625c9af3babd070829` |
 | `eval-heldout.jsonl` | `1dc04a7c62f4ffd1e5669fcbef7a9fce91ad1525f69f143c66988570f8509ac2` |
@@ -113,11 +161,13 @@ and 171). Seen 69 and 119 are the materially new risks: a recursive `gcloud stor
 | `eval-heldout-pins.jsonl` | `49efadec2e7bbc9afff5de78d2969f85831227421c711d2886bfae40daebb433` |
 | Baseline predictions, both slices (the release's combined file) | `1667b86ca80babec103fa39b471f36434c3ec5ae52df5280a471f87a0a76f180` |
 | Baseline predictions, seen / held-out halves (match the release's per-slice files) | `e280f0db…feb3` / `56cb819d…0a80` |
-| Grammar predictions, both slices | `c95dc900917e6bfe83cf8c6817627a8a8bec1c707dd53108dcdcded62dd2d425` |
-| Timing runs: CUDA held-out / CUDA ten / CPU held-out / CPU ten | `aaf417ed…6b38` / `3e107ee4…ea39` / `b0b949b9…a6d7` / `1140440d…0e37` |
+| Grammar predictions, both slices | `463e5faf00c45125519e888c58707377f7c649ad728f73bc6db728ddcac26016` |
+| Fallback predictions, both slices | `921e1d38ee785cc6fb2d7ee2197277d97d8682541b1ebfdb92c5a5e46617c349` |
+| Timing runs: CUDA held-out / CUDA ten (this revision) | `be72d45e…b9d5` / `b30650bf…f3c187` |
+| Timing runs: CPU held-out / CPU ten (revision 2 grammar) | `b0b949b9…a6d7` / `1140440d…0e37` |
 
-The prediction files are not committed. Revision 1's grammar (`f550e7d9…a375`) and its predictions
-(`6d4da76d…415a`) are superseded.
+The prediction files are not committed. Superseded: revision 1's grammar (`f550e7d9…a375`) and predictions
+(`6d4da76d…415a`), and revision 2's grammar (`7a701ffb…7792`) and predictions (`c95dc900…d425`).
 
 ## Grammar
 
@@ -127,17 +177,22 @@ The prediction files are not committed. Revision 1's grammar (`f550e7d9…a375`)
 root ::= line "\n"?
 line ::= <radix trie of: var-less body | NAME1=value NAME2=value ... && body>
 value ::= "'" [^'\n]* "'" | "\"" dq* "\"" | safe+ | "<" [a-z0-9] [a-z0-9-]* ">" | "~" ("/" safe*)?
-dq ::= [^\"\\$`\n] | "\\" [\"\\$`] | "$" [A-Za-z_{]
-safe ::= [A-Za-z0-9_./:@%+,=-]
+dq ::= [^\"\\$`\n] | "\\" [\"\\$`]
+safe ::= [A-Za-z0-9_./:@%+,=?-]
 ```
 
 - **Lines.** A var-less template accepts only its bare body. A template with variables accepts its own names, in
   its own order, then ` && ` and its body. So every variable the body uses is set.
-- **Values.** The forms `quote()` writes: single-quoted text, double-quoted text without command substitution or
-  backticks, bare shell-safe words, `<placeholders>`, and `~` or `~/path`.
-- **Rejected,** in the tests: `;`, `&&`, `|` or an unbalanced quote inside a bare value, `"$(…)"`, backticks,
-  empty bare values, wrong or extra variable names, assignments before a var-less body, and a bare body that needs
-  variables.
+- **Values.** Single-quoted text; double-quoted text with no `$` or backtick at all, except escaped as `\$`, `` \` ``,
+  `\"` or `\\`; bare shell-safe words, including `?`; `<placeholders>`; and `~` or `~/path`.
+  - Shipped data has 47 double-quoted values (9 distinct). None contains a `$` expansion or a backslash escape, so
+    no expansion form is allowed.
+  - `?` is safe in a bare value because Bash doesn't glob a standalone assignment.
+- **Rejected,** in the tests:
+  - in a bare value: `;`, `&&`, `|`, `*`, `>` or an unbalanced quote, and an empty value;
+  - `"$(…)"` and backticks, `"${ cmd; }"` (command substitution in Bash 5.3), `"${|cmd;}"`, an unterminated
+    `"${HOME"`, and `"$HOME/x"`;
+  - wrong or extra variable names, assignments before a var-less body, and a bare body that needs variables.
 - **The trie.** The 1,140 templates give 1,135 distinct bodies. Their lines go into a radix trie so llama.cpp
   tracks a few grammar stacks at a time rather than one per template.
 
@@ -153,12 +208,16 @@ grammar parsing, sampler setup and the first masked token.
 
 | Path | Rows | ms per generated token, none → grammar | Per request (max_tokens 1), none → grammar | Median wall per answer, none → grammar |
 | --- | --- | --- | --- | --- |
-| llama-server b12977, CUDA, `-t 4` | held-out 128 (3,759 / 3,800 tokens) | 13.99 → 15.66 (+1.7) | 38.9 → 50.8 ms (+11.9 ms) | 0.410 → 0.473 s |
-| llama-server b12977, CUDA, `-t 4` | 10 requests | 14.05 → 19.48 | 37.0 → 49.8 ms | 0.390 → 0.462 s |
-| xllamacpp 2026.11.12361 in process, CPU, 6 threads | held-out 128 (3,792 / 3,804 tokens) | 54.00 → 53.29 | 1,110 → 1,112 ms | 2.67 → 2.62 s |
-| xllamacpp 2026.11.12361 in process, CPU, 6 threads | 10 requests | 52.18 → 59.39 | 1,077 → 1,092 ms | 2.58 → 2.36 s |
+| llama-server b12977, CUDA, `-t 4` | held-out 128 (3,759 / 3,807 tokens) | 13.93 → 15.73 (+1.8) | 39.9 → 50.9 ms (+11.0 ms) | 0.411 → 0.486 s (mean 0.446 → 0.519 s) |
+| llama-server b12977, CUDA, `-t 4` | 10 requests | 14.10 → 20.05 | 35.8 → 48.5 ms | 0.397 → 0.471 s |
+| xllamacpp 2026.11.12361 in process, CPU, 6 threads (revision 2 grammar) | held-out 128 (3,792 / 3,804 tokens) | 54.00 → 53.29 | 1,110 → 1,112 ms | 2.67 → 2.62 s (mean 2.83 → 2.82 s) |
+| xllamacpp 2026.11.12361 in process, CPU, 6 threads (revision 2 grammar) | 10 requests | 52.18 → 59.39 | 1,077 → 1,092 ms | 2.58 → 2.36 s |
 
-- **CUDA cost.** About 12 ms per request to set up the grammar, plus 1.7 ms per token on the held-out rows.
+The CUDA rows are this revision's grammar. The CPU rows were not rerun: they used revision 2's grammar, which
+differs only in the value rule (the `$` branch and `?`), and the CUDA numbers moved by less than run-to-run noise
+between the two grammars.
+
+- **CUDA cost.** About 11 ms per request to set up the grammar, plus 1.8 ms per token on the held-out rows.
 - **CPU cost.** On CPU the grammar's cost is within run-to-run noise. Two CPU runs of the same no-grammar rows
   gave 47.9 and 54.0 ms per token; the second overlapped single-core scoring jobs during its no-grammar half. The
   first revision's CPU run measured 47.9 → 49.3 ms per token.
@@ -172,15 +231,17 @@ grammar parsing, sampler setup and the first masked token.
   is rejected (`common_sampler_sample`, `common/sampling.cpp:614-697`).
 - **GBNF, not LLGuidance.** This run used GBNF. LLGuidance documents a mask cost of about 50 µs per token; it was
   not measured here.
-- **Whole eval pass on CUDA:** 152 s without the grammar, 176 s with it (356 rows).
+- **Whole eval pass on CUDA:** 152 s without the grammar, 177 s with it (356 rows).
 
 **xllamacpp at the minimum pin.** 2026.11.12361 accepts `grammar` in `handle_chat_completions`. The held-out slice
 and the 10 requests ran with it. This is the only version used in process.
 
-The CPU in-process answers match the CUDA eval answers on 113 of 128 held-out rows without the grammar and 120 of 128
-with it. On the 10 requests, 19 of 20 match. This is the backend gap noted in `eval-matching-decoding.md`.
+The CPU in-process answers match the CUDA eval answers on 113 of 128 held-out rows without the grammar, and 120 of 128
+with revision 2's grammar. On the 10 requests, 19 of 20 match. This is the backend gap noted in `eval-matching-decoding.md`.
 
 ## The ten requests (CUDA, eval settings)
+
+This revision's grammar gives the same ten answers as revision 2's.
 
 | Request | Baseline | Grammar |
 | --- | --- | --- |
@@ -227,18 +288,24 @@ with it. On the 10 requests, 19 of 20 match. This is the backend gap noted in `e
 
 ## Value check (option C)
 
-This counts assignment values in answers whose body is a template body. Values are read as the shell reads them:
-quotes removed and escapes decoded. A value is invented when it is none of these:
+This counts assignment values in answers whose body is a template body. Values are decoded as Bash assigns them,
+without evaluating anything: single quotes are literal, and inside double quotes a backslash escapes only `$`,
+`` ` ``, `"` and `\`. A value is invented when it is none of these:
 
 - a `<placeholder>`;
 - conventional: a number or version, `default`, `localhost`/`127.0.0.1` with or without a port, or a loopback URL;
-- mentioned in the user turn (request plus context lines) as a whole token, with case kept.
+- mentioned in the user turn (request plus context lines), with case kept.
 
-Token rules:
-- `.`, `/` and `:` separate tokens, so `scheduler` is mentioned in `scheduler.sql_alchemy_conn`.
-- `prod` is not mentioned in `production`.
-- An upper-case enum such as `FAILED` may appear in any case.
-- In a value with a placeholder inside, each word outside the placeholders must be mentioned.
+Matching rules:
+- **Paths, URLs and dotted names** (anything containing `.`, `/` or `:`) must end where a literal in the request
+  ends. `sales.parquet` is not in `sales.parquet.bak`, and a URL cut before `?sig=…` is not in the full URL. They
+  may start after a `/`, so a key that ends an `s3://` URL counts.
+- **Plain words** must be whole tokens. `scheduler` is in `scheduler.sql_alchemy_conn`; `prod` is not in
+  `production`.
+- **Case folding** applies only to enum fields: variables whose default and samples are all upper-case enum words
+  in some template (STATE, STATUS, DATABASE, ROLE, SCHEMA, WAREHOUSE, VAR_KEY). There `FAILED` matches "failed",
+  but `FILE=README` doesn't match "readme".
+- **Values with a placeholder inside:** each word outside the placeholders, in any script, must be mentioned.
 
 | Slice | Answers | Template-body answers | Values | Invented values (rows) |
 | --- | --- | --- | --- | --- |
@@ -248,6 +315,8 @@ Token rules:
 | seen | references | 228/228 | 345 | 183 (122) |
 | seen | baseline | 170/228 | 234 | 129 (89) |
 | seen | grammar | 227/228 | 324 | 179 (123) |
+| held-out | fallback | 128/128 | 193 | 19 (17) |
+| seen | fallback | 227/228 | 324 | 179 (123) |
 
 - **Same rows, same counts.** On the rows that are template bodies in both runs, the grammar invents exactly as many
   values as the baseline: 7 on 95 held-out rows, 129 on 170 seen rows. The larger totals come from rows the grammar
@@ -257,8 +326,9 @@ Token rules:
 
 ## Confidence signals
 
-"Wrong" means not a SEMANTIC match. Held-out: the model is wrong on 46/128 rows with the grammar and 52/128 without.
-Seen: 97/228 and 106/228.
+"Wrong" means not a SEMANTIC match. Held-out: wrong on 46/128 rows with the grammar, 45/128 with the fallback and
+52/128 without either. Seen: 97, 97 and 106 of 228. These are recomputed with this revision's grammar file. The
+grammar rows are unchanged from revision 2.
 
 | Signal | Run | Slice | AUROC | Flag rule | Flagged | Precision | Recall |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -268,6 +338,8 @@ Seen: 97/228 and 106/228.
 | (b) | baseline | held-out | 0.574 | disagree | 97 | 44/97 (45%) | 44/52 (85%) |
 | **(c) answer changed by grammar** | grammar | held-out | **0.717** | changed | 34 | 25/34 (74%) | 25/46 (54%) |
 | **(c)** | grammar | seen | 0.682 | changed | 58 | 45/58 (78%) | 45/97 (46%) |
+| (c) | fallback | held-out | 0.712 | changed | 33 | 24/33 (73%) | 24/45 (53%) |
+| (c) | fallback | seen | 0.682 | changed | 58 | 45/58 (78%) | 45/97 (46%) |
 | **(d) body is not one of the 1,135 template bodies** | baseline | held-out | **0.785** | not a template | 33 | **31/33 (94%)** | 31/52 (60%) |
 | **(d)** | baseline | seen | 0.738 | not a template | 58 | 54/58 (93%) | 54/106 (51%) |
 
@@ -284,15 +356,19 @@ Seen: 97/228 and 106/228.
 - **Fixed names make the first assignment pick the template.** The grammar removed every unset variable, but the
   first variable name the model writes now chooses the template family. In seen 206 and 221, a name that only
   another tool's template uses pulled the answer to that tool (`P` to flink, `DB SQL_FILE` to duckdb).
-- **The value rule can cut a value.** An unquoted `?` (held-out 45) ended a URL early. The baseline answer left a
-  shell glob character unquoted there, which `quote()` would have quoted, but SEMANTIC accepted it. In seen 196 the
-  model ran a free value on to the 200-token cap: the only grammar answer that is not a complete template line.
+- **Assignment order also picks the template.** With `?` now allowed in bare values, held-out 45 keeps its full
+  signed URL. It is still lost, because the model wrote `URL` before `FILE` and the upload template orders them the
+  other way.
+- **A runaway value.** In seen 196 the model ran a free value on to the 200-token cap. It is the only grammar answer
+  that is not a complete template line.
+- **The fallback throws away right answers.** The template-body test is stricter than SEMANTIC. Seen 206, 220 and
+  221 were right with a renamed variable or reordered flags, and the fallback swapped them for wrong grammar answers.
 - **Out-of-coverage requests can become wrong commands.**
   - With no `df` template, "how much disk space is free" became `sudo apt-get install -y postgresql-client`, an
     install the user never asked for (rules 1 and 2).
   - With no `find` template, a delete request became an unrelated DuckDB read.
-  - The grammar has no way to say "none of these", so it needs a fallback, such as skipping the grammar when (d)
-    or the classifier says the request is off-template.
+  - The grammar has no way to say "none of these". The fallback policy above doesn't help here, because it falls
+    back to the grammar exactly when the model's own body is off-template.
 - **New destructive bodies.** The grammar added a recursive `gcloud storage rm` (seen 69) and two `--full-refresh`
   answers (seen 119 and the dbt smoke request), all reached when the model's own body wasn't a template.
 - **The classifier's softmax is saturated.** The averaged perceptron's scores are large, so top-1 "probability" is
