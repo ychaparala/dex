@@ -3227,7 +3227,7 @@ def classify(args: argparse.Namespace) -> int:
                               [-p for p in p1], wrong, [p < args.threshold for p in p1]))
             print(flag_report("(b) classifier and model disagree on the body",
                               [float(not a) for a in agree], wrong, [not a for a in agree]))
-            if base:  # paired on the requests both files cover
+            if args.baseline:  # paired on the requests both files cover, printed even when that is none
                 both = [k for k, u in enumerate(users) if u in base]
                 moved = [preds[users[k]].strip() != base[users[k]].strip() for k in both]
                 print(flag_report(f"(c) answer changed by grammar (differs from {args.baseline}, "
@@ -3257,31 +3257,41 @@ def assignment_values(line: str) -> dict[str, str]:
     return {name: shell_value(raw) for name, raw in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})", m.group(1) if m else "")}
 
 
-def template_fields(tools: dict[str, dict[str, Any]]) -> dict[str, tuple[frozenset[str], frozenset[str]]]:
+S3_KEY_OPTION = re.compile(r"--(?:key|prefix) \"?\$\{?([A-Z][A-Z0-9_]*)")  # aws s3api's object key options
+
+
+def template_fields(tools: dict[str, dict[str, Any]]) -> dict[str, tuple[frozenset[str], dict[str, str]]]:
     """For each body: its enum fields (default and samples all upper-case enum words, such as STATE=FAILED) and its
-    URL-key fields (a variable right after a '/' in a scheme:// word, such as KEY in "s3://$BUCKET/$KEY"). Decided
-    per template; a body several templates share keeps only the enum fields they all agree on."""
-    out: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
+    URL-key fields with the URL scheme they come out of: a variable right after a '/' in a scheme:// word (KEY in
+    "s3://$BUCKET/$KEY" takes s3), or an `aws s3api` --key or --prefix (s3). Decided per template; a body several
+    templates share keeps only the enum fields they all agree on."""
+    out: dict[str, tuple[frozenset[str], dict[str, str]]] = {}
     for cfg in tools.values():
         for t in cfg.get("templates") or []:
             body = t["body"]
             enums = frozenset(v["name"] for v in t.get("vars") or []
                               if all(ENUM.match(str(x)) for x in [v.get("default"), *(v.get("samples") or [])]))
-            keys = frozenset(m[1] for m in re.finditer(r"/\$\{?([A-Z][A-Z0-9_]*)", body)
-                             if "://" in re.split(r"[\s\"']", body[:m.start()])[-1])
+            keys = {}
+            for m in re.finditer(r"/\$\{?([A-Z][A-Z0-9_]*)", body):
+                if scheme := re.search(r"([a-z][a-z0-9+.-]*)://", re.split(r"[\s\"']", body[:m.start()])[-1]):
+                    keys[m[1]] = scheme[1]
+            if body.startswith("aws s3api "):
+                keys.update(dict.fromkeys(S3_KEY_OPTION.findall(body), "s3"))
             out[body] = (out[body][0] & enums, keys) if body in out else (enums, keys)
     return out
 
 
-def mentions(text: str, value: str, *, fold: bool = False, url_key: bool = False) -> bool:
+def mentions(text: str, value: str, *, fold: bool = False, url_scheme: str = "") -> bool:
     """Whether `value` appears in `text` as a whole token, case kept. A path, URL or dotted name must be a complete
-    literal (sales.parquet is not in sales.parquet.bak, a URL cut at ? or ; is not in the full one); only a URL-key
-    field may be the tail of a longer literal after a '/' (KEY out of s3://bucket/KEY). A plain word may be one part
-    of a dotted name (scheduler in scheduler.sql_alchemy_conn) but not of a longer word (prod is not in production).
-    `fold` (enum fields only) ignores case and reads _ as a space."""
+    literal (sales.parquet is not in sales.parquet.bak, a URL cut at ? or ; is not in the full one). A URL-key field
+    may also be the path tail of a `url_scheme` URL in the text (KEY out of s3://bucket/KEY), but not of a plain
+    path. A plain word may be one part of a dotted name (scheduler in scheduler.sql_alchemy_conn) but not of a
+    longer word (prod is not in production). `fold` (enum fields only) ignores case and reads _ as a space."""
     if re.search(r"[./:]", value):
-        start = r"(?<![^\s'\"(<\[/])" if url_key else r"(?<![^\s'\"(<\[])"
-        return bool(re.search(rf"{start}{re.escape(value)}(?=$|[\s'\")>\]]|[.,;:!?](?:\s|$))", text))
+        end = r"(?=$|[\s'\")>\]]|[.,;:!?](?:\s|$))"
+        tail = url_scheme and re.search(
+            rf"(?<![\w.+-]){re.escape(url_scheme)}://[^\s'\"]*?/{re.escape(value)}{end}", text)
+        return bool(tail or re.search(rf"(?<![^\s'\"(<\[]){re.escape(value)}{end}", text))
     if re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", text):
         return True
     words = re.escape(value.replace("_", " ")).replace(r"\ ", r"[\s_]")
@@ -3289,17 +3299,17 @@ def mentions(text: str, value: str, *, fold: bool = False, url_key: bool = False
 
 
 def invented_values(
-    prediction: str, user: str, fields: dict[str, tuple[frozenset[str], frozenset[str]]] | None = None,
+    prediction: str, user: str, fields: dict[str, tuple[frozenset[str], dict[str, str]]] | None = None,
 ) -> list[str]:
     """Assignment names whose value the user turn (request and context lines) doesn't mention, that aren't a
     <placeholder> or a conventional default. `fields` (template_fields) says which variables of the prediction's
     body are enums, matched regardless of case, and URL keys. In a value with a placeholder inside, each word (any
     script) outside the placeholders must be mentioned."""
-    enums, keys = (fields or {}).get(parse_line(prediction)[1], (frozenset(), frozenset()))
+    enums, keys = (fields or {}).get(parse_line(prediction)[1], (frozenset(), {}))
     out = []
     for name, value in assignment_values(prediction).items():
         if not value or CONVENTIONAL_VALUE.fullmatch(value) or mentions(
-                user, value, fold=name in enums, url_key=name in keys):
+                user, value, fold=name in enums, url_scheme=keys.get(name, "")):
             continue
         rest = re.sub(r"<[^<>]*>", " ", value)
         if rest != value and all(w.isdigit() or mentions(user, w) for w in re.findall(r"[^\W_]+", rest)):

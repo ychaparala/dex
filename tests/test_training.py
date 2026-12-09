@@ -2741,7 +2741,7 @@ def test_invented_values(prediction: str, invented: list[str]) -> None:
         "Kubernetes namespace is data\n\n<request>\nfirst 10 rows of sales.parquet from production "
     )
     user += 'in s3 2026, failed steps, say "hi"\n</request>'
-    fields = {"aws": (frozenset({"STATE"}), frozenset[str]())}
+    fields = {"aws": (frozenset({"STATE"}), dict[str, str]())}
     assert nl2sh.invented_values(prediction, user, fields) == invented
 
 
@@ -2754,6 +2754,7 @@ def test_invented_values(prediction: str, invented: list[str]) -> None:
         ("URL=https://h.example.com/b/export.parquet && x", ["URL"]),  # a cut URL
         ("KEY=b/export.parquet?sig=abc123 && x", []),  # a URL-key field may be the URL's tail
         ("KEY=b/export.parquet?sig=abc123 && y", ["KEY"]),  # not in a body without that field
+        ("KEY=logs/app.log && x", ["KEY"]),  # a URL-key tail needs a URL, not a plain path
         ("LOG=logs/app.log && x", ["LOG"]),  # a path must be complete: /var/logs/app.log
         ("LOG=/var/logs/app.log && x", []),
         ("URL=https://h.example.com/c && x", ["URL"]),  # cut at ;
@@ -2774,7 +2775,7 @@ def test_invented_values_literals_case_and_escapes(prediction: str, invented: li
         "<request>\nupload sales.parquet.bak to https://h.example.com/b/export.parquet?sig=abc123, "
     )
     user += "see readme, données, cost $5 `x`, /var/logs/app.log and https://h.example.com/c;v=1\n</request>"
-    fields = {"x": (frozenset({"STATE"}), frozenset({"KEY"})), "y": (frozenset(), frozenset())}
+    fields = {"x": (frozenset({"STATE"}), {"KEY": "https"}), "y": (frozenset(), dict[str, str]())}
     assert nl2sh.invented_values(prediction, user, fields) == invented
 
 
@@ -2790,6 +2791,9 @@ def test_template_fields_are_decided_per_template() -> None:
 
     fields = nl2sh.template_fields({"tool": {"templates": [
         t('aws s3 cp "s3://$BUCKET/$PREFIX/$KEY" "$OUT"', ("BUCKET", "b"), ("KEY", "k")),
+        t('aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUT"', ("KEY", "k")),
+        t('aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX"', ("PREFIX", "p")),
+        t('curl -O "https://dl.example.com/$VERSION/x.tgz"', ("VERSION", "1.0")),
         t('snow sql -d "$DATABASE"', ("DATABASE", "ANALYTICS")),
         t('psql -d "$DATABASE"', ("DATABASE", "analytics")),
         t('x "$STATE"', ("STATE", "FAILED")),
@@ -2797,10 +2801,28 @@ def test_template_fields_are_decided_per_template() -> None:
         t('y "$STATE"', ("STATE", "FAILED")),
         t('y "$STATE"', ("STATE", "RUNNING")),  # shares the body, agrees
     ]}})  # fmt: skip
-    assert fields['aws s3 cp "s3://$BUCKET/$PREFIX/$KEY" "$OUT"'] == (set(), {"PREFIX", "KEY"})
-    assert fields['snow sql -d "$DATABASE"'] == ({"DATABASE"}, set())
-    assert fields['psql -d "$DATABASE"'] == (set(), set())
-    assert fields['x "$STATE"'] == (set(), set()) and fields['y "$STATE"'] == ({"STATE"}, set())
+    s3 = {"PREFIX": "s3", "KEY": "s3"}
+    assert fields['aws s3 cp "s3://$BUCKET/$PREFIX/$KEY" "$OUT"'] == (set(), s3)
+    assert fields['aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUT"'] == (
+        set(),
+        {"KEY": "s3"},
+    )
+    assert fields['aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX"'][1] == {
+        "PREFIX": "s3"
+    }
+    assert fields['curl -O "https://dl.example.com/$VERSION/x.tgz"'][1] == {"VERSION": "https"}
+    get = "KEY=exports/orders_2025-06.csv && "
+    get += 'aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUT"'
+    for request, invented in [
+        ("download s3://lake/exports/orders_2025-06.csv here", []),
+        ("copy /var/exports/orders_2025-06.csv here", ["KEY"]),  # a plain path, no s3:// URL
+        ("download gs://lake/exports/orders_2025-06.csv here", ["KEY"]),  # another scheme
+        ("download s3://lake/exports/orders_2025-06.csv.bak here", ["KEY"]),  # not the whole tail
+    ]:
+        assert nl2sh.invented_values(get, f"<request>\n{request}\n</request>", fields) == invented
+    assert fields['snow sql -d "$DATABASE"'] == ({"DATABASE"}, {})
+    assert fields['psql -d "$DATABASE"'] == (set(), {})
+    assert fields['x "$STATE"'] == (set(), {}) and fields['y "$STATE"'] == ({"STATE"}, {})
     user = "<request>\nuse analytics\n</request>"
     assert (
         nl2sh.invented_values('DATABASE=ANALYTICS && snow sql -d "$DATABASE"', user, fields) == []
@@ -2876,6 +2898,11 @@ def test_classify_and_values_report(
     out = capsys.readouterr().out
     assert "base-partial.jsonl, 0/3 requests in both)" in out
     assert "base-partial.jsonl, 2/4 requests in both)" in out
+    partial_base.write_text("")  # an empty baseline still prints its coverage
+    assert nl2sh.classify(args) == 0
+    out = capsys.readouterr().out
+    assert "base-partial.jsonl, 0/3 requests in both)" in out
+    assert "base-partial.jsonl, 0/4 requests in both)" in out
     monkeypatch.setattr(sys, "argv", ["nl2sh.py", "classify", "--baseline", base])
     with pytest.raises(SystemExit):
         nl2sh.main()
