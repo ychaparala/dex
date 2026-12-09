@@ -15,10 +15,12 @@ matches paths and URLs as complete literals, folds case only for enum fields, an
 Revision 4 makes two more changes:
 - Double-quoted values exclude `!`, because interactive Bash history expansion rewrites `"!!"` before parsing.
   Bare values already excluded it.
-- The value check decides enum and URL-key fields per template.
+- The value check decides enum and URL-key fields per template. A URL-key tail must come from a URL of the scheme
+  the template expects, and `aws s3api` `--key` and `--prefix` count as S3 URL keys.
 
 No shipped answer and no value in the grammar, fallback or smoke predictions contains `!`. So no model output
-changes, and the grammar predictions were not rerun. Only the grammar hash and two value-check counts change.
+changes, and the grammar predictions were not rerun. Only the grammar hash changes; the value-check counts were
+rescored from the saved predictions and are the same as revision 3's.
 
 Also new in revision 3 is an offline **fallback** policy built from the two prediction files: the baseline answer when its body is
 a template body, otherwise the grammar answer.
@@ -312,9 +314,12 @@ Matching rules:
 - **Paths, URLs and dotted names** (anything containing `.`, `/` or `:`) must be complete literals of the request.
   - `sales.parquet` is not in `sales.parquet.bak`, and `logs/app.log` is not in `/var/logs/app.log`.
   - A URL cut before `?sig=…` or `;v=1` is not in the full URL.
-  - Only a URL-key field may be the tail of a longer literal after a `/`. A URL-key field is a variable that follows
-    a `/` inside a `scheme://` word of its template's body, such as KEY in `"s3://$BUCKET/$KEY"`. These are DEST,
-    HANDLE, KAFKA_VERSION, KEY, PREFIX, SRC and VERSION, each only in the templates where they appear that way.
+  - Only a URL-key field may be the path tail of a longer literal, and only of a URL with the scheme its template
+    expects. A plain path such as `/var/exports/orders_2025-06.csv` never grounds `exports/orders_2025-06.csv`.
+  - A URL-key field is a variable that follows a `/` inside a `scheme://` word of its template's body, such as KEY in
+    `"s3://$BUCKET/$KEY"` (scheme s3), or an `aws s3api` `--key` or `--prefix` value (scheme s3). These are DEST,
+    KEY, PREFIX and SRC (s3) and HANDLE, KAFKA_VERSION and VERSION (https), each only in the templates where they
+    appear that way.
 - **Plain words** must be whole tokens. `scheduler` is in `scheduler.sql_alchemy_conn`; `prod` is not in
   `production`.
 - **Case folding** applies only to enum fields of the template whose body the answer matches. An enum field is a
@@ -330,20 +335,20 @@ Matching rules:
 | --- | --- | --- | --- | --- |
 | held-out | references | 128/128 | 193 | 0 (0) |
 | held-out | baseline | 95/128 | 131 | 7 (6) |
-| held-out | grammar | 128/128 | 192 | 20 (17) |
+| held-out | grammar | 128/128 | 192 | 19 (17) |
 | seen | references | 228/228 | 345 | 183 (122) |
 | seen | baseline | 170/228 | 234 | 129 (89) |
 | seen | grammar | 227/228 | 324 | 179 (123) |
-| held-out | fallback | 128/128 | 193 | 20 (17) |
+| held-out | fallback | 128/128 | 193 | 19 (17) |
 | seen | fallback | 227/228 | 324 | 179 (123) |
 
 - **Same rows, same counts.** On the rows that are template bodies in both runs, the grammar invents exactly as many
   values as the baseline: 7 on 95 held-out rows, 129 on 170 seen rows. The larger totals come from rows the grammar
   turned into template bodies.
 - **Held-out references** score 0, as the held-out audit requires.
-- **Revision 4 change.** The held-out grammar and fallback counts went from 19 to 20. In
-  `aws s3api get-object --key "$KEY"`, the value `KEY=exports/orders_2025-06.csv` is the tail of the request's
-  `s3://` URL. That body has no `scheme://` word, so its KEY is not a URL-key field and the tail no longer counts.
+- **Revision 4 rescore.** `KEY=exports/orders_2025-06.csv` in `aws s3api get-object --key "$KEY"` is the tail of
+  the request's `s3://analytics-lake/…` URL. It counts as mentioned, because `--key` is an S3 URL-key option. The
+  counts are the same as revision 3's.
 - **Seen references** score 183, the made-up-default problem from `placeholder-defaults.md`.
 
 ## Confidence signals
