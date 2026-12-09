@@ -103,6 +103,9 @@ def test_every_training_answer_parses() -> None:
         ("A=1 && b && c", "b && c"),
         ("cd x && A=1 && cmd", "cd x && A=1 && cmd"),
         ("&& cmd", "&& cmd"),
+        ("A= && abctl version", "A= && abctl version"),  # an empty value isn't a head
+        ("A=a&&b && abctl version", "abctl version"),  # unquoted && inside a value
+        ("A=\"x\"'y' A=1 && abctl version", "A=\"x\"'y' A=1 && abctl version"),  # joined quotes
     ],
 )
 def test_body(line: str, body: str) -> None:

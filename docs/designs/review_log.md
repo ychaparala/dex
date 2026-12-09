@@ -350,3 +350,5 @@ A reviewer with a fresh context read only the note `unknown-template-warning.md`
 | UT8 | The wording overclaims for the correct answers that get flagged. | Fixed: "dex wasn't trained on this exact command; check it before you run it". |
 | UT9 | No explicit side-effects line, and rollback symmetry wasn't stated. | Fixed: both added. |
 | UT10 | Everything else verified: numbers, the exact pin, packaging beside `installs.json`, the `DEX_MODEL` skip, rules 1, 2, 4, 8, 9 and 10. | No action. |
+
+Code review of #83: the shlex port diverged from parse_line on non-corpus lines; dex now uses the same regex.

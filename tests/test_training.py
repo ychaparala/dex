@@ -2930,3 +2930,20 @@ def test_dex_splits_like_the_training_tool() -> None:
 
     for answer in _answers():
         assert body(answer) == nl2sh.parse_line(answer)[1], answer
+
+
+def test_dex_head_regex_is_the_training_tools() -> None:
+    import inspect
+
+    from dex import parse
+
+    head = r'''rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$"'''
+    assert parse._VALUE == nl2sh._VALUE
+    assert head in inspect.getsource(nl2sh.parse_line)
+    assert head in inspect.getsource(parse)
+    for line in (
+        "A= && abctl version",
+        "A=a&&b && abctl version",
+        "A=\"x\"'y' A=1 && abctl version",
+    ):
+        assert parse.body(line) == nl2sh.parse_line(line)[1], line

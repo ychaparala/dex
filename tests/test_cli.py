@@ -516,13 +516,15 @@ def test_untrained_quiet_custom_model_or_no_list(
     monkeypatch.delenv("DEX_MODEL")
     assert cli.main(["-q", "do", "it"]) == 0
     assert capsys.readouterr().err == ""
-    monkeypatch.setattr(templates, "_FILE", str(dirs.home / "missing.txt"))
-    SHIPPED_BODIES.cache_clear()
-    try:
-        assert cli.main(["do", "it"]) == 0
-    finally:
+    dirs.write("bad.txt").write_bytes(b"abctl version\n\xff\n")
+    for unreadable in ("missing.txt", "bad.txt", "."):  # absent, not UTF-8, a directory
+        monkeypatch.setattr(templates, "_FILE", str(dirs.home / unreadable))
         SHIPPED_BODIES.cache_clear()
-    assert capsys.readouterr() == ("abctl version --json\n", "")
+        try:
+            assert cli.main(["do", "it"]) == 0
+        finally:
+            SHIPPED_BODIES.cache_clear()
+        assert capsys.readouterr() == ("abctl version --json\n", "")
 
 
 def test_untrained_and_destructive(
