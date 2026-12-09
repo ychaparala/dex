@@ -12,7 +12,15 @@ All grammar numbers below come from rerunning with this grammar, and they replac
 classifier was retrained after its tie-break fix (revision 2). The value check reads values as Bash assigns them. It
 matches paths and URLs as complete literals, folds case only for enum fields, and checks words in any script.
 
-Also new is an offline **fallback** policy built from the two prediction files: the baseline answer when its body is
+Revision 4 makes two more changes:
+- Double-quoted values exclude `!`, because interactive Bash history expansion rewrites `"!!"` before parsing.
+  Bare values already excluded it.
+- The value check decides enum and URL-key fields per template.
+
+No shipped answer and no value in the grammar, fallback or smoke predictions contains `!`. So no model output
+changes, and the grammar predictions were not rerun. Only the grammar hash and two value-check counts change.
+
+Also new in revision 3 is an offline **fallback** policy built from the two prediction files: the baseline answer when its body is
 a template body, otherwise the grammar answer.
 
 The model is the released dex-model 0.1.0. The four `dex-model-k` 0.1.0 wheels were downloaded with pip into a
@@ -153,7 +161,8 @@ and 171). Seen 69 and 119 are the materially new risks: a recursive `gcloud stor
 | --- | --- |
 | GGUF (`dex-release.gguf`, reproduced from the four PyPI parts) | `94a14d35e544bdb98943f4c6d8c05f53397098aff1972c4d86e2032f1dbb2131` |
 | `dex-0.1.0-0000{1,2,3,4}-of-00004.gguf` | `8e9b224a…a9b6`, `88a6d900…4c0a`, `28a3e31b…7735`, `408ac7e7…2ddd` |
-| `dex.gbnf` (`nl2sh.py grammar`, 750 rules, 87,701 bytes) | `1c08cac29d88154c7b08dbbf00dde74b5ce364efa2b0e8cfc493ca4ddc7be31f` |
+| `dex.gbnf` (`nl2sh.py grammar`, revision 4, 750 rules, 87,702 bytes) | `84a59186784369ab6285b0dd8dcb51fe85e99ddb0302ca6c9358d275bfa5b94f` |
+| `dex.gbnf`, revision 3, which produced the grammar predictions below | `1c08cac29d88154c7b08dbbf00dde74b5ce364efa2b0e8cfc493ca4ddc7be31f` |
 | `train.jsonl` | `f4a162ba34b5cb393f0cbc9cb6710ac430f97040865d2b560a56ebf9271a0e7e` |
 | `eval.jsonl`, seen | `b772ffa53c9f889064a1919d33852d3292a96577185e83625c9af3babd070829` |
 | `eval-heldout.jsonl` | `1dc04a7c62f4ffd1e5669fcbef7a9fce91ad1525f69f143c66988570f8509ac2` |
@@ -177,14 +186,16 @@ The prediction files are not committed. Superseded: revision 1's grammar (`f550e
 root ::= line "\n"?
 line ::= <radix trie of: var-less body | NAME1=value NAME2=value ... && body>
 value ::= "'" [^'\n]* "'" | "\"" dq* "\"" | safe+ | "<" [a-z0-9] [a-z0-9-]* ">" | "~" ("/" safe*)?
-dq ::= [^\"\\$`\n] | "\\" [\"\\$`]
+dq ::= [^\"\\$`!\n] | "\\" [\"\\$`]
 safe ::= [A-Za-z0-9_./:@%+,=?-]
 ```
 
 - **Lines.** A var-less template accepts only its bare body. A template with variables accepts its own names, in
   its own order, then ` && ` and its body. So every variable the body uses is set.
-- **Values.** Single-quoted text; double-quoted text with no `$` or backtick at all, except escaped as `\$`, `` \` ``,
-  `\"` or `\\`; bare shell-safe words, including `?`; `<placeholders>`; and `~` or `~/path`.
+- **Values.** Single-quoted text; double-quoted text with no `$`, backtick or `!` at all, except `\$`, `` \` ``, `\"`
+  or `\\` escaped; bare shell-safe words, including `?` but not `!`; `<placeholders>`; and `~` or `~/path`.
+  - The bare `<placeholder>` is kept for corpus compatibility. The user replaces it before running (rule 3), and
+    Bash would otherwise parse `<` as a redirect.
   - Shipped data has 47 double-quoted values (9 distinct). None contains a `$` expansion or a backslash escape, so
     no expansion form is allowed.
   - `?` is safe in a bare value because Bash doesn't glob a standalone assignment.
@@ -192,6 +203,7 @@ safe ::= [A-Za-z0-9_./:@%+,=?-]
   - in a bare value: `;`, `&&`, `|`, `*`, `>` or an unbalanced quote, and an empty value;
   - `"$(…)"` and backticks, `"${ cmd; }"` (command substitution in Bash 5.3), `"${|cmd;}"`, an unterminated
     `"${HOME"`, and `"$HOME/x"`;
+  - `"!!"`, `"!-1"`, `!!` and `!-1` (history expansion);
   - wrong or extra variable names, assignments before a var-less body, and a bare body that needs variables.
 - **The trie.** The 1,140 templates give 1,135 distinct bodies. Their lines go into a radix trie so llama.cpp
   tracks a few grammar stacks at a time rather than one per template.
@@ -297,31 +309,41 @@ without evaluating anything: single quotes are literal, and inside double quotes
 - mentioned in the user turn (request plus context lines), with case kept.
 
 Matching rules:
-- **Paths, URLs and dotted names** (anything containing `.`, `/` or `:`) must end where a literal in the request
-  ends. `sales.parquet` is not in `sales.parquet.bak`, and a URL cut before `?sig=…` is not in the full URL. They
-  may start after a `/`, so a key that ends an `s3://` URL counts.
+- **Paths, URLs and dotted names** (anything containing `.`, `/` or `:`) must be complete literals of the request.
+  - `sales.parquet` is not in `sales.parquet.bak`, and `logs/app.log` is not in `/var/logs/app.log`.
+  - A URL cut before `?sig=…` or `;v=1` is not in the full URL.
+  - Only a URL-key field may be the tail of a longer literal after a `/`. A URL-key field is a variable that follows
+    a `/` inside a `scheme://` word of its template's body, such as KEY in `"s3://$BUCKET/$KEY"`. These are DEST,
+    HANDLE, KAFKA_VERSION, KEY, PREFIX, SRC and VERSION, each only in the templates where they appear that way.
 - **Plain words** must be whole tokens. `scheduler` is in `scheduler.sql_alchemy_conn`; `prod` is not in
   `production`.
-- **Case folding** applies only to enum fields: variables whose default and samples are all upper-case enum words
-  in some template (STATE, STATUS, DATABASE, ROLE, SCHEMA, WAREHOUSE, VAR_KEY). There `FAILED` matches "failed",
-  but `FILE=README` doesn't match "readme".
+- **Case folding** applies only to enum fields of the template whose body the answer matches. An enum field is a
+  variable whose default and samples are all upper-case enum words. A body several templates share keeps only the
+  enum fields they all agree on.
+  - `FAILED` matches "failed" in the emr steps template.
+  - `DATABASE=ANALYTICS` folds only in a template whose DATABASE is an enum, never in one whose DATABASE takes
+    ordinary names.
+  - `FILE=README` never matches "readme".
 - **Values with a placeholder inside:** each word outside the placeholders, in any script, must be mentioned.
 
 | Slice | Answers | Template-body answers | Values | Invented values (rows) |
 | --- | --- | --- | --- | --- |
 | held-out | references | 128/128 | 193 | 0 (0) |
 | held-out | baseline | 95/128 | 131 | 7 (6) |
-| held-out | grammar | 128/128 | 192 | 19 (17) |
+| held-out | grammar | 128/128 | 192 | 20 (17) |
 | seen | references | 228/228 | 345 | 183 (122) |
 | seen | baseline | 170/228 | 234 | 129 (89) |
 | seen | grammar | 227/228 | 324 | 179 (123) |
-| held-out | fallback | 128/128 | 193 | 19 (17) |
+| held-out | fallback | 128/128 | 193 | 20 (17) |
 | seen | fallback | 227/228 | 324 | 179 (123) |
 
 - **Same rows, same counts.** On the rows that are template bodies in both runs, the grammar invents exactly as many
   values as the baseline: 7 on 95 held-out rows, 129 on 170 seen rows. The larger totals come from rows the grammar
   turned into template bodies.
 - **Held-out references** score 0, as the held-out audit requires.
+- **Revision 4 change.** The held-out grammar and fallback counts went from 19 to 20. In
+  `aws s3api get-object --key "$KEY"`, the value `KEY=exports/orders_2025-06.csv` is the tail of the request's
+  `s3://` URL. That body has no `scheme://` word, so its KEY is not a URL-key field and the tail no longer counts.
 - **Seen references** score 183, the made-up-default problem from `placeholder-defaults.md`.
 
 ## Confidence signals
