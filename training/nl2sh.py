@@ -2890,12 +2890,13 @@ def predict(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------------------------------------- grammar
 # An answer is one template line: a var-less template's bare body, or its own assignments in template order
 # (`NAME=value ... && `) then its body, so every variable the body uses is set. Values take the forms quote()
-# writes: single quotes, double quotes without command substitution, shell-safe bare words, <placeholders> and ~/.
+# writes: single quotes, double quotes with no expansion at all (no shipped value has one), shell-safe bare words
+# (`?` included: Bash doesn't glob a standalone assignment), <placeholders> and ~/.
 # A trailing newline is allowed so the server's "\n" stop string, not the grammar, ends a line.
 GRAMMAR_HEAD = r"""root ::= line "\n"?
 value ::= "'" [^'\n]* "'" | "\"" dq* "\"" | safe+ | "<" [a-z0-9] [a-z0-9-]* ">" | "~" ("/" safe*)?
-dq ::= [^\"\\$`\n] | "\\" [\"\\$`] | "$" [A-Za-z_{]
-safe ::= [A-Za-z0-9_./:@%+,=-]
+dq ::= [^\"\\$`\n] | "\\" [\"\\$`]
+safe ::= [A-Za-z0-9_./:@%+,=?-]
 """
 _GBNF_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
 VALUE_SLOT = "\x00"  # stands for one value inside a template line while the trie is built
@@ -3207,10 +3208,13 @@ def classify(args: argparse.Namespace) -> int:
     for path in args.predictions or []:
         preds = {json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(path).open()}
         for label, gold in golds.items():
+            if not gold.keys() & preds.keys():
+                continue  # the file doesn't predict this slice
             others = {u for other, g in golds.items() if other != label for u in g}
+            # a slice the file predicts in part is scored on the rows it has; score_predictions warns about the rest
             outcomes = score_predictions(Path(path), gold, eval_path=DATA / EVAL_SLICES[label], output=StringIO(),
-                                         ignore=others)
-            users = list(gold)
+                                         ignore=others, allow_partial=True)
+            users = [u for u in gold if u in outcomes]
             wrong = [not outcomes[u][1] for u in users]
             p1 = [ranked[label][u][0][1] for u in users]
             agree = [bodies.get(ranked[label][u][0][0]) == parse_line(preds[u])[1] for u in users]
@@ -3232,38 +3236,52 @@ def classify(args: argparse.Namespace) -> int:
 CONVENTIONAL_VALUE = re.compile(r"\d+(?:\.\d+)*|default|DEFAULT|(?:https?://)?(?:localhost|127\.0\.0\.1)(?::\d+)?/?")
 
 
+def shell_value(raw: str) -> str:
+    """A value as Bash assigns it, decoded without evaluating anything: single quotes are literal, and inside double
+    quotes a backslash escapes only $, `, " and \\."""
+    if raw[:1] == "'" and raw[-1:] == "'" and len(raw) > 1:
+        return raw[1:-1]
+    if raw[:1] == '"' and raw[-1:] == '"' and len(raw) > 1:
+        return re.sub(r'\\([$`"\\])', r"\1", raw[1:-1])
+    return re.sub(r"\\(.)", r"\1", raw)
+
+
 def assignment_values(line: str) -> dict[str, str]:
     """The leading assignments' values as the shell reads them: quotes removed and escapes decoded."""
     m = re.match(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&", line.strip())
-    out = {}
-    for name, raw in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})", m.group(1) if m else ""):
-        try:
-            out[name] = "".join(shlex.split(raw))
-        except ValueError:
-            out[name] = raw
-    return out
+    return {name: shell_value(raw) for name, raw in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})", m.group(1) if m else "")}
 
 
-def mentions(text: str, value: str) -> bool:
-    """Whether `value` appears in `text` as a whole token, with case kept (paths and identifiers are case
-    sensitive). An upper-case enum value (FAILED, MAX_VALUE) may appear in any case, with spaces for underscores."""
-    edge = r"(?![\w-])"  # prod is not in production; '.', '/' and ':' separate tokens (scheduler.sql_alchemy_conn)
-    if re.search(rf"(?<![\w-]){re.escape(value)}{edge}", text):
+def enum_fields(tools: dict[str, dict[str, Any]]) -> frozenset[str]:
+    """Variables whose default and samples are all upper-case enum words (STATE=FAILED), in some template."""
+    return frozenset(v["name"] for cfg in tools.values() for t in cfg.get("templates") or [] for v in t.get("vars") or []
+                     if all(ENUM.match(str(x)) for x in [v.get("default"), *(v.get("samples") or [])]))
+
+
+def mentions(text: str, value: str, *, fold: bool = False) -> bool:
+    """Whether `value` appears in `text` as a whole token, case kept. A path, URL or dotted name must end where a
+    literal ends (sales.parquet is not in sales.parquet.bak, a cut URL is not in the full one); a plain word may
+    be one part of a dotted name (scheduler in scheduler.sql_alchemy_conn) but not of a longer word (prod is not in
+    production). `fold` (enum fields only) ignores case and reads _ as a space."""
+    if re.search(r"[./:]", value):
+        # it may start after a '/' (a key that ends an s3:// URL) but must end where the request's literal ends
+        return bool(re.search(rf"(?<![^\s'\"(<\[/]){re.escape(value)}(?=$|[\s'\")>\],;]|[.,;:!?](?:\s|$))", text))
+    if re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", text):
         return True
     words = re.escape(value.replace("_", " ")).replace(r"\ ", r"[\s_]")
-    return bool(ENUM.match(value)) and bool(re.search(rf"(?<![\w-]){words}{edge}", text, re.I))
+    return fold and bool(re.search(rf"(?<![\w-]){words}(?![\w-])", text, re.I))
 
 
-def invented_values(prediction: str, user: str) -> list[str]:
-    """Assignment names whose value the user turn (request and context lines) doesn't mention as a token, that
-    aren't a <placeholder> or a conventional default. In a value with a placeholder inside, each word outside the
-    placeholders must be mentioned."""
+def invented_values(prediction: str, user: str, enums: Collection[str] = ()) -> list[str]:
+    """Assignment names whose value the user turn (request and context lines) doesn't mention, that aren't a
+    <placeholder> or a conventional default. Only the `enums` fields match regardless of case. In a value with a
+    placeholder inside, each word (any script) outside the placeholders must be mentioned."""
     out = []
     for name, value in assignment_values(prediction).items():
-        if not value or CONVENTIONAL_VALUE.fullmatch(value) or mentions(user, value):
+        if not value or CONVENTIONAL_VALUE.fullmatch(value) or mentions(user, value, fold=name in enums):
             continue
         rest = re.sub(r"<[^<>]*>", " ", value)
-        if rest != value and all(w.isdigit() or mentions(user, w) for w in re.findall(r"[A-Za-z0-9]+", rest)):
+        if rest != value and all(w.isdigit() or mentions(user, w) for w in re.findall(r"[^\W_]+", rest)):
             continue
         out.append(name)
     return out
@@ -3271,7 +3289,8 @@ def invented_values(prediction: str, user: str) -> list[str]:
 
 def value_check(args: argparse.Namespace) -> int:
     """Count invented assignment values in predictions whose body is a template body, per eval slice."""
-    bodies = template_bodies(load_tools())
+    tools = load_tools()
+    bodies, enums = template_bodies(tools), enum_fields(tools)
     slices = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items()}
     for path in args.predictions:
         rows = ([{"user": u, "prediction": g["messages"][2]["content"]} for s in slices.values() for u, g in s.items()]
@@ -3281,7 +3300,7 @@ def value_check(args: argparse.Namespace) -> int:
             if not mine:
                 continue
             templated = [r for r in mine if parse_line(r["prediction"])[1] in bodies]
-            found = [(r, invented_values(r["prediction"], r["user"])) for r in templated]
+            found = [(r, invented_values(r["prediction"], r["user"], enums)) for r in templated]
             names = Counter(n for _, ns in found for n in ns)
             print(f"{path} {label}: template bodies {len(templated)}/{len(mine)}  values "
                   f"{sum(len(parse_line(r['prediction'])[0]) for r in templated)}  invented {sum(names.values())} "

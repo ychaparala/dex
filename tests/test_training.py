@@ -2548,6 +2548,7 @@ def test_grammar_accepts_template_lines_only() -> None:
         (("F",), 'jq -r "$F"'),
         (("F", "Q", "N"), 'jq -r "$F" | head'),
         ((), 'echo "a\\"b" [x]'),
+        (("URL", "FILE"), 'curl -sS --fail -T "$FILE" "$URL"'),
     ]
     rules = nl2sh.parse_gbnf(nl2sh.grammar(lines))
     for line in [
@@ -2557,7 +2558,10 @@ def test_grammar_accepts_template_lines_only() -> None:
         'F=a && jq -r "$F"\n',
         'echo "a\\"b" [x]',
         'F=~/x && jq -r "$F"',
-        'F="$HOME/my dir" && jq -r "$F"',
+        'F="a\\$b \\`c\\` \\"d\\" e\\\\" && jq -r "$F"',
+        # the held-out loss row's signed URL: Bash keeps ? literally in a standalone assignment
+        "URL=https://storage.example.com/bucket/export.parquet?sig=abc123 FILE=export.parquet"
+        ' && curl -sS --fail -T "$FILE" "$URL"',
         "F='' && jq -r \"$F\"",
     ]:
         assert nl2sh.gbnf_accepts(rules, line), line
@@ -2573,6 +2577,12 @@ def test_grammar_accepts_template_lines_only() -> None:
         'F=x|y && jq -r "$F"',
         'F="$(id)" && jq -r "$F"',
         'F=`id` && jq -r "$F"',
+        'F="${ printf marker; }" && jq -r "$F"',  # command substitution in Bash 5.3
+        'F="${|cmd;}" && jq -r "$F"',
+        'F="${HOME" && jq -r "$F"',
+        'F="$HOME/x" && jq -r "$F"',  # no shipped value expands anything
+        'F=x* && jq -r "$F"',
+        'F=x>y && jq -r "$F"',
         'F= && jq -r "$F"',
         'F=a&& jq -r "$F"',
         "jq",
@@ -2715,7 +2725,7 @@ def test_auroc_and_flags() -> None:
         ("URL=http://127.0.0.1:8080/ && curl", []),
         ("SRC='s3://<bucket>/2026/' && aws", []),
         ("SRC='s3://<bucket>/jobs/etl.py' && aws", ["SRC"]),
-        ("STATE=FAILED && aws", []),  # an enum value written out in lower case
+        ("STATE=FAILED && aws", []),  # an enum field written out in lower case
         ("STATE=RUNNING && aws", ["STATE"]),
         ('Q="say \\"hi\\"" && psql', []),  # escapes decoded before matching
         ("Q='' && psql", []),
@@ -2727,7 +2737,43 @@ def test_invented_values(prediction: str, invented: list[str]) -> None:
         "Kubernetes namespace is data\n\n<request>\nfirst 10 rows of sales.parquet from production "
     )
     user += 'in s3 2026, failed steps, say "hi"\n</request>'
-    assert nl2sh.invented_values(prediction, user) == invented
+    assert nl2sh.invented_values(prediction, user, {"STATE"}) == invented
+
+
+@pytest.mark.parametrize(
+    ("prediction", "invented"),
+    [
+        ("FILE=sales.parquet.bak && x", []),
+        ("FILE=sales.parquet && x", ["FILE"]),  # not a complete literal of the request
+        ("URL=https://h.example.com/b/export.parquet?sig=abc123 && x", []),
+        ("URL=https://h.example.com/b/export.parquet && x", ["URL"]),  # a cut URL
+        ("KEY=b/export.parquet?sig=abc123 && x", []),  # the tail of the URL
+        ("FILE=readme && x", []),
+        ("FILE=README && x", ["FILE"]),  # FILE is no enum field: case kept
+        ("STATE=README && x", []),  # STATE is: case folded
+        ("DIR='<root>/données' && x", []),
+        ("DIR='<root>/donnees' && x", ["DIR"]),
+        ("DIR='<root>/é' && x", ["DIR"]),  # a non-ASCII word outside the placeholder counts
+        ('Q="cost \\$5 \\`x\\`" && x', []),  # Bash double-quote escapes decoded
+        ('Q="cost \\$6" && x', ["Q"]),
+    ],
+)
+def test_invented_values_literals_case_and_escapes(prediction: str, invented: list[str]) -> None:
+    user = (
+        "<request>\nupload sales.parquet.bak to https://h.example.com/b/export.parquet?sig=abc123, "
+    )
+    user += "see readme, données, cost $5 `x`\n</request>"
+    assert nl2sh.invented_values(prediction, user, {"STATE"}) == invented
+
+
+def test_shell_value_decodes_without_evaluating() -> None:
+    assert nl2sh.shell_value('"a\\$b\\`c\\"d\\\\e\\n$(id)"') == 'a$b`c"d\\e\\n$(id)'
+    assert nl2sh.shell_value("'a\\$b'") == "a\\$b"
+    assert nl2sh.shell_value("a\\?b") == "a?b"
+    assert nl2sh.enum_fields({"t": {"templates": [{"vars": [
+        {"name": "STATE", "default": "FAILED", "samples": ["RUNNING"]},
+        {"name": "FILE", "default": "README", "samples": ["data.csv"]},
+    ]}]}}) == {"STATE"}  # fmt: skip
 
 
 def test_classify_and_values_report(
@@ -2775,6 +2821,15 @@ def test_classify_and_values_report(
     out = capsys.readouterr().out
     assert "references heldout: template bodies 4/4" in out
     assert "invented 0 in 0 rows" in out
+    # part of the held-out slice only: that slice is scored and its missing rows reported
+    partial = tmp_path / "heldout-only.jsonl"
+    partial.write_text("".join(line + "\n" for line in Path(base).read_text().splitlines()[4:]))
+    args = argparse.Namespace(epochs=1, threshold=0.5, predictions=[str(partial)], baseline=None)
+    assert nl2sh.classify(args) == 0
+    captured = capsys.readouterr()
+    assert "heldout-only.jsonl heldout: wrong=0/3" in captured.out
+    assert "heldout-only.jsonl seen:" not in captured.out
+    assert "incomplete run of eval-heldout.jsonl (3/4 requests matched); 1 missing" in captured.err
     monkeypatch.setattr(sys, "argv", ["nl2sh.py", "classify", "--baseline", base])
     with pytest.raises(SystemExit):
         nl2sh.main()
