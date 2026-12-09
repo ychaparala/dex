@@ -47,3 +47,5 @@ Bump `__version__` in `src/dex/__init__.py` and `version` in `pyproject.toml`, r
 workflow syncs with `--locked`, so a stale lockfile fails it) and merge that. Then tag the merge
 commit and push the tag (`git tag v0.1.0 && git push origin v0.1.0`): the release workflow checks the tag matches
 both versions, runs the tests and publishes to PyPI through trusted publishing.
+
+dex-cli and dex-model share major.minor; see [Pin it in dex-cli](docs/releasing-the-model.md#pin-it-in-dex-cli).

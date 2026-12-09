@@ -68,7 +68,7 @@ anywhere. The `release-model` workflow (`.github/workflows/release-model.yml`) r
 2. Create the GitHub Release `model-v<version>` and attach every wheel to it. The `model-` prefix keeps the tag out
    of the dex-cli release workflow's `v*` filter.
 3. Run the workflow with the version (Actions, release-model, Run workflow, or
-   `gh workflow run release-model.yml -f version=0.1.1`).
+   `gh workflow run release-model.yml -f version=0.2.0`).
 
 It downloads the release's `.whl` assets, fails unless they are exactly the files in the hashes file with matching
 SHA-256 and each under 100 MiB, then publishes the parts first and `dex-model` last, so `dex-model` never points at a
@@ -122,15 +122,19 @@ The model and the prompt are trained together, so dex-cli pins one exact version
 
 Then `uv lock`, and release dex-cli as in CONTRIBUTING.md.
 
+dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X.Y.w exactly. Patch numbers may
+differ, so a dex-cli-only fix ships as a new dex-cli patch on the same pin and never makes users download the model
+again (dex-cli 0.1.2 pins dex-model 0.1.0).
+
 ## Updating the model
 
 A new model must pass the release gate first (see [The release model](#the-release-model)), then ships as a new
-`dex-model` version (and the same version of every part), uploaded as above, plus a dex-cli
-release that bumps the pin. Part file names carry the version, so a half-finished upgrade fails loudly ("more than one
-model" or "part k is missing") instead of loading mixed parts, and the warm process restarts on the new model (its
-socket key includes the model path and inode). If a new version has fewer parts, or moves to `--single`, the old
-`dex-model-k` packages stay installed but unused; the release notes should say `pip uninstall dex-model-k` frees the
-space.
+`dex-model` version (and the same version of every part), uploaded as above, plus a dex-cli release that bumps the pin.
+A new model bumps the minor (or major) of both, so the next retrained model ships as dex-model 0.2.0 with dex-cli 0.2.0.
+Part file names carry the version, so a half-finished upgrade fails loudly ("more than one model" or "part k is
+missing") instead of loading mixed parts, and the warm process restarts on the new model (its socket key includes the
+model path and inode). If a new version has fewer parts, or moves to `--single`, the old `dex-model-k` packages stay
+installed but unused; the release notes should say `pip uninstall dex-model-k` frees the space.
 
 ## Rollback
 
