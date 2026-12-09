@@ -332,3 +332,21 @@ A reviewer with a fresh context read only the note `missing-openmp-runtime.md`, 
 | OM4 | The os-release read's scope should be explicit for rule 5. | Fixed: read as data for one stderr line only, no subprocess, never model context, no success-path work. |
 | OM5 | Quote handling, `ID_LIKE` order and the unreadable-file case were unspecified. | Fixed: bare or matching-quoted values; exact `ID`, then `ID_LIKE` tokens in file order; `/usr/lib/os-release` only on `FileNotFoundError`; other errors give the generic hint; all tested. |
 | OM6 | The reviewer argues for alternative 2 (generic hint only), which doesn't depend on distro ancestry, the package manager or `sudo`. | Declined: the maintainer asked for a distro-specific command. The generic hint remains the fallback for unknown distros and unreadable metadata, and the known misses (Amazon Linux 2, CentOS 7 `yum`) are recorded as shortcuts. |
+## Review of unknown-template-warning
+
+A reviewer with a fresh context read only the note `unknown-template-warning.md`, `AGENTS.md`, the Stage 0 report
+(`training/results/template-grammar-stage0.md`, #77), `known-flags.md`, and the code it names (`cli.py`,
+`parse.py`, `safety.py`, `pyproject.toml`, `releasing-the-model.md`, and the template-body parts of `nl2sh.py`).
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| UT1 | Blocking: `Answer.assigned` holds deduplicated names from anywhere in the line, so the head can't be found from it, and a plain split at ` && ` breaks on quoted `&&`. The measurement used `parse_line` in `nl2sh.py`, which treats `export` and lowercase heads as no head. | Fixed: the note specifies a port of `parse_line`'s rule onto `parse.py`'s shlex tokenizing, with a test that pins dex's split against the training tool's on every answer. |
+| UT2 | The numbers were measured against the `62a96d7` body set, but the shipped list comes from the model's training commit `3043611`. | Fixed: the signal is recomputed against the `3043611` set and the note's table uses those numbers. |
+| UT3 | `known-flags.md` proposes exit 3 for its warning; this note keeps 0. | Fixed: the note keeps 0 and asks the maintainer to settle one convention before either ships. |
+| UT4 | "About 60%" overstates seen recall (51%). | Fixed: "51% (seen) to 60% (held-out)". |
+| UT5 | "Flags" was the wrong word for off-template answers. | Fixed. |
+| UT6 | "Four review rounds" doesn't match the report. | Fixed: "four revisions". |
+| UT7 | A module imported next to `install, parse, safety` would load before generation (rule 7), and the under-1-ms claim is unmeasured. | Fixed: lazy import inside the post-parse step, cached per process, and the PR measures the added time on a warm request. |
+| UT8 | The wording overclaims for the correct answers that get flagged. | Fixed: "dex wasn't trained on this exact command; check it before you run it". |
+| UT9 | No explicit side-effects line, and rollback symmetry wasn't stated. | Fixed: both added. |
+| UT10 | Everything else verified: numbers, the exact pin, packaging beside `installs.json`, the `DEX_MODEL` skip, rules 1, 2, 4, 8, 9 and 10. | No action. |
