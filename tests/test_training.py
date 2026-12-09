@@ -2540,3 +2540,164 @@ def test_check_predictions_parses_without_running(
     assert "unchecked-substitution=1" in out
     assert "FAIL t jq-compile" in out
     assert not list(tmp_path.glob("pwned*"))
+
+
+def test_grammar_accepts_template_lines_only() -> None:
+    bodies = ["jq --version", 'jq -r "$F"', 'jq -r "$F" | head', 'echo "a\\"b" [x]']
+    rules = nl2sh.parse_gbnf(nl2sh.grammar(bodies))
+    for line in [
+        "jq --version",
+        'F=a.json && jq -r "$F"',
+        'F=\'a b\' Q="x\\"y" N=<n> && jq -r "$F" | head',
+        'jq -r "$F"\n',
+        'echo "a\\"b" [x]',
+    ]:
+        assert nl2sh.gbnf_accepts(rules, line), line
+    for line in [
+        "jq --verbose",
+        'F=a && jq -r "$F" --raw',
+        "f=a && jq --version",
+        "F=a&& jq --version",
+        "F= && jq --version",
+        "jq",
+        "",
+    ]:
+        assert not nl2sh.gbnf_accepts(rules, line), line
+    plus = nl2sh.parse_gbnf('root ::= [a-c]+ "-" ([^0-9] | "9")?')
+    assert nl2sh.gbnf_accepts(plus, "abc-") and nl2sh.gbnf_accepts(plus, "a-9")
+    assert not nl2sh.gbnf_accepts(plus, "-") and not nl2sh.gbnf_accepts(plus, "d-")
+    with pytest.raises(ValueError, match="unsupported"):
+        nl2sh.parse_gbnf("root ::= {")
+    with pytest.raises(ValueError, match="not a GBNF rule"):
+        nl2sh.parse_gbnf("root = x")
+
+
+def test_grammar_accepts_every_shipped_answer(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "dex.gbnf"
+    assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
+    assert "accepts 10765/10765 answers" in capsys.readouterr().out
+    rules = nl2sh.parse_gbnf(out.read_text())
+    answers = [
+        json.loads(line)["messages"][2]["content"]
+        for name in ("train.jsonl", "eval.jsonl")
+        for line in (TRAINING / "data" / name).read_text().splitlines()
+    ]
+    # var-less templates ship as a bare body, with no `VAR=value && ` prefix
+    bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
+    assert len(bare) == 1878 + 40 and "dbt docs generate" in bare
+    assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
+
+
+def test_predict_sends_the_grammar_only_when_asked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bodies: list[dict[str, Any]] = []
+
+    class Reply:
+        def __enter__(self) -> Reply:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def read(self) -> bytes:
+            return json.dumps({"choices": [{"message": {"content": "ls"}}]}).encode()
+
+    def urlopen(request: Any, timeout: int) -> Reply:
+        bodies.append(json.loads(request.data))
+        return Reply()
+
+    monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
+    gbnf = tmp_path / "g.gbnf"
+    gbnf.write_text('root ::= "ls"\n')
+    for grammar in (None, str(gbnf)):
+        nl2sh.predict(argparse.Namespace(endpoint="http://127.0.0.1:1/v1", model="local",
+                                         out=tmp_path / "p.jsonl", grammar=grammar))  # fmt: skip
+    half = len(bodies) // 2
+    assert all("grammar" not in b for b in bodies[:half])
+    assert all(b["grammar"] == 'root ::= "ls"\n' for b in bodies[half:])
+
+
+def test_template_classifier_learns_and_ranks() -> None:
+    examples = [
+        ("list my s3 buckets", "s3.ls"),
+        ("show all buckets in s3", "s3.ls"),
+        ("what buckets do i have", "s3.ls"),
+        ("pretty print data.json", "jq.pretty"),
+        ("format this json file", "jq.pretty"),
+        ("indent the json nicely", "jq.pretty"),
+        ("run dbt models", "dbt.run"),
+        ("dbt run everything", "dbt.run"),
+    ]
+    model = nl2sh.TemplateClassifier(examples, epochs=5)
+    assert all(model.rank(text)[0][0] == label for text, label in examples)
+    ranked = model.rank("list buckets")
+    assert ranked[0][0] == "s3.ls" and len(ranked) == 3
+    assert abs(sum(p for _, p in ranked) - 1) < 1e-9 and ranked[0][1] > ranked[1][1]
+    assert nl2sh.request_of("ctx line\n\n<request>\nhi there\n</request>") == "hi there"
+    assert nl2sh.text_features("A b") == nl2sh.text_features("a  B")
+
+
+def test_auroc_and_flags() -> None:
+    assert nl2sh.auroc([3, 2, 1, 0], [True, True, False, False]) == 1.0
+    assert nl2sh.auroc([1, 1], [True, False]) == 0.5
+    assert nl2sh.math.isnan(nl2sh.auroc([1], [True]))
+    line = nl2sh.flag_report("x", [1.0, 0.0, 1.0], [True, False, False], [True, False, True])
+    assert "AUROC=0.750  flagged=2  precision=1/2  recall=1/1" in line
+
+
+@pytest.mark.parametrize(
+    ("prediction", "invented"),
+    [
+        ("FILE=sales.parquet LIMIT=10 && duckdb", []),
+        ("FILE=orders.parquet && duckdb", ["FILE"]),
+        ("TOPIC=<topic> HOST=localhost:9092 P=default V=1.2 && kcat", []),
+        ("URL=http://127.0.0.1:8080/ && curl", []),
+        ("SRC='s3://<bucket>/2026/' && aws", []),
+        ("SRC='s3://<bucket>/jobs/etl.py' && aws", ["SRC"]),
+        ("NS=prod && kubectl", []),  # from the context line
+        ("Q='' && psql", []),
+        ("ls", []),
+    ],
+)
+def test_invented_values(prediction: str, invented: list[str]) -> None:
+    user = "Kubernetes namespace is prod\n\n<request>\nfirst 10 rows of Sales.parquet in s3 2026\n"
+    user += "</request>"
+    assert nl2sh.invented_values(prediction, user) == invented
+
+
+def test_classify_and_values_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def rows(name: str, n: int) -> list[dict[str, Any]]:
+        lines = (TRAINING / "data" / name).read_text().splitlines()
+        return [json.loads(line) for line in lines[:n]]
+
+    seen, heldout = rows("eval.jsonl", 3), rows("eval-heldout.jsonl", 4)
+    train = rows("train.jsonl", 40) + seen + heldout
+    files = {"train.jsonl": train, "eval.jsonl": seen, "eval-heldout.jsonl": heldout}
+    for name, data in files.items():
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in data))
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+
+    def predictions(name: str, wrong: int) -> str:
+        path = tmp_path / name
+        answers = [r["messages"][2]["content"] for r in seen + heldout]
+        answers[:wrong] = ["X=invented && ls"] * wrong
+        path.write_text("".join(
+            json.dumps({"user": r["messages"][1]["content"], "prediction": a}) + "\n"
+            for r, a in zip(seen + heldout, answers, strict=True)))  # fmt: skip
+        return str(path)
+
+    base, constrained = predictions("base.jsonl", 0), predictions("grammar.jsonl", 1)
+    args = argparse.Namespace(epochs=3, threshold=0.5, predictions=[constrained], baseline=base)
+    assert nl2sh.classify(args) == 0
+    out = capsys.readouterr().out
+    assert "heldout: n=4  top1=1.000" in out
+    assert "held-out: wrong=0/4" in out and "(c) grammar overrode" in out
+    assert nl2sh.value_check(argparse.Namespace(predictions=["references", constrained])) == 0
+    out = capsys.readouterr().out
+    assert "references heldout: template bodies 4/4" in out
+    assert "invented 0 in 0 rows" in out

@@ -17,6 +17,10 @@ python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.js
 python nl2sh.py score predictions.jsonl
 python nl2sh.py score q4.jsonl --compare q8.jsonl
 python nl2sh.py check-predictions predictions.jsonl   # does each prediction parse on bash and its CLI?
+python nl2sh.py grammar --out dex.gbnf                # GBNF of the template bodies; checks it accepts every answer
+python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --grammar dex.gbnf   # constrain decoding to it
+python nl2sh.py classify --predictions p.jsonl        # template classifier baseline and confidence signals
+python nl2sh.py values references p.jsonl             # invented values in answers with a template body
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them
