@@ -17,6 +17,16 @@ if TYPE_CHECKING:
 MODEL_PACKAGE = "dex_model"
 MODEL_FILE = "dex.gguf"
 CONTEXT_TOKENS = 1024
+OS_RELEASE = ("/etc/os-release", "/usr/lib/os-release")
+# shortcut: Amazon Linux 2 and CentOS 7 (ID_LIKE rhel) get dnf though they ship yum, and openSUSE
+# and Alpine get the generic hint; add rows when users of those report the error
+LIBGOMP_INSTALL = {
+    "debian": "apt-get install libgomp1",
+    "ubuntu": "apt-get install libgomp1",
+    "fedora": "dnf install libgomp",
+    "rhel": "dnf install libgomp",
+    "arch": "pacman -S libgomp",
+}
 
 
 class ModelError(Exception):
@@ -173,6 +183,58 @@ def default_threads() -> int:
         return min(len(cores), logical) if cores else logical
 
 
+def _missing_libgomp(message: str) -> bool:
+    """Return whether ``message`` is the Linux loader's "libgomp.so.1 not found" error."""
+    if not sys.platform.startswith("linux"):
+        return False
+    import re  # error path only
+
+    diagnostic = "libgomp.so.1: cannot open shared object file: No such file or directory"
+    return re.search(r"(?<![\w.+-])" + re.escape(diagnostic), message) is not None
+
+
+def _os_release() -> dict[str, str]:
+    """Return the ``KEY=value`` pairs of os-release, or {} if it can't be read.
+
+    The second file is tried only when the first doesn't exist.
+    """
+    for path in OS_RELEASE:
+        try:
+            with open(path, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):  # unreadable, or not UTF-8
+            return {}
+        fields = {}
+        for line in lines:
+            key, sep, value = line.strip().partition("=")
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            elif any(c in value for c in "'\" \t"):
+                continue  # neither bare nor wrapped in matching quotes
+            if sep and key:
+                fields[key] = value
+        return fields
+    return {}
+
+
+def _libgomp_hint() -> str:
+    """Return the message for a missing libgomp.so.1, naming this distro's install command."""
+    fields = _os_release()
+    for name in (fields.get("ID", ""), *fields.get("ID_LIKE", "").split()):
+        if command := LIBGOMP_INSTALL.get(name):
+            sudo = "sudo " if os.geteuid() != 0 else ""
+            return (
+                f"missing system library libgomp.so.1. Run '{sudo}{command}' where dex runs, "
+                "then retry."
+            )
+    return (
+        "missing system library libgomp.so.1. Install the package that provides libgomp.so.1 "
+        "where dex runs, then retry."
+    )
+
+
 class LlamaEngine:
     """A GGUF model loaded with xllamacpp, generating greedily."""
 
@@ -192,6 +254,8 @@ class LlamaEngine:
         try:
             import xllamacpp  # type: ignore[import-untyped]
         except ImportError as e:
+            if _missing_libgomp(str(e)):
+                raise ModelError(_libgomp_hint()) from None
             raise ModelError(f"the inference library isn't installed ({e})") from None
         params = xllamacpp.CommonParams()
         params.model.path = path
