@@ -44,14 +44,14 @@ dex: dex wasn't trained on this exact command; check it before you run it
   regenerate the list at the model's training commit, and record its hash in the release report. Rolling back the
   `dex-model==` pin means a dex-cli release, which brings back the matching list with it.
 - **The check.** After `parse.parse`, split the line into an assignment head and a body with the same rule the
-  measurement used (`parse_line` in `training/nl2sh.py`), ported onto the shlex tokenizing `parse.py` already does.
-  The head is stripped only when every word before the first unquoted `&&` is a bare `NAME=value` word with an
-  upper-case name (`[A-Z][A-Z0-9_]*`). Quotes are
-  respected, so `MSG='a && b' && ...` splits after the quote. Otherwise the whole line is the body: no assignments,
-  `export A=1 && ...`, or a lowercase `file=x && ...`. Pipes and later `&&`s stay in the body, as in the templates.
-  The boundary is not derived from `Answer.assigned`, which holds deduplicated names from anywhere in the line. The
-  body is compared exactly against a `frozenset` read from the file. A test pins dex's split against the training
-  tool's on every train and eval answer.
+  measurement used: `parse.py` uses `parse_line`'s regex from `training/nl2sh.py` verbatim (with its `_VALUE`), and
+  a test pins the copied pattern to the training tool's source. The head is one or more `NAME=value` words with an
+  upper-case name (`[A-Z][A-Z0-9_]*`) and a value that is a single- or double-quoted string or a non-empty unquoted
+  run, each followed by whitespace, then `&&`. So `MSG='a && b' && ...` splits after the quote. Otherwise the whole line
+  is the body: no assignments, `export A=1 && ...`, or a lowercase `file=x && ...`. Pipes and later `&&`s stay in the
+  body, as in the templates. The boundary is not derived from `Answer.assigned`, which holds deduplicated names from
+  anywhere in the line. The body is compared exactly against a `frozenset` read from the file. A test also pins
+  dex's split against the training tool's on every train and eval answer.
 - **Rule 7.** The module that loads the list is imported lazily inside the post-parse step, not with
   `install, parse, safety` before generation. The list is read once per process and cached. The PR measures the
   added time on a warm request.

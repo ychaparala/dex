@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from dex import __version__, cli, client, engine, install
+from dex import __version__, cli, client, engine, install, templates
 from tests.conftest import LIBGOMP, Dirs, FakeEngine, fail_import
 
 
@@ -14,6 +14,20 @@ def installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every CLI counts as installed, and uv's and pipx's folders are on PATH."""
     monkeypatch.setattr(install, "which", lambda name: True)
     monkeypatch.setattr(install, "_on_path", lambda directory: True)
+
+
+SHIPPED_BODIES = templates.bodies
+
+
+@pytest.fixture(autouse=True)
+def no_template_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No unknown-template warning, as with no list shipped; the trained fixture restores it."""
+    monkeypatch.setattr(templates, "bodies", frozenset)
+
+
+@pytest.fixture
+def trained(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(templates, "bodies", SHIPPED_BODIES)
 
 
 @pytest.fixture
@@ -461,3 +475,66 @@ def test_request_path_imports_stay_light(
     loaded = set(lines[-1].split())
     for module in slow:
         assert module not in loaded, module
+
+
+UNTRAINED = "dex: dex wasn't trained on this exact command; check it before you run it\n"
+
+
+@pytest.mark.parametrize(
+    ("line", "warned"),
+    [
+        ('GCS_PATH=gs://b && gcloud storage ls --tree "$GCS_PATH"', True),  # off-template
+        ("abctl version", False),  # a bare template body
+        ("abctl version --json", True),
+        ("abctl  version", True),  # compared exactly
+    ],
+)
+def test_untrained_command(
+    trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any, line: str, warned: bool
+) -> None:
+    answer(monkeypatch, line)
+    assert cli.main(["do", "it"]) == 0
+    out, err = capsys.readouterr()
+    assert out == line + "\n"
+    assert err == (UNTRAINED if warned else "")
+
+
+def test_untrained_on_template_with_values(
+    trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, "MSG='a && b' GCS_PATH=gs://b/x && gcloud storage ls \"$GCS_PATH\"")
+    assert cli.main(["list", "it"]) == 0
+    assert capsys.readouterr().err == ""
+
+
+def test_untrained_quiet_custom_model_or_no_list(
+    trained: None, dirs: Dirs, model: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, "abctl version --json")
+    assert cli.main(["do", "it"]) == 0  # DEX_MODEL is set by the model fixture
+    assert capsys.readouterr().err == ""
+    monkeypatch.delenv("DEX_MODEL")
+    assert cli.main(["-q", "do", "it"]) == 0
+    assert capsys.readouterr().err == ""
+    dirs.write("bad.txt").write_bytes(b"abctl version\n\xff\n")
+    for unreadable in ("missing.txt", "bad.txt", "."):  # absent, not UTF-8, a directory
+        monkeypatch.setattr(templates, "_FILE", str(dirs.home / unreadable))
+        SHIPPED_BODIES.cache_clear()
+        try:
+            assert cli.main(["do", "it"]) == 0
+        finally:
+            SHIPPED_BODIES.cache_clear()
+        assert capsys.readouterr() == ("abctl version --json\n", "")
+
+
+def test_untrained_and_destructive(
+    trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, 'GCS_PATH=gs://b/x && gcloud storage rm -r -q "$GCS_PATH"')
+    assert cli.main(["delete", "it"]) == 3
+    err = capsys.readouterr().err
+    assert "looks destructive" in err
+    assert err.endswith(UNTRAINED)
+    answer(monkeypatch, 'GCS_PATH=gs://b/x && gcloud storage rm -r "$GCS_PATH"')
+    assert cli.main(["delete", "it"]) == 3
+    assert "trained" not in capsys.readouterr().err

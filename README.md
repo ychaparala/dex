@@ -79,6 +79,7 @@ ln -s "$PWD/shell/zsh" "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/dex"   # 
 - Requests with `> | ; ' " #` need quotes on the command line, or the key binding. `*` and `?` are fine.
 - If a command looks destructive (deletes, drops, terminates, overwrites, resets offsets), dex prints it anyway,
   warns on stderr and exits with code 3. Read it before you press Enter.
+- If the command isn't one dex was trained on, dex prints it anyway and warns on stderr: check it before you run it.
 
 ```
 dex [OPTIONS] REQUEST...

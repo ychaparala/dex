@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from dex import parse as parse_module
 from dex.parse import ParseError, clean, parse
 
 DATA = Path(__file__).parent.parent / "training" / "data"
@@ -86,3 +87,26 @@ def test_every_training_answer_parses() -> None:
         for line in (DATA / name).read_text().splitlines():
             answer = json.loads(line)["messages"][2]["content"]
             assert parse(answer).line == answer
+
+
+@pytest.mark.parametrize(
+    ("line", "body"),
+    [
+        ("A=1 B='x y' && cmd \"$A\" | less", 'cmd "$A" | less'),
+        ("ls -la", "ls -la"),
+        ("MSG='a && b' && echo \"$MSG\"", 'echo "$MSG"'),
+        ('MSG="a && b" && echo "$MSG"', 'echo "$MSG"'),
+        ("export A=1 && cmd", "export A=1 && cmd"),
+        ("file=x && cat $file", "file=x && cat $file"),
+        ("A=1 x && cmd", "A=1 x && cmd"),
+        ("A=1&&cmd", "A=1&&cmd"),
+        ("A=1 && b && c", "b && c"),
+        ("cd x && A=1 && cmd", "cd x && A=1 && cmd"),
+        ("&& cmd", "&& cmd"),
+        ("A= && abctl version", "A= && abctl version"),  # an empty value isn't a head
+        ("A=a&&b && abctl version", "abctl version"),  # unquoted && inside a value
+        ("A=\"x\"'y' A=1 && abctl version", "A=\"x\"'y' A=1 && abctl version"),  # joined quotes
+    ],
+)
+def test_body(line: str, body: str) -> None:
+    assert parse_module.body(line) == body

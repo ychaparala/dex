@@ -15,6 +15,9 @@ import re
 import shlex
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?==)")
+# Copied verbatim from training/nl2sh.py (_VALUE and parse_line); a test keeps them equal.
+_VALUE = r"""(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"]\S*)"""
+_HEAD = re.compile(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$")
 _CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f]")
 # Commands that set a variable in the shell itself rather than for one command.
 _DECLARE = frozenset({"export", "declare", "typeset", "readonly", "local", "integer", "float"})
@@ -93,6 +96,17 @@ def assignments(line: str) -> tuple[list[str], bool]:
         else:
             command.append(token)
     return names, runs
+
+
+def body(line: str) -> str:
+    """Return the line without its ``VAR=value ... &&`` head, as the training data splits it.
+
+    This is ``parse_line`` in ``training/nl2sh.py``, with its regex copied verbatim: the
+    head is one or more upper-case ``NAME=value`` words, each followed by whitespace, then
+    ``&&``. Otherwise the whole line is the body.
+    """
+    m = _HEAD.match(line.strip())
+    return m.group(2).strip() if m else line.strip()
 
 
 def parse(text: str, *, truncated: bool = False) -> Answer:
