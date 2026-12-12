@@ -116,7 +116,7 @@ The model and the prompt are trained together, so dex-cli pins one exact version
 ```diff
  dependencies = [
      "xllamacpp>=2026.11.12361",
-+    "dex-model==0.1.0",
++    "dex-model==0.2.0",
  ]
 ```
 
@@ -135,7 +135,7 @@ CONTRIBUTING.md. Rolling the pin back is a dex-cli release too, and it brings ba
 
 dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X.Y.w exactly. Patch numbers may
 differ, so a dex-cli-only fix ships as a new dex-cli patch on the same pin and never makes users download the model
-again (dex-cli 0.1.2 pins dex-model 0.1.0).
+again (dex-cli 0.2.0 pins dex-model 0.2.0).
 
 ## Updating the model
 
