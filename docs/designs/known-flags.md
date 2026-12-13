@@ -1,76 +1,100 @@
-# Known flags: catch flags the CLI doesn't have
+# Known flags: name the flag the CLI doesn't have
 
-Status: draft. Not yet through the design review in `AGENTS.md`, and needs the maintainer's approval before any code.
-Nothing here changes dex's code, the prompt or the training data yet.
+Status: draft, reviewed (see `review_log.md`, findings KF1–KF11). Re-scoped after review as a refinement of the
+shipped unknown-template warning. Recommended for 0.4, not 0.3.0: its own gate fails on today's snapshots (KF3).
+Needs the maintainer's approval before any code. Nothing here changes dex's code, the prompt or the training data.
 
 ## Problem
 
-The model sometimes writes a flag the CLI doesn't have. In run 3a's report:
+The model sometimes writes a flag or subcommand the CLI doesn't have. Since 0.2.0, dex already prints
+`dex wasn't trained on this exact command; check it before you run it` when the body isn't a shipped template body
+(`unknown-template-warning.md`, `cli.py` lines 285–289). Every line this table could flag for the shipped model is
+off-template, so that warning already fires on it. What the user doesn't get is *which* part is wrong.
 
-- `airflow connections delete "$CONN_ID" -c "$CONN_TYPE"`: no `-c` in either pinned Airflow snapshot.
-- `flink stop --job-id`: Flink takes the job ID as a positional argument.
-- `dbt commit --full-refresh --switch`: dbt has no `commit` command.
+Examples from run 3a's report, and whether a table from today's snapshots would name the problem:
 
-The user can't tell such a line from a good one until they run it, and some of these lines change scope rather than
-fail.
+- `airflow connections delete "$CONN_ID" -c "$CONN_TYPE"`: no `-c` in either pinned Airflow snapshot. Named. The
+  report notes that Airflow would reject this line rather than change what it deletes.
+- `flink stop --job-id`: Flink takes the job ID as a positional argument. Not named: flink has no versioned
+  snapshot.
+- `dbt commit --full-refresh --switch`: dbt has no `commit` command. Named as "no such subcommand", but the real
+  fault is the tool (the reference is `snow git fetch`), so the message points at the wrong fix.
 
 ## What the user sees
 
-When a printed command uses a subcommand or flag that dex's shipped table says the tool doesn't have, dex prints
-the command unchanged and adds one line on stderr:
+When the body is off-template **and** the table names a bad subcommand or flag, the specific line replaces the
+generic one, so the user still gets one line:
 
-```
-dex: airflow connections delete has no -c option in airflow 2.10 or 3.4; check the command before running it
+```text
+dex: dex's airflow 2.10.5/3.4.0 table has no -c for connections delete; check it before you run it
+dex: dex's dbt 1.9.11/1.12.7 table has no subcommand commit; check it before you run it
+dex: dex's airflow 2.10.5/3.4.0 table has no -c or --kind for connections delete; check it before you run it
 ```
 
-The exit code is 3, as for other warnings. Commands for tools without a table get no new warning.
+- The versions come from the table, so the line says what dex checked against, not what the user has installed.
+- The exit code is unchanged: 0, or 3 when the destructive check also fires (KF1, the same convention as UT3).
+- `-q` suppresses it. When the body is on-template, nothing is printed, whatever the table says.
+- With `DEX_MODEL` set, the generic line is skipped (its list describes the shipped model), but this line still
+  runs, because the table describes the tools, not the model.
 
 ## Product rules touched
 
-- Rule 2 (the command does only what was asked): untouched. The warning goes to stderr, outside the command.
-- Rule 5 (context is read, never run): dex reads a table that ships with it. It never runs a CLI to learn its flags.
-- Rule 6 (warn, don't block): the command is still printed.
-- Rule 7 (fast startup): the table is loaded only when the command's first word is a tool it covers, and is kept
-  small: subcommand paths and flag names only.
-- Rule 8 (minimal dependencies): standard library only.
-- Rule 10 (model output is untrusted): the check parses the line with the same `shlex` path `parse.py` uses.
+- 2: untouched. The line goes to stderr, outside the command.
+- 5: dex reads a table that ships with it. It never runs a CLI to learn its flags.
+- 6: warn, don't block. The command still prints, and exit 3 keeps its meaning.
+- 7: the module is imported lazily after `parse`, as `templates.py` is, never next to `install, parse, safety`
+  (line 277), and it loads only the table files for the tools the line invokes (KF7). The PR measures a warm
+  request.
+- 8: standard library only.
+- 9: prompt and training format unchanged.
+- 10: the check splits the line as a string with `parse.py`'s tokenizer and never runs it.
 
 ## Design
 
-1. `nl2sh.py flags` reduces each pinned snapshot to `src/dex/flags.json`: for each tool, a map from subcommand path
-   to the union of its flags across pinned versions, plus the versions covered. Today that covers airflow, argo,
-   astro, confluent, databricks, dbt, rpk and part of snow, from 552 KB of snapshot files. Databricks holds most
-   of it, so the table stores each flag once and uses indexes.
-2. After parsing, dex walks each invocation in the line: the binary, then words up to the first option, matched
-   against the table's longest subcommand path. A `--long` or `-x` option missing from that path's set, or a
-   subcommand path the table doesn't know, adds the warning. Values, quoted text, pipes into other tools and
-   `--opt=value` forms are handled as `parse.py` already splits them.
-3. A test renders every training template and requires no warning on any reference command, so the table can't
-   flag dex's own training answers.
-4. Later, extend the table to tools without a pinned parser by generating it offline. For example, AWS from
-   botocore's service models (Apache-2.0) and kubectl and helm from their `--help`.
-
-## Alternatives
-
-1. **Grammar-constrained decoding.** Build a llama.cpp grammar from the table, so the model can't emit an unknown
-   flag at all. That's stronger, but:
-   - A grammar has to describe whole shell lines with free values, pipes and quoting, which is large and fragile.
-   - llama.cpp checks the grammar on every token, which costs decode time that hasn't been measured on the
-     Jetson or Apple Silicon.
-   - A wrong grammar silently forces a different, possibly worse command.
-2. **Regenerate on an unknown flag.** Ban the flag's tokens and generate again. It fixes some lines without the
-   user's help, but doubles latency on exactly those requests and can still land on another wrong flag.
-3. **Post-generation warning (proposed).** No decode cost, no change to the command, honest about what dex knows,
-   and it measures how often unknown flags happen. If the rate is high, alternative 2 can follow, built on the same
-   table.
+1. **Prerequisites (why this is 0.4).** Today's snapshots can't pass the gate. The reviewer's simulation on the
+   shipped bodies flagged 114 of 361 invocations of covered tools: 62 only for short aliases (`cobra_tree` drops
+   `-n`, `-t`, `-g`, `-o`), 32 for `spark-submit` (both spark snapshots are empty) and 20 for `snow` (3.7.1 holds
+   only the root). The confluent snapshot is the logged-out tree, without `api-key`, `environment` or `iam`. So:
+   make `cobra_tree` record short aliases and re-snapshot, and leave spark, snow and confluent out until their
+   snapshots are complete.
+2. **The table.** `nl2sh.py flags` reduces each complete pinned snapshot to one file per tool under
+   `src/dex/flags/`: subcommand paths, the union of their long and short flags across pinned versions, the
+   children of each path, and the versions covered. In the simulation the reduced table was about 166 KB (89 KB of
+   it databricks), and `json.loads` of the databricks part took about 0.75 ms. A test regenerates the files from
+   the snapshots and requires them to match, and the snapshot refresh steps gain a step to rerun it.
+3. **The check.** For each invocation in the line (`cat "$FILE" | snow sql ...` checks `snow`), walk words up to
+   the first option, matched against the longest known subcommand path. Skip the check when an option comes before
+   the subcommand path (`databricks --profile P clusters list`). Flag a leftover word only when the matched path
+   has children and the word isn't one of them; otherwise it's a positional. Paths at depth 3 are open, because the
+   snapshot stops there. Split `--opt=value` at the first `=`, and skip clusters like `-xvf`.
+4. **Runs only off-template.** The table is consulted only when `templates.unknown(body)` is true, so it can't add
+   a warning to an answer the generic check passes.
 
 ## Gate
 
-- No warning on any training, seen-eval or held-out reference command.
-- On run 3a's held-out predictions, report how many lines it flags and how many of those are wrong. The warning
-  ships only if flagged lines are wrong far more often than unflagged ones.
+- No hit on any training, seen-eval or held-out reference command. The check isn't consulted on-template, but a
+  test runs it on every reference to keep the table honest.
+- On run 6's predictions, report how many off-template lines it names a bad flag or subcommand for, and how many of
+  those are wrong, next to the generic warning's precision (94% in Stage 0). Ship if its precision on the lines it
+  names is at least the generic warning's.
 - The startup test (rule 7) still passes, and a warm request for a covered tool takes under 2 ms more.
 
-## Not yet measured
+## Alternatives
 
-The table's size after reduction, and the warning's hit rate on real predictions.
+1. **The shipped unknown-template warning alone.** Covers every template with one file and no per-tool tables, and
+   already fires on every line this table could name for the shipped model. It can't say what is wrong. This is
+   the strongest alternative, and it's what 0.3.0 ships if this note waits for 0.4.
+2. **Grammar-constrained decoding** from the table. Stronger, but a grammar for whole shell lines with free values
+   is large and fragile, costs decode time not measured on the Jetson or Apple Silicon, and can silently force a
+   worse command. Stage 0's template grammar is being re-measured separately (WI-10).
+3. **Regenerate on an unknown flag.** Fixes some lines without the user, but doubles latency on exactly those
+   requests and can land on another wrong flag.
+4. **A standalone warning with exit 3** (the first draft). Declined: exit 3 means "looks destructive" in `--help`,
+   and a second line beside the generic one would repeat it.
+
+## Known limits
+
+- The union across pinned versions can call a flag missing for a user on an older or newer version, or pass a flag
+  their version lacks. The message names the versions checked.
+- Tools without a complete snapshot get only the generic warning.
+- A wrong tool (the `dbt commit` case) gets a message about the subcommand, not the tool.
