@@ -52,6 +52,30 @@ def test_keeps_a_stray_value_assignment_a_default_reads(op: str) -> None:
     assert removed == ['"$OVERWRITE"']
 
 
+@pytest.mark.parametrize(
+    "value", ['"dbfs:/${#OVERWRITE}"', '"dbfs:/${OVERWRITE[0]}"', '"dbfs:/${X:-${#OVERWRITE}}"']
+)
+def test_keeps_a_stray_value_assignment_any_word_names(value: str) -> None:
+    head = f"LOCAL_DIR=./fixtures REMOTE_PATH={value} OVERWRITE=true"
+    assert deletes.fix(f'{head} && {UPLOAD} "$OVERWRITE"') == (
+        f"{head} && {UPLOAD}",
+        ['"$OVERWRITE"'],
+    )
+
+
+def test_keeps_a_stray_value_assignment_an_indirect_read_names() -> None:
+    head = 'DIR="${!OVERWRITE}" BUCKET=b PREFIX=p OVERWRITE=PREFIX'
+    sync = 'aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete'
+    assert deletes.fix(f'{head} && {sync} "$OVERWRITE"') == (f"{head} && {sync}", ['"$OVERWRITE"'])
+
+
+@pytest.mark.parametrize("value", ['"dbfs:/$OVERWRITE2"', '"dbfs:/${OVERWRITE_X}"'])
+def test_drops_a_stray_value_assignment_only_a_longer_name_shares(value: str) -> None:
+    head = f"LOCAL_DIR=./fixtures REMOTE_PATH={value}"
+    new, removed = deletes.fix(f'{head} OVERWRITE=true && {UPLOAD} "$OVERWRITE"')
+    assert (new, removed) == (f"{head} && {UPLOAD}", ['"$OVERWRITE"', "OVERWRITE=true"])
+
+
 def test_keeps_a_stray_value_assignment_a_default_reads_in_a_sync() -> None:
     head = 'DIR="${OVERWRITE:-./src}" BUCKET=b PREFIX=p OVERWRITE=true'
     sync = 'aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete'
