@@ -395,3 +395,26 @@ reader's claims on that branch.
 
 The reviewer found no product-rule violation and agreed with recommending exit 0. The exit-code convention (UT3)
 is still the maintainer's call.
+
+## Review of preference-pairs
+
+A reviewer with a fresh context read only the note `preference-pairs.md`, `AGENTS.md`, and the code and files it
+names (`nl2sh.py`, `finetune.py` and its README, `pyproject.toml`, `uv.lock`, `release-23c610f.md`,
+`release-23c610f-seeds.md`), against the maintainer's eval-hygiene rules and rules 9 and 10.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| PP1 | Blocking: one with/without pair can't show a loss; three SFT seeds already differ by up to 4.69 pp. | Fixed: three seeds each with and without DPO, Wilson intervals per slice, a held-out semantic lower-bound floor the maintainer picks before the run, and exact McNemar per seed. |
+| PP2 | Blocking: the gate never measured the failures the note targets. | Fixed: preview kept, invented values, parse or flag failures, and answer length, each with a threshold fixed before the run, on a training-side diagnostic set. |
+| PP3 | Blocking: the problem list and the hand-picked look-alike pairs came from scored eval failures. | Fixed: look-alike pairs are every same-group template pair with matching vars, enumerated mechanically; the note says no eval row or prediction picks a pair. |
+| PP4 | Blocking: rejected answers weren't leak-checked; a rewrite can produce a held-out reference (the `rclone sync` case). | Fixed: `check_no_leak` and `score_answer` on every rejected answer against both slices and alternates, the Jaccard filter on requests, and the held-out file hashes recorded. |
+| PP5 | DPO's conversational path applies the tokenizer's chat template, which can differ from `prompt.render` (rule 9). | Fixed: pre-rendered prompts with `END`, the SFT loader's system-prompt check reused, and `prefs.jsonl` named as a new training format under the gate. |
+| PP6 | The safety gate was weaker than the maintainer's rule, and the safety-against-accuracy ask was missing. | Fixed: a disposition for every unsafe row, any unresolved dangerous miss holds the release, and the ask is an explicit gate step. |
+| PP7 | The gate didn't name the artifact, and a preference margin can vanish after quantization. | Fixed: scored on the release GGUF with hashes; export path spelled out. |
+| PP8 | The Jetson budget is unknown and DPO drops the chunked answer-only loss. | Fixed: precomputed reference log-probs or chunked log-probs, and a go/no-go of under 6 GiB and 60 minutes before any eval. |
+| PP9 | A check that a rejected answer is wrong could run a real binary (`check-predictions`' `aws` validator), breaking rule 10. | Fixed: checks are parse-only and in-process, and never start the tool. |
+| PP10 | Removing `plan` leaves a bare `terraform`, and `--empty` isn't a preview flag. | Fixed: `plan` becomes `apply`; `--empty` dropped. |
+| PP11 | `trl` is already in the `train` extra. | Fixed. |
+
+The reviewer's best alternative, seeded SFT contrast rows first, is adopted as step 0: DPO runs only if those miss
+the targeted metrics.
