@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-13T15:23:13Z",
- "train": 10437,
+ "built_at": "2026-12-13T15:57:11Z",
+ "train": 10460,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -23,10 +23,10 @@
    "unpinned_parser_pairs": 0
   },
   "airflow": {
-   "train": 729,
+   "train": 741,
    "eval": 19,
    "eval_heldout": 8,
-   "destructive_train": 64,
+   "destructive_train": 69,
    "templates": 73,
    "versions_pinned": [
     "3.4.0",
@@ -38,14 +38,14 @@
    ],
    "per_version_status": {
     "3.4.0": {
-     "ok": 20
+     "ok": 18
     },
     "2.10.5": {
-     "ok": 20
+     "ok": 18
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 746,
+   "parser_checked_pairs": 758,
    "unpinned_parser_pairs": 0
   },
   "argo": {
@@ -277,10 +277,10 @@
    "unpinned_parser_pairs": 0
   },
   "databricks": {
-   "train": 516,
+   "train": 524,
    "eval": 15,
    "eval_heldout": 6,
-   "destructive_train": 62,
+   "destructive_train": 70,
    "templates": 54,
    "versions_pinned": [
     "1.28.0",
@@ -292,18 +292,18 @@
    ],
    "per_version_status": {
     "1.28.0": {
-     "ok": 11
+     "ok": 15
     },
     "0.299.2": {
-     "ok": 11
+     "ok": 15
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 507,
+   "parser_checked_pairs": 515,
    "unpinned_parser_pairs": 0
   },
   "dbt": {
-   "train": 503,
+   "train": 506,
    "eval": 13,
    "eval_heldout": 6,
    "destructive_train": 28,
@@ -318,14 +318,14 @@
    ],
    "per_version_status": {
     "1.12.7": {
-     "ok": 4
+     "ok": 7
     },
     "1.9.11": {
-     "ok": 4
+     "ok": 7
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 511,
+   "parser_checked_pairs": 514,
    "unpinned_parser_pairs": 0
   },
   "dlt": {

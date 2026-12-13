@@ -781,6 +781,14 @@ templates:
   - refresh the whole landing folder
   - push my local {LOCAL_DIR} up into dbfs, replacing remote copies
   - upload, not download, a folder to {REMOTE_PATH} recursively
+  - copy every file in local {LOCAL_DIR} to {REMOTE_PATH}, overwriting existing files
+  - "local source {LOCAL_DIR}, dbfs target {REMOTE_PATH}: fs cp -r with --overwrite"
+  - databricks fs cp with --recursive and --overwrite from my machine to a volume
+  - send the contents of {LOCAL_DIR} to the unity catalog volume at {REMOTE_PATH}, replacing what is there
+  - from {LOCAL_DIR} on disk to {REMOTE_PATH} in dbfs, overwrite on
+  - put a local directory tree onto dbfs with overwrite
+  - re-upload {LOCAL_DIR} to dbfs so the existing remote files get replaced
+  - databricks fs cp -r --overwrite, local folder first and dbfs path second
   vars:
   - name: LOCAL_DIR
     default: ./data

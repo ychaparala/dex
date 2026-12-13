@@ -63,7 +63,7 @@ running them.
 
 | Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|---|
-| airflow | core | 73 | 729 | 19 | 8 | 746 | 0 |
+| airflow | core | 73 | 741 | 19 | 8 | 758 | 0 |
 | astro | core | 39 | 327 | 8 | 4 | 306 | 0 |
 | aws-core | core | 35 | 293 | 9 | 4 | 0 | 172 |
 | aws-data | core | 50 | 479 | 11 | 5 | 0 | 488 |
@@ -71,8 +71,8 @@ running them.
 | aws-s3 | core | 29 | 288 | 8 | 4 | 0 | 295 |
 | confluent | core | 47 | 435 | 11 | 5 | 430 | 0 |
 | curl | core | 49 | 493 | 11 | 6 | 0 | 0 |
-| databricks | core | 54 | 516 | 15 | 6 | 507 | 0 |
-| dbt | core | 54 | 503 | 13 | 6 | 511 | 0 |
+| databricks | core | 54 | 524 | 15 | 6 | 515 | 0 |
+| dbt | core | 54 | 506 | 13 | 6 | 514 | 0 |
 | duckdb | core | 43 | 402 | 12 | 6 | 0 | 361 |
 | kafka | core | 60 | 593 | 13 | 6 | 0 | 0 |
 | snowflake-cli | core | 27 | 239 | 9 | 4 | 217 | 0 |
@@ -102,16 +102,16 @@ running them.
 | terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 | 0 |
 | yq | standard | 10 | 107 | 1 | 2 | 0 | 0 |
-| total | | 1140 | 10437 | 228 | 128 | 3200 | 1784 |
+| total | | 1140 | 10460 | 228 | 128 | 3223 | 1784 |
 
-10,437 training, 228 seen eval and 128 held-out eval pairs from 1,140 templates across
-39 tool files. The core tools account for 6,709 pairs.
-3,200 distinct shipped pairs (train and eval) passed their tool's own CLI
+10,460 training, 228 seen eval and 128 held-out eval pairs from 1,140 templates across
+39 tool files. The core tools account for 6,732 pairs.
+3,223 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
 Another 1,784 shipped pairs passed an unpinned real parser,
 including 1,423 AWS CLI pairs and 361 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-702 training pairs (728 across train and eval) are marked destructive.
+715 training pairs (741 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
