@@ -322,11 +322,17 @@ def run(opts: Options) -> int:
         answer, hits = _trained_form(answer, hits, quiet)
     if not quiet and hits:
         _say(f"warning: this looks destructive ({', '.join(hits)}). Read it before you run it.")
-    if not quiet and shipped:
+    if not quiet:
         from dex import templates
 
-        if templates.unknown(parse.body(answer.line)):
-            _say("dex wasn't trained on this exact command; check it before you run it")
+        # the template list is the shipped model's; the flag tables are the tools', for any model
+        if not shipped or templates.unknown(parse.body(answer.line)):
+            from dex import known_flags
+
+            if problem := known_flags.problem(answer.line):
+                _say(f"{problem}; check it before you run it")
+            elif shipped:
+                _say("dex wasn't trained on this exact command; check it before you run it")
     if not quiet and _asking():
         _offer_install(answer.line)
     print(answer.line)

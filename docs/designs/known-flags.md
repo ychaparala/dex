@@ -1,8 +1,8 @@
 # Known flags: name the flag the CLI doesn't have
 
-Status: draft, reviewed (see `review_log.md`, findings KF1–KF11). Re-scoped after review as a refinement of the
-shipped unknown-template warning. Recommended for 0.4, not 0.3.0: its own gate fails on today's snapshots (KF3).
-Needs the maintainer's approval before any code. Nothing here changes dex's code, the prompt or the training data.
+Status: approved by the maintainer on 2026-12-13, on the condition that it meets its gate, after the design review
+(`review_log.md`, findings KF1–KF11). Implemented for 0.3.0 once the prerequisites below were done and the gate held on
+the 0.2.0 predictions (see "As built"). Run 6's predictions are measured again in its report.
 
 ## Problem
 
@@ -98,3 +98,29 @@ dex: dex's airflow 2.10.5/3.4.0 table has no -c or --kind for connections delete
   their version lacks. The message names the versions checked.
 - Tools without a complete snapshot get only the generic warning.
 - A wrong tool (the `dbt commit` case) gets a message about the subcommand, not the tool.
+
+## As built (0.3.0)
+
+- **Prerequisites.** `cobra_tree` records short aliases (`-n` beside `--namespace`) and keeps a command whose help
+  exits nonzero when the usage line names that command (`astro dev run` outside a project), or names it followed by
+  arguments (`argo cp my-wf ...`). argo, astro, confluent, databricks and rpk were re-snapshotted: no command or
+  flag was lost, except `astro otto`, whose help downloads a binary and fails without network.
+- **Tables.** `nl2sh.py flags` writes `src/dex/flags/<binary>.json` for airflow, argo, astro, databricks, dbt and rpk
+  (spark, snow and confluent are left out, as above). Flags every path shares, such as cobra's global flags, are
+  stored once, so the six files come to 156 KB (databricks 81 KB).
+- **Where it runs.** `known_flags.py`, imported after the answer only when the body is off-template, or on every
+  answer when `DEX_MODEL` is set.
+
+Gate, measured on the 0.2.0 predictions (seen and held-out, 356 rows) with `known-flags/sim.py`:
+
+| Measure | Result |
+| --- | --- |
+| Reference answers named (train, seen eval, held-out) | 0 of 11,773 (2,631 invoke a covered tool) |
+| Off-template predictions (generic warning) | 74, of them SEMANTIC-wrong 72: precision 0.973 |
+| Off-template predictions the table names | 5, all SEMANTIC-wrong: precision 1.000 |
+| Recall against SEMANTIC-wrong predictions | 5 of 199 (5 of the 50 that invoke a covered tool) |
+| Extra time on a warm request | about 1.7 ms for databricks, 0.5 ms for dbt (table read and check) |
+
+The five lines it names: `airflow tasks states-for-run`, `astro deployment inspect --format`, `airflow jobs list`,
+`dbt run --full-run` and `databricks states put`. Recall is low by design: the line only says *which* part is wrong
+on lines the generic warning already covers.

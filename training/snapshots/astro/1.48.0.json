@@ -1,12 +1,14 @@
 {
 "astro": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro api": [
 "--help",
 "--no-color",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro api airflow": [
 "--airflow-version",
@@ -32,7 +34,20 @@
 "--username",
 "--verbose",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-F",
+"-H",
+"-O",
+"-W",
+"-X",
+"-d",
+"-f",
+"-h",
+"-i",
+"-p",
+"-q",
+"-t",
+"-u"
 ],
 "astro api airflow describe": [
 "--airflow-version",
@@ -48,7 +63,14 @@
 "--username",
 "--verbose",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-O",
+"-W",
+"-X",
+"-d",
+"-h",
+"-u",
+"-v"
 ],
 "astro api airflow ls": [
 "--airflow-version",
@@ -63,7 +85,13 @@
 "--username",
 "--verbose",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-O",
+"-W",
+"-d",
+"-h",
+"-u",
+"-v"
 ],
 "astro api cloud": [
 "--field",
@@ -83,7 +111,16 @@
 "--slurp",
 "--template",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-F",
+"-H",
+"-X",
+"-f",
+"-h",
+"-i",
+"-p",
+"-q",
+"-t"
 ],
 "astro api cloud describe": [
 "--help",
@@ -93,7 +130,10 @@
 "--no-color",
 "--refresh",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-X",
+"-h",
+"-v"
 ],
 "astro api cloud ls": [
 "--help",
@@ -102,7 +142,9 @@
 "--no-color",
 "--refresh",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-h",
+"-v"
 ],
 "astro api registry": [
 "--field",
@@ -120,7 +162,16 @@
 "--silent",
 "--template",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-F",
+"-H",
+"-X",
+"-f",
+"-h",
+"-i",
+"-p",
+"-q",
+"-t"
 ],
 "astro api registry describe": [
 "--help",
@@ -130,7 +181,10 @@
 "--refresh",
 "--registry-url",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-X",
+"-h",
+"-v"
 ],
 "astro api registry ls": [
 "--help",
@@ -139,67 +193,90 @@
 "--refresh",
 "--registry-url",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-h",
+"-v"
 ],
 "astro auth": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro auth login": [
 "--help",
 "--login-link",
 "--oauth",
 "--token-login",
-"--verbosity"
+"--verbosity",
+"-h",
+"-l",
+"-o",
+"-t"
 ],
 "astro auth logout": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro auth token": [
 "--domain",
 "--help",
-"--verbosity"
+"--verbosity",
+"-d",
+"-h"
 ],
 "astro config": [
 "--global",
 "--help",
-"--verbosity"
+"--verbosity",
+"-g",
+"-h"
 ],
 "astro config get": [
 "--global",
 "--help",
-"--verbosity"
+"--verbosity",
+"-g",
+"-h"
 ],
 "astro config set": [
 "--global",
 "--help",
-"--verbosity"
+"--verbosity",
+"-g",
+"-h"
 ],
 "astro context": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro context delete": [
 "--force",
 "--help",
-"--verbosity"
+"--verbosity",
+"-f",
+"-h"
 ],
 "astro context list": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro context switch": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dbt": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dbt cleanup": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dbt delete": [
 "--deployment-name",
@@ -210,7 +287,13 @@
 "--verbosity",
 "--wait",
 "--wait-time",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-m",
+"-n",
+"-p",
+"-t",
+"-w"
 ],
 "astro dbt deploy": [
 "--deployment-name",
@@ -221,7 +304,13 @@
 "--verbosity",
 "--wait",
 "--wait-time",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-m",
+"-n",
+"-p",
+"-t",
+"-w"
 ],
 "astro deploy": [
 "--build-secret",
@@ -248,17 +337,29 @@
 "--verbosity",
 "--wait",
 "--wait-time",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-f",
+"-h",
+"-i",
+"-n",
+"-p",
+"-s",
+"-t",
+"-w"
 ],
 "astro deployment": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment airflow-variable": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment airflow-variable copy": [
 "--help",
@@ -267,7 +368,11 @@
 "--target-id",
 "--target-name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-n",
+"-s",
+"-t"
 ],
 "astro deployment airflow-variable create": [
 "--deployment-id",
@@ -277,14 +382,22 @@
 "--key",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-k",
+"-n",
+"-v"
 ],
 "astro deployment airflow-variable list": [
 "--deployment-id",
 "--deployment-name",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n"
 ],
 "astro deployment airflow-variable update": [
 "--deployment-id",
@@ -294,13 +407,19 @@
 "--key",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-k",
+"-n",
+"-v"
 ],
 "astro deployment bundle": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment bundle create": [
 "--bundle-type",
@@ -311,7 +430,8 @@
 "--mount-path",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment bundle delete": [
 "--deployment-id",
@@ -320,7 +440,9 @@
 "--mount-path",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-f",
+"-h"
 ],
 "astro deployment bundle list": [
 "--deployment-id",
@@ -329,7 +451,9 @@
 "--output",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o"
 ],
 "astro deployment bundle update": [
 "--dag-bundle-ids",
@@ -339,12 +463,14 @@
 "--mount-path",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment connection": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment connection copy": [
 "--help",
@@ -353,7 +479,11 @@
 "--target-id",
 "--target-name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-n",
+"-s",
+"-t"
 ],
 "astro deployment connection create": [
 "--conn-id",
@@ -369,14 +499,27 @@
 "--port",
 "--schema",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-h",
+"-i",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "astro deployment connection list": [
 "--deployment-id",
 "--deployment-name",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n"
 ],
 "astro deployment connection update": [
 "--conn-id",
@@ -392,7 +535,17 @@
 "--port",
 "--schema",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-h",
+"-i",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "astro deployment create": [
 "--cicd-enforcement",
@@ -412,14 +565,28 @@
 "--wait",
 "--wait-time",
 "--workload-identity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-d",
+"-e",
+"-f",
+"-h",
+"-i",
+"-n",
+"-r",
+"-s",
+"-v",
+"-w"
 ],
 "astro deployment delete": [
 "--deployment-name",
 "--force",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-f",
+"-h",
+"-n"
 ],
 "astro deployment hibernate": [
 "--deployment-name",
@@ -429,7 +596,13 @@
 "--remove-override",
 "--until",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-f",
+"-h",
+"-n",
+"-r",
+"-u"
 ],
 "astro deployment inspect": [
 "--clean-output",
@@ -440,7 +613,13 @@
 "--show-workload-identity",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-h",
+"-k",
+"-n",
+"-o",
+"-t"
 ],
 "astro deployment list": [
 "--all",
@@ -449,7 +628,10 @@
 "--output",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-a",
+"-h",
+"-o"
 ],
 "astro deployment logs": [
 "--apiserver",
@@ -467,18 +649,28 @@
 "--warn",
 "--webserver",
 "--workers",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-e",
+"-h",
+"-i",
+"-k",
+"-n",
+"-w"
 ],
 "astro deployment open": [
 "--deployment-name",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-n"
 ],
 "astro deployment pool": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment pool copy": [
 "--help",
@@ -487,7 +679,11 @@
 "--target-id",
 "--target-name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-n",
+"-s",
+"-t"
 ],
 "astro deployment pool create": [
 "--deployment-id",
@@ -498,14 +694,21 @@
 "--name",
 "--slots",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n",
+"-s"
 ],
 "astro deployment pool list": [
 "--deployment-id",
 "--deployment-name",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n"
 ],
 "astro deployment pool update": [
 "--deployment-id",
@@ -516,20 +719,28 @@
 "--name",
 "--slots",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n",
+"-s"
 ],
 "astro deployment team": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment team add": [
 "--deployment-id",
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r",
+"-w"
 ],
 "astro deployment team list": [
 "--deployment-id",
@@ -538,26 +749,32 @@
 "--output",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o"
 ],
 "astro deployment team remove": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment team update": [
 "--deployment-id",
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r"
 ],
 "astro deployment token": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment token create": [
 "--clean-output",
@@ -568,7 +785,13 @@
 "--name",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-d",
+"-e",
+"-h",
+"-n",
+"-r"
 ],
 "astro deployment token delete": [
 "--deployment-id",
@@ -576,19 +799,24 @@
 "--help",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-f",
+"-h",
+"-t"
 ],
 "astro deployment token list": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment token organization-token": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment token rotate": [
 "--clean-output",
@@ -597,7 +825,11 @@
 "--help",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-f",
+"-h",
+"-t"
 ],
 "astro deployment token update": [
 "--deployment-id",
@@ -607,13 +839,19 @@
 "--new-name",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n",
+"-r",
+"-t"
 ],
 "astro deployment token workspace-token": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment update": [
 "--cicd-enforcement",
@@ -630,20 +868,32 @@
 "--scheduler-replicas",
 "--verbosity",
 "--workload-identity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-d",
+"-e",
+"-f",
+"-h",
+"-n",
+"-r",
+"-s",
+"-w"
 ],
 "astro deployment user": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment user add": [
 "--deployment-id",
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r"
 ],
 "astro deployment user list": [
 "--deployment-id",
@@ -652,25 +902,31 @@
 "--output",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o"
 ],
 "astro deployment user remove": [
 "--deployment-id",
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment user update": [
 "--deployment-id",
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r"
 ],
 "astro deployment variable": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment variable create": [
 "--deployment-id",
@@ -680,7 +936,13 @@
 "--load",
 "--secret",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-h",
+"-l",
+"-n",
+"-s"
 ],
 "astro deployment variable list": [
 "--deployment-id",
@@ -690,7 +952,13 @@
 "--key",
 "--save",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s"
 ],
 "astro deployment variable update": [
 "--deployment-id",
@@ -700,7 +968,13 @@
 "--load",
 "--secret",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-h",
+"-l",
+"-n",
+"-s"
 ],
 "astro deployment wake-up": [
 "--deployment-name",
@@ -710,12 +984,19 @@
 "--remove-override",
 "--until",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-f",
+"-h",
+"-n",
+"-r",
+"-u"
 ],
 "astro deployment worker-queue": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro deployment worker-queue create": [
 "--concurrency",
@@ -727,7 +1008,11 @@
 "--name",
 "--verbosity",
 "--worker-type",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n",
+"-t"
 ],
 "astro deployment worker-queue delete": [
 "--deployment-id",
@@ -736,7 +1021,11 @@
 "--help",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-f",
+"-h",
+"-n"
 ],
 "astro deployment worker-queue update": [
 "--concurrency",
@@ -749,13 +1038,19 @@
 "--name",
 "--verbosity",
 "--worker-type",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-f",
+"-h",
+"-n",
+"-t"
 ],
 "astro dev": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev bash": [
 "--api-server",
@@ -767,7 +1062,14 @@
 "--standalone",
 "--triggerer",
 "--verbosity",
-"--webserver"
+"--webserver",
+"-a",
+"-d",
+"-h",
+"-p",
+"-s",
+"-t",
+"-w"
 ],
 "astro dev build": [
 "--build-secret",
@@ -776,7 +1078,9 @@
 "--image-name",
 "--no-cache",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h",
+"-i"
 ],
 "astro dev init": [
 "--airflow-version",
@@ -789,13 +1093,20 @@
 "--remote-image-repository",
 "--runtime-version",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-a",
+"-f",
+"-h",
+"-n",
+"-t",
+"-v"
 ],
 "astro dev kill": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev logs": [
 "--api-server",
@@ -807,13 +1118,21 @@
 "--standalone",
 "--triggerer",
 "--verbosity",
-"--webserver"
+"--webserver",
+"-a",
+"-d",
+"-f",
+"-h",
+"-s",
+"-t",
+"-w"
 ],
 "astro dev object": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev object export": [
 "--compose",
@@ -827,7 +1146,14 @@
 "--settings-file",
 "--standalone",
 "--variables",
-"--verbosity"
+"--verbosity",
+"-c",
+"-e",
+"-h",
+"-n",
+"-p",
+"-s",
+"-v"
 ],
 "astro dev object import": [
 "--connections",
@@ -837,7 +1163,12 @@
 "--settings-file",
 "--standalone",
 "--variables",
-"--verbosity"
+"--verbosity",
+"-c",
+"-h",
+"-p",
+"-s",
+"-v"
 ],
 "astro dev parse": [
 "--build-secret",
@@ -846,25 +1177,31 @@
 "--help",
 "--image-name",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-e",
+"-h",
+"-i"
 ],
 "astro dev proxy": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev proxy status": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev proxy stop": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev ps": [
 "--docker",
@@ -873,7 +1210,9 @@
 "--output",
 "--standalone",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro dev pytest": [
 "--args",
@@ -883,7 +1222,11 @@
 "--help",
 "--image-name",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-a",
+"-e",
+"-h",
+"-i"
 ],
 "astro dev restart": [
 "--build-secret",
@@ -901,13 +1244,23 @@
 "--standalone",
 "--verbosity",
 "--wait",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-f",
+"-h",
+"-i",
+"-k",
+"-p",
+"-s",
+"-w"
 ],
 "astro dev run": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev start": [
 "--build-secret",
@@ -926,13 +1279,23 @@
 "--standalone",
 "--verbosity",
 "--wait",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-e",
+"-f",
+"-h",
+"-i",
+"-n",
+"-p",
+"-s",
+"-w"
 ],
 "astro dev stop": [
 "--docker",
 "--help",
 "--standalone",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro dev upgrade-test": [
 "--airflow-version",
@@ -949,11 +1312,19 @@
 "--runtime-version",
 "--standalone",
 "--verbosity",
-"--version-test"
+"--version-test",
+"-a",
+"-d",
+"-h",
+"-i",
+"-l",
+"-n",
+"-v"
 ],
 "astro env": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro env airflow-variable": [
 "--deployment-id",
@@ -961,7 +1332,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env airflow-variable create": [
 "--auto-link",
@@ -974,7 +1346,11 @@
 "--secret",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-k",
+"-s",
+"-v"
 ],
 "astro env airflow-variable delete": [
 "--deployment-id",
@@ -983,7 +1359,9 @@
 "--resolve-linked",
 "--verbosity",
 "--workspace-id",
-"--yes"
+"--yes",
+"-h",
+"-y"
 ],
 "astro env airflow-variable get": [
 "--deployment-id",
@@ -992,7 +1370,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env airflow-variable list": [
 "--deployment-id",
@@ -1002,7 +1381,8 @@
 "--output",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env airflow-variable update": [
 "--auto-link",
@@ -1015,7 +1395,10 @@
 "--strict",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-s",
+"-v"
 ],
 "astro env connection": [
 "--deployment-id",
@@ -1023,7 +1406,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env connection create": [
 "--auto-link",
@@ -1040,7 +1424,12 @@
 "--schema",
 "--type",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-k",
+"-l",
+"-p",
+"-t"
 ],
 "astro env connection delete": [
 "--deployment-id",
@@ -1049,7 +1438,9 @@
 "--resolve-linked",
 "--verbosity",
 "--workspace-id",
-"--yes"
+"--yes",
+"-h",
+"-y"
 ],
 "astro env connection get": [
 "--deployment-id",
@@ -1058,7 +1449,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env connection list": [
 "--deployment-id",
@@ -1068,7 +1460,8 @@
 "--output",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env connection update": [
 "--auto-link",
@@ -1084,7 +1477,11 @@
 "--schema",
 "--type",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-l",
+"-p",
+"-t"
 ],
 "astro env metrics-export": [
 "--auth-type",
@@ -1097,7 +1494,8 @@
 "--label",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env metrics-export create": [
 "--auth-type",
@@ -1117,7 +1515,9 @@
 "--sigv4-sts-region",
 "--username",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-k"
 ],
 "astro env metrics-export delete": [
 "--deployment-id",
@@ -1126,7 +1526,9 @@
 "--resolve-linked",
 "--verbosity",
 "--workspace-id",
-"--yes"
+"--yes",
+"-h",
+"-y"
 ],
 "astro env metrics-export get": [
 "--deployment-id",
@@ -1135,7 +1537,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env metrics-export list": [
 "--deployment-id",
@@ -1145,7 +1548,8 @@
 "--output",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env metrics-export update": [
 "--auth-type",
@@ -1164,7 +1568,8 @@
 "--sigv4-sts-region",
 "--username",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable": [
 "--deployment-id",
@@ -1172,7 +1577,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable create": [
 "--auto-link",
@@ -1185,7 +1591,11 @@
 "--secret",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-k",
+"-s",
+"-v"
 ],
 "astro env variable delete": [
 "--deployment-id",
@@ -1194,7 +1604,9 @@
 "--resolve-linked",
 "--verbosity",
 "--workspace-id",
-"--yes"
+"--yes",
+"-h",
+"-y"
 ],
 "astro env variable export": [
 "--deployment-id",
@@ -1203,7 +1615,8 @@
 "--output",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable get": [
 "--deployment-id",
@@ -1212,7 +1625,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable link": [
 "--deployment-id",
@@ -1220,7 +1634,8 @@
 "--include-secrets",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable list": [
 "--deployment-id",
@@ -1230,7 +1645,8 @@
 "--output",
 "--resolve-linked",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro env variable update": [
 "--auto-link",
@@ -1243,102 +1659,142 @@
 "--strict",
 "--value",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-s",
+"-v"
 ],
 "astro ide": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro ide project": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro ide project export": [
 "--force",
 "--help",
 "--project-id",
-"--verbosity"
+"--verbosity",
+"-f",
+"-h",
+"-p"
 ],
 "astro ide project import": [
 "--help",
 "--project-id",
 "--session-id",
-"--verbosity"
+"--verbosity",
+"-h",
+"-p",
+"-s"
 ],
 "astro ide project list": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro login": [
 "--help",
 "--login-link",
 "--oauth",
 "--token-login",
-"--verbosity"
+"--verbosity",
+"-h",
+"-l",
+"-o",
+"-t"
 ],
 "astro logout": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization audit-logs": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization audit-logs export": [
 "--help",
 "--include",
 "--organization-name",
 "--output-file",
-"--verbosity"
+"--verbosity",
+"-h",
+"-i",
+"-n",
+"-o"
 ],
 "astro organization list": [
 "--help",
 "--json",
 "--output",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro organization role": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization role list": [
 "--help",
 "--include-default-roles",
-"--verbosity"
+"--verbosity",
+"-h",
+"-i"
 ],
 "astro organization switch": [
 "--help",
 "--login-link",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-l",
+"-w"
 ],
 "astro organization team": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization team create": [
 "--description",
 "--help",
 "--name",
 "--role",
-"--verbosity"
+"--verbosity",
+"-d",
+"-h",
+"-n",
+"-r"
 ],
 "astro organization team delete": [
 "--force",
 "--help",
-"--verbosity"
+"--verbosity",
+"-f",
+"-h"
 ],
 "astro organization team list": [
 "--help",
 "--json",
 "--output",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro organization team update": [
 "--description",
@@ -1346,16 +1802,23 @@
 "--help",
 "--name",
 "--role",
-"--verbosity"
+"--verbosity",
+"-d",
+"-f",
+"-h",
+"-n",
+"-r"
 ],
 "astro organization team user": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization token": [
 "--help",
 "--organization-id",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization token create": [
 "--clean-output",
@@ -1365,24 +1828,35 @@
 "--name",
 "--organization-id",
 "--role",
-"--verbosity"
+"--verbosity",
+"-c",
+"-d",
+"-e",
+"-h",
+"-n",
+"-r"
 ],
 "astro organization token delete": [
 "--force",
 "--help",
 "--name",
 "--organization-id",
-"--verbosity"
+"--verbosity",
+"-f",
+"-h",
+"-t"
 ],
 "astro organization token list": [
 "--help",
 "--organization-id",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization token roles": [
 "--help",
 "--organization-id",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization token rotate": [
 "--clean-output",
@@ -1390,7 +1864,11 @@
 "--help",
 "--name",
 "--organization-id",
-"--verbosity"
+"--verbosity",
+"-c",
+"-f",
+"-h",
+"-t"
 ],
 "astro organization token update": [
 "--description",
@@ -1399,33 +1877,45 @@
 "--new-name",
 "--organization-id",
 "--role",
-"--verbosity"
+"--verbosity",
+"-d",
+"-h",
+"-n",
+"-r",
+"-t"
 ],
 "astro organization user": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro organization user invite": [
 "--help",
 "--role",
-"--verbosity"
+"--verbosity",
+"-h",
+"-r"
 ],
 "astro organization user list": [
 "--help",
 "--json",
 "--output",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro organization user update": [
 "--help",
 "--role",
-"--verbosity"
+"--verbosity",
+"-h",
+"-r"
 ],
-"astro otto": [],
 "astro remote": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro remote deploy": [
 "--build-secret",
@@ -1433,7 +1923,9 @@
 "--help",
 "--image-name",
 "--platform",
-"--verbosity"
+"--verbosity",
+"-h",
+"-i"
 ],
 "astro run": [
 "--dag-file",
@@ -1443,87 +1935,117 @@
 "--no-cache",
 "--settings-file",
 "--verbose",
-"--verbosity"
+"--verbosity",
+"-d",
+"-e",
+"-h",
+"-s"
 ],
 "astro telemetry": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro telemetry disable": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro telemetry enable": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro version": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace create": [
 "--description",
 "--enforce-cicd",
 "--help",
 "--name",
-"--verbosity"
+"--verbosity",
+"-d",
+"-e",
+"-h",
+"-n"
 ],
 "astro workspace delete": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace list": [
 "--help",
 "--json",
 "--output",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro workspace switch": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace team": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace team add": [
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r",
+"-w"
 ],
 "astro workspace team list": [
 "--help",
 "--json",
 "--output",
 "--template",
-"--verbosity"
+"--verbosity",
+"-h",
+"-o"
 ],
 "astro workspace team remove": [
 "--help",
-"--verbosity"
+"--verbosity",
+"-h"
 ],
 "astro workspace team update": [
 "--help",
 "--role",
-"--verbosity"
+"--verbosity",
+"-h",
+"-r"
 ],
 "astro workspace token": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro workspace token add": [
 "--help",
 "--org-token-name",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-n",
+"-r"
 ],
 "astro workspace token create": [
 "--clean-output",
@@ -1533,24 +2055,35 @@
 "--name",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-d",
+"-e",
+"-h",
+"-n",
+"-r"
 ],
 "astro workspace token delete": [
 "--force",
 "--help",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-f",
+"-h",
+"-t"
 ],
 "astro workspace token list": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro workspace token organization-token": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro workspace token rotate": [
 "--clean-output",
@@ -1558,7 +2091,11 @@
 "--help",
 "--name",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-c",
+"-f",
+"-h",
+"-t"
 ],
 "astro workspace token update": [
 "--description",
@@ -1567,25 +2104,37 @@
 "--new-name",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-d",
+"-h",
+"-n",
+"-r",
+"-t"
 ],
 "astro workspace update": [
 "--description",
 "--enforce-cicd",
 "--help",
 "--name",
-"--verbosity"
+"--verbosity",
+"-d",
+"-e",
+"-h",
+"-n"
 ],
 "astro workspace user": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro workspace user add": [
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r"
 ],
 "astro workspace user list": [
 "--help",
@@ -1593,17 +2142,22 @@
 "--output",
 "--template",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o"
 ],
 "astro workspace user remove": [
 "--help",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h"
 ],
 "astro workspace user update": [
 "--help",
 "--role",
 "--verbosity",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-r"
 ]
 }

@@ -3114,6 +3114,21 @@ def test_bodies_hold_every_answer(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert flagged <= deletes <= listed
 
 
+def test_flag_tables_match_the_snapshots_and_pass_every_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dex import known_flags
+
+    shipped = {f.name: f.read_text() for f in nl2sh.FLAGS.glob("*.json")}
+    monkeypatch.setattr(nl2sh, "FLAGS", tmp_path / "flags")
+    assert nl2sh.write_flags(argparse.Namespace()) == 0
+    assert shipped == {
+        f.name: f.read_text() for f in (tmp_path / "flags").glob("*.json")
+    }  # rerun `nl2sh.py flags`
+    named = [(a, p) for a in _answers() if (p := known_flags.problem(a))]
+    assert not named, named[:5]
+
+
 def test_dex_splits_like_the_training_tool() -> None:
     from dex.parse import body
 

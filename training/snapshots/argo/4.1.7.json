@@ -31,7 +31,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo archive": [
 "--argo-base-href",
@@ -65,7 +72,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo archive delete": [
 "--argo-base-href",
@@ -101,7 +115,14 @@
 "--uid",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo archive get": [
 "--argo-base-href",
@@ -138,7 +159,15 @@
 "--uid",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo archive list": [
 "--argo-base-href",
@@ -175,7 +204,16 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo archive list-label-keys": [
 "--argo-base-href",
@@ -209,7 +247,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo archive list-label-values": [
 "--argo-base-href",
@@ -244,7 +289,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-s",
+"-v"
 ],
 "argo archive resubmit": [
 "--argo-base-href",
@@ -289,7 +342,18 @@
 "--username",
 "--verbose",
 "--wait",
-"--watch"
+"--watch",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v",
+"-w"
 ],
 "argo archive retry": [
 "--argo-base-href",
@@ -334,7 +398,18 @@
 "--username",
 "--verbose",
 "--wait",
-"--watch"
+"--watch",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v",
+"-w"
 ],
 "argo auth": [
 "--argo-base-href",
@@ -368,7 +443,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo auth token": [
 "--argo-base-href",
@@ -402,7 +484,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cluster-template": [
 "--argo-base-href",
@@ -436,7 +525,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cluster-template create": [
 "--argo-base-href",
@@ -472,7 +568,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cluster-template delete": [
 "--all",
@@ -507,7 +611,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cluster-template get": [
 "--argo-base-href",
@@ -542,7 +653,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cluster-template lint": [
 "--argo-base-href",
@@ -578,7 +697,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cluster-template list": [
 "--argo-base-href",
@@ -613,7 +740,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cluster-template update": [
 "--argo-base-href",
@@ -649,7 +784,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo convert": [
 "--argo-base-href",
@@ -685,7 +828,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cp": [
 "--argo-base-href",
@@ -723,7 +874,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron": [
 "--argo-base-href",
@@ -757,7 +915,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron backfill": [
 "--argname",
@@ -798,7 +963,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron create": [
 "--argo-base-href",
@@ -842,7 +1014,18 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-f",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v"
 ],
 "argo cron delete": [
 "--all",
@@ -877,7 +1060,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron get": [
 "--argo-base-href",
@@ -912,7 +1102,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cron lint": [
 "--argo-base-href",
@@ -948,7 +1146,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cron list": [
 "--all-namespaces",
@@ -985,7 +1191,17 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-A",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo cron resume": [
 "--argo-base-href",
@@ -1019,7 +1235,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron suspend": [
 "--argo-base-href",
@@ -1053,7 +1276,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo cron update": [
 "--argo-base-href",
@@ -1096,7 +1326,18 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-f",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v"
 ],
 "argo delete": [
 "--all",
@@ -1142,7 +1383,16 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-A",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-s",
+"-v"
 ],
 "argo executor-plugin": [
 "--argo-base-href",
@@ -1176,7 +1426,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo executor-plugin build": [
 "--argo-base-href",
@@ -1210,7 +1467,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo get": [
 "--argo-base-href",
@@ -1249,7 +1513,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo lint": [
 "--argo-base-href",
@@ -1288,7 +1560,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo list": [
 "--all-namespaces",
@@ -1335,7 +1615,17 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-A",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo logs": [
 "--argo-base-href",
@@ -1379,7 +1669,18 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-c",
+"-e",
+"-f",
+"-h",
+"-k",
+"-l",
+"-n",
+"-p",
+"-s",
+"-v"
 ],
 "argo node": [
 "--argo-base-href",
@@ -1417,7 +1718,16 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-m",
+"-n",
+"-p",
+"-s",
+"-v"
 ],
 "argo resubmit": [
 "--argo-base-href",
@@ -1460,7 +1770,18 @@
 "--username",
 "--verbose",
 "--wait",
-"--watch"
+"--watch",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v",
+"-w"
 ],
 "argo resume": [
 "--argo-base-href",
@@ -1495,7 +1816,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo retry": [
 "--argo-base-href",
@@ -1538,7 +1866,18 @@
 "--username",
 "--verbose",
 "--wait",
-"--watch"
+"--watch",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v",
+"-w"
 ],
 "argo server": [
 "--access-control-allow-origin",
@@ -1590,7 +1929,16 @@
 "--user",
 "--username",
 "--verbose",
-"--x-frame-options"
+"--x-frame-options",
+"-H",
+"-b",
+"-e",
+"-h",
+"-k",
+"-n",
+"-p",
+"-s",
+"-v"
 ],
 "argo stop": [
 "--argo-base-href",
@@ -1629,7 +1977,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-s",
+"-v"
 ],
 "argo submit": [
 "--argo-base-href",
@@ -1682,7 +2038,19 @@
 "--username",
 "--verbose",
 "--wait",
-"--watch"
+"--watch",
+"-H",
+"-e",
+"-f",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-p",
+"-s",
+"-v",
+"-w"
 ],
 "argo suspend": [
 "--argo-base-href",
@@ -1716,7 +2084,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo sync": [
 "--argo-base-href",
@@ -1750,7 +2125,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo sync create": [
 "--argo-base-href",
@@ -1787,7 +2169,14 @@
 "--type",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo sync delete": [
 "--argo-base-href",
@@ -1823,7 +2212,14 @@
 "--type",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo sync get": [
 "--argo-base-href",
@@ -1859,7 +2255,14 @@
 "--type",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo sync update": [
 "--argo-base-href",
@@ -1896,7 +2299,14 @@
 "--type",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo template": [
 "--argo-base-href",
@@ -1930,7 +2340,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo template create": [
 "--argo-base-href",
@@ -1966,7 +2383,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo template delete": [
 "--all",
@@ -2001,7 +2426,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo template get": [
 "--argo-base-href",
@@ -2036,7 +2468,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo template lint": [
 "--argo-base-href",
@@ -2072,7 +2512,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo template list": [
 "--all-namespaces",
@@ -2109,7 +2557,17 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-A",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo template update": [
 "--argo-base-href",
@@ -2145,7 +2603,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-o",
+"-s",
+"-v"
 ],
 "argo terminate": [
 "--argo-base-href",
@@ -2182,7 +2648,15 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-l",
+"-n",
+"-s",
+"-v"
 ],
 "argo version": [
 "--argo-base-href",
@@ -2217,7 +2691,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo wait": [
 "--argo-base-href",
@@ -2252,7 +2733,14 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ],
 "argo watch": [
 "--argo-base-href",
@@ -2288,6 +2776,13 @@
 "--token",
 "--user",
 "--username",
-"--verbose"
+"--verbose",
+"-H",
+"-e",
+"-h",
+"-k",
+"-n",
+"-s",
+"-v"
 ]
 }

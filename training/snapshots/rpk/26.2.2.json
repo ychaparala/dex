@@ -7,7 +7,10 @@
 "--print-tree",
 "--profile",
 "--verbose",
-"--version"
+"--version",
+"-X",
+"-h",
+"-v"
 ],
 "rpk ai": [
 "--config",
@@ -15,7 +18,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk ai install": [
 "--ai-version",
@@ -25,7 +31,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk ai uninstall": [
 "--config",
@@ -33,7 +42,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk ai upgrade": [
 "--config",
@@ -42,7 +54,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk check": [
 "--config",
@@ -51,7 +66,10 @@
 "--ignore-profile",
 "--profile",
 "--verbose",
-"--version"
+"--version",
+"-X",
+"-h",
+"-v"
 ],
 "rpk check install": [
 "--check-version",
@@ -61,7 +79,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk check uninstall": [
 "--config",
@@ -69,7 +90,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk check upgrade": [
 "--config",
@@ -78,7 +102,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud": [
 "--config",
@@ -86,7 +113,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud auth": [
 "--config",
@@ -94,7 +124,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud auth delete": [
 "--config",
@@ -102,7 +135,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud auth list": [
 "--config",
@@ -111,7 +147,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud auth token": [
 "--config",
@@ -119,7 +158,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud auth use": [
 "--config",
@@ -127,7 +169,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud byoc": [
 "--client-id",
@@ -138,7 +183,10 @@
 "--ignore-profile",
 "--profile",
 "--redpanda-id",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud byoc install": [
 "--config",
@@ -147,7 +195,10 @@
 "--ignore-profile",
 "--profile",
 "--redpanda-id",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud byoc uninstall": [
 "--config",
@@ -155,7 +206,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud cluster": [
 "--config",
@@ -163,7 +217,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud cluster select": [
 "--config",
@@ -172,7 +229,10 @@
 "--ignore-profile",
 "--profile",
 "--serverless-network",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud login": [
 "--client-id",
@@ -185,7 +245,10 @@
 "--no-profile",
 "--profile",
 "--save",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud logout": [
 "--all",
@@ -195,7 +258,12 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-c",
+"-h",
+"-v"
 ],
 "rpk cloud mcp": [
 "--config",
@@ -203,7 +271,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud mcp install": [
 "--allow-delete",
@@ -213,7 +284,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud mcp proxy": [
 "--client",
@@ -226,7 +300,10 @@
 "--mcp-server-id",
 "--profile",
 "--serverless-cluster-id",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cloud mcp stdio": [
 "--allow-delete",
@@ -235,7 +312,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster": [
 "--config",
@@ -243,7 +323,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster brokers": [
 "--config",
@@ -251,7 +334,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster brokers decommission": [
 "--config",
@@ -260,7 +346,10 @@
 "--ignore-profile",
 "--profile",
 "--skip-liveness-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster brokers decommission-status": [
 "--config",
@@ -271,7 +360,12 @@
 "--human-readable",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-H",
+"-X",
+"-d",
+"-h",
+"-v"
 ],
 "rpk cluster brokers recommission": [
 "--config",
@@ -279,7 +373,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config": [
 "--config",
@@ -287,7 +384,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config edit": [
 "--all",
@@ -296,7 +396,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config export": [
 "--all",
@@ -306,7 +409,11 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk cluster config force-reset": [
 "--cache-file",
@@ -315,7 +422,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config get": [
 "--config",
@@ -323,7 +433,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config import": [
 "--all",
@@ -333,7 +446,11 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk cluster config lint": [
 "--config",
@@ -341,7 +458,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config list": [
 "--config",
@@ -352,7 +472,10 @@
 "--ignore-profile",
 "--node-id",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config set": [
 "--config",
@@ -362,7 +485,10 @@
 "--no-confirm",
 "--profile",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster config status": [
 "--config",
@@ -371,7 +497,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster connections": [
 "--config",
@@ -379,7 +508,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster connections list": [
 "--client-id",
@@ -399,7 +531,14 @@
 "--profile",
 "--state",
 "--user",
-"--verbose"
+"--verbose",
+"-X",
+"-g",
+"-h",
+"-i",
+"-s",
+"-u",
+"-v"
 ],
 "rpk cluster health": [
 "--config",
@@ -410,7 +549,12 @@
 "--ignore-profile",
 "--profile",
 "--verbose",
-"--watch"
+"--watch",
+"-X",
+"-e",
+"-h",
+"-v",
+"-w"
 ],
 "rpk cluster info": [
 "--config",
@@ -426,7 +570,15 @@
 "--print-internal-topics",
 "--print-topics",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-b",
+"-c",
+"-d",
+"-h",
+"-i",
+"-t",
+"-v"
 ],
 "rpk cluster license": [
 "--config",
@@ -434,7 +586,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster license info": [
 "--config",
@@ -443,7 +598,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster license set": [
 "--config",
@@ -452,7 +610,10 @@
 "--ignore-profile",
 "--path",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster logdirs": [
 "--config",
@@ -460,7 +621,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster logdirs describe": [
 "--aggregate-into",
@@ -474,7 +638,12 @@
 "--profile",
 "--sort-by-size",
 "--topics",
-"--verbose"
+"--verbose",
+"-H",
+"-X",
+"-b",
+"-h",
+"-v"
 ],
 "rpk cluster loggers": [
 "--config",
@@ -482,7 +651,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster loggers list": [
 "--config",
@@ -491,7 +663,10 @@
 "--ignore-profile",
 "--node-id",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster loggers set": [
 "--config",
@@ -502,7 +677,12 @@
 "--level",
 "--node-id",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-e",
+"-h",
+"-l",
+"-v"
 ],
 "rpk cluster maintenance": [
 "--config",
@@ -510,7 +690,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster maintenance disable": [
 "--config",
@@ -518,7 +701,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster maintenance enable": [
 "--config",
@@ -527,7 +713,11 @@
 "--ignore-profile",
 "--profile",
 "--verbose",
-"--wait"
+"--wait",
+"-X",
+"-h",
+"-v",
+"-w"
 ],
 "rpk cluster maintenance status": [
 "--config",
@@ -536,7 +726,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster partitions": [
 "--config",
@@ -544,7 +737,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster partitions balance": [
 "--config",
@@ -552,7 +748,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster partitions balancer-status": [
 "--config",
@@ -561,7 +760,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster partitions disable": [
 "--all",
@@ -571,7 +773,12 @@
 "--ignore-profile",
 "--partitions",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster partitions enable": [
 "--all",
@@ -581,7 +788,12 @@
 "--ignore-profile",
 "--partitions",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster partitions list": [
 "--all",
@@ -594,7 +806,13 @@
 "--node-ids",
 "--partition",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-n",
+"-p",
+"-v"
 ],
 "rpk cluster partitions move": [
 "--config",
@@ -604,7 +822,11 @@
 "--ignore-profile",
 "--partition",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster partitions move-cancel": [
 "--config",
@@ -615,7 +837,10 @@
 "--no-confirm",
 "--node",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster partitions move-status": [
 "--config",
@@ -627,7 +852,13 @@
 "--partition",
 "--print-all",
 "--profile",
-"--verbose"
+"--verbose",
+"-H",
+"-X",
+"-a",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster partitions transfer-leadership": [
 "--config",
@@ -637,7 +868,11 @@
 "--ignore-profile",
 "--partition",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster partitions unsafe-recover": [
 "--config",
@@ -649,7 +884,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster quotas": [
 "--config",
@@ -658,7 +896,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster quotas alter": [
 "--add",
@@ -672,7 +913,10 @@
 "--ignore-profile",
 "--name",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster quotas describe": [
 "--any",
@@ -685,7 +929,10 @@
 "--name",
 "--profile",
 "--strict",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster quotas import": [
 "--config",
@@ -696,7 +943,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster self-test": [
 "--config",
@@ -704,7 +954,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster self-test start": [
 "--cloud-backoff-ms",
@@ -721,7 +974,10 @@
 "--only-network-test",
 "--participant-node-ids",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster self-test status": [
 "--config",
@@ -730,7 +986,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster self-test stop": [
 "--config",
@@ -738,7 +997,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage": [
 "--config",
@@ -746,7 +1008,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage cancel-mount": [
 "--config",
@@ -754,7 +1019,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage list-mount": [
 "--config",
@@ -764,7 +1032,11 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk cluster storage list-mountable": [
 "--config",
@@ -773,7 +1045,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage mount": [
 "--config",
@@ -782,7 +1057,10 @@
 "--ignore-profile",
 "--profile",
 "--to",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage restore": [
 "--config",
@@ -790,7 +1068,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage status-mount": [
 "--config",
@@ -799,7 +1080,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster storage unmount": [
 "--config",
@@ -807,7 +1091,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster txn": [
 "--config",
@@ -816,7 +1103,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster txn describe": [
 "--config",
@@ -826,7 +1116,11 @@
 "--ignore-profile",
 "--print-partitions",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-p",
+"-v"
 ],
 "rpk cluster txn describe-producers": [
 "--all",
@@ -838,7 +1132,13 @@
 "--partitions",
 "--profile",
 "--topics",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-p",
+"-t",
+"-v"
 ],
 "rpk cluster txn list": [
 "--config",
@@ -847,7 +1147,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster upgrade": [
 "--config",
@@ -855,7 +1158,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster upgrade finalize": [
 "--config",
@@ -864,7 +1170,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk cluster upgrade status": [
 "--config",
@@ -873,7 +1182,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk connect": [
 "--config",
@@ -881,7 +1193,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk connect install": [
 "--config",
@@ -891,7 +1206,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk connect uninstall": [
 "--config",
@@ -899,7 +1217,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk connect upgrade": [
 "--config",
@@ -908,7 +1229,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk container": [
 "--config",
@@ -916,7 +1240,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk container purge": [
 "--config",
@@ -924,7 +1251,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk container start": [
 "--admin-ports",
@@ -948,7 +1278,11 @@
 "--schema-registry-ports",
 "--set",
 "--subnet",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-n",
+"-v"
 ],
 "rpk container status": [
 "--config",
@@ -956,7 +1290,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk container stop": [
 "--config",
@@ -964,7 +1301,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk debug": [
 "--config",
@@ -972,7 +1312,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk debug bundle": [
 "--config",
@@ -995,7 +1338,14 @@
 "--profile",
 "--timeout",
 "--upload-url",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-l",
+"-n",
+"-o",
+"-p",
+"-v"
 ],
 "rpk debug remote-bundle": [
 "--config",
@@ -1003,7 +1353,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk debug remote-bundle cancel": [
 "--config",
@@ -1013,7 +1366,10 @@
 "--job-id",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk debug remote-bundle download": [
 "--config",
@@ -1025,7 +1381,11 @@
 "--output",
 "--profile",
 "--upload-url",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-o",
+"-v"
 ],
 "rpk debug remote-bundle start": [
 "--config",
@@ -1048,7 +1408,13 @@
 "--profile",
 "--verbose",
 "--wait",
-"--wait-timeout"
+"--wait-timeout",
+"-X",
+"-h",
+"-l",
+"-n",
+"-p",
+"-v"
 ],
 "rpk debug remote-bundle status": [
 "--config",
@@ -1057,7 +1423,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk generate": [
 "--config",
@@ -1065,7 +1434,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk generate app": [
 "--config",
@@ -1077,7 +1449,12 @@
 "--no-user",
 "--output",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-l",
+"-o",
+"-v"
 ],
 "rpk generate grafana-dashboard": [
 "--config",
@@ -1086,7 +1463,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk generate license": [
 "--apply",
@@ -1101,7 +1481,10 @@
 "--no-confirm",
 "--path",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk generate prometheus-config": [
 "--config",
@@ -1118,7 +1501,10 @@
 "--tls-enabled",
 "--tls-key",
 "--tls-truststore",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk generate shell-completion": [
 "--config",
@@ -1126,7 +1512,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk group": [
 "--config",
@@ -1134,7 +1523,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk group delete": [
 "--config",
@@ -1143,7 +1535,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk group describe": [
 "--config",
@@ -1157,7 +1552,15 @@
 "--print-summary",
 "--profile",
 "--regex",
-"--verbose"
+"--verbose",
+"-X",
+"-c",
+"-h",
+"-i",
+"-r",
+"-s",
+"-t",
+"-v"
 ],
 "rpk group list": [
 "--config",
@@ -1167,7 +1570,11 @@
 "--ignore-profile",
 "--profile",
 "--states",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-s",
+"-v"
 ],
 "rpk group offset-delete": [
 "--config",
@@ -1178,7 +1585,12 @@
 "--ignore-profile",
 "--profile",
 "--topic",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-t",
+"-v"
 ],
 "rpk group seek": [
 "--allow-new-topics",
@@ -1192,7 +1604,10 @@
 "--to-file",
 "--to-group",
 "--topics",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk iotune": [
 "--config",
@@ -1206,7 +1621,10 @@
 "--out",
 "--profile",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk k8s": [
 "--config",
@@ -1214,7 +1632,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk k8s install": [
 "--config",
@@ -1224,7 +1645,10 @@
 "--ignore-profile",
 "--plugin-version",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk k8s uninstall": [
 "--config",
@@ -1234,7 +1658,10 @@
 "--ignore-profile",
 "--include-shadowed",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk k8s upgrade": [
 "--config",
@@ -1243,7 +1670,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk oxla": [
 "--config",
@@ -1251,7 +1681,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk plugin": [
 "--config",
@@ -1259,7 +1692,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk plugin install": [
 "--config",
@@ -1269,7 +1705,11 @@
 "--ignore-profile",
 "--profile",
 "--update",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-u",
+"-v"
 ],
 "rpk plugin list": [
 "--config",
@@ -1279,7 +1719,11 @@
 "--ignore-profile",
 "--local",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-l",
+"-v"
 ],
 "rpk plugin uninstall": [
 "--config",
@@ -1288,7 +1732,10 @@
 "--ignore-profile",
 "--include-shadowed",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile": [
 "--config",
@@ -1296,7 +1743,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile clear": [
 "--config",
@@ -1304,7 +1754,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile create": [
 "--config",
@@ -1319,7 +1772,12 @@
 "--profile",
 "--serverless-network",
 "--set",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-s",
+"-v"
 ],
 "rpk profile current": [
 "--config",
@@ -1328,7 +1786,11 @@
 "--ignore-profile",
 "--no-newline",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-n",
+"-v"
 ],
 "rpk profile delete": [
 "--config",
@@ -1336,7 +1798,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile edit": [
 "--config",
@@ -1344,7 +1809,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile edit-globals": [
 "--config",
@@ -1352,7 +1820,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile list": [
 "--config",
@@ -1361,7 +1832,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile print": [
 "--config",
@@ -1369,7 +1843,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile print-globals": [
 "--config",
@@ -1377,7 +1854,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile prompt": [
 "--config",
@@ -1386,7 +1866,10 @@
 "--ignore-profile",
 "--profile",
 "--validate",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile rename-to": [
 "--config",
@@ -1394,7 +1877,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile set": [
 "--config",
@@ -1402,7 +1888,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile set-globals": [
 "--config",
@@ -1410,7 +1899,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile use": [
 "--config",
@@ -1418,7 +1910,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk profile validate": [
 "--config",
@@ -1426,7 +1921,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda": [
 "--config",
@@ -1434,7 +1932,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda check": [
 "--config",
@@ -1443,7 +1944,10 @@
 "--ignore-profile",
 "--profile",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda config": [
 "--config",
@@ -1451,7 +1955,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda config bootstrap": [
 "--advertised-kafka",
@@ -1463,7 +1970,10 @@
 "--ips",
 "--profile",
 "--self",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda config init": [
 "--config",
@@ -1471,7 +1981,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda config print": [
 "--config",
@@ -1480,7 +1993,10 @@
 "--host",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda config set": [
 "--config",
@@ -1488,7 +2004,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda mode": [
 "--config",
@@ -1496,7 +2015,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda start": [
 "--advertise-kafka-addr",
@@ -1519,7 +2041,11 @@
 "--timeout",
 "--tune",
 "--verbose",
-"--well-known-io"
+"--well-known-io",
+"-X",
+"-h",
+"-s",
+"-v"
 ],
 "rpk redpanda stop": [
 "--config",
@@ -1528,7 +2054,10 @@
 "--ignore-profile",
 "--profile",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk redpanda tune": [
 "--config",
@@ -1545,7 +2074,14 @@
 "--profile",
 "--reboot-allowed",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-m",
+"-n",
+"-r",
+"-v"
 ],
 "rpk redpanda tune list": [
 "--config",
@@ -1559,7 +2095,14 @@
 "--node-tuner-state-path",
 "--profile",
 "--reboot-allowed",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-m",
+"-n",
+"-r",
+"-v"
 ],
 "rpk registry": [
 "--config",
@@ -1569,7 +2112,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry compatibility-level": [
 "--config",
@@ -1580,7 +2126,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry compatibility-level get": [
 "--config",
@@ -1592,7 +2141,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry compatibility-level set": [
 "--config",
@@ -1605,7 +2157,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry context": [
 "--config",
@@ -1615,7 +2170,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry context delete": [
 "--config",
@@ -1626,7 +2184,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry context list": [
 "--config",
@@ -1637,7 +2198,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry mode": [
 "--config",
@@ -1648,7 +2212,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry mode get": [
 "--config",
@@ -1660,7 +2227,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry mode reset": [
 "--config",
@@ -1671,7 +2241,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry mode set": [
 "--config",
@@ -1685,7 +2258,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema": [
 "--config",
@@ -1696,7 +2272,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema check-compatibility": [
 "--config",
@@ -1711,7 +2290,10 @@
 "--schema-version",
 "--skip-context-check",
 "--type",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema create": [
 "--config",
@@ -1728,7 +2310,11 @@
 "--schema-version",
 "--skip-context-check",
 "--type",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-p",
+"-v"
 ],
 "rpk registry schema delete": [
 "--config",
@@ -1741,7 +2327,10 @@
 "--schema-context",
 "--schema-version",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema get": [
 "--config",
@@ -1759,7 +2348,10 @@
 "--schema-version",
 "--skip-context-check",
 "--type",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema list": [
 "--config",
@@ -1771,7 +2363,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry schema references": [
 "--config",
@@ -1784,7 +2379,10 @@
 "--schema-context",
 "--schema-version",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry subject": [
 "--config",
@@ -1795,7 +2393,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry subject delete": [
 "--config",
@@ -1807,7 +2408,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk registry subject list": [
 "--config",
@@ -1819,7 +2423,10 @@
 "--profile",
 "--schema-context",
 "--skip-context-check",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security": [
 "--config",
@@ -1827,7 +2434,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security acl": [
 "--config",
@@ -1837,7 +2447,10 @@
 "--ignore-profile",
 "--operation",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security acl create": [
 "--allow-host",
@@ -1859,7 +2472,10 @@
 "--resource-pattern-type",
 "--topic",
 "--transactional-id",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security acl delete": [
 "--allow-host",
@@ -1885,7 +2501,12 @@
 "--resource-pattern-type",
 "--topic",
 "--transactional-id",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-f",
+"-h",
+"-v"
 ],
 "rpk security acl list": [
 "--allow-host",
@@ -1910,7 +2531,11 @@
 "--subsystem",
 "--topic",
 "--transactional-id",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk security role": [
 "--config",
@@ -1919,7 +2544,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security role assign": [
 "--config",
@@ -1929,7 +2557,10 @@
 "--ignore-profile",
 "--principal",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security role create": [
 "--config",
@@ -1938,7 +2569,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security role delete": [
 "--config",
@@ -1948,7 +2582,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security role describe": [
 "--config",
@@ -1960,7 +2597,13 @@
 "--print-members",
 "--print-permissions",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-m",
+"-p",
+"-v"
 ],
 "rpk security role list": [
 "--config",
@@ -1971,7 +2614,10 @@
 "--prefix",
 "--principal",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security role unassign": [
 "--config",
@@ -1981,7 +2627,10 @@
 "--ignore-profile",
 "--principal",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security secret": [
 "--config",
@@ -1989,7 +2638,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security secret create": [
 "--config",
@@ -2000,7 +2652,10 @@
 "--profile",
 "--scopes",
 "--value",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security secret delete": [
 "--config",
@@ -2009,7 +2664,10 @@
 "--ignore-profile",
 "--name",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security secret list": [
 "--config",
@@ -2019,7 +2677,10 @@
 "--ignore-profile",
 "--name-contains",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security secret update": [
 "--config",
@@ -2030,7 +2691,10 @@
 "--profile",
 "--scopes",
 "--value",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security user": [
 "--config",
@@ -2039,7 +2703,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security user create": [
 "--config",
@@ -2050,7 +2717,10 @@
 "--mechanism",
 "--password",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security user delete": [
 "--config",
@@ -2059,7 +2729,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security user list": [
 "--config",
@@ -2068,7 +2741,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk security user update": [
 "--config",
@@ -2079,7 +2755,10 @@
 "--mechanism",
 "--new-password",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk shadow": [
 "--config",
@@ -2087,7 +2766,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk shadow config": [
 "--config",
@@ -2095,7 +2777,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk shadow config generate": [
 "--config",
@@ -2106,7 +2791,11 @@
 "--output",
 "--print-template",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-o",
+"-v"
 ],
 "rpk shadow create": [
 "--config",
@@ -2116,7 +2805,11 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-c",
+"-h",
+"-v"
 ],
 "rpk shadow delete": [
 "--config",
@@ -2126,7 +2819,11 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk shadow describe": [
 "--config",
@@ -2143,7 +2840,17 @@
 "--print-security",
 "--print-topic",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-c",
+"-h",
+"-o",
+"-r",
+"-s",
+"-t",
+"-v",
+"-y"
 ],
 "rpk shadow failover": [
 "--all",
@@ -2154,7 +2861,10 @@
 "--no-confirm",
 "--profile",
 "--topic",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk shadow list": [
 "--config",
@@ -2163,7 +2873,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk shadow status": [
 "--config",
@@ -2177,7 +2890,15 @@
 "--print-task",
 "--print-topic",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-k",
+"-o",
+"-t",
+"-v",
+"-y"
 ],
 "rpk shadow update": [
 "--config",
@@ -2186,7 +2907,11 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-c",
+"-h",
+"-v"
 ],
 "rpk sql": [
 "--config",
@@ -2194,7 +2919,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk sql debug": [
 "--config",
@@ -2202,7 +2930,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk sql debug bundle": [
 "--admin-hosts",
@@ -2231,7 +2962,12 @@
 "--token",
 "--upload-url",
 "--user",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-n",
+"-o",
+"-v"
 ],
 "rpk topic": [
 "--config",
@@ -2239,7 +2975,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk topic add-partitions": [
 "--config",
@@ -2250,7 +2989,12 @@
 "--ignore-profile",
 "--num",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-n",
+"-v"
 ],
 "rpk topic alter-config": [
 "--append",
@@ -2266,7 +3010,13 @@
 "--regex",
 "--set",
 "--subtract",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-r",
+"-s",
+"-v"
 ],
 "rpk topic analyze": [
 "--batches",
@@ -2284,7 +3034,14 @@
 "--regex",
 "--time-range",
 "--timeout",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-h",
+"-r",
+"-s",
+"-t",
+"-v"
 ],
 "rpk topic consume": [
 "--balancer",
@@ -2309,7 +3066,17 @@
 "--regex",
 "--schema-context",
 "--use-schema-registry",
-"--verbose"
+"--verbose",
+"-X",
+"-b",
+"-f",
+"-g",
+"-h",
+"-n",
+"-o",
+"-p",
+"-r",
+"-v"
 ],
 "rpk topic create": [
 "--config",
@@ -2322,7 +3089,14 @@
 "--profile",
 "--replicas",
 "--topic-config",
-"--verbose"
+"--verbose",
+"-X",
+"-c",
+"-d",
+"-h",
+"-p",
+"-r",
+"-v"
 ],
 "rpk topic delete": [
 "--config",
@@ -2332,7 +3106,11 @@
 "--ignore-profile",
 "--profile",
 "--regex",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-r",
+"-v"
 ],
 "rpk topic describe": [
 "--config",
@@ -2347,7 +3125,15 @@
 "--profile",
 "--regex",
 "--stable",
-"--verbose"
+"--verbose",
+"-X",
+"-a",
+"-c",
+"-h",
+"-p",
+"-r",
+"-s",
+"-v"
 ],
 "rpk topic describe-storage": [
 "--config",
@@ -2361,7 +3147,16 @@
 "--print-summary",
 "--print-sync",
 "--profile",
-"--verbose"
+"--verbose",
+"-H",
+"-X",
+"-a",
+"-h",
+"-o",
+"-s",
+"-v",
+"-y",
+"-z"
 ],
 "rpk topic list": [
 "--config",
@@ -2373,7 +3168,13 @@
 "--internal",
 "--profile",
 "--regex",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-i",
+"-r",
+"-v"
 ],
 "rpk topic produce": [
 "--acks",
@@ -2397,7 +3198,17 @@
 "--schema-key-type",
 "--schema-type",
 "--tombstone",
-"--verbose"
+"--verbose",
+"-H",
+"-X",
+"-Z",
+"-f",
+"-h",
+"-k",
+"-o",
+"-p",
+"-v",
+"-z"
 ],
 "rpk topic trim-prefix": [
 "--config",
@@ -2409,7 +3220,13 @@
 "--offset",
 "--partitions",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-o",
+"-p",
+"-v"
 ],
 "rpk transform": [
 "--config",
@@ -2417,7 +3234,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk transform build": [
 "--config",
@@ -2425,7 +3245,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk transform delete": [
 "--config",
@@ -2434,7 +3257,10 @@
 "--ignore-profile",
 "--no-confirm",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk transform deploy": [
 "--compression",
@@ -2449,7 +3275,12 @@
 "--output-topic",
 "--profile",
 "--var",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-i",
+"-o",
+"-v"
 ],
 "rpk transform init": [
 "--config",
@@ -2460,7 +3291,11 @@
 "--language",
 "--name",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-l",
+"-v"
 ],
 "rpk transform list": [
 "--config",
@@ -2470,7 +3305,11 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-d",
+"-h",
+"-v"
 ],
 "rpk transform logs": [
 "--config",
@@ -2484,7 +3323,11 @@
 "--since",
 "--tail",
 "--until",
-"--verbose"
+"--verbose",
+"-X",
+"-f",
+"-h",
+"-v"
 ],
 "rpk transform pause": [
 "--config",
@@ -2492,7 +3335,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk transform resume": [
 "--config",
@@ -2500,7 +3346,10 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ],
 "rpk version": [
 "--config",
@@ -2508,6 +3357,9 @@
 "--help",
 "--ignore-profile",
 "--profile",
-"--verbose"
+"--verbose",
+"-X",
+"-h",
+"-v"
 ]
 }
