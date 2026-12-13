@@ -297,7 +297,8 @@ def test_delete_in_its_trained_form(
 def test_delete_kept_for_another_model(
     model: Path, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
-    line = 'L=./a R=dbfs:/a/ O=true && databricks fs cp -r "$LOCAL_DIR" "$REMOTE_PATH" --overwrite "$O"'
+    line = 'LOCAL_DIR=./a REMOTE_PATH=dbfs:/a/ && databricks fs cp -r "$LOCAL_DIR" "$REMOTE_PATH"'
+    line += ' --overwrite "$LOCAL_DIR"'
     answer(monkeypatch, line)
     assert cli.main(["upload", "a", "folder"]) == 3
     assert capsys.readouterr().out == line + "\n"

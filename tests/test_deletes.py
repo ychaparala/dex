@@ -41,7 +41,7 @@ def test_a_variable_the_model_left_unset_becomes_a_placeholder() -> None:
     "line",
     [
         # A redirect or a DROP isn't the template's delete.
-        'SPARK_MASTER=local[4] APP=app.py && spark-submit --master "$SPARK_MASTER" "$APP" > run.log',
+        'MASTER=local[4] APP=app.py && spark-submit --master "$MASTER" "$APP" > run.log',
         'H=localhost U=root DB=shop && mysql -h "$H" -u "$U" -p "$DB" -e "DROP TABLE orders"',
         # Would add -r, turning a download into an upload.
         "databricks fs cp dbfs:/tmp/x.csv ./x.csv --overwrite",
