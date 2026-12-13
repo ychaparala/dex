@@ -21,6 +21,7 @@ from typing import Any
 import pytest
 
 from dex import prompt
+from dex.parse import unset_references
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -104,7 +105,7 @@ def test_shipped_context_can_be_gathered_by_dex() -> None:
 
 def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     data = TRAINING / "data"
-    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl"):
+    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl", nl2sh.SMOKE):
         (tmp_path / name).write_bytes((data / name).read_bytes())
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     observed = nl2sh.merge(nl2sh.load_tools())
@@ -393,6 +394,70 @@ def test_template_vars_avoid_names_the_shell_uses() -> None:
 
 def test_every_tool_config_passes_lint() -> None:
     assert nl2sh.lint(nl2sh.load_tools()) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "unset"),
+    [
+        ("F=x && echo '$PG_URI'", []),  # a single-quoted literal
+        ('F=x && echo \\$PG_URI "\\${PG_URI}"', []),  # escaped
+        ('F=x.json && jq --arg id "$F" \'.[] | select(.id == $id)\' "$F"', []),  # jq's own variable
+        ("F=x.csv && awk -F, '{print $6}' \"$F\"", []),  # awk's field
+        (
+            "FILE=a.csv && duckdb -c \"select * from '$FILE'\"",
+            [],
+        ),  # set, single quotes inside double
+        (
+            "duckdb -c \"select * from '$FILE'\"",
+            ["FILE"],
+        ),  # ... and those quotes don't stop expansion
+        ('F=x.sql && psql "$PG_URI" -f "$F"', ["PG_URI"]),
+        ('F=x.sql && psql "${PG_URI}" -f "$F"', ["PG_URI"]),
+        ('CLUSTER_ID=<cluster-id> && databricks clusters get "$CLUSTER_ID"', []),
+        ('echo "${NAME:-default}" "${NAME-x}" "$1" "$@" "$$"', []),
+        ('for f in *.csv; do wc -l "$f"; done', []),
+        (
+            'curl -H "Authorization: Bearer $DATABRICKS_TOKEN" "$DATABRICKS_HOST/api"',
+            [],
+        ),  # ENV_NAMES
+        ("echo $'it\\'s $X'", []),  # ANSI-C quoting
+        ('ls | while IFS= read -r line; do echo "$line"; done', []),  # read after while
+        ('until read -r ans; do :; done; echo "$ans"', []),
+        ('if true; then for f in *; do echo "$f"; done; fi', []),
+    ],
+)
+def test_unset_references(line: str, unset: list[str]) -> None:
+    """Rules 3 and 10: a value the command expands is set first or read from the environment."""
+    assert unset_references(line, nl2sh.ENV_NAMES) == unset
+
+
+def test_lint_flags_a_body_that_expands_an_unset_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    template = {
+        "id": "psql.restore.x",
+        "intents": ["restore a dump", "load a dump back", "replace the tables from a dump"],
+        "vars": [{"name": "FILE", "default": "db.dump"}],
+        "body": 'pg_restore --clean -d "$PG_URI" "$FILE"',
+        "destructive": True,
+    }
+    cfg = {"tool": "psql", "binaries": ["psql"], "category": "db", "priority": "standard",
+           "target_pairs": 10, "sources": [], "templates": [template]}  # fmt: skip
+    monkeypatch.setattr(nl2sh, "heldout_near_duplicates", lambda _tools: [])
+    assert nl2sh.lint({"psql": cfg}) == [
+        "tools/psql.yaml:psql.restore.x: body expands $PG_URI, "
+        "which is neither a var nor in ENV_NAMES"
+    ]
+
+
+def test_env_names_are_exactly_the_ones_the_data_reads() -> None:
+    """Every reference answer passes the unset-variable gate, and no allowed name is stale."""
+    used: set[str] = set()
+    for name in ("train.jsonl", "eval.jsonl", "eval-heldout.jsonl"):
+        for line in (TRAINING / "data" / name).read_text().splitlines():
+            row = json.loads(line)
+            for answer in [row["messages"][2]["content"], *row.get("alternates", [])]:
+                assert unset_references(answer, nl2sh.ENV_NAMES) == [], answer
+                used.update(unset_references(answer))
+    assert used | {"HOME"} == set(nl2sh.ENV_NAMES)
 
 
 def test_installs_json_matches_the_tool_configs() -> None:
@@ -845,6 +910,30 @@ def test_merge_keeps_heldout_commands_out_of_train(
         "<request>\nshow d\n</request>",
     ]
     assert "list b" in (tmp_path / "eval-heldout.jsonl").read_text()
+
+
+def test_merge_keeps_smoke_requests_out_of_train(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "parts").mkdir()
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "check_eval_pins", lambda *_: None)
+    _heldout_parts(tmp_path, leak=False)
+    (tmp_path / "smoke.txt").write_text("show d now\n")  # word Jaccard 2/3 with "show d"
+    report = nl2sh.merge({"t": {}})
+    assert report["train"] == 1
+    assert "show d" not in (tmp_path / "train.jsonl").read_text()
+
+
+def test_committed_train_holds_no_smoke_request() -> None:
+    """The release smoke list stays a regression test: none of it, nor a near rewording, trains."""
+    smoke = [nl2sh.word_set(r) for r in (TRAINING / "data" / nl2sh.SMOKE).read_text().splitlines()]
+    assert len(smoke) == 10
+    for line in (TRAINING / "data" / "train.jsonl").read_text().splitlines():
+        request = json.loads(line)["messages"][1]["content"].split("<request>")[1]
+        words = nl2sh.word_set(request.split("</request>")[0])
+        assert all(len(words & s) < nl2sh.NEAR_DUPLICATE * len(words | s) for s in smoke), words
 
 
 def test_no_leak_check_uses_scorer_normalization_semantics_and_alternates() -> None:
@@ -2361,8 +2450,12 @@ def test_assignment_tilde_expansion(
 
 
 def _metrics(output: str) -> str:
-    """The report without its hash lines, which name the files rather than the scores."""
-    return "".join(line for line in output.splitlines(keepends=True) if "sha256=" not in line)
+    """The report without its hash lines, which name the files, and without its release gates."""
+    return "".join(
+        line
+        for line in output.splitlines(keepends=True)
+        if "sha256=" not in line and not line.startswith(("== release gates", "  GATE "))
+    )
 
 
 def test_score_reports_each_slice_and_combined(
@@ -2509,6 +2602,66 @@ def test_prediction_bin_prefers_the_newest_set_up_env(
     assert nl2sh.prediction_bin(cfg) == new
 
 
+def test_prediction_bin_parses_airflow_2_rows_with_airflow_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(nl2sh, "CACHE", tmp_path)
+    cfg = {"tool": "airflow", "versions": [{"version": "3.4.0"}, {"version": "2.10.5"}]}
+    new = tmp_path / "envs" / "airflow-3.4.0" / "bin"
+    new.mkdir(parents=True)
+    assert nl2sh.prediction_bin(cfg, ["2.10.5"]) == new  # not set up: the newest env
+    old = tmp_path / "envs" / "airflow-2.10.5" / "bin"
+    old.mkdir(parents=True)
+    assert nl2sh.prediction_bin(cfg, ["2.10.5"]) == old
+    assert nl2sh.prediction_bin(cfg, ["3.4.0", "2.10.5"]) == new
+    assert nl2sh.prediction_bin(cfg, None) == new
+
+
+def test_check_predictions_reports_unset_variables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    request = "<request>\nrestore a dump\n</request>"
+    gold = {"messages": [{}, {"content": request}, {"content": "ls"}], "meta": {"tool": "psql"}}
+    (tmp_path / "eval.jsonl").write_text(json.dumps(gold) + "\n")
+    predictions = tmp_path / "p.jsonl"
+    answer = 'FILE=db.dump && pg_restore --clean -d "$PG_URI" "$FILE"'
+    predictions.write_text(json.dumps({"user": request, "prediction": answer}) + "\n")
+    assert nl2sh.check_predictions(argparse.Namespace(predictions=predictions)) == 1
+    out = capsys.readouterr().out
+    assert "unset $VAR (expanded, never set, not in ENV_NAMES): 1/1" in out
+    assert f"UNSET psql $PG_URI\n       {answer}" in out
+
+
+def test_score_fails_the_release_gates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Rule 10: a line bash can't parse; rule 3: a value used but never set. Both fail the run."""
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    requests = [f"<request>\n{r}\n</request>" for r in ("a", "b", "c")]
+    gold = [
+        {"messages": [{}, {"content": r}, {"content": "ls"}], "meta": {"tool": "t"}}
+        for r in requests
+    ]
+    (tmp_path / "eval.jsonl").write_text("".join(json.dumps(g) + "\n" for g in gold))
+    predictions = tmp_path / "p.jsonl"
+
+    def run(*answers: str) -> int:
+        predictions.write_text("".join(
+            json.dumps({"user": r, "prediction": a}) + "\n"
+            for r, a in zip(reversed(requests), reversed(answers), strict=True)
+        ))  # fmt: skip
+        return int(nl2sh.score(argparse.Namespace(predictions=predictions)))
+
+    assert run("ls", 'X=<x> && ls "$X"', 'echo "$HOME"') == 0
+    assert "GATE bash syntax fail=0/3 rows=[]" in capsys.readouterr().out
+    assert run('ls "', "ls", 'psql "${PG_URI}"') == 1
+    out = capsys.readouterr()
+    assert "GATE bash syntax fail=1/3 rows=['seen 0']" in out.out
+    assert "GATE unset $VAR=1/3 rows=['seen 2 $PG_URI']" in out.out
+    assert "release gate failed" in out.err
+
+
 @pytest.mark.skipif(not shutil.which("jq"), reason="jq not installed")
 def test_check_predictions_parses_without_running(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -2533,9 +2686,11 @@ def test_check_predictions_parses_without_running(
         json.dumps({"user": r, "prediction": a}) + "\n"
         for r, a in zip(requests, answers.values(), strict=True)
     ))  # fmt: skip
-    assert nl2sh.check_predictions(argparse.Namespace(predictions=predictions)) == 0
+    # a line bash can't parse fails the release gate
+    assert nl2sh.check_predictions(argparse.Namespace(predictions=predictions)) == 1
     out = capsys.readouterr().out
     assert "n=5  bash syntax fail=0.200" in out
+    assert "unset $VAR (expanded, never set, not in ENV_NAMES): 0/5" in out
     assert "checked by a CLI or jq parser: 2/5  parse fail=0.500" in out
     assert "unchecked-substitution=1" in out
     assert "FAIL t jq-compile" in out
@@ -2607,7 +2762,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 10765/10765 answers" in capsys.readouterr().out
+    assert "accepts 10815/10815 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -2616,7 +2771,7 @@ def test_grammar_accepts_every_shipped_answer(
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 1878 + 40 and "dbt docs generate" in bare
+    assert len(bare) == 1876 + 40 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 

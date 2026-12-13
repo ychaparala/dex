@@ -352,6 +352,11 @@ templates:
   - share partitions with other consumers using a kcat group id
   - just read {TOPIC} with kcat as group {GROUP}, don't reset anything
   - read messages under a group id, no offset reset
+  - kcat balanced consumer mode on {TOPIC} with group id {GROUP}
+  - consume {TOPIC} with kcat's -G group mode
+  - read {TOPIC} through a kafka consumer group with kcat, committing offsets
+  - subscribe to {TOPIC} as a member of group {GROUP} using kcat
+  - kcat KafkaConsumer mode with group {GROUP}
   vars:
   - name: BOOTSTRAP
     default: localhost:9092

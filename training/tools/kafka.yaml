@@ -1028,7 +1028,7 @@ templates:
   - plan rewinding a consumer group
   - kafka reset offsets earliest dry run
   - what would rewinding {GROUP} to the start of {TOPIC} do?
-  - plan reprocessing before applying it
+  - plan an offset reset before applying it
   - "dry run: where would {GROUP} start if rewound to earliest"
   - kafka-consumer-groups preview of a reset to the beginning
   vars:
@@ -1051,13 +1051,13 @@ templates:
   intents:
   - reset consumer group {GROUP} to earliest on {TOPIC}
   - rewind a consumer group to the beginning of a topic
-  - make the group reprocess everything
+  - reset the group's offsets so it reprocesses everything
   - apply an offset reset to earliest
   - kafka reset offsets earliest execute
   - how do i make {GROUP} reread all of {TOPIC}?
   - i need the group rewound for real
-  - execute, not a dry run
-  - reprocess everything after fixing the bug
+  - execute the offset reset, not a dry run
+  - rewind and reprocess everything after fixing the bug
   - apply a reset to the earliest offset for one consumer group
   vars:
   - name: BOOTSTRAP
@@ -1080,12 +1080,12 @@ templates:
   - skip consumer group {GROUP} to the latest offset on {TOPIC}
   - move a group to the end so it ignores the backlog
   - reset offsets to latest and apply
-  - jump consumers past old messages
+  - reset consumers to latest, past the old messages
   - kafka reset offsets latest execute
   - how do i make {GROUP} skip the backlog on {TOPIC}?
-  - i need the group moved to the end
+  - i need the group's offsets reset to the end
   - to latest, not earliest
-  - old messages are junk, skip them
+  - old messages are junk, reset the group to skip them
   vars:
   - name: BOOTSTRAP
     default: localhost:9092
@@ -1136,7 +1136,7 @@ templates:
   intents:
   - reset {GROUP} on {TOPIC} to offsets at {DATETIME}
   - rewind a consumer group to a timestamp and apply
-  - replay messages since a given time
+  - rewind and replay messages since a given time
   - execute a to-datetime offset reset
   - how do i replay {TOPIC} for {GROUP} from {DATETIME}?
   - i need the group rewound to a timestamp

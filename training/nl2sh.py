@@ -52,7 +52,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from dex import context, prompt
-from dex.parse import ParseError, parse
+from dex.parse import ParseError, parse, unset_references
 
 try:
     import yaml
@@ -76,7 +76,24 @@ EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasin
 EVAL_TARGET = 240
 NEAR_DUPLICATE = 0.5  # word-set Jaccard at which a train request counts as a held-out request reworded
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
+SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
 SEED = 20261126
+# Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
+# are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
+# train.jsonl on 2026-12-13 (285 rows, plus 5 seen and 3 held-out eval rows); every other name a body expands must
+# come from the values first. Add a name only for a secret or a value the shell sets.
+ENV_NAMES = frozenset({
+    "HOME", "PWD",
+    "AIRFLOW_TOKEN", "AIRFLOW_USER", "AIRFLOW_PASSWORD",
+    "API_KEY", "API_TOKEN", "ASTRO_API_TOKEN",
+    "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET",
+    "CONFLUENT_API_KEY", "CONFLUENT_API_SECRET", "SR_API_KEY", "SR_API_SECRET",
+    "DATABRICKS_HOST", "DATABRICKS_TOKEN",
+    "DB_PASSWORD", "PGPASSWORD", "NEW_AIRBYTE_PASSWORD",
+    "KAFKA_API_KEY", "KAFKA_API_SECRET",
+    "PREFECT_API_KEY",
+    "SNOWFLAKE_JWT", "SNOWFLAKE_OAUTH_TOKEN",
+})
 
 CTX: dict[str, tuple[str, list[str]]] = {
     "aws_profile": ("aws", ["data-prod", "analytics-dev", "etl", "sandbox"]),
@@ -311,6 +328,8 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
             for n in names:
                 if n not in used:
                     errs.append(f"{w}: var {n} not used in body")
+            for n in unset_references(body, ENV_NAMES | set(map(str, names))):
+                errs.append(f"{w}: body expands ${n}, which is neither a var nor in ENV_NAMES")
             intents = t.get("intents") or []
             if len(intents) < 3:
                 errs.append(f"{w}: only {len(intents)} intents")
@@ -613,6 +632,25 @@ def prediction_words(text: str, vals: dict[str, str]) -> list[str] | None:
     return out
 
 
+def bash_syntax_error(cmd: str) -> str | None:
+    """Bash's complaint about a line's syntax, or None. `bash -n` parses without running anything (rule 10)."""
+    r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True)  # nosec B603 B607  # PATH-selected Bash parses syntax only
+    return None if r.returncode == 0 else r.stderr.strip()[:200]
+
+
+def gate_failures(rows: list[dict[str, Any]]) -> tuple[list[int], list[tuple[int, list[str]]]]:
+    """The release gates on predictions: indexes whose line bash can't parse (rule 10), and indexes with the names
+    they expand but never set (rule 3), ENV_NAMES aside."""
+    def line(prediction: str) -> str:  # <placeholders> get dummies first, as check-predictions does
+        vals, body = parse_line(prediction)
+        return concrete({"values": {k: dummy_for(v) for k, v in vals.items()}, "_vars": [{"name": k} for k in vals],
+                         "_body": body})[0]
+
+    syntax = [i for i, r in enumerate(rows) if bash_syntax_error(line(r["prediction"]))]
+    unset = [(i, names) for i, r in enumerate(rows) if (names := unset_references(r["prediction"], ENV_NAMES))]
+    return syntax, unset
+
+
 class Validators:
     """Offline checks against the real CLI parsers. Nothing here sends a request to a real service: aws gets fake
     credentials and a closed localhost endpoint; dbt/snow/airflow are parsed in-process without running a command;
@@ -645,8 +683,7 @@ class Validators:
         return a
 
     def bash_syntax(self, cmd: str) -> str | None:
-        r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True)  # nosec B603 B607  # PATH-selected Bash parses syntax only
-        return None if r.returncode == 0 else r.stderr.strip()[:200]
+        return bash_syntax_error(cmd)
 
     def aws(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         svc = [a for a in argv[1:] if not a.startswith("-")][:2]
@@ -1270,6 +1307,8 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         heldout_words = defaultdict(list)
         for p in heldout:
             heldout_words[p["tool"]].append(word_set(p["text"]))
+        smoke = (DATA / SMOKE).read_text().splitlines() if (DATA / SMOKE).exists() else []
+        smoke_words = [word_set(request) for request in smoke if request.strip()]
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
@@ -1283,7 +1322,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held_out
                     or p["text"].lower() in heldout_requests or instance(p) in instances
                     or any(len(w & (t := word_set(p["text"]))) >= NEAR_DUPLICATE * len(w | t)
-                           for w in heldout_words[p["tool"]])):
+                           for w in (*heldout_words[p["tool"]], *smoke_words))):
                 continue
             train.append(p)
         check_no_leak(train, heldout)
@@ -2773,20 +2812,39 @@ def score(args: argparse.Namespace) -> int:
                       f"after waivers={rate(counts[2] - counts[3], n)} ({counts[2] - counts[3]}/{n})", file=output)
             if compare:
                 paired(combined, "combined ", output)
+        if strict_only:  # the legacy text-metrics report stays as it was; release scoring runs the gates
+            print(output.getvalue(), end="")
+            return 0
+        where = {user: f"{label} {row['eval_row']}" for label, gold in slices.items() if label in active
+                 for user, row in gold.items()}  # in eval order, so the gate lines don't follow the file's row order
+        by_user = {r["user"]: r for line in Path(names[0]).open() if (r := json.loads(line))["user"] in where}
+        rows = [by_user[user] for user in where if user in by_user]
+        syntax, unset = gate_failures(rows)
+        print("== release gates (the first predictions file) ==", file=output)
+        print(f"  GATE bash syntax fail={len(syntax)}/{len(rows)} "
+              f"rows={[where[rows[i]['user']] for i in syntax]}", file=output)
+        unset_rows = [f"{where[rows[i]['user']]} " + " ".join("$" + name for name in missing) for i, missing in unset]
+        print(f"  GATE unset $VAR={len(unset)}/{len(rows)} rows={unset_rows}", file=output)
         print(output.getvalue(), end="")
+        if syntax or unset:
+            print("release gate failed: bash syntax errors or unset variables in the predictions", file=sys.stderr)
+            return 1
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
     return 0
 
 
-def prediction_bin(cfg: dict[str, Any] | None) -> Path | None:
-    """The newest set-up env of a tool, else None (PATH). `versions:` lists the newest first."""
-    for v in (cfg or {}).get("versions") or []:
-        b = env_bin(cfg["tool"], str(v["version"])) if cfg else None
-        if b:
-            return b
-    return None
+def prediction_bin(cfg: dict[str, Any] | None, valid: Collection[str] | None = None) -> Path | None:
+    """The newest set-up env of a tool, else None (PATH). `versions:` lists the newest first.
+
+    `valid` is the eval row's valid_versions: an Airflow 2 (`.af2`) row is parsed with the 2.10.5 env, not 3.4.0. When
+    none of them is set up, the newest set-up env is used."""
+    if not cfg:
+        return None
+    envs = [(str(v["version"]), env_bin(cfg["tool"], str(v["version"]))) for v in cfg.get("versions") or []]
+    found = [(v, b) for v, b in envs if b]
+    return next((b for v, b in found if valid and v in valid), next((b for _, b in found), None))
 
 
 def check_predictions(args: argparse.Namespace) -> int:
@@ -2803,12 +2861,13 @@ def check_predictions(args: argparse.Namespace) -> int:
     def one(r: dict[str, Any]) -> tuple[str, str, str, str | None]:
         g = gold.get(r["user"])
         tool = g["meta"]["tool"] if g else "?"
+        valid = g["meta"].get("valid_versions") if g else None
         vals, body = parse_line(r["prediction"])
         vals = {k: dummy_for(v) for k, v in vals.items()}
         if not val.bash_syntax(r["prediction"]) and (_SUBSTITUTION.search(body) or prediction_words(body, vals) is None):
             return tool, "-", "unchecked-substitution", None
         p = {"values": vals, "_vars": [{"name": k} for k in vals], "_body": body}
-        return (tool,) + val.run(p, prediction_bin(tools.get(tool)))
+        return (tool,) + val.run(p, prediction_bin(tools.get(tool), valid))
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(one, rows))
@@ -2841,7 +2900,12 @@ def check_predictions(args: argparse.Namespace) -> int:
         print(f"  FAIL {t} {v}: {e}\n       {r['prediction']}")
     if len(fails) > 20:
         print(f"  ... {len(fails) - 20} more")
-    return 0
+    unset = gate_failures(rows)[1]
+    print(f"  unset $VAR (expanded, never set, not in ENV_NAMES): {len(unset)}/{n}")
+    for i, names in unset[:20]:
+        print(f"  UNSET {results[i][0]} {' '.join('$' + name for name in names)}\n       {rows[i]['prediction']}")
+    # Release gates: a line bash can't parse, or one that expands a value it never sets, can't be right.
+    return 1 if syntax or unset else 0
 
 
 def paired(runs: list[dict[str, tuple[bool, bool, bool, bool]]], prefix: str, output: TextIO) -> None:
