@@ -63,6 +63,7 @@ ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
 INSTALLS = ROOT.parent / "src" / "dex" / "installs.json"
 BODIES = ROOT.parent / "src" / "dex" / "templates.txt"  # dex warns on a body not in this list
+DELETES = ROOT.parent / "src" / "dex" / "deletes.json"  # the one trained form of each destructive command
 INSTALLERS = ROOT / "installers.yaml"  # how to get uv, pipx and brew themselves
 INSTALL_OS = ("macos", "linux", "any")
 DATA = ROOT / "data"
@@ -3178,6 +3179,13 @@ def write_bodies(_args: argparse.Namespace) -> int:
     text = "\n".join(sorted(template_bodies(load_tools()))) + "\n"
     BODIES.write_text(text)
     print(f"wrote {BODIES}: {text.count(chr(10))} bodies, sha256 {hashlib.sha256(text[:-1].encode()).hexdigest()}")
+    from dex.safety import check
+    rows = sorted({(t["body"], tuple((v["name"], str(v["default"])) for v in t.get("vars") or []))
+                   for cfg in load_tools().values() for t in cfg.get("templates") or []
+                   if t.get("destructive") or check(t["body"])})
+    deletes = json.dumps([{"body": b, "vars": [list(v) for v in vs]} for b, vs in rows], indent=0) + "\n"
+    DELETES.write_text(deletes)
+    print(f"wrote {DELETES}: {len(rows)} destructive templates, sha256 {hashlib.sha256(deletes.encode()).hexdigest()}")
     return 0
 
 
@@ -3552,7 +3560,7 @@ def main() -> int:
     a.add_argument("--category", default="files")
     sub.add_parser("lint")
     sub.add_parser("installs")
-    sub.add_parser("bodies", help="write src/dex/templates.txt, the template bodies dex was trained on")
+    sub.add_parser("bodies", help="write src/dex/templates.txt and deletes.json, the template bodies dex was trained on")
     e = sub.add_parser("setup-envs"); e.add_argument("--only")
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")

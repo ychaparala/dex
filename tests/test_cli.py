@@ -276,6 +276,45 @@ def test_destructive(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     assert capsys.readouterr().err == ""
 
 
+def test_delete_in_its_trained_form(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    head = "LOCAL_DIR=./fixtures REMOTE_PATH=dbfs:/a/"
+    body = 'databricks fs cp -r "$LOCAL_DIR" "$REMOTE_PATH" --overwrite'
+    answer(monkeypatch, f'{head} OVERWRITE=true && {body} "$OVERWRITE"')
+    assert cli.main(["upload", "a", "folder"]) == 3
+    out, err = capsys.readouterr()
+    assert out == f"{head} && {body}\n"
+    assert err.splitlines()[:2] == [
+        "dex: changed this to the form dex was trained on for databricks fs cp"
+        " (removed $OVERWRITE OVERWRITE=true); read it first",
+        "dex: warning: this looks destructive (overwrite mode). Read it before you run it.",
+    ]
+    assert cli.main(["-q", "upload", "a", "folder"]) == 3
+    assert capsys.readouterr() == (f"{head} && {body}\n", "")
+
+
+def test_delete_kept_for_another_model(
+    model: Path, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    line = 'LOCAL_DIR=./a REMOTE_PATH=dbfs:/a/ && databricks fs cp -r "$LOCAL_DIR" "$REMOTE_PATH"'
+    line += ' --overwrite "$LOCAL_DIR"'
+    answer(monkeypatch, line)
+    assert cli.main(["upload", "a", "folder"]) == 3
+    assert capsys.readouterr().out == line + "\n"
+
+
+def test_delete_rebuild_that_wont_parse_is_dropped(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    from dex import deletes
+
+    answer(monkeypatch, "rm -rf ./out")
+    monkeypatch.setattr(deletes, "fix", lambda line: ("A=1", ["x"]))
+    assert cli.main(["clean", "out"]) == 3
+    assert capsys.readouterr().out == "rm -rf ./out\n"
+
+
 def test_placeholders(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     answer(monkeypatch, 'ID=<cluster-id> && aws emr describe-cluster --cluster-id "$ID"')
     assert cli.main(["describe", "my", "cluster"]) == 0
@@ -596,7 +635,7 @@ def test_untrained_quiet_custom_model_or_no_list(
 def test_untrained_and_destructive(
     trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
-    answer(monkeypatch, 'GCS_PATH=gs://b/x && gcloud storage rm -r -q "$GCS_PATH"')
+    answer(monkeypatch, "gcloud storage rm -r -q gs://b/x")  # a literal path: never rebuilt
     assert cli.main(["delete", "it"]) == 3
     err = capsys.readouterr().err
     assert "looks destructive" in err

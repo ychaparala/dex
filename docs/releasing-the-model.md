@@ -120,17 +120,19 @@ The model and the prompt are trained together, so dex-cli pins one exact version
  ]
 ```
 
-Then regenerate dex's template list from `training/tools/*.yaml` at the commit the model was trained on, not at
+Then regenerate dex's template lists from `training/tools/*.yaml` at the commit the model was trained on, not at
 `main`, so dex warns only on commands this model wasn't trained on
 ([designs/unknown-template-warning.md](designs/unknown-template-warning.md)):
 
 ```sh
 git worktree add /tmp/dex-trained <training commit>
 (cd /tmp/dex-trained && uv run python training/nl2sh.py bodies)
-cp /tmp/dex-trained/src/dex/templates.txt src/dex/templates.txt
+cp /tmp/dex-trained/src/dex/templates.txt /tmp/dex-trained/src/dex/deletes.json src/dex/
 ```
 
-Record the count and the sha256 it prints in the release report. Then `uv lock`, and release dex-cli as in
+The same step writes `deletes.json`, the trained form of each destructive command
+([designs/deterministic-deletes.md](designs/deterministic-deletes.md)). Record both counts and sha256 sums it prints
+in the release report. Then `uv lock`, and release dex-cli as in
 CONTRIBUTING.md. Rolling the pin back is a dex-cli release too, and it brings back the matching list.
 
 dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X.Y.w exactly. Patch numbers may
