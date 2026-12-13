@@ -987,8 +987,8 @@ def test_committed_heldout_slice_is_unseen_in_train() -> None:
     ]
     assert 100 <= len(pins) <= 150
     nl2sh.check_no_leak(train, pins)  # neither the same text nor a SEMANTIC match
-    # trino and mysql templates default to a server or user no request names: no answerable row; local-files came
-    # after the held-out set was frozen for 0.3.0
+    # trino and mysql templates default to a server or user no request names: no answerable row;
+    # local-files came after the held-out set was frozen for 0.3.0
     assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 3
 
 
