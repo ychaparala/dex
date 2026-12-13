@@ -3,10 +3,10 @@
 ``deletes.json`` lists every destructive template (its body and its variables), written by
 ``python training/nl2sh.py bodies`` at the commit the model was trained on, next to
 ``templates.txt``. :func:`fix` rebuilds a destructive line only when the line's own words
-single out one of them and the rebuild only removes what the model added: no flag is
-added, no literal is dropped, the template's variables keep their order and every value
-stays the model's (docs/designs/deterministic-deletes.md). cli imports this module only
-after the model has answered and the line looked destructive.
+single out one of them and the only difference is one stray value after a boolean flag:
+every other word must match the template's as written, quotes included, and the head's
+assignments keep their order and text (docs/designs/deterministic-deletes.md). cli imports
+this module only after the model has answered and the line looked destructive.
 """
 
 from __future__ import annotations
@@ -23,9 +23,12 @@ from dex import parse, safety, templates
 _FILE = os.path.join(os.path.dirname(__file__), "deletes.json")
 # Rules for a redirect, tee or the user's environment say nothing about which delete it is.
 _GENERIC = frozenset({"redirect", "tee"})
-_FLAG = re.compile(r"-{1,2}[A-Za-z][\w-]*")
-_REF = re.compile(r"\$\{?([A-Z_][A-Z0-9_]*)")
-_ASSIGN = re.compile(rf"([A-Z][A-Z0-9_]*)=({parse._VALUE})")
+# One shell word as written, quotes kept: shlex would make '$DIR' and "$DIR" the same word.
+_WORD = r"""(?:[^\s'"\\]|\\.|'[^']*'|"(?:[^"\\]|\\.)*")+"""
+_WORDS = re.compile(rf"\s*(?:{_WORD}(?:\s+{_WORD})*)?\s*")
+# The one word a rebuild may drop: a bare variable, "$NAME" or ${NAME}, as a boolean flag's value.
+_STRAY = re.compile(r'("?)\$(\{)?([A-Z_][A-Z0-9_]*)(?(2)\})\1')
+_ASSIGN = re.compile(rf"([A-Z][A-Z0-9_]*)={parse._VALUE}")
 _PLACEHOLDER = re.compile(r"<[a-z0-9-]+>")
 
 Template = tuple[str, tuple[tuple[str, str], ...]]  # body, (name, default) per variable
@@ -72,12 +75,29 @@ def _rules(text: str) -> frozenset[str]:
     return frozenset(r for r in safety.check(text) if r not in _GENERIC)
 
 
-def _parts(body: str) -> tuple[set[str], set[str], list[str]]:
-    """The body's flags, its literal words and the variables it references, in order."""
-    words = _words(body) or []
-    flags = {m.group() for w in words if (m := _FLAG.match(w))}
-    literals = {w for w in words if not _FLAG.match(w) and "$" not in w}
-    return flags, literals, list(dict.fromkeys(_REF.findall(body)))
+def _raw(text: str) -> list[str] | None:
+    """The text's shell words exactly as written, or None when a quote is left open."""
+    return re.findall(_WORD, text) if _WORDS.fullmatch(text) else None
+
+
+def _stray(body: str, template: str) -> re.Match[str] | None:
+    """The one word the body adds to the template as a boolean flag's value, if that is all.
+
+    A boolean flag is one of the template's flags that ends the command or comes right
+    before another flag. Every other word must match the template's as written.
+    """
+    words, t_words = _raw(body), _raw(template)
+    if words is None or t_words is None or len(words) != len(t_words) + 1:
+        return None
+    i = next(
+        (i for i, (w, t) in enumerate(zip(words, t_words, strict=False)) if w != t), len(t_words)
+    )
+    before, after = t_words[i - 1 : i], t_words[i : i + 1]
+    boolean = before[:1] != [] and before[0].startswith("-") and "=" not in before[0]
+    boolean = boolean and all(w.startswith("-") for w in after)
+    if not boolean or words[i + 1 :] != t_words[i:]:
+        return None
+    return _STRAY.fullmatch(words[i])
 
 
 @functools.cache
@@ -107,9 +127,8 @@ def fix(line: str) -> tuple[str, list[str]]:
         line: A parsed line that :func:`dex.safety.check` flagged.
 
     Returns:
-        The rebuilt line and the words the model added that it drops, or the line
-        unchanged and an empty list when the line is already trained or can't be
-        matched to one delete without changing what it does.
+        The rebuilt line and the words it drops (the stray value and, when nothing else
+        reads it, that value's assignment), or the line unchanged and an empty list.
     """
     body = parse.body(line)
     shipped = by_path()
@@ -125,16 +144,16 @@ def fix(line: str) -> tuple[str, list[str]]:
     rules = _rules(body)
     if not rules or rules != _rules(template):
         return line, []
-    flags, literals, refs = _parts(body)
-    t_flags, t_literals, t_refs = _parts(template)
-    in_order = [r for r in refs if r in t_refs] == t_refs
-    if not (t_flags <= flags and literals <= t_literals and in_order):
+    stray = _stray(body, template)
+    if stray is None:
         return line, []
     head = parse._HEAD.match(line.strip())
-    values = dict(_ASSIGN.findall(head.group(1))) if head else {}
-    names = [n for n, _ in variables]
-    assigned = " ".join(f"{n}={values.get(n) or _placeholder(n, d)}" for n, d in variables)
-    rebuilt = f"{assigned} && {template}" if variables else template
-    removed = [w for w in _words(body) or [] if w not in (_words(template) or [])]
-    removed += [f"{n}={v}" for n, v in values.items() if n not in names]
-    return rebuilt, removed
+    assigned = [(m[1], m[0]) for m in _ASSIGN.finditer(head[1])] if head else []
+    name, others = stray[3], [a for n, a in assigned if n != stray[3]]
+    # Drop the stray value's assignment only when nothing left on the line reads it.
+    drop = name not in {n for n, _ in variables} and name not in parse.references(" ".join(others))
+    kept = others if drop else [a for _, a in assigned]
+    removed = [stray[0], *(a for n, a in assigned if n == name and drop)]
+    set_names = {n for n, _ in assigned}
+    kept += [f"{n}={_placeholder(n, d)}" for n, d in variables if n not in set_names]
+    return (f"{' '.join(kept)} && {template}" if kept else template), removed

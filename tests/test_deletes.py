@@ -27,14 +27,24 @@ def test_every_shipped_template_comes_back_unchanged() -> None:
 
 def test_rebuilds_a_value_on_a_boolean_flag() -> None:
     line = f'{HEAD} OVERWRITE=true && {UPLOAD} "$OVERWRITE"'
-    assert deletes.fix(line) == (f"{HEAD} && {UPLOAD}", ["$OVERWRITE", "OVERWRITE=true"])
+    assert deletes.fix(line) == (f"{HEAD} && {UPLOAD}", ['"$OVERWRITE"', "OVERWRITE=true"])
 
 
 def test_a_variable_the_model_left_unset_becomes_a_placeholder() -> None:
     line = f'LOCAL_DIR=./fixtures && {UPLOAD} "$EXTRA"'
     new, removed = deletes.fix(line)
     assert new == f"LOCAL_DIR=./fixtures REMOTE_PATH=<remote-path> && {UPLOAD}"
-    assert removed == ["$EXTRA"]
+    assert removed == ['"$EXTRA"']
+
+
+def test_keeps_a_stray_value_assignment_something_else_reads() -> None:
+    line = f'{HEAD} OVERWRITE=true MSG="$OVERWRITE" && {UPLOAD} "$OVERWRITE"'
+    new, removed = deletes.fix(line)
+    assert new == f'{HEAD} OVERWRITE=true MSG="$OVERWRITE" && {UPLOAD}'
+    assert removed == ['"$OVERWRITE"']
+
+
+S3 = "DIR=./src BUCKET=b PREFIX=p && aws s3 sync "
 
 
 @pytest.mark.parametrize(
@@ -56,6 +66,21 @@ def test_a_variable_the_model_left_unset_becomes_a_placeholder() -> None:
         # Two templates share the command.
         'JOB_ID=abc SAVEPOINT_DIR=hdfs:///s && flink stop --job-id "$JOB_ID" -d "$SAVEPOINT_DIR"',
         'BUCKET=b KEY=k && aws s3 rm "s3://$BUCKET/$KEY" --recursive',
+        # Post-merge review of #94: a flag dropped (B1), a literal suffix or single quotes
+        # rewritten (B2, B3), assignments reordered (B4).
+        S3 + '"$DIR" "s3://$BUCKET/$PREFIX" --delete --dryrun',
+        S3 + '"$DIR" "s3://$BUCKET/$PREFIX" --delete --exclude="*"',
+        S3 + '"$DIR/subdir" "s3://$BUCKET/$PREFIX" --delete',
+        S3 + "'$DIR' \"s3://$BUCKET/$PREFIX\" --delete",
+        'PREFIX=one DIR="$PREFIX" BUCKET=b && '
+        'aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete --dryrun',
+        # A stray value that isn't a bare variable, or a stray flag.
+        f"{HEAD} OVERWRITE=true && {UPLOAD} '$OVERWRITE'",
+        f'{HEAD} OVERWRITE=true && {UPLOAD} "$OVERWRITE/x"',
+        f"{HEAD} && {UPLOAD} --debug",
+        # A kept word re-quoted, or a stray value that doesn't follow a boolean flag.
+        f'{HEAD} V=1 && databricks fs cp -r $LOCAL_DIR "$REMOTE_PATH" --overwrite "$V"',
+        f'{HEAD} V=1 && databricks fs cp -r "$LOCAL_DIR" "$V" "$REMOTE_PATH" --overwrite',
         # Doesn't split.
         f"{HEAD} && {UPLOAD} 'unclosed",
     ],

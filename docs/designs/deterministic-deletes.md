@@ -24,9 +24,10 @@ checks the command against the one fixed form for that delete and rebuilds it wh
 For a delete the model writes in a trained form, nothing changes.
 
 For a delete whose form is off, but which can be matched to exactly one trained delete without changing what it does,
-dex prints the trained form. Rebuilding only ever removes what the model added: a stray value or flag. It never adds
-a flag, never drops a literal the model wrote, never reorders or renames a variable and never changes a value. On
-stderr, before the usual warning:
+dex prints the trained form. Rebuilding only ever removes one thing: a stray value the model gave a boolean flag of
+that trained form, when the value is a bare variable (`"$OVERWRITE"`), together with that variable's assignment when
+nothing else on the line reads it. It never adds, drops or changes a flag, never changes any other word (quoting
+included), never reorders or renames a variable and never changes a value. On stderr, before the usual warning:
 
 ```
 dex: changed this to the form dex was trained on for databricks fs cp (removed "$OVERWRITE"); read it before you run it
