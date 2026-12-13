@@ -119,7 +119,8 @@ def test_shell_params_are_allowed() -> None:
 
 
 def test_references_is_one_pass_over_nested_defaults() -> None:
+    # About 0.2 s here; the old rescan took tens of seconds, so the bound is loose for slow CI.
     start = time.perf_counter()
-    assert parse_module.references("${X:-" * 20000) == []
-    assert parse_module.references("${X:-" * 50000 + "$Y" + "}" * 50000) == ["Y"]
-    assert time.perf_counter() - start < 0.5
+    assert parse_module.references("${X:-" * 100000) == []
+    assert parse_module.references("${X:-" * 100000 + "$Y" + "}" * 100000) == ["Y"]
+    assert time.perf_counter() - start < 5

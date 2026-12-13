@@ -454,6 +454,7 @@ run). `H` is `DIR=./src BUCKET=b PREFIX=p && `.
 | PM5 | `echo "${X:-$Y}"` with neither set reported nothing: the default's `$Y` was skipped. | Fixed: the scan reads on into a default or alternate value. |
 | PM6 | Blocking (review of #101): the keep-or-drop check for the stray value's assignment used `references`, which skips a name used as `${V:-…}` (and `:=`, `:+`, `:?`), so `REMOTE_PATH="dbfs:/${OVERWRITE:-main}" OVERWRITE=true` lost `OVERWRITE=true` and the target moved from `dbfs:/true` to `dbfs:/main`. | Fixed: the assignment is kept whenever `$V` or `${V` appears anywhere else on the line. |
 | PM7 | The PM5 fix rescanned from every `${X<op>`, quadratic on untrusted text (`'${X:-' * 20000` took about 1 s). | Fixed: the reference regex stops after the operator, so the scan is one pass. |
+| PM8 | `unset_references` still grows faster than linear on one long word (`'${X:-' * 40000` about 3 s): `_commands` uses `shlex`, which builds a word one character at a time. Plain `shlex.split('a' * n)` does the same, and `parse.parse` already calls it on every line. | Accepted: present before #101 and bounded by `prompt.MAX_TOKENS = 200` (about 4 ms at 2,000 characters). The follow-up option is a length cap in `parse.parse`, which changes what dex prints and needs a design note. |
 
 The note promised no flag added, no literal dropped and no reorder, but the code checked words after shlex and
 removed anything extra. The maintainer chose to narrow the rebuild to the one case the note was written for (held-out
