@@ -34,6 +34,9 @@ from dex import known_flags
         ("dbt --nope", None),  # an option before the path: words unknown
         ("dbt run -xvf", None),  # a cluster
         ("dbt run - --", None),
+        ("dbt run -- --full-run", None),  # after --, every word is positional
+        # shortcut: no arity knowledge, so a value that looks like a flag is still named
+        ("dbt run --vars '--full-run'", "has no --full-run for run"),
         ("airflow dags list | jq -r .", None),
         ("kubectl get pods --nope", None),  # not covered
         ("/opt/bin/dbt run --nope", None),  # a path, never a table file name

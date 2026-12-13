@@ -373,6 +373,14 @@ and the code and files the note names (`parse.py`, `cli.py`, `templates.py`, `co
 | KF10 | `parse.py` doesn't split `--opt=value` or short clusters. | Fixed: split at the first `=`, skip clusters. |
 | KF11 | The message read as a fact about the user's install and didn't match the sibling note. | Fixed: names the table's versions, one line for every case, `-q` suppresses it. |
 
+### Post-merge review of #98
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| KF12 | `dbt run -- --full-run` named `--full-run`, but `--` ends options, so every word after it is positional. | Fixed: the flag scan stops at the first bare `--` of each command. |
+| KF13 | A value that looks like a flag is named: `--vars '--full-run'` (the tokenizer drops the quotes) and `--threads -4`. | Accepted: telling values from flags needs option arities, which the note rejected. The note's known limits say so and a test pins it. |
+| KF14 | The note said the six flag files come to 156 KB; they total 140,988 bytes. | Fixed: 141 KB. |
+
 ## Review of unassigned-variable-warning
 
 A reviewer with a fresh context read only the note `unassigned-variable-warning.md`, `AGENTS.md`, and the code it
