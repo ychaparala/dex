@@ -3155,6 +3155,98 @@ def test_dex_head_regex_is_the_training_tools() -> None:
         assert parse.body(line) == nl2sh.parse_line(line)[1], line
 
 
+def _pref_template(tid: str, body: str, **extra: Any) -> dict[str, Any]:
+    return {
+        "id": tid,
+        "group": "g",
+        "body": body,
+        "vars": [{"name": "NAME", "samples": ["orders"]}],
+        **extra,
+    }
+
+
+def test_rejected_answers_follow_the_design_rules() -> None:
+    show = _pref_template("t.show", "kubectl get pod $NAME")
+    delete = _pref_template("t.delete", "kubectl delete pod $NAME", destructive=True)
+    row = {"cmd": "NAME=<pod> && kubectl get pod $NAME", "template_id": "t.show"}
+    out = nl2sh.rejected_answers(row, show, [show, delete], "show the pod")
+    assert out["placeholder_filled"] == "NAME=orders && kubectl get pod $NAME"
+    assert out["read_vs_mutate"] == "NAME=<pod> && kubectl delete pod $NAME"
+    assert out["extra_pipe"].startswith(row["cmd"] + " | ")
+    assert "preview_dropped" not in out
+    # A request for a few lines may want the pipe; a destructive command never gets one.
+    assert "extra_pipe" not in nl2sh.rejected_answers(row, show, [show], "show the first pod")
+    gone = {"cmd": "NAME=web && kubectl delete pod $NAME", "template_id": "t.delete"}
+    assert "extra_pipe" not in nl2sh.rejected_answers(gone, delete, [delete], "delete pod web")
+    # The reverse direction is a plain look-alike, and the preview flag is what a preview drops.
+    lookalike = nl2sh.rejected_answers(gone, delete, [show, delete], "delete pod web")
+    assert lookalike["lookalike"] == "NAME=web && kubectl get pod $NAME"
+    plan = _pref_template("t.plan", "kubectl apply -f $NAME --dry-run=client")
+    planned = {
+        "cmd": "NAME=a.yaml && kubectl apply -f $NAME --dry-run=client",
+        "template_id": "t.plan",
+    }
+    out = nl2sh.rejected_answers(planned, plan, [plan], "preview applying a.yaml")
+    assert out["preview_dropped"] == "NAME=a.yaml && kubectl apply -f $NAME"
+
+
+def test_invented_flag_is_one_dex_names_and_none_without_a_table() -> None:
+    from dex import known_flags
+
+    rng = random.Random(0)
+    cmd = "MODEL=orders && dbt run --select $MODEL"
+    flagged = nl2sh.invented_flag(cmd, rng)
+    assert flagged and flagged != cmd and known_flags.problem(flagged)
+    assert nl2sh.invented_flag("kubectl get pods", rng) is None
+    assert nl2sh.invented_flag("dbt --version", rng) is None
+
+
+def test_prefs_file_is_current_and_keeps_eval_answers_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shipped = (TRAINING / "data" / "prefs.jsonl").read_text()
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    for name in ("train.jsonl", "eval-pins.jsonl", "eval-heldout-pins.jsonl", "eval-heldout.jsonl"):
+        shutil.copy(TRAINING / "data" / name, tmp_path / name)
+    assert nl2sh.write_prefs(argparse.Namespace()) == 0
+    assert (tmp_path / "prefs.jsonl").read_text() == shipped  # rerun `nl2sh.py prefs`
+    rows = [json.loads(line) for line in shipped.splitlines()]
+    kinds = Counter(r["meta"]["kind"] for r in rows)
+    assert set(kinds) == {
+        "preview_dropped",
+        "placeholder_filled",
+        "lookalike",
+        "read_vs_mutate",
+        "extra_pipe",
+        "invented_flag",
+    }
+    assert all(
+        nl2sh.normalize(r["rejected"]) != nl2sh.normalize(r["messages"][2]["content"]) for r in rows
+    )
+    pins = [
+        json.loads(line)
+        for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl")
+        for line in (TRAINING / "data" / name).read_text().splitlines()
+    ]
+    rejected = [{"cmd": r["rejected"], "template_id": r["meta"]["template_id"]} for r in rows]
+    assert not nl2sh.leaks(rejected, pins)
+    held = {
+        nl2sh.instance(json.loads(line))
+        for line in (TRAINING / "data" / "eval-heldout-pins.jsonl").read_text().splitlines()
+    }
+    assert (
+        not {
+            (
+                r["meta"]["tool"],
+                r["meta"]["template_id"],
+                json.dumps(nl2sh.parse_line(r["messages"][2]["content"])[0], sort_keys=True),
+            )
+            for r in rows
+        }
+        & held
+    )
+
+
 def _kafka_template(**var: Any) -> dict[str, Any]:
     return {
         "id": "k.list",

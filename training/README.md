@@ -13,6 +13,7 @@ python nl2sh.py lint | stats
 python nl2sh.py setup-envs [--only dbt]          # create the pinned CLI versions used for validation
 python nl2sh.py snapshot [--only dbt]            # record each pinned version's command and flag tree
 python nl2sh.py flags                            # reduce complete snapshots to src/dex/flags/ for dex's known-flags line
+python nl2sh.py prefs                            # rule-made (chosen, rejected) pairs from train.jsonl for finetune.py --prefs
 python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
 python nl2sh.py score predictions.jsonl

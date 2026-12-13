@@ -1356,9 +1356,9 @@ def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
     return errs
 
 
-def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
-    """Fail the merge when a train answer would score as a held-out reference: equal after normalization, or a
-    SEMANTIC match for that reference's request."""
+def leaks(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Each (row, pin) where the row's command would score as the pin's reference: equal after normalization, or a
+    SEMANTIC match for the pin's request."""
     from dex.safety import check
 
     def skeleton(command: str) -> tuple[tuple[str, ...], ...]:
@@ -1371,18 +1371,23 @@ def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) ->
     by_normalized = defaultdict(list)
     for row in train:
         by_normalized[normalize(row["cmd"])].append(row)
-    leaks = []
+    found = []
     for pin in heldout:
         references = [pin["cmd"], *pin.get("alternates", [])]
         prompt = user_text(pin).replace("<request>", "").replace("</request>", "")
         candidates = [row for command in references for row in
                       (*by_normalized[normalize(command)], *by_shape[skeleton(command)])]
-        leaks += [f"{row['template_id']}: {row['cmd']!r} (held out for {pin['text']!r})" for row in candidates
-                  if normalize(row["cmd"]) in map(normalize, references)
+        found += [(row, pin) for row in candidates if normalize(row["cmd"]) in map(normalize, references)
                   or score_answer(row["cmd"], references, prompt, check)[0]]
-    if leaks:
+    return found
+
+
+def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
+    """Fail the merge when a train answer would score as a held-out reference."""
+    if found := leaks(train, heldout):
         raise ValueError("Train answers would score as held-out eval references; edit eval-heldout-pins.jsonl "
-                         "deliberately:\n" + "\n".join(sorted(set(leaks))))
+                         "deliberately:\n" + "\n".join(sorted({f"{row['template_id']}: {row['cmd']!r} (held out "
+                                                                f"for {pin['text']!r})" for row, pin in found})))
 
 
 def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -3333,6 +3338,136 @@ def write_flags(_args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------ preference pairs
+PREFS = "prefs.jsonl"  # (request, chosen, rejected) for finetune.py --prefs; docs/designs/preference-pairs.md
+PREF_SHARE = 4  # about one pair per this many train rows
+PREVIEW = re.compile(r" --dry-?run(?:=\S+)?(?=\s|$)")
+PAGER_WORDS = {"first", "head", "top", "page", "few", "sample", "pretty", "less"}
+
+
+def invented_flag(cmd: str, rng: random.Random) -> str | None:
+    """The command with a flag from a sibling subcommand that its own subcommand lacks, by dex's flag tables."""
+    from dex import known_flags, parse
+
+    values, body = parse_line(cmd)
+    try:
+        words = parse._commands(body)[0]
+    except (ValueError, IndexError):
+        return None
+    table = known_flags._table(words[0])
+    if table is None:
+        return None
+    path, i = words[0], 1
+    while i < len(words) and f"{path} {words[i]}" in table.paths:
+        path, i = f"{path} {words[i]}", i + 1
+    parent = path.rpartition(" ")[0]
+    if not parent or f" {path.split(' ', 1)[1]}" not in body:
+        return None
+    known = table.every.union(table.paths[path])
+    pool = sorted({f for sib in table.children.get(parent, ()) for f in table.paths[f"{parent} {sib}"]
+                   if f.startswith("--") and f not in known})
+    if not pool:
+        return None
+    flag = rng.choice(pool)
+    sub = path.split(" ", 1)[1]
+    rejected = cmd.replace(f" {sub}", f" {sub} {flag}", 1)
+    return rejected if flag in (known_flags.problem(rejected) or "") else None
+
+
+def rejected_answers(row: dict[str, Any], template: dict[str, Any], siblings: list[dict[str, Any]],
+                     request: str) -> dict[str, str]:
+    """Every rule-made rejected answer for one train row, by kind (docs/designs/preference-pairs.md, step 1)."""
+    from dex.safety import check
+
+    cmd = row["cmd"]
+    values, body = parse_line(cmd)
+    rng = stable_rng("prefs", template["id"], cmd)
+    prefix = cmd[:len(cmd) - len(body)] if values else ""
+    out = {}
+    if PREVIEW.search(body):
+        out["preview_dropped"] = prefix + PREVIEW.sub("", body)
+    elif body.startswith("terraform plan"):
+        out["preview_dropped"] = prefix + "terraform apply" + body[len("terraform plan"):]
+    samples = {v["name"]: [str(x) for x in v.get("samples") or [] if SAFE.match(str(x)) and not PLACEHOLDER.match(str(x))]
+               for v in template.get("vars") or []}
+    open_vars = [k for k, v in values.items() if PLACEHOLDER.match(v) and samples.get(k)]
+    if open_vars:
+        name = rng.choice(sorted(open_vars))
+        out["placeholder_filled"] = cmd.replace(f"{name}={values[name]}", f"{name}={rng.choice(samples[name])}", 1)
+    names = sorted(v["name"] for v in template.get("vars") or [])
+    others = [t for t in siblings if t["id"] != template["id"] and t["body"] != template["body"]
+              and sorted(v["name"] for v in t.get("vars") or []) == names]
+    if others:
+        other = rng.choice(others)
+        mutates = not (template.get("destructive") or check(cmd)) and bool(other.get("destructive") or check(other["body"]))
+        out["read_vs_mutate" if mutates else "lookalike"] = prefix + other["body"]
+    if "|" not in body and not check(cmd) and not word_set(request) & PAGER_WORDS:
+        pipes = [" | head -n 20", " | less"] + ([" | jq ."] if re.search(r"(?:-o|--output|--format)[ =]json", body) else [])
+        out["extra_pipe"] = cmd + rng.choice(pipes)
+    if flagged := invented_flag(cmd, rng):
+        out["invented_flag"] = flagged
+    return {k: v for k, v in out.items() if normalize(v) != normalize(cmd)}
+
+
+def build_prefs(train: list[dict[str, Any]], tools: dict[str, dict[str, Any]], pins: list[dict[str, Any]],
+                heldout: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Pick about one pair per PREF_SHARE train rows, spread evenly over the rewrite kinds, none scoring as an eval
+    reference and none from a held-out pin's template instance."""
+    templates = {t["id"]: (name, t) for name, cfg in tools.items() for t in cfg.get("templates") or []}
+    by_group: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for name, t in templates.values():
+        by_group[name, str(t.get("group"))].append(t)
+    held = {instance(p) for p in heldout}
+    candidates: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for record in train:
+        meta, cmd = record["meta"], record["messages"][2]["content"]
+        name, template = templates.get(meta["template_id"], (meta["tool"], None))
+        if template is None or (name, template["id"], json.dumps(parse_line(cmd)[0], sort_keys=True)) in held:
+            continue
+        request = request_of(record["messages"][1]["content"])
+        row = {"cmd": cmd, "template_id": template["id"]}
+        for kind, rejected in rejected_answers(row, template, by_group[name, str(template.get("group"))],
+                                               request).items():
+            candidates[kind].append({"record": record, "kind": kind, "cmd": rejected, "template_id": template["id"]})
+    leaked = {id(row) for row, _ in leaks([c for cs in candidates.values() for c in cs], pins)}
+    for kind, cs in candidates.items():
+        candidates[kind] = [c for c in cs if id(c) not in leaked]
+        stable_rng("prefs-order", kind).shuffle(candidates[kind])
+    target, used, picked = len(train) // PREF_SHARE, set[int](), list[dict[str, Any]]()
+    queues = {k: iter(candidates[k]) for k in sorted(candidates)}
+    while len(picked) < target and queues:
+        for kind in list(queues):
+            c = next((c for c in queues[kind] if id(c["record"]) not in used), None)
+            if c is None:
+                del queues[kind]
+                continue
+            used.add(id(c["record"]))
+            picked.append(c)
+            if len(picked) == target:
+                break
+    return [{"messages": c["record"]["messages"], "rejected": c["cmd"],
+             "meta": {"tool": c["record"]["meta"]["tool"], "template_id": c["template_id"], "kind": c["kind"]}}
+            for c in picked]
+
+
+def write_prefs(_args: argparse.Namespace) -> int:
+    """Write data/prefs.jsonl from train.jsonl by rule, for the DPO stage."""
+    train = [json.loads(line) for line in (DATA / "train.jsonl").read_text().splitlines()]
+    pins = [json.loads(line) for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl")
+            for line in (DATA / name).read_text().splitlines()]
+    heldout = [json.loads(line) for line in (DATA / "eval-heldout-pins.jsonl").read_text().splitlines()]
+    rows = build_prefs(train, load_tools(), pins, heldout)
+    text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    (DATA / PREFS).write_text(text)
+    kinds = Counter(r["meta"]["kind"] for r in rows)
+    print(f"wrote {DATA / PREFS}: {len(rows)} pairs from {len(train)} train rows, "
+          f"sha256 {hashlib.sha256(text.encode()).hexdigest()}")
+    print("  " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())))
+    for name in ("eval-heldout.jsonl", "eval-heldout-pins.jsonl"):
+        print(f"  {name} sha256 {hashlib.sha256((DATA / name).read_bytes()).hexdigest()}")
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------- template baseline
 def request_of(user: str) -> str:
     """The request text of a user turn, without its context lines."""
@@ -3706,6 +3841,7 @@ def main() -> int:
     sub.add_parser("lint")
     sub.add_parser("installs")
     sub.add_parser("bodies", help="write src/dex/templates.txt and deletes.json, the template bodies dex was trained on")
+    sub.add_parser("prefs", help="write data/prefs.jsonl, rule-made (chosen, rejected) pairs from train.jsonl")
     sub.add_parser("flags", help="write src/dex/flags/, the subcommands and flags of each completely snapshotted CLI")
     e = sub.add_parser("setup-envs"); e.add_argument("--only")
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
@@ -3743,7 +3879,7 @@ def main() -> int:
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
         return 1 if errs else 0
-    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
+    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
             "check-predictions": check_predictions, "grammar": write_grammar, "classify": classify,
             "values": value_check}[args.cmd](args)

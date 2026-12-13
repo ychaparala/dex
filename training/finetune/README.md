@@ -108,6 +108,21 @@ epochs:
 uv run python training/finetune/finetune.py --dev 300 --epochs 3 --save-total-limit 3
 ```
 
+### Preference stage (DPO)
+
+After an SFT run, a second run can train on `../data/prefs.jsonl` (built by `nl2sh.py prefs`, see
+`docs/designs/preference-pairs.md`): each record is a training request, its answer, and a rejected answer made by
+rule. `--prefs` loads the merged SFT model as the base, scores both answers of every pair with it once, then trains
+a new adapter with the DPO loss and merges it. It trains on every pair, so `--dev` and `--subset` don't apply; the
+default is one epoch and `--beta 0.1`. Export and score the result as any other run.
+
+```sh
+uv run python training/finetune/finetune.py --prefs training/data/prefs.jsonl \
+  --base training/outputs/merged --revision local --out training/outputs/merged-dpo
+```
+
+The DPO stage's memory and time on the Jetson aren't measured yet; the note's budget is under 6 GiB and 60 minutes.
+
 Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
 GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
 
