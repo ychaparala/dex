@@ -8,3 +8,15 @@ pretty-print data.json and select .items[].id
 show pods in namespace prod that are not running
 run dbt models tagged nightly
 how much disk space is free
+delete all .tmp files under build
+how much disk space does this folder use
+show disk usage of each subdirectory
+find files larger than 1GB here
+delete log files older than 7 days in logs
+count lines in data.csv
+find all parquet files under data
+largest files in this directory
+remove empty directories under output
+how many files are in this folder
+free disk space
+list csv files modified today

@@ -956,7 +956,7 @@ def test_merge_keeps_smoke_requests_out_of_train(
 def test_committed_train_holds_no_smoke_request() -> None:
     """The release smoke list stays a regression test: none of it, nor a near rewording, trains."""
     smoke = [nl2sh.word_set(r) for r in (TRAINING / "data" / nl2sh.SMOKE).read_text().splitlines()]
-    assert len(smoke) == 10
+    assert len(smoke) == 22
     for line in (TRAINING / "data" / "train.jsonl").read_text().splitlines():
         request = json.loads(line)["messages"][1]["content"].split("<request>")[1]
         words = nl2sh.word_set(request.split("</request>")[0])
@@ -987,8 +987,9 @@ def test_committed_heldout_slice_is_unseen_in_train() -> None:
     ]
     assert 100 <= len(pins) <= 150
     nl2sh.check_no_leak(train, pins)  # neither the same text nor a SEMANTIC match
-    # trino and mysql templates default to a server or user no request names: no answerable row
-    assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 2
+    # trino and mysql templates default to a server or user no request names: no answerable row; local-files came
+    # after the held-out set was frozen for 0.3.0
+    assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 3
 
 
 def test_parse_line_splits_values_and_resists_redos() -> None:
@@ -2789,7 +2790,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 11659/11659 answers" in capsys.readouterr().out
+    assert "accepts 11773/11773 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -2798,7 +2799,7 @@ def test_grammar_accepts_every_shipped_answer(
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 2096 + 62 and "dbt docs generate" in bare
+    assert len(bare) == 2096 + 61 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 

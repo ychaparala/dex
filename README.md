@@ -37,7 +37,8 @@ dex: duckdb isn't installed. Install it with: brew install duckdb (Homebrew may 
 
 Airflow and Astronomer, Databricks, Snowflake (`snow` and SnowSQL), Confluent, Kafka and Redpanda, AWS (S3, EMR,
 Glue, Athena and more), Spark, DuckDB, dbt, curl, and about 25 more everyday data tools: kubectl, helm, gcloud, jq,
-yq, psql, Trino and others. The full list, with counts, is in [training/README.md](https://github.com/ychaparala/dex/blob/main/training/README.md).
+yq, psql, Trino and others, plus everyday file housekeeping in the working directory (find, du, df). The full list,
+with counts, is in [training/README.md](https://github.com/ychaparala/dex/blob/main/training/README.md).
 
 ## Install
 
