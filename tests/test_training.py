@@ -3074,10 +3074,16 @@ def _answers() -> list[str]:
 
 def test_bodies_hold_every_answer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(nl2sh, "BODIES", tmp_path / "templates.txt")
+    monkeypatch.setattr(nl2sh, "DELETES", tmp_path / "deletes.json")
     assert nl2sh.write_bodies(argparse.Namespace()) == 0
     listed = set((tmp_path / "templates.txt").read_text().splitlines())
     missing = {nl2sh.parse_line(a)[1] for a in _answers()} - listed
     assert not missing, sorted(missing)[:5]
+    deletes = {row["body"] for row in json.loads((tmp_path / "deletes.json").read_text())}
+    flagged = {
+        t["body"] for c in nl2sh.load_tools().values() for t in c["templates"] if t["destructive"]
+    }
+    assert flagged <= deletes <= listed
 
 
 def test_dex_splits_like_the_training_tool() -> None:

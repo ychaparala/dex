@@ -15,6 +15,10 @@ import sys
 
 from dex import __version__
 
+TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
+if TYPE_CHECKING:  # pragma: no cover
+    from dex.parse import Answer
+
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
@@ -245,6 +249,24 @@ def _offer_install(line: str) -> None:
         _say(f"install failed (exit {code})")
 
 
+def _trained_form(answer: Answer, hits: list[str], quiet: bool) -> tuple[Answer, list[str]]:
+    """Put a destructive answer in the one form dex was trained on, when only one fits."""
+    from dex import deletes, parse, safety
+
+    line, removed = deletes.fix(answer.line)
+    if line == answer.line:
+        return answer, hits
+    try:
+        fixed = parse.parse(line)
+    except parse.ParseError:  # the template always parses; keep the model's line if it doesn't
+        return answer, hits
+    if not quiet:
+        what = f" (removed {' '.join(removed)})" if removed else ""
+        command = " ".join(deletes.path(parse.body(line)))
+        _say(f"changed this to the form dex was trained on for {command}{what}; read it first")
+    return fixed, safety.check(fixed.line, fixed.assigned, os.environ)
+
+
 def _joined(names: list[str]) -> str:
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
@@ -295,9 +317,12 @@ def run(opts: Options) -> int:
     output, truncated = _generate(text, quiet)
     answer = parse.parse(output, truncated=truncated)
     hits = safety.check(answer.line, answer.assigned, os.environ)
+    shipped = not os.environ.get("DEX_MODEL", "").strip()  # the lists are the shipped model's
+    if hits and shipped:
+        answer, hits = _trained_form(answer, hits, quiet)
     if not quiet and hits:
         _say(f"warning: this looks destructive ({', '.join(hits)}). Read it before you run it.")
-    if not quiet and not os.environ.get("DEX_MODEL", "").strip():  # the list is the shipped model's
+    if not quiet and shipped:
         from dex import templates
 
         if templates.unknown(parse.body(answer.line)):
