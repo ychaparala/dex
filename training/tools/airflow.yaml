@@ -1074,7 +1074,7 @@ templates:
   - preview a db clean before {TIMESTAMP}
   - what would airflow db clean delete
   - dry run the metadata cleanup
-  - see how much old data would be purged
+  - see how much old airflow metadata would be purged
   - airflow db clean --dry-run
   - what would cleaning before {TIMESTAMP} remove?
   - i need a db clean preview
