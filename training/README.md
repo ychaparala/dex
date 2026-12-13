@@ -64,54 +64,54 @@ running them.
 | Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|---|
 | airflow | core | 73 | 740 | 19 | 8 | 757 | 0 |
-| astro | core | 39 | 321 | 8 | 4 | 306 | 0 |
-| aws-core | core | 35 | 288 | 9 | 4 | 0 | 172 |
-| aws-data | core | 50 | 472 | 11 | 5 | 0 | 488 |
+| astro | core | 39 | 347 | 8 | 4 | 306 | 0 |
+| aws-core | core | 35 | 339 | 9 | 4 | 0 | 174 |
+| aws-data | core | 50 | 487 | 11 | 5 | 0 | 492 |
 | aws-emr | core | 55 | 570 | 14 | 7 | 0 | 469 |
-| aws-s3 | core | 29 | 286 | 8 | 4 | 0 | 296 |
-| confluent | core | 47 | 429 | 11 | 5 | 429 | 0 |
-| curl | core | 49 | 493 | 11 | 6 | 0 | 0 |
-| databricks | core | 55 | 539 | 15 | 6 | 524 | 0 |
+| aws-s3 | core | 29 | 301 | 8 | 4 | 0 | 302 |
+| confluent | core | 47 | 437 | 11 | 5 | 428 | 0 |
+| curl | core | 49 | 494 | 11 | 6 | 0 | 0 |
+| databricks | core | 55 | 540 | 15 | 6 | 525 | 0 |
 | dbt | core | 54 | 503 | 13 | 6 | 511 | 0 |
-| duckdb | core | 43 | 393 | 12 | 6 | 0 | 361 |
-| kafka | core | 60 | 595 | 13 | 6 | 0 | 0 |
+| duckdb | core | 43 | 423 | 12 | 6 | 0 | 365 |
+| kafka | core | 60 | 596 | 13 | 6 | 0 | 0 |
 | snowflake-cli | core | 27 | 247 | 9 | 4 | 221 | 0 |
-| snowsql | core | 17 | 165 | 4 | 2 | 0 | 0 |
-| spark | core | 56 | 556 | 16 | 7 | 0 | 0 |
+| snowsql | core | 17 | 168 | 4 | 2 | 0 | 0 |
+| spark | core | 56 | 555 | 16 | 7 | 0 | 0 |
 | airbyte | standard | 12 | 109 | 2 | 1 | 0 | 0 |
 | argo | standard | 27 | 278 | 3 | 2 | 272 | 0 |
 | azure | standard | 20 | 192 | 2 | 2 | 0 | 0 |
 | clickhouse | standard | 11 | 106 | 2 | 1 | 0 | 0 |
 | csvkit | standard | 17 | 177 | 2 | 2 | 0 | 0 |
 | dagster | standard | 17 | 163 | 2 | 2 | 0 | 0 |
-| dlt | standard | 15 | 160 | 2 | 2 | 0 | 0 |
-| docker | standard | 19 | 179 | 2 | 2 | 0 | 0 |
-| flink | standard | 19 | 193 | 2 | 2 | 0 | 0 |
-| gcloud | standard | 47 | 469 | 5 | 5 | 0 | 0 |
+| dlt | standard | 15 | 164 | 2 | 2 | 0 | 0 |
+| docker | standard | 19 | 181 | 2 | 2 | 0 | 0 |
+| flink | standard | 19 | 195 | 2 | 2 | 0 | 0 |
+| gcloud | standard | 47 | 468 | 5 | 5 | 0 | 0 |
 | helm | standard | 14 | 146 | 2 | 2 | 0 | 0 |
 | jq | standard | 25 | 261 | 3 | 3 | 0 | 0 |
 | kcat | standard | 23 | 252 | 3 | 2 | 0 | 0 |
 | kubectl | standard | 34 | 359 | 4 | 4 | 0 | 0 |
 | meltano | standard | 19 | 187 | 2 | 2 | 0 | 0 |
-| mysql | standard | 12 | 126 | 2 | 0 | 0 | 0 |
+| mysql | standard | 12 | 127 | 2 | 0 | 0 | 0 |
 | prefect | standard | 21 | 203 | 2 | 2 | 0 | 0 |
-| psql | standard | 22 | 219 | 2 | 2 | 0 | 0 |
-| rclone | standard | 11 | 104 | 2 | 2 | 0 | 0 |
+| psql | standard | 22 | 220 | 2 | 2 | 0 | 0 |
+| rclone | standard | 11 | 107 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
-| sqlite3 | standard | 10 | 101 | 2 | 2 | 0 | 0 |
+| sqlite3 | standard | 10 | 102 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 149 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 84 | 2 | 0 | 0 | 0 |
-| yq | standard | 10 | 107 | 1 | 2 | 0 | 0 |
-| total | | 1141 | 11137 | 228 | 128 | 3231 | 1786 |
+| yq | standard | 10 | 110 | 1 | 2 | 0 | 0 |
+| total | | 1141 | 11303 | 228 | 128 | 3231 | 1802 |
 
-11,137 training, 228 seen eval and 128 held-out eval pairs from 1,141 templates across
-39 tool files. The core tools account for 6,850 pairs.
+11,303 training, 228 seen eval and 128 held-out eval pairs from 1,141 templates across
+39 tool files. The core tools account for 7,000 pairs.
 3,231 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 1,786 shipped pairs passed an unpinned real parser,
-including 1,425 AWS CLI pairs and 361 DuckDB pairs.[^duckdb-parser]
+Another 1,802 shipped pairs passed an unpinned real parser,
+including 1,437 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-748 training pairs (774 across train and eval) are marked destructive.
+752 training pairs (778 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.

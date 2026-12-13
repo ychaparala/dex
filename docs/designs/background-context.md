@@ -1,7 +1,7 @@
 # Train with the context lines dex adds at runtime
 
-Status: draft, revised after the design review (`review_log.md`, "Review of background-context"). Needs the
-maintainer's approval before any code or data changes.
+Status: approved by the maintainer on 2026-12-13 and implemented for 0.3.0. Step 1's measurement is under
+"Measured" at the end.
 
 ## Problem
 
@@ -87,3 +87,26 @@ both eval slices check this: their score must not drop. If it does, lower the sh
 
 `training/nl2sh.py` (`make` in `expand_template`, the background eval files and pairing by eval row in `score`),
 `training/TOOL_SPEC.md`, `training/data/` (a full rebuild with validators), and tests.
+
+## Measured
+
+Step 1 on dex-model 0.2.0 (x86 llama.cpp b12977, greedy), before any data change, every source the request selects
+added (`measure.py` and the predictions are kept with the run 6 files):
+
+| Slice | Rows with lines added | Normalized without | With | Losses / gains | McNemar p | Same command body, without / with |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| seen | 126 | 76 | 47 | 31 / 2 | <0.001 | 79 / 66 (p=0.007) |
+| held-out | 60 | 43 | 29 | 17 / 3 | 0.003 | 44 / 34 (p=0.031) |
+
+Part of that drop is the model copying a fact into a var that the reference fills with an invented default
+(`CONN=default` becomes `CONN=dev`), which is right at runtime. So the shipped background slices leave out any source
+whose fact a var the request doesn't name would take, the same rule the generator uses, and on the slices as built
+(after WI-3) 0.2.0 still loses: seen 37 → 29 of 88 (11 losses, 3 gains, p=0.057), held-out 42 → 30 of 59 (15 losses,
+3 gains, p=0.008). The losses are switched tools (confluent to kafka-topics.sh, rclone to gcloud storage), added
+`--profile`/`--region` flags and swapped templates, so step 2 went ahead.
+
+Step 2 as built: 1,387 of 11,303 train rows carry background lines. The share of train requests that get a source's
+lines when they select it is now files 38%, aws 30%, airflow 29%, databricks 33%, kubernetes 27%, gcp 32%,
+snowflake 27%, kafka 18% and dbt 10% (context rows included). Train grew by 166 rows: templates whose phrasings
+have no vars produced duplicate prompts that the generator dropped, and their background variants are new prompts
+that fill the budget those templates already had.
