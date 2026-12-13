@@ -225,11 +225,15 @@ templates:
   - drop one resource's tables and state, keep the rest
   - the {RESOURCE} table got bad data, reset it so it reloads
   - with dlt, wipe the {RESOURCE} resource so the next load starts fresh
-  - "dlt, not databricks: reset one resource of my pipeline"
+  - with the dlt cli, reset one resource of my pipeline
   - dlt pipeline {PIPELINE} drop {RESOURCE}
   - in dlt pipeline {PIPELINE}, drop the {RESOURCE} resource and its state
   - forget the {RESOURCE} resource of {PIPELINE} so dlt loads it again
-  - dlt resource drop, not an azure resource group delete
+  - drop one dlt source resource and its pipeline state
+  - selectively drop the {RESOURCE} tables in {PIPELINE} and reset their state
+  - "dlt: drop the {RESOURCE} resource and reset its incremental state"
+  - clear the tables and state of {RESOURCE} in dlt pipeline {PIPELINE} for a full reload
+  - use dlt pipeline drop on the {RESOURCE} resource
   vars:
   - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   - {name: RESOURCE, default: <resource>, samples: [orders, users, events]}

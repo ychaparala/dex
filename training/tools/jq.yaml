@@ -79,6 +79,9 @@ templates:
       - i need the raw {FIELD} from a json object
       - one field as plain text, not quoted json
       - grab the name out of an api response for a script
+      - print {FIELD} from {FILE} with jq's raw output
+      - follow the path .{FIELD} in {FILE} and print the value
+      - jq -r on the dotted path {FIELD}
     vars:
       - {name: FIELD, default: name, samples: [name, version, db.host, metadata.owner]}
       - {name: FILE, default: data.json, samples: [config.json, manifest.json, package.json], ctx: local_file}
@@ -98,6 +101,8 @@ templates:
       - i need each element's {FIELD}, one per line
       - one field from every element, not just the first
       - collect all ids from a json array for a loop
+      - iterate the array in {FILE} and print each {FIELD}
+      - jq array iterator .[].{FIELD} as raw text
     vars:
       - {name: FIELD, default: id, samples: [id, name, email, order_id]}
       - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}

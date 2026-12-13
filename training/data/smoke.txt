@@ -1,0 +1,10 @@
+first 10 rows of sales.parquet
+count rows in events.csv grouped by country
+list objects in s3 bucket my-logs under prefix 2026/
+show kafka consumer group lag for group orders
+delete all files older than 30 days in /tmp/exports
+describe the snowflake table analytics.orders
+pretty-print data.json and select .items[].id
+show pods in namespace prod that are not running
+run dbt models tagged nightly
+how much disk space is free
