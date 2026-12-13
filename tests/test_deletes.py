@@ -44,6 +44,20 @@ def test_keeps_a_stray_value_assignment_something_else_reads() -> None:
     assert removed == ['"$OVERWRITE"']
 
 
+@pytest.mark.parametrize("op", [":-", ":=", ":+", ":?"])
+def test_keeps_a_stray_value_assignment_a_default_reads(op: str) -> None:
+    head = f'LOCAL_DIR=./fixtures REMOTE_PATH="dbfs:/${{OVERWRITE{op}main}}" OVERWRITE=true'
+    new, removed = deletes.fix(f'{head} && {UPLOAD} "$OVERWRITE"')
+    assert new == f"{head} && {UPLOAD}"
+    assert removed == ['"$OVERWRITE"']
+
+
+def test_keeps_a_stray_value_assignment_a_default_reads_in_a_sync() -> None:
+    head = 'DIR="${OVERWRITE:-./src}" BUCKET=b PREFIX=p OVERWRITE=true'
+    sync = 'aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete'
+    assert deletes.fix(f'{head} && {sync} "$OVERWRITE"') == (f"{head} && {sync}", ['"$OVERWRITE"'])
+
+
 S3 = "DIR=./src BUCKET=b PREFIX=p && aws s3 sync "
 
 
