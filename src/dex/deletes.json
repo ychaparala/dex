@@ -1,0 +1,1511 @@
+[
+{
+"body": "abctl local uninstall",
+"vars": []
+},
+{
+"body": "abctl local uninstall --persisted",
+"vars": []
+},
+{
+"body": "airflow connections delete \"$CONN_ID\"",
+"vars": [
+[
+"CONN_ID",
+"<conn-id>"
+]
+]
+},
+{
+"body": "airflow dags delete \"$DAG_ID\" --yes",
+"vars": [
+[
+"DAG_ID",
+"daily_sales_etl"
+]
+]
+},
+{
+"body": "airflow db clean --clean-before-timestamp \"$TIMESTAMP\" --dry-run",
+"vars": [
+[
+"TIMESTAMP",
+"2025-01-01"
+]
+]
+},
+{
+"body": "airflow db clean --clean-before-timestamp \"$TIMESTAMP\" --yes",
+"vars": [
+[
+"TIMESTAMP",
+"2025-01-01"
+]
+]
+},
+{
+"body": "airflow pools delete \"$POOL\"",
+"vars": [
+[
+"POOL",
+"warehouse_pool"
+]
+]
+},
+{
+"body": "airflow tasks clear \"$DAG_ID\" --only-failed --start-date \"$START_DATE\" --yes",
+"vars": [
+[
+"DAG_ID",
+"daily_sales_etl"
+],
+[
+"START_DATE",
+"2025-06-01"
+]
+]
+},
+{
+"body": "airflow tasks clear \"$DAG_ID\" --task-regex \"$TASK_REGEX\" --start-date \"$START_DATE\" --end-date \"$END_DATE\" --yes",
+"vars": [
+[
+"DAG_ID",
+"daily_sales_etl"
+],
+[
+"TASK_REGEX",
+"^load_"
+],
+[
+"START_DATE",
+"2025-06-01"
+],
+[
+"END_DATE",
+"2025-06-07"
+]
+]
+},
+{
+"body": "airflow tasks clear \"$DAG_ID\" -t \"$TASK_REGEX\" --downstream --start-date \"$START_DATE\" --end-date \"$START_DATE\" --yes",
+"vars": [
+[
+"DAG_ID",
+"<dag-id>"
+],
+[
+"TASK_REGEX",
+"<task-regex>"
+],
+[
+"START_DATE",
+"2025-06-01"
+]
+]
+},
+{
+"body": "airflow variables delete \"$KEY\"",
+"vars": [
+[
+"KEY",
+"env_name"
+]
+]
+},
+{
+"body": "argo delete -n \"$NAMESPACE\" \"$WORKFLOW\"",
+"vars": [
+[
+"NAMESPACE",
+"argo"
+],
+[
+"WORKFLOW",
+"@latest"
+]
+]
+},
+{
+"body": "argo delete -n \"$NAMESPACE\" --completed --older \"$AGE\"",
+"vars": [
+[
+"NAMESPACE",
+"argo"
+],
+[
+"AGE",
+"7d"
+]
+]
+},
+{
+"body": "argo stop -n \"$NAMESPACE\" \"$WORKFLOW\"",
+"vars": [
+[
+"NAMESPACE",
+"argo"
+],
+[
+"WORKFLOW",
+"@latest"
+]
+]
+},
+{
+"body": "argo terminate -n \"$NAMESPACE\" \"$WORKFLOW\"",
+"vars": [
+[
+"NAMESPACE",
+"argo"
+],
+[
+"WORKFLOW",
+"@latest"
+]
+]
+},
+{
+"body": "astro dev kill",
+"vars": []
+},
+{
+"body": "astro dev stop",
+"vars": []
+},
+{
+"body": "aws athena stop-query-execution --query-execution-id \"$QID\"",
+"vars": [
+[
+"QID",
+"<query-execution-id>"
+]
+]
+},
+{
+"body": "aws emr cancel-steps --cluster-id \"$CLUSTER_ID\" --step-ids \"$STEP_ID\"",
+"vars": [
+[
+"CLUSTER_ID",
+"<cluster-id>"
+],
+[
+"STEP_ID",
+"<step-id>"
+]
+]
+},
+{
+"body": "aws emr create-cluster --name \"$NAME\" --release-label emr-7.5.0 --applications Name=Spark --instance-type m5.xlarge --instance-count 3 --use-default-roles --steps \"Type=Spark,Name=main,ActionOnFailure=TERMINATE_CLUSTER,Args=[--deploy-mode,cluster,$SCRIPT]\" --auto-terminate",
+"vars": [
+[
+"NAME",
+"my-cluster"
+],
+[
+"SCRIPT",
+"s3://<bucket>/jobs/etl.py"
+]
+]
+},
+{
+"body": "aws emr terminate-clusters --cluster-ids \"$CLUSTER_ID\"",
+"vars": [
+[
+"CLUSTER_ID",
+"<cluster-id>"
+]
+]
+},
+{
+"body": "aws emr-serverless cancel-job-run --application-id \"$APP_ID\" --job-run-id \"$RUN_ID\"",
+"vars": [
+[
+"APP_ID",
+"<application-id>"
+],
+[
+"RUN_ID",
+"<job-run-id>"
+]
+]
+},
+{
+"body": "aws emr-serverless stop-application --application-id \"$APP_ID\"",
+"vars": [
+[
+"APP_ID",
+"<application-id>"
+]
+]
+},
+{
+"body": "aws glue batch-stop-job-run --job-name \"$JOB_NAME\" --job-run-ids \"$RUN_ID\"",
+"vars": [
+[
+"JOB_NAME",
+"<job-name>"
+],
+[
+"RUN_ID",
+"<job-run-id>"
+]
+]
+},
+{
+"body": "aws s3 mv \"s3://$BUCKET/$SRC\" \"s3://$BUCKET/$DEST\"",
+"vars": [
+[
+"BUCKET",
+"<bucket>"
+],
+[
+"SRC",
+"<src-key>"
+],
+[
+"DEST",
+"<dest-key>"
+]
+]
+},
+{
+"body": "aws s3 rb \"s3://$BUCKET\" --force",
+"vars": [
+[
+"BUCKET",
+"<bucket>"
+]
+]
+},
+{
+"body": "aws s3 rm \"s3://$BUCKET/$KEY\"",
+"vars": [
+[
+"BUCKET",
+"<bucket>"
+],
+[
+"KEY",
+"path/to/file.csv"
+]
+]
+},
+{
+"body": "aws s3 rm \"s3://$BUCKET/$PREFIX\" --recursive",
+"vars": [
+[
+"BUCKET",
+"<bucket>"
+],
+[
+"PREFIX",
+"<prefix>"
+]
+]
+},
+{
+"body": "aws s3 sync \"$DIR\" \"s3://$BUCKET/$PREFIX\" --delete",
+"vars": [
+[
+"DIR",
+"./output"
+],
+[
+"BUCKET",
+"<bucket>"
+],
+[
+"PREFIX",
+"<prefix>"
+]
+]
+},
+{
+"body": "bq query --use_legacy_sql=false --format=csv --max_rows=\"$LIMIT\" \"select * from \\`$TABLE\\` limit $LIMIT\" > \"$OUT_FILE\"",
+"vars": [
+[
+"TABLE",
+"dataset.table"
+],
+[
+"LIMIT",
+"1000"
+],
+[
+"OUT_FILE",
+"result.csv"
+]
+]
+},
+{
+"body": "bq rm -f -t \"$TABLE\"",
+"vars": [
+[
+"TABLE",
+"dataset.table"
+]
+]
+},
+{
+"body": "bq rm -r -f -d \"$DATASET\"",
+"vars": [
+[
+"DATASET",
+"<dataset>"
+]
+]
+},
+{
+"body": "clickhouse client --host \"$CH_HOST\" --query \"$QUERY\" --format CSVWithNames > \"$OUT_FILE\"",
+"vars": [
+[
+"CH_HOST",
+"localhost"
+],
+[
+"QUERY",
+"select * from events limit 1000"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "clickhouse local --query \"SELECT * FROM file('$FILE', CSVWithNames)\" --output-format Parquet > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"data.csv"
+],
+[
+"OUT_FILE",
+"data.parquet"
+]
+]
+},
+{
+"body": "confluent api-key delete \"$API_KEY\"",
+"vars": [
+[
+"API_KEY",
+"<api-key>"
+]
+]
+},
+{
+"body": "confluent kafka topic delete \"$TOPIC\"",
+"vars": [
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "confluent local kafka stop",
+"vars": []
+},
+{
+"body": "csvformat -t \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"data.tsv"
+],
+[
+"OUT_FILE",
+"data.csv"
+]
+]
+},
+{
+"body": "csvstack $GLOB > \"$OUT_FILE\"",
+"vars": [
+[
+"GLOB",
+"*.csv"
+],
+[
+"OUT_FILE",
+"combined.csv"
+]
+]
+},
+{
+"body": "curl -LsS https://sfc-repo.snowflakecomputing.com/snowflake-cli/install.sh | sh",
+"vars": []
+},
+{
+"body": "curl -LsfS https://get.airbyte.com | bash -",
+"vars": []
+},
+{
+"body": "curl -fsSL 'https://azurecliprod.blob.core.windows.net/$root/deb_install.sh' | sudo bash",
+"vars": []
+},
+{
+"body": "curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh",
+"vars": []
+},
+{
+"body": "curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh",
+"vars": []
+},
+{
+"body": "curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash",
+"vars": []
+},
+{
+"body": "curl -sL --http1.1 https://cnfl.io/cli | sh -s -- latest",
+"vars": []
+},
+{
+"body": "curl -sLO \"https://github.com/argoproj/argo-workflows/releases/download/$VERSION/argo-linux-amd64.gz\" && gunzip argo-linux-amd64.gz && chmod +x argo-linux-amd64 && sudo mv argo-linux-amd64 /usr/local/bin/argo",
+"vars": [
+[
+"VERSION",
+"v4.1.7"
+]
+]
+},
+{
+"body": "curl -sS -X DELETE \"$CONNECT_URL/connectors/$CONNECTOR\"",
+"vars": [
+[
+"CONNECT_URL",
+"http://localhost:8083"
+],
+[
+"CONNECTOR",
+"<connector-name>"
+]
+]
+},
+{
+"body": "curl -sSL install.astronomer.io | sudo bash -s",
+"vars": []
+},
+{
+"body": "curl https://clickhouse.com/ | sh",
+"vars": []
+},
+{
+"body": "curl https://install.duckdb.org | sh",
+"vars": []
+},
+{
+"body": "curl https://sdk.cloud.google.com | bash",
+"vars": []
+},
+{
+"body": "databricks bundle destroy -t \"$TARGET\" --auto-approve",
+"vars": [
+[
+"TARGET",
+"dev"
+]
+]
+},
+{
+"body": "databricks clusters delete \"$CLUSTER_ID\"",
+"vars": [
+[
+"CLUSTER_ID",
+"<cluster-id>"
+]
+]
+},
+{
+"body": "databricks clusters permanent-delete \"$CLUSTER_ID\"",
+"vars": [
+[
+"CLUSTER_ID",
+"<cluster-id>"
+]
+]
+},
+{
+"body": "databricks fs cp -r \"$LOCAL_DIR\" \"$REMOTE_PATH\" --overwrite",
+"vars": [
+[
+"LOCAL_DIR",
+"./data"
+],
+[
+"REMOTE_PATH",
+"dbfs:/Volumes/main/raw/landing/"
+]
+]
+},
+{
+"body": "databricks fs rm -r \"$REMOTE_PATH\"",
+"vars": [
+[
+"REMOTE_PATH",
+"dbfs:/tmp/exports/"
+]
+]
+},
+{
+"body": "databricks jobs cancel-run \"$RUN_ID\"",
+"vars": [
+[
+"RUN_ID",
+"<run-id>"
+]
+]
+},
+{
+"body": "dbt clean",
+"vars": []
+},
+{
+"body": "dbt run --select \"$MODEL\" --full-refresh",
+"vars": [
+[
+"MODEL",
+"stg_orders"
+]
+]
+},
+{
+"body": "dbt seed --full-refresh",
+"vars": []
+},
+{
+"body": "dlt pipeline \"$PIPELINE\" abort-packages",
+"vars": [
+[
+"PIPELINE",
+"github_pipeline"
+]
+]
+},
+{
+"body": "dlt pipeline \"$PIPELINE\" drop \"$RESOURCE\"",
+"vars": [
+[
+"PIPELINE",
+"<pipeline>"
+],
+[
+"RESOURCE",
+"<resource>"
+]
+]
+},
+{
+"body": "docker compose down -v",
+"vars": []
+},
+{
+"body": "docker system prune -a -f",
+"vars": []
+},
+{
+"body": "duckdb \"$DB\" -c \"create or replace table $TABLE as select * from '$FILE'\"",
+"vars": [
+[
+"DB",
+"analytics.duckdb"
+],
+[
+"TABLE",
+"orders"
+],
+[
+"FILE",
+"data.parquet"
+]
+]
+},
+{
+"body": "duckdb -c \"attach 'dbname=$PG_DB' as pg (type postgres, read_only); copy pg.$TABLE to '$OUT_FILE' (format parquet)\"",
+"vars": [
+[
+"PG_DB",
+"<dbname>"
+],
+[
+"TABLE",
+"public.orders"
+],
+[
+"OUT_FILE",
+"orders.parquet"
+]
+]
+},
+{
+"body": "duckdb -c \"copy (select * from '$FILE') to '$DIR' (format parquet, partition_by ($COLUMN), overwrite_or_ignore)\"",
+"vars": [
+[
+"FILE",
+"data.parquet"
+],
+[
+"DIR",
+"out"
+],
+[
+"COLUMN",
+"dt"
+]
+]
+},
+{
+"body": "duckdb -c \"copy (select * from '$FILE') to '$OUT_FILE' (header, delimiter ',')\"",
+"vars": [
+[
+"FILE",
+"data.parquet"
+],
+[
+"OUT_FILE",
+"data.csv"
+]
+]
+},
+{
+"body": "duckdb -c \"copy (select * from read_csv('$FILE')) to '$OUT_FILE' (format parquet, compression zstd)\"",
+"vars": [
+[
+"FILE",
+"data.csv"
+],
+[
+"OUT_FILE",
+"data.parquet"
+]
+]
+},
+{
+"body": "duckdb -c \"copy (select * from read_json('$FILE')) to '$OUT_FILE' (format parquet)\"",
+"vars": [
+[
+"FILE",
+"events.json"
+],
+[
+"OUT_FILE",
+"events.parquet"
+]
+]
+},
+{
+"body": "flink cancel \"$JOB_ID\"",
+"vars": [
+[
+"JOB_ID",
+"<job-id>"
+]
+]
+},
+{
+"body": "flink stop --drain --savepointPath \"$SAVEPOINT_DIR\" \"$JOB_ID\"",
+"vars": [
+[
+"SAVEPOINT_DIR",
+"<savepoint-dir>"
+],
+[
+"JOB_ID",
+"<job-id>"
+]
+]
+},
+{
+"body": "flink stop --savepointPath \"$SAVEPOINT_DIR\" \"$JOB_ID\"",
+"vars": [
+[
+"SAVEPOINT_DIR",
+"<savepoint-dir>"
+],
+[
+"JOB_ID",
+"<job-id>"
+]
+]
+},
+{
+"body": "gcloud dataflow jobs cancel \"$JOB_ID\" --region=\"$REGION\"",
+"vars": [
+[
+"JOB_ID",
+"<job-id>"
+],
+[
+"REGION",
+"us-central1"
+]
+]
+},
+{
+"body": "gcloud storage rm -r \"$GCS_PATH\"",
+"vars": [
+[
+"GCS_PATH",
+"gs://<bucket>/path/"
+]
+]
+},
+{
+"body": "gunzip -c \"$DUMP_FILE\" | mysql -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p \"$DB\"",
+"vars": [
+[
+"DUMP_FILE",
+"dump.sql.gz"
+],
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+]
+]
+},
+{
+"body": "helm show values \"$CHART\" > \"$OUT_FILE\"",
+"vars": [
+[
+"CHART",
+"apache-airflow/airflow"
+],
+[
+"OUT_FILE",
+"values.yaml"
+]
+]
+},
+{
+"body": "helm uninstall \"$RELEASE\" -n \"$NAMESPACE\"",
+"vars": [
+[
+"RELEASE",
+"<release>"
+],
+[
+"NAMESPACE",
+"default"
+]
+]
+},
+{
+"body": "in2csv --sheet \"$SHEET\" \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"data.xlsx"
+],
+[
+"SHEET",
+"Sheet1"
+],
+[
+"OUT_FILE",
+"data.csv"
+]
+]
+},
+{
+"body": "in2csv -f ndjson \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"events.ndjson"
+],
+[
+"OUT_FILE",
+"events.csv"
+]
+]
+},
+{
+"body": "jq --arg v \"$VALUE\" '.version = $v' \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"VALUE",
+"2.0"
+],
+[
+"FILE",
+"config.json"
+],
+[
+"OUT_FILE",
+"config.new.json"
+]
+]
+},
+{
+"body": "jq -c '.[]' \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"data.json"
+],
+[
+"OUT_FILE",
+"out.ndjson"
+]
+]
+},
+{
+"body": "jq -r '.[] | [.id, .name, .amount] | @csv' \"$FILE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"FILE",
+"data.json"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "kafka-configs.sh --bootstrap-server \"$BOOTSTRAP\" --entity-type topics --entity-name \"$TOPIC\" --alter --add-config retention.ms=\"$RETENTION_MS\"",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"TOPIC",
+"orders"
+],
+[
+"RETENTION_MS",
+"604800000"
+]
+]
+},
+{
+"body": "kafka-configs.sh --bootstrap-server \"$BOOTSTRAP\" --entity-type topics --entity-name \"$TOPIC\" --alter --delete-config retention.ms",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --delete --group \"$GROUP\"",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --by-duration \"$DURATION\" --dry-run",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+],
+[
+"DURATION",
+"PT1H"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --to-datetime \"$DATETIME\" --dry-run",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+],
+[
+"DATETIME",
+"2026-01-01T00:00:00.000"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --to-datetime \"$DATETIME\" --execute",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+],
+[
+"DATETIME",
+"2026-01-01T00:00:00.000"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --to-earliest --dry-run",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --to-earliest --execute",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "kafka-consumer-groups.sh --bootstrap-server \"$BOOTSTRAP\" --group \"$GROUP\" --topic \"$TOPIC\" --reset-offsets --to-latest --execute",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"GROUP",
+"orders-consumer"
+],
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "kafka-server-stop.sh",
+"vars": []
+},
+{
+"body": "kafka-storage.sh format --standalone -t \"$(kafka-storage.sh random-uuid)\" -c \"$CONFIG\"",
+"vars": [
+[
+"CONFIG",
+"config/server.properties"
+]
+]
+},
+{
+"body": "kafka-topics.sh --bootstrap-server \"$BOOTSTRAP\" --delete --topic \"$TOPIC\"",
+"vars": [
+[
+"BOOTSTRAP",
+"localhost:9092"
+],
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "kubectl delete -f \"$FILE\"",
+"vars": [
+[
+"FILE",
+"manifest.yaml"
+]
+]
+},
+{
+"body": "kubectl delete pod \"$POD\" -n \"$NAMESPACE\"",
+"vars": [
+[
+"POD",
+"<pod-name>"
+],
+[
+"NAMESPACE",
+"default"
+]
+]
+},
+{
+"body": "kubectl delete sparkapplication \"$APP\" -n \"$NAMESPACE\"",
+"vars": [
+[
+"APP",
+"<spark-app>"
+],
+[
+"NAMESPACE",
+"default"
+]
+]
+},
+{
+"body": "kubectl scale \"deployment/$DEPLOYMENT\" --replicas=\"$REPLICAS\" -n \"$NAMESPACE\"",
+"vars": [
+[
+"DEPLOYMENT",
+"<deployment>"
+],
+[
+"REPLICAS",
+"0"
+],
+[
+"NAMESPACE",
+"default"
+]
+]
+},
+{
+"body": "meltano invoke --dump catalog \"$TAP\" > catalog.json",
+"vars": [
+[
+"TAP",
+"tap-github"
+]
+]
+},
+{
+"body": "meltano run --full-refresh \"$TAP\" \"$TARGET\"",
+"vars": [
+[
+"TAP",
+"tap-github"
+],
+[
+"TARGET",
+"target-postgres"
+]
+]
+},
+{
+"body": "mysql -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p \"$DB\" < \"$FILE\"",
+"vars": [
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+],
+[
+"FILE",
+"migration.sql"
+]
+]
+},
+{
+"body": "mysqldump -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p --no-data \"$DB\" > schema.sql",
+"vars": [
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+]
+]
+},
+{
+"body": "mysqldump -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p --single-transaction \"$DB\" \"$TABLE\" > \"$TABLE.sql\"",
+"vars": [
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+],
+[
+"TABLE",
+"orders"
+]
+]
+},
+{
+"body": "mysqldump -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p --single-transaction \"$DB\" | gzip > \"$DB.sql.gz\"",
+"vars": [
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+]
+]
+},
+{
+"body": "mysqldump -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" -p --single-transaction --routines \"$DB\" > \"$OUT_FILE\"",
+"vars": [
+[
+"MYSQL_HOST",
+"localhost"
+],
+[
+"MYSQL_USER",
+"root"
+],
+[
+"DB",
+"<database>"
+],
+[
+"OUT_FILE",
+"dump.sql"
+]
+]
+},
+{
+"body": "pg_restore -d \"$PG_URI\" --clean --if-exists --no-owner \"$DUMP_FILE\"",
+"vars": [
+[
+"PG_URI",
+"postgresql://<user>@<host>:5432/<db>"
+],
+[
+"DUMP_FILE",
+"db.dump"
+]
+]
+},
+{
+"body": "pg_restore -d \"$PG_URI\" --no-owner -j 4 \"$DUMP_FILE\"",
+"vars": [
+[
+"PG_URI",
+"postgresql://<user>@<host>:5432/<db>"
+],
+[
+"DUMP_FILE",
+"db.dump"
+]
+]
+},
+{
+"body": "prefect flow-run cancel \"$FLOW_RUN_ID\"",
+"vars": [
+[
+"FLOW_RUN_ID",
+"<flow-run-id>"
+]
+]
+},
+{
+"body": "psql \"$PG_URI\" --csv -c \"$QUERY\" > \"$OUT_FILE\"",
+"vars": [
+[
+"PG_URI",
+"postgresql://<user>@<host>:5432/<db>"
+],
+[
+"QUERY",
+"select * from public.orders limit 1000"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "psql \"$PG_URI\" -c \"\\copy $TABLE to '$OUT_FILE' with (format csv, header)\"",
+"vars": [
+[
+"PG_URI",
+"postgresql://<user>@<host>:5432/<db>"
+],
+[
+"TABLE",
+"public.orders"
+],
+[
+"OUT_FILE",
+"orders.csv"
+]
+]
+},
+{
+"body": "rclone sync \"$SRC\" \"$DEST\" --dry-run",
+"vars": [
+[
+"SRC",
+"./data"
+],
+[
+"DEST",
+"<remote>:<bucket>/path"
+]
+]
+},
+{
+"body": "rclone sync \"$SRC\" \"$DEST\" -P",
+"vars": [
+[
+"SRC",
+"./data"
+],
+[
+"DEST",
+"<remote>:<bucket>/path"
+]
+]
+},
+{
+"body": "rpk container purge",
+"vars": []
+},
+{
+"body": "rpk group seek \"$GROUP\" --to start",
+"vars": [
+[
+"GROUP",
+"orders-consumer"
+]
+]
+},
+{
+"body": "rpk topic delete \"$TOPIC\"",
+"vars": [
+[
+"TOPIC",
+"orders"
+]
+]
+},
+{
+"body": "snow sql -q \"$QUERY\" -c \"$CONN\" --format csv > \"$OUT_FILE\"",
+"vars": [
+[
+"QUERY",
+"select * from analytics.public.orders"
+],
+[
+"CONN",
+"default"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "snow stage remove \"$STAGE\" \"$FILE_NAME\" -c \"$CONN\"",
+"vars": [
+[
+"STAGE",
+"@my_stage"
+],
+[
+"FILE_NAME",
+"data.csv.gz"
+],
+[
+"CONN",
+"default"
+]
+]
+},
+{
+"body": "snowsql -c \"$CONN\" -q \"$QUERY\" -o output_format=csv -o header=true -o timing=false -o friendly=false > \"$OUT_FILE\"",
+"vars": [
+[
+"CONN",
+"default"
+],
+[
+"QUERY",
+"select * from analytics.public.orders"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "spark-submit --kill \"$NAMESPACE:$DRIVER_POD\" --master \"$K8S_API\"",
+"vars": [
+[
+"NAMESPACE",
+"spark"
+],
+[
+"DRIVER_POD",
+"spark-job-driver"
+],
+[
+"K8S_API",
+"k8s://https://k8s-api.example.com:6443"
+]
+]
+},
+{
+"body": "sqlite3 \"$DB\" .dump > \"$OUT_FILE\"",
+"vars": [
+[
+"DB",
+"app.db"
+],
+[
+"OUT_FILE",
+"backup.sql"
+]
+]
+},
+{
+"body": "sqlite3 -header -csv \"$DB\" \"select * from $TABLE\" > \"$OUT_FILE\"",
+"vars": [
+[
+"DB",
+"app.db"
+],
+[
+"TABLE",
+"users"
+],
+[
+"OUT_FILE",
+"users.csv"
+]
+]
+},
+{
+"body": "stop-cluster.sh",
+"vars": []
+},
+{
+"body": "stop-history-server.sh",
+"vars": []
+},
+{
+"body": "sudo -v ; curl https://rclone.org/install.sh | sudo bash",
+"vars": []
+},
+{
+"body": "terraform destroy",
+"vars": []
+},
+{
+"body": "trino --server \"$SERVER\" --execute \"$QUERY\" --output-format CSV_HEADER > \"$OUT_FILE\"",
+"vars": [
+[
+"SERVER",
+"https://trino.example.com"
+],
+[
+"QUERY",
+"select * from iceberg.analytics.orders limit 1000"
+],
+[
+"OUT_FILE",
+"out.csv"
+]
+]
+},
+{
+"body": "yarn application -kill \"$APP_ID\"",
+"vars": [
+[
+"APP_ID",
+"<application-id>"
+]
+]
+},
+{
+"body": "yq -i \"$YAML_PATH = \\\"$VALUE\\\"\" \"$FILE\"",
+"vars": [
+[
+"YAML_PATH",
+".image.tag"
+],
+[
+"VALUE",
+"<value>"
+],
+[
+"FILE",
+"values.yaml"
+]
+]
+},
+{
+"body": "yq -i '.image.tag = strenv(TAG)' \"$FILE\"",
+"vars": [
+[
+"FILE",
+"values.yaml"
+]
+]
+}
+]
