@@ -259,7 +259,8 @@ quote both numbers.
 `score` reads strings and cannot tell whether a prediction runs. `check-predictions predictions.jsonl` puts each
 prediction through the same offline checks as the training data: `bash -n`, then the tool's own CLI parser
 (aws, dbt, snow, airflow, spark-submit and the Go CLIs), DuckDB's SQL parser or `jq` where one is installed,
-using the newest env from `setup-envs` for the eval row's tool. It prints the bash syntax failure rate, how many
+using the newest env from `setup-envs` among the eval row's `valid_versions` (so Airflow 2 `.af2` rows are parsed
+with the 2.10.5 env, not 3.4.0), else the newest set-up env. It prints the bash syntax failure rate, how many
 predictions a parser checked and how many of those failed, the rest by reason, a per-tool table, and the first 20
 failures. A command that does not parse is wrong whatever its text metrics say, so quote this beside SEMANTIC.
 Predictions are model output, so they are never handed to bash `eval` the way templates are: they are split with
@@ -267,6 +268,22 @@ Predictions are model output, so they are never handed to bash `eval` the way te
 `<(...)` is reported as `unchecked-substitution` instead of parsed. The CLI parsers get the same treatment as in
 `build` (dummy credentials, a closed localhost endpoint, `--help` only for Go CLIs); `--no-exec-validate` limits
 the run to bash, DuckDB and `jq`.
+
+Two release gates fail the run (exit 1) in both `score` and `check-predictions`: a prediction bash can't parse
+(rule 10), and a prediction that expands a `$NAME` or `${NAME}` it never sets (rule 3). A name counts as set when the
+line's leading values, a bare `NAME=value` command, `export`, `for NAME in` or `read NAME` set it, or when it is in
+`ENV_NAMES` in `nl2sh.py`: HOME, PWD and the secrets the data reads from the environment on purpose. Text in single
+quotes, `\$`, `$'...'`, `${NAME:-default}` and special parameters such as `$1` don't count, so jq's `$id` and awk's
+`$6` in single quotes pass. `score` prints the failing rows under `== release gates ==` (skipped with
+`--strict-only`); `check-predictions` lists the unset ones as `UNSET`. `lint` applies the same rule to every template
+body. The reader is `dex.parse.unset_references`, which the runtime can share.
+
+## Smoke list
+
+`data/smoke.txt` holds the ten requests from the 0.2.0 PyPI release check, one a line. They are typed into an
+installed dex at every release (`-q` and plain) and compared with the previous release, so they must never train:
+`merge` drops any train row whose request is one of them or a near rewording (word-set Jaccard at or above
+`NEAR_DUPLICATE`), the same filter held-out requests get.
 
 ## Eval slices
 
