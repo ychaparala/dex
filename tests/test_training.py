@@ -415,6 +415,8 @@ def test_every_tool_config_passes_lint() -> None:
         ('F=x.sql && psql "${PG_URI}" -f "$F"', ["PG_URI"]),
         ('CLUSTER_ID=<cluster-id> && databricks clusters get "$CLUSTER_ID"', []),
         ('echo "${NAME:-default}" "${NAME-x}" "$1" "$@" "$$"', []),
+        ('echo "${X:-$Y}"', ["Y"]),  # a default's own reference is still expanded
+        ("echo ${X:=$Y} ${X:+'$Z'} \"${X:-'$W'}\"", ["Y", "W"]),
         ('for f in *.csv; do wc -l "$f"; done', []),
         (
             'curl -H "Authorization: Bearer $DATABRICKS_TOKEN" "$DATABRICKS_HOST/api"',

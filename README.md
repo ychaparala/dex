@@ -80,8 +80,8 @@ ln -s "$PWD/shell/zsh" "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/dex"   # 
 - If a command looks destructive (deletes, drops, terminates, overwrites, resets offsets), dex prints it anyway,
   warns on stderr and exits with code 3. Read it before you press Enter.
 - If the command isn't one dex was trained on, dex prints it anyway and warns on stderr: check it before you run it.
-- If a destructive command adds a flag or value to one dex was trained on, and only that one fits, dex prints the
-  trained form and says on stderr what it removed.
+- If a destructive command differs from one dex was trained on only by a stray `$VALUE` after a flag that takes
+  none, and only that one fits, dex prints the trained form and says on stderr what it removed.
 - If the command expands a `$NAME` that it doesn't set and that isn't exported, dex says so in its "before you run
   it" hint on stderr, so an empty value doesn't slip through.
 

@@ -287,7 +287,7 @@ def test_delete_in_its_trained_form(
     assert out == f"{head} && {body}\n"
     assert err.splitlines()[:2] == [
         "dex: changed this to the form dex was trained on for databricks fs cp"
-        " (removed $OVERWRITE OVERWRITE=true); read it first",
+        ' (removed "$OVERWRITE" OVERWRITE=true); read it first',
         "dex: warning: this looks destructive (overwrite mode). Read it before you run it.",
     ]
     assert cli.main(["-q", "upload", "a", "folder"]) == 3

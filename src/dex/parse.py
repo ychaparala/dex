@@ -117,7 +117,8 @@ def references(line: str) -> list[str]:
 
     Text in single quotes, ``$'...'``, an escaped ``\$`` and special parameters (``$1``, ``$@``,
     ``$$``) expand nothing. ``${NAME:-word}`` and the other forms that bring their own value
-    (``-``, ``=``, ``?``, ``+``, with or without ``:``) aren't counted. Single quotes inside
+    (``-``, ``=``, ``?``, ``+``, with or without ``:``) aren't counted, but the names in that
+    value are. Single quotes inside
     double quotes are plain text, so ``"... '$FILE' ..."`` does expand ``FILE``.
 
     shortcut: quotes inside ``$(...)`` or backticks that sit in double quotes are read as the
@@ -146,7 +147,8 @@ def references(line: str) -> list[str]:
             elif m := _REFERENCE.match(line, i + 1):
                 if not m[2]:
                     names.append(m[1] or m[3])
-                i = m.end() - 1
+                # A default or alternate value is read on: ${X:-$Y} still expands Y.
+                i = (m.end(2) if m[2] else m.end()) - 1
         i += 1
     return names
 
