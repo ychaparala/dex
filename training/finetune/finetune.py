@@ -53,7 +53,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--base", default=DEFAULT_BASE)
     ap.add_argument("--revision", help="Hugging Face model revision (defaults to the base pin)")
-    ap.add_argument("--epochs", type=float, default=3)
+    ap.add_argument(
+        "--epochs", type=float, help="passes over the data (default: 3, or 1 with --prefs)"
+    )
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--rank", type=int, default=16, help="LoRA rank; alpha is twice this")
     ap.add_argument("--batch", type=positive, default=16)
@@ -102,7 +104,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--data", type=Path, default=TRAINING / "data" / "train.jsonl")
     ap.add_argument("--out", type=Path, default=TRAINING / "outputs" / "merged")
+    ap.add_argument(
+        "--prefs",
+        type=Path,
+        help="DPO stage: train a new adapter on these (chosen, rejected) pairs from "
+        "nl2sh.py prefs; --base is the merged SFT model",
+    )
+    ap.add_argument("--beta", type=float, default=0.1, help="DPO beta, with --prefs")
     args = ap.parse_args(argv)
+    if args.prefs and (args.dev or args.subset):
+        ap.error("--prefs trains on every pair: drop --dev and --subset")
+    if args.epochs is None:
+        args.epochs = 1 if args.prefs else 3
+    if args.prefs:
+        args.data = args.prefs  # the run's data, for its identity and a resume check
     if args.revision is None:
         args.revision = BASE_REVISIONS.get(args.base)
         if args.revision is None:
@@ -150,6 +165,29 @@ def load_pairs(path: Path) -> list[tuple[str, str]]:
                 raise ValueError(f"{path}:{n}: system prompt differs from dex.prompt.SYSTEM")
             pairs.append((prompt.render(messages[1]["content"]), messages[2]["content"] + END))
     return pairs
+
+
+def load_prefs(path: Path) -> list[tuple[str, str, str]]:
+    """Read preference records as (prompt, chosen, rejected), each answer ending in ``<|im_end|>``.
+
+    Args:
+        path: A JSONL file of ``{"messages": [system, user, assistant], "rejected": str}``
+            records, the assistant turn being the chosen answer.
+
+    Raises:
+        ValueError: A record isn't a training record with a rejected answer.
+    """
+    out = []
+    pairs = load_pairs(path)
+    with path.open(encoding="utf-8") as f:
+        for n, (line, (prompt_text, chosen)) in enumerate(zip(f, pairs, strict=True), 1):
+            rejected = json.loads(line).get("rejected")
+            if not isinstance(rejected, str) or rejected + END == chosen:
+                raise ValueError(
+                    f"{path}:{n}: needs a rejected answer that differs from the chosen one"
+                )
+            out.append((prompt_text, chosen, rejected + END))
+    return out
 
 
 def example(
@@ -292,6 +330,44 @@ def answer_loss(
     return total / count
 
 
+def answer_logps(hidden: Any, labels: Any, head: Callable[[Any], Any], chunk: int) -> Any:
+    """Each row's summed log-probability of its answer tokens, chunked as in :func:`answer_loss`.
+
+    Args:
+        hidden: The backbone's last hidden states, (batch, seq, dim).
+        labels: Token ids, -100 where there is no answer, (batch, seq).
+        head: The LM head.
+        chunk: Answer tokens per chunk.
+
+    Returns:
+        A (batch,) tensor.
+    """
+    import torch
+    from torch.utils.checkpoint import checkpoint
+
+    target = labels[:, 1:]
+    keep = target != IGNORE
+    rows = torch.arange(labels.shape[0], device=labels.device)[:, None].expand_as(target)
+    h, y, r = hidden[:, :-1][keep], target[keep], rows[keep]
+
+    def logp(h: Any, y: Any) -> Any:
+        return -torch.nn.functional.cross_entropy(head(h).float(), y, reduction="none")
+
+    total = hidden.new_zeros(labels.shape[0], dtype=torch.float32) + hidden.sum() * 0
+    for hc, yc, rc in zip(h.split(chunk), y.split(chunk), r.split(chunk), strict=True):
+        total = total.index_add(0, rc, checkpoint(logp, hc, yc, use_reentrant=False))
+    return total
+
+
+def dpo_loss(policy: Any, reference: Any, beta: float) -> Any:
+    """The mean DPO loss of a batch: chosen answers in the first half, rejected in the second."""
+    import torch
+
+    margin = (policy - reference).float()
+    chosen, rejected = margin.chunk(2)
+    return -torch.nn.functional.logsigmoid(beta * (chosen - rejected)).mean()
+
+
 def run_identity(
     args: argparse.Namespace, data: bytes, picked: list[int] | None, dev: list[int] | None = None
 ) -> dict[str, Any]:
@@ -322,6 +398,7 @@ def run_identity(
         "max_len": args.max_len,
         "rank": args.rank,
         "alpha": args.alpha,
+        **({"dpo_beta": args.beta} if getattr(args, "prefs", None) else {}),
         **LORA,
     }
 
@@ -399,37 +476,52 @@ def train(args: argparse.Namespace) -> None:
     from transformers.trainer_utils import get_last_checkpoint
 
     set_seed(args.seed)
-    pairs = load_pairs(args.data)
-    with args.data.open(encoding="utf-8") as f:
-        records = [json.loads(line) for line in f]
-    tools = [r["meta"]["tool"] for r in records]
     dev: list[int] | None = None
     dev_rows: list[dict[str, list[int]]] = []
-    out_of_train: set[int] = set()
-    if args.dev:
-        keys = [
-            (r["meta"]["tool"], r["meta"]["template_id"], r["messages"][1]["content"])
-            for r in records
-        ]
-        dev, leaks = dev_split(keys, args.dev, args.seed)
-        print(f"check set: {len(dev)} pairs, {len(leaks)} near-duplicates dropped from training")
-        out_of_train = set(dev) | set(leaks)
+    picked: list[int] | None = None
+    records: list[dict[str, Any]] = []
     tokenizer = AutoTokenizer.from_pretrained(args.base, revision=args.revision)
-    encoded = [example(tokenizer, p, t, args.max_len) for p, t in pairs]
-    if dev is not None:
-        dev_rows = [e for e in (encoded[i] for i in dev) if e is not None]
-    kept = [
-        (e, tool)
-        for i, (e, tool) in enumerate(zip(encoded, tools, strict=True))
-        if e is not None and i not in out_of_train
-    ]
-    too_long = sum(e is None for i, e in enumerate(encoded) if i not in out_of_train)
-    print(f"{len(kept)} pairs, {too_long} dropped as longer than {args.max_len}")
-    picked = subset([tool for _, tool in kept], args.subset, args.seed) if args.subset else None
-    if picked is not None:
-        kept = [kept[i] for i in picked]
-        print(f"subset: {len(kept)} pairs over {len({tool for _, tool in kept})} tools")
-    rows = [e for e, _ in kept]
+    rows: list[Any]
+    if args.prefs:
+        triples = load_prefs(args.prefs)
+        rows = [
+            {"chosen": c, "rejected": r}
+            for p, chosen, rejected in triples
+            if (c := example(tokenizer, p, chosen, args.max_len))
+            and (r := example(tokenizer, p, rejected, args.max_len))
+        ]
+        print(f"{len(rows)} preference pairs, {len(triples) - len(rows)} dropped as too long")
+    else:
+        pairs = load_pairs(args.data)
+        with args.data.open(encoding="utf-8") as f:
+            records = [json.loads(line) for line in f]
+        tools = [r["meta"]["tool"] for r in records]
+        out_of_train: set[int] = set()
+        if args.dev:
+            keys = [
+                (r["meta"]["tool"], r["meta"]["template_id"], r["messages"][1]["content"])
+                for r in records
+            ]
+            dev, leaks = dev_split(keys, args.dev, args.seed)
+            print(
+                f"check set: {len(dev)} pairs, {len(leaks)} near-duplicates dropped from training"
+            )
+            out_of_train = set(dev) | set(leaks)
+        encoded = [example(tokenizer, p, t, args.max_len) for p, t in pairs]
+        if dev is not None:
+            dev_rows = [e for e in (encoded[i] for i in dev) if e is not None]
+        kept = [
+            (e, tool)
+            for i, (e, tool) in enumerate(zip(encoded, tools, strict=True))
+            if e is not None and i not in out_of_train
+        ]
+        too_long = sum(e is None for i, e in enumerate(encoded) if i not in out_of_train)
+        print(f"{len(kept)} pairs, {too_long} dropped as longer than {args.max_len}")
+        if args.subset:
+            picked = subset([tool for _, tool in kept], args.subset, args.seed)
+            kept = [kept[i] for i in picked]
+            print(f"subset: {len(kept)} pairs over {len({tool for _, tool in kept})} tools")
+        rows = [e for e, _ in kept]
 
     checkpoints = args.out.with_name(args.out.name + "-checkpoints")
     identity = run_identity(args, args.data.read_bytes(), picked, dev)
@@ -452,6 +544,38 @@ def train(args: argparse.Namespace) -> None:
     model.config.use_cache = False
     lora = LoraConfig(r=args.rank, lora_alpha=args.alpha, task_type="CAUSAL_LM", **LORA)
     peft_model = get_peft_model(model, lora)
+    pad = DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=IGNORE)
+
+    def collate_prefs(features: list[dict[str, Any]]) -> dict[str, Any]:
+        """Chosen answers first, then rejected ones, with their reference log-probs once known."""
+        batch: dict[str, Any] = pad(
+            [f["chosen"] for f in features] + [f["rejected"] for f in features]
+        )
+        if "reference" in features[0]:
+            batch["reference"] = torch.tensor(
+                [f["reference"][0] for f in features] + [f["reference"][1] for f in features]
+            )
+        return batch
+
+    if args.prefs:
+        # The SFT model is the reference: score both answers of every pair once, before training.
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        peft_model.to(device)
+        with torch.no_grad(), peft_model.disable_adapter():
+            for i in range(0, len(rows), args.batch):
+                chunk = rows[i : i + args.batch]
+                batch = collate_prefs(chunk)
+                labels = batch.pop("labels").to(device)
+                with torch.autocast(device, dtype=torch.bfloat16, enabled=bf16):
+                    hidden = peft_model.base_model.model.model(
+                        **{k: v.to(device) for k, v in batch.items()}
+                    ).last_hidden_state
+                    logps = answer_logps(
+                        hidden, labels, peft_model.base_model.model.lm_head, args.loss_chunk
+                    ).tolist()
+                for n, row in enumerate(chunk):
+                    row["reference"] = (logps[n], logps[n + len(chunk)])
+        print(f"scored {len(rows)} pairs with the SFT model as the reference")
     training_args = TrainingArguments(
         output_dir=str(checkpoints),
         num_train_epochs=args.epochs,
@@ -469,7 +593,10 @@ def train(args: argparse.Namespace) -> None:
         seed=args.seed,
         activation_checkpointing=args.checkpointing,
         activation_checkpointing_kwargs={"use_reentrant": False},
-        train_sampling_strategy="group_by_length" if args.group_by_length else "random",
+        train_sampling_strategy=(
+            "group_by_length" if args.group_by_length and not args.prefs else "random"
+        ),
+        remove_unused_columns=not args.prefs,  # the reference log-probs travel with each pair
         # with a check set: score it after each epoch and merge the epoch with the lowest loss on it
         eval_strategy="epoch" if args.dev else "no",
         per_device_eval_batch_size=args.batch,
@@ -500,12 +627,33 @@ def train(args: argparse.Namespace) -> None:
                 )
             return (loss, {}) if return_outputs else loss
 
-    trainer = AnswerTrainer(
+    class PreferenceTrainer(Trainer):  # type: ignore[misc, unused-ignore]
+        def __init__(self, *a: Any, **kw: Any) -> None:
+            super().__init__(*a, **kw)
+            self.model_accepts_loss_kwargs = False  # a mean over pairs: Trainer scales accumulation
+
+        def compute_loss(
+            self,
+            model: Any,
+            inputs: dict[str, Any],
+            return_outputs: bool = False,
+            num_items_in_batch: Any = None,
+        ) -> Any:
+            labels, reference = inputs.pop("labels"), inputs.pop("reference")
+            with self.accelerator.autocast():
+                hidden = model.base_model.model.model(**inputs).last_hidden_state
+                logps = answer_logps(
+                    hidden, labels, model.base_model.model.lm_head, args.loss_chunk
+                )
+            loss = dpo_loss(logps, reference, args.beta)
+            return (loss, {}) if return_outputs else loss
+
+    trainer = (PreferenceTrainer if args.prefs else AnswerTrainer)(
         model=peft_model,
         args=training_args,
         train_dataset=rows,
         eval_dataset=dev_rows or None,
-        data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=IGNORE),
+        data_collator=collate_prefs if args.prefs else pad,
     )
     trainer.train(resume_from_checkpoint=last)
     if args.dev:

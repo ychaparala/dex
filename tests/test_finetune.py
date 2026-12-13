@@ -414,3 +414,129 @@ def test_resume_tells_check_sets_apart_and_reads_old_runs() -> None:
         ft.check_resume(with_dev, ft.run_identity(args, b"data", None, [1, 3]))
     old_run = {k: v for k, v in _identity().items() if k != "dev_sha256"}
     ft.check_resume(old_run, _identity())  # saved before --dev existed
+
+
+PREFS = Path(__file__).parent.parent / "training" / "data" / "prefs.jsonl"
+
+
+def _pref_lines(n: int) -> list[str]:
+    with PREFS.open() as f:
+        return [f.readline() for _ in range(n)]
+
+
+def test_shipped_prefs_load_with_both_answers_ended() -> None:
+    triples = ft.load_prefs(PREFS)
+    assert len(triples) == sum(1 for _ in PREFS.open())
+    for _, chosen, rejected in triples[:50]:
+        assert chosen.endswith(ft.END) and rejected.endswith(ft.END) and chosen != rejected
+
+
+@pytest.mark.parametrize("rejected", [None, 3, "same"])
+def test_prefs_need_a_different_rejected_answer(tmp_path: Path, rejected: Any) -> None:
+    record = json.loads(_pref_lines(1)[0])
+    record["rejected"] = record["messages"][2]["content"] if rejected == "same" else rejected
+    path = tmp_path / "p.jsonl"
+    path.write_text(json.dumps(record) + "\n")
+    with pytest.raises(ValueError, match="needs a rejected answer"):
+        ft.load_prefs(path)
+
+
+def test_parse_args_prefs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    prefs = tmp_path / "p.jsonl"
+    args = ft.parse_args(["--prefs", str(prefs), "--base", "sft", "--revision", "local"])
+    assert (args.prefs, args.data, args.epochs, args.beta) == (prefs, prefs, 1, 0.1)
+    assert ft.parse_args([]).epochs == 3
+    assert ft.parse_args(["--prefs", str(prefs), "--epochs", "2", "--beta", "0.3"]).beta == 0.3
+    for extra in ("--dev 10", "--subset 10"):
+        with pytest.raises(SystemExit):
+            ft.parse_args(["--prefs", str(prefs), *extra.split()])
+    assert "--prefs" in capsys.readouterr().err
+
+
+def test_dpo_loss_starts_at_log_two_and_falls_as_chosen_rises() -> None:
+    torch = pytest.importorskip("torch")
+    reference = torch.tensor([-5.0, -6.0, -7.0, -8.0])  # two chosen, then two rejected
+    assert torch.isclose(ft.dpo_loss(reference, reference, 0.1), torch.log(torch.tensor(2.0)))
+    better = reference + torch.tensor([1.0, 1.0, -1.0, -1.0])
+    assert ft.dpo_loss(better, reference, 0.1) < torch.log(torch.tensor(2.0))
+
+
+def test_answer_logps_sums_each_rows_answer_tokens() -> None:
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    torch.manual_seed(0)
+    config = transformers.Qwen2Config(
+        vocab_size=50,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+    )
+    model = transformers.Qwen2ForCausalLM(config)
+    ids = torch.randint(0, 50, (3, 8))
+    labels = ids.clone()
+    labels[:, :3] = -100
+    labels[1, 6:] = -100
+    labels[2, :] = -100  # no answer tokens: zero
+    hidden = model.model(input_ids=ids).last_hidden_state
+    got = ft.answer_logps(hidden, labels, model.lm_head, 3)
+    logp = torch.log_softmax(model.lm_head(hidden).float(), -1)[:, :-1]
+    target = labels[:, 1:]
+    keep = target != -100
+    want = (logp.gather(-1, target.clamp(min=0)[..., None])[..., 0] * keep).sum(-1)
+    assert torch.allclose(got, want, atol=1e-5)
+    assert got[2] == 0
+    count = keep.sum()
+    assert torch.isclose(
+        -got.sum() / count, ft.answer_loss(hidden, labels, model.lm_head, count, 3)
+    )
+
+
+def test_preference_stage_starts_from_the_reference_and_saves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    pytest.importorskip("peft")
+    tokenizers = pytest.importorskip("tokenizers")
+    monkeypatch.setenv("ACCELERATE_USE_CPU", "true")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    alphabet = tokenizers.pre_tokenizers.ByteLevel.alphabet()
+    vocab = {c: i for i, c in enumerate(sorted(alphabet))}
+    byte_level = tokenizers.Tokenizer(tokenizers.models.BPE(vocab=vocab, merges=[]))
+    byte_level.pre_tokenizer = tokenizers.pre_tokenizers.ByteLevel(add_prefix_space=False)
+    byte_level.decoder = tokenizers.decoders.ByteLevel()
+    tokenizer = transformers.PreTrainedTokenizerFast(tokenizer_object=byte_level)
+    tokenizer.add_special_tokens({"pad_token": "<pad>"})
+    torch.manual_seed(0)
+    config = transformers.Qwen2Config(
+        vocab_size=len(tokenizer),
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+    )
+    model = transformers.Qwen2ForCausalLM(config)
+    monkeypatch.setattr(
+        transformers.AutoModelForCausalLM, "from_pretrained", lambda *a, **kw: model
+    )
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: tokenizer)
+    losses: list[float] = []
+    dpo = ft.dpo_loss
+
+    def recorded(policy: Any, reference: Any, beta: float) -> Any:
+        loss = dpo(policy, reference, beta)
+        losses.append(float(loss.detach()))
+        return loss
+
+    monkeypatch.setattr(ft, "dpo_loss", recorded)
+    prefs = tmp_path / "prefs.jsonl"
+    prefs.write_text("".join(_pref_lines(4)))
+    out = tmp_path / "dpo"
+    flags = f"--prefs {prefs} --base sft --revision local --batch 2 --max-len 8192 --lr 1e-2"
+    ft.train(ft.parse_args([*flags.split(), "--out", str(out)]))
+    # The adapter starts at zero, so the policy is the reference and the first loss is log 2.
+    assert len(losses) == 2 and abs(losses[0] - 0.693147) < 1e-4
+    assert (out / "config.json").exists()

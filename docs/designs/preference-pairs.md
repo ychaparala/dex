@@ -1,7 +1,7 @@
 # Preference pairs: train dex to prefer the lean, safe command
 
-Status: draft, reviewed (see `review_log.md`, findings PP1–PP11). Needs the maintainer's approval before any code.
-Nothing here changes the prompt, the training data or dex's code yet. The review argued that seeded SFT contrast
+Status: approved by the maintainer for 0.3.0, reviewed (see `review_log.md`, findings PP1–PP11). Built as described
+in "As built (0.3.0)" below; whether DPO ships is decided by the gate on run 6. The review argued that seeded SFT contrast
 rows should come first; the note now makes that step 0, and DPO runs only if step 0 misses the targets below.
 
 ## Problem
@@ -111,6 +111,25 @@ with and without the preference stage (PP1). The report gives the GGUF, eval and
 
 DPO beats (2)–(4) only once step 0 has missed the targeted metrics: it adds a stage and leaves SFT and decoding
 untouched, so a regression is easy to isolate.
+
+## As built (0.3.0)
+
+- `nl2sh.py prefs` writes `data/prefs.jsonl`: 2,614 pairs from 10,459 train rows (extra pipe, invented flag,
+  look-alike and placeholder filled 519 each, read-vs-mutate 446, preview dropped 92). Preview requests are rarer
+  than the other kinds, so the round robin gives them all it has. A look-alike whose rejected template is
+  destructive and the chosen one isn't is counted as read-vs-mutate.
+- No pager-like pipe is added where the request says first, head, top, page, few, sample, pretty or less, and
+  none to a command dex would warn about.
+- Invented flags use dex's own flag tables (`src/dex/flags/`, from the known-flags note), so a rejected answer is
+  one `known_flags.problem` names. That replaces running the pinned parser and keeps rule 10.
+- Every rejected answer is put through `leaks` against `eval-pins.jsonl` and `eval-heldout-pins.jsonl` with their
+  alternates; rows of a held-out pin's template instance are skipped. A test rebuilds the file and checks it is
+  current, and the held-out hashes are printed with each build (they match run 5).
+- `finetune.py --prefs data/prefs.jsonl --base <merged SFT> --revision local` trains a new LoRA adapter with the
+  DPO loss (beta 0.1, one epoch, the SFT rank) and merges it. Reference log-probs are computed once before
+  training with the adapter switched off, using the same chunked answer-only head as the SFT loss. A CPU test on a
+  tiny model checks that the first step's loss is log 2, so the reference is the SFT model.
+- Pairs come from training rows only; no rejected answer is taken from the model's predictions.
 
 ## Not yet measured
 
