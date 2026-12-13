@@ -47,8 +47,8 @@ templates:
       - read a single key, don't edit anything
       - check the configured image tag in the values file
     vars:
-      - {name: YAML_PATH, default: .image.tag, samples: [.image.tag, ".spec.template.spec.containers[0].image", .executor, .dags.gitSync.repo]}
-      - {name: FILE, default: values.yaml, samples: [values.yaml, deployment.yaml, docker-compose.yml], ctx: local_file}
+      - {name: YAML_PATH, default: <yaml-path>, samples: [.image.tag, ".spec.template.spec.containers[0].image", .executor, .dags.gitSync.repo]}
+      - {name: FILE, default: <file>, samples: [values.yaml, deployment.yaml, docker-compose.yml], ctx: local_file}
     body: yq "$YAML_PATH" "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/traverse-read.md
@@ -68,7 +68,7 @@ templates:
       - see what a big yaml file is made of
     vars:
       - {name: YAML_PATH, default: ., samples: [., .services, .spec]}
-      - {name: FILE, default: values.yaml, samples: [docker-compose.yml, values.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [docker-compose.yml, values.yaml], ctx: local_file}
     body: yq "$YAML_PATH | keys" "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/keys.md
@@ -89,9 +89,9 @@ templates:
       - write {VALUE} into {YAML_PATH} of {FILE}, editing the file
       - yq in place, {YAML_PATH} becomes {VALUE}
     vars:
-      - {name: YAML_PATH, default: .image.tag, samples: [.image.tag, .replicas, .config.core.parallelism]}
+      - {name: YAML_PATH, default: <yaml-path>, samples: [.image.tag, .replicas, .config.core.parallelism]}
       - {name: VALUE, default: <value>, samples: ["3.4.0", "2026.03.15", latest, stable, "5"]}
-      - {name: FILE, default: values.yaml, samples: [values.yaml, values-prod.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [values.yaml, values-prod.yaml], ctx: local_file}
     body: yq -i "$YAML_PATH = \"$VALUE\"" "$FILE"
     destructive: true
     source: https://github.com/mikefarah/yq/blob/master/README.md
@@ -103,14 +103,14 @@ templates:
       - set the image tag in {FILE} from the TAG environment variable
       - update yaml with a value from an env var
       - yq strenv in place edit
-      - write $TAG into values.yaml
+      - write $TAG into {FILE}
       - yq strenv
       - how do i write an environment variable into a yaml file?
       - i need .image.tag in {FILE} set from $TAG
       - set the value from TAG in the environment, not typed in
-      - "ci step: update the image tag in values.yaml from TAG"
+      - "ci step: update the image tag in {FILE} from TAG"
     vars:
-      - {name: FILE, default: values.yaml, samples: [values.yaml, chart/values.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [values.yaml, chart/values.yaml], ctx: local_file}
     body: yq -i '.image.tag = strenv(TAG)' "$FILE"
     destructive: true
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/env-variable-operators.md
@@ -129,8 +129,8 @@ templates:
       - print without the key, leave the file unchanged
       - strip a section before sharing the yaml
     vars:
-      - {name: YAML_PATH, default: .metadata.annotations, samples: [.metadata.annotations, .status, .resources]}
-      - {name: FILE, default: values.yaml, samples: [deployment.yaml, values.yaml], ctx: local_file}
+      - {name: YAML_PATH, default: <yaml-path>, samples: [.metadata.annotations, .status, .resources]}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, values.yaml], ctx: local_file}
     body: yq "del($YAML_PATH)" "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/delete.md
@@ -148,7 +148,7 @@ templates:
       - yaml to json, not json to yaml
       - feed a helm values file to a tool that only reads json
     vars:
-      - {name: FILE, default: values.yaml, samples: [values.yaml, config.yml, deployment.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [values.yaml, config.yml, deployment.yaml], ctx: local_file}
     body: yq -o=json "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/README.md
@@ -167,7 +167,7 @@ templates:
       - json to yaml, not yaml to json
       - make an api response readable as yaml
     vars:
-      - {name: FILE, default: data.json, samples: [config.json, response.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [config.json, response.json], ctx: local_file}
     body: yq -P -oy "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/README.md
@@ -187,7 +187,7 @@ templates:
       - show just the sidecar container's spec
     vars:
       - {name: NAME, default: <name>, samples: [scheduler, worker, spark-driver]}
-      - {name: FILE, default: deployment.yaml, samples: [deployment.yaml, pod.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, pod.yaml], ctx: local_file}
     body: yq ".spec.template.spec.containers[] | select(.name == \"$NAME\")" "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/select.md
@@ -209,8 +209,8 @@ templates:
       - multiply-merge two yaml documents with yq, the later file overrides
       - merge yaml files with yq ireduce so keys from {OVERRIDE_FILE} win
     vars:
-      - {name: FILE, default: values.yaml, samples: [values.yaml, base.yaml], ctx: local_file}
-      - {name: OVERRIDE_FILE, default: values-prod.yaml, samples: [values-prod.yaml, override.yaml]}
+      - {name: FILE, default: <file>, samples: [values.yaml, base.yaml], ctx: local_file}
+      - {name: OVERRIDE_FILE, default: <override-file>, samples: [values-prod.yaml, override.yaml]}
     body: yq eval-all '. as $item ireduce ({}; . * $item)' "$FILE" "$OVERRIDE_FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/multiply-merge.md

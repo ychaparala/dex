@@ -82,6 +82,9 @@ EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasin
 EVAL_TARGET = 240
 NEAR_DUPLICATE = 0.5  # word-set Jaccard at which a train request counts as a held-out request reworded
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
+# Each slice again with the lines of every source a request selects that its row lacks, reference unchanged:
+# scored apart and paired with its slice by eval row, so the slices themselves stay as they are.
+BACKGROUND_SLICES = {"seen": "eval-background.jsonl", "heldout": "eval-heldout-background.jsonl"}
 SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
 SEED = 20261126
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
@@ -124,6 +127,52 @@ CONTEXT_ENV = {
     "gcp_project": "CLOUDSDK_CORE_PROJECT",
     "dbt_target": "DBT_TARGET",
 }
+
+
+# Background context: dex adds a source's lines whenever a request's words select it, used or not, so plain and
+# resampled rows get the lines of a source they select, with the answer unchanged. The share follows how often each
+# source finds something at runtime: files almost always, kafka and dbt only with an env var set.
+BACKGROUND_SHARE = {"files": 0.5, "aws": 0.3, "airflow": 0.3, "databricks": 0.3, "gcp": 0.3, "kubernetes": 0.3,
+                    "snowflake": 0.3, "kafka": 0.1, "dbt": 0.1}
+# Names that take a source's fact even when a template doesn't tag them with ctx.
+SOURCE_VARS = {"aws": {"PROFILE", "REGION"}, "databricks": {"PROFILE"}, "snowflake": {"CONN"},
+               "kafka": {"BOOTSTRAP"}, "kubernetes": {"NAMESPACE", "CONTEXT"}, "gcp": {"PROJECT"},
+               "dbt": {"TARGET"}, "airflow": {"DAG_ID"}, "files": set()}
+BACKGROUND_FILES = ["notes.txt", "notes.md", "TODO"]  # eval background listings: no request asks for these
+
+
+def background_sources(template: dict[str, Any], intent_idx: int, request: str) -> list[str]:
+    """The sources dex selects for a request whose fact no unrequested var of the template would take."""
+    mentioned = set(INTENT_REF.findall(template["intents"][intent_idx]))
+    free = [v for v in template.get("vars") or [] if v["name"] not in mentioned]
+    return [s.name for s in context.wanted(request) if s.name in BACKGROUND_SHARE and not any(
+        CTX.get(v.get("ctx", ""), ("",))[0] == s.name or v["name"] in SOURCE_VARS[s.name] for v in free)]
+
+
+
+def background_row(p: dict[str, Any], template: dict[str, Any] | None) -> dict[str, Any] | None:
+    """An eval row with the lines of every background source it lacks, or None when it has none to add.
+
+    Facts avoid every word of the request and answer and the listing holds only BACKGROUND_FILES, so copying a fact
+    can't score: the reference stays right only if the model leaves the lines alone."""
+    if template is None:
+        return None
+    have = {CTX[kind][0] for kind in p.get("context_facts") or {}}
+    sources = [s for s in background_sources(template, p["intent_idx"], p["text"]) if s not in have]
+    seen_text = (p["text"] + " " + p["cmd"]).lower()
+    avoid = word_set(seen_text)
+    rng = stable_rng("eval-background", p["template_id"], p["intent_idx"], p["text"])
+    facts = dict(p.get("context_facts") or {})
+    for source in sources:
+        for kind in (k for k, (name, _) in CTX.items() if name == source):
+            pool = [x for x in CTX[kind][1] or BACKGROUND_FILES
+                    if x.lower() not in seen_text and x.rsplit(".", 1)[-1].lower() not in avoid]
+            if pool:
+                facts[kind] = [rng.choice(pool)]
+    lines = render_context(p["text"], facts)[0] if sources else []
+    if lines == p["ctx"] or not lines:
+        return None
+    return {**p, "ctx": lines, "context_facts": facts}
 
 
 def render_context(request: str, facts: dict[str, list[str]]) -> tuple[list[str], set[tuple[str, str]]]:
@@ -186,6 +235,12 @@ DUMMY = {
     "query-execution-id": "11111111-2222-3333-4444-555555555555",
     "statement-id": "11111111-2222-3333-4444-555555555555",
     "secret-id": "example/secret", "function-name": "example-fn", "instance-id": "i-0123456789abcdef0",
+    # placeholders the validators parse as dates, SQL, YAML or a jq path
+    **dict.fromkeys(("start-date", "end-date", "logical-date", "exec-date", "from-date", "to-date", "run-date",
+                     "since", "timestamp"), "2025-01-01"),
+    "repo": "example_repo", "stage": "@example_stage",  # Snowflake names take no dashes
+    "query": "select 1", "sql": "select 1", "where": "id = 1", "table": "t", "vars": "{}", "args": "{}",
+    **dict.fromkeys(("field", "column", "key", "output-name"), "id"),
 }
 
 AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), ("sso", "logout"),
@@ -212,6 +267,9 @@ def usage_depth(help_text: str) -> int | None:
 VAR_REF = re.compile(r"\$\{?([A-Z][A-Z0-9_]*)\}?")
 INTENT_REF = re.compile(r"\{([A-Z][A-Z0-9_]*)\}")
 PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
+# a default a request that doesn't name the value may still get (TOOL_SPEC.md, vars)
+CONVENTIONAL_DEFAULT = re.compile(r"-?\d+(?:\.\d+)*[a-zA-Z]?|v?\d+(?:\.\d+)+|default|DEFAULT|\."
+                                  r"|(?:https?://)?(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/\S*)?")
 SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
 # a value that starts with a quoted ~ (VAR='~/x'): the shell never expands it, so the path is wrong
 QUOTED_TILDE = re.compile(r"""(?:^|\s)[A-Z][A-Z0-9_]*=['"]~""")
@@ -287,6 +345,18 @@ def assemble(vars_: list[dict[str, Any]], values: dict[str, str], body: str) -> 
     return " ".join(f"{v['name']}={quote(values[v['name']])}" for v in vars_) + " && " + body
 
 
+def made_up_default(v: dict[str, Any]) -> bool:
+    """A default that is no placeholder, no conventional value and not kept on purpose. A namespace is never
+    conventional: <namespace>."""
+    d = str(v["default"])
+    if v.get("name") == "NAMESPACE":
+        return d != "<namespace>"
+    # shortcut: any placeholder inside a value passes (s3://<bucket>/<script>); a made-up path segment next to one
+    # isn't caught, check those by hand until a template needs more
+    return not (v.get("keep_default") is True or "<" in d and re.search(r"<[a-z0-9][a-z0-9-]*>", d)
+                or CONVENTIONAL_DEFAULT.fullmatch(d))
+
+
 def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
     errs: list[str] = []
     ids: Counter[str] = Counter()
@@ -328,6 +398,10 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
                     errs.append(f"{w}: var {v.get('name')} is a name the shell or a CLI already uses; rename it")
                 if "default" not in v:
                     errs.append(f"{w}: var {v.get('name')} has no default")
+                elif made_up_default(v):
+                    errs.append(f"{w}: var {v['name']} defaults to {v['default']!r}, which a request that doesn't "
+                                f"name it can't know; use <{str(v['name']).lower().replace('_', '-')}>, a "
+                                f"conventional value or keep_default: true")
                 if v.get("ctx") and v["ctx"] not in CTX:
                     errs.append(f"{w}: unknown ctx {v['ctx']!r}")
             used = set(VAR_REF.findall(body))
@@ -479,6 +553,10 @@ def expand_template(
     defaults = {v["name"]: str(v["default"]) for v in vars_}
     samples = {v["name"]: [str(s) for s in v.get("samples") or []] for v in vars_}
     ctxvars = [v for v in vars_ if v.get("ctx")]
+    # files a user of this tool would have lying around: the tool's own file samples
+    tool_files = sorted({str(x) for other in cfg.get("templates") or [] for v in other.get("vars") or []
+                         if v.get("ctx") == "local_file" for x in v.get("samples") or []
+                         if "/" not in str(x) and "<" not in str(x)})
     pats = [re.compile(p) for p in cfg.get("destructive_patterns") or []]
     out: list[dict[str, Any]] = []
     seen: set[tuple[tuple[str, ...], str, str]] = set()
@@ -493,6 +571,10 @@ def expand_template(
         if hidden_values(t, i, values, visible) or (facts and not ctx_lines):
             return
         cmd = assemble(vars_, values, t["body"])
+        if not facts and (i, prompt.user(text, ctx_lines), cmd) not in pinned:  # a pin's prompt stays bare
+            facts = background_facts(i, text, values, stable_rng("background", t["id"], i, text, cmd))
+            ctx_lines = render_context(text, facts)[0] if facts else []
+            facts = facts if ctx_lines else {}
         key = (tuple(ctx_lines), text, cmd)
         if key in seen:
             return
@@ -501,6 +583,21 @@ def expand_template(
         out.append({"ctx": list(ctx_lines), "text": text, "cmd": cmd, "intent_idx": i, "kind": kind,
                     "destructive": bool(t.get("destructive")) or any(p.search(cmd) for p in pats),
                     "values": values, **({"context_facts": facts} if facts else {})})
+
+    def background_facts(i: int, text: str, values: dict[str, str], brng: random.Random) -> dict[str, list[str]]:
+        used = set(values.values())
+        named = [values[v["name"]] for v in vars_ if v.get("ctx") == "local_file"]  # the request names these
+        facts: dict[str, list[str]] = {}
+        for source in background_sources(t, i, text):
+            if brng.random() >= BACKGROUND_SHARE[source]:
+                continue
+            for kind in (k for k, (name, _) in CTX.items() if name == source):
+                pool = [x for x in CTX[kind][1] or tool_files if x not in used]
+                if kind == "local_file" and pool:
+                    facts[kind] = sorted({*named, brng.choice(pool)})
+                elif pool:
+                    facts[kind] = [brng.choice(pool)]
+        return facts
 
     def sample_for(intent: str) -> dict[str, str]:
         return {r: rng.choice(samples[r]) for r in INTENT_REF.findall(intent) if samples.get(r)}
@@ -674,6 +771,9 @@ class Validators:
         self.split: Callable[[str, dict[str, str]], list[str] | None] = words_of
         (self.tmp / "home").mkdir()
         (self.tmp / "aws").mkdir()
+        # aws reads file:// paths relative to its cwd; another validator's side effects in self.tmp (airflow writes
+        # an export file) must not change what it parses
+        (self.tmp / "aws" / "cwd").mkdir()
         (self.tmp / "aws" / "config").write_text(
             "[default]\nregion = us-east-1\n\n" + "".join(
                 f"[profile {p}]\nregion = us-east-1\n\n" for p in
@@ -707,7 +807,7 @@ class Validators:
         cmd = [exe] + argv[1:] + ["--endpoint-url", "http://127.0.0.1:9", "--cli-connect-timeout", "1",
                                   "--cli-read-timeout", "1"]
         try:
-            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # AWS parser probe with dummy credentials and a loopback endpoint
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp / "aws" / "cwd",  # nosec B603  # AWS parser probe with dummy credentials and a loopback endpoint
                                stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return "ok", None
@@ -1405,6 +1505,14 @@ def write_splits(
         with (DATA / fname).open("w") as f:
             for p in rows:
                 f.write(json.dumps(rec(p), ensure_ascii=False) + "\n")
+    templates = {t["id"]: t for cfg in tools.values() for t in cfg.get("templates") or []}
+    for (label, base), (_, rows) in zip(EVAL_SLICES.items(), splits[1:], strict=False):
+        with (DATA / BACKGROUND_SLICES[label]).open("w") as f:
+            for number, p in enumerate(rows):
+                if (bg := background_row(p, templates.get(p["template_id"]))) is not None:
+                    record = rec(bg)
+                    record["meta"]["background_of"] = number
+                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
     summaries = {}
     for n in tools:
         sp = PARTS / f"{n}.summary.json"
@@ -2779,6 +2887,9 @@ def score_predictions(
 def score(args: argparse.Namespace) -> int:
     try:
         slices = {label: load_eval(DATA / name) for label, name in EVAL_SLICES.items() if (DATA / name).exists()}
+        backgrounds = {label: load_eval(DATA / name) for label, name in BACKGROUND_SLICES.items()
+                       if label in slices and (DATA / name).exists()}
+        background_users = {user for gold in backgrounds.values() for user in gold}
         compare = getattr(args, "compare", None)
         allow_partial = getattr(args, "allow_partial", False)
         strict_only = getattr(args, "strict_only", False)
@@ -2799,7 +2910,7 @@ def score(args: argparse.Namespace) -> int:
         output = StringIO()
         runs: dict[str, list[dict[str, tuple[bool, bool, bool, bool]]]] = {}
         for label in active:
-            others = {user for other, gold in slices.items() if other != label for user in gold}
+            others = {user for other, gold in slices.items() if other != label for user in gold} | background_users
             if len(active) > 1:
                 print(f"== {label} slice ({EVAL_SLICES[label]}) ==", file=output)
             runs[label] = []
@@ -2826,6 +2937,9 @@ def score(args: argparse.Namespace) -> int:
                       f"after waivers={rate(counts[2] - counts[3], n)} ({counts[2] - counts[3]}/{n})", file=output)
             if compare:
                 paired(combined, "combined ", output)
+        for label in active:
+            if label in backgrounds:
+                background_report(names, slices[label], backgrounds[label], label, output)
         if strict_only:  # the legacy text-metrics report stays as it was; release scoring runs the gates
             print(output.getvalue(), end="")
             return 0
@@ -2865,7 +2979,7 @@ def check_predictions(args: argparse.Namespace) -> int:
     """Run each prediction through the parsers that checked the training data: bash syntax, then the tool's own CLI
     parser where one is set up. A command that does not parse cannot be right, whatever the text metrics say."""
     tools = load_tools()
-    gold = {user: row for name in EVAL_SLICES.values() if (DATA / name).exists()
+    gold = {user: row for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values()) if (DATA / name).exists()
             for user, row in load_eval(DATA / name).items()}
     val = Validators(getattr(args, "bin_dir", None), not getattr(args, "no_exec_validate", False))
     val.split = prediction_words
@@ -2922,6 +3036,31 @@ def check_predictions(args: argparse.Namespace) -> int:
     return 1 if syntax or unset else 0
 
 
+def background_report(
+    names: list[str], gold: dict[str, EvalRow], background: dict[str, EvalRow], label: str, output: TextIO,
+) -> None:
+    """Normalized match on each background row against its own slice row, paired by eval row (not by prompt)."""
+    base = {row["eval_row"]: user for user, row in gold.items()}
+    for name in names:
+        preds = {r["user"]: r["prediction"] for line in Path(name).open() if (r := json.loads(line))["user"]
+                 in background or r["user"] in gold}
+        pairs = [(preds[base[row["meta"]["background_of"]]], preds[user], row["messages"][2]["content"])
+                 for user, row in background.items() if user in preds and base.get(row["meta"]["background_of"]) in preds]
+        if not pairs:
+            continue
+        bare = [normalize(b) == normalize(ref) for b, _, ref in pairs]
+        with_lines = [normalize(w) == normalize(ref) for _, w, ref in pairs]
+        n = len(pairs)
+        gains = sum(w and not b for b, w in zip(bare, with_lines, strict=True))
+        losses = sum(b and not w for b, w in zip(bare, with_lines, strict=True))
+        print(f"== {label} background ({BACKGROUND_SLICES[label]}, {n}/{len(background)} rows predicted) {name} ==",
+              file=output)
+        print(f"  normalized without the lines={rate(sum(bare), n)} ({sum(bare)}/{n})  "
+              f"with them={rate(sum(with_lines), n)} ({sum(with_lines)}/{n})", file=output)
+        print(f"  paired by eval row (with vs without): gains={gains}  losses={losses}  "
+              f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
+
+
 def paired(runs: list[dict[str, tuple[bool, bool, bool, bool]]], prefix: str, output: TextIO) -> None:
     first, second = runs
     for index, label in enumerate(("normalized", "SEMANTIC")):
@@ -2941,7 +3080,7 @@ def predict(args: argparse.Namespace) -> int:
     workers = getattr(args, "workers", 1)
     if workers < 1:
         raise ValueError("--workers must be at least 1")
-    rows = [json.loads(line) for name in EVAL_SLICES.values() if (DATA / name).exists()
+    rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values()) if (DATA / name).exists()
             for line in (DATA / name).read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
     if getattr(args, "grammar", None) and not grammar_text.strip():
@@ -3462,7 +3601,8 @@ def classify(args: argparse.Namespace) -> int:
         for label, gold in golds.items():
             if not gold.keys() & preds.keys():
                 continue  # the file doesn't predict this slice
-            others = {u for other, g in golds.items() if other != label for u in g}
+            others = {u for other, g in golds.items() if other != label for u in g} | {
+                u for name in BACKGROUND_SLICES.values() if (DATA / name).exists() for u in load_eval(DATA / name)}
             # a slice the file predicts in part is scored on the rows it has; score_predictions warns about the rest
             outcomes = score_predictions(Path(path), gold, eval_path=DATA / EVAL_SLICES[label], output=StringIO(),
                                          ignore=others, allow_partial=True)

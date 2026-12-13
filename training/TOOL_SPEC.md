@@ -51,12 +51,18 @@ templates:
   MAY mention a var as {VAR}; the generator fills a sample value and uses the same value in the command. At least one
   intent per template mentions no vars. Never mention a var that is not in `vars`.
 - vars: every value a user would edit goes here and is referenced in body as "$VAR" (double-quote where splitting
-  matters; inside a double-quoted SQL string use '$VAR' or $VAR as the SQL needs). `default` is a sensible concrete
-  value (10, us-east-1, data.parquet) or an angle-bracket placeholder when none exists (<cluster-id>, <bucket>, <job-id>,
-  lowercase-kebab). `samples`: 2-4 realistic fake values. `ctx` only when the value can come from the user's environment
+  matters; inside a double-quoted SQL string use '$VAR' or $VAR as the SQL needs). `default` is what a request that
+  doesn't name the value gets, so it is an angle-bracket placeholder named after the var (<cluster-id>, <bucket>,
+  <job-id>, lowercase-kebab, also inside a URI: s3://<bucket>/<script>) unless it is a conventional value: a number or
+  version, default/DEFAULT, localhost or 127.0.0.1 with or without a port, or a loopback URL. A Kubernetes namespace is
+  always <namespace>. Set `keep_default: true` only for a value the CLI documents as its standard one (the postgres
+  user, Athena's primary workgroup) or an enum the template is about (STATE=FAILED in "list failed steps"); lint
+  rejects any other default. `samples`: 2-4 realistic fake values. `ctx` only when the value can come from the user's environment
   at runtime, one of: aws_profile, aws_region, local_file, databricks_profile,
   snowflake_connection, kafka_bootstrap, k8s_namespace, k8s_context, gcp_project, dbt_target,
-  airflow_dag. Use at most 4 vars per template.
+  airflow_dag. Tag every var that a source's fact fills: an untagged PROFILE, REGION, CONN, BOOTSTRAP, NAMESPACE,
+  CONTEXT, PROJECT, TARGET or DAG_ID still keeps that source's background lines off the template. Use at most 4
+  vars per template.
 - body: one line of valid bash; no assignments (the generator writes `VAR1=... VAR2=... && body`). Fixed values stay
   inline. Pipes welcome where natural (| jq, | head, | less -S, | column -t, | sort | uniq -c, xargs) — about a quarter
   of templates. No sudo except package installs that need it.
@@ -73,6 +79,12 @@ templates:
   is its even share of `target_pairs`, but never less than one row per intent plus `EXTRA_ROWS`: `EXTRA_ROWS` is a
   floor, not an exact count of extra rows. The generator fills the budget with one row per intent, then context and
   resampled-value rows. Eval pins are generated on top and don't count against it.
+- Background context: dex adds a source's lines whenever a request's words select it, used or not. So a share of
+  plain and resampled rows (`BACKGROUND_SHARE`: half for files, a third for most sources, a tenth for kafka and
+  dbt, which need an env var) get the lines of a source their request selects, with the answer unchanged. A source
+  whose fact an unrequested var would take is left off (context rows teach copying it), and an eval pin's own
+  prompt stays bare. `eval-background.jsonl` and `eval-heldout-background.jsonl` repeat each eval row that selects
+  such a source with its lines added, facts that copy into nothing; `score` pairs them with their slice by eval row.
 - Mix the styles in each template: a terse or flag-style form, a question, an "i need ..." form, a contrast with the
   look-alike command ("X, not Y") and a situational one ("the job is stuck, cancel it").
 - Name the CLI where tools compete (kafka scripts, kcat, rpk and confluent; snowsql and snow; the REST API through

@@ -105,7 +105,7 @@ templates:
       - temporary container with a bind mount, not a new image
       - test my script in a clean python container
     vars:
-      - {name: IMAGE, default: python:3.12-slim, samples: [python:3.12-slim, apache/spark:latest, ubuntu:24.04]}
+      - {name: IMAGE, default: <image>, samples: [python:3.12-slim, apache/spark:latest, ubuntu:24.04]}
     body: docker run -it --rm -v "$PWD":/work -w /work "$IMAGE" bash
     destructive: false
     source: "local: docker run --help"
@@ -179,7 +179,7 @@ templates:
       - psql inside docker, not on my host
       - open a psql prompt in the local docker postgres
     vars:
-      - {name: CONTAINER, default: pg, samples: [pg, postgres, db-1]}
+      - {name: CONTAINER, default: <container>, samples: [pg, postgres, db-1]}
     body: docker exec -it "$CONTAINER" psql -U postgres
     destructive: false
     source: "local: docker exec --help"
@@ -285,7 +285,7 @@ templates:
       - build an image, don't run it
       - package the etl job as a docker image
     vars:
-      - {name: TAG, default: myapp:latest, samples: [etl-job:0.3.1, airflow-custom:3.4.0, spark-app:dev]}
+      - {name: TAG, default: <tag>, samples: [etl-job:0.3.1, airflow-custom:3.4.0, spark-app:dev]}
     body: docker build -t "$TAG" .
     destructive: false
     source: "local: docker build --help"
@@ -322,7 +322,7 @@ templates:
       - grab the csv the job wrote inside docker
     vars:
       - {name: CONTAINER, default: <container>, samples: [pg, airflow-scheduler-1]}
-      - {name: SRC_PATH, default: /tmp/output.csv, samples: [/opt/airflow/logs, /tmp/dump.sql]}
+      - {name: SRC_PATH, default: <src-path>, samples: [/opt/airflow/logs, /tmp/dump.sql]}
       - {name: DEST, default: ., samples: [./logs, ./dump.sql]}
     body: docker cp "$CONTAINER:$SRC_PATH" "$DEST"
     destructive: false

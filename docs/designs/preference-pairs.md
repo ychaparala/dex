@@ -114,8 +114,8 @@ untouched, so a regression is easy to isolate.
 
 ## As built (0.3.0)
 
-- `nl2sh.py prefs` writes `data/prefs.jsonl`: 2,614 pairs from 10,459 train rows (extra pipe, invented flag,
-  look-alike and placeholder filled 519 each, read-vs-mutate 446, preview dropped 92). Preview requests are rarer
+- `nl2sh.py prefs` writes `data/prefs.jsonl`: 2,854 pairs from 11,417 train rows (extra pipe, invented flag and
+  look-alike 570 each, placeholder filled 569, read-vs-mutate 469, preview dropped 106). Preview requests are rarer
   than the other kinds, so the round robin gives them all it has. A look-alike whose rejected template is
   destructive and the chosen one isn't is counted as read-vs-mutate.
 - No pager-like pipe is added where the request says first, head, top, page, few, sample, pretty or less, and

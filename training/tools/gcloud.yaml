@@ -155,9 +155,9 @@ templates:
       - gcloud configurations create {NAME}
       - how do i add a gcloud configuration named {NAME}?
       - i need a separate gcloud profile
-      - keep dev and prod gcloud settings apart
+      - keep {NAME} and prod gcloud settings apart
     vars:
-      - {name: NAME, default: dev, samples: [prod, staging, analytics-dev]}
+      - {name: NAME, default: <name>, samples: [dev, staging, analytics-dev]}
     body: gcloud config configurations create "$NAME"
     destructive: false
     source: "local: gcloud config configurations create --help"
@@ -173,9 +173,9 @@ templates:
       - gcloud configurations activate {NAME}
       - how do i switch to the {NAME} gcloud configuration?
       - i need my other gcloud profile, {NAME}, active
-      - move gcloud to the dev environment
+      - move gcloud to the {NAME} environment
     vars:
-      - {name: NAME, default: dev, samples: [prod, staging, analytics-dev]}
+      - {name: NAME, default: <name>, samples: [dev, prod, staging, analytics-dev]}
     body: gcloud config configurations activate "$NAME"
     destructive: false
     source: "local: gcloud config configurations activate --help"
@@ -211,9 +211,9 @@ templates:
       - how do i run {PY_FILE} on dataproc cluster {CLUSTER}?
       - i need a pyspark job submitted to {CLUSTER}
     vars:
-      - {name: PY_FILE, default: gs://<bucket>/jobs/etl.py, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/clean_events.py, transform.py]}
+      - {name: PY_FILE, default: gs://<bucket>/<script>, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/clean_events.py, transform.py]}
       - {name: CLUSTER, default: <cluster-name>, samples: [etl-cluster, adhoc-spark, reporting-dp]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1, us-east4]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1, us-east4]}
     body: gcloud dataproc jobs submit pyspark "$PY_FILE" --cluster="$CLUSTER" --region="$REGION"
     destructive: false
     source: "local: gcloud dataproc jobs submit pyspark --help"
@@ -232,10 +232,10 @@ templates:
       - with script arguments, not without
       - backfill one day on dataproc
     vars:
-      - {name: PY_FILE, default: gs://<bucket>/jobs/etl.py, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/backfill.py]}
+      - {name: PY_FILE, default: gs://<bucket>/<script>, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/backfill.py]}
       - {name: CLUSTER, default: <cluster-name>, samples: [etl-cluster, adhoc-spark]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
-      - {name: RUN_DATE, default: "2026-01-01", samples: ["2026-03-15", "2025-12-31"]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
+      - {name: RUN_DATE, default: <run-date>, samples: ["2026-03-15", "2025-12-31"]}
     body: gcloud dataproc jobs submit pyspark "$PY_FILE" --cluster="$CLUSTER" --region="$REGION" -- --date "$RUN_DATE"
     destructive: false
     source: "local: gcloud dataproc jobs submit pyspark --help"
@@ -253,10 +253,10 @@ templates:
       - i need {CLASS} from {JAR} submitted to {CLUSTER}
       - deploy the scala job to dataproc
     vars:
-      - {name: CLASS, default: com.example.Main, samples: [com.acme.etl.DailyJob, org.example.spark.Aggregate]}
-      - {name: JAR, default: gs://<bucket>/jars/app.jar, samples: [gs://acme-artifacts/jars/etl-assembly-1.4.jar, gs://etl-code/spark-jobs.jar]}
+      - {name: CLASS, default: <class>, samples: [com.acme.etl.DailyJob, org.example.spark.Aggregate]}
+      - {name: JAR, default: gs://<bucket>/<jar>, samples: [gs://acme-artifacts/jars/etl-assembly-1.4.jar, gs://etl-code/spark-jobs.jar]}
       - {name: CLUSTER, default: <cluster-name>, samples: [etl-cluster, adhoc-spark]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
     body: gcloud dataproc jobs submit spark --class="$CLASS" --jars="$JAR" --cluster="$CLUSTER" --region="$REGION"
     destructive: false
     source: "local: gcloud dataproc jobs submit spark --help"
@@ -273,7 +273,7 @@ templates:
       - list every dataproc cluster in {REGION}, whatever its state
       - i need my dataproc clusters
     vars:
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1, asia-southeast1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1, asia-southeast1]}
     body: gcloud dataproc clusters list --region="$REGION"
     destructive: false
     source: "local: gcloud dataproc clusters list --help"
@@ -290,7 +290,7 @@ templates:
       - i need active dataproc jobs
       - check whether the spark job is still going
     vars:
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
     body: gcloud dataproc jobs list --region="$REGION" --state-filter=active
     destructive: false
     source: "local: gcloud dataproc jobs list --help"
@@ -310,7 +310,7 @@ templates:
       - watch the job i just submitted
     vars:
       - {name: JOB_ID, default: <job-id>, samples: [8c1d4f2a9e3b4c6d, daily-sales-20260315]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
     body: gcloud dataproc jobs wait "$JOB_ID" --region="$REGION"
     destructive: false
     source: "local: gcloud dataproc jobs wait --help"
@@ -328,8 +328,8 @@ templates:
       - i need a serverless spark batch
       - run a one-off pyspark job without managing infra
     vars:
-      - {name: PY_FILE, default: gs://<bucket>/jobs/etl.py, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/compact.py]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: PY_FILE, default: gs://<bucket>/<script>, samples: [gs://acme-artifacts/jobs/daily_sales.py, gs://etl-code/spark/compact.py]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
     body: gcloud dataproc batches submit pyspark "$PY_FILE" --region="$REGION"
     destructive: false
     source: "local: gcloud dataproc batches submit pyspark --help"
@@ -348,7 +348,7 @@ templates:
       - i need active dataflow jobs
       - check the streaming pipeline is alive
     vars:
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1, us-east1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1, us-east1]}
     body: gcloud dataflow jobs list --region="$REGION" --status=active
     destructive: false
     source: "local: gcloud dataflow jobs list --help"
@@ -367,7 +367,7 @@ templates:
       - the pipeline is stuck, stop it
     vars:
       - {name: JOB_ID, default: <job-id>, samples: [2026-03-15_04_12_33-1234567890123456789, 2026-01-02_10_00_01-9876543210987654321]}
-      - {name: REGION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: REGION, default: <region>, samples: [us-central1, europe-west1]}
     body: gcloud dataflow jobs cancel "$JOB_ID" --region="$REGION"
     destructive: true
     source: "local: gcloud dataflow jobs cancel --help"
@@ -387,7 +387,7 @@ templates:
       - rerun the nightly dag on composer
     vars:
       - {name: COMPOSER_ENV, default: <environment-name>, samples: [composer-prod, data-orchestrator]}
-      - {name: LOCATION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: LOCATION, default: <location>, samples: [us-central1, europe-west1]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
     body: gcloud composer environments run "$COMPOSER_ENV" --location="$LOCATION" dags trigger -- "$DAG_ID"
     destructive: false
@@ -407,7 +407,7 @@ templates:
       - check my dag reached composer
     vars:
       - {name: COMPOSER_ENV, default: <environment-name>, samples: [composer-prod, data-orchestrator]}
-      - {name: LOCATION, default: us-central1, samples: [us-central1, europe-west1]}
+      - {name: LOCATION, default: <location>, samples: [us-central1, europe-west1]}
     body: gcloud composer environments run "$COMPOSER_ENV" --location="$LOCATION" dags list
     destructive: false
     source: "local: gcloud composer environments run --help"
@@ -483,7 +483,7 @@ templates:
       - upload one file, not sync a folder
       - send today's export to cloud storage
     vars:
-      - {name: FILE, default: data.csv, samples: [sales_2026.csv, events.parquet, export.json.gz], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [sales_2026.csv, events.parquet, export.json.gz], ctx: local_file}
       - {name: GCS_PATH, default: gs://<bucket>/, samples: [gs://acme-raw/uploads/, gs://etl-staging/incoming/]}
     body: gcloud storage cp "$FILE" "$GCS_PATH"
     destructive: false
@@ -503,8 +503,8 @@ templates:
       - download recursively, not upload
       - pull the model artifacts from the bucket to my laptop
     vars:
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/events/2026-03-15/, gs://analytics-exports/daily/]}
-      - {name: LOCAL_DIR, default: ./data, samples: [./downloads, /tmp/gcs-copy]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://acme-raw/events/2026-03-15/, gs://analytics-exports/daily/]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./downloads, /tmp/gcs-copy]}
     body: gcloud storage cp -r "$GCS_PATH" "$LOCAL_DIR"
     destructive: false
     source: "local: gcloud storage cp --help"
@@ -523,8 +523,8 @@ templates:
       - dry run only, copy nothing
       - check the sync before pushing {LOCAL_DIR} to the bucket
     vars:
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./dist/dags]}
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./dist/dags]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
     body: gcloud storage rsync -r --dry-run "$LOCAL_DIR" "$GCS_PATH"
     destructive: false
     source: "local: gcloud storage rsync --help"
@@ -543,8 +543,8 @@ templates:
       - sync for real, upload only changes, not a dry run
       - push updated dags from {LOCAL_DIR} to the composer bucket
     vars:
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./dags]}
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./dags]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
     body: gcloud storage rsync -r "$LOCAL_DIR" "$GCS_PATH"
     destructive: false
     source: "local: gcloud storage rsync --help"
@@ -582,7 +582,7 @@ templates:
       - first lines only, not the whole object
       - check the header row of a csv in the bucket
     vars:
-      - {name: GCS_FILE, default: gs://<bucket>/file.csv, samples: [gs://acme-raw/uploads/customers.csv, gs://etl-staging/incoming/orders.jsonl]}
+      - {name: GCS_FILE, default: gs://<bucket>/<file>, samples: [gs://acme-raw/uploads/customers.csv, gs://etl-staging/incoming/orders.jsonl]}
     body: gcloud storage cat "$GCS_FILE" | head -n 20
     destructive: false
     source: "local: gcloud storage cat --help"
@@ -601,7 +601,7 @@ templates:
       - delete recursively, not one object
       - clean up an old export prefix in the bucket
     vars:
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://etl-staging/tmp/, gs://acme-raw/old-exports/]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://etl-staging/tmp/, gs://acme-raw/old-exports/]}
     body: gcloud storage rm -r "$GCS_PATH"
     destructive: true
     source: "local: gcloud storage rm --help"
@@ -639,8 +639,8 @@ templates:
       - gsutil copy, not rsync
       - push many small files to gcs fast
     vars:
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./exports]}
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://etl-staging/batch/]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./exports]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://acme-raw/landing/, gs://etl-staging/batch/]}
     body: gsutil -m cp -r "$LOCAL_DIR" "$GCS_PATH"
     destructive: false
     source: "local: gsutil help options; gsutil help cp"
@@ -659,8 +659,8 @@ templates:
       - gsutil rsync, not cp
       - keep the bucket in step with the local folder
     vars:
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./dags]}
-      - {name: GCS_PATH, default: gs://<bucket>/path/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./dags]}
+      - {name: GCS_PATH, default: gs://<bucket>/<path>/, samples: [gs://acme-raw/landing/, gs://composer-dags-bucket/dags/]}
     body: gsutil -m rsync -r "$LOCAL_DIR" "$GCS_PATH"
     destructive: false
     source: "local: gsutil help rsync"
@@ -699,7 +699,7 @@ templates:
       - i need a row count of {TABLE} from bq
       - standard sql, not legacy
     vars:
-      - {name: TABLE, default: dataset.table, samples: [analytics.events, sales.orders, raw.customers]}
+      - {name: TABLE, default: <table>, samples: [analytics.events, sales.orders, raw.customers]}
     body: bq query --use_legacy_sql=false "select count(*) from \`$TABLE\`"
     destructive: false
     source: "local: bq help query"
@@ -717,9 +717,9 @@ templates:
       - i need {LIMIT} rows of {TABLE} in a csv
       - csv file from a query, not an extract to gcs
     vars:
-      - {name: TABLE, default: dataset.table, samples: [analytics.events, sales.orders]}
+      - {name: TABLE, default: <table>, samples: [analytics.events, sales.orders]}
       - {name: LIMIT, default: "1000", samples: ["100", "5000"]}
-      - {name: OUT_FILE, default: result.csv, samples: [orders.csv, events_sample.csv]}
+      - {name: OUT_FILE, default: <out-file>, samples: [orders.csv, events_sample.csv]}
     body: bq query --use_legacy_sql=false --format=csv --max_rows="$LIMIT" "select * from \`$TABLE\` limit $LIMIT" > "$OUT_FILE"
     destructive: false
     source: "local: bq help query; bq --help (--format)"
@@ -775,7 +775,7 @@ templates:
       - schema, not rows
       - compare the table schema to the source
     vars:
-      - {name: TABLE, default: dataset.table, samples: [analytics.events, sales.orders, raw.customers]}
+      - {name: TABLE, default: <table>, samples: [analytics.events, sales.orders, raw.customers]}
     body: bq show --schema --format=prettyjson "$TABLE"
     destructive: false
     source: "local: bq help show; bq --help (--format)"
@@ -793,7 +793,7 @@ templates:
       - head, not a select
       - peek at a big table for free
     vars:
-      - {name: TABLE, default: dataset.table, samples: [analytics.events, sales.orders]}
+      - {name: TABLE, default: <table>, samples: [analytics.events, sales.orders]}
       - {name: LIMIT, default: "10", samples: ["5", "20", "50"]}
     body: bq head -n "$LIMIT" "$TABLE"
     destructive: false
@@ -813,8 +813,8 @@ templates:
       - csv with a header, not parquet
       - import the vendor's csvs into bigquery
     vars:
-      - {name: TABLE, default: dataset.table, samples: [raw.orders, staging.customers]}
-      - {name: GCS_URI, default: gs://<bucket>/path/*.csv, samples: ["gs://acme-raw/orders/2026-03-15/*.csv", gs://etl-staging/customers.csv]}
+      - {name: TABLE, default: <table>, samples: [raw.orders, staging.customers]}
+      - {name: GCS_URI, default: gs://<bucket>/<path>/*.csv, samples: ["gs://acme-raw/orders/2026-03-15/*.csv", gs://etl-staging/customers.csv]}
     body: bq load --source_format=CSV --autodetect --skip_leading_rows=1 "$TABLE" "$GCS_URI"
     destructive: false
     source: "local: bq help load"
@@ -833,8 +833,8 @@ templates:
       - parquet, not csv
       - load the lake export into bigquery
     vars:
-      - {name: TABLE, default: dataset.table, samples: [raw.events, staging.page_views]}
-      - {name: GCS_URI, default: gs://<bucket>/path/*.parquet, samples: ["gs://acme-raw/events/dt=2026-03-15/*.parquet", "gs://etl-staging/views/*.parquet"]}
+      - {name: TABLE, default: <table>, samples: [raw.events, staging.page_views]}
+      - {name: GCS_URI, default: gs://<bucket>/<path>/*.parquet, samples: ["gs://acme-raw/events/dt=2026-03-15/*.parquet", "gs://etl-staging/views/*.parquet"]}
     body: bq load --source_format=PARQUET "$TABLE" "$GCS_URI"
     destructive: false
     source: "local: bq help load"
@@ -853,8 +853,8 @@ templates:
       - extract to gcs, not a query to a local file
       - hand a full table dump to the partner bucket
     vars:
-      - {name: TABLE, default: dataset.table, samples: [analytics.events, sales.orders]}
-      - {name: GCS_URI, default: gs://<bucket>/export/part-*.csv.gz, samples: ["gs://analytics-exports/orders/part-*.csv.gz", "gs://etl-staging/dump/events-*.csv.gz"]}
+      - {name: TABLE, default: <table>, samples: [analytics.events, sales.orders]}
+      - {name: GCS_URI, default: gs://<bucket>/<path>/part-*.csv.gz, samples: ["gs://analytics-exports/orders/part-*.csv.gz", "gs://etl-staging/dump/events-*.csv.gz"]}
     body: bq extract --destination_format=CSV --compression=GZIP "$TABLE" "$GCS_URI"
     destructive: false
     source: "local: bq help extract"
@@ -872,7 +872,7 @@ templates:
       - i need a new bigquery dataset
       - set up a dataset for staging tables
     vars:
-      - {name: LOCATION, default: US, samples: [US, EU, us-central1]}
+      - {name: LOCATION, default: <location>, samples: [US, EU, us-central1]}
       - {name: DATASET, default: <dataset>, samples: [staging, sandbox_ana, marts]}
     body: bq mk --dataset --location="$LOCATION" "$DATASET"
     destructive: false
@@ -892,7 +892,7 @@ templates:
       - one table, not the dataset
       - remove the broken staging table
     vars:
-      - {name: TABLE, default: dataset.table, samples: [staging.tmp_orders, sandbox.test_events]}
+      - {name: TABLE, default: <table>, samples: [staging.tmp_orders, sandbox.test_events]}
     body: bq rm -f -t "$TABLE"
     destructive: true
     source: "local: bq help rm"

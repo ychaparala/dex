@@ -68,16 +68,16 @@ templates:
     group: setup
     intents:
       - install the az {EXTENSION} extension
-      - add the databricks extension to azure cli
+      - add the {EXTENSION} extension to azure cli
       - enable az {EXTENSION} commands
       - az extension add
       - az extension add {EXTENSION}
       - how do i add the {EXTENSION} extension to az?
       - i need az {EXTENSION} commands available
       - add an extension, don't upgrade az
-      - az databricks says the command is missing
+      - az {EXTENSION} says the command is missing
     vars:
-      - {name: EXTENSION, default: databricks, samples: [databricks, datafactory]}
+      - {name: EXTENSION, default: <extension>, samples: [databricks, datafactory]}
     body: az extension add --name "$EXTENSION"
     destructive: false
     source: https://learn.microsoft.com/en-us/cli/azure/azure-cli-extensions-overview
@@ -202,8 +202,8 @@ templates:
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, landing]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, events.parquet], ctx: local_file}
-      - {name: BLOB, default: data.csv, samples: [incoming/orders.csv, events/2026-03-15/events.parquet]}
+      - {name: FILE, default: <file>, samples: [orders.csv, events.parquet], ctx: local_file}
+      - {name: BLOB, default: <blob>, samples: [incoming/orders.csv, events/2026-03-15/events.parquet]}
     body: az storage blob upload --account-name "$ACCOUNT" -c "$CONTAINER" -f "$FILE" -n "$BLOB" --auth-mode login
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/storage/_help.py
@@ -224,8 +224,8 @@ templates:
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, exports]}
-      - {name: BLOB, default: data.csv, samples: [exports/daily_sales.csv, models/churn.pkl]}
-      - {name: FILE, default: data.csv, samples: [daily_sales.csv, ./downloads/churn.pkl]}
+      - {name: BLOB, default: <blob>, samples: [exports/daily_sales.csv, models/churn.pkl]}
+      - {name: FILE, default: <file>, samples: [daily_sales.csv, ./downloads/churn.pkl]}
     body: az storage blob download --account-name "$ACCOUNT" -c "$CONTAINER" -n "$BLOB" -f "$FILE" --auth-mode login
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/storage/_help.py
@@ -245,7 +245,7 @@ templates:
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: CONTAINER, default: <container>, samples: [raw, landing]}
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./exports]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./exports]}
     body: az storage blob upload-batch --account-name "$ACCOUNT" -d "$CONTAINER" -s "$LOCAL_DIR" --auth-mode login
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/storage/_help.py
@@ -287,7 +287,7 @@ templates:
     vars:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: FILESYSTEM, default: <filesystem>, samples: [raw, bronze]}
-      - {name: LOCAL_DIR, default: ./data, samples: [./output, ./exports]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./output, ./exports]}
       - {name: DIR_PATH, default: <directory>, samples: [landing/2026-03-15, sales/orders]}
     body: az storage fs directory upload --account-name "$ACCOUNT" -f "$FILESYSTEM" -s "$LOCAL_DIR" -d "$DIR_PATH" --recursive --auth-mode login
     destructive: false
@@ -310,7 +310,7 @@ templates:
       - {name: ACCOUNT, default: <storage-account>, samples: [acmedatalake, analyticsraw]}
       - {name: FILESYSTEM, default: <filesystem>, samples: [curated, gold]}
       - {name: DIR_PATH, default: <directory>, samples: [marts/daily_sales, events/2026/03]}
-      - {name: LOCAL_DIR, default: ./data, samples: [./downloads, /tmp/adls]}
+      - {name: LOCAL_DIR, default: <local-dir>, samples: [./downloads, /tmp/adls]}
     body: az storage fs directory download --account-name "$ACCOUNT" -f "$FILESYSTEM" -s "$DIR_PATH" -d "$LOCAL_DIR" --recursive --auth-mode login
     destructive: false
     source: https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/storage/_help.py

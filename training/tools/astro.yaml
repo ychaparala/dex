@@ -144,7 +144,7 @@ templates:
   - set name and version, not defaults
   - start the sales pipelines project on astro
   vars:
-  - {name: NAME, default: sales-pipelines, samples: [data-platform, marketing-etl]}
+  - {name: NAME, default: <name>, samples: [data-platform, marketing-etl]}
   - {name: AIRFLOW_VERSION, default: 3.1.0, samples: [2.10.5, 3.0.6]}
   body: astro dev init --name "$NAME" --airflow-version "$AIRFLOW_VERSION"
   destructive: false
@@ -328,7 +328,7 @@ templates:
   - trigger a real run, not a test
   - kick off the sales dag locally
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
   body: astro dev run dags trigger "$DAG_ID"
   destructive: false
   source: https://github.com/astronomer/astro-cli/blob/main/cmd/airflow.go
@@ -346,7 +346,7 @@ templates:
   - test run, not a scheduled trigger
   - debug the dag end to end locally with astro
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [example_astronauts, orders_ingest], ctx: airflow_dag}
   body: astro dev run dags test "$DAG_ID"
   destructive: false
   source: https://github.com/astronomer/astro-cli/blob/main/cmd/airflow.go
@@ -397,7 +397,7 @@ templates:
   - one file, not the whole suite
   - rerun the test that just failed
   vars:
-  - {name: TEST_PATH, default: tests/dags/test_dag_example.py, samples: [tests/test_sales.py, tests/dags/]}
+  - {name: TEST_PATH, default: <test-path>, samples: [tests/test_sales.py, tests/dags/]}
   body: astro dev pytest "$TEST_PATH"
   destructive: false
   source: https://github.com/astronomer/astro-cli/blob/main/cmd/airflow.go
@@ -588,7 +588,7 @@ templates:
   - grab the cluster id for a script
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
-  - {name: KEY, default: configuration.cluster_id, samples: [metadata.airflow_api_url, configuration.runtime_version]}
+  - {name: KEY, default: <key>, samples: [metadata.airflow_api_url, configuration.runtime_version]}
   body: astro deployment inspect "$DEPLOYMENT_ID" --key "$KEY"
   destructive: false
   source: https://github.com/astronomer/astro-cli/blob/main/cmd/cloud/deployment_inspect.go
@@ -642,7 +642,7 @@ templates:
   - raise parallelism on the astro deployment
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
-  - {name: VAR_KEY, default: AIRFLOW__CORE__PARALLELISM, samples: [ENVIRONMENT, LOG_LEVEL]}
+  - {name: VAR_KEY, default: <var-key>, samples: [ENVIRONMENT, LOG_LEVEL]}
   - {name: VAR_VALUE, default: '64', samples: [prod, INFO]}
   body: astro deployment variable create --deployment-id "$DEPLOYMENT_ID" "$VAR_KEY=$VAR_VALUE"
   destructive: false
@@ -662,7 +662,7 @@ templates:
   - store the warehouse password on astro
   vars:
   - {name: DEPLOYMENT_ID, default: <deployment-id>, samples: [clx1a2b3c4d5e6f7g8h9, cm0abc123def456ghi789]}
-  - {name: VAR_KEY, default: SNOWFLAKE_PASSWORD, samples: [SLACK_TOKEN, API_KEY]}
+  - {name: VAR_KEY, default: <var-key>, samples: [SLACK_TOKEN, API_KEY]}
   body: astro deployment variable create --deployment-id "$DEPLOYMENT_ID" "$VAR_KEY=$API_KEY" --secret
   destructive: false
   source: https://github.com/astronomer/astro-cli/blob/main/cmd/cloud/deployment.go

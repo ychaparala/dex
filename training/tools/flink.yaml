@@ -70,7 +70,7 @@ templates:
   - deploy the streaming jar to flink
   vars:
   - name: JAR
-    default: target/my-job.jar
+    default: <jar>
     samples: [build/libs/orders-pipeline.jar, examples/streaming/StateMachineExample.jar]
     ctx: local_file
   body: flink run --detached "$JAR"
@@ -94,10 +94,10 @@ templates:
     default: '4'
     samples: ['2', '8', '16']
   - name: CLASS
-    default: com.example.OrdersJob
+    default: <class>
     samples: [com.example.etl.Main, org.example.StreamingJob]
   - name: JAR
-    default: target/my-job.jar
+    default: <jar>
     samples: [build/libs/orders-pipeline.jar, examples/streaming/StateMachineExample.jar]
     ctx: local_file
   body: flink run -d -p "$P" -c "$CLASS" "$JAR"
@@ -120,7 +120,7 @@ templates:
     default: localhost:8081
     samples: ['flink-jm.example.com:8081', '10.0.0.12:8081']
   - name: JAR
-    default: target/my-job.jar
+    default: <jar>
     samples: [build/libs/orders-pipeline.jar, examples/streaming/StateMachineExample.jar]
     ctx: local_file
   body: flink run -m "$JOBMANAGER" -d "$JAR"
@@ -141,7 +141,7 @@ templates:
   - deploy the pyflink pipeline
   vars:
   - name: PY_FILE
-    default: job.py
+    default: <py-file>
     samples: [word_count.py, pipelines/enrich_orders.py]
     ctx: local_file
   body: flink run -d -py "$PY_FILE"
@@ -162,10 +162,10 @@ templates:
   - redeploy the new version without losing state
   vars:
   - name: SAVEPOINT
-    default: s3://my-bucket/flink/savepoints/savepoint-cca7bc-bb1e257f0dab
+    default: <savepoint>
     samples: [/tmp/flink-savepoints/savepoint-99c59f-1a2b3c4d5e6f]
   - name: JAR
-    default: target/my-job.jar
+    default: <jar>
     samples: [build/libs/orders-pipeline.jar, examples/streaming/StateMachineExample.jar]
     ctx: local_file
   body: flink run -d --fromSavepoint "$SAVEPOINT" "$JAR"
@@ -351,7 +351,7 @@ templates:
   - check the operator chain of a new jar
   vars:
   - name: JAR
-    default: target/my-job.jar
+    default: <jar>
     samples: [build/libs/orders-pipeline.jar, examples/streaming/StateMachineExample.jar]
     ctx: local_file
   body: flink info "$JAR"
@@ -372,7 +372,7 @@ templates:
   - deploy the flink sql pipeline from its script
   vars:
   - name: SQL_FILE
-    default: pipeline.sql
+    default: <sql-file>
     samples: [jobs/orders_agg.sql, kafka_to_iceberg.sql]
     ctx: local_file
   body: sql-client.sh -f "$SQL_FILE"
@@ -393,7 +393,7 @@ templates:
   - explore tables after loading the ddl
   vars:
   - name: INIT_FILE
-    default: init.sql
+    default: <init-file>
     samples: [catalogs.sql, setup/tables.sql]
     ctx: local_file
   body: sql-client.sh -i "$INIT_FILE"
@@ -414,7 +414,7 @@ templates:
   - flink sql can't find the kafka connector
   vars:
   - name: JAR
-    default: flink-sql-connector-kafka.jar
+    default: <jar>
     samples: [lib/iceberg-flink-runtime.jar, flink-sql-avro-confluent-registry.jar]
     ctx: local_file
   body: sql-client.sh -j "$JAR"

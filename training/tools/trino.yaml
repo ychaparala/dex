@@ -62,16 +62,17 @@ templates:
   - how do i open an interactive trino session on {SERVER}?
   - i need a trino prompt on catalog {CATALOG}
   - interactive trino session, not a one-off query
-  - explore the hive tables in trino by hand
+  - explore the {CATALOG} tables in trino by hand
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
   - name: CATALOG
-    default: hive
+    default: <catalog>
     samples:
+    - hive
     - iceberg
     - postgresql
     - delta
@@ -97,12 +98,12 @@ templates:
   - check a row count in trino from bash
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
   - name: QUERY
-    default: select count(*) from hive.default.events
+    default: <query>
     samples:
     - show catalogs
     - show schemas from iceberg
@@ -124,16 +125,16 @@ templates:
   - export a trino query for a spreadsheet
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
   - name: QUERY
-    default: select * from iceberg.analytics.orders limit 1000
+    default: <query>
     samples:
     - select * from hive.raw.events where dt = '2025-06-01'
   - name: OUT_FILE
-    default: out.csv
+    default: <out-file>
     samples:
     - orders.csv
   body: trino --server "$SERVER" --execute "$QUERY" --output-format CSV_HEADER > "$OUT_FILE"
@@ -153,12 +154,12 @@ templates:
   - apply a set of create table statements from a file
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
   - name: FILE
-    default: query.sql
+    default: <file>
     samples:
     - reports/daily.sql
     ctx: local_file
@@ -180,7 +181,7 @@ templates:
   - the trino cluster uses ldap, connect with my password
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
@@ -207,7 +208,7 @@ templates:
   - find the catalog name for hive
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
@@ -229,12 +230,12 @@ templates:
   - list tables so i can loop over them in a script
   vars:
   - name: SERVER
-    default: https://trino.example.com
+    default: <server>
     samples:
     - https://trino.example.com:8443
     - http://localhost:8080
   - name: CATALOG
-    default: hive
+    default: <catalog>
     samples:
     - iceberg
   - name: SCHEMA

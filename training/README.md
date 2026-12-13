@@ -65,55 +65,56 @@ running them.
 
 | Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|---|
-| airflow | core | 73 | 741 | 19 | 8 | 758 | 0 |
-| astro | core | 39 | 327 | 8 | 4 | 306 | 0 |
-| aws-core | core | 35 | 293 | 9 | 4 | 0 | 172 |
-| aws-data | core | 50 | 479 | 11 | 5 | 0 | 488 |
-| aws-emr | core | 55 | 504 | 14 | 7 | 0 | 468 |
-| aws-s3 | core | 29 | 288 | 8 | 4 | 0 | 295 |
-| confluent | core | 47 | 435 | 11 | 5 | 430 | 0 |
-| curl | core | 49 | 493 | 11 | 6 | 0 | 0 |
-| databricks | core | 55 | 530 | 15 | 6 | 521 | 0 |
+| airflow | core | 73 | 740 | 19 | 8 | 757 | 0 |
+| astro | core | 39 | 347 | 8 | 4 | 306 | 0 |
+| aws-core | core | 35 | 339 | 9 | 4 | 0 | 174 |
+| aws-data | core | 50 | 486 | 11 | 5 | 0 | 491 |
+| aws-emr | core | 55 | 570 | 14 | 7 | 0 | 469 |
+| aws-s3 | core | 29 | 300 | 8 | 4 | 0 | 301 |
+| confluent | core | 47 | 437 | 11 | 5 | 428 | 0 |
+| curl | core | 49 | 494 | 11 | 6 | 0 | 0 |
+| databricks | core | 55 | 540 | 15 | 6 | 525 | 0 |
 | dbt | core | 54 | 503 | 13 | 6 | 511 | 0 |
-| duckdb | core | 43 | 400 | 12 | 6 | 0 | 359 |
-| kafka | core | 60 | 593 | 13 | 6 | 0 | 0 |
-| snowflake-cli | core | 27 | 239 | 9 | 4 | 217 | 0 |
-| snowsql | core | 17 | 99 | 4 | 2 | 0 | 0 |
-| spark | core | 56 | 556 | 16 | 7 | 0 | 0 |
+| duckdb | core | 43 | 423 | 12 | 6 | 0 | 365 |
+| kafka | core | 60 | 595 | 13 | 6 | 0 | 0 |
+| snowflake-cli | core | 27 | 247 | 9 | 4 | 221 | 0 |
+| snowsql | core | 17 | 168 | 4 | 2 | 0 | 0 |
+| spark | core | 56 | 555 | 16 | 7 | 0 | 0 |
 | airbyte | standard | 12 | 109 | 2 | 1 | 0 | 0 |
 | argo | standard | 27 | 278 | 3 | 2 | 272 | 0 |
 | azure | standard | 20 | 192 | 2 | 2 | 0 | 0 |
-| clickhouse | standard | 11 | 58 | 2 | 1 | 0 | 0 |
-| csvkit | standard | 17 | 175 | 2 | 2 | 0 | 0 |
-| dagster | standard | 17 | 77 | 2 | 2 | 0 | 0 |
-| dlt | standard | 15 | 160 | 2 | 2 | 0 | 0 |
-| docker | standard | 19 | 82 | 2 | 2 | 0 | 0 |
-| flink | standard | 19 | 193 | 2 | 2 | 0 | 0 |
-| gcloud | standard | 47 | 469 | 5 | 5 | 0 | 0 |
-| helm | standard | 14 | 147 | 2 | 2 | 0 | 0 |
-| jq | standard | 25 | 262 | 3 | 3 | 0 | 0 |
-| kcat | standard | 23 | 251 | 3 | 2 | 0 | 0 |
+| clickhouse | standard | 11 | 106 | 2 | 1 | 0 | 0 |
+| csvkit | standard | 17 | 177 | 2 | 2 | 0 | 0 |
+| dagster | standard | 17 | 163 | 2 | 2 | 0 | 0 |
+| dlt | standard | 15 | 164 | 2 | 2 | 0 | 0 |
+| docker | standard | 19 | 180 | 2 | 2 | 0 | 0 |
+| flink | standard | 19 | 195 | 2 | 2 | 0 | 0 |
+| gcloud | standard | 47 | 468 | 5 | 5 | 0 | 0 |
+| helm | standard | 14 | 146 | 2 | 2 | 0 | 0 |
+| jq | standard | 25 | 261 | 3 | 3 | 0 | 0 |
+| kcat | standard | 23 | 252 | 3 | 2 | 0 | 0 |
 | kubectl | standard | 34 | 359 | 4 | 4 | 0 | 0 |
+| local-files | standard | 13 | 118 | 0 | 0 | 0 | 0 |
 | meltano | standard | 19 | 187 | 2 | 2 | 0 | 0 |
-| mysql | standard | 12 | 67 | 2 | 0 | 0 | 0 |
-| prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
-| psql | standard | 22 | 219 | 2 | 2 | 0 | 0 |
-| rclone | standard | 11 | 104 | 2 | 2 | 0 | 0 |
+| mysql | standard | 12 | 127 | 2 | 0 | 0 | 0 |
+| prefect | standard | 21 | 203 | 2 | 2 | 0 | 0 |
+| psql | standard | 22 | 220 | 2 | 2 | 0 | 0 |
+| rclone | standard | 11 | 107 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
-| sqlite3 | standard | 10 | 64 | 2 | 2 | 0 | 0 |
-| terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
-| trino | standard | 9 | 41 | 2 | 0 | 0 | 0 |
-| yq | standard | 10 | 107 | 1 | 2 | 0 | 0 |
-| total | | 1141 | 10459 | 228 | 128 | 3226 | 1782 |
+| sqlite3 | standard | 10 | 102 | 2 | 2 | 0 | 0 |
+| terraform | standard | 16 | 149 | 2 | 2 | 0 | 0 |
+| trino | standard | 9 | 84 | 2 | 0 | 0 | 0 |
+| yq | standard | 10 | 110 | 1 | 2 | 0 | 0 |
+| total | | 1154 | 11417 | 228 | 128 | 3231 | 1800 |
 
-10,459 training, 228 seen eval and 128 held-out eval pairs from 1,141 templates across
-39 tool files. The core tools account for 6,733 pairs.
-3,226 distinct shipped pairs (train and eval) passed their tool's own CLI
+11,417 training, 228 seen eval and 128 held-out eval pairs from 1,154 templates across
+40 tool files. The core tools account for 6,997 pairs.
+3,231 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 1,782 shipped pairs passed an unpinned real parser,
-including 1,423 AWS CLI pairs and 359 DuckDB pairs.[^duckdb-parser]
+Another 1,800 shipped pairs passed an unpinned real parser,
+including 1,435 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-721 training pairs (747 across train and eval) are marked destructive.
+786 training pairs (812 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.

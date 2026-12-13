@@ -1,14 +1,14 @@
 {
  "templates": 35,
- "pairs": 318,
+ "pairs": 361,
  "dropped_templates": {},
  "versions_pinned": [],
  "versions_checked": [],
  "per_version_status": {
   "None": {
-   "ok": 136,
-   "skipped": 23,
-   "skipped-v2-only": 46
+   "ok": 237,
+   "skipped": 41,
+   "skipped-v2-only": 83
   }
  }
 }

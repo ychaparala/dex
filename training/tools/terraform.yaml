@@ -78,7 +78,7 @@ templates:
       - plan and save, don't apply
       - review infra changes before the change window
     vars:
-      - {name: PLAN_FILE, default: tfplan, samples: [tfplan, prod.tfplan, plan.out]}
+      - {name: PLAN_FILE, default: <plan-file>, samples: [tfplan, prod.tfplan, plan.out]}
     body: terraform plan -out="$PLAN_FILE"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/plan.mdx
@@ -97,8 +97,8 @@ templates:
       - plan with a tfvars file, not default variables
       - preview what changes in prod
     vars:
-      - {name: VAR_FILE, default: prod.tfvars, samples: [prod.tfvars, dev.tfvars, envs/staging.tfvars], ctx: local_file}
-      - {name: PLAN_FILE, default: tfplan, samples: [prod.tfplan, staging.tfplan]}
+      - {name: VAR_FILE, default: <var-file>, samples: [prod.tfvars, dev.tfvars, envs/staging.tfvars], ctx: local_file}
+      - {name: PLAN_FILE, default: <plan-file>, samples: [prod.tfplan, staging.tfplan]}
     body: terraform plan -var-file="$VAR_FILE" -out="$PLAN_FILE"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/plan.mdx
@@ -117,7 +117,7 @@ templates:
       - apply the saved plan, not a fresh plan
       - the plan was approved, roll it out
     vars:
-      - {name: PLAN_FILE, default: tfplan, samples: [tfplan, prod.tfplan]}
+      - {name: PLAN_FILE, default: <plan-file>, samples: [tfplan, prod.tfplan]}
     body: terraform apply "$PLAN_FILE"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/apply.mdx
@@ -204,7 +204,7 @@ templates:
       - list state, don't show one resource
       - find the address of the bucket before importing
     vars:
-      - {name: PATTERN, default: aws_s3_bucket, samples: [aws_s3_bucket, google_bigquery_dataset, module.airflow]}
+      - {name: PATTERN, default: <pattern>, samples: [aws_s3_bucket, google_bigquery_dataset, module.airflow]}
     body: terraform state list | grep "$PATTERN"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/state/list.mdx
@@ -223,7 +223,7 @@ templates:
       - json output parsed by jq, not -raw
       - pass the bucket name from terraform to the deploy script
     vars:
-      - {name: OUTPUT_NAME, default: bucket_name, samples: [bucket_name, cluster_endpoint, warehouse_id]}
+      - {name: OUTPUT_NAME, default: <output-name>, samples: [bucket_name, cluster_endpoint, warehouse_id]}
     body: terraform output -json | jq -r ".$OUTPUT_NAME.value"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/output.mdx
@@ -257,9 +257,9 @@ templates:
       - tf workspace {WORKSPACE}
       - i need terraform working in {WORKSPACE}
       - select a workspace, don't list them
-      - move from prod back to the dev workspace
+      - move from prod back to the {WORKSPACE} workspace
     vars:
-      - {name: WORKSPACE, default: dev, samples: [dev, staging, prod]}
+      - {name: WORKSPACE, default: <workspace>, samples: [dev, staging]}
     body: terraform workspace select "$WORKSPACE"
     destructive: false
     source: https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/workspace/select.mdx

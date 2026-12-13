@@ -59,6 +59,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -93,6 +94,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -104,7 +106,7 @@ templates:
     - analytics
     - app_prod
   - name: QUERY
-    default: select count(*) from orders
+    default: <query>
     samples:
     - show processlist
     - select now()
@@ -132,6 +134,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -143,7 +146,7 @@ templates:
     - analytics
     - app_prod
   - name: QUERY
-    default: select id, email from users limit 100
+    default: <query>
     samples:
     - select table_name from information_schema.tables
   body: mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p -B -N "$DB" -e "$QUERY"
@@ -168,6 +171,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -179,7 +183,7 @@ templates:
     - analytics
     - app_prod
   - name: FILE
-    default: migration.sql
+    default: <file>
     samples:
     - schema.sql
     - seed.sql
@@ -207,6 +211,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -241,6 +246,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -252,7 +258,7 @@ templates:
     - analytics
     - app_prod
   - name: TABLE
-    default: orders
+    default: <table>
     samples:
     - users
     - payments
@@ -280,6 +286,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -291,7 +298,7 @@ templates:
     - analytics
     - app_prod
   - name: OUT_FILE
-    default: dump.sql
+    default: <out-file>
     samples:
     - shop_2025-06-30.sql
     - backup.sql
@@ -319,6 +326,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -353,6 +361,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -364,7 +373,7 @@ templates:
     - analytics
     - app_prod
   - name: TABLE
-    default: orders
+    default: <table>
     samples:
     - users
   body: mysqldump -h "$MYSQL_HOST" -u "$MYSQL_USER" -p --single-transaction "$DB" "$TABLE" > "$TABLE.sql"
@@ -391,6 +400,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl
@@ -420,7 +430,7 @@ templates:
   - load a gzipped mysql dump with the mysql client, not pg_restore
   vars:
   - name: DUMP_FILE
-    default: dump.sql.gz
+    default: <dump-file>
     samples:
     - shop.sql.gz
     - backup.sql.gz
@@ -432,6 +442,7 @@ templates:
     - 10.0.0.20
   - name: MYSQL_USER
     default: root
+    keep_default: true
     samples:
     - app
     - etl

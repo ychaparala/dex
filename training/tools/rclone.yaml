@@ -99,7 +99,7 @@ templates:
       - i need a file listing with sizes from the remote
       - files with sizes, not only folders
     vars:
-      - {name: REMOTE_PATH, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw/events", "gcs:analytics-exports/2026", "drive:reports"]}
+      - {name: REMOTE_PATH, default: <remote>:<bucket>/<path>, samples: ["s3:acme-raw/events", "gcs:analytics-exports/2026", "drive:reports"]}
     body: rclone ls "$REMOTE_PATH" | head -n 50
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_ls.md
@@ -118,8 +118,8 @@ templates:
       - copy without deleting anything, not sync
       - push the data folder to the bucket
     vars:
-      - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events", "gcs:exports/daily"]}
-      - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw/landing", "gcs:archive/events", ./downloads]}
+      - {name: SRC, default: <src>, samples: [./output, "s3:acme-raw/events", "gcs:exports/daily"]}
+      - {name: DEST, default: <remote>:<bucket>/<path>, samples: ["s3:acme-raw/landing", "gcs:archive/events", ./downloads]}
     body: rclone copy "$SRC" "$DEST" -P
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_copy.md
@@ -140,8 +140,8 @@ templates:
       - with rclone, dry run a sync from {SRC} to {DEST}
       - show what an rclone mirror into {DEST} would delete, change nothing
     vars:
-      - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
-      - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
+      - {name: SRC, default: <src>, samples: [./output, "s3:acme-raw/events"]}
+      - {name: DEST, default: <remote>:<bucket>/<path>, samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
     body: rclone sync "$SRC" "$DEST" --dry-run
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_sync.md
@@ -160,8 +160,8 @@ templates:
       - real sync, not a dry run or a copy
       - keep the backup bucket identical to the source
     vars:
-      - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
-      - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
+      - {name: SRC, default: <src>, samples: [./output, "s3:acme-raw/events"]}
+      - {name: DEST, default: <remote>:<bucket>/<path>, samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
     body: rclone sync "$SRC" "$DEST" -P
     destructive: true
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_sync.md
@@ -179,8 +179,8 @@ templates:
       - compare hashes, copy nothing
       - confirm the migration to the new bucket is complete
     vars:
-      - {name: SRC, default: ./data, samples: [./output, "s3:acme-raw/events"]}
-      - {name: DEST, default: "<remote>:<bucket>/path", samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
+      - {name: SRC, default: <src>, samples: [./output, "s3:acme-raw/events"]}
+      - {name: DEST, default: <remote>:<bucket>/<path>, samples: ["s3:acme-backup/events", "gcs:mirror/raw"]}
     body: rclone check "$SRC" "$DEST" --one-way
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_check.md
@@ -198,7 +198,7 @@ templates:
       - i need the total size and file count of a remote folder
       - estimate transfer time before copying the bucket
     vars:
-      - {name: REMOTE_PATH, default: "<remote>:<bucket>/path", samples: ["s3:acme-raw", "gcs:analytics-exports/2026"]}
+      - {name: REMOTE_PATH, default: <remote>:<bucket>/<path>, samples: ["s3:acme-raw", "gcs:analytics-exports/2026"]}
     body: rclone size "$REMOTE_PATH"
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_size.md
@@ -215,7 +215,7 @@ templates:
       - what's at the top of {REMOTE_FILE}?
       - peek without downloading the whole file
     vars:
-      - {name: REMOTE_FILE, default: "<remote>:<bucket>/file.csv", samples: ["s3:acme-raw/orders/2026-03-15.csv", "gcs:exports/customers.csv"]}
+      - {name: REMOTE_FILE, default: <remote>:<bucket>/<file>, samples: ["s3:acme-raw/orders/2026-03-15.csv", "gcs:exports/customers.csv"]}
     body: rclone cat "$REMOTE_FILE" | head -n 20
     destructive: false
     source: https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_cat.md

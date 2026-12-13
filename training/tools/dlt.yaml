@@ -22,7 +22,7 @@ templates:
   group: setup
   intents:
   - install dlt with the {EXTRA} extra
-  - pip install dlt for duckdb
+  - pip install dlt for {EXTRA}
   - set up dlt with a destination extra
   - install data load tool
   - pip install dlt[{EXTRA}]
@@ -31,7 +31,7 @@ templates:
   - install dlt with an extra, not plain dlt
   - set up dlt in my venv to load into {EXTRA}
   vars:
-  - {name: EXTRA, default: duckdb, samples: [bigquery, snowflake, postgres]}
+  - {name: EXTRA, default: <extra>, samples: [duckdb, bigquery, snowflake, postgres]}
   body: pip install "dlt[$EXTRA]"
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/README.md
@@ -66,8 +66,8 @@ templates:
   - create a new pipeline, don't run one
   - new ingestion job, generate the dlt boilerplate
   vars:
-  - {name: SOURCE, default: rest_api, samples: [sql_database, github, filesystem]}
-  - {name: DESTINATION, default: duckdb, samples: [bigquery, snowflake, postgres]}
+  - {name: SOURCE, default: <source>, samples: [sql_database, github, filesystem]}
+  - {name: DESTINATION, default: duckdb, samples: [bigquery, snowflake, postgres], keep_default: true}
   body: dlt init "$SOURCE" "$DESTINATION"
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -136,7 +136,7 @@ templates:
   - pipeline info, not the last run trace
   - check the destination and dataset of my pipeline
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" info
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -154,7 +154,7 @@ templates:
   - open the visual explorer, don't print text
   - look at loaded rows in the dlt dashboard
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" show
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -171,7 +171,7 @@ templates:
   - i need timing and steps of the latest run of {PIPELINE}
   - see how long extract, normalize and load took
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" trace
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -189,7 +189,7 @@ templates:
   - only the failed jobs, not the whole trace
   - find out why rows didn't make it to the destination
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" failed-jobs
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -207,7 +207,7 @@ templates:
   - show the schema, don't change it
   - check the types dlt picked for each column
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" schema --format yaml
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -254,7 +254,7 @@ templates:
   - discard pending packages, don't drop any tables
   - the pipeline is stuck on an old load, throw it away
   vars:
-  - {name: PIPELINE, default: github_pipeline, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
+  - {name: PIPELINE, default: <pipeline>, samples: [chess_pipeline, orders_to_duckdb, rest_api_pipeline]}
   body: dlt pipeline "$PIPELINE" abort-packages
   destructive: true
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -272,8 +272,8 @@ templates:
   - deploy to github actions, don't just run it locally
   - stop running the pipeline by hand, put it on a cron in ci
   vars:
-  - {name: SCRIPT, default: github_pipeline.py, samples: [chess_pipeline.py, rest_api_pipeline.py], ctx: local_file}
-  - {name: CRON, default: '*/30 * * * *', samples: [0 6 * * *, 0 * * * *]}
+  - {name: SCRIPT, default: <script>, samples: [chess_pipeline.py, rest_api_pipeline.py], ctx: local_file}
+  - {name: CRON, default: <cron>, samples: [0 6 * * *, 0 * * * *]}
   body: dlt deploy "$SCRIPT" github-action --schedule "$CRON"
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/dlt/_workspace/cli/commands.py
@@ -291,7 +291,7 @@ templates:
   - run the pipeline file, don't deploy it
   - load today's data with the dlt script
   vars:
-  - {name: SCRIPT, default: rest_api_pipeline.py, samples: [github_pipeline.py, sql_database_pipeline.py], ctx: local_file}
+  - {name: SCRIPT, default: <script>, samples: [github_pipeline.py, sql_database_pipeline.py], ctx: local_file}
   body: python "$SCRIPT"
   destructive: false
   source: https://github.com/dlt-hub/dlt/blob/devel/README.md

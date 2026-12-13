@@ -1,0 +1,254 @@
+tool: local-files
+binaries: [find, du, df, sort, head, wc]
+category: files
+priority: standard
+target_pairs: 120
+version_note: "GNU findutils/coreutils and the BSD find, du and df that ship with macOS; flags common to both"
+sources:
+  - url: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    license: "GFDL 1.3 (GNU findutils manual); facts only"
+  - url: https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
+    license: "GFDL 1.3 (GNU coreutils manual); facts only"
+  - url: https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
+    license: "GFDL 1.3 (GNU coreutils manual); facts only"
+  - url: https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
+    license: "GFDL 1.3 (GNU coreutils manual); facts only"
+  - url: https://man.freebsd.org/cgi/man.cgi?query=find
+    license: "BSD (FreeBSD manual pages); facts only"
+  - url: https://man.freebsd.org/cgi/man.cgi?query=du
+    license: "BSD (FreeBSD manual pages); facts only"
+destructive_patterns:
+  - '\bfind\b.*\s-delete\b'
+templates:
+  - id: local-files.find.name
+    group: find
+    intents:
+      - list the {PATTERN} files under {DIR}
+      - which {PATTERN} files are in {DIR}?
+      - find {PATTERN} recursively from here
+      - search {DIR} for files matching {PATTERN}
+      - i need the paths of every {PATTERN} file below {DIR}
+      - find -name {PATTERN}
+      - where are the {PATTERN} files in this project
+      - locate {PATTERN} files, not directories, in {DIR}
+      - find files here by a name pattern
+    vars:
+      - {name: DIR, default: ".", samples: [data, exports, src, notebooks]}
+      - {name: PATTERN, default: "<pattern>", samples: ["*.csv", "*.parquet", "*.json", "*.sql"]}
+    body: find "$DIR" -type f -name "$PATTERN"
+    destructive: false
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.name.delete
+    group: find
+    intents:
+      - delete the {PATTERN} files under {DIR}
+      - remove every {PATTERN} file in {DIR}, keep the folders
+      - clean out {PATTERN} files from {DIR}
+      - find {PATTERN} in {DIR} and delete them
+      - i want all {PATTERN} files gone from {DIR}
+      - how do i delete files matching a name pattern recursively?
+      - rm the {PATTERN} files below {DIR}, not the directories
+      - find -delete by file name
+    vars:
+      - {name: DIR, default: "<dir>", samples: [build, cache, output, scratch]}
+      - {name: PATTERN, default: "<pattern>", samples: ["*.pyc", "*.bak", "*.part", "*.swp"]}
+    body: find "$DIR" -type f -name "$PATTERN" -delete
+    destructive: true
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.older
+    group: find
+    intents:
+      - files in {DIR} more than {DAYS} days old
+      - which files under {DIR} haven't changed for {DAYS} days?
+      - list stale files in {DIR}, modified over {DAYS} days ago
+      - find -mtime +{DAYS}
+      - show me files older than {DAYS} days here
+      - i need the old files in {DIR}, last touched more than {DAYS} days back
+      - find files by age, older than {DAYS} days
+      - list old files only, don't remove anything
+    vars:
+      - {name: DIR, default: ".", samples: [archive, exports, reports, backups]}
+      - {name: DAYS, default: "30", samples: ["7", "14", "90"]}
+    body: find "$DIR" -type f -mtime +"$DAYS"
+    destructive: false
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.older.delete
+    group: find
+    intents:
+      - delete files more than {DAYS} days old in {DIR}
+      - purge files under {DIR} that haven't changed for {DAYS} days
+      - remove everything in {DIR} last modified over {DAYS} days ago
+      - find -mtime +{DAYS} -delete in {DIR}
+      - clear out old files from {DIR}, anything past {DAYS} days
+      - how do i delete files by age in a folder?
+      - i need files older than {DAYS} days in {DIR} removed, keep the folders
+    vars:
+      - {name: DIR, default: "<dir>", samples: [backups, archive, cache, spool]}
+      - {name: DAYS, default: "<days>", samples: ["3", "14", "30"]}
+    body: find "$DIR" -type f -mtime +"$DAYS" -delete
+    destructive: true
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.recent
+    group: find
+    intents:
+      - files in {DIR} changed in the last {DAYS} days
+      - what was modified under {DIR} during the past {DAYS} days?
+      - list recently edited files here
+      - find -mtime -{DAYS}
+      - show files touched within {DAYS} days in {DIR}
+      - i need the files someone changed in the last {DAYS} days
+      - new or updated files in {DIR}, past {DAYS} days only
+    vars:
+      - {name: DIR, default: ".", samples: [src, dags, models, configs]}
+      - {name: DAYS, default: "1", samples: ["2", "3", "7"]}
+    body: find "$DIR" -type f -mtime -"$DAYS"
+    destructive: false
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.size
+    group: find
+    intents:
+      - files bigger than {SIZE} under {DIR}
+      - which files in {DIR} are over {SIZE}?
+      - find -size +{SIZE}
+      - list huge files here, above {SIZE}
+      - search {DIR} for files larger than {SIZE}
+      - i need every file over {SIZE} in this tree
+      - find big files by size, not by name
+    vars:
+      - {name: DIR, default: ".", samples: [data, exports, warehouse, landing]}
+      - {name: SIZE, default: "<size>", samples: ["100M", "1G", "500M"]}
+    body: find "$DIR" -type f -size +"$SIZE"
+    destructive: false
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.empty_dirs.delete
+    group: find
+    intents:
+      - remove the empty folders under {DIR}
+      - delete empty subdirectories in {DIR}, keep {DIR} itself
+      - prune empty directories inside {DIR}
+      - find -type d -empty -delete in {DIR}
+      - clean up empty dirs left in {DIR}
+      - how do i delete empty folders on disk, not in a bucket?
+      - i want the empty directories under {DIR} gone
+    vars:
+      - {name: DIR, default: "<dir>", samples: [output, staging, results, tmpdata]}
+    body: find "$DIR" -mindepth 1 -type d -empty -delete
+    destructive: true
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.find.count
+    group: find
+    intents:
+      - number of files under {DIR}
+      - how many files does {DIR} hold, counting subfolders?
+      - count files recursively here
+      - find -type f | wc -l
+      - total file count in {DIR}
+      - i need to know how many files sit below {DIR}
+      - count the files, not the lines inside them
+    vars:
+      - {name: DIR, default: ".", samples: [uploads, raw, inbox, exports]}
+    body: find "$DIR" -type f | wc -l
+    destructive: false
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs
+
+  - id: local-files.du.total
+    group: disk
+    intents:
+      - total size of {DIR} on disk
+      - how big is {DIR}?
+      - du -sh {DIR}
+      - space taken by this directory
+      - i need the size of {DIR} in human units
+      - size of the whole folder, one line, not per file
+      - what does {DIR} weigh on disk
+    vars:
+      - {name: DIR, default: ".", samples: [node_modules, venv, data, target]}
+    body: du -sh "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
+    verified: docs
+
+  - id: local-files.du.subdirs
+    group: disk
+    intents:
+      - size of each folder inside {DIR}
+      - which subdirectory of {DIR} takes the most room?
+      - du one level deep
+      - break down disk use by top-level folder here
+      - per-folder sizes under {DIR}
+      - i need to free up disk space, show what uses it
+      - space per directory in {DIR}, not per file
+    vars:
+      - {name: DIR, default: ".", samples: [home, projects, data, logs]}
+    body: du -h -d 1 "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
+    verified: docs
+
+  - id: local-files.du.largest
+    group: disk
+    intents:
+      - the {N} largest files and folders under {DIR}
+      - what are the biggest things in {DIR}?
+      - top {N} space hogs here
+      - du -a sorted by size, top {N}
+      - rank entries in {DIR} by size, largest first
+      - i need the heaviest {N} items in this tree
+      - biggest files by size, not by count
+    vars:
+      - {name: DIR, default: ".", samples: [data, cache, artifacts, downloads]}
+      - {name: N, default: "10", samples: ["5", "20", "25"]}
+    body: du -a "$DIR" | sort -rn | head -n "$N"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
+    verified: docs
+
+  - id: local-files.df
+    group: disk
+    intents:
+      - how much free space is left on this disk?
+      - space remaining on the drive {DIR} lives on
+      - df -h
+      - is the volume under {DIR} almost full?
+      - available disk space here, human readable
+      - i need to know if the filesystem has room for a big download
+      - check free space, don't clean anything
+    vars:
+      - {name: DIR, default: ".", samples: [/data, /var/lib/docker, /mnt/scratch]}
+    body: df -h "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
+    verified: docs
+
+  - id: local-files.find.name_older.delete
+    group: find
+    intents:
+      - delete {PATTERN} files in {DIR} older than {DAYS} days
+      - remove {PATTERN} files under {DIR} untouched for {DAYS} days
+      - find -name {PATTERN} -mtime +{DAYS} -delete
+      - clean old {PATTERN} files out of {DIR}, past {DAYS} days
+      - i want {PATTERN} files over {DAYS} days old gone from {DIR}, other files stay
+      - how do i delete old files of one type only?
+    vars:
+      - {name: DIR, default: "<dir>", samples: [var/log, applogs, jobs, audit]}
+      - {name: PATTERN, default: "<pattern>", samples: ["*.log", "*.gz", "*.out"]}
+      - {name: DAYS, default: "<days>", samples: ["7", "14", "30"]}
+    body: find "$DIR" -type f -name "$PATTERN" -mtime +"$DAYS" -delete
+    destructive: true
+    source: https://www.gnu.org/software/findutils/manual/html_mono/find.html
+    verified: docs

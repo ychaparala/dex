@@ -67,7 +67,7 @@ templates:
       - i need the aws command on this server
       - official zip installer, not apt
     vars:
-      - {name: ARCH, default: x86_64, samples: [aarch64, x86_64]}
+      - {name: ARCH, default: x86_64, samples: [aarch64, x86_64], keep_default: true}
     body: curl "https://awscli.amazonaws.com/awscli-exe-linux-$ARCH.zip" -o "awscliv2.zip" && unzip awscliv2.zip && sudo ./aws/install
     destructive: false
     source: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
@@ -216,7 +216,7 @@ templates:
       - set the region, don't just read it
       - stop passing --region every time
     vars:
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1, ap-south-1], ctx: aws_region}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1, ap-south-1], ctx: aws_region}
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev], ctx: aws_profile}
     body: aws configure set region "$REGION" --profile "$PROFILE"
     destructive: false
@@ -255,7 +255,7 @@ templates:
       - work in the {PROFILE} account in this terminal
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, sandbox], ctx: aws_profile}
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1], ctx: aws_region}
     body: export AWS_PROFILE="$PROFILE" AWS_REGION="$REGION"
     destructive: false
     source: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html
@@ -349,7 +349,7 @@ templates:
       - deploy into the other account with its role
     vars:
       - {name: ROLE_ARN, default: <role-arn>, samples: ["arn:aws:iam::123456789012:role/DataEngineer", "arn:aws:iam::123456789012:role/etl-deploy"]}
-      - {name: SESSION, default: cli-session, samples: [backfill, debug-session]}
+      - {name: SESSION, default: <session>, samples: [backfill, debug-session]}
     body: eval "$(aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name "$SESSION" | jq -r '.Credentials | "export AWS_ACCESS_KEY_ID=\(.AccessKeyId) AWS_SECRET_ACCESS_KEY=\(.SecretAccessKey) AWS_SESSION_TOKEN=\(.SessionToken)"')"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/sts
@@ -370,7 +370,7 @@ templates:
       - invoke and print, not tail logs
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, partition-repair, notify-slack]}
-      - {name: PAYLOAD, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"bucket":"acme-data","key":"landing/a.csv"}']}
+      - {name: PAYLOAD, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"bucket":"acme-data","key":"landing/a.csv"}'], keep_default: true}
     body: aws lambda invoke --function-name "$FUNCTION" --payload "$PAYLOAD" --cli-binary-format raw-in-base64-out response.json && cat response.json
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/data/cli.json
@@ -425,7 +425,7 @@ templates:
       - ship the bug fix to the lambda
     vars:
       - {name: FUNCTION, default: <function-name>, samples: [ingest-handler, notify-slack]}
-      - {name: ZIP, default: function.zip, samples: [build/lambda.zip, dist/handler.zip], ctx: local_file}
+      - {name: ZIP, default: <zip>, samples: [build/lambda.zip, dist/handler.zip], ctx: local_file}
     body: aws lambda update-function-code --function-name "$FUNCTION" --zip-file "fileb://$ZIP"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/lambda
@@ -486,7 +486,7 @@ templates:
       - check for errors since the deploy
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /aws-glue/jobs/error]}
-      - {name: PATTERN, default: ERROR, samples: [Exception, Timeout, WARN]}
+      - {name: PATTERN, default: <pattern>, samples: [Exception, Timeout, WARN]}
     body: aws logs tail "$LOG_GROUP" --since 1h --filter-pattern "$PATTERN"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/logs/tail.py
@@ -507,7 +507,7 @@ templates:
       - show up to 50 {PATTERN} matches from the log group
     vars:
       - {name: LOG_GROUP, default: <log-group>, samples: [/aws/lambda/ingest-handler, /ecs/etl-worker]}
-      - {name: PATTERN, default: ERROR, samples: [Exception, OutOfMemory]}
+      - {name: PATTERN, default: <pattern>, samples: [Exception, OutOfMemory]}
     body: aws logs filter-log-events --log-group-name "$LOG_GROUP" --filter-pattern "$PATTERN" --max-items 50 --query 'events[].message' --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/logs
@@ -525,7 +525,7 @@ templates:
       - i need cloudwatch log group names
       - find the log group of a lambda
     vars:
-      - {name: PREFIX, default: /aws/lambda/, samples: [/aws-glue/, /ecs/, /aws/emr-serverless]}
+      - {name: PREFIX, default: <prefix>, samples: [/aws-glue/, /ecs/, /aws/emr-serverless]}
     body: aws logs describe-log-groups --log-group-name-prefix "$PREFIX" --query 'logGroups[].logGroupName' --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/logs
@@ -594,16 +594,16 @@ templates:
     group: secrets
     intents:
       - get the {FIELD} field from secret {SECRET_ID}
-      - pull just the password out of a secret
+      - pull just the {FIELD} out of a secret
       - read one key from a secrets manager json secret
       - extract a value from a secret with jq
       - secret field {FIELD}
       - how do i read only {FIELD} from {SECRET_ID}?
       - one field, not the whole json
-      - put the db password into an env var
+      - put the db {FIELD} into an env var
     vars:
       - {name: SECRET_ID, default: <secret-id>, samples: [prod/redshift/etl, dev/postgres/app]}
-      - {name: FIELD, default: password, samples: [username, host, port]}
+      - {name: FIELD, default: <field>, samples: [password, username, host, port]}
     body: aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text | jq -r ".$FIELD"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/secretsmanager
@@ -693,7 +693,7 @@ templates:
       - list secrets, don't read their values
       - forgot the exact secret name, search for it
     vars:
-      - {name: NAME, default: prod, samples: [redshift, snowflake, etl]}
+      - {name: NAME, default: <name>, samples: [redshift, snowflake, etl]}
     body: aws secretsmanager list-secrets --filter Key=name,Values="$NAME"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/secretsmanager/list-secrets.rst

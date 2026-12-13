@@ -95,7 +95,7 @@ templates:
   - eyeball some parquet records with duckdb
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - sales_2025.parquet
     - events/part-0001.parquet
@@ -125,7 +125,7 @@ templates:
   - check a csv's columns line up using duckdb
   vars:
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - orders.csv
     - exports/customers.csv
@@ -155,7 +155,7 @@ templates:
   - look at a jsonl export in tabular form
   vars:
   - name: FILE
-    default: events.json
+    default: <file>
     samples:
     - logs.ndjson
     - api_dump.jsonl
@@ -184,7 +184,7 @@ templates:
   - check the export has the expected number of rows
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -208,7 +208,7 @@ templates:
   - check the schema before loading the file
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -233,7 +233,7 @@ templates:
   - profile a new dataset before modelling it
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -257,7 +257,7 @@ templates:
   - find out why a parquet file is so big
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - sales_2025.parquet
     - events/part-0001.parquet
@@ -281,7 +281,7 @@ templates:
   - check if a column is stored as int96 or timestamp
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - sales_2025.parquet
     - events/part-0001.parquet
@@ -305,7 +305,7 @@ templates:
   - check what library and version produced {FILE}
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - sales_2025.parquet
     - events/part-0001.parquet
@@ -329,7 +329,7 @@ templates:
   - check the whole folder of parquet loaded
   vars:
   - name: GLOB
-    default: data/*.parquet
+    default: <glob>
     samples:
     - events/2025-*/*.parquet
     - exports/**/*.parquet
@@ -350,7 +350,7 @@ templates:
   - find the export with the fewest rows in the folder
   vars:
   - name: GLOB
-    default: data/*.csv
+    default: <glob>
     samples:
     - landing/*.csv
     - exports/2025-*.csv
@@ -372,7 +372,7 @@ templates:
   - query the event lake folder with its date partitions
   vars:
   - name: DIR
-    default: warehouse/events
+    default: <dir>
     samples:
     - lake/orders
     - data/sales
@@ -399,7 +399,7 @@ templates:
     - acme-data-lake
     - analytics-raw
   - name: KEY
-    default: events/*.parquet
+    default: <key>
     samples:
     - orders/2025/*.parquet
     - exports/daily.parquet
@@ -425,7 +425,7 @@ templates:
     - acme-data-lake
     - ml-features
   - name: KEY
-    default: events/part-0000.parquet
+    default: <key>
     samples:
     - orders/2025/06/data.parquet
   body: duckdb -c "create secret (type s3, provider credential_chain); select * from 's3://$BUCKET/$KEY' limit 10"
@@ -445,14 +445,14 @@ templates:
   - shrink a big csv before uploading it
   vars:
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - orders.csv
     - exports/customers.csv
     - events_2025-06.csv
     ctx: local_file
   - name: OUT_FILE
-    default: data.parquet
+    default: <out-file>
     samples:
     - orders.parquet
     - customers.parquet
@@ -472,14 +472,14 @@ templates:
   - give the analyst a csv they can open in excel
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - sales_2025.parquet
     - events/part-0001.parquet
     - orders.parquet
     ctx: local_file
   - name: OUT_FILE
-    default: data.csv
+    default: <out-file>
     samples:
     - orders.csv
     - sample.csv
@@ -499,13 +499,13 @@ templates:
   - store the api dump in a columnar format
   vars:
   - name: FILE
-    default: events.json
+    default: <file>
     samples:
     - logs.ndjson
     - dump.jsonl
     ctx: local_file
   - name: OUT_FILE
-    default: events.parquet
+    default: <out-file>
     samples:
     - logs.parquet
   body: duckdb -c "copy (select * from read_json('$FILE')) to '$OUT_FILE' (format parquet)"
@@ -526,19 +526,19 @@ templates:
   - lay out the data lake by date
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
     - users.json
     ctx: local_file
   - name: DIR
-    default: out
+    default: <dir>
     samples:
     - lake/orders
     - partitioned
   - name: COLUMN
-    default: dt
+    default: <column>
     samples:
     - country
     - event_date
@@ -560,14 +560,14 @@ templates:
   - pull the failed records out of the parquet
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
     - users.json
     ctx: local_file
   - name: WHERE
-    default: status = 'failed'
+    default: <where>
     samples:
     - amount > 1000
     - country = 'DE'
@@ -589,13 +589,13 @@ templates:
   - counts per value, not distinct count
   vars:
   - name: COLUMN
-    default: status
+    default: <column>
     samples:
     - country
     - event_type
     - customer_id
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -619,12 +619,12 @@ templates:
   - how many users are in the export
   vars:
   - name: COLUMN
-    default: user_id
+    default: <column>
     samples:
     - order_id
     - session_id
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -648,12 +648,12 @@ templates:
   - the load failed on a unique constraint, find the dupes
   vars:
   - name: COLUMN
-    default: id
+    default: <column>
     samples:
     - order_id
     - email
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -677,19 +677,19 @@ templates:
   - enrich orders with customer names
   vars:
   - name: LEFT
-    default: orders.parquet
+    default: <left>
     samples:
     - events.parquet
     - sales.csv
     ctx: local_file
   - name: RIGHT
-    default: customers.csv
+    default: <right>
     samples:
     - users.parquet
     - products.csv
     ctx: local_file
   - name: KEY
-    default: customer_id
+    default: <key>
     samples:
     - user_id
     - product_id
@@ -711,17 +711,17 @@ templates:
   - find orders that didn't make it to the old extract
   vars:
   - name: LEFT
-    default: orders.parquet
+    default: <left>
     samples:
     - today.csv
     ctx: local_file
   - name: RIGHT
-    default: orders_old.parquet
+    default: <right>
     samples:
     - yesterday.csv
     ctx: local_file
   - name: KEY
-    default: order_id
+    default: <key>
     samples:
     - id
     - user_id
@@ -743,7 +743,7 @@ templates:
   - pipe duckdb results into another tool
   vars:
   - name: QUERY
-    default: select * from 'data.parquet' limit 10
+    default: <query>
     samples:
     - select status, count(*) from 'orders.csv' group by all
   body: duckdb -csv -c "$QUERY"
@@ -762,7 +762,7 @@ templates:
   - check one record's fields with jq
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -786,7 +786,7 @@ templates:
   - inspect a row with too many columns
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -810,7 +810,7 @@ templates:
   - share query results in a github comment
   vars:
   - name: QUERY
-    default: select * from 'data.parquet' limit 10
+    default: <query>
     samples:
     - summarize select * from 'orders.csv'
   body: duckdb -markdown -c "$QUERY"
@@ -831,7 +831,7 @@ templates:
   - make the result easy to read in the terminal
   vars:
   - name: QUERY
-    default: select * from 'data.parquet' limit 10
+    default: <query>
     samples:
     - select 42 as answer
   body: duckdb -box -c "$QUERY"
@@ -851,12 +851,12 @@ templates:
   - no headers, not a table
   vars:
   - name: COLUMN
-    default: country
+    default: <column>
     samples:
     - status
     - table_name
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -880,7 +880,7 @@ templates:
   - count rows of another command's csv output
   vars:
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - orders.csv
     - exports/customers.csv
@@ -904,7 +904,7 @@ templates:
   - explore an api response with sql
   vars:
   - name: URL
-    default: https://api.example.com/items
+    default: <url>
     samples:
     - https://example.com/data.json
   body: curl -s "$URL" | duckdb -c "select * from read_json('/dev/stdin') limit 20"
@@ -925,7 +925,7 @@ templates:
   - keep working on the analytics database
   vars:
   - name: DB
-    default: analytics.duckdb
+    default: <db>
     samples:
     - local.duckdb
     - dev.db
@@ -948,7 +948,7 @@ templates:
   - inspect the file while the job writes to it
   vars:
   - name: DB
-    default: analytics.duckdb
+    default: <db>
     samples:
     - prod_copy.duckdb
     ctx: local_file
@@ -969,17 +969,17 @@ templates:
   - save the parquet into the local warehouse
   vars:
   - name: DB
-    default: analytics.duckdb
+    default: <db>
     samples:
     - local.duckdb
     ctx: local_file
   - name: TABLE
-    default: orders
+    default: <table>
     samples:
     - events
     - customers
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - orders.csv
     - events.parquet
@@ -1001,7 +1001,7 @@ templates:
   - see what the pipeline wrote to the database
   vars:
   - name: DB
-    default: analytics.duckdb
+    default: <db>
     samples:
     - local.duckdb
     ctx: local_file
@@ -1021,12 +1021,12 @@ templates:
   - rebuild the transforms from the sql file
   vars:
   - name: DB
-    default: analytics.duckdb
+    default: <db>
     samples:
     - local.duckdb
     ctx: local_file
   - name: SQL_FILE
-    default: transform.sql
+    default: <sql-file>
     samples:
     - models/daily.sql
     ctx: local_file
@@ -1058,7 +1058,7 @@ templates:
     - db.example.com
     - 10.0.0.5
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
     - sales.invoices
@@ -1084,11 +1084,11 @@ templates:
     - analytics
     - app
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
   - name: OUT_FILE
-    default: orders.parquet
+    default: <out-file>
     samples:
     - users.parquet
   body: duckdb -c "attach 'dbname=$PG_DB' as pg (type postgres, read_only); copy pg.$TABLE to '$OUT_FILE' (format parquet)"
@@ -1109,7 +1109,7 @@ templates:
   - query the app's sqlite file with duckdb
   vars:
   - name: SQLITE_DB
-    default: app.sqlite
+    default: <sqlite-db>
     samples:
     - data.db
     - chinook.db
