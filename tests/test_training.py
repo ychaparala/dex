@@ -295,7 +295,9 @@ def test_namespace_hint_sets_the_commands_namespace() -> None:
                 if ctx.startswith("Kubernetes namespace is ") and "NAMESPACE" in values:
                     request = user.split("<request>\n")[1]
                     hinted += values["NAMESPACE"] == ctx.split()[-1]
-                    assert values["NAMESPACE"] == ctx.split()[-1] or values["NAMESPACE"] in request, answer
+                    assert (
+                        values["NAMESPACE"] == ctx.split()[-1] or values["NAMESPACE"] in request
+                    ), answer
     assert hinted
 
 
@@ -3146,8 +3148,11 @@ def _kafka_template(**var: Any) -> dict[str, Any]:
 
 def test_background_sources_skip_a_fact_an_unrequested_var_would_take() -> None:
     assert nl2sh.background_sources(_kafka_template(), 0, "list kafka topics") == ["kafka"]
-    # a var tagged with the source's kind, or named like its fact, would copy the fact: no background
-    assert nl2sh.background_sources(_kafka_template(ctx="kafka_bootstrap"), 0, "list kafka topics") == []
+    # a var tagged with the source's kind, or named like its fact, would copy it: no background
+    assert (
+        nl2sh.background_sources(_kafka_template(ctx="kafka_bootstrap"), 0, "list kafka topics")
+        == []
+    )
     template = _kafka_template()
     template["vars"] = [{"name": "BOOTSTRAP", "default": "<bootstrap>"}]
     assert nl2sh.background_sources(template, 0, "list kafka topics") == []
@@ -3159,9 +3164,13 @@ def test_background_facts_keep_the_answer_and_spare_pins(monkeypatch: pytest.Mon
     template = _kafka_template()
     rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"))
     assert rows and all(r["cmd"] == template["body"] for r in rows)
-    assert all(r["ctx"][0].startswith("Kafka bootstrap server is ") and r["context_facts"] for r in rows)
+    assert all(
+        r["ctx"][0].startswith("Kafka bootstrap server is ") and r["context_facts"] for r in rows
+    )
     pinned = {(0, nl2sh.prompt.user("list kafka topics"), template["body"])}
-    rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"), pinned)
+    rows = nl2sh.expand_template(
+        template, {"templates": [template]}, 3, nl2sh.stable_rng("k"), pinned
+    )
     assert next(r for r in rows if r["intent_idx"] == 0)["ctx"] == []
     monkeypatch.setitem(nl2sh.BACKGROUND_SHARE, "kafka", 0.0)
     rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"))
@@ -3174,7 +3183,9 @@ def test_background_row_adds_lines_that_copying_cannot_score() -> None:
            "values": {}, "ctx": [], "template_id": "k.list"}  # fmt: skip
     bg = nl2sh.background_row(row, template)
     assert bg is not None and bg["ctx"] and bg["cmd"] == row["cmd"]
-    assert "localhost:9092" not in bg["ctx"][0]  # a fact never repeats a word of the request or answer
+    assert (
+        "localhost:9092" not in bg["ctx"][0]
+    )  # a fact never repeats a word of the request or answer
     assert nl2sh.background_row(row, None) is None
     assert nl2sh.background_row({**row, "text": "say hello"}, template) is None
 
@@ -3185,14 +3196,21 @@ def test_score_pairs_background_rows_by_eval_row(
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
 
     def row(user: str, **meta: Any) -> dict[str, Any]:
-        return {"messages": [{}, {"content": user}, {"content": "ls"}], "meta": {"tool": "t", **meta}}
+        return {
+            "messages": [{}, {"content": user}, {"content": "ls"}],
+            "meta": {"tool": "t", **meta},
+        }
 
     def write(name: str, records: list[dict[str, Any]]) -> None:
         (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in records))
 
     write("eval.jsonl", [row("<request>\na\n</request>"), row("<request>\nb\n</request>")])
     write("eval-background.jsonl", [row("x\n\n<request>\nb\n</request>", background_of=1)])
-    answers = {"<request>\na\n</request>": "ls", "<request>\nb\n</request>": "ls", "x\n\n<request>\nb\n</request>": "pwd"}
+    answers = {
+        "<request>\na\n</request>": "ls",
+        "<request>\nb\n</request>": "ls",
+        "x\n\n<request>\nb\n</request>": "pwd",
+    }
     write("p.jsonl", [{"user": u, "prediction": a} for u, a in answers.items()])
     assert nl2sh.score(argparse.Namespace(predictions=tmp_path / "p.jsonl")) == 0
     out = capsys.readouterr().out
