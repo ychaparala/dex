@@ -166,9 +166,9 @@ templates:
       - how do i put {FILE} in s3://{BUCKET}/{PREFIX}?
       - i need one local file uploaded to s3
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.parquet, export_2025.csv, model.tar.gz], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.parquet, export_2025.csv, model.tar.gz], ctx: local_file}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: uploads/, samples: [landing/manual/, tmp/]}
+      - {name: PREFIX, default: <prefix>, samples: [landing/manual/, tmp/]}
     body: aws s3 cp "$FILE" "s3://$BUCKET/$PREFIX"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/cp.html
@@ -188,7 +188,7 @@ templates:
       - download the report at {KEY} from the bucket
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [exports/orders_2025-06.csv, models/latest/model.pkl]}
+      - {name: KEY, default: <key>, samples: [exports/orders_2025-06.csv, models/latest/model.pkl]}
     body: aws s3 cp "s3://$BUCKET/$KEY" .
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/cp.html
@@ -206,9 +206,9 @@ templates:
       - copy everything, don't sync only changes
       - push the build output to the bucket
     vars:
-      - {name: DIR, default: ./output, samples: [./dist, ./data/parquet, ./reports]}
+      - {name: DIR, default: <dir>, samples: [./dist, ./data/parquet, ./reports]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: output/, samples: [jobs/build-42/, curated/sales/]}
+      - {name: PREFIX, default: <prefix>, samples: [jobs/build-42/, curated/sales/]}
     body: aws s3 cp "$DIR" "s3://$BUCKET/$PREFIX" --recursive
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/cp.html
@@ -228,7 +228,7 @@ templates:
       - check the csv header in s3
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, raw-events-prod]}
-      - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, landing/users/part-0000.json]}
+      - {name: KEY, default: <key>, samples: [exports/orders.csv, landing/users/part-0000.json]}
     body: aws s3 cp "s3://$BUCKET/$KEY" - | head -n 20
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/cp.html
@@ -247,9 +247,9 @@ templates:
       - sync, don't delete remote extras
       - push today's new output files
     vars:
-      - {name: DIR, default: ./output, samples: [./dist, ./data, ./warehouse/exports]}
+      - {name: DIR, default: <dir>, samples: [./dist, ./data, ./warehouse/exports]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: output/, samples: [backup/, site/]}
+      - {name: PREFIX, default: <prefix>, samples: [backup/, site/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
@@ -270,7 +270,7 @@ templates:
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: <prefix>, samples: [curated/orders/, raw/2025/06/]}
-      - {name: PATTERN, default: "*.parquet", samples: ["*.csv", "*.json", "*.gz"]}
+      - {name: PATTERN, default: <pattern>, samples: ["*.csv", "*.json", "*.gz"]}
     body: aws s3 sync "s3://$BUCKET/$PREFIX" . --exclude "*" --include "$PATTERN"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
@@ -289,10 +289,10 @@ templates:
       - exclude a pattern, don't delete anything
       - upload output without the temp files
     vars:
-      - {name: DIR, default: ./output, samples: [./project, ./data]}
+      - {name: DIR, default: <dir>, samples: [./project, ./data]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: output/, samples: [code/, backup/]}
-      - {name: PATTERN, default: "*.tmp", samples: ["*.log", ".git/*", "*.pyc"]}
+      - {name: PREFIX, default: <prefix>, samples: [code/, backup/]}
+      - {name: PATTERN, default: <pattern>, samples: ["*.log", ".git/*", "*.pyc"]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --exclude "$PATTERN"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
@@ -311,7 +311,7 @@ templates:
       - mirror with deletes, not a plain sync
       - prune stale files in the bucket
     vars:
-      - {name: DIR, default: ./output, samples: [./dist, ./site]}
+      - {name: DIR, default: <dir>, samples: [./dist, ./site]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
       - {name: PREFIX, default: <prefix>, samples: [site/, artifacts/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --delete
@@ -333,9 +333,9 @@ templates:
       - check the sync before running it on prod
       - what would aws s3 sync push to the bucket, upload nothing
     vars:
-      - {name: DIR, default: ./output, samples: [./dist, ./data]}
+      - {name: DIR, default: <dir>, samples: [./dist, ./data]}
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: output/, samples: [backup/, curated/]}
+      - {name: PREFIX, default: <prefix>, samples: [backup/, curated/]}
     body: aws s3 sync "$DIR" "s3://$BUCKET/$PREFIX" --dryrun
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/sync.html
@@ -376,7 +376,7 @@ templates:
       - delete the bad upload
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [tmp/old_export.csv, landing/bad_file.json]}
+      - {name: KEY, default: <key>, samples: [tmp/old_export.csv, landing/bad_file.json]}
     body: aws s3 rm "s3://$BUCKET/$KEY"
     destructive: true
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/rm.html
@@ -416,7 +416,7 @@ templates:
       - set up a bucket for the new project
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data-sandbox, team-scratch-2025]}
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1], ctx: aws_region}
     body: aws s3 mb "s3://$BUCKET" --region "$REGION"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/mb.html
@@ -455,7 +455,7 @@ templates:
       - send the file to a partner without bucket access
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [exports/q2_report.csv, shared/sample.parquet]}
+      - {name: KEY, default: <key>, samples: [exports/q2_report.csv, shared/sample.parquet]}
       - {name: EXPIRES_IN, default: "3600", samples: ["600", "86400"]}
     body: aws s3 presign "s3://$BUCKET/$KEY" --expires-in "$EXPIRES_IN"
     destructive: false
@@ -475,7 +475,7 @@ templates:
       - metadata only, don't download
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [exports/orders.csv, _SUCCESS, curated/sales/part-0000.parquet]}
+      - {name: KEY, default: <key>, samples: [exports/orders.csv, _SUCCESS, curated/sales/part-0000.parquet]}
     body: aws s3api head-object --bucket "$BUCKET" --key "$KEY"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3
@@ -534,8 +534,8 @@ templates:
       - fetch the object and keep its metadata output
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [config/settings.json, exports/orders.csv]}
-      - {name: OUTFILE, default: out.csv, samples: [settings.json, orders.csv], ctx: local_file}
+      - {name: KEY, default: <key>, samples: [config/settings.json, exports/orders.csv]}
+      - {name: OUTFILE, default: <outfile>, samples: [settings.json, orders.csv], ctx: local_file}
     body: aws s3api get-object --bucket "$BUCKET" --key "$KEY" "$OUTFILE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3
@@ -555,8 +555,8 @@ templates:
       - write the marker file with the low level api
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: KEY, default: path/to/file.csv, samples: [markers/_SUCCESS, config/settings.json]}
-      - {name: FILE, default: data.csv, samples: [_SUCCESS, settings.json], ctx: local_file}
+      - {name: KEY, default: <key>, samples: [markers/_SUCCESS, config/settings.json]}
+      - {name: FILE, default: <file>, samples: [_SUCCESS, settings.json], ctx: local_file}
     body: aws s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$FILE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/s3
@@ -576,7 +576,7 @@ templates:
       - someone overwrote the file, find its earlier versions
     vars:
       - {name: BUCKET, default: <bucket>, samples: [acme-data, analytics-lake]}
-      - {name: PREFIX, default: index.html, samples: [exports/orders.csv, config/settings.json]}
+      - {name: PREFIX, default: <prefix>, samples: [exports/orders.csv, config/settings.json]}
     body: aws s3api list-object-versions --bucket "$BUCKET" --prefix "$PREFIX"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/s3api/list-object-versions.rst

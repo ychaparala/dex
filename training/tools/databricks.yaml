@@ -426,7 +426,7 @@ templates:
     - '987654321012'
     - '42'
   - name: RUN_DATE
-    default: '2025-01-31'
+    default: <run-date>
     samples:
     - '2025-06-30'
     - '2024-12-01'
@@ -448,7 +448,7 @@ templates:
   - the run parameters live in a file
   vars:
   - name: FILE
-    default: run.json
+    default: <file>
     samples:
     - params.json
     - backfill_run.json
@@ -583,7 +583,7 @@ templates:
   - test a job spec before saving it
   vars:
   - name: FILE
-    default: submit.json
+    default: <file>
     samples:
     - one_off_run.json
     - adhoc.json
@@ -733,7 +733,7 @@ templates:
   - check the landing files arrived
   vars:
   - name: REMOTE_PATH
-    default: dbfs:/Volumes/main/raw/landing/
+    default: <remote-path>
     samples:
     - dbfs:/Volumes/main/bronze/files/
     - dbfs:/tmp/exports/
@@ -754,13 +754,13 @@ templates:
   - the notebook expects the csv in the volume
   vars:
   - name: LOCAL_FILE
-    default: data.csv
+    default: <local-file>
     samples:
     - orders_2025.csv
     - lookup.parquet
     ctx: local_file
   - name: REMOTE_PATH
-    default: dbfs:/Volumes/main/raw/landing/
+    default: <remote-path>
     samples:
     - dbfs:/Volumes/main/bronze/files/
     - dbfs:/tmp/exports/
@@ -777,13 +777,13 @@ templates:
   - databricks fs cp one file with --overwrite
   vars:
   - name: LOCAL_FILE
-    default: data.csv
+    default: <local-file>
     samples:
     - orders_2025.csv
     - lookup.parquet
     ctx: local_file
   - name: REMOTE_PATH
-    default: dbfs:/Volumes/main/raw/landing/
+    default: <remote-path>
     samples:
     - dbfs:/Volumes/main/bronze/files/
     - dbfs:/tmp/exports/
@@ -814,12 +814,12 @@ templates:
   - databricks fs cp -r --overwrite, local folder first and dbfs path second
   vars:
   - name: LOCAL_DIR
-    default: ./data
+    default: <local-dir>
     samples:
     - ./exports
     - ./fixtures
   - name: REMOTE_PATH
-    default: dbfs:/Volumes/main/raw/landing/
+    default: <remote-path>
     samples:
     - dbfs:/Volumes/main/bronze/files/
     - dbfs:/tmp/exports/
@@ -842,7 +842,7 @@ templates:
   - open the export locally
   vars:
   - name: REMOTE_FILE
-    default: dbfs:/Volumes/main/raw/landing/data.csv
+    default: <remote-file>
     samples:
     - dbfs:/tmp/exports/report.csv
     - dbfs:/Volumes/main/gold/out/part-0.parquet
@@ -862,7 +862,7 @@ templates:
   - check the csv header on the volume
   vars:
   - name: REMOTE_FILE
-    default: dbfs:/Volumes/main/raw/landing/data.csv
+    default: <remote-file>
     samples:
     - dbfs:/tmp/log.txt
     - dbfs:/Volumes/main/raw/files/header.csv
@@ -884,7 +884,7 @@ templates:
   - clear the old exports
   vars:
   - name: REMOTE_PATH
-    default: dbfs:/tmp/exports/
+    default: <remote-path>
     samples:
     - dbfs:/Volumes/main/bronze/files/
     - dbfs:/tmp/exports/
@@ -907,7 +907,7 @@ templates:
   - find the etl notebook path
   vars:
   - name: WS_PATH
-    default: /Users/<user>/etl
+    default: /Users/<user>/<folder>
     samples:
     - /Shared/pipelines
     - /Workspace/Users/me@example.com/notebooks
@@ -928,12 +928,12 @@ templates:
   - put the notebook under git
   vars:
   - name: WS_PATH
-    default: /Shared/etl/load_orders
+    default: <ws-path>
     samples:
     - /Users/me@example.com/explore
     - /Shared/jobs/daily
   - name: LOCAL_FILE
-    default: load_orders.py
+    default: <local-file>
     samples:
     - explore.py
     - daily.sql
@@ -955,12 +955,12 @@ templates:
   - archive a user's notebooks
   vars:
   - name: WS_PATH
-    default: /Users/<user>/etl
+    default: /Users/<user>/<folder>
     samples:
     - /Shared/pipelines
     - /Workspace/Users/me@example.com/notebooks
   - name: LOCAL_DIR
-    default: ./notebooks
+    default: <local-dir>
     samples:
     - ./backup
     - ./src
@@ -981,12 +981,12 @@ templates:
   - share my script as a notebook
   vars:
   - name: WS_PATH
-    default: /Shared/etl/etl
+    default: <ws-path>
     samples:
     - /Users/me@example.com/transform
     - /Shared/reports/report
   - name: LOCAL_FILE
-    default: etl.py
+    default: <local-file>
     samples:
     - transform.py
     - report.sql
@@ -1025,7 +1025,7 @@ templates:
   - catch bundle errors before deploying
   vars:
   - name: TARGET
-    default: dev
+    default: <target>
     samples:
     - dev
     - staging
@@ -1047,7 +1047,7 @@ templates:
   - release the job changes
   vars:
   - name: TARGET
-    default: dev
+    default: <target>
     samples:
     - dev
     - staging
@@ -1070,7 +1070,7 @@ templates:
   - test the deployed bundle job
   vars:
   - name: TARGET
-    default: dev
+    default: <target>
     samples:
     - dev
     - staging
@@ -1098,7 +1098,7 @@ templates:
   - backfill {RUN_DATE} through the bundle
   vars:
   - name: TARGET
-    default: dev
+    default: <target>
     samples:
     - dev
     - staging
@@ -1109,7 +1109,7 @@ templates:
     - daily_etl
     - backfill_job
   - name: RUN_DATE
-    default: '2025-01-31'
+    default: <run-date>
     samples:
     - '2025-07-01'
     - '2024-11-30'
@@ -1131,7 +1131,7 @@ templates:
   - the feature branch target is no longer needed
   vars:
   - name: TARGET
-    default: dev
+    default: <target>
     samples:
     - dev
     - staging
@@ -1214,7 +1214,7 @@ templates:
     - service-account-json
     - ssh-key
   - name: FILE
-    default: key.json
+    default: <file>
     samples:
     - sa.json
     - id_rsa

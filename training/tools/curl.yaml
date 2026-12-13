@@ -70,7 +70,7 @@ templates:
       - i need an api response pretty printed
       - pretty json, not raw text
     vars:
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/status, "http://localhost:8080/health", https://data.example.com/api/datasets]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/status, "http://localhost:8080/health", https://data.example.com/api/datasets]}
     body: curl -sS "$URL" | jq .
     destructive: false
     source: "local: curl --help all"
@@ -89,7 +89,7 @@ templates:
       - bearer token, not basic auth
       - the api returns 401 without my token
     vars:
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, https://data.example.com/api/tables]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/jobs, https://data.example.com/api/tables]}
     body: 'curl -sS -H "Authorization: Bearer $API_TOKEN" -H ''Accept: application/json'' "$URL"'
     destructive: false
     source: "local: curl --help all"
@@ -108,8 +108,8 @@ templates:
       - basic auth, not a bearer token
       - the admin page wants a username and password
     vars:
-      - {name: USER_NAME, default: admin, samples: [etl_user, svc-reporting]}
-      - {name: URL, default: https://api.example.com/v1/items, samples: ["http://localhost:8080/api/v1/health", https://registry.example.com/v2/_catalog]}
+      - {name: USER_NAME, default: <user-name>, samples: [etl_user, svc-reporting]}
+      - {name: URL, default: <url>, samples: ["http://localhost:8080/api/v1/health", https://registry.example.com/v2/_catalog]}
     body: curl -sS -u "$USER_NAME" "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -127,8 +127,8 @@ templates:
       - how do i send the json in {FILE} to {URL}?
       - i need a file posted as the request body
     vars:
-      - {name: FILE, default: payload.json, samples: [request.json, job_config.json, event.json], ctx: local_file}
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, "http://localhost:8000/ingest"]}
+      - {name: FILE, default: <file>, samples: [request.json, job_config.json, event.json], ctx: local_file}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/jobs, "http://localhost:8000/ingest"]}
     body: 'curl -sS --fail-with-body -X POST "$URL" -H ''Content-Type: application/json'' -d @"$FILE"'
     destructive: false
     source: "local: curl --help all"
@@ -146,7 +146,7 @@ templates:
       - i need a quick json post to a webhook
       - tell the chat webhook the pipeline finished
     vars:
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://hooks.example.com/services/T000/B000/XXXX, "http://localhost:8000/events"]}
+      - {name: URL, default: <url>, samples: [https://hooks.example.com/services/T000/B000/XXXX, "http://localhost:8000/events"]}
     body: "curl -sS --json '{\"text\": \"pipeline finished\"}' \"$URL\""
     destructive: false
     source: "local: curl --help all (--json)"
@@ -166,7 +166,7 @@ templates:
       - the endpoint sometimes 503s, keep trying
     vars:
       - {name: RETRIES, default: "5", samples: ["3", "10"]}
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
     body: curl -sS --fail --retry "$RETRIES" --retry-delay 2 --retry-all-errors "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -185,7 +185,7 @@ templates:
       - follow redirects, don't stop at the 302
       - the link returns moved permanently
     vars:
-      - {name: URL, default: https://example.com/download/latest, samples: [https://example.com/docs, https://example.com/releases/latest]}
+      - {name: URL, default: <url>, samples: [https://example.com/docs, https://example.com/releases/latest]}
     body: curl -sSL "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -204,8 +204,8 @@ templates:
       - pick the name, don't keep the server's
       - save the export as {OUT_FILE}
     vars:
-      - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/exports/sales_2026.csv.gz, https://data.example.com/dumps/events.parquet]}
-      - {name: OUT_FILE, default: file.csv, samples: [sales.csv.gz, events.parquet, raw/input.csv]}
+      - {name: URL, default: <url>, samples: [https://example.com/exports/sales_2026.csv.gz, https://data.example.com/dumps/events.parquet]}
+      - {name: OUT_FILE, default: <out-file>, samples: [sales.csv.gz, events.parquet, raw/input.csv]}
     body: curl -sSL --fail -o "$OUT_FILE" "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -226,7 +226,7 @@ templates:
       - "curl -O: save the file named as it is on the server"
       - grab a remote file with curl, not duckdb
     vars:
-      - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/releases/tool-1.4.2-linux-amd64.tar.gz, https://data.example.com/dumps/events.parquet]}
+      - {name: URL, default: <url>, samples: [https://example.com/releases/tool-1.4.2-linux-amd64.tar.gz, https://data.example.com/dumps/events.parquet]}
     body: curl -sSLO "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -245,7 +245,7 @@ templates:
       - resume, don't start over
       - the wifi dropped mid download
     vars:
-      - {name: URL, default: https://example.com/data/big.tar.gz, samples: [https://example.com/dumps/warehouse_backup.tar.gz, https://data.example.com/archive/2025.parquet]}
+      - {name: URL, default: <url>, samples: [https://example.com/dumps/warehouse_backup.tar.gz, https://data.example.com/archive/2025.parquet]}
     body: curl -sSL -C - -O "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -264,8 +264,8 @@ templates:
       - a form upload, not a put
       - the api wants multipart form data
     vars:
-      - {name: FILE, default: data.csv, samples: [report.csv, logo.png, export.zip], ctx: local_file}
-      - {name: URL, default: https://api.example.com/v1/upload, samples: [https://api.example.com/v1/files, "http://localhost:8000/upload"]}
+      - {name: FILE, default: <file>, samples: [report.csv, logo.png, export.zip], ctx: local_file}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/files, "http://localhost:8000/upload"]}
     body: curl -sS -F "file=@$FILE" "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -284,7 +284,7 @@ templates:
       - put, not a multipart form
       - upload the csv to the signed s3 link
     vars:
-      - {name: FILE, default: data.csv, samples: [export.parquet, backup.tar.gz], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [export.parquet, backup.tar.gz], ctx: local_file}
       - {name: URL, default: <presigned-url>, samples: ["https://storage.example.com/bucket/export.parquet?sig=abc123"]}
     body: curl -sS --fail -T "$FILE" "$URL"
     destructive: false
@@ -304,7 +304,7 @@ templates:
       - status only, no body
       - is the service up, check its http code
     vars:
-      - {name: URL, default: https://api.example.com/health, samples: ["http://localhost:8080/health", https://example.com/status]}
+      - {name: URL, default: <url>, samples: ["http://localhost:8080/health", https://example.com/status]}
     body: curl -s -o /dev/null -w '%{http_code}\n' "$URL"
     destructive: false
     source: "local: curl --help all (-w)"
@@ -323,7 +323,7 @@ templates:
       - timing, not the body
       - the api feels slow, measure it
     vars:
-      - {name: URL, default: https://api.example.com/health, samples: ["http://localhost:8080/api/v2/version", https://example.com/]}
+      - {name: URL, default: <url>, samples: ["http://localhost:8080/api/v2/version", https://example.com/]}
     body: "curl -s -o /dev/null -w 'connect: %{time_connect}s total: %{time_total}s\\n' \"$URL\""
     destructive: false
     source: "local: curl --help all (-w)"
@@ -341,7 +341,7 @@ templates:
       - headers only, not the content
       - check the content type of a url
     vars:
-      - {name: URL, default: https://example.com/data/file.csv, samples: [https://example.com/exports/sales.csv.gz, https://api.example.com/health]}
+      - {name: URL, default: <url>, samples: [https://example.com/exports/sales.csv.gz, https://api.example.com/health]}
     body: curl -sSI "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -359,7 +359,7 @@ templates:
       - i need verbose output for a failing call
       - the request fails and i can't tell why
     vars:
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/jobs, "http://localhost:8080/api/v2/dags"]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/jobs, "http://localhost:8080/api/v2/dags"]}
     body: curl -v "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -379,7 +379,7 @@ templates:
       - the cron job hangs on a dead endpoint
     vars:
       - {name: MAX_SECONDS, default: "30", samples: ["10", "60", "120"]}
-      - {name: URL, default: https://api.example.com/v1/items, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/export, "http://localhost:8080/health"]}
     body: curl -sS --connect-timeout 5 --max-time "$MAX_SECONDS" "$URL"
     destructive: false
     source: "local: curl --help all"
@@ -398,8 +398,8 @@ templates:
       - encoded params, not pasted into the url
       - the search term has spaces and breaks the url
     vars:
-      - {name: URL, default: https://api.example.com/v1/search, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
-      - {name: QUERY, default: daily sales, samples: [orders 2026, customer churn]}
+      - {name: URL, default: <url>, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
+      - {name: QUERY, default: <query>, samples: [orders 2026, customer churn]}
     body: curl -sS -G "$URL" --data-urlencode "q=$QUERY"
     destructive: false
     source: "local: curl --help all"
@@ -478,7 +478,7 @@ templates:
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
-      - {name: CONF, default: '{"run_date": "2026-01-01"}', samples: ['{"run_date": "2026-03-15"}', '{"full_refresh": true}', '{"table": "orders"}']}
+      - {name: CONF, default: <conf>, samples: ['{"run_date": "2026-03-15"}', '{"full_refresh": true}', '{"table": "orders"}']}
     body: "curl -sS -X POST \"$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns\" -H \"Authorization: Bearer $AIRFLOW_TOKEN\" -H 'Content-Type: application/json' -d \"{\\\"logical_date\\\": null, \\\"conf\\\": $CONF}\""
     destructive: false
     source: https://github.com/apache/airflow/blob/main/airflow-core/src/airflow/api_fastapi/core_api/openapi/v2-rest-api-generated.yaml
@@ -596,7 +596,7 @@ templates:
       - i need a parameterized databricks run via curl
     vars:
       - {name: JOB_ID, default: <job-id>, samples: ["123456789", "987654321012"]}
-      - {name: RUN_DATE, default: "2026-01-01", samples: ["2026-03-15", "2025-12-31"]}
+      - {name: RUN_DATE, default: <run-date>, samples: ["2026-03-15", "2025-12-31"]}
     body: "curl -sS -X POST \"$DATABRICKS_HOST/api/2.2/jobs/run-now\" -H \"Authorization: Bearer $DATABRICKS_TOKEN\" -d \"{\\\"job_id\\\": $JOB_ID, \\\"job_parameters\\\": {\\\"run_date\\\": \\\"$RUN_DATE\\\"}}\""
     destructive: false
     source: https://github.com/databricks/databricks-sdk-py/blob/main/databricks/sdk/service/jobs.py
@@ -667,7 +667,7 @@ templates:
       - a service without snowsql must query snowflake
     vars:
       - {name: ACCOUNT, default: <account-identifier>, samples: [myorg-myaccount, acme-analytics]}
-      - {name: SQL, default: select current_version(), samples: [select count(*) from analytics.public.orders, select current_user()]}
+      - {name: SQL, default: <sql>, samples: [select count(*) from analytics.public.orders, select current_user()]}
     body: "curl -sS \"https://$ACCOUNT.snowflakecomputing.com/api/v2/statements\" -H \"Authorization: Bearer $SNOWFLAKE_JWT\" -H 'X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT' --json \"{\\\"statement\\\": \\\"$SQL\\\"}\""
     destructive: false
     source: https://docs.snowflake.com/en/developer-guide/sql-api/submitting-requests
@@ -687,7 +687,7 @@ templates:
       - our sso token should run a snowflake query
     vars:
       - {name: ACCOUNT, default: <account-identifier>, samples: [myorg-myaccount, acme-analytics]}
-      - {name: SQL, default: select current_version(), samples: [select count(*) from raw.events, show warehouses]}
+      - {name: SQL, default: <sql>, samples: [select count(*) from raw.events, show warehouses]}
     body: "curl -sS \"https://$ACCOUNT.snowflakecomputing.com/api/v2/statements\" -H \"Authorization: Bearer $SNOWFLAKE_OAUTH_TOKEN\" -H 'X-Snowflake-Authorization-Token-Type: OAUTH' --json \"{\\\"statement\\\": \\\"$SQL\\\"}\" | jq .data"
     destructive: false
     source: https://docs.snowflake.com/en/developer-guide/sql-api/authenticating
@@ -867,7 +867,7 @@ templates:
       - register the s3 sink on kafka connect from its config file
     vars:
       - {name: CONNECT_URL, default: "http://localhost:8083", samples: ["http://connect:8083"]}
-      - {name: FILE, default: connector.json, samples: [s3-sink.json, debezium-postgres.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [s3-sink.json, debezium-postgres.json], ctx: local_file}
     body: 'curl -sS -X POST "$CONNECT_URL/connectors" -H ''Content-Type: application/json'' -d @"$FILE"'
     destructive: false
     source: https://github.com/apache/kafka/blob/trunk/connect/runtime/src/main/java/org/apache/kafka/connect/runtime/rest/resources/ConnectorsResource.java

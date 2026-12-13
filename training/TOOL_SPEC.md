@@ -51,9 +51,13 @@ templates:
   MAY mention a var as {VAR}; the generator fills a sample value and uses the same value in the command. At least one
   intent per template mentions no vars. Never mention a var that is not in `vars`.
 - vars: every value a user would edit goes here and is referenced in body as "$VAR" (double-quote where splitting
-  matters; inside a double-quoted SQL string use '$VAR' or $VAR as the SQL needs). `default` is a sensible concrete
-  value (10, us-east-1, data.parquet) or an angle-bracket placeholder when none exists (<cluster-id>, <bucket>, <job-id>,
-  lowercase-kebab). `samples`: 2-4 realistic fake values. `ctx` only when the value can come from the user's environment
+  matters; inside a double-quoted SQL string use '$VAR' or $VAR as the SQL needs). `default` is what a request that
+  doesn't name the value gets, so it is an angle-bracket placeholder named after the var (<cluster-id>, <bucket>,
+  <job-id>, lowercase-kebab, also inside a URI: s3://<bucket>/<script>) unless it is a conventional value: a number or
+  version, default/DEFAULT, localhost or 127.0.0.1 with or without a port, or a loopback URL. A Kubernetes namespace is
+  always <namespace>. Set `keep_default: true` only for a value the CLI documents as its standard one (the postgres
+  user, Athena's primary workgroup) or an enum the template is about (STATE=FAILED in "list failed steps"); lint
+  rejects any other default. `samples`: 2-4 realistic fake values. `ctx` only when the value can come from the user's environment
   at runtime, one of: aws_profile, aws_region, local_file, databricks_profile,
   snowflake_connection, kafka_bootstrap, k8s_namespace, k8s_context, gcp_project, dbt_target,
   airflow_dag. Use at most 4 vars per template.

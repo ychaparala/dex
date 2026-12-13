@@ -55,7 +55,7 @@ templates:
   - one model, not its children
   - i changed {MODEL}, rerun only that
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -73,7 +73,7 @@ templates:
   - downstream, not upstream
   - a column changed in {MODEL}, refresh what uses it
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL+"
   destructive: false
   source: https://docs.getdbt.com/reference/node-selection/graph-operators
@@ -91,7 +91,7 @@ templates:
   - upstream, not downstream
   - "{MODEL} reads stale parents, rebuild them"
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL"
   destructive: false
   source: https://docs.getdbt.com/reference/node-selection/graph-operators
@@ -114,7 +114,7 @@ templates:
   - run {MODEL} together with every model it depends on and every model that depends on it
   - graph operator + before and after {MODEL} in a dbt run select
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL+"
   destructive: false
   source: https://docs.getdbt.com/reference/node-selection/graph-operators
@@ -132,7 +132,7 @@ templates:
   - by tag, not by folder
   - the {TAG} job should only build its models
   vars:
-  - {name: TAG, default: daily, samples: [hourly, finance, nightly]}
+  - {name: TAG, default: <tag>, samples: [hourly, finance, nightly]}
   body: dbt run --select "tag:$TAG"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -150,7 +150,7 @@ templates:
   - by folder, not by tag
   - rebuild just the staging layer
   vars:
-  - {name: MODEL_PATH, default: models/staging, samples: [models/marts/finance, models/intermediate]}
+  - {name: MODEL_PATH, default: <model-path>, samples: [models/marts/finance, models/intermediate]}
   body: dbt run --select "path:$MODEL_PATH"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -168,7 +168,7 @@ templates:
   - exclude, don't select
   - "{MODEL} is broken, run the rest"
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --exclude "$MODEL"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -186,7 +186,7 @@ templates:
   - target {TARGET}, not my default
   - deploy the models to {TARGET}
   vars:
-  - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
+  - {name: TARGET, default: <target>, samples: [prod, staging, ci], ctx: dbt_target}
   body: dbt run --target "$TARGET"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -204,8 +204,8 @@ templates:
   - one model on {TARGET}, not everything
   - hotfix {MODEL} in {TARGET} alone
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
-  - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: TARGET, default: <target>, samples: [prod, staging, ci], ctx: dbt_target}
   body: dbt run --select "$MODEL" --target "$TARGET"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -223,7 +223,7 @@ templates:
   - vars on the command line, not in the project file
   - backfill with {VARS}
   vars:
-  - {name: VARS, default: '{"start_date": "2025-01-01"}', samples: ['{"is_backfill": true}', '{"region": "eu", "days_back": 7}']}
+  - {name: VARS, default: <vars>, samples: ['{"is_backfill": true}', '{"region": "eu", "days_back": 7}']}
   body: dbt run --vars "$VARS"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -240,7 +240,7 @@ templates:
   - i need {MODEL} recreated fully
   - the incremental logic changed, rebuild it
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "$MODEL" --full-refresh
   destructive: true
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -310,7 +310,7 @@ templates:
   - build with tests, not just run
   - verify my change to {MODEL} end to end
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt build --select "$MODEL+"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -327,7 +327,7 @@ templates:
   - modified only, not the full project
   - keep ci fast by building only what changed
   vars:
-  - {name: STATE_DIR, default: prod-artifacts, samples: [target-prod, artifacts/prod, ./state]}
+  - {name: STATE_DIR, default: <state-dir>, samples: [target-prod, artifacts/prod, ./state]}
   body: dbt build --select "state:modified+" --defer --state "$STATE_DIR"
   destructive: false
   source: https://docs.getdbt.com/reference/node-selection/defer
@@ -344,7 +344,7 @@ templates:
   - build on {TARGET}, not my default
   - release everything to {TARGET} with tests
   vars:
-  - {name: TARGET, default: dev, samples: [prod, staging, ci], ctx: dbt_target}
+  - {name: TARGET, default: <target>, samples: [prod, staging, ci], ctx: dbt_target}
   body: dbt build --target "$TARGET"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -397,7 +397,7 @@ templates:
   - one model, not the project
   - a test on {MODEL} failed, rerun it
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt test --select "$MODEL"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -432,7 +432,7 @@ templates:
   - a source, not a model
   - check raw data before transforming
   vars:
-  - {name: SOURCE, default: raw, samples: [stripe, salesforce, app_db]}
+  - {name: SOURCE, default: <source>, samples: [stripe, salesforce, app_db]}
   body: dbt test --select "source:$SOURCE"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -467,7 +467,7 @@ templates:
   - one seed, not all
   - i edited {SEED}, load it again
   vars:
-  - {name: SEED, default: country_codes, samples: [holidays, currency_rates]}
+  - {name: SEED, default: <seed>, samples: [holidays, currency_rates]}
   body: dbt seed --select "$SEED"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -519,7 +519,7 @@ templates:
   - one snapshot, not all
   - only {SNAPSHOT} needs a new capture
   vars:
-  - {name: SNAPSHOT, default: orders_snapshot, samples: [customers_snapshot, products_snapshot]}
+  - {name: SNAPSHOT, default: <snapshot>, samples: [customers_snapshot, products_snapshot]}
   body: dbt snapshot --select "$SNAPSHOT"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -537,7 +537,7 @@ templates:
   - compile, don't run
   - debug the jinja in {MODEL}
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt compile --select "$MODEL"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -571,7 +571,7 @@ templates:
   - preview, don't materialize
   - sanity check {MODEL} before building
   vars:
-  - {name: MODEL, default: stg_orders, samples: [fct_sales, dim_customers, int_order_items]}
+  - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   - {name: LIMIT, default: '10', samples: ['5', '50', '100']}
   body: dbt show --select "$MODEL" --limit "$LIMIT"
   destructive: false
@@ -590,7 +590,7 @@ templates:
   - inline sql, not a model
   - query a model quickly without a sql client
   vars:
-  - {name: SQL, default: 'select * from {{ ref(''fct_sales'') }}', samples: ['select count(*) from {{ ref(''stg_orders'') }}', 'select * from {{ source(''raw'', ''users'') }}']}
+  - {name: SQL, default: <sql>, samples: ['select count(*) from {{ ref(''stg_orders'') }}', 'select * from {{ source(''raw'', ''users'') }}']}
   body: dbt show --inline "$SQL"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -641,7 +641,7 @@ templates:
   - i need to preview a selection
   - check my selector before a big run
   vars:
-  - {name: SELECTOR, default: stg_orders+, samples: ['tag:daily', 'path:models/marts', 'state:modified+']}
+  - {name: SELECTOR, default: <selector>, samples: ['tag:daily', 'path:models/marts', 'state:modified+']}
   body: dbt ls --select "$SELECTOR"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -709,7 +709,7 @@ templates:
   - debug, don't run models
   - the repo keeps its own profiles folder
   vars:
-  - {name: PROFILES_DIR, default: ./profiles, samples: [~/.dbt, /etc/dbt, ci/profiles]}
+  - {name: PROFILES_DIR, default: <profiles-dir>, samples: [~/.dbt, /etc/dbt, ci/profiles]}
   body: dbt debug --profiles-dir "$PROFILES_DIR"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -727,7 +727,7 @@ templates:
   - run, not debug
   - ci keeps profiles.yml in the repo
   vars:
-  - {name: PROFILES_DIR, default: ./profiles, samples: [/opt/dbt/profiles, ci/profiles]}
+  - {name: PROFILES_DIR, default: <profiles-dir>, samples: [/opt/dbt/profiles, ci/profiles]}
   body: dbt run --profiles-dir "$PROFILES_DIR"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -846,7 +846,7 @@ templates:
   - one source, not all
   - "{SOURCE} might not have loaded today"
   vars:
-  - {name: SOURCE, default: raw, samples: [stripe, app_db]}
+  - {name: SOURCE, default: <source>, samples: [stripe, app_db]}
   body: dbt source freshness --select "source:$SOURCE"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -863,7 +863,7 @@ templates:
   - no arguments
   - apply grants after a deploy
   vars:
-  - {name: MACRO, default: grant_select, samples: [drop_old_relations, create_udfs]}
+  - {name: MACRO, default: <macro>, samples: [drop_old_relations, create_udfs]}
   body: dbt run-operation "$MACRO"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -880,8 +880,8 @@ templates:
   - i need a macro run with parameters
   - grant access to another role via a macro
   vars:
-  - {name: MACRO, default: grant_select, samples: [generate_schema_name, clone_schema]}
-  - {name: ARGS, default: '{role: reporter}', samples: ['{"schema": "analytics"}', '{days: 30}']}
+  - {name: MACRO, default: <macro>, samples: [generate_schema_name, clone_schema]}
+  - {name: ARGS, default: <args>, samples: ['{"schema": "analytics"}', '{days: 30}']}
   body: dbt run-operation "$MACRO" --args "$ARGS"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -898,7 +898,7 @@ templates:
   - i need a new dbt project scaffolded
   - a new project, not a model
   vars:
-  - {name: PROJECT, default: analytics, samples: [jaffle_shop, finance_dbt]}
+  - {name: PROJECT, default: <project>, samples: [jaffle_shop, finance_dbt]}
   body: dbt init "$PROJECT"
   destructive: false
   source: https://github.com/dbt-labs/dbt-core/blob/main/core/dbt/cli/params.py
@@ -967,7 +967,7 @@ templates:
   - pip install, not a docker image
   - set up dbt on a new laptop
   vars:
-  - {name: ADAPTER, default: dbt-postgres, samples: [dbt-snowflake, dbt-bigquery, dbt-duckdb]}
+  - {name: ADAPTER, default: <adapter>, samples: [dbt-snowflake, dbt-bigquery, dbt-duckdb]}
   body: python -m pip install dbt-core "$ADAPTER"
   destructive: false
   source: https://docs.getdbt.com/docs/local/install-dbt

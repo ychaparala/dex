@@ -117,7 +117,7 @@ templates:
   - local mode, not yarn
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master "local[*]" "$APP_PY"
@@ -144,7 +144,7 @@ templates:
     default: 2g
     samples: [4g, 8g]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master "local[$CORES]" --driver-memory "$DRIVER_MEM" "$APP_PY"
@@ -164,14 +164,14 @@ templates:
   - run the job on {INPUT} instead
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   - name: INPUT
-    default: data/input.parquet
+    default: <input>
     samples: ['s3a://my-bucket/raw/2026-11-25/', /data/events/]
   - name: OUTPUT
-    default: data/output
+    default: <output>
     samples: ['s3a://my-bucket/curated/orders/', /tmp/out]
   body: spark-submit --master "local[*]" "$APP_PY" "$INPUT" "$OUTPUT"
   destructive: false
@@ -191,10 +191,10 @@ templates:
   - test the assembly jar before shipping it
   vars:
   - name: CLASS
-    default: com.example.etl.Main
+    default: <class>
     samples: [com.example.OrdersJob, org.example.DailyAggregates]
   - name: JAR
-    default: target/scala-2.13/etl-assembly-1.0.jar
+    default: <jar>
     samples: [build/libs/orders-job-all.jar, jobs/spark-etl.jar]
     ctx: local_file
   body: spark-submit --class "$CLASS" --master "local[*]" "$JAR"
@@ -215,7 +215,7 @@ templates:
   - my spark settings seem ignored
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --verbose --master "local[*]" "$APP_PY"
@@ -236,10 +236,10 @@ templates:
   - my job imports a local package, include it in the submit
   vars:
   - name: PY_FILES
-    default: deps.zip
+    default: <py-files>
     samples: [libs.zip, 'utils.py,transforms.py', dist/common-0.3.0-py3-none-any.zip]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --py-files "$PY_FILES" "$APP_PY"
@@ -260,11 +260,11 @@ templates:
   - the job can't find the postgres driver, add the jar
   vars:
   - name: JARS
-    default: postgresql-42.7.4.jar
+    default: <jars>
     samples: [mysql-connector-j-9.1.0.jar, lib/ojdbc11.jar]
     ctx: local_file
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --jars "$JARS" "$APP_PY"
@@ -289,7 +289,7 @@ templates:
     default: 4.0.1
     samples: [4.1.1, 4.3.0, 3.5.6]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.13:"$SPARK_VERSION" "$APP_PY"
@@ -310,7 +310,7 @@ templates:
   - spark says no filesystem for scheme s3a
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --packages org.apache.hadoop:hadoop-aws:3.4.1 "$APP_PY"
@@ -331,7 +331,7 @@ templates:
   - write a delta table from my pyspark job
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --packages io.delta:delta-spark_2.13:4.0.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog "$APP_PY"
@@ -352,7 +352,7 @@ templates:
   - my job needs to write iceberg tables
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --packages org.apache.iceberg:iceberg-spark-runtime-4.0_2.13:1.10.0 --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions "$APP_PY"
@@ -373,11 +373,11 @@ templates:
   - executors can't find my yaml config, ship it with the job
   vars:
   - name: CONF_FILE
-    default: config.yaml
+    default: <conf-file>
     samples: [settings.json, conf/job.properties]
     ctx: local_file
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --files "$CONF_FILE" "$APP_PY"
@@ -398,11 +398,11 @@ templates:
   - the cluster is missing pandas, bring my own env
   vars:
   - name: VENV_ARCHIVE
-    default: pyspark_venv.tar.gz
+    default: <venv-archive>
     samples: [env.tar.gz, conda_env.tar.gz]
     ctx: local_file
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode cluster --archives "$VENV_ARCHIVE#environment" --conf spark.pyspark.python=./environment/bin/python "$APP_PY"
@@ -423,11 +423,11 @@ templates:
   - keep job settings out of the command
   vars:
   - name: PROPS
-    default: job.conf
+    default: <props>
     samples: [conf/prod.conf, spark-etl.properties]
     ctx: local_file
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --properties-file "$PROPS" "$APP_PY"
@@ -454,7 +454,7 @@ templates:
     default: '2'
     samples: ['4', '5', '8']
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.executor.memory="$EXEC_MEM" --conf spark.executor.cores="$EXEC_CORES" "$APP_PY"
@@ -477,7 +477,7 @@ templates:
     default: 2g
     samples: [1g, 4g]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.executor.memoryOverhead="$OVERHEAD" "$APP_PY"
@@ -504,7 +504,7 @@ templates:
     default: '50'
     samples: ['20', '100']
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.dynamicAllocation.minExecutors="$MIN" --conf spark.dynamicAllocation.maxExecutors="$MAX" "$APP_PY"
@@ -528,7 +528,7 @@ templates:
     default: '400'
     samples: ['64', '200', '2000']
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.sql.shuffle.partitions="$N" "$APP_PY"
@@ -549,7 +549,7 @@ templates:
   - one skewed key slows the join
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.sql.adaptive.enabled=true --conf spark.sql.adaptive.coalescePartitions.enabled=true --conf spark.sql.adaptive.skewJoin.enabled=true "$APP_PY"
@@ -573,7 +573,7 @@ templates:
     default: <bucket>
     samples: [my-data-lake, acme-spark-logs, analytics-dev]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --conf spark.eventLog.enabled=true --conf spark.eventLog.dir="s3a://$BUCKET/spark-events" "$APP_PY"
@@ -594,7 +594,7 @@ templates:
   - watch driver output in my terminal
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode client "$APP_PY"
@@ -614,13 +614,13 @@ templates:
   - the nightly job shouldn't depend on my session
   vars:
   - name: NAME
-    default: daily-orders
+    default: <name>
     samples: [events-etl, sessionize-clicks, backfill-2026-11]
   - name: QUEUE
     default: default
     samples: [etl, adhoc, prod]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode cluster --name "$NAME" --queue "$QUEUE" "$APP_PY"
@@ -650,7 +650,7 @@ templates:
     default: 4g
     samples: [2g, 8g, 16g]
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode cluster --num-executors "$NUM_EXEC" --executor-cores "$EXEC_CORES" --executor-memory "$EXEC_MEM" --driver-memory 4g "$APP_PY"
@@ -671,10 +671,10 @@ templates:
   - deploy the scala etl to the cluster
   vars:
   - name: CLASS
-    default: com.example.etl.Main
+    default: <class>
     samples: [com.example.OrdersJob, org.example.DailyAggregates]
   - name: JAR
-    default: target/scala-2.13/etl-assembly-1.0.jar
+    default: <jar>
     samples: [build/libs/orders-job-all.jar, jobs/spark-etl.jar]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode cluster --class "$CLASS" "$JAR"
@@ -695,7 +695,7 @@ templates:
   - a retry would double write the output
   vars:
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master yarn --deploy-mode cluster --conf spark.yarn.maxAppAttempts=1 "$APP_PY"
@@ -842,13 +842,13 @@ templates:
   - move the job to the k8s cluster
   vars:
   - name: K8S_API
-    default: k8s://https://k8s-api.example.com:6443
+    default: <k8s-api>
     samples: ['k8s://https://10.0.0.1:443', 'k8s://https://127.0.0.1:6443']
   - name: IMAGE
-    default: apache/spark:4.0.1
+    default: <image>
     samples: ['example.com/data/spark-py:1.4.0', 'registry.example.com/spark:4.0.1-python3']
   - name: APP
-    default: local:///opt/spark/work-dir/app.py
+    default: <app>
     samples: ['local:///opt/app/jobs/etl.py', 's3a://my-bucket/jobs/main.py']
   body: spark-submit --master "$K8S_API" --deploy-mode cluster --name spark-job --conf spark.kubernetes.container.image="$IMAGE" "$APP"
   destructive: false
@@ -868,17 +868,17 @@ templates:
   - our spark jobs must run in their own namespace
   vars:
   - name: K8S_API
-    default: k8s://https://k8s-api.example.com:6443
+    default: <k8s-api>
     samples: ['k8s://https://10.0.0.1:443', 'k8s://https://127.0.0.1:6443']
   - name: NAMESPACE
-    default: spark
+    default: <namespace>
     samples: [data-eng, spark-jobs, default]
     ctx: k8s_namespace
   - name: IMAGE
-    default: apache/spark:4.0.1
+    default: <image>
     samples: ['example.com/data/spark-py:1.4.0', 'registry.example.com/spark:4.0.1-python3']
   - name: APP
-    default: local:///opt/spark/work-dir/app.py
+    default: <app>
     samples: ['local:///opt/app/jobs/etl.py']
   body: spark-submit --master "$K8S_API" --deploy-mode cluster --conf spark.kubernetes.namespace="$NAMESPACE" --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark --conf spark.kubernetes.container.image="$IMAGE" "$APP"
   destructive: false
@@ -898,14 +898,14 @@ templates:
   - check the kubernetes spark job
   vars:
   - name: NAMESPACE
-    default: spark
+    default: <namespace>
     samples: [data-eng, spark-jobs, default]
     ctx: k8s_namespace
   - name: DRIVER_POD
-    default: spark-job-driver
+    default: <driver-pod>
     samples: [daily-orders-1764000000000-driver]
   - name: K8S_API
-    default: k8s://https://k8s-api.example.com:6443
+    default: <k8s-api>
     samples: ['k8s://https://10.0.0.1:443', 'k8s://https://127.0.0.1:6443']
   body: spark-submit --status "$NAMESPACE:$DRIVER_POD" --master "$K8S_API"
   destructive: false
@@ -926,14 +926,14 @@ templates:
   - spark-submit --kill, not kubectl delete
   vars:
   - name: NAMESPACE
-    default: spark
+    default: <namespace>
     samples: [data-eng, spark-jobs, default]
     ctx: k8s_namespace
   - name: DRIVER_POD
-    default: spark-job-driver
+    default: <driver-pod>
     samples: [daily-orders-1764000000000-driver]
   - name: K8S_API
-    default: k8s://https://k8s-api.example.com:6443
+    default: <k8s-api>
     samples: ['k8s://https://10.0.0.1:443', 'k8s://https://127.0.0.1:6443']
   body: spark-submit --kill "$NAMESPACE:$DRIVER_POD" --master "$K8S_API"
   destructive: true
@@ -953,13 +953,13 @@ templates:
   - cap the job's cores on the shared cluster
   vars:
   - name: MASTER_URL
-    default: spark://spark-master.example.com:7077
+    default: <master-url>
     samples: ['spark://10.0.0.5:7077', 'spark://localhost:7077']
   - name: TOTAL_CORES
     default: '16'
     samples: ['8', '32']
   - name: APP_PY
-    default: app.py
+    default: <app-py>
     samples: [jobs/daily_orders.py, etl/load_events.py, main.py]
     ctx: local_file
   body: spark-submit --master "$MASTER_URL" --total-executor-cores "$TOTAL_CORES" "$APP_PY"
@@ -979,13 +979,13 @@ templates:
   - the streaming job must survive driver crashes
   vars:
   - name: MASTER_URL
-    default: spark://spark-master.example.com:7077
+    default: <master-url>
     samples: ['spark://10.0.0.5:7077', 'spark://localhost:7077']
   - name: CLASS
-    default: com.example.etl.Main
+    default: <class>
     samples: [com.example.OrdersJob, org.example.DailyAggregates]
   - name: JAR
-    default: target/scala-2.13/etl-assembly-1.0.jar
+    default: <jar>
     samples: [build/libs/orders-job-all.jar, jobs/spark-etl.jar]
     ctx: local_file
   body: spark-submit --master "$MASTER_URL" --deploy-mode cluster --supervise --class "$CLASS" "$JAR"
@@ -1006,7 +1006,7 @@ templates:
   - add this machine to the spark cluster
   vars:
   - name: MASTER_URL
-    default: spark://spark-master.example.com:7077
+    default: <master-url>
     samples: ['spark://10.0.0.5:7077', 'spark://localhost:7077']
   body: spark-class org.apache.spark.deploy.worker.Worker "$MASTER_URL"
   destructive: false
@@ -1026,7 +1026,7 @@ templates:
   - quick count from the hive metastore
   vars:
   - name: QUERY
-    default: SELECT count(*) FROM orders
+    default: <query>
     samples: [SHOW TABLES, SELECT * FROM events LIMIT 10, DESCRIBE TABLE sales]
   body: spark-sql -e "$QUERY"
   destructive: false
@@ -1049,7 +1049,7 @@ templates:
     default: '200'
     samples: ['64', '400']
   - name: SQL_FILE
-    default: transform.sql
+    default: <sql-file>
     samples: [queries/daily_agg.sql, build_marts.sql]
     ctx: local_file
   body: spark-sql --conf spark.sql.shuffle.partitions="$N" -f "$SQL_FILE"
@@ -1070,10 +1070,10 @@ templates:
   - rerun the daily sql for {RUN_DATE}
   vars:
   - name: RUN_DATE
-    default: '2026-11-25'
+    default: <run-date>
     samples: ['2026-01-01', '2026-06-30']
   - name: SQL_FILE
-    default: daily.sql
+    default: <sql-file>
     samples: [queries/backfill.sql]
     ctx: local_file
   body: spark-sql --hivevar run_date="$RUN_DATE" -f "$SQL_FILE"
@@ -1094,7 +1094,7 @@ templates:
   - the log noise hides the query results
   vars:
   - name: QUERY
-    default: SELECT * FROM orders
+    default: <query>
     samples: [SELECT * FROM events, SHOW DATABASES]
   body: spark-sql -S -e "$QUERY" | head -20
   destructive: false
@@ -1204,7 +1204,7 @@ templates:
   - test my udf jar interactively
   vars:
   - name: JARS
-    default: target/scala-2.13/mylib_2.13-0.1.jar
+    default: <jars>
     samples: [postgresql-42.7.4.jar]
     ctx: local_file
   body: spark-shell --jars "$JARS"
@@ -1275,6 +1275,7 @@ templates:
   vars:
   - name: REMOTE
     default: sc://localhost:15002
+    keep_default: true
     samples: ['sc://spark-connect.example.com:15002', 'sc://10.0.0.8:15002']
   body: pyspark --remote "$REMOTE"
   destructive: false

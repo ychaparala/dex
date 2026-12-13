@@ -62,7 +62,7 @@ templates:
       - i need {FILE} indented and colored
       - pretty print, don't change any values
     vars:
-      - {name: FILE, default: data.json, samples: [response.json, config.json, orders.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [response.json, config.json, orders.json], ctx: local_file}
     body: jq . "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -78,13 +78,13 @@ templates:
       - what is the {FIELD} value in {FILE}?
       - i need the raw {FIELD} from a json object
       - one field as plain text, not quoted json
-      - grab the name out of an api response for a script
+      - grab the {FIELD} out of an api response for a script
       - print {FIELD} from {FILE} with jq's raw output
       - follow the path .{FIELD} in {FILE} and print the value
       - jq -r on the dotted path {FIELD}
     vars:
-      - {name: FIELD, default: name, samples: [name, version, db.host, metadata.owner]}
-      - {name: FILE, default: data.json, samples: [config.json, manifest.json, package.json], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [name, version, db.host, metadata.owner]}
+      - {name: FILE, default: <file>, samples: [config.json, manifest.json, package.json], ctx: local_file}
     body: jq -r ".$FIELD" "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -104,8 +104,8 @@ templates:
       - iterate the array in {FILE} and print each {FIELD}
       - jq array iterator .[].{FIELD} as raw text
     vars:
-      - {name: FIELD, default: id, samples: [id, name, email, order_id]}
-      - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [id, name, email, order_id]}
+      - {name: FILE, default: <file>, samples: [orders.json, users.json], ctx: local_file}
     body: jq -r ".[].$FIELD" "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -116,17 +116,17 @@ templates:
     intents:
       - keep only objects in {FILE} where {FIELD} is {VALUE}
       - filter a json array by a field value
-      - find records with status failed
+      - find records with {FIELD} {VALUE}
       - jq select where field equals a string
       - jq select {FIELD} == {VALUE}
       - which records in {FILE} have {FIELD} equal to {VALUE}?
       - i need the objects where {FIELD} is {VALUE}
       - filter by a string match, not a number
-      - show only the failed jobs from the api dump
+      - show only the {VALUE} jobs from the api dump
     vars:
-      - {name: FIELD, default: status, samples: [status, country, state]}
-      - {name: VALUE, default: failed, samples: [failed, shipped, US, RUNNING]}
-      - {name: FILE, default: data.json, samples: [orders.json, runs.json], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [status, country, state]}
+      - {name: VALUE, default: <value>, samples: [failed, shipped, US, RUNNING]}
+      - {name: FILE, default: <file>, samples: [orders.json, runs.json], ctx: local_file}
     body: jq --arg v "$VALUE" ".[] | select(.$FIELD == \$v)" "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -145,9 +145,9 @@ templates:
       - numeric filter, not a string match
       - find the big orders in the json export
     vars:
-      - {name: FIELD, default: amount, samples: [amount, duration, rows]}
+      - {name: FIELD, default: <field>, samples: [amount, duration, rows]}
       - {name: MIN, default: "100", samples: ["0", "1000", "3600"]}
-      - {name: FILE, default: data.json, samples: [orders.json, runs.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.json, runs.json], ctx: local_file}
     body: jq -r ".[] | select(.$FIELD > $MIN) | .id" "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -166,7 +166,7 @@ templates:
       - keep a few keys, don't delete one
       - shrink the api response before sharing it
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, export.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.json, export.json], ctx: local_file}
     body: jq 'map({id, name, amount})' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -184,7 +184,7 @@ templates:
       - count the elements, don't print them
       - check the api returned the full page of results
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, response.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.json, response.json], ctx: local_file}
     body: jq 'length' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -203,7 +203,7 @@ templates:
       - key names only, not values
       - learn the shape of an unfamiliar json file
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, events.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.json, events.json], ctx: local_file}
     body: jq -c '.[0] | keys' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -221,7 +221,7 @@ templates:
       - all paths, not just top level keys
       - map out a deeply nested config before editing it
     vars:
-      - {name: FILE, default: config.json, samples: [config.json, values.json, settings.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [config.json, values.json, settings.json], ctx: local_file}
     body: jq -r 'paths(scalars) | map(tostring) | join(".")' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -240,8 +240,8 @@ templates:
       - write csv rows with id, name and amount, not ndjson
       - make a spreadsheet-friendly file from the api json
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
-      - {name: OUT_FILE, default: out.csv, samples: [orders.csv, users.csv]}
+      - {name: FILE, default: <file>, samples: [orders.json, users.json], ctx: local_file}
+      - {name: OUT_FILE, default: <out-file>, samples: [orders.csv, users.csv]}
     body: jq -r '.[] | [.id, .name, .amount] | @csv' "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -260,7 +260,7 @@ templates:
       - remove whitespace, don't change the structure
       - squash pretty-printed json down to a single line
     vars:
-      - {name: FILE, default: data.json, samples: [config.json, payload.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [config.json, payload.json], ctx: local_file}
     body: jq -c . "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -279,8 +279,8 @@ templates:
       - one record per line into a file, the opposite of slurp
       - prep a json array for a bulk load that wants jsonl
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, export.json], ctx: local_file}
-      - {name: OUT_FILE, default: out.ndjson, samples: [orders.ndjson, export.jsonl]}
+      - {name: FILE, default: <file>, samples: [orders.json, export.json], ctx: local_file}
+      - {name: OUT_FILE, default: <out-file>, samples: [orders.ndjson, export.jsonl]}
     body: jq -c '.[]' "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -299,7 +299,7 @@ templates:
       - slurp lines into an array, the opposite of exploding a list
       - read a jsonl log as one json document
     vars:
-      - {name: FILE, default: events.ndjson, samples: [events.ndjson, logs.jsonl], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [events.ndjson, logs.jsonl], ctx: local_file}
     body: jq -s . "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -317,7 +317,7 @@ templates:
       - filter line by line, don't slurp the file
       - pull the errors out of last night's json logs
     vars:
-      - {name: FILE, default: events.ndjson, samples: [app.ndjson, events.jsonl], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [app.ndjson, events.jsonl], ctx: local_file}
     body: jq -c 'select(.level == "ERROR")' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -327,17 +327,17 @@ templates:
     group: aggregate
     intents:
       - count ndjson records by {FIELD}
-      - group events by status and count them
+      - group events by {FIELD} and count them
       - how many rows per value of a field, with jq
       - jq group_by and length
       - jq group_by {FIELD} count
       - how many records are there per {FIELD} in {FILE}?
       - i need counts grouped by {FIELD}
       - counts per value, not a total
-      - see how events split by status
+      - see how events split by {FIELD}
     vars:
-      - {name: FIELD, default: status, samples: [status, level, country]}
-      - {name: FILE, default: events.ndjson, samples: [events.ndjson, orders.jsonl], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [status, level, country]}
+      - {name: FILE, default: <file>, samples: [events.ndjson, orders.jsonl], ctx: local_file}
     body: 'jq -s "group_by(.$FIELD) | map({key: .[0].$FIELD, count: length})" "$FILE"'
     destructive: false
     source: https://jqlang.org/manual/
@@ -347,7 +347,7 @@ templates:
     group: aggregate
     intents:
       - sum the {FIELD} field across the array in {FILE}
-      - total amount from a json list
+      - total {FIELD} from a json list
       - add up a numeric field with jq
       - what's the total of all amounts
       - jq add {FIELD}
@@ -356,8 +356,8 @@ templates:
       - one total, not a per group count
       - add up all order amounts in the export
     vars:
-      - {name: FIELD, default: amount, samples: [amount, bytes, rows]}
-      - {name: FILE, default: data.json, samples: [orders.json, usage.json], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [amount, bytes, rows]}
+      - {name: FILE, default: <file>, samples: [orders.json, usage.json], ctx: local_file}
     body: jq "[.[].$FIELD] | add" "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -376,8 +376,8 @@ templates:
       - frequency of values, not their sum
       - see which countries most customers come from
     vars:
-      - {name: FIELD, default: country, samples: [country, status, event_type]}
-      - {name: FILE, default: data.json, samples: [orders.json, users.json], ctx: local_file}
+      - {name: FIELD, default: <field>, samples: [country, status, event_type]}
+      - {name: FILE, default: <file>, samples: [orders.json, users.json], ctx: local_file}
     body: jq -r ".[].$FIELD" "$FILE" | sort | uniq -c | sort -rn | head
     destructive: false
     source: https://jqlang.org/manual/
@@ -396,7 +396,7 @@ templates:
       - newest first, not oldest
       - check the last few records the job wrote
     vars:
-      - {name: FILE, default: data.json, samples: [orders.json, runs.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.json, runs.json], ctx: local_file}
     body: jq 'sort_by(.created_at) | reverse | .[:5]' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -416,8 +416,8 @@ templates:
       - bump the config version before release
     vars:
       - {name: VALUE, default: "2.0", samples: ["1.4.0", "2026.03.15"]}
-      - {name: FILE, default: config.json, samples: [config.json, package.json], ctx: local_file}
-      - {name: OUT_FILE, default: config.new.json, samples: [config.new.json, package.tmp.json]}
+      - {name: FILE, default: <file>, samples: [config.json, package.json], ctx: local_file}
+      - {name: OUT_FILE, default: <out-file>, samples: [config.new.json, package.tmp.json]}
     body: jq --arg v "$VALUE" '.version = $v' "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -436,7 +436,7 @@ templates:
       - remove one key, don't change the others
       - share the config with support without the secret
     vars:
-      - {name: FILE, default: config.json, samples: [config.json, connection.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [config.json, connection.json], ctx: local_file}
     body: jq 'del(.password)' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -455,7 +455,7 @@ templates:
       - flat object to key=value, not csv
       - make an env file out of a json object
     vars:
-      - {name: FILE, default: config.json, samples: [settings.json, env.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [settings.json, env.json], ctx: local_file}
     body: jq -r 'to_entries[] | "\(.key)=\(.value)"' "$FILE"
     destructive: false
     source: https://jqlang.org/manual/
@@ -490,7 +490,7 @@ templates:
       - filter the pod json with jq, not a field selector
       - find broken pods after the deploy
     vars:
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o json | jq -r '.items[] | select(.status.phase != "Running") | .metadata.name'
     destructive: false
     source: https://jqlang.org/manual/

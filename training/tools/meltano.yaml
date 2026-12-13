@@ -93,7 +93,7 @@ templates:
   - create a project, don't add plugins yet
   - kick off a new elt repo with meltano
   vars:
-  - {name: PROJECT, default: my-meltano-project, samples: [elt-pipelines, github-to-postgres]}
+  - {name: PROJECT, default: <project>, samples: [elt-pipelines, github-to-postgres]}
   body: meltano init "$PROJECT"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/initialize.py
@@ -112,7 +112,7 @@ templates:
   - start pulling data from github with meltano
   - plug {TAP} into my meltano project as a source
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano add "$TAP"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/add.py
@@ -132,7 +132,7 @@ templates:
   - plug {TARGET} into my meltano project as the destination
   - register a new loader plugin with meltano, not a database command
   vars:
-  - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
+  - {name: TARGET, default: <target>, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano add "$TARGET"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/add.py
@@ -166,7 +166,7 @@ templates:
   - list available settings, change nothing
   - find the setting name for the api token
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config list "$TAP"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/config.py
@@ -183,9 +183,9 @@ templates:
   - set one setting, don't print the config
   - point the tap at a new start date
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
-  - {name: SETTING, default: start_date, samples: [repositories, batch_size]}
-  - {name: VALUE, default: '2025-01-01T00:00:00Z', samples: ['["myorg/myrepo"]', '1000']}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: SETTING, default: <setting>, samples: [repositories, batch_size]}
+  - {name: VALUE, default: <value>, samples: ['["myorg/myrepo"]', '1000']}
   body: meltano config set "$TAP" "$SETTING" "$VALUE"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/config.py
@@ -202,7 +202,7 @@ templates:
   - print the effective config, not the list of options
   - check which values come from env vars
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config print "$TAP"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/config.py
@@ -219,7 +219,7 @@ templates:
   - test the connection, don't run a sync
   - verify the extractor config before scheduling it
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano config test "$TAP"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/config.py
@@ -237,7 +237,7 @@ templates:
   - list selections, change nothing
   - before syncing, check what tables the tap will pull
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano select "$TAP" --list --all
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/select_entities.py
@@ -253,10 +253,10 @@ templates:
   - how do i extract only {STREAM} from {TAP}?
   - i need {STREAM} selected with all its fields
   - select one stream, don't list them
-  - we only care about commits, limit the tap to that stream
+  - we only care about {STREAM}, limit the tap to that stream
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
-  - {name: STREAM, default: commits, samples: [issues, public-orders, customers]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: STREAM, default: <stream>, samples: [commits, issues, public-orders, customers]}
   body: meltano select "$TAP" "$STREAM" "*"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/select_entities.py
@@ -273,8 +273,8 @@ templates:
   - i need the {TAP} data loaded into {TARGET}
   - load the latest github data into postgres
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
-  - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TARGET, default: <target>, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano run "$TAP" "$TARGET"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/run.py
@@ -290,8 +290,8 @@ templates:
   - i need a full reload of {TAP} into {TARGET}
   - the target table got truncated, re-extract all history
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
-  - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TARGET, default: <target>, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano run --full-refresh "$TAP" "$TARGET"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/run.py
@@ -300,7 +300,7 @@ templates:
   group: run
   intents:
   - run {TAP} to {TARGET} in environment {MELTANO_ENV}
-  - meltano run against prod
+  - meltano run against {MELTANO_ENV}
   - run a pipeline in a specific meltano environment
   - use the {MELTANO_ENV} environment for this sync
   - meltano --environment {MELTANO_ENV} run
@@ -309,9 +309,9 @@ templates:
   - named environment, not the default one
   - push the pipeline against production config
   vars:
-  - {name: MELTANO_ENV, default: prod, samples: [dev, staging]}
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
-  - {name: TARGET, default: target-postgres, samples: [target-snowflake, target-jsonl, target-duckdb]}
+  - {name: MELTANO_ENV, default: <meltano-env>, samples: [prod, dev, staging]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TARGET, default: <target>, samples: [target-snowflake, target-jsonl, target-duckdb]}
   body: meltano --environment "$MELTANO_ENV" run "$TAP" "$TARGET"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/run.py
@@ -329,7 +329,7 @@ templates:
   - dump the catalog, don't run a sync
   - see what schema the tap reports for each stream
   vars:
-  - {name: TAP, default: tap-github, samples: [tap-postgres, tap-salesforce, tap-stripe]}
+  - {name: TAP, default: <tap>, samples: [tap-postgres, tap-salesforce, tap-stripe]}
   body: meltano invoke --dump catalog "$TAP" > catalog.json
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/invoke.py
@@ -363,7 +363,7 @@ templates:
   - show one state, not the list
   - check where the incremental sync will resume
   vars:
-  - {name: STATE_ID, default: 'dev:tap-github-to-target-postgres', samples: ['prod:tap-postgres-to-target-snowflake', 'staging:tap-stripe-to-target-duckdb']}
+  - {name: STATE_ID, default: <state-id>, samples: ['prod:tap-postgres-to-target-snowflake', 'staging:tap-stripe-to-target-duckdb']}
   body: meltano state get "$STATE_ID"
   destructive: false
   source: https://github.com/meltano/meltano/blob/main/src/meltano/cli/state.py

@@ -103,7 +103,7 @@ templates:
       - change the namespace, not the cluster
       - i keep forgetting -n, set a default
     vars:
-      - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl config set-context --current --namespace="$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -122,7 +122,7 @@ templates:
       - i need pods with their nodes and ips
       - every pod, not only broken ones
     vars:
-      - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o wide
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -141,7 +141,7 @@ templates:
       - only unhealthy pods, not all
       - something is down, find the broken pods
     vars:
-      - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" --field-selector=status.phase!=Running
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -159,7 +159,7 @@ templates:
       - i need pod names one per line
       - loop over pods in a script
     vars:
-      - {name: NAMESPACE, default: default, samples: [data, airflow], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, airflow], ctx: k8s_namespace}
     body: kubectl get pods -n "$NAMESPACE" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/jsonpath.md
@@ -178,7 +178,7 @@ templates:
       - events for the namespace, not one pod
       - pods won't schedule, check the events
     vars:
-      - {name: NAMESPACE, default: default, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl get events -n "$NAMESPACE" --sort-by=.metadata.creationTimestamp
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -199,7 +199,7 @@ templates:
       - describe the pod that keeps failing
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, spark-pi-driver, kafka-0]}
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, spark-jobs, data], ctx: k8s_namespace}
     body: kubectl describe pod "$POD" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -219,7 +219,7 @@ templates:
       - watch the job pod while it runs
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, spark-pi-driver]}
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, spark-jobs], ctx: k8s_namespace}
     body: kubectl logs -f --tail=100 "$POD" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -239,7 +239,7 @@ templates:
       - the pod restarted, see the crash output
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, kafka-connect-5f7d9c-abcde]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl logs "$POD" -n "$NAMESPACE" --previous
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -260,7 +260,7 @@ templates:
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, airflow-scheduler-7c9d8f6b5-x2k4j]}
       - {name: CONTAINER, default: <container>, samples: [worker, git-sync, scheduler]}
-      - {name: NAMESPACE, default: default, samples: [airflow], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow], ctx: k8s_namespace}
     body: kubectl logs "$POD" -c "$CONTAINER" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -280,7 +280,7 @@ templates:
       - find the stack trace in a noisy pod
     vars:
       - {name: POD, default: <pod-name>, samples: [spark-pi-driver, airflow-worker-0]}
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, airflow], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, airflow], ctx: k8s_namespace}
     body: kubectl logs "$POD" -n "$NAMESPACE" | grep -iE 'error|exception' | tail -n 50
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -300,7 +300,7 @@ templates:
       - look at the mounted config inside the pod
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-7c9d8f6b5-x2k4j, postgres-0]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl exec -it "$POD" -n "$NAMESPACE" -- /bin/bash
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -320,7 +320,7 @@ templates:
       - check which dags the k8s scheduler loaded
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-scheduler-0, airflow-scheduler-7c9d8f6b5-x2k4j]}
-      - {name: NAMESPACE, default: airflow, samples: [airflow, orchestration], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, orchestration], ctx: k8s_namespace}
     body: kubectl exec -n "$NAMESPACE" "$POD" -- airflow dags list
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -338,8 +338,8 @@ templates:
       - forward the airflow service, not the spark ui
       - reach the cluster's airflow from my laptop
     vars:
-      - {name: SERVICE, default: airflow-api-server, samples: [airflow-api-server, airflow-webserver]}
-      - {name: NAMESPACE, default: airflow, samples: [airflow, orchestration], ctx: k8s_namespace}
+      - {name: SERVICE, default: <service>, samples: [airflow-api-server, airflow-webserver]}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, orchestration], ctx: k8s_namespace}
     body: kubectl port-forward "svc/$SERVICE" 8080:8080 -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -359,7 +359,7 @@ templates:
       - debug a slow spark job running on k8s
     vars:
       - {name: POD, default: <pod-name>, samples: [spark-pi-driver, daily-sales-driver]}
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, data], ctx: k8s_namespace}
     body: kubectl port-forward "$POD" 4040:4040 -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -378,8 +378,8 @@ templates:
       - apply for real, not a diff
       - roll out the new config map
     vars:
-      - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, spark-app.yaml, k8s/], ctx: local_file}
-      - {name: NAMESPACE, default: default, samples: [data, spark-jobs], ctx: k8s_namespace}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, spark-app.yaml, k8s/], ctx: local_file}
+      - {name: NAMESPACE, default: <namespace>, samples: [data, spark-jobs], ctx: k8s_namespace}
     body: kubectl apply -f "$FILE" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -398,7 +398,7 @@ templates:
       - preview only, change nothing
       - review the change before applying it
     vars:
-      - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, values-rendered.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, values-rendered.yaml], ctx: local_file}
     body: kubectl diff -f "$FILE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/generated/kubectl_diff/_index.md
@@ -416,7 +416,7 @@ templates:
       - i need the manifest's resources deleted
       - delete by file, not one pod
     vars:
-      - {name: FILE, default: manifest.yaml, samples: [deployment.yaml, spark-app.yaml], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, spark-app.yaml], ctx: local_file}
     body: kubectl delete -f "$FILE"
     destructive: true
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -436,7 +436,7 @@ templates:
       - the pod hangs, kill it and let it come back
     vars:
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, kafka-connect-5f7d9c-abcde]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl delete pod "$POD" -n "$NAMESPACE"
     destructive: true
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -456,7 +456,7 @@ templates:
       - pick up the new secret by bouncing the pods
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-scheduler, kafka-connect, trino-worker]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl rollout restart "deployment/$DEPLOYMENT" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -476,7 +476,7 @@ templates:
       - block the deploy script until pods are up
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-scheduler, kafka-connect]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl rollout status "deployment/$DEPLOYMENT" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -497,7 +497,7 @@ templates:
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-worker, trino-worker, kafka-connect]}
       - {name: REPLICAS, default: "3", samples: ["2", "5"]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -519,7 +519,7 @@ templates:
     vars:
       - {name: DEPLOYMENT, default: <deployment>, samples: [airflow-worker, trino-worker, kafka-connect]}
       - {name: REPLICAS, default: "0"}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS" -n "$NAMESPACE"
     destructive: true
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -538,7 +538,7 @@ templates:
       - usage numbers, not pod status
       - the node is under pressure, find the hungry pods
     vars:
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, airflow], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, airflow], ctx: k8s_namespace}
     body: kubectl top pod -n "$NAMESPACE" --sort-by=memory
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -559,10 +559,10 @@ templates:
       - pull a file off a pod with kubectl cp, not kubectl logs
       - the file lives inside the container, copy it to my laptop
     vars:
-      - {name: NAMESPACE, default: default, samples: [airflow, spark-jobs], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, spark-jobs], ctx: k8s_namespace}
       - {name: POD, default: <pod-name>, samples: [airflow-worker-0, spark-pi-driver]}
-      - {name: REMOTE_PATH, default: /tmp/output.csv, samples: [/opt/airflow/logs/scheduler/latest.log, /tmp/result.parquet]}
-      - {name: LOCAL_PATH, default: ./output.csv, samples: [./scheduler.log, ./result.parquet]}
+      - {name: REMOTE_PATH, default: <remote-path>, samples: [/opt/airflow/logs/scheduler/latest.log, /tmp/result.parquet]}
+      - {name: LOCAL_PATH, default: <local-path>, samples: [./scheduler.log, ./result.parquet]}
     body: kubectl cp "$NAMESPACE/$POD:$REMOTE_PATH" "$LOCAL_PATH"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -581,10 +581,10 @@ templates:
       - copy into the pod, not out
       - give the pod a test input file
     vars:
-      - {name: LOCAL_PATH, default: ./data.csv, samples: [./seed.sql, ./dags/new_dag.py]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: LOCAL_PATH, default: <local-path>, samples: [./seed.sql, ./dags/new_dag.py]}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
       - {name: POD, default: <pod-name>, samples: [postgres-0, airflow-scheduler-0]}
-      - {name: REMOTE_PATH, default: /tmp/data.csv, samples: [/tmp/seed.sql, /opt/airflow/dags/new_dag.py]}
+      - {name: REMOTE_PATH, default: <remote-path>, samples: [/tmp/seed.sql, /opt/airflow/dags/new_dag.py]}
     body: kubectl cp "$LOCAL_PATH" "$NAMESPACE/$POD:$REMOTE_PATH"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/quick-reference.md
@@ -604,7 +604,7 @@ templates:
       - move the db password out of the manifest
     vars:
       - {name: SECRET, default: <secret-name>, samples: [postgres-credentials, snowflake-creds]}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl create secret generic "$SECRET" -n "$NAMESPACE" --from-literal=username=etl_user --from-literal=password="$DB_PASSWORD"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_secret_generic.md
@@ -623,8 +623,8 @@ templates:
       - mount the gcp key in the pod through a secret
     vars:
       - {name: SECRET, default: <secret-name>, samples: [gcp-sa-key, kafka-client-certs]}
-      - {name: FILE, default: key.json, samples: [sa-key.json, client.keystore.jks], ctx: local_file}
-      - {name: NAMESPACE, default: default, samples: [airflow, data], ctx: k8s_namespace}
+      - {name: FILE, default: <file>, samples: [sa-key.json, client.keystore.jks], ctx: local_file}
+      - {name: NAMESPACE, default: <namespace>, samples: [airflow, data], ctx: k8s_namespace}
     body: kubectl create secret generic "$SECRET" --from-file="$FILE" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubernetes/website/blob/main/content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_secret_generic.md
@@ -643,7 +643,7 @@ templates:
       - spark operator apps, not plain pods
       - check last night's spark operator jobs
     vars:
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, data], ctx: k8s_namespace}
     body: kubectl get sparkapplications -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubeflow/spark-operator/blob/master/README.md
@@ -662,7 +662,7 @@ templates:
       - the spark operator job errored, see why
     vars:
       - {name: APP, default: <spark-app>, samples: [spark-pi, daily-sales-etl]}
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, data], ctx: k8s_namespace}
     body: kubectl describe sparkapplication "$APP" -n "$NAMESPACE"
     destructive: false
     source: https://github.com/kubeflow/spark-operator/blob/master/README.md
@@ -683,7 +683,7 @@ templates:
       - "kubectl, not spark-submit: delete the operator's sparkapplication object"
     vars:
       - {name: APP, default: <spark-app>, samples: [spark-pi, daily-sales-etl]}
-      - {name: NAMESPACE, default: default, samples: [spark-jobs, data], ctx: k8s_namespace}
+      - {name: NAMESPACE, default: <namespace>, samples: [spark-jobs, data], ctx: k8s_namespace}
     body: kubectl delete sparkapplication "$APP" -n "$NAMESPACE"
     destructive: true
     source: https://github.com/kubeflow/spark-operator/blob/master/README.md

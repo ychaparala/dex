@@ -1,7 +1,7 @@
 # Placeholders for values the request doesn't give
 
-Status: draft, revised after the design review (`review_log.md`, "Review of placeholder-defaults"). Needs the
-maintainer's approval before any code or data changes.
+Status: approved by the maintainer on 2026-12-13 and implemented for 0.3.0, after the design review (`review_log.md`,
+"Review of placeholder-defaults"). The pull request lists each template decided by hand.
 
 ## Problem
 

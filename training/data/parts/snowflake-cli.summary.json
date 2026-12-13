@@ -1,6 +1,6 @@
 {
  "templates": 27,
- "pairs": 268,
+ "pairs": 271,
  "dropped_templates": {
   "snowflake-cli.sql.csv": "snow-click on snowflake-cli 3.7.1: Invalid value for '--format': 'csv' is not one of 'table', 'json'."
  },
@@ -12,9 +12,9 @@
  ],
  "per_version_status": {
   "3.7.1": {
-   "ok": 139,
+   "ok": 268,
    "fail": 11,
-   "skipped": 8
+   "skipped": 3
   }
  }
 }

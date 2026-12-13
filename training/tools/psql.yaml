@@ -122,12 +122,14 @@ templates:
     - 10.0.0.12
   - name: PG_USER
     default: postgres
+    keep_default: true
     samples:
     - etl
     - readonly
     - app
   - name: PG_DB
     default: postgres
+    keep_default: true
     samples:
     - analytics
     - app
@@ -156,12 +158,14 @@ templates:
     - 10.0.0.12
   - name: PG_USER
     default: postgres
+    keep_default: true
     samples:
     - etl
     - readonly
     - app
   - name: PG_DB
     default: postgres
+    keep_default: true
     samples:
     - analytics
     - app
@@ -190,7 +194,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: QUERY
-    default: select count(*) from public.orders
+    default: <query>
     samples:
     - select now()
     - select * from pg_stat_activity limit 10
@@ -218,7 +222,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: QUERY
-    default: select count(*) from public.orders
+    default: <query>
     samples:
     - select max(updated_at) from public.users
   body: psql "$PG_URI" -At -c "$QUERY"
@@ -245,11 +249,11 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: QUERY
-    default: select * from public.orders limit 1000
+    default: <query>
     samples:
     - select id, email from public.users
   - name: OUT_FILE
-    default: out.csv
+    default: <out-file>
     samples:
     - orders.csv
   body: psql "$PG_URI" --csv -c "$QUERY" > "$OUT_FILE"
@@ -274,7 +278,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: FILE
-    default: migration.sql
+    default: <file>
     samples:
     - schema.sql
     - migrations/003_add_index.sql
@@ -324,7 +328,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
     - sales.invoices
@@ -352,6 +356,7 @@ templates:
     - 10.0.0.12
   - name: PG_USER
     default: postgres
+    keep_default: true
     samples:
     - etl
     - readonly
@@ -403,13 +408,13 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
     - sales.invoices
     - events
   - name: OUT_FILE
-    default: orders.csv
+    default: <out-file>
     samples:
     - users.csv
     - invoices.csv
@@ -436,13 +441,13 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
     - sales.invoices
     - events
   - name: FILE
-    default: orders.csv
+    default: <file>
     samples:
     - users.csv
     - seed/products.csv
@@ -471,7 +476,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: OUT_FILE
-    default: db.dump
+    default: <out-file>
     samples:
     - analytics_2025-06-30.dump
     - backup.dump
@@ -499,7 +504,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: OUT_FILE
-    default: schema.sql
+    default: <out-file>
     samples:
     - ddl.sql
   body: pg_dump --schema-only -d "$PG_URI" -f "$OUT_FILE"
@@ -520,7 +525,7 @@ templates:
   - save a copy of the orders table before a backfill
   vars:
   - name: TABLE
-    default: public.orders
+    default: <table>
     samples:
     - public.users
     - sales.invoices
@@ -532,7 +537,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: OUT_FILE
-    default: orders.dump
+    default: <out-file>
     samples:
     - users.dump
   body: pg_dump -Fc -t "$TABLE" -d "$PG_URI" -f "$OUT_FILE"
@@ -559,7 +564,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: DUMP_FILE
-    default: db.dump
+    default: <dump-file>
     samples:
     - backup.dump
     - analytics_2025-06-30.dump
@@ -595,7 +600,7 @@ templates:
     - postgresql://app@localhost/app_dev
     - postgres://readonly@10.0.0.12:5432/warehouse?sslmode=require
   - name: DUMP_FILE
-    default: db.dump
+    default: <dump-file>
     samples:
     - backup.dump
     ctx: local_file
@@ -616,7 +621,7 @@ templates:
   - check whether a backup includes a table
   vars:
   - name: DUMP_FILE
-    default: db.dump
+    default: <dump-file>
     samples:
     - backup.dump
     ctx: local_file

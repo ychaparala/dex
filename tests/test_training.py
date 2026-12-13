@@ -392,6 +392,28 @@ def test_template_vars_avoid_names_the_shell_uses() -> None:
                 assert not nl2sh.reserved_name(var["name"]), (template["id"], var["name"])
 
 
+@pytest.mark.parametrize(
+    ("var", "made_up"),
+    [
+        ({"name": "TOPIC", "default": "orders"}, True),
+        ({"name": "TOPIC", "default": "<topic>"}, False),
+        ({"name": "SCRIPT", "default": "s3://<bucket>/<script>"}, False),
+        ({"name": "LIMIT", "default": "20"}, False),
+        ({"name": "VERSION", "default": "3.1.0"}, False),
+        ({"name": "PROFILE", "default": "default"}, False),
+        ({"name": "URL", "default": "http://localhost:8080/api"}, False),
+        ({"name": "BOOTSTRAP", "default": "localhost:9092"}, False),
+        ({"name": "NAMESPACE", "default": "default"}, True),
+        ({"name": "NAMESPACE", "default": "<namespace>"}, False),
+        ({"name": "PG_USER", "default": "postgres", "keep_default": True}, False),
+        ({"name": "PG_USER", "default": "postgres", "keep_default": "yes"}, True),
+    ],
+)
+def test_made_up_default(var: dict[str, object], made_up: bool) -> None:
+    """Rule 3: a value the request doesn't give is a placeholder, unless conventional or kept."""
+    assert nl2sh.made_up_default(var) is made_up
+
+
 def test_every_tool_config_passes_lint() -> None:
     assert nl2sh.lint(nl2sh.load_tools()) == []
 
@@ -435,7 +457,7 @@ def test_lint_flags_a_body_that_expands_an_unset_name(monkeypatch: pytest.Monkey
     template = {
         "id": "psql.restore.x",
         "intents": ["restore a dump", "load a dump back", "replace the tables from a dump"],
-        "vars": [{"name": "FILE", "default": "db.dump"}],
+        "vars": [{"name": "FILE", "default": "<file>"}],
         "body": 'pg_restore --clean -d "$PG_URI" "$FILE"',
         "destructive": True,
     }
@@ -2762,7 +2784,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 10815/10815 answers" in capsys.readouterr().out
+    assert "accepts 11493/11493 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -2771,7 +2793,7 @@ def test_grammar_accepts_every_shipped_answer(
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 1876 + 40 and "dbt docs generate" in bare
+    assert len(bare) == 2096 + 40 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 

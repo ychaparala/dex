@@ -50,8 +50,8 @@ templates:
       - run my etl script on the emr cluster that's already up
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT, j-3UN6WX5RRO2AG]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py, s3://etl-artifacts/pyspark/load_orders.py]}
-      - {name: STEP_NAME, default: spark-step, samples: [daily-etl, sessionize, load-orders]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py, s3://etl-artifacts/pyspark/load_orders.py]}
+      - {name: STEP_NAME, default: <step-name>, samples: [daily-etl, sessionize, load-orders]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=$STEP_NAME,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -72,9 +72,9 @@ templates:
       - the cluster is in another account, submit the step with profile {PROFILE}
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT, j-3UN6WX5RRO2AG]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/dedupe.py]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/dedupe.py]}
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, etl], ctx: aws_profile}
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1, ap-southeast-2], ctx: aws_region}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1, ap-southeast-2], ctx: aws_region}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]" --profile "$PROFILE" --region "$REGION"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -95,7 +95,7 @@ templates:
       - the emr job ran out of memory, resubmit with bigger executors
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/aggregate.py, s3://analytics-code/spark/backfill.py]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/aggregate.py, s3://analytics-code/spark/backfill.py]}
       - {name: EXEC_MEM, default: 4g, samples: [8g, 16g, 2g]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,--conf,spark.executor.memory=$EXEC_MEM,$SCRIPT]"
     destructive: false
@@ -117,8 +117,8 @@ templates:
       - rerun the {RUN_DATE} partition as an emr step
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://etl-artifacts/pyspark/load_orders.py]}
-      - {name: RUN_DATE, default: 2025-01-01, samples: [2025-06-30, 2024-12-31, 2025-03-15]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://etl-artifacts/pyspark/load_orders.py]}
+      - {name: RUN_DATE, default: <run-date>, samples: [2025-06-30, 2024-12-31, 2025-03-15]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT,--date,$RUN_DATE]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -139,8 +139,8 @@ templates:
       - submit the compiled scala job to the emr cluster
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: MAIN_CLASS, default: com.example.Main, samples: [com.acme.etl.DailyJob, org.example.Sessionize]}
-      - {name: JAR, default: s3://<bucket>/jars/app.jar, samples: [s3://acme-data/jars/etl-assembly-1.4.jar, s3://etl-artifacts/jars/sessionize.jar]}
+      - {name: MAIN_CLASS, default: <main-class>, samples: [com.acme.etl.DailyJob, org.example.Sessionize]}
+      - {name: JAR, default: s3://<bucket>/<jar>, samples: [s3://acme-data/jars/etl-assembly-1.4.jar, s3://etl-artifacts/jars/sessionize.jar]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-jar,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,--class,$MAIN_CLASS,$JAR]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -161,8 +161,8 @@ templates:
       - use command-runner so the step runs spark-submit exactly
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
-      - {name: STEP_NAME, default: spark-submit, samples: [nightly-load, compaction]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
+      - {name: STEP_NAME, default: <step-name>, samples: [nightly-load, compaction]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=$STEP_NAME,Jar=command-runner.jar,ActionOnFailure=CONTINUE,Args=[spark-submit,--deploy-mode,cluster,$SCRIPT]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -183,7 +183,7 @@ templates:
       - run the hive ddl script from s3 on the cluster
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: SCRIPT, default: s3://<bucket>/hive/query.q, samples: [s3://acme-data/hive/daily_rollup.q, s3://analytics-code/hive/repair_partitions.hql]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/hive/daily_rollup.q, s3://analytics-code/hive/repair_partitions.hql]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Hive,Name=hive-step,ActionOnFailure=CONTINUE,Args=[-f,$SCRIPT]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -203,8 +203,8 @@ templates:
       - run a mapreduce jar on emr
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
-      - {name: JAR, default: s3://<bucket>/jars/app.jar, samples: [s3://acme-data/jars/wordcount.jar, s3://etl-artifacts/jars/ingest-2.1.jar]}
-      - {name: ARG, default: s3://<bucket>/input/, samples: [s3://acme-data/raw/2025/01/, s3://landing-zone/events/]}
+      - {name: JAR, default: s3://<bucket>/<jar>, samples: [s3://acme-data/jars/wordcount.jar, s3://etl-artifacts/jars/ingest-2.1.jar]}
+      - {name: ARG, default: s3://<bucket>/<input>/, samples: [s3://acme-data/raw/2025/01/, s3://landing-zone/events/]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=custom-jar,Jar=$JAR,ActionOnFailure=CONTINUE,Args=[$ARG]"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/steputils.py
@@ -225,8 +225,8 @@ templates:
       - run a setup shell script on the cluster as a step
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1], ctx: aws_region}
-      - {name: SCRIPT, default: s3://<bucket>/scripts/run.sh, samples: [s3://acme-data/scripts/install_deps.sh, s3://etl-artifacts/scripts/cleanup_tmp.sh]}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1], ctx: aws_region}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/scripts/install_deps.sh, s3://etl-artifacts/scripts/cleanup_tmp.sh]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=CUSTOM_JAR,Name=script,ActionOnFailure=CONTINUE,Jar=s3://$REGION.elasticmapreduce/libs/script-runner/script-runner.jar,Args=[$SCRIPT]"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/emr/add-steps.html
@@ -247,7 +247,7 @@ templates:
       - submit a batch of steps i wrote in a json file
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
-      - {name: FILE, default: steps.json, samples: [nightly_steps.json, conf/emr-steps.json], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [nightly_steps.json, conf/emr-steps.json], ctx: local_file}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "file://$FILE"
     destructive: false
     source: https://awscli.amazonaws.com/v2/documentation/api/latest/reference/emr/add-steps.html
@@ -267,7 +267,7 @@ templates:
       - submit the step and capture its id for a script
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
     body: aws emr add-steps --cluster-id "$CLUSTER_ID" --steps "Type=Spark,Name=spark-step,ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,$SCRIPT]" --query 'StepIds[0]' --output text
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/addsteps.py
@@ -308,7 +308,7 @@ templates:
       - see which steps are still running on the cluster
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: STATE, default: RUNNING, samples: [FAILED, PENDING, COMPLETED, CANCELLED]}
+      - {name: STATE, default: RUNNING, samples: [FAILED, PENDING, COMPLETED, CANCELLED], keep_default: true}
     body: aws emr list-steps --cluster-id "$CLUSTER_ID" --step-states "$STATE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr
@@ -328,7 +328,7 @@ templates:
       - find which steps broke on the emr cluster last night
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: STATE, default: FAILED}
+      - {name: STATE, default: FAILED, keep_default: true}
     body: aws emr list-steps --cluster-id "$CLUSTER_ID" --step-states "$STATE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr
@@ -486,7 +486,7 @@ templates:
       - i need the end of the step's stderr
       - stderr, not the log list
     vars:
-      - {name: LOG_URI, default: s3://<bucket>/emr-logs, samples: [s3://acme-logs/emr, s3://data-platform-logs/elasticmapreduce]}
+      - {name: LOG_URI, default: s3://<bucket>/<prefix>, samples: [s3://acme-logs/emr, s3://data-platform-logs/elasticmapreduce]}
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
       - {name: STEP_ID, default: <step-id>, samples: [s-2LFQ3XYZ8ABC1, s-1NV9KQ0TT7W2E]}
     body: aws s3 cp "$LOG_URI/$CLUSTER_ID/steps/$STEP_ID/stderr.gz" - | gunzip | tail -n 100
@@ -508,7 +508,7 @@ templates:
       - list logs, don't print them
       - find the controller log for a step
     vars:
-      - {name: LOG_URI, default: s3://<bucket>/emr-logs, samples: [s3://acme-logs/emr, s3://data-platform-logs/elasticmapreduce]}
+      - {name: LOG_URI, default: s3://<bucket>/<prefix>, samples: [s3://acme-logs/emr, s3://data-platform-logs/elasticmapreduce]}
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-3UN6WX5RRO2AG]}
       - {name: STEP_ID, default: <step-id>, samples: [s-2LFQ3XYZ8ABC1, s-3HD8PLM4QZX6R]}
     body: aws s3 ls "$LOG_URI/$CLUSTER_ID/steps/$STEP_ID/"
@@ -567,7 +567,7 @@ templates:
       - the {PROFILE} account may have clusters left on
     vars:
       - {name: PROFILE, default: default, samples: [data-prod, analytics-dev, etl], ctx: aws_profile}
-      - {name: REGION, default: us-east-1, samples: [us-west-2, eu-west-1, eu-central-1], ctx: aws_region}
+      - {name: REGION, default: <region>, samples: [us-west-2, eu-west-1, eu-central-1], ctx: aws_region}
     body: aws emr list-clusters --active --profile "$PROFILE" --region "$REGION"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/listclusters.py
@@ -586,7 +586,7 @@ templates:
       - terminated, not active
       - find the id of a cluster created after {SINCE} that has shut down
     vars:
-      - {name: SINCE, default: 2025-01-01T00:00:00, samples: [2025-06-01T00:00:00, 2024-11-15T00:00:00]}
+      - {name: SINCE, default: <since>, samples: [2025-06-01T00:00:00, 2024-11-15T00:00:00]}
     body: aws emr list-clusters --terminated --created-after "$SINCE" --query 'Clusters[].[Id,Name,Status.State]' --output table
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/listclusters.py
@@ -715,9 +715,9 @@ templates:
       - i need a long running spark cluster on emr
       - a plain cluster, no auto termination
     vars:
-      - {name: NAME, default: my-cluster, samples: [adhoc-spark, nightly-etl, backfill-2025]}
-      - {name: RELEASE, default: emr-7.5.0, samples: [emr-7.3.0, emr-6.15.0, emr-7.1.0]}
-      - {name: INSTANCE_TYPE, default: m5.xlarge, samples: [r5.2xlarge, m6g.xlarge, c5.4xlarge]}
+      - {name: NAME, default: <name>, samples: [adhoc-spark, nightly-etl, backfill-2025]}
+      - {name: RELEASE, default: emr-7.5.0, samples: [emr-7.3.0, emr-6.15.0, emr-7.1.0], keep_default: true}
+      - {name: INSTANCE_TYPE, default: <instance-type>, samples: [r5.2xlarge, m6g.xlarge, c5.4xlarge]}
       - {name: COUNT, default: "3", samples: ["2", "5", "10"]}
     body: aws emr create-cluster --name "$NAME" --release-label "$RELEASE" --applications Name=Spark Name=Hadoop --instance-type "$INSTANCE_TYPE" --instance-count "$COUNT" --use-default-roles
     destructive: false
@@ -737,8 +737,8 @@ templates:
       - idle shutdown, not a one step cluster
       - people forget to shut emr clusters down
     vars:
-      - {name: NAME, default: my-cluster, samples: [adhoc-spark, dev-sandbox]}
-      - {name: RELEASE, default: emr-7.5.0, samples: [emr-7.3.0, emr-6.15.0]}
+      - {name: NAME, default: <name>, samples: [adhoc-spark, dev-sandbox]}
+      - {name: RELEASE, default: emr-7.5.0, samples: [emr-7.3.0, emr-6.15.0], keep_default: true}
       - {name: BUCKET, default: <bucket>, samples: [acme-logs, data-platform-logs]}
       - {name: IDLE, default: "3600", samples: ["1800", "7200"]}
     body: aws emr create-cluster --name "$NAME" --release-label "$RELEASE" --applications Name=Spark --instance-type m5.xlarge --instance-count 3 --use-default-roles --log-uri "s3://$BUCKET/emr-logs/" --auto-termination-policy IdleTimeout="$IDLE"
@@ -760,8 +760,8 @@ templates:
       - auto terminate after the step, not idle
       - the nightly etl shouldn't leave a cluster running
     vars:
-      - {name: NAME, default: my-cluster, samples: [nightly-etl, backfill-job]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/backfill.py]}
+      - {name: NAME, default: <name>, samples: [nightly-etl, backfill-job]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/backfill.py]}
     body: aws emr create-cluster --name "$NAME" --release-label emr-7.5.0 --applications Name=Spark --instance-type m5.xlarge --instance-count 3 --use-default-roles --steps "Type=Spark,Name=main,ActionOnFailure=TERMINATE_CLUSTER,Args=[--deploy-mode,cluster,$SCRIPT]" --auto-terminate
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/createcluster.py
@@ -901,7 +901,7 @@ templates:
       - inspect yarn logs on the cluster
     vars:
       - {name: CLUSTER_ID, default: <cluster-id>, samples: [j-2AXK7Q1ZB3TQ9, j-1K48ZPLW9HCBT]}
-      - {name: KEY_FILE, default: ~/.ssh/emr-key.pem, samples: [~/.ssh/data-team.pem, ~/keys/emr-dev.pem], ctx: local_file}
+      - {name: KEY_FILE, default: <key-file>, samples: [~/.ssh/data-team.pem, ~/keys/emr-dev.pem], ctx: local_file}
     body: aws emr ssh --cluster-id "$CLUSTER_ID" --key-pair-file "$KEY_FILE"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/customizations/emr/ssh.py
@@ -923,7 +923,7 @@ templates:
     vars:
       - {name: APP_ID, default: <application-id>, samples: [00fkq2r8abcd1234, 00fl7m9zxyw45678]}
       - {name: ROLE_ARN, default: <execution-role-arn>, samples: ["arn:aws:iam::123456789012:role/EMRServerlessJobRole", "arn:aws:iam::123456789012:role/emr-serverless-etl"]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://analytics-code/spark/sessionize.py]}
     body: aws emr-serverless start-job-run --application-id "$APP_ID" --execution-role-arn "$ROLE_ARN" --job-driver "{\"sparkSubmit\":{\"entryPoint\":\"$SCRIPT\"}}"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr-serverless
@@ -944,8 +944,8 @@ templates:
     vars:
       - {name: APP_ID, default: <application-id>, samples: [00fkq2r8abcd1234, 00fl7m9zxyw45678]}
       - {name: ROLE_ARN, default: <execution-role-arn>, samples: ["arn:aws:iam::123456789012:role/EMRServerlessJobRole"]}
-      - {name: SCRIPT, default: s3://<bucket>/jobs/etl.py, samples: [s3://acme-data/jobs/daily_etl.py, s3://etl-artifacts/pyspark/load_orders.py]}
-      - {name: JOB_NAME, default: etl-run, samples: [daily-orders, backfill-jan]}
+      - {name: SCRIPT, default: s3://<bucket>/<script>, samples: [s3://acme-data/jobs/daily_etl.py, s3://etl-artifacts/pyspark/load_orders.py]}
+      - {name: JOB_NAME, default: <job-name>, samples: [daily-orders, backfill-jan]}
     body: aws emr-serverless start-job-run --application-id "$APP_ID" --execution-role-arn "$ROLE_ARN" --name "$JOB_NAME" --job-driver "{\"sparkSubmit\":{\"entryPoint\":\"$SCRIPT\",\"sparkSubmitParameters\":\"--conf spark.executor.cores=4\"}}"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr-serverless
@@ -1018,7 +1018,7 @@ templates:
       - show only the {STATE} runs on serverless app {APP_ID}
     vars:
       - {name: APP_ID, default: <application-id>, samples: [00fkq2r8abcd1234, 00fl7m9zxyw45678]}
-      - {name: STATE, default: FAILED, samples: [RUNNING, SUCCESS, PENDING, CANCELLED]}
+      - {name: STATE, default: FAILED, samples: [RUNNING, SUCCESS, PENDING, CANCELLED], keep_default: true}
     body: aws emr-serverless list-job-runs --application-id "$APP_ID" --states "$STATE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr-serverless
@@ -1037,7 +1037,7 @@ templates:
       - list in-progress serverless runs for {APP_ID}
     vars:
       - {name: APP_ID, default: <application-id>, samples: [00fkq2r8abcd1234, 00fl7m9zxyw45678]}
-      - {name: STATE, default: RUNNING}
+      - {name: STATE, default: RUNNING, keep_default: true}
     body: aws emr-serverless list-job-runs --application-id "$APP_ID" --states "$STATE"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/emr-serverless

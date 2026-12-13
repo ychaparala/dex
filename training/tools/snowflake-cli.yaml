@@ -107,7 +107,7 @@ templates:
   - set up a browser login connection for snow
   vars:
   - name: NAME
-    default: dev
+    default: <name>
     samples:
     - prod
     - analytics
@@ -206,7 +206,7 @@ templates:
   - quick check of the snowflake version with snow
   vars:
   - name: QUERY
-    default: select current_version()
+    default: <query>
     samples:
     - select count(*) from analytics.public.orders
     - show warehouses
@@ -235,7 +235,7 @@ templates:
   - deploy the view definitions with snow
   vars:
   - name: FILE
-    default: query.sql
+    default: <file>
     samples:
     - migrations/001_create_tables.sql
     - reports/daily.sql
@@ -264,7 +264,7 @@ templates:
   - feed snow query results to a script
   vars:
   - name: QUERY
-    default: select * from analytics.public.orders limit 10
+    default: <query>
     samples:
     - show databases
     - select current_user() as u
@@ -293,7 +293,7 @@ templates:
   - export a report from snowflake with snow
   vars:
   - name: QUERY
-    default: select * from analytics.public.orders
+    default: <query>
     samples:
     - select * from raw.events limit 1000
   - name: CONN
@@ -304,7 +304,7 @@ templates:
     - analytics
     ctx: snowflake_connection
   - name: OUT_FILE
-    default: out.csv
+    default: <out-file>
     samples:
     - orders.csv
     - events_sample.csv
@@ -326,7 +326,7 @@ templates:
   - generate sql in a script and pipe it to snowflake
   vars:
   - name: FILE
-    default: query.sql
+    default: <file>
     samples:
     - report.sql
     - checks.sql
@@ -372,13 +372,13 @@ templates:
   - stage the csv with the new snow cli
   vars:
   - name: LOCAL_FILE
-    default: data.csv
+    default: <local-file>
     samples:
     - orders.csv
     - events.parquet
     ctx: local_file
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@raw_stage/landing/'
     - '@analytics.public.loads'
@@ -407,12 +407,12 @@ templates:
   - stage all the daily files at once
   vars:
   - name: LOCAL_DIR
-    default: ./data
+    default: <local-dir>
     samples:
     - ./exports
     - ./batch_2025_06
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@raw_stage/landing/'
     - '@analytics.public.loads'
@@ -441,13 +441,13 @@ templates:
   - pull the unloaded results down
   vars:
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@raw_stage/landing/'
     - '@analytics.public.loads'
     - '@~/uploads/'
   - name: LOCAL_DIR
-    default: ./downloads
+    default: <local-dir>
     samples:
     - ./out
     - /tmp/stage_dump
@@ -474,7 +474,7 @@ templates:
   - check the file landed on the stage
   vars:
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@raw_stage/landing/'
     - '@analytics.public.loads'
@@ -500,11 +500,12 @@ templates:
   - which tables are in snowflake database {DATABASE}?
   - i need snowflake table names via snow
   - tables, not warehouses
-  - find a table in the analytics database
+  - find a table in the {DATABASE} database
   vars:
   - name: DATABASE
-    default: analytics
+    default: <database>
     samples:
+    - analytics
     - raw
     - prod_db
     - staging
@@ -554,7 +555,7 @@ templates:
   - check column types before loading into snowflake
   vars:
   - name: TABLE
-    default: analytics.public.orders
+    default: <table>
     samples:
     - raw.events.clicks
     - prod_db.core.customers
@@ -706,13 +707,13 @@ templates:
   - clear the bad file before reloading
   vars:
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@raw_stage/landing/'
     - '@analytics.public.loads'
     - '@~/uploads/'
   - name: FILE_NAME
-    default: data.csv.gz
+    default: <file-name>
     samples:
     - orders.csv.gz
     - old/events.parquet

@@ -67,7 +67,7 @@ templates:
       - pass arguments, not a worker override
     vars:
       - {name: JOB_NAME, default: <job-name>, samples: [orders-etl, load-customers]}
-      - {name: RUN_DATE, default: 2025-01-01, samples: [2025-06-30, 2024-12-31]}
+      - {name: RUN_DATE, default: <run-date>, samples: [2025-06-30, 2024-12-31]}
     body: aws glue start-job-run --job-name "$JOB_NAME" --arguments "{\"--run_date\":\"$RUN_DATE\"}"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/glue
@@ -293,8 +293,8 @@ templates:
       - i need an athena query started in {WORKGROUP}
       - write results to my bucket, not just the id
     vars:
-      - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM analytics.orders", "SELECT * FROM raw.events LIMIT 10"]}
-      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
+      - {name: SQL, default: <sql>, samples: ["SELECT count(*) FROM analytics.orders", "SELECT * FROM raw.events LIMIT 10"]}
+      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng], keep_default: true}
       - {name: BUCKET, default: <bucket>, samples: [acme-athena-results, query-results-prod]}
     body: aws athena start-query-execution --query-string "$SQL" --work-group "$WORKGROUP" --result-configuration OutputLocation="s3://$BUCKET/athena/"
     destructive: false
@@ -314,9 +314,9 @@ templates:
       - with a default database, not an output location
       - capture the athena id to poll later
     vars:
-      - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM orders", "MSCK REPAIR TABLE page_views"]}
+      - {name: SQL, default: <sql>, samples: ["SELECT count(*) FROM orders", "MSCK REPAIR TABLE page_views"]}
       - {name: DATABASE, default: <database>, samples: [analytics, raw]}
-      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
+      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng], keep_default: true}
     body: aws athena start-query-execution --query-string "$SQL" --query-execution-context Database="$DATABASE" --work-group "$WORKGROUP" --query QueryExecutionId --output text
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/athena
@@ -407,7 +407,7 @@ templates:
       - ids, not results
       - find the id of the query i ran earlier
     vars:
-      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng]}
+      - {name: WORKGROUP, default: primary, samples: [analytics, data-eng], keep_default: true}
     body: aws athena list-query-executions --work-group "$WORKGROUP" --max-items 10
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/athena
@@ -446,9 +446,9 @@ templates:
       - query redshift without a psql connection
     vars:
       - {name: CLUSTER, default: <cluster-identifier>, samples: [analytics-rs, warehouse-prod]}
-      - {name: DATABASE, default: dev, samples: [analytics, warehouse]}
-      - {name: DB_USER, default: awsuser, samples: [etl_user, analyst]}
-      - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM sales", "VACUUM orders"]}
+      - {name: DATABASE, default: <database>, samples: [analytics, warehouse]}
+      - {name: DB_USER, default: awsuser, samples: [etl_user, analyst], keep_default: true}
+      - {name: SQL, default: <sql>, samples: ["SELECT count(*) FROM sales", "VACUUM orders"]}
     body: aws redshift-data execute-statement --cluster-identifier "$CLUSTER" --database "$DATABASE" --db-user "$DB_USER" --sql "$SQL"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/redshift-data
@@ -466,9 +466,9 @@ templates:
       - i need a data api query on a serverless workgroup
       - query the serverless warehouse from the cli
     vars:
-      - {name: WORKGROUP, default: default-workgroup, samples: [analytics-wg, etl-wg]}
-      - {name: DATABASE, default: dev, samples: [analytics, warehouse]}
-      - {name: SQL, default: SELECT 1, samples: ["SELECT count(*) FROM sales", "SELECT * FROM stl_load_errors LIMIT 10"]}
+      - {name: WORKGROUP, default: <workgroup>, samples: [analytics-wg, etl-wg]}
+      - {name: DATABASE, default: <database>, samples: [analytics, warehouse]}
+      - {name: SQL, default: <sql>, samples: ["SELECT count(*) FROM sales", "SELECT * FROM stl_load_errors LIMIT 10"]}
     body: aws redshift-data execute-statement --workgroup-name "$WORKGROUP" --database "$DATABASE" --sql "$SQL"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/redshift-data
@@ -564,8 +564,8 @@ templates:
       - smoke test the consumer with one event
     vars:
       - {name: STREAM, default: <stream-name>, samples: [clickstream, orders-events]}
-      - {name: KEY, default: key1, samples: [user-42, order-1001]}
-      - {name: DATA, default: '{"event":"test"}', samples: ['{"id":1,"type":"click"}', '{"order_id":1001,"amount":25.5}']}
+      - {name: KEY, default: <key>, samples: [user-42, order-1001]}
+      - {name: DATA, default: <data>, samples: ['{"id":1,"type":"click"}', '{"order_id":1001,"amount":25.5}']}
     body: aws kinesis put-record --stream-name "$STREAM" --partition-key "$KEY" --data "$DATA" --cli-binary-format raw-in-base64-out
     destructive: false
     source: https://github.com/aws/aws-cli/blob/v2/awscli/data/cli.json
@@ -623,7 +623,7 @@ templates:
       - i need a step functions execution started
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline", "arn:aws:states:eu-west-1:123456789012:stateMachine:ingest"]}
-      - {name: INPUT, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"full_refresh":true}']}
+      - {name: INPUT, default: '{}', samples: ['{"run_date":"2025-06-30"}', '{"full_refresh":true}'], keep_default: true}
     body: aws stepfunctions start-execution --state-machine-arn "$STATE_MACHINE_ARN" --input "$INPUT"
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/stepfunctions
@@ -661,7 +661,7 @@ templates:
       - list failed sfn runs for one state machine
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline"]}
-      - {name: STATUS, default: FAILED, samples: [RUNNING, SUCCEEDED, TIMED_OUT, ABORTED]}
+      - {name: STATUS, default: FAILED, samples: [RUNNING, SUCCEEDED, TIMED_OUT, ABORTED], keep_default: true}
     body: aws stepfunctions list-executions --state-machine-arn "$STATE_MACHINE_ARN" --status-filter "$STATUS" --max-items 10
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/stepfunctions
@@ -681,7 +681,7 @@ templates:
       - show in progress runs of a state machine
     vars:
       - {name: STATE_MACHINE_ARN, default: <state-machine-arn>, samples: ["arn:aws:states:us-east-1:123456789012:stateMachine:daily-pipeline"]}
-      - {name: STATUS, default: RUNNING}
+      - {name: STATUS, default: RUNNING, keep_default: true}
     body: aws stepfunctions list-executions --state-machine-arn "$STATE_MACHINE_ARN" --status-filter "$STATUS" --max-items 10
     destructive: false
     source: https://github.com/boto/botocore/tree/develop/botocore/data/stepfunctions
@@ -867,7 +867,7 @@ templates:
       - table metadata from athena, not glue
       - check which partition keys the athena tables use
     vars:
-      - {name: DATABASE, default: sampledb, samples: [geography, web_logs, analytics]}
+      - {name: DATABASE, default: <database>, samples: [geography, web_logs, analytics]}
     body: aws athena list-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/athena/list-table-metadata.rst
@@ -885,7 +885,7 @@ templates:
       - one table's metadata, not the whole database
       - the query fails on a column, check the table schema in athena
     vars:
-      - {name: DATABASE, default: sampledb, samples: [geography, web_logs]}
+      - {name: DATABASE, default: <database>, samples: [geography, web_logs]}
       - {name: TABLE, default: <table>, samples: [counties, page_views, orders]}
     body: aws athena get-table-metadata --catalog-name AwsDataCatalog --database-name "$DATABASE" --table-name "$TABLE"
     destructive: false
@@ -960,7 +960,7 @@ templates:
       - tail new events on a shard, get the iterator first
     vars:
       - {name: STREAM, default: <stream-name>, samples: [samplestream, clickstream]}
-      - {name: SHARD_ID, default: shardId-000000000000, samples: [shardId-000000000001, shardId-000000000003]}
+      - {name: SHARD_ID, default: shardId-000000000000, samples: [shardId-000000000001, shardId-000000000003], keep_default: true}
     body: aws kinesis get-shard-iterator --stream-name "$STREAM" --shard-id "$SHARD_ID" --shard-iterator-type LATEST --query ShardIterator --output text
     destructive: false
     source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/kinesis/get-shard-iterator.rst
@@ -979,7 +979,7 @@ templates:
       - check what's stored for this key
     vars:
       - {name: TABLE, default: <table>, samples: [MusicCollection, user-sessions, orders]}
-      - {name: KEY_FILE, default: key.json, samples: [item_key.json, lookup.json], ctx: local_file}
+      - {name: KEY_FILE, default: <key-file>, samples: [item_key.json, lookup.json], ctx: local_file}
     body: aws dynamodb get-item --table-name "$TABLE" --key "file://$KEY_FILE"
     destructive: false
     source: https://github.com/aws/aws-cli/blob/develop/awscli/examples/dynamodb/get-item.rst

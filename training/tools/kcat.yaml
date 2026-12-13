@@ -110,7 +110,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -L -t "$TOPIC"
   destructive: false
@@ -155,7 +155,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e
   destructive: false
@@ -179,7 +179,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: N
     default: '10'
@@ -206,7 +206,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: N
     default: '10'
@@ -233,7 +233,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o end
   destructive: false
@@ -257,7 +257,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -f '%p\t%o\t%k\t%s\n'
   destructive: false
@@ -281,7 +281,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: 'kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -K :'
   destructive: false
@@ -305,7 +305,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -C -t "$TOPIC" -o beginning -e -J | jq -c '{partition, offset, key, payload}'
   destructive: false
@@ -329,7 +329,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: TS_MS
     default: '1767225600000'
@@ -363,10 +363,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: kcat-debug
+    default: <group>
     samples: [etl-loader, billing-service]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -G "$GROUP" "$TOPIC"
   destructive: false
@@ -390,7 +390,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: SCHEMA_REGISTRY_URL
     default: http://localhost:8081
@@ -417,7 +417,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -X security.protocol=SASL_SSL -X sasl.mechanism=PLAIN -X sasl.username="$KAFKA_API_KEY" -X sasl.password="$KAFKA_API_SECRET" -C -t "$TOPIC" -o beginning -e
   destructive: false
@@ -437,11 +437,11 @@ templates:
   - reuse saved broker and auth config with kcat
   vars:
   - name: CONFIG
-    default: kcat.conf
+    default: <config>
     samples: [~/.config/kcat.conf, ccloud.properties]
     ctx: local_file
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -F "$CONFIG" -C -t "$TOPIC" -o beginning -e
   destructive: false
@@ -465,7 +465,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kcat -b "$BOOTSTRAP" -P -t "$TOPIC"
   destructive: false
@@ -489,7 +489,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: 'kcat -b "$BOOTSTRAP" -P -t "$TOPIC" -K :'
   destructive: false
@@ -513,10 +513,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: FILE
-    default: events.jsonl
+    default: <file>
     samples: [orders.txt, sample.jsonl]
     ctx: local_file
   body: kcat -b "$BOOTSTRAP" -P -t "$TOPIC" -l "$FILE"
@@ -537,14 +537,14 @@ templates:
   - smoke test the topic with a single kcat message
   vars:
   - name: MESSAGE
-    default: hello
+    default: <message>
     samples: ['{"id":1}', ping]
   - name: BOOTSTRAP
     default: localhost:9092
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: echo "$MESSAGE" | kcat -b "$BOOTSTRAP" -P -t "$TOPIC"
   destructive: false
@@ -568,7 +568,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: TS_MS
     default: '1767225600000'
