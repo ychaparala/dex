@@ -98,6 +98,8 @@ dex: dex's airflow 2.10.5/3.4.0 table has no -c or --kind for connections delete
   their version lacks. The message names the versions checked.
 - Tools without a complete snapshot get only the generic warning.
 - A wrong tool (the `dbt commit` case) gets a message about the subcommand, not the tool.
+- The tables hold no option arities, so a value that looks like a flag (`--vars '--full-run'`, `--threads -4`) can
+  still be named. Words after a bare `--` are positional and never checked.
 
 ## As built (0.3.0)
 
@@ -107,7 +109,7 @@ dex: dex's airflow 2.10.5/3.4.0 table has no -c or --kind for connections delete
   flag was lost, except `astro otto`, whose help downloads a binary and fails without network.
 - **Tables.** `nl2sh.py flags` writes `src/dex/flags/<binary>.json` for airflow, argo, astro, databricks, dbt and rpk
   (spark, snow and confluent are left out, as above). Flags every path shares, such as cobra's global flags, are
-  stored once, so the six files come to 156 KB (databricks 81 KB).
+  stored once, so the six files come to 141 KB (databricks 81 KB).
 - **Where it runs.** `known_flags.py`, imported after the answer only when the body is off-template, or on every
   answer when `DEX_MODEL` is set.
 

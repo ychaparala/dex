@@ -68,6 +68,8 @@ def _problem(words: list[str]) -> str | None:
     known = table.every.union(table.paths[path])
     missing = []
     for word in words[i:]:
+        if word == "--":
+            break  # the end of options: every word after it is positional
         flag = word.split("=", 1)[0]
         if (
             not flag.startswith("-")
