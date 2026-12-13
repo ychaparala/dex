@@ -76,6 +76,7 @@ EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasin
 EVAL_TARGET = 240
 NEAR_DUPLICATE = 0.5  # word-set Jaccard at which a train request counts as a held-out request reworded
 EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored separately, seen first
+SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
 SEED = 20261126
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
 # are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
@@ -1306,6 +1307,8 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         heldout_words = defaultdict(list)
         for p in heldout:
             heldout_words[p["tool"]].append(word_set(p["text"]))
+        smoke = (DATA / SMOKE).read_text().splitlines() if (DATA / SMOKE).exists() else []
+        smoke_words = [word_set(request) for request in smoke if request.strip()]
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
@@ -1319,7 +1322,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held_out
                     or p["text"].lower() in heldout_requests or instance(p) in instances
                     or any(len(w & (t := word_set(p["text"]))) >= NEAR_DUPLICATE * len(w | t)
-                           for w in heldout_words[p["tool"]])):
+                           for w in (*heldout_words[p["tool"]], *smoke_words))):
                 continue
             train.append(p)
         check_no_leak(train, heldout)
