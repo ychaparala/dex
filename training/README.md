@@ -84,34 +84,34 @@ running them.
 | clickhouse | standard | 11 | 58 | 2 | 1 | 0 | 0 |
 | csvkit | standard | 17 | 175 | 2 | 2 | 0 | 0 |
 | dagster | standard | 17 | 77 | 2 | 2 | 0 | 0 |
-| dlt | standard | 15 | 156 | 2 | 2 | 0 | 0 |
+| dlt | standard | 15 | 160 | 2 | 2 | 0 | 0 |
 | docker | standard | 19 | 83 | 2 | 2 | 0 | 0 |
-| flink | standard | 19 | 188 | 2 | 2 | 0 | 0 |
+| flink | standard | 19 | 193 | 2 | 2 | 0 | 0 |
 | gcloud | standard | 47 | 469 | 5 | 5 | 0 | 0 |
 | helm | standard | 14 | 147 | 2 | 2 | 0 | 0 |
-| jq | standard | 25 | 257 | 3 | 3 | 0 | 0 |
-| kcat | standard | 23 | 246 | 3 | 2 | 0 | 0 |
+| jq | standard | 25 | 262 | 3 | 3 | 0 | 0 |
+| kcat | standard | 23 | 251 | 3 | 2 | 0 | 0 |
 | kubectl | standard | 34 | 360 | 4 | 4 | 0 | 0 |
 | meltano | standard | 19 | 187 | 2 | 2 | 0 | 0 |
 | mysql | standard | 12 | 67 | 2 | 0 | 0 | 0 |
 | prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
-| psql | standard | 22 | 213 | 2 | 2 | 0 | 0 |
+| psql | standard | 22 | 219 | 2 | 2 | 0 | 0 |
 | rclone | standard | 11 | 104 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
 | sqlite3 | standard | 10 | 64 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 | 0 |
-| yq | standard | 10 | 104 | 1 | 2 | 0 | 0 |
-| total | | 1140 | 10409 | 228 | 128 | 3200 | 1784 |
+| yq | standard | 10 | 107 | 1 | 2 | 0 | 0 |
+| total | | 1140 | 10437 | 228 | 128 | 3200 | 1784 |
 
-10,409 training, 228 seen eval and 128 held-out eval pairs from 1,140 templates across
+10,437 training, 228 seen eval and 128 held-out eval pairs from 1,140 templates across
 39 tool files. The core tools account for 6,709 pairs.
 3,200 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
 Another 1,784 shipped pairs passed an unpinned real parser,
 including 1,423 AWS CLI pairs and 361 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-692 training pairs (718 across train and eval) are marked destructive.
+702 training pairs (728 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.

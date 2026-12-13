@@ -255,6 +255,9 @@ templates:
   - stop a running flink job and keep a savepoint
   - "flink: savepoint then stop, not cancel"
   - flink stop job id {JOB_ID}, savepoint to {SAVEPOINT_DIR}
+  - take a savepoint of {JOB_ID} into {SAVEPOINT_DIR} and then stop it
+  - flink stop with --savepointPath for {JOB_ID}
+  - end the streaming job gracefully, writing a savepoint first
   vars:
   - name: SAVEPOINT_DIR
     default: <savepoint-dir>
@@ -277,6 +280,9 @@ templates:
   - i need the pipeline drained and stopped
   - drain and stop, not a plain stop
   - retire the old streaming job cleanly
+  - send the max watermark, then stop {JOB_ID} with a savepoint
+  - flink stop --drain with a savepoint path
+  - drain {JOB_ID} so its event-time windows fire, then stop it
   vars:
   - name: SAVEPOINT_DIR
     default: <savepoint-dir>
