@@ -373,6 +373,29 @@ and the code and files the note names (`parse.py`, `cli.py`, `templates.py`, `co
 | KF10 | `parse.py` doesn't split `--opt=value` or short clusters. | Fixed: split at the first `=`, skip clusters. |
 | KF11 | The message read as a fact about the user's install and didn't match the sibling note. | Fixed: names the table's versions, one line for every case, `-q` suppresses it. |
 
+## Review of unassigned-variable-warning
+
+A reviewer with a fresh context read only the note `unassigned-variable-warning.md`, `AGENTS.md`, and the code it
+names (`safety.py`, `cli.py`, and on the #87 branch `parse.py` and `ENV_NAMES` in `nl2sh.py`), and tested the
+reader's claims on that branch.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| UV1 | `read` after `while` or `until` (`while IFS= read -r line`) wasn't seen as binding its name, so the reader reported `$line`; this also affects the training gates. | Fixed in #87: the reader skips `while`, `until`, `do`, `then`, `if`, `!` and `NAME=value` words before `read`, `for` and `select`, with tests. Train, seen and held-out references still give 0 hits with `ENV_NAMES`. |
+| UV2 | Shell parameters that are never exported (`$RANDOM`, `$UID`, `$HOSTNAME`, `$EPOCHSECONDS`, ...) would get false warnings. | Fixed: a fixed `parse.SHELL_PARAMS` joins the environment's names; the note says why it isn't the declined `ENV_NAMES` allowlist. |
+| UV3 | "Is used but never set; fill it in" is wrong for a variable set but not exported, wrong advice for a credential, and nearly repeats the placeholder hint. | Fixed: "set $X before you run it; it isn't set in the command or exported". |
+| UV4 | The placement of the new line was ambiguous and contradicted "lines about the command stay together". | Fixed by UV11: the names join the placeholder hint, which keeps its place. |
+| UV5 | "Errs toward a warning" is false for nested quotes: `echo "$(printf '%s' "it's") $X"` misses `$X`. | Fixed: the known limit says it can go either way, with that example. |
+| UV6 | The zsh claims weren't backed by code the note names. | Fixed: the note cites `dex.zsh`. The function and widget accept only exit 0 or 3 (lines 34, 53), so exit 4 would drop the answer; both show stderr. |
+| UV7 | A `safety.unset` wrapper shares no code with `check()`, and `environ.keys()` doesn't fit the reader's type under mypy strict. | Fixed: `cli.py` calls `parse.unset_references` with `set(os.environ) | SHELL_PARAMS`, and the note says why it doesn't go in `safety.check` despite the work instructions' pointer. |
+| UV8 | `check()` is lines 944–979, `ENV_NAMES` has 24 names, there is no single `-q` guard, and "shell names only" wasn't defined. | Fixed: numbers corrected and both replay environments listed. |
+| UV9 | Training dummies placeholders before its check, runtime doesn't, so `cd /tmp && TOKEN=<token> && curl "$TOKEN"` would get a hint. | Declined as a code change, listed as a known limit: no template has this shape. |
+| UV10 | The proof uses `ENV_NAMES`, which no real user has; a user without credentials exported would get a hint on about 2.7% of answers. | Fixed: the note states the rate and accepts it, since each hint is true. |
+| UV11 | Best alternative: fold the names into the existing placeholder hint as one line. | Adopted. The separate line is listed as a declined alternative. |
+
+The reviewer found no product-rule violation and agreed with recommending exit 0. The exit-code convention (UT3)
+is still the maintainer's call.
+
 ## Review of preference-pairs
 
 A reviewer with a fresh context read only the note `preference-pairs.md`, `AGENTS.md`, and the code and files it

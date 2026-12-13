@@ -151,6 +151,30 @@ def references(line: str) -> list[str]:
     return names
 
 
+# Names the shell sets itself, exported or not, so a line may expand them without setting them.
+SHELL_PARAMS = frozenset(
+    {
+        "RANDOM",
+        "UID",
+        "EUID",
+        "PPID",
+        "LINENO",
+        "SECONDS",
+        "HOSTNAME",
+        "OSTYPE",
+        "EPOCHSECONDS",
+        "EPOCHREALTIME",
+        "BASHPID",
+        "SHLVL",
+        "PWD",
+        "OLDPWD",
+        "HOME",
+        "IFS",
+        "REPLY",
+        "BASH_VERSION",
+        "ZSH_VERSION",
+    }
+)
 _LEADING = frozenset({"while", "until", "do", "then", "else", "if", "elif", "!", "{", "time"})
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.S)
 
