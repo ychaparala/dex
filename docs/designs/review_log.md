@@ -452,6 +452,8 @@ run). `H` is `DIR=./src BUCKET=b PREFIX=p && `.
 | PM3 | Blocking: `'$DIR'` became `"$DIR"` and the notice named nothing: shlex dropped the quote difference. | Fixed: words are compared raw, quotes included. |
 | PM4 | Blocking: `PREFIX=one DIR="$PREFIX" BUCKET=b && ...` was reordered so `DIR` came before `PREFIX`. | Fixed: the head's assignments keep their order and text. |
 | PM5 | `echo "${X:-$Y}"` with neither set reported nothing: the default's `$Y` was skipped. | Fixed: the scan reads on into a default or alternate value. |
+| PM6 | Blocking (review of #101): the keep-or-drop check for the stray value's assignment used `references`, which skips a name used as `${V:-…}` (and `:=`, `:+`, `:?`), so `REMOTE_PATH="dbfs:/${OVERWRITE:-main}" OVERWRITE=true` lost `OVERWRITE=true` and the target moved from `dbfs:/true` to `dbfs:/main`. | Fixed: the assignment is kept whenever `$V` or `${V` appears anywhere else on the line. |
+| PM7 | The PM5 fix rescanned from every `${X<op>`, quadratic on untrusted text (`'${X:-' * 20000` took about 1 s). | Fixed: the reference regex stops after the operator, so the scan is one pass. |
 
 The note promised no flag added, no literal dropped and no reorder, but the code checked words after shlex and
 removed anything extra. The maintainer chose to narrow the rebuild to the one case the note was written for (held-out

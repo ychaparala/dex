@@ -93,7 +93,7 @@ def _stray(body: str, template: str) -> re.Match[str] | None:
         (i for i, (w, t) in enumerate(zip(words, t_words, strict=False)) if w != t), len(t_words)
     )
     before, after = t_words[i - 1 : i], t_words[i : i + 1]
-    boolean = before[:1] != [] and before[0].startswith("-") and "=" not in before[0]
+    boolean = bool(before) and before[0].startswith("-") and "=" not in before[0]
     boolean = boolean and all(w.startswith("-") for w in after)
     if not boolean or words[i + 1 :] != t_words[i:]:
         return None
@@ -150,8 +150,9 @@ def fix(line: str) -> tuple[str, list[str]]:
     head = parse._HEAD.match(line.strip())
     assigned = [(m[1], m[0]) for m in _ASSIGN.finditer(head[1])] if head else []
     name, others = stray[3], [a for n, a in assigned if n != stray[3]]
-    # Drop the stray value's assignment only when nothing left on the line reads it.
-    drop = name not in {n for n, _ in variables} and name not in parse.references(" ".join(others))
+    # Drop the stray value's assignment only when no $NAME or ${NAME... is left on the line.
+    rest = " ".join([*others, template])
+    drop = not re.search(rf"\$\{{?{name}(?![A-Za-z0-9_])", rest)
     kept = others if drop else [a for _, a in assigned]
     removed = [stray[0], *(a for n, a in assigned if n == name and drop)]
     set_names = {n for n, _ in assigned}

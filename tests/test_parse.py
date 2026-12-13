@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -115,3 +116,10 @@ def test_body(line: str, body: str) -> None:
 def test_shell_params_are_allowed() -> None:
     line = 'echo "$RANDOM $UID $PWD $REPLY $MISSING"'
     assert parse_module.unset_references(line, parse_module.SHELL_PARAMS) == ["MISSING"]
+
+
+def test_references_is_one_pass_over_nested_defaults() -> None:
+    start = time.perf_counter()
+    assert parse_module.references("${X:-" * 20000) == []
+    assert parse_module.references("${X:-" * 50000 + "$Y" + "}" * 50000) == ["Y"]
+    assert time.perf_counter() - start < 0.5

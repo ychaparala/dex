@@ -16,7 +16,10 @@ import shlex
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?==)")
 # ${NAME...} (group 1, group 2 set when it brings a default or alternate value) or $NAME (group 3).
-_REFERENCE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)(:?[-=?+])?[^}]*\}?|([A-Za-z_][A-Za-z0-9_]*)")
+# The match stops after the operator so the scan reads on into the value, in one pass.
+_REFERENCE = re.compile(
+    r"\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?[-=?+])|[^}]*\}?)|([A-Za-z_][A-Za-z0-9_]*)"
+)
 # Copied verbatim from training/nl2sh.py (_VALUE and parse_line); a test keeps them equal.
 _VALUE = r"""(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"]\S*)"""
 _HEAD = re.compile(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$")
@@ -147,8 +150,7 @@ def references(line: str) -> list[str]:
             elif m := _REFERENCE.match(line, i + 1):
                 if not m[2]:
                     names.append(m[1] or m[3])
-                # A default or alternate value is read on: ${X:-$Y} still expands Y.
-                i = (m.end(2) if m[2] else m.end()) - 1
+                i = m.end() - 1  # after an operator, ${X:-$Y} still expands Y
         i += 1
     return names
 
