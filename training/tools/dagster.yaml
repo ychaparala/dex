@@ -69,7 +69,7 @@ templates:
   - i need a dagster project scaffolded
   - new orchestration repo, generate the dagster layout
   vars:
-  - {name: PROJECT, default: my-project, samples: [analytics-pipelines, dagster-etl]}
+  - {name: PROJECT, default: <project>, samples: [analytics-pipelines, dagster-etl]}
   body: uvx create-dagster@latest project "$PROJECT"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/docs/docs/getting-started/installation.md
@@ -120,7 +120,7 @@ templates:
   - load from a file, not a module
   - try a single definitions file in the ui
   vars:
-  - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster dev -f "$FILE"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/dev.py
@@ -138,7 +138,7 @@ templates:
   - module and port, not a file
   - port 3000 is taken, start dagster on {PORT}
   vars:
-  - {name: MODULE, default: my_project.definitions, samples: [analytics.defs, etl_pipelines]}
+  - {name: MODULE, default: <module>, samples: [analytics.defs, etl_pipelines]}
   - {name: PORT, default: '3000', samples: ['3001', '8080']}
   body: dagster dev -m "$MODULE" -p "$PORT"
   destructive: false
@@ -189,7 +189,7 @@ templates:
   - validate a file, don't start the ui
   - ci check that the dagster code location loads
   vars:
-  - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster definitions validate -f "$FILE"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/definitions.py
@@ -205,9 +205,9 @@ templates:
   - how do i materialize {ASSET} from the cli?
   - i need a run of asset {ASSET}
   - whole asset, not one partition
-  - refresh the orders asset by hand
+  - refresh the {ASSET} asset by hand
   vars:
-  - {name: ASSET, default: orders, samples: [daily_sales, customer_dim, raw_events]}
+  - {name: ASSET, default: <asset>, samples: [orders, daily_sales, customer_dim, raw_events]}
   body: dg launch --assets "$ASSET"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/libraries/dagster-dg-cli/dagster_dg_cli/cli/launch.py
@@ -225,8 +225,8 @@ templates:
   - one partition, not the whole asset
   - rerun a single bad day of daily sales
   vars:
-  - {name: ASSET, default: daily_sales, samples: [orders, events]}
-  - {name: PARTITION, default: '2025-06-01', samples: ['2025-01-31', '2024-12-25']}
+  - {name: ASSET, default: <asset>, samples: [orders, events]}
+  - {name: PARTITION, default: <partition>, samples: ['2025-01-31', '2024-12-25']}
   body: dg launch --assets "$ASSET" --partition "$PARTITION"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/libraries/dagster-dg-cli/dagster_dg_cli/cli/launch.py
@@ -244,8 +244,8 @@ templates:
   - dagster asset command with a module, not dg launch
   - rebuild the asset on a box without dg
   vars:
-  - {name: ASSET, default: orders, samples: [daily_sales, customer_dim]}
-  - {name: MODULE, default: my_project.definitions, samples: [analytics.defs, etl_pipelines]}
+  - {name: ASSET, default: <asset>, samples: [daily_sales, customer_dim]}
+  - {name: MODULE, default: <module>, samples: [analytics.defs, etl_pipelines]}
   body: dagster asset materialize --select "$ASSET" -m "$MODULE"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/asset.py
@@ -263,7 +263,7 @@ templates:
   - assets only, not jobs
   - check the new asset was picked up
   vars:
-  - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster asset list -f "$FILE"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/asset.py
@@ -281,7 +281,7 @@ templates:
   - jobs, not assets
   - find the job name to execute
   vars:
-  - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
   body: dagster job list -f "$FILE"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/job.py
@@ -299,8 +299,8 @@ templates:
   - execute in process, not launch on the daemon
   - debug the daily refresh job on my laptop
   vars:
-  - {name: FILE, default: definitions.py, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
-  - {name: JOB, default: daily_refresh, samples: [etl_job, backfill_job]}
+  - {name: FILE, default: <file>, samples: [defs.py, src/my_project/definitions.py], ctx: local_file}
+  - {name: JOB, default: <job>, samples: [etl_job, backfill_job]}
   body: dagster job execute -f "$FILE" -j "$JOB"
   destructive: false
   source: https://github.com/dagster-io/dagster/blob/master/python_modules/dagster/dagster/_cli/job.py

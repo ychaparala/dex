@@ -45,7 +45,7 @@ templates:
       - i need the first rows of a csv lined up
       - aligned preview, not stats
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv, export_2026.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, customers.csv, export_2026.csv], ctx: local_file}
     body: head -n 20 "$FILE" | csvlook
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvlook.rst
@@ -63,7 +63,7 @@ templates:
       - column names, not data
       - check the header before cutting columns
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, events.csv], ctx: local_file}
     body: csvcut -n "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvcut.rst
@@ -82,8 +82,8 @@ templates:
       - select columns, not rows
       - keep just {COLUMN_LIST} before sharing the file
     vars:
-      - {name: COLUMN_LIST, default: "id,name", samples: ["id,email", "order_id,amount,created_at", "1,3,5"]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, users.csv], ctx: local_file}
+      - {name: COLUMN_LIST, default: <column-list>, samples: ["id,email", "order_id,amount,created_at", "1,3,5"]}
+      - {name: FILE, default: <file>, samples: [orders.csv, users.csv], ctx: local_file}
     body: csvcut -c "$COLUMN_LIST" "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvcut.rst
@@ -102,7 +102,7 @@ templates:
       - full profile, not just a row count
       - profile a new vendor csv
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.csv, sensor_readings.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, sensor_readings.csv], ctx: local_file}
     body: csvstat "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvstat.rst
@@ -121,7 +121,7 @@ templates:
       - a count only, not the full profile
       - check the export isn't truncated
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, events.csv], ctx: local_file}
     body: csvstat --count "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvstat.rst
@@ -138,10 +138,10 @@ templates:
       - how many rows per {COLUMN} are in {FILE}?
       - i need sql run against a csv
       - query the csv, don't load a database
-      - count records by status in a csv
+      - count records by {COLUMN} in a csv
     vars:
-      - {name: COLUMN, default: status, samples: [status, country, product_id]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, events.csv], ctx: local_file}
+      - {name: COLUMN, default: <column>, samples: [status, country, product_id]}
+      - {name: FILE, default: <file>, samples: [orders.csv, events.csv], ctx: local_file}
     body: csvsql --tables t --query "select $COLUMN, count(*) as n from t group by $COLUMN order by n desc" "$FILE" | csvlook
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvsql.rst
@@ -160,8 +160,8 @@ templates:
       - print ddl, don't insert
       - design the staging table for a new csv
     vars:
-      - {name: DIALECT, default: postgresql, samples: [postgresql, mysql, sqlite]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
+      - {name: DIALECT, default: postgresql, samples: [postgresql, mysql, sqlite], keep_default: true}
+      - {name: FILE, default: <file>, samples: [orders.csv, customers.csv], ctx: local_file}
     body: csvsql -i "$DIALECT" "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvsql.rst
@@ -181,7 +181,7 @@ templates:
     vars:
       - {name: DB_URL, default: "postgresql://<user>@<host>:5432/<db>", samples: ["postgresql://etl@db.example.com:5432/analytics", "sqlite:///local.db"]}
       - {name: TABLE, default: <table>, samples: [orders_raw, stg_customers]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, customers.csv], ctx: local_file}
     body: csvsql --db "$DB_URL" --tables "$TABLE" --insert "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvsql.rst
@@ -200,9 +200,9 @@ templates:
       - excel to csv, not json to csv
       - finance sent an xlsx, convert it
     vars:
-      - {name: FILE, default: data.xlsx, samples: [report.xlsx, budget_2026.xlsx], ctx: local_file}
-      - {name: SHEET, default: Sheet1, samples: [Sheet1, Orders, Q1]}
-      - {name: OUT_FILE, default: data.csv, samples: [report.csv, orders.csv]}
+      - {name: FILE, default: <file>, samples: [report.xlsx, budget_2026.xlsx], ctx: local_file}
+      - {name: SHEET, default: Sheet1, samples: [Sheet1, Orders, Q1], keep_default: true}
+      - {name: OUT_FILE, default: <out-file>, samples: [report.csv, orders.csv]}
     body: in2csv --sheet "$SHEET" "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/in2csv.rst
@@ -220,8 +220,8 @@ templates:
       - json lines to csv, not excel
       - open the event log in a spreadsheet
     vars:
-      - {name: FILE, default: events.ndjson, samples: [events.ndjson, logs.jsonl], ctx: local_file}
-      - {name: OUT_FILE, default: events.csv, samples: [events.csv, logs.csv]}
+      - {name: FILE, default: <file>, samples: [events.ndjson, logs.jsonl], ctx: local_file}
+      - {name: OUT_FILE, default: <out-file>, samples: [events.csv, logs.csv]}
     body: in2csv -f ndjson "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/in2csv.rst
@@ -238,11 +238,11 @@ templates:
       - which rows of {FILE} have {COLUMN} equal to {VALUE}?
       - i need only the matching csv rows
       - exact match, not a regex
-      - pull the failed rows out of the report
+      - pull the {VALUE} rows out of the report
     vars:
-      - {name: COLUMN, default: status, samples: [status, country, state]}
-      - {name: VALUE, default: failed, samples: [failed, US, shipped]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, runs.csv], ctx: local_file}
+      - {name: COLUMN, default: <column>, samples: [status, country, state]}
+      - {name: VALUE, default: <value>, samples: [failed, US, shipped]}
+      - {name: FILE, default: <file>, samples: [orders.csv, runs.csv], ctx: local_file}
     body: csvgrep -c "$COLUMN" -m "$VALUE" "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvgrep.rst
@@ -261,9 +261,9 @@ templates:
       - regex match, not exact
       - find customers from one email domain
     vars:
-      - {name: COLUMN, default: email, samples: [email, sku, name]}
-      - {name: REGEX, default: "@example\\.com$", samples: ["^ERR", "@example\\.com$", "^2026-03"]}
-      - {name: FILE, default: data.csv, samples: [users.csv, orders.csv], ctx: local_file}
+      - {name: COLUMN, default: email, samples: [email, sku, name], keep_default: true}
+      - {name: REGEX, default: <regex>, samples: ["^ERR", "@example\\.com$", "^2026-03"]}
+      - {name: FILE, default: <file>, samples: [users.csv, orders.csv], ctx: local_file}
     body: csvgrep -c "$COLUMN" -r "$REGEX" "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvgrep.rst
@@ -275,15 +275,15 @@ templates:
       - sort {FILE} by {COLUMN} descending
       - order csv rows by a column, biggest first
       - csvsort reverse
-      - top rows by amount
+      - top rows by {COLUMN}
       - csvsort -r -c {COLUMN}
       - what are the top rows of {FILE} by {COLUMN}?
       - i need the csv sorted biggest first
       - sort descending, not filter
       - see the largest orders in the csv
     vars:
-      - {name: COLUMN, default: amount, samples: [amount, created_at, revenue]}
-      - {name: FILE, default: data.csv, samples: [orders.csv, sales.csv], ctx: local_file}
+      - {name: COLUMN, default: <column>, samples: [amount, created_at, revenue]}
+      - {name: FILE, default: <file>, samples: [orders.csv, sales.csv], ctx: local_file}
     body: csvsort -c "$COLUMN" -r "$FILE" | head -n 20 | csvlook
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvsort.rst
@@ -301,7 +301,7 @@ templates:
       - csv to json, not json to csv
       - feed csv data to an api that takes json
     vars:
-      - {name: FILE, default: data.csv, samples: [orders.csv, customers.csv], ctx: local_file}
+      - {name: FILE, default: <file>, samples: [orders.csv, customers.csv], ctx: local_file}
     body: csvjson -i 2 "$FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvjson.rst
@@ -320,8 +320,8 @@ templates:
       - stack rows, don't join columns
       - merge a month of daily exports
     vars:
-      - {name: GLOB, default: "*.csv", samples: ["exports/*.csv", "orders_2026-*.csv"]}
-      - {name: OUT_FILE, default: combined.csv, samples: [all_orders.csv, combined.csv]}
+      - {name: GLOB, default: <glob>, samples: ["exports/*.csv", "orders_2026-*.csv"]}
+      - {name: OUT_FILE, default: <out-file>, samples: [all_orders.csv, combined.csv]}
     body: csvstack $GLOB > "$OUT_FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvstack.rst
@@ -340,8 +340,8 @@ templates:
       - tsv to csv, not csv to tsv
       - the loader only takes csv, convert the tsv
     vars:
-      - {name: FILE, default: data.tsv, samples: [export.tsv, report.tsv], ctx: local_file}
-      - {name: OUT_FILE, default: data.csv, samples: [export.csv, report.csv]}
+      - {name: FILE, default: <file>, samples: [export.tsv, report.tsv], ctx: local_file}
+      - {name: OUT_FILE, default: <out-file>, samples: [export.csv, report.csv]}
     body: csvformat -t "$FILE" > "$OUT_FILE"
     destructive: false
     source: https://github.com/wireservice/csvkit/blob/master/docs/scripts/csvformat.rst

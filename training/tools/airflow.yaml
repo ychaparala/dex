@@ -68,7 +68,7 @@ templates:
   - filtered, not every dag
   - find the dag for a team
   vars:
-  - {name: PATTERN, default: sales, samples: [orders, finance, s3]}
+  - {name: PATTERN, default: <pattern>, samples: [orders, finance, s3]}
   body: airflow dags list | grep -i "$PATTERN"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -102,7 +102,7 @@ templates:
   - one dag, not the list
   - check {DAG_ID}'s settings
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags details "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -120,7 +120,7 @@ templates:
   - i need a manual dag run
   - no conf
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags trigger "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -137,8 +137,8 @@ templates:
   - i need a dag run with parameters
   - rerun {DAG_ID} with a different setting, {CONF}
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: CONF, default: '{"run_date": "2025-06-01"}', samples: ['{"full_refresh": true}', '{"table": "orders", "limit": 100}', '{"env": "staging"}']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: CONF, default: <conf>, samples: ['{"full_refresh": true}', '{"table": "orders", "limit": 100}', '{"env": "staging"}']}
   body: airflow dags trigger "$DAG_ID" --conf "$CONF"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -155,8 +155,8 @@ templates:
   - a logical date, not now
   - redo {DAG_ID} for {LOGICAL_DATE}
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: LOGICAL_DATE, default: '2025-06-01', samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: LOGICAL_DATE, default: <logical-date>, samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
   body: airflow dags trigger "$DAG_ID" --logical-date "$LOGICAL_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -174,8 +174,8 @@ templates:
   - custom run id, not generated
   - label the manual fix run
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: RUN_ID, default: manual_backfill_fix_01, samples: [hotfix_rerun_2025_06_01, adhoc_test_run, reload_after_outage]}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: RUN_ID, default: <run-id>, samples: [hotfix_rerun_2025_06_01, adhoc_test_run, reload_after_outage]}
   body: airflow dags trigger "$DAG_ID" --run-id "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -192,7 +192,7 @@ templates:
   - i need a dag paused
   - pause, don't delete
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags pause "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -210,7 +210,7 @@ templates:
   - i need a dag unpaused
   - unpause, not trigger
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags unpause "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -228,7 +228,7 @@ templates:
   - many dags by pattern, not one
   - freeze the finance pipelines during the migration
   vars:
-  - {name: PATTERN, default: ^finance_, samples: [_staging$, ^legacy_, hourly]}
+  - {name: PATTERN, default: <pattern>, samples: [_staging$, ^legacy_, hourly]}
   body: airflow dags pause "$PATTERN" --treat-dag-id-as-regex --yes
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -246,7 +246,7 @@ templates:
   - i need a dag's run history
   - all runs, not one state
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags list-runs "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -262,8 +262,8 @@ templates:
   - which {STATE} runs does {DAG_ID} have?
   - find {DAG_ID}'s broken runs
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: STATE, default: failed, samples: [running, success, queued]}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: STATE, default: failed, samples: [running, success, queued], keep_default: true}
   body: airflow dags list-runs "$DAG_ID" --state "$STATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -281,7 +281,7 @@ templates:
   - tsv, not the table
   - loop over {DAG_ID}'s runs in bash
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags list-runs "$DAG_ID" -o json | jq -r '.[] | [.run_id, .state] | @tsv'
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -297,8 +297,8 @@ templates:
   - i need one dag run's state
   - did the manual run finish
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: RUN_ID, default: 'manual__2025-06-01T00:00:00+00:00', samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: RUN_ID, default: <run-id>, samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
   body: airflow dags state "$DAG_ID" "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -315,7 +315,7 @@ templates:
   - i need the next scheduled time
   - check the schedule change took effect
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags next-execution "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -333,8 +333,8 @@ templates:
   - test the dag, not one task
   - debug the dag before deploying
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: LOGICAL_DATE, default: '2025-06-01', samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: LOGICAL_DATE, default: <logical-date>, samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
   body: airflow dags test "$DAG_ID" "$LOGICAL_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -352,8 +352,8 @@ templates:
   - an image, not details
   - put the dag diagram in the docs
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: FILE, default: dag.png, samples: [etl_graph.png, dag.dot, graph.svg], ctx: local_file}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: FILE, default: <file>, samples: [etl_graph.png, dag.dot, graph.svg], ctx: local_file}
   body: airflow dags show "$DAG_ID" --save "$FILE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -388,7 +388,7 @@ templates:
   - delete, not pause
   - the dag file is gone but it still shows
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags delete "$DAG_ID" --yes
   destructive: true
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -406,7 +406,7 @@ templates:
   - list tasks of a dag, not their states
   - see what tasks a dag is made of
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow tasks list "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -424,9 +424,9 @@ templates:
   - one task, not the whole dag
   - debug just the extract step
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_ID, default: extract_orders, samples: [load_to_warehouse, transform_sales, send_report]}
-  - {name: LOGICAL_DATE, default: '2025-06-01', samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_ID, default: <task-id>, samples: [load_to_warehouse, transform_sales, send_report]}
+  - {name: LOGICAL_DATE, default: <logical-date>, samples: ['2025-01-15', '2024-12-31', '2025-06-01T06:00:00']}
   body: airflow tasks test "$DAG_ID" "$TASK_ID" "$LOGICAL_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -447,8 +447,8 @@ templates:
   - get the status of all task instances in dag run {RUN_ID} of {DAG_ID}
   - for run {RUN_ID} of {DAG_ID}, list each task and whether it succeeded or failed
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: RUN_ID, default: 'manual__2025-06-01T00:00:00+00:00', samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: RUN_ID, default: <run-id>, samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
   body: airflow tasks states-for-dag-run "$DAG_ID" "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -466,9 +466,9 @@ templates:
   - one task's state, not the whole run
   - check whether task {TASK_ID} finished
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_ID, default: extract_orders, samples: [load_to_warehouse, transform_sales, send_report]}
-  - {name: RUN_ID, default: 'manual__2025-06-01T00:00:00+00:00', samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_ID, default: <task-id>, samples: [load_to_warehouse, transform_sales, send_report]}
+  - {name: RUN_ID, default: <run-id>, samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
   body: airflow tasks state "$DAG_ID" "$TASK_ID" "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -486,9 +486,9 @@ templates:
   - unmet dependencies of a task, not its state
   - the task sits in queued forever, find out why
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_ID, default: extract_orders, samples: [load_to_warehouse, transform_sales, send_report]}
-  - {name: RUN_ID, default: 'manual__2025-06-01T00:00:00+00:00', samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_ID, default: <task-id>, samples: [load_to_warehouse, transform_sales, send_report]}
+  - {name: RUN_ID, default: <run-id>, samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
   body: airflow tasks failed-deps "$DAG_ID" "$TASK_ID" "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -506,9 +506,9 @@ templates:
   - show templates rendered, don't run the task
   - check the jinja macros resolve to the right dates
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_ID, default: extract_orders, samples: [load_to_warehouse, transform_sales, send_report]}
-  - {name: RUN_ID, default: 'manual__2025-06-01T00:00:00+00:00', samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_ID, default: <task-id>, samples: [load_to_warehouse, transform_sales, send_report]}
+  - {name: RUN_ID, default: <run-id>, samples: ['scheduled__2025-05-31T00:00:00+00:00', 'manual__2025-06-02T08:30:00+00:00', '2025-06-01']}
   body: airflow tasks render "$DAG_ID" "$TASK_ID" "$RUN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -526,10 +526,10 @@ templates:
   - clear matching tasks in a window, failed or not, no downstream
   - rerun tasks matching {TASK_REGEX} from {START_DATE} through {END_DATE}
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: TASK_REGEX, default: ^load_, samples: [transform_sales, extract_.*, ^dbt_]}
-  - {name: START_DATE, default: '2025-06-01', samples: ['2025-05-01', '2025-01-01']}
-  - {name: END_DATE, default: '2025-06-07', samples: ['2025-05-31', '2025-01-31']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: TASK_REGEX, default: <task-regex>, samples: [transform_sales, extract_.*, ^dbt_]}
+  - {name: START_DATE, default: <start-date>, samples: ['2025-05-01', '2025-01-01']}
+  - {name: END_DATE, default: <end-date>, samples: ['2025-05-31', '2025-01-31']}
   body: airflow tasks clear "$DAG_ID" --task-regex "$TASK_REGEX" --start-date "$START_DATE" --end-date "$END_DATE" --yes
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -547,8 +547,8 @@ templates:
   - only failed task instances, not everything
   - retry what broke since {START_DATE}
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: START_DATE, default: '2025-06-01', samples: ['2025-05-20', '2025-01-01']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: START_DATE, default: <start-date>, samples: ['2025-05-20', '2025-01-01']}
   body: airflow tasks clear "$DAG_ID" --only-failed --start-date "$START_DATE" --yes
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -574,7 +574,7 @@ templates:
   vars:
   - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   - {name: TASK_REGEX, default: <task-regex>, samples: [^extract_orders$, ^stage_]}
-  - {name: START_DATE, default: '2025-06-01', samples: ['2025-05-31', '2025-04-15']}
+  - {name: START_DATE, default: <start-date>, samples: ['2025-05-31', '2025-04-15']}
   body: airflow tasks clear "$DAG_ID" -t "$TASK_REGEX" --downstream --start-date "$START_DATE" --end-date "$START_DATE" --yes
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -592,9 +592,9 @@ templates:
   - i need past runs for a date range
   - airflow 3 backfill, not dags backfill
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: FROM_DATE, default: '2025-01-01', samples: ['2025-05-01', '2024-12-01']}
-  - {name: TO_DATE, default: '2025-01-31', samples: ['2025-05-31', '2024-12-31']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: FROM_DATE, default: <from-date>, samples: ['2025-05-01', '2024-12-01']}
+  - {name: TO_DATE, default: <to-date>, samples: ['2025-05-31', '2024-12-31']}
   body: airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -612,9 +612,9 @@ templates:
   - reprocess failed runs, not just missing dates
   - january had failures, backfill it and redo those
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: FROM_DATE, default: '2025-01-01', samples: ['2025-03-01', '2024-11-01']}
-  - {name: TO_DATE, default: '2025-01-31', samples: ['2025-03-31', '2024-11-30']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: FROM_DATE, default: <from-date>, samples: ['2025-03-01', '2024-11-01']}
+  - {name: TO_DATE, default: <to-date>, samples: ['2025-03-31', '2024-11-30']}
   - {name: MAX_RUNS, default: '3', samples: ['1', '5', '10']}
   body: airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE" --reprocess-behavior failed --max-active-runs "$MAX_RUNS"
   destructive: false
@@ -634,9 +634,9 @@ templates:
   - check the backfill before starting it
   - airflow backfill preview only, create no dag runs
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: FROM_DATE, default: '2025-01-01', samples: ['2025-02-01', '2024-10-01']}
-  - {name: TO_DATE, default: '2025-01-07', samples: ['2025-02-28', '2024-10-31']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: FROM_DATE, default: <from-date>, samples: ['2025-02-01', '2024-10-01']}
+  - {name: TO_DATE, default: <to-date>, samples: ['2025-02-28', '2024-10-31']}
   body: airflow backfill create --dag-id "$DAG_ID" --from-date "$FROM_DATE" --to-date "$TO_DATE" --dry-run
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -669,7 +669,7 @@ templates:
   - i need one connection's details
   - check the host of {CONN_ID}
   vars:
-  - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
+  - {name: CONN_ID, default: <conn-id>, samples: [snowflake_default, aws_default, my_mysql]}
   body: airflow connections get "$CONN_ID" -o json
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -687,8 +687,8 @@ templates:
   - a uri, not separate fields
   - register the warehouse in airflow
   vars:
-  - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
-  - {name: CONN_URI, default: 'postgresql://etl_user:changeme@db.example.com:5432/analytics', samples: ['mysql://app:changeme@mysql.example.com:3306/shop', 'redis://cache.example.com:6379/0']}
+  - {name: CONN_ID, default: <conn-id>, samples: [snowflake_default, aws_default, my_mysql]}
+  - {name: CONN_URI, default: <conn-uri>, samples: ['mysql://app:changeme@mysql.example.com:3306/shop', 'redis://cache.example.com:6379/0']}
   body: airflow connections add "$CONN_ID" --conn-uri "$CONN_URI"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -706,10 +706,10 @@ templates:
   - separate fields, not a uri
   - the password has characters a uri would break
   vars:
-  - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
-  - {name: CONN_TYPE, default: postgres, samples: [mysql, snowflake, http]}
-  - {name: CONN_HOST, default: db.example.com, samples: [warehouse.example.com, 10.0.0.12]}
-  - {name: LOGIN, default: etl_user, samples: [airflow, svc_loader]}
+  - {name: CONN_ID, default: <conn-id>, samples: [snowflake_default, aws_default, my_mysql]}
+  - {name: CONN_TYPE, default: postgres, samples: [mysql, snowflake, http], keep_default: true}
+  - {name: CONN_HOST, default: <conn-host>, samples: [warehouse.example.com, 10.0.0.12]}
+  - {name: LOGIN, default: <login>, samples: [airflow, svc_loader]}
   body: airflow connections add "$CONN_ID" --conn-type "$CONN_TYPE" --conn-host "$CONN_HOST" --conn-login "$LOGIN" --conn-password "$DB_PASSWORD"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -727,7 +727,7 @@ templates:
   - test, don't edit
   - tasks fail to reach the database
   vars:
-  - {name: CONN_ID, default: postgres_dwh, samples: [snowflake_default, aws_default, my_mysql]}
+  - {name: CONN_ID, default: <conn-id>, samples: [snowflake_default, aws_default, my_mysql]}
   body: airflow connections test "$CONN_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -765,7 +765,7 @@ templates:
   - export, not import
   - move connections to a new airflow
   vars:
-  - {name: FILE, default: connections.json, samples: [conns_backup.json, connections.yaml], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [conns_backup.json, connections.yaml], ctx: local_file}
   body: airflow connections export "$FILE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -783,7 +783,7 @@ templates:
   - import, not export
   - set up the new environment's connections
   vars:
-  - {name: FILE, default: connections.json, samples: [conns_backup.json, connections.yaml], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [conns_backup.json, connections.yaml], ctx: local_file}
   body: airflow connections import "$FILE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -817,7 +817,7 @@ templates:
   - get, don't set
   - check which env the dags think they're in
   vars:
-  - {name: KEY, default: env_name, samples: [s3_bucket, slack_channel, batch_size]}
+  - {name: KEY, default: <key>, samples: [s3_bucket, slack_channel, batch_size]}
   body: airflow variables get "$KEY"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -834,8 +834,8 @@ templates:
   - i need a plain variable updated
   - switch the dags to another environment
   vars:
-  - {name: KEY, default: env_name, samples: [s3_bucket, slack_channel, batch_size]}
-  - {name: VALUE, default: prod, samples: [my-data-bucket, '#data-alerts', '5000']}
+  - {name: KEY, default: <key>, samples: [s3_bucket, slack_channel, batch_size]}
+  - {name: VALUE, default: <value>, samples: [my-data-bucket, '#data-alerts', '5000']}
   body: airflow variables set "$KEY" "$VALUE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -853,8 +853,8 @@ templates:
   - json, not a plain string
   - the dag reads a table list from a variable
   vars:
-  - {name: KEY, default: pipeline_config, samples: [tables, alert_settings]}
-  - {name: VALUE, default: '{"tables": ["orders", "users"]}', samples: ['{"retries": 3}', '{"channel": "#alerts"}']}
+  - {name: KEY, default: <key>, samples: [tables, alert_settings]}
+  - {name: VALUE, default: <value>, samples: ['{"retries": 3}', '{"channel": "#alerts"}']}
   body: airflow variables set "$KEY" "$VALUE" --json
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -871,7 +871,7 @@ templates:
   - i need variables restored from a file
   - seed a new airflow with our variables
   vars:
-  - {name: FILE, default: variables.json, samples: [vars_prod.json, variables.yaml], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [vars_prod.json, variables.yaml], ctx: local_file}
   body: airflow variables import "$FILE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -888,7 +888,7 @@ templates:
   - i need variables backed up
   - copy variables to staging
   vars:
-  - {name: FILE, default: variables.json, samples: [vars_backup.json, airflow_vars.json], ctx: local_file}
+  - {name: FILE, default: <file>, samples: [vars_backup.json, airflow_vars.json], ctx: local_file}
   body: airflow variables export "$FILE"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -906,7 +906,7 @@ templates:
   - delete, not set
   - clean up unused variables
   vars:
-  - {name: KEY, default: env_name, samples: [s3_bucket, slack_channel, batch_size]}
+  - {name: KEY, default: <key>, samples: [s3_bucket, slack_channel, batch_size]}
   body: airflow variables delete "$KEY"
   destructive: true
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -939,9 +939,9 @@ templates:
   - set a pool, not list
   - limit concurrent warehouse queries
   vars:
-  - {name: POOL, default: warehouse_pool, samples: [api_calls, spark_jobs, default_pool]}
+  - {name: POOL, default: <pool>, samples: [api_calls, spark_jobs, default_pool]}
   - {name: SLOTS, default: '8', samples: ['4', '16', '32']}
-  - {name: DESCRIPTION, default: limit warehouse load, samples: [throttle api, spark concurrency]}
+  - {name: DESCRIPTION, default: <description>, samples: [throttle api, spark concurrency]}
   body: airflow pools set "$POOL" "$SLOTS" "$DESCRIPTION"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -958,7 +958,7 @@ templates:
   - delete, not resize
   - the pool is no longer used
   vars:
-  - {name: POOL, default: warehouse_pool, samples: [api_calls, old_pool]}
+  - {name: POOL, default: <pool>, samples: [api_calls, old_pool]}
   body: airflow pools delete "$POOL"
   destructive: true
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -974,10 +974,10 @@ templates:
   - what's {OPTION} set to in the {SECTION} section?
   - i need one airflow config value
   - one value, not a section
-  - check which executor airflow uses
+  - check which {OPTION} airflow uses
   vars:
-  - {name: SECTION, default: core, samples: [database, scheduler, api]}
-  - {name: OPTION, default: executor, samples: [sql_alchemy_conn, dags_folder, parallelism]}
+  - {name: SECTION, default: core, samples: [database, scheduler, api], keep_default: true}
+  - {name: OPTION, default: <option>, samples: [executor, sql_alchemy_conn, dags_folder, parallelism]}
   body: airflow config get-value "$SECTION" "$OPTION"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -1010,9 +1010,9 @@ templates:
   - what's in the {SECTION} config section?
   - i need a whole config section
   - one section, not one value
-  - review scheduler settings
+  - review {SECTION} settings
   vars:
-  - {name: SECTION, default: scheduler, samples: [core, logging, api]}
+  - {name: SECTION, default: <section>, samples: [scheduler, core, logging, api]}
   body: airflow config list --section "$SECTION"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -1063,7 +1063,7 @@ templates:
   - apply the clean, not a dry run
   - the metadata db is huge
   vars:
-  - {name: TIMESTAMP, default: '2025-01-01', samples: ['2024-06-30', '2025-03-01 00:00:00']}
+  - {name: TIMESTAMP, default: <timestamp>, samples: ['2024-06-30', '2025-03-01 00:00:00']}
   body: airflow db clean --clean-before-timestamp "$TIMESTAMP" --yes
   destructive: true
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -1086,7 +1086,7 @@ templates:
   - dry run of purging old airflow metadata records before {TIMESTAMP}
   - estimate how many old metastore records a cleanup would purge
   vars:
-  - {name: TIMESTAMP, default: '2025-01-01', samples: ['2024-06-30', '2025-03-01']}
+  - {name: TIMESTAMP, default: <timestamp>, samples: ['2024-06-30', '2025-03-01']}
   body: airflow db clean --clean-before-timestamp "$TIMESTAMP" --dry-run
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -1118,7 +1118,7 @@ templates:
   - i need one provider's version
   - the aws operator import fails
   vars:
-  - {name: PROVIDER, default: amazon, samples: [snowflake, google, postgres]}
+  - {name: PROVIDER, default: <provider>, samples: [snowflake, google, postgres]}
   body: airflow providers list | grep -i "$PROVIDER"
   destructive: false
   source: https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/cli/cli_config.py
@@ -1255,8 +1255,8 @@ templates:
   - airflow 2 execution date, not logical date
   - our legacy airflow still uses -e
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: EXEC_DATE, default: '2025-06-01', samples: ['2025-01-15', '2024-12-31']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: EXEC_DATE, default: <exec-date>, samples: ['2025-01-15', '2024-12-31']}
   body: airflow dags trigger "$DAG_ID" -e "$EXEC_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/2.10.5/airflow/cli/cli_config.py
@@ -1274,7 +1274,7 @@ templates:
   - airflow 2 syntax, not 3
   - the legacy cluster needs -d
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
   body: airflow dags list-runs -d "$DAG_ID"
   destructive: false
   source: https://github.com/apache/airflow/blob/2.10.5/airflow/cli/cli_config.py
@@ -1292,9 +1292,9 @@ templates:
   - airflow 2 dags backfill, not backfill create
   - fill gaps on the legacy airflow
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: START_DATE, default: '2025-01-01', samples: ['2025-05-01', '2024-12-01']}
-  - {name: END_DATE, default: '2025-01-31', samples: ['2025-05-31', '2024-12-31']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: START_DATE, default: <start-date>, samples: ['2025-05-01', '2024-12-01']}
+  - {name: END_DATE, default: <end-date>, samples: ['2025-05-31', '2024-12-31']}
   body: airflow dags backfill "$DAG_ID" -s "$START_DATE" -e "$END_DATE"
   destructive: false
   source: https://github.com/apache/airflow/blob/2.10.5/airflow/cli/cli_config.py
@@ -1312,9 +1312,9 @@ templates:
   - rerun failures, not skip them
   - the airflow 2 backfill left failed tasks
   vars:
-  - {name: DAG_ID, default: daily_sales_etl, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
-  - {name: START_DATE, default: '2025-01-01', samples: ['2025-04-01', '2024-11-01']}
-  - {name: END_DATE, default: '2025-01-07', samples: ['2025-04-30', '2024-11-30']}
+  - {name: DAG_ID, default: <dag-id>, samples: [orders_ingest, customer_dim_refresh, hourly_events_load], ctx: airflow_dag}
+  - {name: START_DATE, default: <start-date>, samples: ['2025-04-01', '2024-11-01']}
+  - {name: END_DATE, default: <end-date>, samples: ['2025-04-30', '2024-11-30']}
   body: airflow dags backfill "$DAG_ID" -s "$START_DATE" -e "$END_DATE" --rerun-failed-tasks
   destructive: false
   source: https://github.com/apache/airflow/blob/2.10.5/airflow/cli/cli_config.py
@@ -1350,10 +1350,10 @@ templates:
   - airflow 2 users, not auth manager
   - give {FIRSTNAME} {LASTNAME} access to airflow
   vars:
-  - {name: USERNAME, default: admin, samples: [jdoe, etl_viewer]}
-  - {name: FIRSTNAME, default: Ada, samples: [Sam, Alex]}
-  - {name: LASTNAME, default: Admin, samples: [Doe, Lee]}
-  - {name: ROLE, default: Admin, samples: [Viewer, Op, User]}
+  - {name: USERNAME, default: <username>, samples: [jdoe, etl_viewer]}
+  - {name: FIRSTNAME, default: <firstname>, samples: [Sam, Alex]}
+  - {name: LASTNAME, default: <lastname>, samples: [Doe, Lee]}
+  - {name: ROLE, default: Admin, samples: [Viewer, Op, User], keep_default: true}
   body: airflow users create --username "$USERNAME" --firstname "$FIRSTNAME" --lastname "$LASTNAME" --role "$ROLE" --email "$USERNAME@example.com" --use-random-password
   destructive: false
   source: https://github.com/apache/airflow/blob/2.10.5/airflow/providers/fab/auth_manager/cli_commands/definition.py

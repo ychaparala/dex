@@ -75,7 +75,7 @@ templates:
   - stop passing -X brokers to rpk every time
   vars:
   - name: NAME
-    default: dev
+    default: <name>
     samples: [staging, local, prod-ro]
   - name: BOOTSTRAP
     default: localhost:9092
@@ -188,7 +188,7 @@ templates:
   - make a topic for the new events stream in redpanda
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -214,7 +214,7 @@ templates:
   - new redpanda changelog topic that keeps the latest record per key
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: rpk topic create "$TOPIC" -c cleanup.policy=compact
   destructive: false
@@ -234,7 +234,7 @@ templates:
   - check the settings on this redpanda topic
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: rpk topic describe "$TOPIC"
   destructive: false
@@ -254,7 +254,7 @@ templates:
   - the redpanda topic is filling the disk, keep only {RETENTION_MS} ms of data
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: RETENTION_MS
     default: '604800000'
@@ -277,7 +277,7 @@ templates:
   - scale out consumers by giving the redpanda topic more partitions
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: NUM
     default: '3'
@@ -300,7 +300,7 @@ templates:
   - get rid of an old test topic in redpanda
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: rpk topic delete "$TOPIC"
   destructive: true
@@ -317,11 +317,11 @@ templates:
   - how do i read the first {N} records of {TOPIC} with rpk?
   - i need a sample of {TOPIC} via rpk
   - rpk read from the beginning, a few records, no group
-  - see what's in the orders topic on redpanda
+  - see what's in the {TOPIC} topic on redpanda
   vars:
   - name: TOPIC
-    default: orders
-    samples: [payments, clickstream.v1, user-events]
+    default: <topic>
+    samples: [orders, payments, clickstream.v1, user-events]
   - name: N
     default: '10'
     samples: ['1', '100']
@@ -343,7 +343,7 @@ templates:
   - check which customer keys land in the redpanda topic
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: rpk topic consume "$TOPIC" -o start -f '%k\t%v\n'
   destructive: false
@@ -363,10 +363,10 @@ templates:
   - drain the redpanda topic as the real consumer would
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader]
   body: rpk topic consume "$TOPIC" -g "$GROUP"
   destructive: false
@@ -386,7 +386,7 @@ templates:
   - push a few test events into redpanda by hand
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: rpk topic produce "$TOPIC"
   destructive: false
@@ -406,10 +406,10 @@ templates:
   - test partitioning by sending one customer's events with rpk
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: KEY
-    default: customer-42
+    default: <key>
     samples: [order-1, tenant-a]
   body: rpk topic produce "$TOPIC" -k "$KEY"
   destructive: false
@@ -446,7 +446,7 @@ templates:
   - consumers look slow, check their redpanda lag
   vars:
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader]
   body: rpk group describe "$GROUP"
   destructive: false
@@ -466,7 +466,7 @@ templates:
   - replay the whole redpanda topic for the orders consumer
   vars:
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader]
   body: rpk group seek "$GROUP" --to start
   destructive: true

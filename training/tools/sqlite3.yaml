@@ -29,7 +29,7 @@ templates:
   - poke around the app's local database
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
@@ -53,7 +53,7 @@ templates:
   - see what the app stores in its sqlite file
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
@@ -77,14 +77,14 @@ templates:
   - check column types before importing into sqlite
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: TABLE
-    default: users
+    default: <table>
     samples:
     - orders
     - events
@@ -105,14 +105,14 @@ templates:
   - count users in the sqlite file
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: QUERY
-    default: select count(*) from users
+    default: <query>
     samples:
     - select * from orders limit 10
   body: sqlite3 -header -box "$DB" "$QUERY"
@@ -129,21 +129,22 @@ templates:
   - sqlite3 -csv > {OUT_FILE}
   - how do i export {TABLE} to csv from sqlite?
   - i need a sqlite table in {OUT_FILE} with headers
-  - send the users table to a spreadsheet
+  - send the {TABLE} table to a spreadsheet
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: TABLE
-    default: users
+    default: <table>
     samples:
+    - users
     - orders
   - name: OUT_FILE
-    default: users.csv
+    default: <out-file>
     samples:
     - orders.csv
   body: sqlite3 -header -csv "$DB" "select * from $TABLE" > "$OUT_FILE"
@@ -163,14 +164,14 @@ templates:
   - feed sqlite rows into a jq filter
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: TABLE
-    default: users
+    default: <table>
     samples:
     - orders
   body: sqlite3 -json "$DB" "select * from $TABLE limit 10"
@@ -190,20 +191,20 @@ templates:
   - query a csv with sql by loading it into sqlite
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - users.csv
     - orders.csv
     ctx: local_file
   - name: TABLE
-    default: data
+    default: <table>
     samples:
     - users
     - orders
@@ -225,14 +226,14 @@ templates:
   - save the database before a risky migration
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db
     - chinook.db
     ctx: local_file
   - name: OUT_FILE
-    default: backup.sql
+    default: <out-file>
     samples:
     - app_dump.sql
   body: sqlite3 "$DB" .dump > "$OUT_FILE"
@@ -253,11 +254,11 @@ templates:
   - recover the app database from last night's dump
   vars:
   - name: NEW_DB
-    default: restored.db
+    default: <new-db>
     samples:
     - app_copy.db
   - name: SQL_FILE
-    default: backup.sql
+    default: <sql-file>
     samples:
     - app_dump.sql
     ctx: local_file
@@ -279,7 +280,7 @@ templates:
   - the app crashed mid write, verify the database
   vars:
   - name: DB
-    default: app.db
+    default: <db>
     samples:
     - data.sqlite
     - local.db

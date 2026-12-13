@@ -117,6 +117,7 @@ templates:
     - jdoe
   - name: WAREHOUSE
     default: COMPUTE_WH
+    keep_default: true
     samples:
     - ETL_WH
     - REPORTING_WH
@@ -145,17 +146,18 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: DATABASE
-    default: ANALYTICS
+    default: <database>
     samples:
     - RAW
     - PROD_DB
   - name: SCHEMA
     default: PUBLIC
+    keep_default: true
     samples:
     - CORE
     - STAGING
   - name: ROLE
-    default: ANALYST
+    default: <role>
     samples:
     - TRANSFORMER
     - SYSADMIN
@@ -210,7 +212,7 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: QUERY
-    default: select current_version()
+    default: <query>
     samples:
     - select count(*) from analytics.public.orders
     - show warehouses
@@ -239,7 +241,7 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: FILE
-    default: script.sql
+    default: <file>
     samples:
     - ddl/create_tables.sql
     - load.sql
@@ -269,7 +271,7 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: FILE
-    default: migrate.sql
+    default: <file>
     samples:
     - deploy.sql
     - ddl.sql
@@ -299,11 +301,11 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: QUERY
-    default: select * from analytics.public.orders
+    default: <query>
     samples:
     - select * from raw.events limit 1000
   - name: OUT_FILE
-    default: out.csv
+    default: <out-file>
     samples:
     - orders.csv
     - events.csv
@@ -332,7 +334,7 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: QUERY
-    default: select table_name from analytics.information_schema.tables
+    default: <query>
     samples:
     - select id from raw.events limit 10
   body: snowsql -c "$CONN" -q "$QUERY" -o output_format=tsv -o header=false -o timing=false -o friendly=false
@@ -360,12 +362,12 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: LOCAL_FILE
-    default: /tmp/data.csv
+    default: <local-file>
     samples:
     - /data/orders.csv
     - ./events.json
   - name: STAGE
-    default: '@my_stage'
+    default: <stage>
     samples:
     - '@~/uploads'
     - '@raw.public.landing'
@@ -394,12 +396,12 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: STAGE_FILE
-    default: '@my_stage/data.csv.gz'
+    default: <stage-file>
     samples:
     - '@~/unload/orders_0_0_0.csv.gz'
     - '@raw.public.landing/events.json.gz'
   - name: LOCAL_DIR
-    default: /tmp/downloads/
+    default: <local-dir>
     samples:
     - /data/unload/
     - /tmp/out/
@@ -462,12 +464,12 @@ templates:
     - reporting
     ctx: snowflake_connection
   - name: FILE
-    default: report.sql
+    default: <file>
     samples:
     - load.sql
     ctx: local_file
   - name: TABLE
-    default: orders
+    default: <table>
     samples:
     - customers
     - events

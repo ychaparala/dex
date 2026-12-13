@@ -126,7 +126,7 @@ templates:
   - the broker won't start until storage is formatted
   vars:
   - name: CONFIG
-    default: config/server.properties
+    default: <config>
     samples: [config/broker.properties, config/controller.properties]
     ctx: local_file
   body: kafka-storage.sh format --standalone -t "$(kafka-storage.sh random-uuid)" -c "$CONFIG"
@@ -146,7 +146,7 @@ templates:
   - start the broker from the unpacked tarball
   vars:
   - name: CONFIG
-    default: config/server.properties
+    default: <config>
     samples: [config/broker.properties, config/kraft-dev.properties]
     ctx: local_file
   body: kafka-server-start.sh "$CONFIG"
@@ -264,7 +264,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: CLIENT_CONFIG
-    default: client.properties
+    default: <client-config>
     samples: [sasl_ssl.properties, config/client-ssl.properties]
     ctx: local_file
   body: kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --command-config "$CLIENT_CONFIG" --list
@@ -309,7 +309,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -338,7 +338,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --create --if-not-exists --topic "$TOPIC"
   destructive: false
@@ -362,7 +362,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -387,7 +387,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --describe --topic "$TOPIC"
   destructive: false
@@ -451,7 +451,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -478,7 +478,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --delete --topic "$TOPIC"
   destructive: true
@@ -501,7 +501,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning
   destructive: false
@@ -524,7 +524,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
   destructive: false
@@ -547,7 +547,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: N
     default: '10'
@@ -575,10 +575,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --group "$GROUP"
   destructive: false
@@ -602,7 +602,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --formatter-property print.key=true --formatter-property print.timestamp=true
   destructive: false
@@ -625,7 +625,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --formatter-property print.key=true --formatter-property key.separator=,
   destructive: false
@@ -646,7 +646,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITION
     default: '0'
@@ -676,7 +676,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: N
     default: '10'
@@ -703,7 +703,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --timeout-ms 10000 | wc -l
   destructive: false
@@ -727,10 +727,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PATTERN
-    default: order-1234
+    default: <pattern>
     samples: [user_42, ERROR, txn-9f8e]
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --from-beginning --timeout-ms 10000 | grep "$PATTERN"
   destructive: false
@@ -754,10 +754,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: CLIENT_CONFIG
-    default: client.properties
+    default: <client-config>
     samples: [sasl_ssl.properties, config/client-ssl.properties]
     ctx: local_file
   body: kafka-console-consumer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --command-config "$CLIENT_CONFIG" --from-beginning
@@ -781,7 +781,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
   destructive: false
@@ -805,7 +805,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: 'kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --reader-property parse.key=true --reader-property key.separator=:'
   destructive: false
@@ -828,10 +828,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: FILE
-    default: orders.jsonl
+    default: <file>
     samples: [events.txt, sample_messages.txt]
     ctx: local_file
   body: kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" < "$FILE"
@@ -852,14 +852,14 @@ templates:
   - smoke test the topic from ci
   vars:
   - name: MESSAGE
-    default: hello kafka
+    default: <message>
     samples: ['{"id":1,"status":"ok"}', ping]
   - name: BOOTSTRAP
     default: localhost:9092
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: echo "$MESSAGE" | kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
   destructive: false
@@ -882,10 +882,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: CLIENT_CONFIG
-    default: client.properties
+    default: <client-config>
     samples: [sasl_ssl.properties, config/client-ssl.properties]
     ctx: local_file
   body: kafka-console-producer.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --command-config "$CLIENT_CONFIG"
@@ -926,7 +926,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP"
   destructive: false
@@ -948,7 +948,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" | awk '$6 ~ /^[0-9]+$/ {sum += $6} END {print sum}'
   destructive: false
@@ -990,7 +990,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" --members
   destructive: false
@@ -1013,7 +1013,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --describe --group "$GROUP" --state
   destructive: false
@@ -1037,10 +1037,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-earliest --dry-run
   destructive: false
@@ -1065,10 +1065,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-earliest --execute
   destructive: true
@@ -1092,10 +1092,10 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-latest --execute
   destructive: true
@@ -1119,13 +1119,13 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: DATETIME
-    default: '2026-01-01T00:00:00.000'
+    default: <datetime>
     samples: ['2026-11-25T08:00:00.000', '2026-06-30T23:59:59.000']
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-datetime "$DATETIME" --dry-run
   destructive: false
@@ -1149,13 +1149,13 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: DATETIME
-    default: '2026-01-01T00:00:00.000'
+    default: <datetime>
     samples: ['2026-11-25T08:00:00.000', '2026-06-30T23:59:59.000']
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --to-datetime "$DATETIME" --execute
   destructive: true
@@ -1179,13 +1179,13 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: DURATION
-    default: PT1H
+    default: <duration>
     samples: [PT30M, P1D, PT6H]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --group "$GROUP" --topic "$TOPIC" --reset-offsets --by-duration "$DURATION" --dry-run
   destructive: false
@@ -1208,7 +1208,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: kafka-consumer-groups.sh --bootstrap-server "$BOOTSTRAP" --delete --group "$GROUP"
   destructive: true
@@ -1232,7 +1232,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --describe
   destructive: false
@@ -1256,7 +1256,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --describe --all
   destructive: false
@@ -1280,7 +1280,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: RETENTION_MS
     default: '604800000'
@@ -1307,7 +1307,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-configs.sh --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$TOPIC" --alter --delete-config retention.ms
   destructive: false
@@ -1355,7 +1355,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC"
   destructive: false
@@ -1379,7 +1379,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" --time earliest
   destructive: false
@@ -1403,7 +1403,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: 'kafka-get-offsets.sh --bootstrap-server "$BOOTSTRAP" --topic "$TOPIC" | awk -F: ''{sum += $3} END {print sum}'''
   destructive: false
@@ -1427,7 +1427,7 @@ templates:
     samples: ['broker1.example.com:9092', 'kafka.internal.example.com:9093', 'localhost:29092']
     ctx: kafka_bootstrap
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: kafka-log-dirs.sh --bootstrap-server "$BOOTSTRAP" --describe --topic-list "$TOPIC" | grep '^{' | jq '[.brokers[].logDirs[].partitions[].size] | add'
   destructive: false

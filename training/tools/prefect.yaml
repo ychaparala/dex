@@ -162,9 +162,9 @@ templates:
   - prefect profile use {PROFILE} from now on
   - i need prefect using the {PROFILE} profile
   - switch profile, don't edit it
-  - move from cloud back to the local profile
+  - move from cloud back to the {PROFILE} profile
   vars:
-  - {name: PROFILE, default: local, samples: [cloud-prod, staging]}
+  - {name: PROFILE, default: <profile>, samples: [local, staging]}
   body: prefect profile use "$PROFILE"
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/profile.py
@@ -182,9 +182,9 @@ templates:
   - one flow, not everything in prefect.yaml
   - schedule the etl flow on the worker pool
   vars:
-  - {name: ENTRYPOINT, default: 'flows/etl.py:etl', samples: ['pipelines/sales.py:daily_sales', 'flow.py:main']}
-  - {name: NAME, default: daily, samples: [prod, hourly]}
-  - {name: POOL, default: my-pool, samples: [process-pool, k8s-pool, default]}
+  - {name: ENTRYPOINT, default: <entrypoint>, samples: ['pipelines/sales.py:daily_sales', 'flow.py:main']}
+  - {name: NAME, default: <name>, samples: [prod, hourly]}
+  - {name: POOL, default: <pool>, samples: [process-pool, k8s-pool, default]}
   body: prefect deploy "$ENTRYPOINT" --name "$NAME" --pool "$POOL"
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/deploy/_commands.py
@@ -234,7 +234,7 @@ templates:
   - run with default parameters
   - kick off the daily etl by hand
   vars:
-  - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
+  - {name: DEPLOYMENT, default: <deployment>, samples: [sales-pipeline/prod, ingest-orders/hourly]}
   body: prefect deployment run "$DEPLOYMENT"
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/deployment.py
@@ -252,8 +252,8 @@ templates:
   - pass a parameter, not the defaults
   - backfill one date through the deployment
   vars:
-  - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
-  - {name: PARAM, default: date=2025-06-01, samples: [full_refresh=true, table=orders]}
+  - {name: DEPLOYMENT, default: <deployment>, samples: [sales-pipeline/prod, ingest-orders/hourly]}
+  - {name: PARAM, default: <param>, samples: [full_refresh=true, table=orders]}
   body: prefect deployment run "$DEPLOYMENT" --param "$PARAM" --watch
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/deployment.py
@@ -270,7 +270,7 @@ templates:
   - inspect one deployment, don't list all
   - check the schedule on the daily deployment
   vars:
-  - {name: DEPLOYMENT, default: etl/daily, samples: [sales-pipeline/prod, ingest-orders/hourly]}
+  - {name: DEPLOYMENT, default: <deployment>, samples: [sales-pipeline/prod, ingest-orders/hourly]}
   body: prefect deployment inspect "$DEPLOYMENT" --output json
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/deployment.py
@@ -357,7 +357,7 @@ templates:
   - create a pool, don't start a worker
   - set up a pool for the on-prem flows
   vars:
-  - {name: POOL, default: my-pool, samples: [process-pool, k8s-pool, default]}
+  - {name: POOL, default: <pool>, samples: [process-pool, k8s-pool, default]}
   body: prefect work-pool create "$POOL" --type process
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/work_pool.py
@@ -392,7 +392,7 @@ templates:
   - start a worker, don't create the pool
   - runs sit in scheduled, start a worker
   vars:
-  - {name: POOL, default: my-pool, samples: [process-pool, k8s-pool, default]}
+  - {name: POOL, default: <pool>, samples: [process-pool, k8s-pool, default]}
   body: prefect worker start --pool "$POOL"
   destructive: false
   source: https://github.com/PrefectHQ/prefect/blob/main/src/prefect/cli/worker.py

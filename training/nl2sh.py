@@ -181,6 +181,12 @@ DUMMY = {
     "query-execution-id": "11111111-2222-3333-4444-555555555555",
     "statement-id": "11111111-2222-3333-4444-555555555555",
     "secret-id": "example/secret", "function-name": "example-fn", "instance-id": "i-0123456789abcdef0",
+    # placeholders the validators parse as dates, SQL, YAML or a jq path
+    **dict.fromkeys(("start-date", "end-date", "logical-date", "exec-date", "from-date", "to-date", "run-date",
+                     "since", "timestamp"), "2025-01-01"),
+    "repo": "example_repo", "stage": "@example_stage",  # Snowflake names take no dashes
+    "query": "select 1", "sql": "select 1", "where": "id = 1", "table": "t", "vars": "{}", "args": "{}",
+    **dict.fromkeys(("field", "column", "key", "output-name"), "id"),
 }
 
 AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), ("sso", "logout"),
@@ -207,6 +213,9 @@ def usage_depth(help_text: str) -> int | None:
 VAR_REF = re.compile(r"\$\{?([A-Z][A-Z0-9_]*)\}?")
 INTENT_REF = re.compile(r"\{([A-Z][A-Z0-9_]*)\}")
 PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
+# a default a request that doesn't name the value may still get (TOOL_SPEC.md, vars)
+CONVENTIONAL_DEFAULT = re.compile(r"-?\d+(?:\.\d+)*[a-zA-Z]?|v?\d+(?:\.\d+)+|default|DEFAULT|\."
+                                  r"|(?:https?://)?(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/\S*)?")
 SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
 # a value that starts with a quoted ~ (VAR='~/x'): the shell never expands it, so the path is wrong
 QUOTED_TILDE = re.compile(r"""(?:^|\s)[A-Z][A-Z0-9_]*=['"]~""")
@@ -282,6 +291,18 @@ def assemble(vars_: list[dict[str, Any]], values: dict[str, str], body: str) -> 
     return " ".join(f"{v['name']}={quote(values[v['name']])}" for v in vars_) + " && " + body
 
 
+def made_up_default(v: dict[str, Any]) -> bool:
+    """A default that is no placeholder, no conventional value and not kept on purpose. A namespace is never
+    conventional: <namespace>."""
+    d = str(v["default"])
+    if v.get("name") == "NAMESPACE":
+        return d != "<namespace>"
+    # shortcut: any placeholder inside a value passes (s3://<bucket>/<script>); a made-up path segment next to one
+    # isn't caught, check those by hand until a template needs more
+    return not (v.get("keep_default") is True or "<" in d and re.search(r"<[a-z0-9][a-z0-9-]*>", d)
+                or CONVENTIONAL_DEFAULT.fullmatch(d))
+
+
 def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
     errs: list[str] = []
     ids: Counter[str] = Counter()
@@ -323,6 +344,10 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
                     errs.append(f"{w}: var {v.get('name')} is a name the shell or a CLI already uses; rename it")
                 if "default" not in v:
                     errs.append(f"{w}: var {v.get('name')} has no default")
+                elif made_up_default(v):
+                    errs.append(f"{w}: var {v['name']} defaults to {v['default']!r}, which a request that doesn't "
+                                f"name it can't know; use <{str(v['name']).lower().replace('_', '-')}>, a "
+                                f"conventional value or keep_default: true")
                 if v.get("ctx") and v["ctx"] not in CTX:
                     errs.append(f"{w}: unknown ctx {v['ctx']!r}")
             used = set(VAR_REF.findall(body))
@@ -669,6 +694,9 @@ class Validators:
         self.split: Callable[[str, dict[str, str]], list[str] | None] = words_of
         (self.tmp / "home").mkdir()
         (self.tmp / "aws").mkdir()
+        # aws reads file:// paths relative to its cwd; another validator's side effects in self.tmp (airflow writes
+        # an export file) must not change what it parses
+        (self.tmp / "aws" / "cwd").mkdir()
         (self.tmp / "aws" / "config").write_text(
             "[default]\nregion = us-east-1\n\n" + "".join(
                 f"[profile {p}]\nregion = us-east-1\n\n" for p in
@@ -702,7 +730,7 @@ class Validators:
         cmd = [exe] + argv[1:] + ["--endpoint-url", "http://127.0.0.1:9", "--cli-connect-timeout", "1",
                                   "--cli-read-timeout", "1"]
         try:
-            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # AWS parser probe with dummy credentials and a loopback endpoint
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp / "aws" / "cwd",  # nosec B603  # AWS parser probe with dummy credentials and a loopback endpoint
                                stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return "ok", None

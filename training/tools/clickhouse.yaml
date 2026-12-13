@@ -108,7 +108,7 @@ templates:
     - ch.example.com
     - abc123.us-east-1.aws.clickhouse.cloud
   - name: QUERY
-    default: select version()
+    default: <query>
     samples:
     - select count() from events
     - show tables
@@ -136,11 +136,11 @@ templates:
     - ch.example.com
     - abc123.us-east-1.aws.clickhouse.cloud
   - name: QUERY
-    default: select * from events limit 1000
+    default: <query>
     samples:
     - select * from orders where dt = today()
   - name: OUT_FILE
-    default: out.csv
+    default: <out-file>
     samples:
     - events.csv
   body: clickhouse client --host "$CH_HOST" --query "$QUERY" --format CSVWithNames > "$OUT_FILE"
@@ -166,7 +166,7 @@ templates:
     - ch.example.com
     - abc123.us-east-1.aws.clickhouse.cloud
   - name: QUERY
-    default: select database, name, total_rows from system.tables limit 20
+    default: <query>
     samples:
     - select * from system.clusters
   body: clickhouse client --host "$CH_HOST" --query "$QUERY" --format PrettyCompact
@@ -184,7 +184,7 @@ templates:
   - how do i load {FILE} into clickhouse table {TABLE}?
   - i need {FILE} inserted into {TABLE} on clickhouse
   - insert a csv with a header row into clickhouse, not parquet
-  - push yesterday's export into the clickhouse events table
+  - push yesterday's export into the clickhouse {TABLE} table
   vars:
   - name: CH_HOST
     default: localhost
@@ -192,12 +192,13 @@ templates:
     - ch.example.com
     - abc123.us-east-1.aws.clickhouse.cloud
   - name: TABLE
-    default: events
+    default: <table>
     samples:
+    - events
     - default.orders
     - raw.clicks
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - events.csv
     - orders_2025.csv
@@ -224,7 +225,7 @@ templates:
     - ch.example.com
     - abc123.us-east-1.aws.clickhouse.cloud
   - name: FILE
-    default: schema.sql
+    default: <file>
     samples:
     - migrations/002.sql
     ctx: local_file
@@ -272,7 +273,7 @@ templates:
   - sanity check a parquet export with clickhouse
   vars:
   - name: FILE
-    default: data.parquet
+    default: <file>
     samples:
     - events.csv
     - logs.json
@@ -295,12 +296,12 @@ templates:
   - shrink a big csv into parquet using clickhouse
   vars:
   - name: FILE
-    default: data.csv
+    default: <file>
     samples:
     - events.csv
     ctx: local_file
   - name: OUT_FILE
-    default: data.parquet
+    default: <out-file>
     samples:
     - events.parquet
   body: clickhouse local --query "SELECT * FROM file('$FILE', CSVWithNames)" --output-format Parquet > "$OUT_FILE"

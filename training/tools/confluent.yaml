@@ -305,7 +305,7 @@ templates:
   - add a topic for the new service in confluent cloud
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -328,7 +328,7 @@ templates:
   - new confluent topic that only keeps a week of data
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITIONS
     default: '6'
@@ -354,7 +354,7 @@ templates:
   - create a confluent changelog topic that keeps the latest value per key
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic create "$TOPIC" --config cleanup.policy=compact --if-not-exists
   destructive: false
@@ -374,7 +374,7 @@ templates:
   - check the confluent topic's retention and partitions
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic describe "$TOPIC"
   destructive: false
@@ -394,7 +394,7 @@ templates:
   - shorten retention on a confluent topic that's costing too much
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: RETENTION_MS
     default: '604800000'
@@ -417,7 +417,7 @@ templates:
   - clean up an old test topic in confluent cloud
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic delete "$TOPIC"
   destructive: true
@@ -437,7 +437,7 @@ templates:
   - from the beginning, plain values
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic consume "$TOPIC" --from-beginning
   destructive: false
@@ -453,13 +453,13 @@ templates:
   - confluent consume --group {GROUP} --print-key
   - how do i consume {TOPIC} as group {GROUP} with keys in confluent?
   - i need confluent to show keys under a named group
-  - check keys the orders consumer receives in confluent
+  - check keys the {TOPIC} consumer receives in confluent
   vars:
   - name: TOPIC
-    default: orders
-    samples: [payments, clickstream.v1, user-events]
+    default: <topic>
+    samples: [orders, payments, clickstream.v1, user-events]
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: confluent kafka topic consume "$TOPIC" --group "$GROUP" --print-key
   destructive: false
@@ -479,7 +479,7 @@ templates:
   - the confluent topic prints gibberish, decode the avro
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic consume "$TOPIC" --value-format avro --from-beginning
   destructive: false
@@ -499,7 +499,7 @@ templates:
   - trace a late event through the confluent topic
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic consume "$TOPIC" --from-beginning --print-key --print-offset --timestamp
   destructive: false
@@ -518,7 +518,7 @@ templates:
   - replay the records after the bad deploy in confluent
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: PARTITION
     default: '0'
@@ -544,7 +544,7 @@ templates:
   - push a test event to confluent cloud
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic produce "$TOPIC"
   destructive: false
@@ -564,7 +564,7 @@ templates:
   - test partitioning on confluent cloud
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   body: confluent kafka topic produce "$TOPIC" --parse-key --delimiter ":"
   destructive: false
@@ -583,10 +583,10 @@ templates:
   - replay a saved batch of events to confluent
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: FILE
-    default: orders.txt
+    default: <file>
     samples: [events.csv, sample_messages.txt]
     ctx: local_file
   body: confluent kafka topic produce "$TOPIC" < "$FILE"
@@ -607,10 +607,10 @@ templates:
   - test the avro consumer with real records
   vars:
   - name: TOPIC
-    default: orders
+    default: <topic>
     samples: [payments, clickstream.v1, user-events]
   - name: SCHEMA_FILE
-    default: order.avsc
+    default: <schema-file>
     samples: [schemas/payment.avsc, user_event.avsc]
     ctx: local_file
   body: confluent kafka topic produce "$TOPIC" --value-format avro --schema "$SCHEMA_FILE"
@@ -763,7 +763,7 @@ templates:
   - check whether the confluent consumers are connected
   vars:
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: confluent kafka consumer group describe "$GROUP"
   destructive: false
@@ -782,7 +782,7 @@ templates:
   - alerts fired, check confluent consumer lag
   vars:
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: confluent kafka consumer group lag summarize "$GROUP"
   destructive: false
@@ -801,7 +801,7 @@ templates:
   - one confluent partition seems stuck, find it
   vars:
   - name: GROUP
-    default: orders-consumer
+    default: <group>
     samples: [billing-service, etl-loader, fraud-detector]
   body: confluent kafka consumer group lag list "$GROUP"
   destructive: false
@@ -838,7 +838,7 @@ templates:
   - check a field was added to the schema
   vars:
   - name: SUBJECT
-    default: orders-value
+    default: <subject>
     samples: [payments-value, user-events-value, clickstream.v1-key]
   body: confluent schema-registry schema describe --subject "$SUBJECT" --version latest
   destructive: false
@@ -858,10 +858,10 @@ templates:
   - publish the updated avro schema
   vars:
   - name: SUBJECT
-    default: orders-value
+    default: <subject>
     samples: [payments-value, user-events-value, clickstream.v1-key]
   - name: SCHEMA_FILE
-    default: order.avsc
+    default: <schema-file>
     samples: [schemas/payment.avsc, user_event.avsc]
     ctx: local_file
   body: confluent schema-registry schema create --subject "$SUBJECT" --schema "$SCHEMA_FILE" --type avro

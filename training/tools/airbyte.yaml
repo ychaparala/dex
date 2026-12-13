@@ -141,7 +141,7 @@ templates:
   - local airbyte install with overrides from a yaml values file
   - install airbyte with custom resource limits from a values file
   vars:
-  - {name: VALUES_FILE, default: values.yaml, samples: [airbyte-values.yaml, config/values.yaml], ctx: local_file}
+  - {name: VALUES_FILE, default: <values-file>, samples: [airbyte-values.yaml, config/values.yaml], ctx: local_file}
   body: abctl local install --values "$VALUES_FILE"
   destructive: false
   source: https://github.com/airbytehq/abctl/blob/main/internal/cmd/local/install.go
