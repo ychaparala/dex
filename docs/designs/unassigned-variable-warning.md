@@ -1,8 +1,8 @@
 # Warn when a command expands a variable nobody set
 
-Status: draft, reviewed (see `review_log.md`, findings UV1–UV11). Needs the maintainer's approval before any code.
-It builds on `dex.parse.references` and `dex.parse.unset_references` from the training checks pull request (#87,
-WI-1), which must land first. Nothing here changes dex's code yet.
+Status: approved by the maintainer on 2026-12-13, with exit code 0 as recommended below. Reviewed (see
+`review_log.md`, findings UV1–UV11). It builds on `dex.parse.references` and `dex.parse.unset_references` from the
+training checks pull request (#87, WI-1), which must land first.
 
 ## Problem
 
