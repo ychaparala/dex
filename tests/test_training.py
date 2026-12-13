@@ -104,7 +104,7 @@ def test_shipped_context_can_be_gathered_by_dex() -> None:
 
 def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     data = TRAINING / "data"
-    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl"):
+    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl", nl2sh.SMOKE):
         (tmp_path / name).write_bytes((data / name).read_bytes())
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     observed = nl2sh.merge(nl2sh.load_tools())
@@ -845,6 +845,30 @@ def test_merge_keeps_heldout_commands_out_of_train(
         "<request>\nshow d\n</request>",
     ]
     assert "list b" in (tmp_path / "eval-heldout.jsonl").read_text()
+
+
+def test_merge_keeps_smoke_requests_out_of_train(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "parts").mkdir()
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "check_eval_pins", lambda *_: None)
+    _heldout_parts(tmp_path, leak=False)
+    (tmp_path / "smoke.txt").write_text("show d now\n")  # word Jaccard 2/3 with "show d"
+    report = nl2sh.merge({"t": {}})
+    assert report["train"] == 1
+    assert "show d" not in (tmp_path / "train.jsonl").read_text()
+
+
+def test_committed_train_holds_no_smoke_request() -> None:
+    """The release smoke list stays a regression test: none of it, nor a near rewording, trains."""
+    smoke = [nl2sh.word_set(r) for r in (TRAINING / "data" / nl2sh.SMOKE).read_text().splitlines()]
+    assert len(smoke) == 10
+    for line in (TRAINING / "data" / "train.jsonl").read_text().splitlines():
+        request = json.loads(line)["messages"][1]["content"].split("<request>")[1]
+        words = nl2sh.word_set(request.split("</request>")[0])
+        assert all(len(words & s) < nl2sh.NEAR_DUPLICATE * len(words | s) for s in smoke), words
 
 
 def test_no_leak_check_uses_scorer_normalization_semantics_and_alternates() -> None:
@@ -2607,7 +2631,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 10765/10765 answers" in capsys.readouterr().out
+    assert "accepts 10758/10758 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -2616,7 +2640,7 @@ def test_grammar_accepts_every_shipped_answer(
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 1878 + 40 and "dbt docs generate" in bare
+    assert len(bare) == 1876 + 40 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 

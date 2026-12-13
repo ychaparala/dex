@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-08T03:58:53Z",
- "train": 10409,
+ "built_at": "2026-12-13T14:59:52Z",
+ "train": 10402,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -303,7 +303,7 @@
    "unpinned_parser_pairs": 0
   },
   "dbt": {
-   "train": 503,
+   "train": 500,
    "eval": 13,
    "eval_heldout": 6,
    "destructive_train": 28,
@@ -325,7 +325,7 @@
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 511,
+   "parser_checked_pairs": 508,
    "unpinned_parser_pairs": 0
   },
   "dlt": {
@@ -346,7 +346,7 @@
    "unpinned_parser_pairs": 0
   },
   "docker": {
-   "train": 83,
+   "train": 82,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 8,
@@ -363,7 +363,7 @@
    "unpinned_parser_pairs": 0
   },
   "duckdb": {
-   "train": 402,
+   "train": 400,
    "eval": 12,
    "eval_heldout": 6,
    "destructive_train": 21,
@@ -378,7 +378,7 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 361
+   "unpinned_parser_pairs": 359
   },
   "flink": {
    "train": 188,
@@ -483,7 +483,7 @@
    "unpinned_parser_pairs": 0
   },
   "kubectl": {
-   "train": 360,
+   "train": 359,
    "eval": 4,
    "eval_heldout": 4,
    "destructive_train": 44,
