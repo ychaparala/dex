@@ -769,6 +769,29 @@ templates:
   destructive: false
   source: https://github.com/databricks/cli/blob/main/cmd/fs/cp.go
   verified: source
+- id: databricks.fs.upload.overwrite
+  group: files
+  intents:
+  - upload {LOCAL_FILE} to {REMOTE_PATH}, replacing the file that is already there
+  - overwrite a file on a databricks volume with my local copy
+  - databricks fs cp one file with --overwrite
+  vars:
+  - name: LOCAL_FILE
+    default: data.csv
+    samples:
+    - orders_2025.csv
+    - lookup.parquet
+    ctx: local_file
+  - name: REMOTE_PATH
+    default: dbfs:/Volumes/main/raw/landing/
+    samples:
+    - dbfs:/Volumes/main/bronze/files/
+    - dbfs:/tmp/exports/
+    - dbfs:/FileStore/tables/
+  body: databricks fs cp "$LOCAL_FILE" "$REMOTE_PATH" --overwrite
+  destructive: true
+  source: https://github.com/databricks/cli/blob/main/cmd/fs/cp.go
+  verified: source
 - id: databricks.fs.upload.dir
   group: files
   intents:
