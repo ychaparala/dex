@@ -151,6 +151,10 @@ def references(line: str) -> list[str]:
     return names
 
 
+_LEADING = frozenset({"while", "until", "do", "then", "else", "if", "elif", "!", "{", "time"})
+_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.S)
+
+
 def unset_references(line: str, allowed: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return the names a line expands but never sets, each once, in order.
 
@@ -168,10 +172,15 @@ def unset_references(line: str, allowed: frozenset[str] | set[str] = frozenset()
     except ValueError:
         commands = []
     for command in commands:
-        if command[0] in ("for", "select") and len(command) > 1:
-            set_names.add(command[1])
-        elif command[0] == "read":
-            set_names.update(w for w in command[1:] if not w.startswith("-"))
+        # Skip the keywords and NAME=value words that can come before `read` or `for`:
+        # `while IFS= read -r line`, `do for f in ...`.
+        words = list(command)
+        while words and (words[0] in _LEADING or _ASSIGNMENT.fullmatch(words[0])):
+            words.pop(0)
+        if words[:1] in (["for"], ["select"]) and len(words) > 1:
+            set_names.add(words[1])
+        elif words[:1] == ["read"]:
+            set_names.update(w for w in words[1:] if not w.startswith("-"))
     return [
         name
         for name in dict.fromkeys(references(line))

@@ -421,6 +421,9 @@ def test_every_tool_config_passes_lint() -> None:
             [],
         ),  # ENV_NAMES
         ("echo $'it\\'s $X'", []),  # ANSI-C quoting
+        ('ls | while IFS= read -r line; do echo "$line"; done', []),  # read after while
+        ('until read -r ans; do :; done; echo "$ans"', []),
+        ('if true; then for f in *; do echo "$f"; done; fi', []),
     ],
 )
 def test_unset_references(line: str, unset: list[str]) -> None:
