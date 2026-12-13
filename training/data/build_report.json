@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-13T16:15:57Z",
- "train": 10402,
+ "built_at": "2026-12-13T16:32:54Z",
+ "train": 10459,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -23,10 +23,10 @@
    "unpinned_parser_pairs": 0
   },
   "airflow": {
-   "train": 729,
+   "train": 741,
    "eval": 19,
    "eval_heldout": 8,
-   "destructive_train": 64,
+   "destructive_train": 69,
    "templates": 73,
    "versions_pinned": [
     "3.4.0",
@@ -45,7 +45,7 @@
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 746,
+   "parser_checked_pairs": 758,
    "unpinned_parser_pairs": 0
   },
   "argo": {
@@ -277,11 +277,11 @@
    "unpinned_parser_pairs": 0
   },
   "databricks": {
-   "train": 516,
+   "train": 530,
    "eval": 15,
    "eval_heldout": 6,
-   "destructive_train": 62,
-   "templates": 54,
+   "destructive_train": 76,
+   "templates": 55,
    "versions_pinned": [
     "1.28.0",
     "0.299.2"
@@ -292,18 +292,18 @@
    ],
    "per_version_status": {
     "1.28.0": {
-     "ok": 11
+     "ok": 12
     },
     "0.299.2": {
-     "ok": 11
+     "ok": 12
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 507,
+   "parser_checked_pairs": 521,
    "unpinned_parser_pairs": 0
   },
   "dbt": {
-   "train": 500,
+   "train": 503,
    "eval": 13,
    "eval_heldout": 6,
    "destructive_train": 28,
@@ -318,27 +318,27 @@
    ],
    "per_version_status": {
     "1.12.7": {
-     "ok": 4
+     "ok": 7
     },
     "1.9.11": {
-     "ok": 4
+     "ok": 7
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 508,
+   "parser_checked_pairs": 511,
    "unpinned_parser_pairs": 0
   },
   "dlt": {
-   "train": 156,
+   "train": 160,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 25,
+   "destructive_train": 29,
    "templates": 15,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 15
+     "ok": 8
     }
    },
    "dropped_templates": {},
@@ -381,7 +381,7 @@
    "unpinned_parser_pairs": 359
   },
   "flink": {
-   "train": 188,
+   "train": 193,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 12,
@@ -390,7 +390,7 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 28
+     "ok": 10
     }
    },
    "dropped_templates": {},
@@ -432,7 +432,7 @@
    "unpinned_parser_pairs": 0
   },
   "jq": {
-   "train": 257,
+   "train": 262,
    "eval": 3,
    "eval_heldout": 3,
    "destructive_train": 0,
@@ -441,7 +441,7 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 157
+     "ok": 8
     }
    },
    "dropped_templates": {},
@@ -458,7 +458,7 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 5
+     "ok": 11
     }
    },
    "dropped_templates": {},
@@ -466,7 +466,7 @@
    "unpinned_parser_pairs": 0
   },
   "kcat": {
-   "train": 246,
+   "train": 251,
    "eval": 3,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -475,7 +475,7 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 3
+     "ok": 8
     }
    },
    "dropped_templates": {},
@@ -551,16 +551,16 @@
    "unpinned_parser_pairs": 0
   },
   "psql": {
-   "train": 213,
+   "train": 219,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 12,
+   "destructive_train": 18,
    "templates": 22,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 2
+     "ok": 7
     }
    },
    "dropped_templates": {},
@@ -723,7 +723,7 @@
    "unpinned_parser_pairs": 0
   },
   "yq": {
-   "train": 104,
+   "train": 107,
    "eval": 1,
    "eval_heldout": 2,
    "destructive_train": 21,
@@ -732,7 +732,7 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 13
+     "ok": 7
     }
    },
    "dropped_templates": {},

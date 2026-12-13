@@ -583,6 +583,10 @@ templates:
   - restore a postgres custom-format dump over existing tables with pg_restore
   - pg_restore with clean, not a mysql import
   - restore over the existing tables of {PG_URI} from {DUMP_FILE}
+  - pg_restore {DUMP_FILE} into {PG_URI}, dropping objects before recreating them
+  - clean restore of a custom-format archive into an existing postgres database
+  - restore {DUMP_FILE} with --clean --if-exists and no ownership commands
+  - recreate the database objects from {DUMP_FILE}, dropping the old ones first
   vars:
   - name: PG_URI
     default: postgresql://<user>@<host>:5432/<db>

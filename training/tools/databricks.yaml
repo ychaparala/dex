@@ -769,6 +769,29 @@ templates:
   destructive: false
   source: https://github.com/databricks/cli/blob/main/cmd/fs/cp.go
   verified: source
+- id: databricks.fs.upload.overwrite
+  group: files
+  intents:
+  - upload {LOCAL_FILE} to {REMOTE_PATH}, replacing the file that is already there
+  - overwrite a file on a databricks volume with my local copy
+  - databricks fs cp one file with --overwrite
+  vars:
+  - name: LOCAL_FILE
+    default: data.csv
+    samples:
+    - orders_2025.csv
+    - lookup.parquet
+    ctx: local_file
+  - name: REMOTE_PATH
+    default: dbfs:/Volumes/main/raw/landing/
+    samples:
+    - dbfs:/Volumes/main/bronze/files/
+    - dbfs:/tmp/exports/
+    - dbfs:/FileStore/tables/
+  body: databricks fs cp "$LOCAL_FILE" "$REMOTE_PATH" --overwrite
+  destructive: true
+  source: https://github.com/databricks/cli/blob/main/cmd/fs/cp.go
+  verified: source
 - id: databricks.fs.upload.dir
   group: files
   intents:
@@ -781,6 +804,14 @@ templates:
   - refresh the whole landing folder
   - push my local {LOCAL_DIR} up into dbfs, replacing remote copies
   - upload, not download, a folder to {REMOTE_PATH} recursively
+  - copy every file in local {LOCAL_DIR} to {REMOTE_PATH}, overwriting existing files
+  - "local source {LOCAL_DIR}, dbfs target {REMOTE_PATH}: fs cp -r with --overwrite"
+  - databricks fs cp with --recursive and --overwrite from my machine to a volume
+  - send the contents of {LOCAL_DIR} to the unity catalog volume at {REMOTE_PATH}, replacing what is there
+  - from {LOCAL_DIR} on disk to {REMOTE_PATH} in dbfs, overwrite on
+  - put a local directory tree onto dbfs with overwrite
+  - re-upload {LOCAL_DIR} to dbfs so the existing remote files get replaced
+  - databricks fs cp -r --overwrite, local folder first and dbfs path second
   vars:
   - name: LOCAL_DIR
     default: ./data
