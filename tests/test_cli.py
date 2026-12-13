@@ -320,6 +320,72 @@ def test_placeholders(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any) 
     assert "fill in <cluster-id> before you run it" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("line", "hint"),
+    [
+        ('PG_URI=postgresql://h/db && psql "$PG_URI"', ""),
+        (
+            'psql "$PG_URI"',
+            "set $PG_URI before you run it; it isn't set in the command or exported",
+        ),
+        (
+            'psql "$HOME_DB"',
+            "set $HOME_DB before you run it; it isn't set in the command or exported",
+        ),
+        ("echo \"$RANDOM $HOME ${X:-d} \\$Z\" '$Y'", ""),
+        ("echo $'$Y'", ""),
+        ("cd /tmp && X=1 && echo $X", ""),
+        ('for f in *.csv; do wc -l "$f"; done', ""),
+        ('ls | while IFS= read -r line; do echo "$line"; done', ""),
+        (
+            'curl "u=$A_USER&p=$A_PASS"',
+            "set $A_USER and $A_PASS before you run it; they aren't set in the command or exported",
+        ),
+        (
+            'echo "$A $B $C $A"',
+            "set $A, $B and $C before you run it; they aren't set in the command or exported",
+        ),
+        (
+            'F=<sql-file> && psql "$PG_URI" -f "$F"',
+            "fill in <sql-file> and set $PG_URI before you run it;"
+            " $PG_URI isn't set in the command or exported",
+        ),
+        (
+            'F=<f> && echo "$A $B"',
+            "fill in <f> and set $A and $B before you run it;"
+            " $A and $B aren't set in the command or exported",
+        ),
+    ],
+)
+def test_unset_variable_hint(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any, line: str, hint: str
+) -> None:
+    for name in ("PG_URI", "HOME_DB", "X", "Y", "Z", "A_USER", "A_PASS", "A", "B", "C"):
+        monkeypatch.delenv(name, raising=False)
+    answer(monkeypatch, line)
+    assert cli.main(["do", "it"]) == 0
+    out, err = capsys.readouterr()
+    assert out == line + "\n"
+    assert ("dex: " + hint + "\n" if hint else "") in err
+    assert "isn't set" in err or "aren't set" in err if hint else "set in the command" not in err
+
+
+def test_unset_variable_hint_exported_quiet_and_destructive(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    line = 'F=db.dump && pg_restore -d "$PG_URI" --clean --if-exists --no-owner "$F"'
+    monkeypatch.delenv("PG_URI", raising=False)
+    answer(monkeypatch, line)
+    assert cli.main(["replace", "tables"]) == 3
+    err = capsys.readouterr().err
+    assert "looks destructive" in err and "set $PG_URI before you run it" in err
+    assert cli.main(["-q", "replace", "tables"]) == 3
+    assert capsys.readouterr().err == ""
+    monkeypatch.setenv("PG_URI", "postgresql://h/db")
+    assert cli.main(["replace", "tables"]) == 3
+    assert "PG_URI" not in capsys.readouterr().err
+
+
 def test_errors_exit_1(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     answer(monkeypatch, "echo hi", truncated=True)
     assert cli.main(["say", "hi"]) == 1

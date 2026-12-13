@@ -267,6 +267,21 @@ def _trained_form(answer: Answer, hits: list[str], quiet: bool) -> tuple[Answer,
     return fixed, safety.check(fixed.line, fixed.assigned, os.environ)
 
 
+def _joined(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _before_you_run(placeholders: list[str], unset: list[str]) -> str:
+    """Return the one hint for values the user still has to give, or '' when there are none."""
+    if not unset:
+        return f"fill in {' '.join(placeholders)} before you run it" if placeholders else ""
+    todo = f"fill in {' '.join(placeholders)} and set" if placeholders else "set"
+    subject = _joined(unset) if placeholders else ("it" if len(unset) == 1 else "they")
+    verb = "isn't" if len(unset) == 1 else "aren't"
+    why = f"{subject} {verb} set in the command or exported"
+    return f"{todo} {_joined(unset)} before you run it; {why}"
+
+
 def run(opts: Options) -> int:
     """Do what the options and request ask for and return the exit code."""
     if "help" in opts.flags:
@@ -318,8 +333,10 @@ def run(opts: Options) -> int:
     if not quiet:
         for hint in install.hints(answer.line):  # after an install, so it counts
             _say(hint)
-        if placeholders := _PLACEHOLDER.findall(answer.line):
-            _say(f"fill in {' '.join(dict.fromkeys(placeholders))} before you run it")
+        allowed = set(os.environ) | parse.SHELL_PARAMS
+        unset = [f"${name}" for name in parse.unset_references(answer.line, allowed)]
+        if hint := _before_you_run(list(dict.fromkeys(_PLACEHOLDER.findall(answer.line))), unset):
+            _say(hint)
     return EXIT_DESTRUCTIVE if hits else EXIT_OK
 
 

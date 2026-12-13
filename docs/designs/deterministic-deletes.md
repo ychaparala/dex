@@ -1,7 +1,7 @@
 # Deterministic deletes: one fixed form per delete
 
-Status: draft, revised after the design review (`review_log.md`, "Review of deterministic-deletes"). Needs the
-maintainer's approval before any code. Nothing here changes dex's code, the prompt or the training data yet.
+Status: approved by the maintainer on 2026-12-13, after the design review (`review_log.md`, "Review of
+deterministic-deletes").
 
 ## Problem
 

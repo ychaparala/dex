@@ -110,3 +110,8 @@ def test_every_training_answer_parses() -> None:
 )
 def test_body(line: str, body: str) -> None:
     assert parse_module.body(line) == body
+
+
+def test_shell_params_are_allowed() -> None:
+    line = 'echo "$RANDOM $UID $PWD $REPLY $MISSING"'
+    assert parse_module.unset_references(line, parse_module.SHELL_PARAMS) == ["MISSING"]
