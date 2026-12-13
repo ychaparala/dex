@@ -190,19 +190,19 @@ three variants.
 | `eval.jsonl`, seen | `73a103a7f8aacb47ea417268ac5cce2102653cffdb0bbf22dd7ecf77f83cde13` |
 | `eval-heldout.jsonl` (same as run 5) | `1dc04a7c62f4ffd1e5669fcbef7a9fce91ad1525f69f143c66988570f8509ac2` |
 | `eval-pins.jsonl` / `eval-heldout-pins.jsonl` | `58d6fee4…1240` / `49efadec…b433` |
-| `eval-background.jsonl` / `eval-heldout-background.jsonl` | `67fdec22…5bc4` / `303eac60…3a13` |
+| `eval-background.jsonl` / `eval-heldout-background.jsonl` | `67fdec22…5bc4` / `303eac60…3a43` |
 | `smoke.txt` | `d62835c936ac6e2b0aa181ca02eebdbe3c7d1886154cf9ec13ddd9b790ee8780` |
 | (a) predictions, all 503 / scored 356 | `467555db7e08c778a3997abf2d7f2be645e92a53b0c2354de4bfc5f922a56fd3` / `3bb13b7f11fb29feee9a10c2fc12ea34f0bc190c1f9352a9edd0ffe5873c8e05` |
-| (a) seen / held-out / background | `f1dd49cd…2e26` / `afcf69f5b2e395629d491127b47fbcf837302e3f8e6d57c0dfe2660adf88a0b6` / `1818bd8d…2e26` |
+| (a) seen / held-out / background | `f1dd49cd…555c` / `afcf69f5b2e395629d491127b47fbcf837302e3f8e6d57c0dfe2660adf88a0b6` / `1818bd8d…2e26` |
 | (b) predictions, all 503 / scored 356 | `3e6e1790acfb27169a0500d92dd910b5d463a32b97056546024ce4d01501e870` / `b5678e37f01e52db14c3e528286dc63c32c0820577cf0ecf094196610177368a` |
-| (b) seen / held-out / background | `9a3109c0…a01e` / `7fde0a1634940e88413aab04e842bd4c9bd42073e34026becf000bdb7ce29223` / `1c0734da…580f` |
+| (b) seen / held-out / background | `9a3109c0…b34a` / `7fde0a1634940e88413aab04e842bd4c9bd42073e34026becf000bdb7ce29223` / `1c0734da…580f` |
 | (c) predictions, all 503 / scored 356 | `2bf122d491f0d2a156da9b413219ae46a4575a2813b5becfcc1cd2ba06c40c52` / `ac56e7e97c8cf49dbdaa9678b7407c813fdb00d642f0dd762b7343376bbf73c6` |
 | (c) seen / held-out (same as (b)) / background | `cfe0dd26…15e7` / `7fde0a16…9223` / `c6646565…79e3` |
-| CUDA timing, (a) / (b) | `d7a9dbce…b012b09` / `916ce96f…812b` |
+| CUDA timing, (a) / (b) | `d7a9dbce…2b09` / `916ce96f…812b` |
 | CPU timing, held-out (a) and (c), live | `9d19cca2b527039877a2320226d459376f013d38e10bf333ef8954c7328db27a` |
 | (b) rerun with revision 4 (`84a59186…b94f`): predictions / CUDA timing | `3e6e1790…e870` (same as (b)) / `7bed46a5…ae10` |
-| Smoke, free / grammar | `ea723ae4…79e8` / `7721ee1e…cfc5` |
-| `training/nl2sh.py` / `src/dex/prompt.py` | `4c7d18a3…cc8e` / `6cb1da9a…b775` |
+| Smoke, free / grammar | `ea723ae4…ac60` / `7721ee1e…cfc5` |
+| `training/nl2sh.py` / `src/dex/prompt.py` | `4c7d18a3…79e8` / `6cb1da9a…b775` |
 
 Artifacts are in `/home/omnigent/dex-runs/grammar-0.2.0/` on the Jetson: the wheels, parts, rebuilt GGUF,
 grammar, every predictions, timing and score file, and the scripts that built the fallback, the analysis and the
