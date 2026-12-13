@@ -15,6 +15,8 @@ import re
 import shlex
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?==)")
+# ${NAME...} (group 1, group 2 set when it brings a default or alternate value) or $NAME (group 3).
+_REFERENCE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)(:?[-=?+])?[^}]*\}?|([A-Za-z_][A-Za-z0-9_]*)")
 # Copied verbatim from training/nl2sh.py (_VALUE and parse_line); a test keeps them equal.
 _VALUE = r"""(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"]\S*)"""
 _HEAD = re.compile(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$")
@@ -77,25 +79,104 @@ def assignments(line: str) -> tuple[list[str], bool]:
     Raises:
         ValueError: The line doesn't tokenize as shell (unbalanced quotes).
     """
-    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
-    lexer.whitespace_split = True
     names: list[str] = []
     runs = False
+    for command in _commands(line):
+        found = [m.group() for w in command if (m := _NAME.match(w))]
+        if len(found) == len(command):
+            names.extend(found)
+        else:
+            runs = True
+            if command[0] in _DECLARE:
+                names.extend(m.group() for w in command[1:] if (m := _NAME.match(w)))
+    return names, runs
+
+
+def _commands(line: str) -> list[list[str]]:
+    """Split a line into simple commands at ``&&``, ``||``, ``;``, ``|``, ``&`` and parentheses.
+
+    Raises:
+        ValueError: The line doesn't tokenize as shell (unbalanced quotes).
+    """
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    commands: list[list[str]] = []
     command: list[str] = []
     for token in [*lexer, ";"]:
         if token and set(token) <= set(";&|()"):
             if command:
-                found = [m.group() for w in command if (m := _NAME.match(w))]
-                if len(found) == len(command):
-                    names.extend(found)
-                else:
-                    runs = True
-                    if command[0] in _DECLARE:
-                        names.extend(m.group() for w in command[1:] if (m := _NAME.match(w)))
+                commands.append(command)
             command = []
         else:
             command.append(token)
-    return names, runs
+    return commands
+
+
+def references(line: str) -> list[str]:
+    r"""Return the variable names the shell would expand in a line, in order, without running it.
+
+    Text in single quotes, ``$'...'``, an escaped ``\$`` and special parameters (``$1``, ``$@``,
+    ``$$``) expand nothing. ``${NAME:-word}`` and the other forms that bring their own value
+    (``-``, ``=``, ``?``, ``+``, with or without ``:``) aren't counted. Single quotes inside
+    double quotes are plain text, so ``"... '$FILE' ..."`` does expand ``FILE``.
+
+    shortcut: quotes inside ``$(...)`` or backticks that sit in double quotes are read as the
+    outer quoting; track nesting if a real answer needs it.
+    """
+    names: list[str] = []
+    i, n, quote = 0, len(line), ""
+    while i < n:
+        c = line[i]
+        if quote == "'":
+            quote = "" if c == "'" else quote
+        elif c == "\\":
+            i += 1
+        elif c == "'" and not quote:
+            quote = "'"
+        elif c == '"':
+            quote = "" if quote else '"'
+        elif c == "$" and i + 1 < n:
+            nxt = line[i + 1]
+            if nxt == "'" and not quote:  # $'...' allows \' inside
+                i += 2
+                while i < n and line[i] != "'":
+                    i += 2 if line[i] == "\\" else 1
+            elif nxt in "$?#@*!-0123456789":
+                i += 1
+            elif m := _REFERENCE.match(line, i + 1):
+                if not m[2]:
+                    names.append(m[1] or m[3])
+                i = m.end() - 1
+        i += 1
+    return names
+
+
+def unset_references(line: str, allowed: frozenset[str] | set[str] = frozenset()) -> list[str]:
+    """Return the names a line expands but never sets, each once, in order.
+
+    A name counts as set when the line assigns it in the shell (``NAME=value &&`` up front,
+    a bare ``NAME=value`` command, ``export NAME=...``) or loops over it (``for NAME in``,
+    ``read NAME``). Names in ``allowed`` are environment variables the user is expected to have.
+    A line that doesn't tokenize still has its references checked, against ``allowed`` only.
+    """
+    # The head is read with the training data's regex: shlex splits a <placeholder> value apart.
+    head = _HEAD.match(line.strip())
+    set_names = set(re.findall(rf"([A-Z][A-Z0-9_]*)={_VALUE}", head[1])) if head else set()
+    try:
+        commands = _commands(line)
+        set_names.update(assignments(line)[0])
+    except ValueError:
+        commands = []
+    for command in commands:
+        if command[0] in ("for", "select") and len(command) > 1:
+            set_names.add(command[1])
+        elif command[0] == "read":
+            set_names.update(w for w in command[1:] if not w.startswith("-"))
+    return [
+        name
+        for name in dict.fromkeys(references(line))
+        if name not in set_names and name not in allowed
+    ]
 
 
 def body(line: str) -> str:
