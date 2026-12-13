@@ -12,6 +12,7 @@ python nl2sh.py add-tool flyte --binary pyflyte --category orchestration
 python nl2sh.py lint | stats
 python nl2sh.py setup-envs [--only dbt]          # create the pinned CLI versions used for validation
 python nl2sh.py snapshot [--only dbt]            # record each pinned version's command and flag tree
+python nl2sh.py flags                            # reduce complete snapshots to src/dex/flags/ for dex's known-flags line
 python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
 python nl2sh.py score predictions.jsonl
@@ -182,7 +183,8 @@ CLIs change flags between releases, so the data is version aware.
    flag tree to `snapshots/<tool>/<version>.json`, diffs it against the previous version
    (`snapshots/<tool>/diff-A-to-B.json`: commands and flags added and removed), lists templates that use a removed
    flag, re-hashes the doc pages in `sources:` and reports which changed, then rebuilds only that tool. Templates are
-   only rewritten by hand; the diff says where to look.
+   only rewritten by hand; the diff says where to look. For a tool in `FLAG_TOOLS`, run `flags` afterwards so
+   dex's known-flags tables (`src/dex/flags/`) match the snapshots; a test fails until they do.
 
 Tools without `versions:` use the available validator without recording a pinned version. Their `version_note` says
 which major version the syntax targets.

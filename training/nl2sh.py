@@ -64,6 +64,11 @@ TOOLS = ROOT / "tools"
 INSTALLS = ROOT.parent / "src" / "dex" / "installs.json"
 BODIES = ROOT.parent / "src" / "dex" / "templates.txt"  # dex warns on a body not in this list
 DELETES = ROOT.parent / "src" / "dex" / "deletes.json"  # the one trained form of each destructive command
+FLAGS = ROOT.parent / "src" / "dex" / "flags"  # dex names a subcommand or flag these tables lack
+# binary -> snapshot dir, for tools whose every pinned snapshot is complete. Left out: spark (both snapshots are empty),
+# snowflake-cli (3.7.1 holds only the root) and confluent (the logged-out tree). See docs/designs/known-flags.md.
+FLAG_TOOLS = {"airflow": "airflow", "argo": "argo", "astro": "astro", "databricks": "databricks", "dbt": "dbt",
+              "rpk": "rpk"}
 INSTALLERS = ROOT / "installers.yaml"  # how to get uv, pipx and brew themselves
 INSTALL_OS = ("macos", "linux", "any")
 DATA = ROOT / "data"
@@ -1579,10 +1584,13 @@ def cobra_tree(exe: str, home: Path, max_depth: int = 3,
     def walk(path: list[str]) -> None:
         r = subprocess.run([exe] + path + ["--help"], env=env, capture_output=True, text=True, timeout=30)  # nosec B603  # walks help output from the configured tool binary
         txt = r.stdout + r.stderr
-        if r.returncode or usage_depth(txt) != len(path) + 1:
+        # its own usage line, even on a nonzero exit (astro dev run outside a project); args may follow (argo cp my-wf)
+        usage = re.search(r"Usage:\s*([^\n]*)", txt)
+        if not usage or usage.group(1).split()[:len(path) + 1] != [Path(exe).name, *path]:
             return
         name = " ".join([Path(exe).name] + path)
-        out[name] = sorted(set(re.findall(r"(?m)^\s+(?:-\w, )?(--[a-z0-9][\w-]*)", txt)))
+        flags = re.findall(r"(?m)^\s+(?:(-\w), )?(--[a-z0-9][\w-]*)", txt)
+        out[name] = sorted({f for pair in flags for f in pair if f})  # short aliases too: `-n` is `--namespace`
         if examples is not None and (example := help_examples(txt)):
             examples[name] = example
         if len(path) >= max_depth:
@@ -3161,6 +3169,31 @@ def write_bodies(_args: argparse.Namespace) -> int:
     return 0
 
 
+def flag_tables() -> dict[str, str]:
+    """Each covered binary's table file text: the union of its pinned snapshots' paths and flags, and their versions."""
+    out = {}
+    for binary, tool in FLAG_TOOLS.items():
+        files = sorted((SNAP / tool).glob("[0-9]*[0-9].json"), key=lambda f: [int(x) for x in f.stem.split(".")])
+        paths: dict[str, set[str]] = {}
+        for f in files:
+            for path, flags in json.loads(f.read_text()).items():
+                paths.setdefault(path, set()).update(flags)
+        common = set.intersection(*paths.values())  # cobra's global flags, listed under every command: stored once
+        table = {"versions": [f.stem for f in files], "every": sorted(common),
+                 "paths": {k: sorted(v - common) for k, v in sorted(paths.items())}}
+        out[binary] = json.dumps(table, separators=(",", ":")) + "\n"
+    return out
+
+
+def write_flags(_args: argparse.Namespace) -> int:
+    """Write src/dex/flags/<binary>.json from the snapshots, for dex's known-flags line."""
+    FLAGS.mkdir(exist_ok=True)
+    for binary, text in flag_tables().items():
+        (FLAGS / f"{binary}.json").write_text(text)
+        print(f"wrote {FLAGS / binary}.json: {len(json.loads(text)['paths'])} paths, {len(text)} bytes")
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------- template baseline
 def request_of(user: str) -> str:
     """The request text of a user turn, without its context lines."""
@@ -3533,6 +3566,7 @@ def main() -> int:
     sub.add_parser("lint")
     sub.add_parser("installs")
     sub.add_parser("bodies", help="write src/dex/templates.txt and deletes.json, the template bodies dex was trained on")
+    sub.add_parser("flags", help="write src/dex/flags/, the subcommands and flags of each completely snapshotted CLI")
     e = sub.add_parser("setup-envs"); e.add_argument("--only")
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")
@@ -3569,7 +3603,7 @@ def main() -> int:
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
         return 1 if errs else 0
-    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
+    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
             "check-predictions": check_predictions, "grammar": write_grammar, "classify": classify,
             "values": value_check}[args.cmd](args)

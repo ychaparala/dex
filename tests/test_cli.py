@@ -632,6 +632,29 @@ def test_untrained_quiet_custom_model_or_no_list(
         assert capsys.readouterr() == ("abctl version --json\n", "")
 
 
+NO_FLAG = (
+    "dex: dex's dbt 1.9.11/1.12.7 table has no --full-run for run; check it before you run it\n"
+)
+
+
+def test_unknown_flag_named_in_place_of_untrained(
+    trained: None, dirs: Dirs, model: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, "dbt run --full-run")
+    assert (
+        cli.main(["do", "it"]) == 0
+    )  # a custom model: no template list, but the tables describe the tools
+    assert capsys.readouterr() == ("dbt run --full-run\n", NO_FLAG)
+    monkeypatch.delenv("DEX_MODEL")
+    assert cli.main(["do", "it"]) == 0
+    assert capsys.readouterr().err == NO_FLAG  # one line, not two
+    assert cli.main(["-q", "do", "it"]) == 0
+    assert capsys.readouterr().err == ""
+    answer(monkeypatch, "dbt run --select x --threads 4")  # every flag known: the generic line
+    assert cli.main(["do", "it"]) == 0
+    assert capsys.readouterr().err == UNTRAINED
+
+
 def test_untrained_and_destructive(
     trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
@@ -643,3 +666,10 @@ def test_untrained_and_destructive(
     answer(monkeypatch, 'GCS_PATH=gs://b/x && gcloud storage rm -r "$GCS_PATH"')
     assert cli.main(["delete", "it"]) == 3
     assert "trained" not in capsys.readouterr().err
+    answer(
+        monkeypatch, "databricks fs rm -r --everything dbfs:/tmp/x"
+    )  # a literal path: never rebuilt
+    assert cli.main(["delete", "it"]) == 3  # the exit code still means only destructive
+    err = capsys.readouterr().err
+    assert "looks destructive" in err
+    assert err.endswith("table has no --everything for fs rm; check it before you run it\n")

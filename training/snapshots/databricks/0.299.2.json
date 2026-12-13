@@ -5,21 +5,34 @@
 "--output",
 "--profile",
 "--target",
-"--version"
+"--version",
+"-h",
+"-o",
+"-p",
+"-t",
+"-v"
 ],
 "databricks account": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts create": [
 "--auto-resolve-display-name",
@@ -28,21 +41,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts list": [
 "--debug",
@@ -51,7 +76,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts update": [
 "--auto-resolve-display-name",
@@ -60,14 +89,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy create": [
 "--debug",
@@ -77,28 +114,44 @@
 "--parent",
 "--profile",
 "--rearm",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy list": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-legacy update": [
 "--debug",
@@ -107,14 +160,22 @@
 "--output",
 "--profile",
 "--rearm",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2 create-alert": [
 "--custom-description",
@@ -126,14 +187,22 @@
 "--parent-path",
 "--profile",
 "--run-as-user-name",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2 get-alert": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2 list-alerts": [
 "--debug",
@@ -142,7 +211,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2 trash-alert": [
 "--debug",
@@ -150,7 +223,11 @@
 "--output",
 "--profile",
 "--purge",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks alerts-v2 update-alert": [
 "--custom-description",
@@ -162,14 +239,22 @@
 "--parent-path",
 "--profile",
 "--run-as-user-name",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api delete": [
 "--account",
@@ -179,7 +264,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api get": [
 "--account",
@@ -189,7 +278,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api head": [
 "--account",
@@ -199,7 +292,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api patch": [
 "--account",
@@ -209,7 +306,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api post": [
 "--account",
@@ -219,7 +320,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks api put": [
 "--account",
@@ -229,7 +334,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps": [
 "--debug",
@@ -237,7 +346,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps delete": [
 "--auto-approve",
@@ -247,7 +360,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps deploy": [
 "--auto-approve",
@@ -269,7 +386,12 @@
 "--source-code-path",
 "--target",
 "--timeout",
-"--var"
+"--var",
+"-c",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps import": [
 "--cleanup",
@@ -282,7 +404,12 @@
 "--profile",
 "--quiet",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-q",
+"-t"
 ],
 "databricks apps logs": [
 "--debug",
@@ -296,7 +423,12 @@
 "--tail-lines",
 "--target",
 "--timeout",
-"--var"
+"--var",
+"-f",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps run-local": [
 "--app-port",
@@ -310,7 +442,11 @@
 "--prepare-environment",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps start": [
 "--debug",
@@ -320,7 +456,11 @@
 "--profile",
 "--target",
 "--timeout",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks apps stop": [
 "--debug",
@@ -330,21 +470,33 @@
 "--profile",
 "--target",
 "--timeout",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks artifact-allowlists": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks artifact-allowlists get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks artifact-allowlists update": [
 "--debug",
@@ -352,7 +504,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth": [
 "--account-id",
@@ -362,7 +518,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth describe": [
 "--account-id",
@@ -373,7 +533,11 @@
 "--profile",
 "--sensitive",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth login": [
 "--account-id",
@@ -388,7 +552,11 @@
 "--skip-workspace",
 "--target",
 "--timeout",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth logout": [
 "--account-id",
@@ -400,7 +568,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth profiles": [
 "--account-id",
@@ -411,7 +583,11 @@
 "--profile",
 "--skip-validate",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth switch": [
 "--account-id",
@@ -421,7 +597,11 @@
 "--output",
 "--profile",
 "--target",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks auth token": [
 "--account-id",
@@ -433,7 +613,11 @@
 "--profile",
 "--target",
 "--timeout",
-"--workspace-id"
+"--workspace-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle": [
 "--debug",
@@ -441,7 +625,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle deploy": [
 "--auto-approve",
@@ -455,7 +643,12 @@
 "--plan",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-c",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle deployment": [
 "--debug",
@@ -463,7 +656,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle deployment bind": [
 "--auto-approve",
@@ -473,7 +670,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle deployment migrate": [
 "--debug",
@@ -482,7 +683,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle deployment unbind": [
 "--debug",
@@ -491,7 +696,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle destroy": [
 "--auto-approve",
@@ -501,7 +710,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle generate": [
 "--debug",
@@ -510,7 +723,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle generate alert": [
 "--config-dir",
@@ -523,7 +740,14 @@
 "--profile",
 "--source-dir",
 "--target",
-"--var"
+"--var",
+"-d",
+"-f",
+"-h",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "databricks bundle generate app": [
 "--config-dir",
@@ -536,7 +760,14 @@
 "--profile",
 "--source-dir",
 "--target",
-"--var"
+"--var",
+"-d",
+"-f",
+"-h",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "databricks bundle generate dashboard": [
 "--dashboard-dir",
@@ -552,7 +783,14 @@
 "--resource-dir",
 "--target",
 "--var",
-"--watch"
+"--watch",
+"-d",
+"-f",
+"-h",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "databricks bundle generate job": [
 "--config-dir",
@@ -565,7 +803,14 @@
 "--profile",
 "--source-dir",
 "--target",
-"--var"
+"--var",
+"-d",
+"-f",
+"-h",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "databricks bundle generate pipeline": [
 "--config-dir",
@@ -578,7 +823,14 @@
 "--profile",
 "--source-dir",
 "--target",
-"--var"
+"--var",
+"-d",
+"-f",
+"-h",
+"-o",
+"-p",
+"-s",
+"-t"
 ],
 "databricks bundle init": [
 "--branch",
@@ -591,7 +843,11 @@
 "--tag",
 "--target",
 "--template-dir",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle open": [
 "--debug",
@@ -600,7 +856,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle plan": [
 "--cluster-id",
@@ -610,7 +870,12 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-c",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle run": [
 "--dbt-commands",
@@ -635,7 +900,11 @@
 "--sql-params",
 "--target",
 "--validate-only",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle schema": [
 "--debug",
@@ -643,7 +912,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle summary": [
 "--debug",
@@ -652,7 +925,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks bundle sync": [
 "--debug",
@@ -664,7 +941,10 @@
 "--profile",
 "--target",
 "--var",
-"--watch"
+"--watch",
+"-h",
+"-p",
+"-t"
 ],
 "databricks bundle validate": [
 "--debug",
@@ -673,28 +953,44 @@
 "--profile",
 "--strict",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cache": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cache clear": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs create": [
 "--comment",
@@ -707,7 +1003,11 @@
 "--provider-name",
 "--share-name",
 "--storage-root",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs delete": [
 "--debug",
@@ -715,7 +1015,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs get": [
 "--debug",
@@ -723,7 +1027,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs list": [
 "--debug",
@@ -733,7 +1041,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks catalogs update": [
 "--comment",
@@ -746,21 +1058,33 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-asset-revisions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-asset-revisions get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-asset-revisions list": [
 "--debug",
@@ -769,14 +1093,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets create": [
 "--clean-room-name",
@@ -785,7 +1117,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets create-clean-room-asset-review": [
 "--debug",
@@ -793,21 +1129,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets list": [
 "--debug",
@@ -815,7 +1163,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-assets update": [
 "--clean-room-name",
@@ -824,14 +1176,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules create": [
 "--debug",
@@ -839,21 +1199,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules list": [
 "--debug",
@@ -862,7 +1234,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-auto-approval-rules update": [
 "--author-collaborator-alias",
@@ -874,14 +1250,22 @@
 "--output",
 "--profile",
 "--runner-collaborator-alias",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-task-runs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-room-task-runs list": [
 "--debug",
@@ -891,14 +1275,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms create": [
 "--comment",
@@ -911,7 +1303,11 @@
 "--owner",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms create-output-catalog": [
 "--catalog-name",
@@ -920,21 +1316,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms list": [
 "--debug",
@@ -943,7 +1351,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clean-rooms update": [
 "--debug",
@@ -951,14 +1363,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies create": [
 "--debug",
@@ -972,7 +1392,11 @@
 "--policy-family-definition-overrides",
 "--policy-family-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies delete": [
 "--debug",
@@ -980,7 +1404,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies edit": [
 "--debug",
@@ -994,14 +1422,22 @@
 "--policy-family-definition-overrides",
 "--policy-family-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks cluster-policies list": [
 "--debug",
@@ -1011,14 +1447,22 @@
 "--profile",
 "--sort-column",
 "--sort-order",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters change-owner": [
 "--debug",
@@ -1026,7 +1470,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters create": [
 "--apply-policy-default-values",
@@ -1055,7 +1503,11 @@
 "--target",
 "--timeout",
 "--total-initial-remote-disk-size",
-"--use-ml-runtime"
+"--use-ml-runtime",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters delete": [
 "--debug",
@@ -1065,7 +1517,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters edit": [
 "--apply-policy-default-values",
@@ -1094,7 +1550,11 @@
 "--target",
 "--timeout",
 "--total-initial-remote-disk-size",
-"--use-ml-runtime"
+"--use-ml-runtime",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters events": [
 "--debug",
@@ -1108,14 +1568,22 @@
 "--page-token",
 "--profile",
 "--start-time",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters list": [
 "--cluster-sources",
@@ -1128,21 +1596,33 @@
 "--page-size",
 "--policy-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters list-node-types": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters list-zones": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters permanent-delete": [
 "--debug",
@@ -1150,7 +1630,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters pin": [
 "--debug",
@@ -1158,7 +1642,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters resize": [
 "--debug",
@@ -1169,7 +1657,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters restart": [
 "--debug",
@@ -1180,14 +1672,22 @@
 "--profile",
 "--restart-user",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters spark-versions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters start": [
 "--debug",
@@ -1197,7 +1697,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters unpin": [
 "--debug",
@@ -1205,7 +1709,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks clusters update": [
 "--debug",
@@ -1215,7 +1723,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks configure": [
 "--configure-cluster",
@@ -1224,14 +1736,21 @@
 "--host",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-t"
 ],
 "databricks connections": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks connections create": [
 "--comment",
@@ -1241,21 +1760,33 @@
 "--output",
 "--profile",
 "--read-only",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks connections delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks connections get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks connections list": [
 "--debug",
@@ -1263,7 +1794,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks connections update": [
 "--debug",
@@ -1273,14 +1808,22 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-fulfillments": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-fulfillments get": [
 "--debug",
@@ -1289,7 +1832,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-fulfillments list": [
 "--debug",
@@ -1298,14 +1845,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations create": [
 "--catalog-name",
@@ -1316,14 +1871,22 @@
 "--profile",
 "--recipient-type",
 "--share-name",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations list": [
 "--debug",
@@ -1332,7 +1895,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations list-listing-installations": [
 "--debug",
@@ -1341,7 +1908,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-installations update": [
 "--debug",
@@ -1350,28 +1921,44 @@
 "--output",
 "--profile",
 "--rotate-token",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-listings": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-listings batch-get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-listings get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-listings list": [
 "--debug",
@@ -1383,7 +1970,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-listings search": [
 "--debug",
@@ -1394,14 +1985,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-personalization-requests": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-personalization-requests create": [
 "--comment",
@@ -1415,14 +2014,22 @@
 "--output",
 "--profile",
 "--recipient-type",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-personalization-requests get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-personalization-requests list": [
 "--debug",
@@ -1431,28 +2038,44 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-providers": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-providers batch-get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-providers get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks consumer-providers list": [
 "--debug",
@@ -1462,14 +2085,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials create-credential": [
 "--comment",
@@ -1481,7 +2112,11 @@
 "--purpose",
 "--read-only",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials delete-credential": [
 "--debug",
@@ -1489,7 +2124,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials generate-temporary-service-credential": [
 "--debug",
@@ -1497,14 +2136,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials get-credential": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials list-credentials": [
 "--debug",
@@ -1515,7 +2162,11 @@
 "--output",
 "--profile",
 "--purpose",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials update-credential": [
 "--comment",
@@ -1530,7 +2181,11 @@
 "--profile",
 "--read-only",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks credentials validate-credential": [
 "--credential-name",
@@ -1543,42 +2198,66 @@
 "--purpose",
 "--read-only",
 "--target",
-"--url"
+"--url",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks current-user": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks current-user me": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards list": [
 "--debug",
@@ -1588,14 +2267,22 @@
 "--output",
 "--profile",
 "--q",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards restore": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks dashboards update": [
 "--debug",
@@ -1605,14 +2292,22 @@
 "--output",
 "--profile",
 "--run-as-role",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-classification": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-classification create-catalog-config": [
 "--debug",
@@ -1621,21 +2316,33 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-classification delete-catalog-config": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-classification get-catalog-config": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-classification update-catalog-config": [
 "--debug",
@@ -1644,21 +2351,33 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality cancel-refresh": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality create-monitor": [
 "--debug",
@@ -1666,7 +2385,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality create-refresh": [
 "--debug",
@@ -1674,35 +2397,55 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality delete-monitor": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality delete-refresh": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality get-monitor": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality get-refresh": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality list-monitor": [
 "--debug",
@@ -1711,7 +2454,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality list-refresh": [
 "--debug",
@@ -1720,7 +2467,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality update-monitor": [
 "--debug",
@@ -1728,7 +2479,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-quality update-refresh": [
 "--debug",
@@ -1736,28 +2491,44 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-sources": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks data-sources list": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database create-database-catalog": [
 "--create-database-if-not-exists",
@@ -1766,7 +2537,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database create-database-instance": [
 "--capacity",
@@ -1783,7 +2558,11 @@
 "--stopped",
 "--target",
 "--timeout",
-"--usage-policy-id"
+"--usage-policy-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database create-database-table": [
 "--database-instance-name",
@@ -1793,7 +2572,11 @@
 "--logical-database-name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database create-synced-database-table": [
 "--database-instance-name",
@@ -1803,14 +2586,22 @@
 "--logical-database-name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database delete-database-catalog": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database delete-database-instance": [
 "--debug",
@@ -1819,14 +2610,22 @@
 "--output",
 "--profile",
 "--purge",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database delete-database-table": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database delete-synced-database-table": [
 "--debug",
@@ -1834,7 +2633,11 @@
 "--output",
 "--profile",
 "--purge-data",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database find-database-instance-by-uid": [
 "--debug",
@@ -1842,7 +2645,11 @@
 "--output",
 "--profile",
 "--target",
-"--uid"
+"--uid",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database generate-database-credential": [
 "--debug",
@@ -1851,35 +2658,55 @@
 "--output",
 "--profile",
 "--request-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database get-database-catalog": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database get-database-instance": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database get-database-table": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database get-synced-database-table": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database list-database-instances": [
 "--debug",
@@ -1888,7 +2715,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks database update-database-instance": [
 "--capacity",
@@ -1903,14 +2734,22 @@
 "--retention-window-in-days",
 "--stopped",
 "--target",
-"--usage-policy-id"
+"--usage-policy-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments create": [
 "--debug",
@@ -1919,21 +2758,33 @@
 "--output",
 "--profile",
 "--tag-value",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments list": [
 "--debug",
@@ -1942,7 +2793,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks entity-tag-assignments update": [
 "--debug",
@@ -1951,14 +2806,22 @@
 "--output",
 "--profile",
 "--tag-value",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments create-workspace-base-environment": [
 "--base-environment-type",
@@ -1973,35 +2836,55 @@
 "--request-id",
 "--target",
 "--timeout",
-"--workspace-base-environment-id"
+"--workspace-base-environment-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments delete-workspace-base-environment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments get-default-workspace-base-environment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments get-operation": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments get-workspace-base-environment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments list-workspace-base-environments": [
 "--debug",
@@ -2010,7 +2893,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments refresh-workspace-base-environment": [
 "--debug",
@@ -2019,7 +2906,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments update-default-workspace-base-environment": [
 "--cpu-workspace-base-environment",
@@ -2030,7 +2921,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks environments update-workspace-base-environment": [
 "--base-environment-type",
@@ -2043,14 +2938,22 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments create-experiment": [
 "--artifact-location",
@@ -2059,7 +2962,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments create-logged-model": [
 "--debug",
@@ -2070,7 +2977,11 @@
 "--output",
 "--profile",
 "--source-run-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments create-run": [
 "--debug",
@@ -2082,7 +2993,11 @@
 "--run-name",
 "--start-time",
 "--target",
-"--user-id"
+"--user-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-experiment": [
 "--debug",
@@ -2090,21 +3005,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-logged-model": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-logged-model-tag": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-run": [
 "--debug",
@@ -2112,7 +3039,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-runs": [
 "--debug",
@@ -2121,7 +3052,11 @@
 "--max-runs",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments delete-tag": [
 "--debug",
@@ -2129,7 +3064,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments finalize-logged-model": [
 "--debug",
@@ -2137,21 +3076,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments get-by-name": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments get-experiment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments get-history": [
 "--debug",
@@ -2162,14 +3113,22 @@
 "--profile",
 "--run-id",
 "--run-uuid",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments get-logged-model": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments get-run": [
 "--debug",
@@ -2177,7 +3136,11 @@
 "--output",
 "--profile",
 "--run-uuid",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments list-artifacts": [
 "--debug",
@@ -2188,7 +3151,11 @@
 "--profile",
 "--run-id",
 "--run-uuid",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments list-experiments": [
 "--debug",
@@ -2198,7 +3165,11 @@
 "--output",
 "--profile",
 "--target",
-"--view-type"
+"--view-type",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-batch": [
 "--debug",
@@ -2207,7 +3178,11 @@
 "--output",
 "--profile",
 "--run-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-inputs": [
 "--debug",
@@ -2215,7 +3190,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-logged-model-params": [
 "--debug",
@@ -2223,7 +3202,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-metric": [
 "--dataset-digest",
@@ -2237,7 +3220,11 @@
 "--run-id",
 "--run-uuid",
 "--step",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-model": [
 "--debug",
@@ -2247,7 +3234,11 @@
 "--output",
 "--profile",
 "--run-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-outputs": [
 "--debug",
@@ -2255,7 +3246,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments log-param": [
 "--debug",
@@ -2265,7 +3260,11 @@
 "--profile",
 "--run-id",
 "--run-uuid",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments restore-experiment": [
 "--debug",
@@ -2273,7 +3272,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments restore-run": [
 "--debug",
@@ -2281,7 +3284,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments restore-runs": [
 "--debug",
@@ -2290,7 +3297,11 @@
 "--max-runs",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments search-experiments": [
 "--debug",
@@ -2302,7 +3313,11 @@
 "--output",
 "--profile",
 "--target",
-"--view-type"
+"--view-type",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments search-logged-models": [
 "--debug",
@@ -2313,7 +3328,11 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments search-runs": [
 "--debug",
@@ -2325,7 +3344,11 @@
 "--output",
 "--profile",
 "--run-view-type",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments set-experiment-tag": [
 "--debug",
@@ -2333,7 +3356,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments set-logged-model-tags": [
 "--debug",
@@ -2341,7 +3368,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments set-tag": [
 "--debug",
@@ -2351,7 +3382,11 @@
 "--profile",
 "--run-id",
 "--run-uuid",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments update-experiment": [
 "--debug",
@@ -2360,7 +3395,11 @@
 "--new-name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks experiments update-run": [
 "--debug",
@@ -2373,14 +3412,22 @@
 "--run-name",
 "--run-uuid",
 "--status",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-lineage": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-lineage create-external-lineage-relationship": [
 "--debug",
@@ -2388,7 +3435,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-lineage delete-external-lineage-relationship": [
 "--debug",
@@ -2396,7 +3447,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-lineage list-external-lineage-relationships": [
 "--debug",
@@ -2406,7 +3461,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-lineage update-external-lineage-relationship": [
 "--debug",
@@ -2414,14 +3473,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations create": [
 "--comment",
@@ -2434,7 +3501,11 @@
 "--profile",
 "--read-only",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations delete": [
 "--debug",
@@ -2442,7 +3513,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations get": [
 "--debug",
@@ -2450,7 +3525,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations list": [
 "--debug",
@@ -2460,7 +3539,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-locations update": [
 "--comment",
@@ -2479,14 +3562,22 @@
 "--read-only",
 "--skip-validation",
 "--target",
-"--url"
+"--url",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata create-external-metadata": [
 "--debug",
@@ -2497,21 +3588,33 @@
 "--owner",
 "--profile",
 "--target",
-"--url"
+"--url",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata delete-external-metadata": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata get-external-metadata": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata list-external-metadata": [
 "--debug",
@@ -2520,7 +3623,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks external-metadata update-external-metadata": [
 "--debug",
@@ -2531,21 +3638,33 @@
 "--owner",
 "--profile",
 "--target",
-"--url"
+"--url",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks fs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks fs cat": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks fs cp": [
 "--concurrency",
@@ -2555,7 +3674,12 @@
 "--overwrite",
 "--profile",
 "--recursive",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-r",
+"-t"
 ],
 "databricks fs ls": [
 "--absolute",
@@ -2564,14 +3688,23 @@
 "--long",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-l",
+"-o",
+"-p",
+"-t"
 ],
 "databricks fs mkdir": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks fs rm": [
 "--debug",
@@ -2579,14 +3712,23 @@
 "--output",
 "--profile",
 "--recursive",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-r",
+"-t"
 ],
 "databricks functions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks functions create": [
 "--debug",
@@ -2594,7 +3736,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks functions delete": [
 "--debug",
@@ -2602,7 +3748,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks functions get": [
 "--debug",
@@ -2610,7 +3760,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks functions list": [
 "--debug",
@@ -2619,7 +3773,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks functions update": [
 "--debug",
@@ -2628,14 +3786,22 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie create-message": [
 "--debug",
@@ -2645,7 +3811,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie create-message-comment": [
 "--debug",
@@ -2653,7 +3823,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie create-space": [
 "--debug",
@@ -2664,35 +3838,55 @@
 "--parent-path",
 "--profile",
 "--target",
-"--title"
+"--title",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie delete-conversation": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie delete-conversation-message": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie execute-message-attachment-query": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie generate-download-full-query-result": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie genie-create-eval-run": [
 "--debug",
@@ -2700,21 +3894,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie genie-get-eval-result-details": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie genie-get-eval-run": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie genie-list-eval-results": [
 "--debug",
@@ -2723,7 +3929,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie genie-list-eval-runs": [
 "--debug",
@@ -2732,28 +3942,44 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie get-download-full-query-result": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie get-message": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie get-message-attachment-query-result": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie get-space": [
 "--debug",
@@ -2761,7 +3987,11 @@
 "--include-serialized-space",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie list-conversation-comments": [
 "--debug",
@@ -2770,7 +4000,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie list-conversation-messages": [
 "--debug",
@@ -2779,7 +4013,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie list-conversations": [
 "--debug",
@@ -2789,7 +4027,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie list-message-comments": [
 "--debug",
@@ -2798,7 +4040,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie list-spaces": [
 "--debug",
@@ -2807,7 +4053,11 @@
 "--page-size",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie send-message-feedback": [
 "--comment",
@@ -2816,7 +4066,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie start-conversation": [
 "--debug",
@@ -2826,14 +4080,22 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie trash-space": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks genie update-space": [
 "--debug",
@@ -2846,14 +4108,22 @@
 "--serialized-space",
 "--target",
 "--title",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials create": [
 "--debug",
@@ -2867,7 +4137,11 @@
 "--personal-access-token",
 "--principal-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials delete": [
 "--debug",
@@ -2875,7 +4149,11 @@
 "--output",
 "--principal-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials get": [
 "--debug",
@@ -2883,7 +4161,11 @@
 "--output",
 "--principal-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials list": [
 "--debug",
@@ -2892,7 +4174,11 @@
 "--output",
 "--principal-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks git-credentials update": [
 "--debug",
@@ -2906,14 +4192,22 @@
 "--personal-access-token",
 "--principal-id",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts create": [
 "--debug",
@@ -2923,21 +4217,33 @@
 "--output",
 "--position",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts list": [
 "--debug",
@@ -2945,7 +4251,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks global-init-scripts update": [
 "--debug",
@@ -2955,14 +4265,22 @@
 "--output",
 "--position",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks grants": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks grants get": [
 "--debug",
@@ -2972,7 +4290,11 @@
 "--page-token",
 "--principal",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks grants get-effective": [
 "--debug",
@@ -2982,7 +4304,11 @@
 "--page-token",
 "--principal",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks grants update": [
 "--debug",
@@ -2990,14 +4316,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups create": [
 "--debug",
@@ -3008,21 +4342,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups list": [
 "--attributes",
@@ -3036,7 +4382,11 @@
 "--sort-by",
 "--sort-order",
 "--start-index",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups patch": [
 "--debug",
@@ -3044,7 +4394,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups update": [
 "--debug",
@@ -3055,14 +4409,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 create": [
 "--debug",
@@ -3073,21 +4435,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 list": [
 "--attributes",
@@ -3100,7 +4474,11 @@
 "--profile",
 "--sort-by",
 "--sort-order",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 patch": [
 "--debug",
@@ -3108,7 +4486,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks groups-v2 update": [
 "--debug",
@@ -3118,14 +4500,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools create": [
 "--debug",
@@ -3139,7 +4529,11 @@
 "--profile",
 "--remote-disk-throughput",
 "--target",
-"--total-initial-remote-disk-size"
+"--total-initial-remote-disk-size",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools delete": [
 "--debug",
@@ -3147,7 +4541,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools edit": [
 "--debug",
@@ -3160,14 +4558,22 @@
 "--profile",
 "--remote-disk-throughput",
 "--target",
-"--total-initial-remote-disk-size"
+"--total-initial-remote-disk-size",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-pools list": [
 "--debug",
@@ -3175,14 +4581,22 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-profiles": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-profiles add": [
 "--debug",
@@ -3193,7 +4607,11 @@
 "--output",
 "--profile",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-profiles edit": [
 "--debug",
@@ -3203,7 +4621,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-profiles list": [
 "--debug",
@@ -3211,7 +4633,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks instance-profiles remove": [
 "--debug",
@@ -3219,14 +4645,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists create": [
 "--debug",
@@ -3234,21 +4668,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists list": [
 "--debug",
@@ -3256,7 +4702,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists replace": [
 "--debug",
@@ -3264,7 +4714,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks ip-access-lists update": [
 "--debug",
@@ -3275,14 +4729,22 @@
 "--list-type",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs cancel-all-runs": [
 "--all-queued-runs",
@@ -3292,7 +4754,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs cancel-run": [
 "--debug",
@@ -3302,7 +4768,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs create": [
 "--debug",
@@ -3310,7 +4780,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs delete": [
 "--debug",
@@ -3318,7 +4792,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs delete-run": [
 "--debug",
@@ -3326,7 +4804,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs export-run": [
 "--debug",
@@ -3334,7 +4816,11 @@
 "--output",
 "--profile",
 "--target",
-"--views-to-export"
+"--views-to-export",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs get": [
 "--debug",
@@ -3342,7 +4828,11 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs get-run": [
 "--debug",
@@ -3352,14 +4842,22 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs get-run-output": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs list": [
 "--debug",
@@ -3370,7 +4868,11 @@
 "--offset",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs list-runs": [
 "--active-only",
@@ -3386,7 +4888,11 @@
 "--run-type",
 "--start-time-from",
 "--start-time-to",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs repair-run": [
 "--debug",
@@ -3400,7 +4906,11 @@
 "--rerun-all-failed-tasks",
 "--rerun-dependent-tasks",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs reset": [
 "--debug",
@@ -3408,7 +4918,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs run-now": [
 "--debug",
@@ -3420,7 +4934,11 @@
 "--performance-target",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs submit": [
 "--budget-policy-id",
@@ -3435,7 +4953,11 @@
 "--target",
 "--timeout",
 "--timeout-seconds",
-"--usage-policy-id"
+"--usage-policy-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks jobs update": [
 "--debug",
@@ -3443,14 +4965,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants create-example": [
 "--debug",
@@ -3459,7 +4989,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants create-knowledge-assistant": [
 "--debug",
@@ -3469,7 +5003,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants create-knowledge-source": [
 "--debug",
@@ -3478,49 +5016,77 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants delete-example": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants delete-knowledge-assistant": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants delete-knowledge-source": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants get-example": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants get-knowledge-assistant": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants get-knowledge-source": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants list-examples": [
 "--debug",
@@ -3529,7 +5095,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants list-knowledge-assistants": [
 "--debug",
@@ -3538,7 +5108,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants list-knowledge-sources": [
 "--debug",
@@ -3547,14 +5121,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants sync-knowledge-sources": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants update-example": [
 "--debug",
@@ -3563,7 +5145,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants update-knowledge-assistant": [
 "--debug",
@@ -3573,7 +5159,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks knowledge-assistants update-knowledge-source": [
 "--debug",
@@ -3582,21 +5172,33 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs clear-cache": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs install": [
 "--debug",
@@ -3604,49 +5206,77 @@
 "--offline",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs installed": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs list": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs show": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs uninstall": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks labs upgrade": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview create": [
 "--dataset-catalog",
@@ -3659,7 +5289,11 @@
 "--profile",
 "--serialized-dashboard",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview create-schedule": [
 "--debug",
@@ -3670,7 +5304,11 @@
 "--pause-status",
 "--profile",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview create-subscription": [
 "--debug",
@@ -3679,7 +5317,11 @@
 "--output",
 "--profile",
 "--skip-notify",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview delete-schedule": [
 "--debug",
@@ -3687,7 +5329,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview delete-subscription": [
 "--debug",
@@ -3695,35 +5341,55 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview get-published": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview get-schedule": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview get-subscription": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview list": [
 "--debug",
@@ -3734,7 +5400,11 @@
 "--profile",
 "--show-trashed",
 "--target",
-"--view"
+"--view",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview list-schedules": [
 "--debug",
@@ -3743,7 +5413,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview list-subscriptions": [
 "--debug",
@@ -3752,7 +5426,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview migrate": [
 "--debug",
@@ -3763,7 +5441,11 @@
 "--parent-path",
 "--profile",
 "--target",
-"--update-parameter-syntax"
+"--update-parameter-syntax",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview publish": [
 "--debug",
@@ -3773,21 +5455,33 @@
 "--output",
 "--profile",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview trash": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview unpublish": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview update": [
 "--dataset-catalog",
@@ -3800,7 +5494,11 @@
 "--profile",
 "--serialized-dashboard",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview update-schedule": [
 "--debug",
@@ -3811,14 +5509,22 @@
 "--pause-status",
 "--profile",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview-embedded": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks lakeview-embedded get-published-dashboard-token-info": [
 "--debug",
@@ -3827,14 +5533,22 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks libraries": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks libraries all-cluster-statuses": [
 "--debug",
@@ -3842,7 +5556,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks libraries cluster-status": [
 "--debug",
@@ -3850,7 +5568,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks libraries install": [
 "--debug",
@@ -3858,7 +5580,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks libraries uninstall": [
 "--debug",
@@ -3866,14 +5592,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores assign": [
 "--debug",
@@ -3881,7 +5615,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores create": [
 "--debug",
@@ -3892,14 +5630,22 @@
 "--profile",
 "--region",
 "--storage-root",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores current": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores delete": [
 "--debug",
@@ -3907,14 +5653,22 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores list": [
 "--debug",
@@ -3922,21 +5676,33 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores summary": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores unassign": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores update": [
 "--debug",
@@ -3952,7 +5718,11 @@
 "--privilege-model-version",
 "--profile",
 "--storage-root-credential-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks metastores update-assignment": [
 "--debug",
@@ -3962,14 +5732,22 @@
 "--metastore-id",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry approve-transition-request": [
 "--comment",
@@ -3978,7 +5756,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry create-comment": [
 "--debug",
@@ -3986,7 +5768,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry create-model": [
 "--debug",
@@ -3995,7 +5781,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry create-model-version": [
 "--debug",
@@ -4006,7 +5796,11 @@
 "--profile",
 "--run-id",
 "--run-link",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry create-transition-request": [
 "--comment",
@@ -4015,7 +5809,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry create-webhook": [
 "--debug",
@@ -4026,42 +5824,66 @@
 "--output",
 "--profile",
 "--status",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-comment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-model": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-model-tag": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-model-version": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-model-version-tag": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-transition-request": [
 "--comment",
@@ -4069,14 +5891,22 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry delete-webhook": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry get-latest-versions": [
 "--debug",
@@ -4085,28 +5915,44 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry get-model": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry get-model-version": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry get-model-version-download-uri": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry list-models": [
 "--debug",
@@ -4115,7 +5961,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry list-transition-requests": [
 "--debug",
@@ -4123,7 +5973,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry list-webhooks": [
 "--debug",
@@ -4133,7 +5987,11 @@
 "--model-name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry reject-transition-request": [
 "--comment",
@@ -4142,7 +6000,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry rename-model": [
 "--debug",
@@ -4151,7 +6013,11 @@
 "--new-name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry search-model-versions": [
 "--debug",
@@ -4161,7 +6027,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry search-models": [
 "--debug",
@@ -4171,7 +6041,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry set-model-tag": [
 "--debug",
@@ -4179,7 +6053,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry set-model-version-tag": [
 "--debug",
@@ -4187,7 +6065,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry test-registry-webhook": [
 "--debug",
@@ -4196,7 +6078,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry transition-stage": [
 "--comment",
@@ -4205,7 +6091,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry update-comment": [
 "--debug",
@@ -4213,7 +6103,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry update-model": [
 "--debug",
@@ -4222,7 +6116,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry update-model-version": [
 "--debug",
@@ -4231,7 +6129,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-registry update-webhook": [
 "--debug",
@@ -4241,21 +6143,33 @@
 "--output",
 "--profile",
 "--status",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions get": [
 "--debug",
@@ -4264,7 +6178,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions get-by-alias": [
 "--debug",
@@ -4272,7 +6190,11 @@
 "--include-aliases",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions list": [
 "--debug",
@@ -4282,7 +6204,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks model-versions update": [
 "--catalog-name",
@@ -4305,14 +6231,22 @@
 "--storage-location",
 "--target",
 "--updated-at",
-"--updated-by"
+"--updated-by",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations create": [
 "--debug",
@@ -4321,21 +6255,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations list": [
 "--debug",
@@ -4344,7 +6290,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks notification-destinations update": [
 "--debug",
@@ -4353,14 +6303,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks online-tables": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks online-tables create": [
 "--debug",
@@ -4371,35 +6329,55 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks online-tables delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks online-tables get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks permissions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks permissions get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks permissions set": [
 "--debug",
@@ -4407,7 +6385,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks permissions update": [
 "--debug",
@@ -4415,7 +6397,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines": [
 "--debug",
@@ -4423,7 +6409,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines deploy": [
 "--auto-approve",
@@ -4434,7 +6424,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines destroy": [
 "--auto-approve",
@@ -4444,7 +6438,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines dry-run": [
 "--debug",
@@ -4454,7 +6452,11 @@
 "--profile",
 "--restart",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines generate": [
 "--debug",
@@ -4464,7 +6466,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines history": [
 "--debug",
@@ -4474,7 +6480,11 @@
 "--profile",
 "--start-time",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines init": [
 "--config-file",
@@ -4484,7 +6494,11 @@
 "--output-dir",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines logs": [
 "--debug",
@@ -4498,7 +6512,12 @@
 "--start-time",
 "--target",
 "--update-id",
-"--var"
+"--var",
+"-h",
+"-n",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines open": [
 "--debug",
@@ -4507,7 +6526,11 @@
 "--output",
 "--profile",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines run": [
 "--debug",
@@ -4520,7 +6543,11 @@
 "--refresh",
 "--restart",
 "--target",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks pipelines stop": [
 "--debug",
@@ -4530,14 +6557,22 @@
 "--profile",
 "--target",
 "--timeout",
-"--var"
+"--var",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies create-policy": [
 "--comment",
@@ -4550,21 +6585,33 @@
 "--output",
 "--profile",
 "--target",
-"--when-condition"
+"--when-condition",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies delete-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies get-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies list-policies": [
 "--debug",
@@ -4574,7 +6621,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policies update-policy": [
 "--comment",
@@ -4588,14 +6639,22 @@
 "--profile",
 "--target",
 "--update-mask",
-"--when-condition"
+"--when-condition",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-clusters": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-clusters enforce-compliance": [
 "--debug",
@@ -4604,14 +6663,22 @@
 "--output",
 "--profile",
 "--target",
-"--validate-only"
+"--validate-only",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-clusters get-compliance": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-clusters list-compliance": [
 "--debug",
@@ -4620,14 +6687,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-jobs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-jobs enforce-compliance": [
 "--debug",
@@ -4636,14 +6711,22 @@
 "--output",
 "--profile",
 "--target",
-"--validate-only"
+"--validate-only",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-jobs get-compliance": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-compliance-for-jobs list-compliance": [
 "--debug",
@@ -4652,14 +6735,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-families": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-families get": [
 "--debug",
@@ -4667,7 +6758,11 @@
 "--output",
 "--profile",
 "--target",
-"--version"
+"--version",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks policy-families list": [
 "--debug",
@@ -4676,14 +6771,22 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-branch": [
 "--debug",
@@ -4695,7 +6798,11 @@
 "--profile",
 "--replace-existing",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-catalog": [
 "--debug",
@@ -4706,7 +6813,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-endpoint": [
 "--debug",
@@ -4718,7 +6829,11 @@
 "--profile",
 "--replace-existing",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-project": [
 "--debug",
@@ -4729,7 +6844,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-role": [
 "--debug",
@@ -4741,7 +6860,11 @@
 "--profile",
 "--role-id",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres create-synced-table": [
 "--debug",
@@ -4752,7 +6875,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-branch": [
 "--debug",
@@ -4761,7 +6888,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-catalog": [
 "--debug",
@@ -4770,7 +6901,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-endpoint": [
 "--debug",
@@ -4779,7 +6914,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-project": [
 "--debug",
@@ -4789,7 +6928,11 @@
 "--profile",
 "--purge",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-role": [
 "--debug",
@@ -4799,7 +6942,11 @@
 "--profile",
 "--reassign-owned-to",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres delete-synced-table": [
 "--debug",
@@ -4808,7 +6955,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres generate-database-credential": [
 "--debug",
@@ -4816,56 +6967,88 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-branch": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-catalog": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-endpoint": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-operation": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-project": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-role": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres get-synced-table": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres list-branches": [
 "--debug",
@@ -4874,7 +7057,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres list-endpoints": [
 "--debug",
@@ -4883,7 +7070,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres list-projects": [
 "--debug",
@@ -4893,7 +7084,11 @@
 "--page-size",
 "--profile",
 "--show-deleted",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres list-roles": [
 "--debug",
@@ -4902,7 +7097,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres update-branch": [
 "--debug",
@@ -4913,7 +7112,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres update-endpoint": [
 "--debug",
@@ -4924,7 +7127,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres update-project": [
 "--debug",
@@ -4935,7 +7142,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks postgres update-role": [
 "--debug",
@@ -4946,14 +7157,22 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchange-filters": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchange-filters create": [
 "--debug",
@@ -4961,14 +7180,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchange-filters delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchange-filters list": [
 "--debug",
@@ -4977,7 +7204,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchange-filters update": [
 "--debug",
@@ -4985,14 +7216,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges add-listing-to-exchange": [
 "--debug",
@@ -5000,7 +7239,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges create": [
 "--debug",
@@ -5008,28 +7251,44 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges delete-listing-from-exchange": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges list": [
 "--debug",
@@ -5038,7 +7297,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges list-exchanges-for-listing": [
 "--debug",
@@ -5047,7 +7310,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges list-listings-for-exchange": [
 "--debug",
@@ -5056,7 +7323,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-exchanges update": [
 "--debug",
@@ -5064,14 +7335,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-files": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-files create": [
 "--debug",
@@ -5080,21 +7359,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-files delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-files get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-files list": [
 "--debug",
@@ -5104,14 +7395,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings create": [
 "--debug",
@@ -5119,21 +7418,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings list": [
 "--debug",
@@ -5142,7 +7453,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-listings update": [
 "--debug",
@@ -5150,14 +7465,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-personalization-requests": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-personalization-requests list": [
 "--debug",
@@ -5166,7 +7489,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-personalization-requests update": [
 "--debug",
@@ -5175,14 +7502,22 @@
 "--output",
 "--profile",
 "--reason",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers create": [
 "--debug",
@@ -5190,21 +7525,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers list": [
 "--debug",
@@ -5213,7 +7560,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks provider-providers update": [
 "--debug",
@@ -5221,14 +7572,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers create": [
 "--comment",
@@ -5238,21 +7597,33 @@
 "--output",
 "--profile",
 "--recipient-profile-str",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers list": [
 "--data-provider-global-metastore-id",
@@ -5261,7 +7632,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers list-provider-share-assets": [
 "--debug",
@@ -5272,7 +7647,11 @@
 "--profile",
 "--table-max-results",
 "--target",
-"--volume-max-results"
+"--volume-max-results",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers list-shares": [
 "--debug",
@@ -5280,7 +7659,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks providers update": [
 "--comment",
@@ -5292,7 +7675,11 @@
 "--owner",
 "--profile",
 "--recipient-profile-str",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks psql": [
 "--autoscaling",
@@ -5305,14 +7692,22 @@
 "--profile",
 "--project",
 "--provisioned",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2 create-quality-monitor": [
 "--debug",
@@ -5320,21 +7715,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2 delete-quality-monitor": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2 get-quality-monitor": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2 list-quality-monitor": [
 "--debug",
@@ -5343,7 +7750,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitor-v2 update-quality-monitor": [
 "--debug",
@@ -5351,14 +7762,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors create": [
 "--baseline-table-name",
@@ -5370,42 +7789,66 @@
 "--profile",
 "--skip-builtin-dashboard",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors get-refresh": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors list-refreshes": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors run-refresh": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks quality-monitors update": [
 "--baseline-table-name",
@@ -5416,14 +7859,22 @@
 "--latest-monitor-failure-msg",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries create": [
 "--auto-resolve-display-name",
@@ -5432,21 +7883,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries list": [
 "--debug",
@@ -5455,7 +7918,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries update": [
 "--auto-resolve-display-name",
@@ -5464,14 +7931,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy create": [
 "--data-source-id",
@@ -5485,21 +7960,33 @@
 "--profile",
 "--query",
 "--run-as-role",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy list": [
 "--debug",
@@ -5509,14 +7996,22 @@
 "--output",
 "--profile",
 "--q",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy restore": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks queries-legacy update": [
 "--data-source-id",
@@ -5529,14 +8024,22 @@
 "--profile",
 "--query",
 "--run-as-role",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks query-history": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks query-history list": [
 "--debug",
@@ -5546,35 +8049,55 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-activation": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-activation get-activation-url-info": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-activation retrieve-token": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-federation-policies": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-federation-policies create": [
 "--comment",
@@ -5584,21 +8107,33 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-federation-policies delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-federation-policies get-federation-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipient-federation-policies list": [
 "--debug",
@@ -5607,14 +8142,22 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients create": [
 "--comment",
@@ -5627,21 +8170,33 @@
 "--owner",
 "--profile",
 "--sharing-code",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients list": [
 "--data-recipient-global-metastore-id",
@@ -5650,7 +8205,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients rotate-token": [
 "--debug",
@@ -5658,7 +8217,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks recipients update": [
 "--comment",
@@ -5670,14 +8233,22 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models create": [
 "--browse-only",
@@ -5698,21 +8269,33 @@
 "--storage-location",
 "--target",
 "--updated-at",
-"--updated-by"
+"--updated-by",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models delete-alias": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models get": [
 "--debug",
@@ -5721,7 +8304,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models list": [
 "--catalog-name",
@@ -5733,7 +8320,11 @@
 "--output",
 "--profile",
 "--schema-name",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models set-alias": [
 "--debug",
@@ -5741,7 +8332,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks registered-models update": [
 "--browse-only",
@@ -5762,14 +8357,22 @@
 "--storage-location",
 "--target",
 "--updated-at",
-"--updated-by"
+"--updated-by",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos create": [
 "--debug",
@@ -5778,21 +8381,33 @@
 "--output",
 "--path",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos list": [
 "--debug",
@@ -5801,7 +8416,11 @@
 "--output",
 "--path-prefix",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks repos update": [
 "--branch",
@@ -5811,21 +8430,33 @@
 "--output",
 "--profile",
 "--tag",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks resource-quotas": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks resource-quotas get-quota": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks resource-quotas list-quotas": [
 "--debug",
@@ -5834,14 +8465,22 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks rfa": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks rfa batch-create-access-requests": [
 "--debug",
@@ -5849,14 +8488,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks rfa get-access-request-destinations": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks rfa update-access-request-destinations": [
 "--debug",
@@ -5864,14 +8511,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas create": [
 "--comment",
@@ -5881,7 +8536,11 @@
 "--output",
 "--profile",
 "--storage-root",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas delete": [
 "--debug",
@@ -5889,7 +8548,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas get": [
 "--debug",
@@ -5897,7 +8560,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas list": [
 "--debug",
@@ -5906,7 +8573,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks schemas update": [
 "--comment",
@@ -5918,14 +8589,22 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets create-scope": [
 "--debug",
@@ -5935,7 +8614,11 @@
 "--output",
 "--profile",
 "--scope-backend-type",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets delete-acl": [
 "--debug",
@@ -5943,7 +8626,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets delete-scope": [
 "--debug",
@@ -5951,7 +8638,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets delete-secret": [
 "--debug",
@@ -5959,21 +8650,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets get-acl": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets get-secret": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets list-acls": [
 "--debug",
@@ -5981,7 +8684,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets list-scopes": [
 "--debug",
@@ -5989,7 +8696,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets list-secrets": [
 "--debug",
@@ -5997,7 +8708,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets put-acl": [
 "--debug",
@@ -6005,7 +8720,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks secrets put-secret": [
 "--bytes-value",
@@ -6015,14 +8734,22 @@
 "--output",
 "--profile",
 "--string-value",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principal-secrets-proxy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principal-secrets-proxy create": [
 "--debug",
@@ -6031,14 +8758,22 @@
 "--lifetime",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principal-secrets-proxy delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principal-secrets-proxy list": [
 "--debug",
@@ -6047,14 +8782,22 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals create": [
 "--active",
@@ -6067,21 +8810,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals list": [
 "--attributes",
@@ -6095,7 +8850,11 @@
 "--sort-by",
 "--sort-order",
 "--start-index",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals patch": [
 "--debug",
@@ -6103,7 +8862,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals update": [
 "--active",
@@ -6116,14 +8879,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 create": [
 "--active",
@@ -6136,21 +8907,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 list": [
 "--attributes",
@@ -6163,7 +8946,11 @@
 "--profile",
 "--sort-by",
 "--sort-order",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 patch": [
 "--debug",
@@ -6171,7 +8958,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks service-principals-v2 update": [
 "--active",
@@ -6183,21 +8974,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints build-logs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints create": [
 "--budget-policy-id",
@@ -6210,7 +9013,11 @@
 "--profile",
 "--route-optimized",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints create-provisioned-throughput-endpoint": [
 "--budget-policy-id",
@@ -6221,35 +9028,55 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints export-metrics": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints get-open-api": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints list": [
 "--debug",
@@ -6257,14 +9084,22 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints logs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints patch": [
 "--debug",
@@ -6272,7 +9107,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints put": [
 "--debug",
@@ -6280,7 +9119,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints put-ai-gateway": [
 "--debug",
@@ -6288,7 +9131,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints query": [
 "--client-request-id",
@@ -6301,7 +9148,11 @@
 "--profile",
 "--stream",
 "--target",
-"--temperature"
+"--temperature",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints update-config": [
 "--debug",
@@ -6311,7 +9162,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints update-notifications": [
 "--debug",
@@ -6319,7 +9174,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks serving-endpoints update-provisioned-throughput-endpoint-config": [
 "--debug",
@@ -6329,21 +9188,33 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-access-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-access-policy delete": [
 "--debug",
@@ -6351,7 +9222,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-access-policy get": [
 "--debug",
@@ -6359,7 +9234,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-access-policy update": [
 "--debug",
@@ -6367,14 +9246,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-approved-domains": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-approved-domains delete": [
 "--debug",
@@ -6382,7 +9269,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-approved-domains get": [
 "--debug",
@@ -6390,7 +9281,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings aibi-dashboard-embedding-approved-domains update": [
 "--debug",
@@ -6398,14 +9293,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings automatic-cluster-update": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings automatic-cluster-update get": [
 "--debug",
@@ -6413,7 +9316,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings automatic-cluster-update update": [
 "--debug",
@@ -6421,14 +9328,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings compliance-security-profile": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings compliance-security-profile get": [
 "--debug",
@@ -6436,7 +9351,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings compliance-security-profile update": [
 "--debug",
@@ -6444,14 +9363,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings dashboard-email-subscriptions": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings dashboard-email-subscriptions delete": [
 "--debug",
@@ -6459,7 +9386,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings dashboard-email-subscriptions get": [
 "--debug",
@@ -6467,7 +9398,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings dashboard-email-subscriptions update": [
 "--debug",
@@ -6475,14 +9410,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings default-namespace": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings default-namespace delete": [
 "--debug",
@@ -6490,7 +9433,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings default-namespace get": [
 "--debug",
@@ -6498,7 +9445,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings default-namespace update": [
 "--debug",
@@ -6506,14 +9457,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-access": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-access delete": [
 "--debug",
@@ -6521,7 +9480,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-access get": [
 "--debug",
@@ -6529,7 +9492,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-access update": [
 "--debug",
@@ -6537,14 +9504,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-dbfs": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-dbfs delete": [
 "--debug",
@@ -6552,7 +9527,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-dbfs get": [
 "--debug",
@@ -6560,7 +9539,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings disable-legacy-dbfs update": [
 "--debug",
@@ -6568,21 +9551,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-export-notebook": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-export-notebook get-enable-export-notebook": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-export-notebook patch-enable-export-notebook": [
 "--debug",
@@ -6590,21 +9585,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-notebook-table-clipboard": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-notebook-table-clipboard get-enable-notebook-table-clipboard": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-notebook-table-clipboard patch-enable-notebook-table-clipboard": [
 "--debug",
@@ -6612,21 +9619,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-results-downloading": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-results-downloading get-enable-results-downloading": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enable-results-downloading patch-enable-results-downloading": [
 "--debug",
@@ -6634,14 +9653,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enhanced-security-monitoring": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enhanced-security-monitoring get": [
 "--debug",
@@ -6649,7 +9676,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings enhanced-security-monitoring update": [
 "--debug",
@@ -6657,14 +9688,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings restrict-workspace-admins": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings restrict-workspace-admins delete": [
 "--debug",
@@ -6672,7 +9711,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings restrict-workspace-admins get": [
 "--debug",
@@ -6680,7 +9723,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings restrict-workspace-admins update": [
 "--debug",
@@ -6688,14 +9735,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings sql-results-download": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings sql-results-download delete": [
 "--debug",
@@ -6703,7 +9758,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings sql-results-download get": [
 "--debug",
@@ -6711,7 +9770,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks settings sql-results-download update": [
 "--debug",
@@ -6719,14 +9782,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares create": [
 "--comment",
@@ -6736,14 +9807,22 @@
 "--output",
 "--profile",
 "--storage-root",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares get": [
 "--debug",
@@ -6751,7 +9830,11 @@
 "--include-shared-data",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares list": [
 "--debug",
@@ -6760,7 +9843,11 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares list-shares": [
 "--debug",
@@ -6768,7 +9855,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks shares update": [
 "--comment",
@@ -6780,14 +9871,22 @@
 "--owner",
 "--profile",
 "--storage-root",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials create": [
 "--comment",
@@ -6798,7 +9897,11 @@
 "--profile",
 "--read-only",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials delete": [
 "--debug",
@@ -6806,14 +9909,22 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials list": [
 "--debug",
@@ -6822,7 +9933,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials update": [
 "--comment",
@@ -6837,7 +9952,11 @@
 "--profile",
 "--read-only",
 "--skip-validation",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks storage-credentials validate": [
 "--debug",
@@ -6849,14 +9968,22 @@
 "--read-only",
 "--storage-credential-name",
 "--target",
-"--url"
+"--url",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents create-example": [
 "--debug",
@@ -6865,7 +9992,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents create-supervisor-agent": [
 "--debug",
@@ -6876,7 +10007,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents create-tool": [
 "--debug",
@@ -6886,49 +10021,77 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents delete-example": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents delete-supervisor-agent": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents delete-tool": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents get-example": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents get-supervisor-agent": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents get-tool": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents list-examples": [
 "--debug",
@@ -6937,7 +10100,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents list-supervisor-agents": [
 "--debug",
@@ -6946,7 +10113,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents list-tools": [
 "--debug",
@@ -6955,7 +10126,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents update-example": [
 "--debug",
@@ -6964,7 +10139,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents update-supervisor-agent": [
 "--debug",
@@ -6975,7 +10154,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks supervisor-agents update-tool": [
 "--debug",
@@ -6985,7 +10168,11 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks sync": [
 "--debug",
@@ -7000,21 +10187,32 @@
 "--output",
 "--profile",
 "--target",
-"--watch"
+"--watch",
+"-h",
+"-p",
+"-t"
 ],
 "databricks system-schemas": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks system-schemas disable": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks system-schemas enable": [
 "--catalog-name",
@@ -7023,7 +10221,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks system-schemas list": [
 "--debug",
@@ -7031,14 +10233,22 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks table-constraints": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks table-constraints create": [
 "--debug",
@@ -7046,21 +10256,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks table-constraints delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables create": [
 "--debug",
@@ -7068,21 +10290,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables exists": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables get": [
 "--debug",
@@ -7092,7 +10326,11 @@
 "--include-manifest-capabilities",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables list": [
 "--debug",
@@ -7105,7 +10343,11 @@
 "--omit-username",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tables list-summaries": [
 "--debug",
@@ -7117,14 +10359,22 @@
 "--profile",
 "--schema-name-pattern",
 "--table-name-pattern",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies create-tag-policy": [
 "--debug",
@@ -7133,21 +10383,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies delete-tag-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies get-tag-policy": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies list-tag-policies": [
 "--debug",
@@ -7156,7 +10418,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tag-policies update-tag-policy": [
 "--debug",
@@ -7165,14 +10431,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks temporary-path-credentials": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks temporary-path-credentials generate-temporary-path-credentials": [
 "--debug",
@@ -7181,14 +10455,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks temporary-table-credentials": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks temporary-table-credentials generate-temporary-table-credentials": [
 "--debug",
@@ -7198,14 +10480,22 @@
 "--output",
 "--profile",
 "--table-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks token-management": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks token-management create-obo-token": [
 "--comment",
@@ -7215,21 +10505,33 @@
 "--lifetime-seconds",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks token-management delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks token-management get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks token-management list": [
 "--created-by-id",
@@ -7239,14 +10541,22 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tokens": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tokens create": [
 "--comment",
@@ -7256,7 +10566,11 @@
 "--lifetime-seconds",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tokens delete": [
 "--debug",
@@ -7264,7 +10578,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tokens list": [
 "--debug",
@@ -7272,7 +10590,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks tokens update": [
 "--debug",
@@ -7280,14 +10602,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users create": [
 "--active",
@@ -7300,14 +10630,22 @@
 "--output",
 "--profile",
 "--target",
-"--user-name"
+"--user-name",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users get": [
 "--attributes",
@@ -7321,7 +10659,11 @@
 "--sort-by",
 "--sort-order",
 "--start-index",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users list": [
 "--attributes",
@@ -7335,7 +10677,11 @@
 "--sort-by",
 "--sort-order",
 "--start-index",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users patch": [
 "--debug",
@@ -7343,7 +10689,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users update": [
 "--active",
@@ -7356,14 +10706,22 @@
 "--output",
 "--profile",
 "--target",
-"--user-name"
+"--user-name",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 create": [
 "--active",
@@ -7376,14 +10734,22 @@
 "--output",
 "--profile",
 "--target",
-"--user-name"
+"--user-name",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 get": [
 "--attributes",
@@ -7397,7 +10763,11 @@
 "--sort-by",
 "--sort-order",
 "--start-index",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 list": [
 "--attributes",
@@ -7410,7 +10780,11 @@
 "--profile",
 "--sort-by",
 "--sort-order",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 patch": [
 "--debug",
@@ -7418,7 +10792,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks users-v2 update": [
 "--active",
@@ -7430,14 +10808,22 @@
 "--output",
 "--profile",
 "--target",
-"--user-name"
+"--user-name",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints create-endpoint": [
 "--budget-policy-id",
@@ -7450,21 +10836,33 @@
 "--target",
 "--target-qps",
 "--timeout",
-"--usage-policy-id"
+"--usage-policy-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints delete-endpoint": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints get-endpoint": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints list-endpoints": [
 "--debug",
@@ -7472,7 +10870,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints patch-endpoint": [
 "--debug",
@@ -7481,7 +10883,11 @@
 "--output",
 "--profile",
 "--target",
-"--target-qps"
+"--target-qps",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints retrieve-user-visible-metrics": [
 "--debug",
@@ -7493,7 +10899,11 @@
 "--page-token",
 "--profile",
 "--start-time",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-endpoints update-endpoint-budget-policy": [
 "--debug",
@@ -7501,14 +10911,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes create-index": [
 "--debug",
@@ -7517,7 +10935,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes delete-data-vector-index": [
 "--debug",
@@ -7525,14 +10947,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes delete-index": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes get-index": [
 "--debug",
@@ -7540,7 +10970,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes list-indexes": [
 "--debug",
@@ -7548,7 +10982,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes query-index": [
 "--debug",
@@ -7561,7 +10999,11 @@
 "--query-text",
 "--query-type",
 "--score-threshold",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes query-next-page": [
 "--debug",
@@ -7571,7 +11013,11 @@
 "--output",
 "--page-token",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes scan-index": [
 "--debug",
@@ -7581,14 +11027,22 @@
 "--num-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes sync-index": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks vector-search-indexes upsert-data-vector-index": [
 "--debug",
@@ -7596,21 +11050,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks version": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes create": [
 "--comment",
@@ -7620,14 +11086,22 @@
 "--output",
 "--profile",
 "--storage-location",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes list": [
 "--debug",
@@ -7637,7 +11111,11 @@
 "--max-results",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes read": [
 "--debug",
@@ -7645,7 +11123,11 @@
 "--include-browse",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks volumes update": [
 "--comment",
@@ -7656,14 +11138,22 @@
 "--output",
 "--owner",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses create": [
 "--auto-stop-mins",
@@ -7684,7 +11174,11 @@
 "--spot-instance-policy",
 "--target",
 "--timeout",
-"--warehouse-type"
+"--warehouse-type",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses create-default-warehouse-override": [
 "--debug",
@@ -7694,21 +11188,33 @@
 "--output",
 "--profile",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses delete": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses delete-default-warehouse-override": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses edit": [
 "--auto-stop-mins",
@@ -7729,28 +11235,44 @@
 "--spot-instance-policy",
 "--target",
 "--timeout",
-"--warehouse-type"
+"--warehouse-type",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses get-default-warehouse-override": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses get-workspace-warehouse-config": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses list": [
 "--debug",
@@ -7760,7 +11282,11 @@
 "--page-size",
 "--profile",
 "--run-as-user-id",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses list-default-warehouse-overrides": [
 "--debug",
@@ -7769,7 +11295,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses set-workspace-warehouse-config": [
 "--debug",
@@ -7781,7 +11311,11 @@
 "--output",
 "--profile",
 "--security-policy",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses start": [
 "--debug",
@@ -7790,7 +11324,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses stop": [
 "--debug",
@@ -7799,7 +11337,11 @@
 "--output",
 "--profile",
 "--target",
-"--timeout"
+"--timeout",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks warehouses update-default-warehouse-override": [
 "--allow-missing",
@@ -7810,14 +11352,22 @@
 "--output",
 "--profile",
 "--target",
-"--warehouse-id"
+"--warehouse-id",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace delete": [
 "--debug",
@@ -7826,7 +11376,11 @@
 "--output",
 "--profile",
 "--recursive",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace export": [
 "--debug",
@@ -7835,7 +11389,11 @@
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace export-dir": [
 "--debug",
@@ -7843,14 +11401,22 @@
 "--output",
 "--overwrite",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace get-status": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace import": [
 "--content",
@@ -7863,7 +11429,11 @@
 "--output",
 "--overwrite",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace import-dir": [
 "--debug",
@@ -7871,7 +11441,11 @@
 "--output",
 "--overwrite",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace list": [
 "--debug",
@@ -7880,7 +11454,11 @@
 "--notebooks-modified-after",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace mkdirs": [
 "--debug",
@@ -7888,21 +11466,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-bindings": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-bindings get": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-bindings get-bindings": [
 "--debug",
@@ -7910,7 +11500,11 @@
 "--limit",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-bindings update": [
 "--debug",
@@ -7918,7 +11512,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-bindings update-bindings": [
 "--debug",
@@ -7926,21 +11524,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-conf": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-conf get-status": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-conf set-status": [
 "--debug",
@@ -7948,14 +11558,22 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments create-tag-assignment": [
 "--debug",
@@ -7964,21 +11582,33 @@
 "--output",
 "--profile",
 "--tag-value",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments delete-tag-assignment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments get-tag-assignment": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments list-tag-assignments": [
 "--debug",
@@ -7987,7 +11617,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-entity-tag-assignments update-tag-assignment": [
 "--debug",
@@ -7996,14 +11630,22 @@
 "--output",
 "--profile",
 "--tag-value",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-iam-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-iam-v2 get-workspace-access-detail-local": [
 "--debug",
@@ -8011,7 +11653,11 @@
 "--output",
 "--profile",
 "--target",
-"--view"
+"--view",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-iam-v2 resolve-group-proxy": [
 "--debug",
@@ -8019,7 +11665,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-iam-v2 resolve-service-principal-proxy": [
 "--debug",
@@ -8027,7 +11677,11 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-iam-v2 resolve-user-proxy": [
 "--debug",
@@ -8035,21 +11689,33 @@
 "--json",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-settings-v2": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-settings-v2 get-public-workspace-setting": [
 "--debug",
 "--help",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-settings-v2 list-workspace-settings-metadata": [
 "--debug",
@@ -8058,7 +11724,11 @@
 "--output",
 "--page-size",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ],
 "databricks workspace-settings-v2 patch-public-workspace-setting": [
 "--debug",
@@ -8067,6 +11737,10 @@
 "--name",
 "--output",
 "--profile",
-"--target"
+"--target",
+"-h",
+"-o",
+"-p",
+"-t"
 ]
 }

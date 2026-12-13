@@ -3,44 +3,62 @@
 "--help",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-v"
 ],
 "confluent cloud-signup": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent configuration describe": [
 "--help",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent configuration list": [
 "--help",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent configuration update": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent connect": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent connect plugin": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent connect plugin install": [
 "--confluent-platform",
@@ -50,18 +68,24 @@
 "--plugin-directory",
 "--unsafe-trace",
 "--verbose",
-"--worker-configurations"
+"--worker-configurations",
+"-h",
+"-v"
 ],
 "confluent context": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent context delete": [
 "--force",
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent context describe": [
 "--api-key",
@@ -69,13 +93,19 @@
 "--output",
 "--unsafe-trace",
 "--username",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent context list": [
 "--help",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent context update": [
 "--help",
@@ -83,22 +113,31 @@
 "--name",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent context use": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink application": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink application create": [
 "--certificate-authority-path",
@@ -109,7 +148,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink application delete": [
 "--certificate-authority-path",
@@ -120,7 +162,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink application describe": [
 "--certificate-authority-path",
@@ -131,17 +175,24 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink application event": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink application instance": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink application list": [
 "--certificate-authority-path",
@@ -153,7 +204,10 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink application update": [
 "--certificate-authority-path",
@@ -164,7 +218,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink application web-ui-forward": [
 "--certificate-authority-path",
@@ -175,12 +232,16 @@
 "--port",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink artifact": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink artifact create": [
 "--artifact-file",
@@ -193,7 +254,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink artifact delete": [
 "--certificate-authority-path",
@@ -204,7 +268,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink artifact describe": [
 "--certificate-authority-path",
@@ -215,7 +281,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink artifact list": [
 "--certificate-authority-path",
@@ -226,7 +295,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink artifact update": [
 "--certificate-authority-path",
@@ -239,17 +311,24 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink artifact version": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink catalog": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink catalog create": [
 "--certificate-authority-path",
@@ -259,12 +338,17 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink catalog database": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink catalog delete": [
 "--certificate-authority-path",
@@ -274,7 +358,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink catalog describe": [
 "--certificate-authority-path",
@@ -284,7 +370,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink catalog list": [
 "--certificate-authority-path",
@@ -295,7 +384,10 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink catalog update": [
 "--certificate-authority-path",
@@ -305,12 +397,17 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink compute-pool": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink compute-pool create": [
 "--certificate-authority-path",
@@ -321,7 +418,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink compute-pool delete": [
 "--certificate-authority-path",
@@ -332,7 +432,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink compute-pool describe": [
 "--certificate-authority-path",
@@ -343,7 +445,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink compute-pool list": [
 "--certificate-authority-path",
@@ -355,12 +460,17 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink detached-savepoint": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink detached-savepoint create": [
 "--certificate-authority-path",
@@ -371,7 +481,10 @@
 "--path",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink detached-savepoint delete": [
 "--certificate-authority-path",
@@ -382,7 +495,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink detached-savepoint describe": [
 "--certificate-authority-path",
@@ -392,7 +508,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink detached-savepoint list": [
 "--certificate-authority-path",
@@ -404,12 +523,17 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink environment": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink environment create": [
 "--certificate-authority-path",
@@ -423,7 +547,10 @@
 "--statement-defaults",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink environment delete": [
 "--certificate-authority-path",
@@ -433,7 +560,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink environment describe": [
 "--certificate-authority-path",
@@ -443,7 +572,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink environment list": [
 "--certificate-authority-path",
@@ -454,7 +586,10 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink environment update": [
 "--certificate-authority-path",
@@ -467,12 +602,17 @@
 "--statement-defaults",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink savepoint": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink savepoint create": [
 "--application",
@@ -488,7 +628,10 @@
 "--statement",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink savepoint delete": [
 "--application",
@@ -502,7 +645,10 @@
 "--statement",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink savepoint describe": [
 "--application",
@@ -515,7 +661,10 @@
 "--statement",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink savepoint detach": [
 "--application",
@@ -527,7 +676,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink savepoint list": [
 "--application",
@@ -541,12 +693,17 @@
 "--statement",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink secret create": [
 "--certificate-authority-path",
@@ -556,7 +713,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret delete": [
 "--certificate-authority-path",
@@ -566,7 +726,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink secret describe": [
 "--certificate-authority-path",
@@ -576,7 +738,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret list": [
 "--certificate-authority-path",
@@ -587,7 +752,10 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret update": [
 "--certificate-authority-path",
@@ -597,12 +765,17 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret-mapping": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink secret-mapping create": [
 "--certificate-authority-path",
@@ -613,7 +786,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret-mapping delete": [
 "--certificate-authority-path",
@@ -624,7 +800,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink secret-mapping describe": [
 "--certificate-authority-path",
@@ -635,7 +813,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret-mapping list": [
 "--certificate-authority-path",
@@ -647,7 +828,10 @@
 "--page-size",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink secret-mapping update": [
 "--certificate-authority-path",
@@ -658,7 +842,10 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink shell": [
 "--catalog",
@@ -672,12 +859,16 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement create": [
 "--catalog",
@@ -695,7 +886,10 @@
 "--unsafe-trace",
 "--url",
 "--verbose",
-"--wait"
+"--wait",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink statement delete": [
 "--certificate-authority-path",
@@ -706,7 +900,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement describe": [
 "--certificate-authority-path",
@@ -717,12 +913,17 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink statement exception": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement list": [
 "--certificate-authority-path",
@@ -736,7 +937,10 @@
 "--status",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent flink statement rescale": [
 "--certificate-authority-path",
@@ -747,7 +951,9 @@
 "--parallelism",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement resume": [
 "--certificate-authority-path",
@@ -757,7 +963,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement stop": [
 "--certificate-authority-path",
@@ -767,7 +975,9 @@
 "--help",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink statement web-ui-forward": [
 "--certificate-authority-path",
@@ -778,7 +988,9 @@
 "--port",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent flink system-info": [
 "--certificate-authority-path",
@@ -788,17 +1000,24 @@
 "--output",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka acl": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka acl create": [
 "--allow",
@@ -821,7 +1040,10 @@
 "--transactional-id",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka acl delete": [
 "--allow",
@@ -845,7 +1067,10 @@
 "--transactional-id",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka acl list": [
 "--allow",
@@ -868,17 +1093,24 @@
 "--transactional-id",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka broker": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka broker configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka broker delete": [
 "--certificate-authority-path",
@@ -890,7 +1122,9 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka broker describe": [
 "--certificate-authority-path",
@@ -902,7 +1136,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka broker list": [
 "--certificate-authority-path",
@@ -914,32 +1151,45 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka broker task": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka cluster": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka cluster configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka consumer": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka consumer group": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka consumer list": [
 "--certificate-authority-path",
@@ -953,12 +1203,17 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka license": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka license list": [
 "--certificate-authority-path",
@@ -970,7 +1225,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka license update": [
 "--certificate-authority-path",
@@ -984,17 +1242,24 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka link": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka link configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka link create": [
 "--certificate-authority-path",
@@ -1021,7 +1286,9 @@
 "--source-api-secret",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka link delete": [
 "--certificate-authority-path",
@@ -1034,7 +1301,9 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka link describe": [
 "--certificate-authority-path",
@@ -1047,7 +1316,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka link list": [
 "--certificate-authority-path",
@@ -1061,17 +1333,24 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka link task": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka partition": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka partition describe": [
 "--certificate-authority-path",
@@ -1084,7 +1363,10 @@
 "--topic",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka partition list": [
 "--certificate-authority-path",
@@ -1097,17 +1379,24 @@
 "--topic",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka partition reassignment": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka replica": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka replica list": [
 "--certificate-authority-path",
@@ -1121,22 +1410,31 @@
 "--topic",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka replica status": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka share-group": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka share-group consumer": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka share-group describe": [
 "--certificate-authority-path",
@@ -1149,7 +1447,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka share-group list": [
 "--certificate-authority-path",
@@ -1162,17 +1463,24 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka topic": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka topic configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka topic consume": [
 "--api-key",
@@ -1210,7 +1518,10 @@
 "--unsafe-trace",
 "--username",
 "--value-format",
-"--verbose"
+"--verbose",
+"-b",
+"-h",
+"-v"
 ],
 "confluent kafka topic create": [
 "--certificate-authority-path",
@@ -1225,7 +1536,9 @@
 "--replication-factor",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka topic delete": [
 "--certificate-authority-path",
@@ -1237,7 +1550,9 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka topic describe": [
 "--certificate-authority-path",
@@ -1249,7 +1564,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka topic list": [
 "--certificate-authority-path",
@@ -1261,7 +1579,10 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent kafka topic produce": [
 "--api-key",
@@ -1297,7 +1618,9 @@
 "--unsafe-trace",
 "--username",
 "--value-format",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent kafka topic update": [
 "--certificate-authority-path",
@@ -1310,37 +1633,52 @@
 "--prompt",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent local": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local current": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local destroy": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka broker": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka cluster": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka start": [
 "--brokers",
@@ -1348,77 +1686,107 @@
 "--kafka-rest-port",
 "--plaintext-ports",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka stop": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local kafka topic": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services connect": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services kafka": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services kafka-rest": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services ksql-server": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services list": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services schema-registry": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services start": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services status": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services stop": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local services top": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent local version": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent login": [
 "--certificate-authority-path",
@@ -1432,56 +1800,80 @@
 "--save",
 "--unsafe-trace",
 "--url",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent logout": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent plugin": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent plugin install": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent plugin list": [
 "--help",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent plugin search": [
 "--help",
 "--output",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent plugin uninstall": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent prompt": [
 "--format",
 "--help",
 "--timeout",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-f",
+"-h",
+"-t",
+"-v"
 ],
 "confluent schema-registry": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry configuration delete": [
 "--certificate-authority-path",
@@ -1494,7 +1886,10 @@
 "--schema-registry-endpoint",
 "--subject",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry configuration describe": [
 "--certificate-authority-path",
@@ -1506,12 +1901,17 @@
 "--schema-registry-endpoint",
 "--subject",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry dek": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry dek create": [
 "--algorithm",
@@ -1527,7 +1927,10 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry dek delete": [
 "--algorithm",
@@ -1543,7 +1946,9 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-v"
 ],
 "confluent schema-registry dek describe": [
 "--algorithm",
@@ -1559,7 +1964,10 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry dek undelete": [
 "--algorithm",
@@ -1573,17 +1981,23 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-v"
 ],
 "confluent schema-registry exporter": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry exporter configuration": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry exporter create": [
 "--certificate-authority-path",
@@ -1599,7 +2013,10 @@
 "--subject-format",
 "--subjects",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter delete": [
 "--certificate-authority-path",
@@ -1611,7 +2028,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter describe": [
 "--certificate-authority-path",
@@ -1622,7 +2042,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter list": [
 "--certificate-authority-path",
@@ -1633,7 +2056,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter pause": [
 "--certificate-authority-path",
@@ -1644,7 +2070,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter reset": [
 "--certificate-authority-path",
@@ -1655,7 +2084,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter resume": [
 "--certificate-authority-path",
@@ -1666,12 +2098,17 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry exporter status": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry exporter update": [
 "--certificate-authority-path",
@@ -1687,12 +2124,17 @@
 "--subject-format",
 "--subjects",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry kek": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry kek create": [
 "--certificate-authority-path",
@@ -1708,7 +2150,10 @@
 "--schema-registry-endpoint",
 "--shared",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry kek delete": [
 "--certificate-authority-path",
@@ -1720,7 +2165,9 @@
 "--permanent",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry kek describe": [
 "--all",
@@ -1732,7 +2179,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry kek list": [
 "--all",
@@ -1744,7 +2194,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry kek undelete": [
 "--certificate-authority-path",
@@ -1755,7 +2208,9 @@
 "--help",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry kek update": [
 "--certificate-authority-path",
@@ -1769,17 +2224,24 @@
 "--schema-registry-endpoint",
 "--shared",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry schema": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry schema compatibility": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry schema create": [
 "--certificate-authority-path",
@@ -1797,7 +2259,10 @@
 "--subject",
 "--type",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry schema delete": [
 "--certificate-authority-path",
@@ -1811,7 +2276,9 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-v"
 ],
 "confluent schema-registry schema describe": [
 "--certificate-authority-path",
@@ -1825,7 +2292,9 @@
 "--subject",
 "--unsafe-trace",
 "--verbose",
-"--version"
+"--version",
+"-h",
+"-v"
 ],
 "confluent schema-registry schema list": [
 "--all",
@@ -1838,12 +2307,17 @@
 "--schema-registry-endpoint",
 "--subject-prefix",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry subject": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent schema-registry subject describe": [
 "--all",
@@ -1855,7 +2329,10 @@
 "--output",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry subject list": [
 "--all",
@@ -1868,7 +2345,10 @@
 "--prefix",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent schema-registry subject update": [
 "--certificate-authority-path",
@@ -1885,17 +2365,23 @@
 "--ruleset-overrides",
 "--schema-registry-endpoint",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file add": [
 "--config",
@@ -1904,7 +2390,9 @@
 "--local-secrets-file",
 "--remote-secrets-file",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file decrypt": [
 "--config",
@@ -1913,7 +2401,9 @@
 "--local-secrets-file",
 "--output-file",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file encrypt": [
 "--config",
@@ -1922,7 +2412,9 @@
 "--local-secrets-file",
 "--remote-secrets-file",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file remove": [
 "--config",
@@ -1930,7 +2422,9 @@
 "--help",
 "--local-secrets-file",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret file rotate": [
 "--data-key",
@@ -1941,7 +2435,10 @@
 "--passphrase",
 "--passphrase-new",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent secret file update": [
 "--config",
@@ -1950,12 +2447,16 @@
 "--local-secrets-file",
 "--remote-secrets-file",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret master-key": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent secret master-key generate": [
 "--help",
@@ -1963,12 +2464,17 @@
 "--output",
 "--passphrase",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-o",
+"-v"
 ],
 "confluent shell": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ],
 "confluent update": [
 "--help",
@@ -1976,11 +2482,16 @@
 "--no-verify",
 "--unsafe-trace",
 "--verbose",
-"--yes"
+"--yes",
+"-h",
+"-v",
+"-y"
 ],
 "confluent version": [
 "--help",
 "--unsafe-trace",
-"--verbose"
+"--verbose",
+"-h",
+"-v"
 ]
 }
