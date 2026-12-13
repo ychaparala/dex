@@ -418,3 +418,24 @@ names (`nl2sh.py`, `finetune.py` and its README, `pyproject.toml`, `uv.lock`, `r
 
 The reviewer's best alternative, seeded SFT contrast rows first, is adopted as step 0: DPO runs only if those miss
 the targeted metrics.
+
+## Review of deterministic-deletes
+
+A reviewer with a fresh context read only `deterministic-deletes.md`, `AGENTS.md`, the code it names (`cli.py`,
+`parse.py`, `safety.py`, `templates.py`, and `assemble`, `split_first_command`, `parse_line`, `score_answer` and
+`bodies` in `nl2sh.py`), the notes it cross-references, and the measurement script, which it re-ran.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| DD1 | Blocking: any `safety.check` hit triggered a rebuild, including `redirect`, `tee` and the environment rule, and 18 single-template paths are shared with non-destructive templates, so a redirect or a `DROP TABLE` could become a different action. | Fixed: the line's own rules, without `redirect`, `tee` and `overwrites $X`, must be non-empty and equal the template's. |
+| DD2 | Blocking: a rebuild could reverse a copy's direction (`fs cp dbfs:/x ./x`, `s3 sync s3://… ./out --delete`). | Fixed: no flag added, no literal dropped, template variables present in order. |
+| DD3 | Blocking: body literals were dropped and conventional defaults filled in silently (`-n prod` → `default`), and the notice named no change. | Fixed: a literal never drops, values stay the model's, a missing variable becomes `<var-name>`, and the notice names the words removed. Value rebuilding moves to 0.4. |
+| DD4 | Blocking: the measurement replayed a different design (it rebuilt on-template lines) and imported another worktree. | Fixed: `guarded.py` replays the revised design on `main`; the table and the WI-7 line are redone from it. |
+| DD5 | Counts: 32 on-template and 4 off (seen 227 too); tiebreak gives 2, not 3, with the model's values. | Fixed. |
+| DD6 | Pipes and chains were dropped silently. | Fixed: a line with more than one command is never rebuilt. |
+| DD7 | "Appears in the request" was a substring match. | Moot: values are no longer judged against the request. |
+| DD8 | Kept values could be re-quoted wrongly. | Fixed by the design: values are copied from the head as text through `assemble`, the same as training; the PR tests quoted and `$`-containing heads. |
+| DD9 | `DEX_MODEL`, `-q` and the rule's name weren't covered. | Fixed: skipped under `DEX_MODEL`; under `-q` the line is fixed and the notice hidden; "overwrite mode". |
+| DD10 | The path heuristic is fail-safe at the edges but coarse alone. | Accepted: it now only narrows candidates; the guards decide. |
+| DD11 | A rebuild across a shared path is code choosing the action; value rebuilding is the out-of-scope invented-values check. | Fixed: shared paths are left; values unchanged; both noted under scope. |
+| DD12 | The guarded form check should win, with an adversarial set; re-generation with a grammar was missing. | Accepted: the guarded check is the design, the adversarial set is in the note and the tests, and re-generation is alternative F (0.4). |
