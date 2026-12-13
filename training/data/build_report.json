@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-13T18:03:59Z",
- "train": 11303,
+ "built_at": "2026-12-13T18:17:57Z",
+ "train": 11417,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -118,7 +118,7 @@
    "unpinned_parser_pairs": 174
   },
   "aws-data": {
-   "train": 487,
+   "train": 486,
    "eval": 11,
    "eval_heldout": 5,
    "destructive_train": 21,
@@ -133,7 +133,7 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 492
+   "unpinned_parser_pairs": 491
   },
   "aws-emr": {
    "train": 570,
@@ -154,7 +154,7 @@
    "unpinned_parser_pairs": 469
   },
   "aws-s3": {
-   "train": 301,
+   "train": 300,
    "eval": 8,
    "eval_heldout": 4,
    "destructive_train": 44,
@@ -169,7 +169,7 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 302
+   "unpinned_parser_pairs": 301
   },
   "azure": {
    "train": 192,
@@ -350,10 +350,10 @@
    "unpinned_parser_pairs": 0
   },
   "docker": {
-   "train": 181,
+   "train": 180,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 18,
+   "destructive_train": 17,
    "templates": 19,
    "versions_pinned": [],
    "versions_checked": [],
@@ -453,7 +453,7 @@
    "unpinned_parser_pairs": 0
   },
   "kafka": {
-   "train": 596,
+   "train": 595,
    "eval": 13,
    "eval_heldout": 6,
    "destructive_train": 66,
@@ -497,6 +497,23 @@
    "per_version_status": {
     "None": {
      "ok": 372
+    }
+   },
+   "dropped_templates": {},
+   "parser_checked_pairs": 0,
+   "unpinned_parser_pairs": 0
+  },
+  "local-files": {
+   "train": 118,
+   "eval": 0,
+   "eval_heldout": 0,
+   "destructive_train": 35,
+   "templates": 13,
+   "versions_pinned": [],
+   "versions_checked": [],
+   "per_version_status": {
+    "None": {
+     "ok": 121
     }
    },
    "dropped_templates": {},

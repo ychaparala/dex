@@ -1,7 +1,7 @@
 # Train local file commands: find, du, df
 
-Status: draft, revised after the design review (`review_log.md`, "Review of local-files-tool"). Needs the
-maintainer's approval before any data changes.
+Status: approved by the maintainer on 2026-12-13 and implemented for 0.3.0, with the changes under "As built"
+at the end.
 
 ## Problem
 
@@ -131,3 +131,19 @@ and keeps dex's safety behaviour as it is.
 
 `training/tools/local-files.yaml` (new), `data/eval-heldout-pins.jsonl` (2 new rows), the rebuilt `data/` files,
 `training/README.md` (stats table), and `README.md` ("In scope") if approved.
+
+## As built (0.3.0)
+
+- **A 13th template, name and age, delete:** `find "$DIR" -type f -name "$PATTERN" -mtime +"$DAYS" -delete`, all
+  three values placeholders. Without it, "delete log files older than 7 days in logs" can only map to a template that
+  deletes every old file or every log file, both wider than asked (rule 2). It is the last template in the file, so
+  dropping it changes no other row.
+- **No held-out pins.** The 0.3.0 instructions keep `eval-heldout.jsonl` and its pins byte-identical to run 5 and
+  don't grow the held-out set. Instead the 12 measured requests above are in `data/smoke.txt`: the build keeps any
+  train request within the near-duplicate threshold of them out of training, and the release smoke run checks the
+  pass criteria on them.
+- **Defaults follow placeholder-defaults (WI-3):** read-only templates keep `.` and numeric defaults, a name pattern
+  defaults to `<pattern>` and a size to `<size>`.
+- Data: 121 rows built, 118 in train after the smoke filter (6 rows of other tools left too). Validation is
+  `bash -n`, all ok. `safety.check` warns on exactly the four `-delete` templates.
+- README "In scope" gains the line on file housekeeping.
