@@ -63,7 +63,7 @@ running them.
 
 | Tool | Priority | Templates | Train | Eval | Held-out eval | Parser-checked pairs | Real parser, unpinned |
 |---|---|---|---|---|---|---|---|
-| airflow | core | 73 | 729 | 19 | 8 | 746 | 0 |
+| airflow | core | 73 | 741 | 19 | 8 | 758 | 0 |
 | astro | core | 39 | 327 | 8 | 4 | 306 | 0 |
 | aws-core | core | 35 | 293 | 9 | 4 | 0 | 172 |
 | aws-data | core | 50 | 479 | 11 | 5 | 0 | 488 |
@@ -71,9 +71,9 @@ running them.
 | aws-s3 | core | 29 | 288 | 8 | 4 | 0 | 295 |
 | confluent | core | 47 | 435 | 11 | 5 | 430 | 0 |
 | curl | core | 49 | 493 | 11 | 6 | 0 | 0 |
-| databricks | core | 54 | 516 | 15 | 6 | 507 | 0 |
+| databricks | core | 55 | 530 | 15 | 6 | 521 | 0 |
 | dbt | core | 54 | 503 | 13 | 6 | 511 | 0 |
-| duckdb | core | 43 | 402 | 12 | 6 | 0 | 361 |
+| duckdb | core | 43 | 400 | 12 | 6 | 0 | 359 |
 | kafka | core | 60 | 593 | 13 | 6 | 0 | 0 |
 | snowflake-cli | core | 27 | 239 | 9 | 4 | 217 | 0 |
 | snowsql | core | 17 | 99 | 4 | 2 | 0 | 0 |
@@ -84,34 +84,34 @@ running them.
 | clickhouse | standard | 11 | 58 | 2 | 1 | 0 | 0 |
 | csvkit | standard | 17 | 175 | 2 | 2 | 0 | 0 |
 | dagster | standard | 17 | 77 | 2 | 2 | 0 | 0 |
-| dlt | standard | 15 | 156 | 2 | 2 | 0 | 0 |
-| docker | standard | 19 | 83 | 2 | 2 | 0 | 0 |
-| flink | standard | 19 | 188 | 2 | 2 | 0 | 0 |
+| dlt | standard | 15 | 160 | 2 | 2 | 0 | 0 |
+| docker | standard | 19 | 82 | 2 | 2 | 0 | 0 |
+| flink | standard | 19 | 193 | 2 | 2 | 0 | 0 |
 | gcloud | standard | 47 | 469 | 5 | 5 | 0 | 0 |
 | helm | standard | 14 | 147 | 2 | 2 | 0 | 0 |
-| jq | standard | 25 | 257 | 3 | 3 | 0 | 0 |
-| kcat | standard | 23 | 246 | 3 | 2 | 0 | 0 |
-| kubectl | standard | 34 | 360 | 4 | 4 | 0 | 0 |
+| jq | standard | 25 | 262 | 3 | 3 | 0 | 0 |
+| kcat | standard | 23 | 251 | 3 | 2 | 0 | 0 |
+| kubectl | standard | 34 | 359 | 4 | 4 | 0 | 0 |
 | meltano | standard | 19 | 187 | 2 | 2 | 0 | 0 |
 | mysql | standard | 12 | 67 | 2 | 0 | 0 | 0 |
 | prefect | standard | 21 | 90 | 2 | 2 | 0 | 0 |
-| psql | standard | 22 | 213 | 2 | 2 | 0 | 0 |
+| psql | standard | 22 | 219 | 2 | 2 | 0 | 0 |
 | rclone | standard | 11 | 104 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
 | sqlite3 | standard | 10 | 64 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 72 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 41 | 2 | 0 | 0 | 0 |
-| yq | standard | 10 | 104 | 1 | 2 | 0 | 0 |
-| total | | 1140 | 10409 | 228 | 128 | 3200 | 1784 |
+| yq | standard | 10 | 107 | 1 | 2 | 0 | 0 |
+| total | | 1141 | 10459 | 228 | 128 | 3226 | 1782 |
 
-10,409 training, 228 seen eval and 128 held-out eval pairs from 1,140 templates across
-39 tool files. The core tools account for 6,709 pairs.
-3,200 distinct shipped pairs (train and eval) passed their tool's own CLI
+10,459 training, 228 seen eval and 128 held-out eval pairs from 1,141 templates across
+39 tool files. The core tools account for 6,733 pairs.
+3,226 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 1,784 shipped pairs passed an unpinned real parser,
-including 1,423 AWS CLI pairs and 361 DuckDB pairs.[^duckdb-parser]
+Another 1,782 shipped pairs passed an unpinned real parser,
+including 1,423 AWS CLI pairs and 359 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-692 training pairs (718 across train and eval) are marked destructive.
+721 training pairs (747 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
@@ -277,6 +277,13 @@ quotes, `\$`, `$'...'`, `${NAME:-default}` and special parameters such as `$1` d
 `$6` in single quotes pass. `score` prints the failing rows under `== release gates ==` (skipped with
 `--strict-only`); `check-predictions` lists the unset ones as `UNSET`. `lint` applies the same rule to every template
 body. The reader is `dex.parse.unset_references`, which the runtime can share.
+
+## Smoke list
+
+`data/smoke.txt` holds the ten requests from the 0.2.0 PyPI release check, one a line. They are typed into an
+installed dex at every release (`-q` and plain) and compared with the previous release, so they must never train:
+`merge` drops any train row whose request is one of them or a near rewording (word-set Jaccard at or above
+`NEAR_DUPLICATE`), the same filter held-out requests get.
 
 ## Eval slices
 

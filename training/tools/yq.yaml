@@ -205,6 +205,9 @@ templates:
       - i need one values file with prod overrides applied
       - deep merge, not just append the files
       - combine the base helm values with the prod values before deploying
+      - use yq eval-all to deep merge {FILE} and {OVERRIDE_FILE}
+      - multiply-merge two yaml documents with yq, the later file overrides
+      - merge yaml files with yq ireduce so keys from {OVERRIDE_FILE} win
     vars:
       - {name: FILE, default: values.yaml, samples: [values.yaml, base.yaml], ctx: local_file}
       - {name: OVERRIDE_FILE, default: values-prod.yaml, samples: [values-prod.yaml, override.yaml]}
