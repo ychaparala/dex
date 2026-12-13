@@ -150,9 +150,10 @@ def fix(line: str) -> tuple[str, list[str]]:
     head = parse._HEAD.match(line.strip())
     assigned = [(m[1], m[0]) for m in _ASSIGN.finditer(head[1])] if head else []
     name, others = stray[3], [a for n, a in assigned if n != stray[3]]
-    # Drop the stray value's assignment only when no $NAME or ${NAME... is left on the line.
+    # Drop the stray value's assignment only when NAME appears nowhere else on the line, as any
+    # word at all: over-keeping is harmless, a missed read (${#V}, ${!V}, ${V[0]}) is not.
     rest = " ".join([*others, template])
-    drop = not re.search(rf"\$\{{?{name}(?![A-Za-z0-9_])", rest)
+    drop = not re.search(rf"(?<![A-Za-z0-9_]){name}(?![A-Za-z0-9_])", rest)
     kept = others if drop else [a for _, a in assigned]
     removed = [stray[0], *(a for n, a in assigned if n == name and drop)]
     set_names = {n for n, _ in assigned}

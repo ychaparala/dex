@@ -443,6 +443,7 @@ def test_every_tool_config_passes_lint() -> None:
         ('CLUSTER_ID=<cluster-id> && databricks clusters get "$CLUSTER_ID"', []),
         ('echo "${NAME:-default}" "${NAME-x}" "$1" "$@" "$$"', []),
         ('echo "${X:-$Y}"', ["Y"]),  # a default's own reference is still expanded
+        ('echo "${X:-${Y:-$Z}}"', ["Z"]),  # nested defaults
         ("echo ${X:=$Y} ${X:+'$Z'} \"${X:-'$W'}\"", ["Y", "W"]),
         ('for f in *.csv; do wc -l "$f"; done', []),
         (
