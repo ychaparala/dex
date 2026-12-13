@@ -290,9 +290,12 @@ def test_namespace_hint_sets_the_commands_namespace() -> None:
         for line in (TRAINING / "data" / name).read_text().splitlines():
             user, answer = (m["content"] for m in json.loads(line)["messages"][1:])
             for ctx in user.split("\n\n<request>")[0].splitlines():
-                if ctx.startswith("Kubernetes namespace is "):
-                    hinted += 1
-                    assert f"NAMESPACE={ctx.split()[-1]} " in answer.split(" && ")[0] + " ", answer
+                values = nl2sh.parse_line(answer)[0]
+                # a background line sets nothing, and a namespace the request names wins over it
+                if ctx.startswith("Kubernetes namespace is ") and "NAMESPACE" in values:
+                    request = user.split("<request>\n")[1]
+                    hinted += values["NAMESPACE"] == ctx.split()[-1]
+                    assert values["NAMESPACE"] == ctx.split()[-1] or values["NAMESPACE"] in request, answer
     assert hinted
 
 
@@ -2784,7 +2787,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 11493/11493 answers" in capsys.readouterr().out
+    assert "accepts 11659/11659 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -2793,7 +2796,7 @@ def test_grammar_accepts_every_shipped_answer(
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 2096 + 40 and "dbt docs generate" in bare
+    assert len(bare) == 2096 + 62 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 
@@ -2819,7 +2822,7 @@ def test_predict_sends_the_grammar_only_when_asked(
     monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
     rows = [
         json.loads(line)
-        for name in nl2sh.EVAL_SLICES.values()
+        for name in (*nl2sh.EVAL_SLICES.values(), *nl2sh.BACKGROUND_SLICES.values())
         for line in (TRAINING / "data" / name).read_text().splitlines()
     ]
     # the request body predict sent before --grammar existed, byte for byte
@@ -3130,3 +3133,70 @@ def test_dex_head_regex_is_the_training_tools() -> None:
         "A=\"x\"'y' A=1 && abctl version",
     ):
         assert parse.body(line) == nl2sh.parse_line(line)[1], line
+
+
+def _kafka_template(**var: Any) -> dict[str, Any]:
+    return {
+        "id": "k.list",
+        "body": "confluent kafka topic list" + (' --x "$X"' if var else ""),
+        "intents": ["list kafka topics", "show the topics", "kafka topics please"],
+        "vars": [{"name": "X", "default": "<x>", **var}] if var else [],
+    }
+
+
+def test_background_sources_skip_a_fact_an_unrequested_var_would_take() -> None:
+    assert nl2sh.background_sources(_kafka_template(), 0, "list kafka topics") == ["kafka"]
+    # a var tagged with the source's kind, or named like its fact, would copy the fact: no background
+    assert nl2sh.background_sources(_kafka_template(ctx="kafka_bootstrap"), 0, "list kafka topics") == []
+    template = _kafka_template()
+    template["vars"] = [{"name": "BOOTSTRAP", "default": "<bootstrap>"}]
+    assert nl2sh.background_sources(template, 0, "list kafka topics") == []
+    assert nl2sh.background_sources(_kafka_template(), 0, "say hello") == []
+
+
+def test_background_facts_keep_the_answer_and_spare_pins(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(nl2sh.BACKGROUND_SHARE, "kafka", 1.0)
+    template = _kafka_template()
+    rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"))
+    assert rows and all(r["cmd"] == template["body"] for r in rows)
+    assert all(r["ctx"][0].startswith("Kafka bootstrap server is ") and r["context_facts"] for r in rows)
+    pinned = {(0, nl2sh.prompt.user("list kafka topics"), template["body"])}
+    rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"), pinned)
+    assert next(r for r in rows if r["intent_idx"] == 0)["ctx"] == []
+    monkeypatch.setitem(nl2sh.BACKGROUND_SHARE, "kafka", 0.0)
+    rows = nl2sh.expand_template(template, {"templates": [template]}, 3, nl2sh.stable_rng("k"))
+    assert all(not r["ctx"] for r in rows)
+
+
+def test_background_row_adds_lines_that_copying_cannot_score() -> None:
+    template = _kafka_template()
+    row = {"text": "list kafka topics on localhost:9092", "cmd": template["body"], "intent_idx": 0,
+           "values": {}, "ctx": [], "template_id": "k.list"}  # fmt: skip
+    bg = nl2sh.background_row(row, template)
+    assert bg is not None and bg["ctx"] and bg["cmd"] == row["cmd"]
+    assert "localhost:9092" not in bg["ctx"][0]  # a fact never repeats a word of the request or answer
+    assert nl2sh.background_row(row, None) is None
+    assert nl2sh.background_row({**row, "text": "say hello"}, template) is None
+
+
+def test_score_pairs_background_rows_by_eval_row(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+
+    def row(user: str, **meta: Any) -> dict[str, Any]:
+        return {"messages": [{}, {"content": user}, {"content": "ls"}], "meta": {"tool": "t", **meta}}
+
+    def write(name: str, records: list[dict[str, Any]]) -> None:
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in records))
+
+    write("eval.jsonl", [row("<request>\na\n</request>"), row("<request>\nb\n</request>")])
+    write("eval-background.jsonl", [row("x\n\n<request>\nb\n</request>", background_of=1)])
+    answers = {"<request>\na\n</request>": "ls", "<request>\nb\n</request>": "ls", "x\n\n<request>\nb\n</request>": "pwd"}
+    write("p.jsonl", [{"user": u, "prediction": a} for u, a in answers.items()])
+    assert nl2sh.score(argparse.Namespace(predictions=tmp_path / "p.jsonl")) == 0
+    out = capsys.readouterr().out
+    assert "n=2  exact=1.000" in out  # the background row is not part of the seen slice
+    assert "== seen background (eval-background.jsonl, 1/1 rows predicted)" in out
+    assert "without the lines=1.000" in out and "with them=0.000" in out
+    assert "gains=0  losses=1" in out

@@ -1,6 +1,6 @@
 {
  "templates": 39,
- "pairs": 341,
+ "pairs": 367,
  "dropped_templates": {},
  "versions_pinned": [
   "1.48.0"
@@ -10,7 +10,8 @@
  ],
  "per_version_status": {
   "1.48.0": {
-   "skipped-passthrough": 28
+   "ok": 329,
+   "skipped-passthrough": 38
   }
  }
 }

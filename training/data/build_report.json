@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-13T17:30:49Z",
- "train": 11137,
+ "built_at": "2026-12-13T18:03:59Z",
+ "train": 11303,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -14,7 +14,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 116
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -35,8 +37,14 @@
     "2.10.5"
    ],
    "per_version_status": {
-    "3.4.0": {},
-    "2.10.5": {}
+    "3.4.0": {
+     "ok": 720,
+     "fail": 68
+    },
+    "2.10.5": {
+     "ok": 699,
+     "fail": 89
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 757,
@@ -57,15 +65,19 @@
     "3.7.18"
    ],
    "per_version_status": {
-    "4.1.7": {},
-    "3.7.18": {}
+    "4.1.7": {
+     "ok": 289
+    },
+    "3.7.18": {
+     "ok": 289
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 272,
    "unpinned_parser_pairs": 0
   },
   "astro": {
-   "train": 321,
+   "train": 347,
    "eval": 8,
    "eval_heldout": 4,
    "destructive_train": 9,
@@ -78,7 +90,8 @@
    ],
    "per_version_status": {
     "1.48.0": {
-     "skipped-passthrough": 28
+     "ok": 329,
+     "skipped-passthrough": 38
     }
    },
    "dropped_templates": {},
@@ -86,7 +99,7 @@
    "unpinned_parser_pairs": 0
   },
   "aws-core": {
-   "train": 288,
+   "train": 339,
    "eval": 9,
    "eval_heldout": 4,
    "destructive_train": 0,
@@ -95,16 +108,17 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "skipped": 25,
-     "skipped-v2-only": 49
+     "ok": 237,
+     "skipped": 41,
+     "skipped-v2-only": 83
     }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 172
+   "unpinned_parser_pairs": 174
   },
   "aws-data": {
-   "train": 472,
+   "train": 487,
    "eval": 11,
    "eval_heldout": 5,
    "destructive_train": 21,
@@ -113,12 +127,13 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
+     "ok": 506,
      "skipped-v2-only": 11
     }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 488
+   "unpinned_parser_pairs": 492
   },
   "aws-emr": {
    "train": 570,
@@ -139,7 +154,7 @@
    "unpinned_parser_pairs": 469
   },
   "aws-s3": {
-   "train": 286,
+   "train": 301,
    "eval": 8,
    "eval_heldout": 4,
    "destructive_train": 44,
@@ -148,12 +163,13 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "skipped-v2-only": 10
+     "ok": 310,
+     "skipped-v2-only": 11
     }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 296
+   "unpinned_parser_pairs": 302
   },
   "azure": {
    "train": 192,
@@ -164,7 +180,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 198
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -179,14 +197,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 110
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "confluent": {
-   "train": 429,
+   "train": 437,
    "eval": 11,
    "eval_heldout": 5,
    "destructive_train": 21,
@@ -199,14 +219,14 @@
    ],
    "per_version_status": {
     "4.83.0": {
-     "fail": 8,
-     "ok": 9
+     "ok": 466,
+     "fail": 8
     }
    },
    "dropped_templates": {
     "confluent.cluster.list_all": "confluent-help-parse on confluent 4.83.0: Error: unknown flag: --all"
    },
-   "parser_checked_pairs": 429,
+   "parser_checked_pairs": 428,
    "unpinned_parser_pairs": 0
   },
   "csvkit": {
@@ -218,14 +238,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 185
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "curl": {
-   "train": 493,
+   "train": 494,
    "eval": 11,
    "eval_heldout": 6,
    "destructive_train": 11,
@@ -233,7 +255,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 524
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -248,14 +272,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 172
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "databricks": {
-   "train": 539,
+   "train": 540,
    "eval": 15,
    "eval_heldout": 6,
    "destructive_train": 78,
@@ -277,7 +303,7 @@
     }
    },
    "dropped_templates": {},
-   "parser_checked_pairs": 524,
+   "parser_checked_pairs": 525,
    "unpinned_parser_pairs": 0
   },
   "dbt": {
@@ -295,30 +321,36 @@
     "1.9.11"
    ],
    "per_version_status": {
-    "1.12.7": {},
-    "1.9.11": {}
+    "1.12.7": {
+     "ok": 555
+    },
+    "1.9.11": {
+     "ok": 555
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 511,
    "unpinned_parser_pairs": 0
   },
   "dlt": {
-   "train": 160,
+   "train": 164,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 29,
+   "destructive_train": 31,
    "templates": 15,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 170
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "docker": {
-   "train": 179,
+   "train": 181,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 18,
@@ -326,14 +358,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 190
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "duckdb": {
-   "train": 393,
+   "train": 423,
    "eval": 12,
    "eval_heldout": 6,
    "destructive_train": 21,
@@ -342,15 +376,16 @@
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "skipped": 29
+     "ok": 416,
+     "skipped": 39
     }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
-   "unpinned_parser_pairs": 361
+   "unpinned_parser_pairs": 365
   },
   "flink": {
-   "train": 193,
+   "train": 195,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 12,
@@ -358,14 +393,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 203
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "gcloud": {
-   "train": 469,
+   "train": 468,
    "eval": 5,
    "eval_heldout": 5,
    "destructive_train": 43,
@@ -373,7 +410,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 490
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -383,12 +422,14 @@
    "train": 146,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 13,
+   "destructive_train": 12,
    "templates": 14,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 157
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -403,14 +444,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 273
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "kafka": {
-   "train": 595,
+   "train": 596,
    "eval": 13,
    "eval_heldout": 6,
    "destructive_train": 66,
@@ -418,7 +461,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 634
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -433,7 +478,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 260
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -448,7 +495,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 372
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -463,14 +512,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 197
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "mysql": {
-   "train": 126,
+   "train": 127,
    "eval": 2,
    "eval_heldout": 0,
    "destructive_train": 21,
@@ -478,7 +529,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 129
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -493,14 +546,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 211
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "psql": {
-   "train": 219,
+   "train": 220,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 18,
@@ -508,22 +563,26 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 227
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "rclone": {
-   "train": 104,
+   "train": 107,
    "eval": 2,
    "eval_heldout": 2,
-   "destructive_train": 8,
+   "destructive_train": 9,
    "templates": 11,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 114
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -542,7 +601,9 @@
     "26.2.2"
    ],
    "per_version_status": {
-    "26.2.2": {}
+    "26.2.2": {
+     "ok": 231
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 211,
@@ -574,7 +635,7 @@
    "unpinned_parser_pairs": 0
   },
   "snowsql": {
-   "train": 165,
+   "train": 168,
    "eval": 4,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -582,14 +643,16 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 179
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "spark": {
-   "train": 556,
+   "train": 555,
    "eval": 16,
    "eval_heldout": 7,
    "destructive_train": 22,
@@ -603,15 +666,19 @@
     "3.5.10"
    ],
    "per_version_status": {
-    "4.3.0": {},
-    "3.5.10": {}
+    "4.3.0": {
+     "ok": 596
+    },
+    "3.5.10": {
+     "ok": 596
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "sqlite3": {
-   "train": 101,
+   "train": 102,
    "eval": 2,
    "eval_heldout": 2,
    "destructive_train": 0,
@@ -619,7 +686,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 109
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -634,7 +703,9 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 158
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
@@ -649,22 +720,26 @@
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 86
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "yq": {
-   "train": 107,
+   "train": 110,
    "eval": 1,
    "eval_heldout": 2,
-   "destructive_train": 21,
+   "destructive_train": 23,
    "templates": 10,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
-    "None": {}
+    "None": {
+     "ok": 116
+    }
    },
    "dropped_templates": {},
    "parser_checked_pairs": 0,
