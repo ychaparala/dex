@@ -352,3 +352,23 @@ A reviewer with a fresh context read only the note `unknown-template-warning.md`
 | UT10 | Everything else verified: numbers, the exact pin, packaging beside `installs.json`, the `DEX_MODEL` skip, rules 1, 2, 4, 8, 9 and 10. | No action. |
 
 Code review of #83: the shlex port diverged from parse_line on non-corpus lines; dex now uses the same regex.
+
+## Review of known-flags
+
+A reviewer with a fresh context read only the note `known-flags.md`, `AGENTS.md`, `unknown-template-warning.md`,
+and the code and files the note names (`parse.py`, `cli.py`, `templates.py`, `cobra_tree` and `snapshot_tool` in
+`nl2sh.py`, `training/snapshots/*`, `release-23c610f.md`), and simulated the proposed check on the shipped bodies.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| KF1 | Blocking: exit 3 conflicts with rule 6 and `--help`, and "as for other warnings" is false: only `safety.check` hits exit 3. | Fixed: exit unchanged, the same convention as UT3. |
+| KF2 | Blocking: the note didn't know the unknown-template warning ships; every line the table could flag for the shipped model is already off-template and warned. | Fixed: re-scoped as a refinement that replaces the generic line with a specific one, consulted only off-template. The shipped warning alone is listed as the strongest alternative. |
+| KF3 | Blocking: the gate fails on today's snapshots: 114 of 361 covered invocations flagged (short aliases dropped by `cobra_tree`, empty spark snapshots, root-only snow 3.7.1, logged-out confluent tree). | Fixed in the note as prerequisites, and the note is recommended for 0.4 rather than 0.3.0. |
+| KF4 | The subcommand walk can't tell positionals from unknown subcommands, and global options before the subcommand end the walk early. | Fixed: flag a leftover word only when the path has children and the word isn't one; depth-3 paths are open; skip when an option comes before the path. |
+| KF5 | The examples overstated what the table catches (flink has no snapshot; the airflow line is rejected, not scope-changing; `dbt commit` is a wrong-tool answer). | Fixed: each example says whether the table names it. |
+| KF6 | Coverage and size claims didn't match the files. | Fixed: measured sizes from the review, one table file per tool, spark listed as excluded. |
+| KF7 | A module imported next to `install, parse, safety` loads before generation (rule 7), and "first word" contradicted "each invocation". | Fixed: lazy import after `parse`, per-tool loading for each invocation. |
+| KF8 | Table maintenance and version drift weren't described. | Fixed: a regeneration test, a snapshot-refresh step, versions in the message, and the `DEX_MODEL` behaviour stated. |
+| KF9 | Gate 2's "far more often" had no threshold or baseline. | Fixed: precision on named lines at least the generic warning's 94%. |
+| KF10 | `parse.py` doesn't split `--opt=value` or short clusters. | Fixed: split at the first `=`, skip clusters. |
+| KF11 | The message read as a fact about the user's install and didn't match the sibling note. | Fixed: names the table's versions, one line for every case, `-q` suppresses it. |
