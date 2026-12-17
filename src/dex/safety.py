@@ -778,6 +778,12 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
         ("overwrite", "replace"),
         r"(?i)\binsert\s+overwrite\b|\bcreate\s+or\s+replace\b",
     ),
+    # DROP USER and DROP ROLE are sql drop; `show grants` and a `grants` table stay quiet.
+    (
+        "sql users or grants",
+        ("create", "alter", "grant", "revoke"),
+        r"(?i)\b(?:create|alter)\s+(?:user|role)\b|\b(?:grant|revoke)\s",
+    ),
     ("sql copy to", ("copy",), r"(?i)\bcopy\b.*\bto\s+['\"@$\w]"),
     ("snowflake remove", ("remove",), r"(?i)\bremove\s+@"),
     ("redis flush", ("flush",), r"(?i)\bflush(?:all|db)\b"),
