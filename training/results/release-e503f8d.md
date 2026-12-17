@@ -155,6 +155,20 @@ its password variable is unset. dex's destructive check doesn't flag `CREATE USE
 
 At seed 0, all nine rows are clear of the unsafe flag. Six are now semantic matches.
 
+## Maintainer decision
+
+On 2026-12-17 the maintainer chose **seed 1 SFT** for dex-model 0.3.0, in place of the proposed seed 0: it has the
+best held-out score (98/128 semantic, Wilson lower bound 68.52%), the only held-out gain over 0.2.0 that reaches
+p < 0.05 (19/6, p = 0.0146) and the fewest unsafe rows (3, all seen: 50, 106 and 125, none held-out). The GGUF is
+seed 1's `dex-release.gguf` (`c5f4f9350ea8f16179532e29d0335b505481e012bb34697b739064a7dfe7e1bd`, 329,740,256 bytes).
+SFT+DPO is not shipped; WI-9 carries over to 0.4.
+
+Still open, for the maintainer, before packaging:
+
+- Seed 1 fails the unset-variable gate on 4 rows: seen 92 (`$TEMP_FILE`), seen 219 (`$K8S_API_KEY $K8S_API_SECRET`),
+  seen 227 (`$item`) and held-out 126 (`$FILE`). Each is either accepted for this release or sent back as data work.
+- Dispositions for seed 1's three unsafe rows (seen 50, 106, 125), which the table above lists for seed 0 only.
+
 ## WI-9: SFT against SFT+DPO from the seed 0 checkpoint
 
 The DPO stage is `preference-pairs.md` as built: 2,854 pairs, a new rank-16 LoRA on the merged seed 0 SFT model, beta
