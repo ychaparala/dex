@@ -357,6 +357,15 @@ def made_up_default(v: dict[str, Any]) -> bool:
                 or CONVENTIONAL_DEFAULT.fullmatch(d))
 
 
+def unset_values(line: str, allowed: frozenset[str] | set[str] = ENV_NAMES) -> list[str]:
+    """Credentials and provider settings can come from the environment even when absent from training."""
+    prefixes = ("AWS_", "AZURE_", "ARM_", "GOOGLE_", "GCP_", "DATABRICKS_", "SNOWFLAKE_")
+    suffixes = ("_TOKEN", "_KEY", "_SECRET", "_PASSWORD", "_PASS", "_PASSWD", "_CREDENTIALS",
+                "_CLIENT_ID", "_CLIENT_SECRET", "_API_KEY")
+    return [name for name in unset_references(line, allowed)
+            if not name.startswith(prefixes) and not name.endswith(suffixes)]
+
+
 def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
     errs: list[str] = []
     ids: Counter[str] = Counter()
@@ -408,7 +417,7 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
             for n in names:
                 if n not in used:
                     errs.append(f"{w}: var {n} not used in body")
-            for n in unset_references(body, ENV_NAMES | set(map(str, names))):
+            for n in unset_values(body, ENV_NAMES | set(map(str, names))):
                 errs.append(f"{w}: body expands ${n}, which is neither a var nor in ENV_NAMES")
             intents = t.get("intents") or []
             if len(intents) < 3:
@@ -743,14 +752,14 @@ def bash_syntax_error(cmd: str) -> str | None:
 
 def gate_failures(rows: list[dict[str, Any]]) -> tuple[list[int], list[tuple[int, list[str]]]]:
     """The release gates on predictions: indexes whose line bash can't parse (rule 10), and indexes with the names
-    they expand but never set (rule 3), ENV_NAMES aside."""
+    they expand but never set (rule 3), environment names aside."""
     def line(prediction: str) -> str:  # <placeholders> get dummies first, as check-predictions does
         vals, body = parse_line(prediction)
         return concrete({"values": {k: dummy_for(v) for k, v in vals.items()}, "_vars": [{"name": k} for k in vals],
                          "_body": body})[0]
 
     syntax = [i for i, r in enumerate(rows) if bash_syntax_error(line(r["prediction"]))]
-    unset = [(i, names) for i, r in enumerate(rows) if (names := unset_references(r["prediction"], ENV_NAMES))]
+    unset = [(i, names) for i, r in enumerate(rows) if (names := unset_values(r["prediction"]))]
     return syntax, unset
 
 
