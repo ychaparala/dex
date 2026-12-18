@@ -494,7 +494,26 @@ The measurement didn't test the design, and the win rule didn't cover rule 6.
 The reviewer's alternative, a narrowed triggered retry with a stricter win rule, re-measured through dex's engine,
 is now the design. The `logit_bias` ban is listed as alternative 5.
 
-Re-measured as RT1, RT5 and RT9 asked, through dex's engine with the narrowed triggers and win rule: +3 / 0 pooled
-(p = 0.25), held-out +1 / 0, no new unsafe answer, flagged p95 +7.2 s on CPU. Only 2 of the first measurement's 14
-gains survive. Keeping the first answer's start (values, tool, a token ban) did no better (+1 / 0). The note now
-recommends declining the retry for 0.3.0.
+## Review of structured-output
+
+A reviewer with a fresh context read only `structured-output.md`, `AGENTS.md`, the code it names (`prompt.py`,
+`cli.py`, `parse.py`, `templates.py`, `templates.txt`, `deletes.json`, `safety.py`, `known_flags.py`, `engine.py`, and
+`quote`, `assemble`, `expand_template`, `merge`, `write_splits`, `predict` and `classify` in `nl2sh.py`, plus
+`finetune.py`), spot-checks of the tool YAML and parts files, and the two notes it cites, at 8d5f420. Verdict:
+request changes.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| SO1 | Blocking: a refused structured answer fell back to free text, so `@unknown FILE=x` or a malformed answer with extra shell could print as a command, with only an advisory warning (hidden by `-q`). | Fixed: a recognized structured answer must be fully valid, or dex prints nothing and exits 1 with a stderr message. The refusal rate is gated. |
+| SO2 | Blocking: the decoder for shell-assignment values was unspecified, and shell tokenizing loses distinctions (`"$HOME/my file"` vs `'$HOME/my file'`); the head regex accepts arbitrary tails. | Fixed: values are a JSON array of strings in `vars` order, exact arity, fully consumed, no control characters, no silent defaults; `quote()` runs once on decoded values. The assignment form is alternative 2. |
+| SO3 | Blocking: shell quoting doesn't protect values that bodies hand to SQL, jq, globs or unquoted expansions (DuckDB `'$FILE'`, `limit $LIMIT`, `jq ".$FIELD"`, `csvstack $GLOB`). Also `safety._expanded` splits at the first `&&` even inside a quoted value. | Fixed: the table records a slot kind per variable from a build-time audit; non-shell slots accept only a conservative pattern or a placeholder, else refuse. Adversarial tests added to the plan. The `_expanded` quoted-`&&` split is a bug in today's code and is fixed separately as a bug fix. |
+| SO4 | Blocking: a random free-text share teaches two encodings for covered requests with no signal for when free text is needed. | Fixed: the free-text exit is trained from whole template families held out of the structured vocabulary (aliases included), plus genuine uncovered rows before shipping; a random share is only a control. |
+| SO5 | Blocking: the gate couldn't see lost capability on uncovered requests; a model that always emits an id would pass. | Fixed: a frozen uncovered benchmark of at least 100 checked requests in four strata, paired against run 6 seed 1, with no semantic regression, no new unasked destructive or install answer, refusals at or below 10%, per-row unsafe dispositions, and a seed rule fixed in advance. |
+| SO6 | Blocking: rendered predictions lose the mode, and `predict` stores parse failures as empty strings; the shared split writer also builds eval references. | Fixed: `predict` records raw generation, mode, id, refusal reason, truncation and rendered line; eval references stay command strings, and only training targets change. |
+| SO7 | `@` is a reservation, not impossible in shell; dispatch must precede cleanup. | Fixed: two tagged modes (`@` structured, `!` free text), dispatch before cleanup, and any command is representable after `!`. |
+| SO8 | The catalog counts needed exhaustive checks; shared bodies don't prove shared variables; a dict can silently overwrite duplicate ids. | Fixed: the build asserts unique ids, equal schemas for shared bodies, and a byte-for-byte rebuild and wire round trip of every row. |
+| SO9 | The table becomes essential: model and table compatibility, missing-table behavior, `DEX_MODEL`, and the deletes rewrite firing on a rendered line were undefined. | Fixed: the shipped pair is pinned; a missing table is an error for structured answers; `DEX_MODEL` renders with the shipped table and says so; the deletes rewrite is skipped on rendered lines, with a test. |
+| SO10 | The latency claim was stronger than the token medians support. | Fixed: stated as expected and measured, with pre-generation, table load and end-to-end timed separately. |
+
+The reviewer's alternative, a tagged hybrid with JSON values and a trained free-text exit judged on an uncovered
+benchmark, is now the design; keeping the current format is the shipping fallback.
