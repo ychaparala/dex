@@ -16,6 +16,7 @@ python nl2sh.py flags                            # reduce complete snapshots to 
 python nl2sh.py prefs                            # rule-made (chosen, rejected) pairs from train.jsonl for finetune.py --prefs
 python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
+python nl2sh.py predict --engine dex --model dex.gguf   # ... or through dex's own engine, prompt and cache, in-process
 python nl2sh.py score predictions.jsonl
 python nl2sh.py score q4.jsonl --compare q8.jsonl
 python nl2sh.py check-predictions predictions.jsonl   # does each prediction parse on bash and its CLI?

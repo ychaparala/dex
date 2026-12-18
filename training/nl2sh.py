@@ -15,6 +15,7 @@ Commands
                                                    previous version, re-check doc pages, rebuild only that tool
   stats [--write-readme]                           counts per tool from the last build
   predict --endpoint URL [--model M] [--out F]     run both eval slices through an OpenAI-compatible server
+  predict --engine dex [--model GGUF] [--cache-prompt on|off]  ... or through dex's own engine, in this process
   score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
   predict ... --grammar FILE                       send a GBNF grammar with every request
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
@@ -3071,25 +3072,51 @@ def paired(runs: list[dict[str, tuple[bool, bool, bool, bool]]], prefix: str, ou
               f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
+def dex_prompt(user_turn: str) -> str:
+    """Return the raw prompt dex sends for an eval row's user turn: its request and context lines, re-rendered."""
+    head, _, rest = user_turn.rpartition("<request>\n")
+    return prompt.render(prompt.user(rest.removesuffix("\n</request>"), head.split("\n")))
+
+
 def predict(args: argparse.Namespace) -> int:
-    url = args.endpoint.rstrip("/")
-    if urlsplit(url).scheme not in ("http", "https"):
+    in_process = getattr(args, "engine", None) == "dex"
+    url = "" if in_process else args.endpoint.rstrip("/")
+    if not in_process and urlsplit(url).scheme not in ("http", "https"):
         raise ValueError("prediction endpoint must use HTTP or HTTPS")
-    if not url.endswith("/chat/completions"):
+    if url and not url.endswith("/chat/completions"):
         url += "/chat/completions"
     workers = getattr(args, "workers", 1)
     if workers < 1:
         raise ValueError("--workers must be at least 1")
+    if in_process and (workers > 1 or getattr(args, "grammar", None)):
+        raise ValueError("--engine dex runs one request at a time and takes no --grammar")
     rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values()) if (DATA / name).exists()
             for line in (DATA / name).read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
     if getattr(args, "grammar", None) and not grammar_text.strip():
         raise ValueError(f"--grammar {args.grammar} is empty")
 
+    if in_process:
+        from dex import engine
+
+        # dex's own decoding: its raw ChatML, MAX_TOKENS and stop strings, and the cache as dex sets it (on)
+        with tempfile.TemporaryDirectory(prefix="dex-") as private:  # for xllamacpp's listener, as dex does it
+            llama = engine.LlamaEngine(args.model or engine.model_path(), engine.default_threads(),
+                                       os.path.join(private, "http.sock"))
+            llama.cache_prompt = getattr(args, "cache_prompt", "on") == "on"
+
+            def answer(r: dict[str, Any]) -> str:
+                text, cut = llama.complete(dex_prompt(r["messages"][1]["content"]), prompt.MAX_TOKENS, prompt.STOP)
+                try:  # the line dex prints; it prints none for an answer it rejects
+                    return parse(text, truncated=cut).line
+                except ParseError:
+                    return ""
+            return write_predictions(args, rows, answer, 1)
+
     def ask(r: dict[str, Any]) -> str:
         # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
         # rows ran before it.
-        body = {"model": args.model, "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
+        body = {"model": args.model or "local", "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
                 "cache_prompt": False, "max_tokens": 200, "stop": ["\n"]}
         if grammar_text:
             body["grammar"] = grammar_text
@@ -3097,11 +3124,18 @@ def predict(args: argparse.Namespace) -> int:
         with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
             return str(json.loads(resp.read())["choices"][0]["message"]["content"]).strip()
 
+    return write_predictions(args, rows, ask, workers)
+
+
+def write_predictions(args: argparse.Namespace, rows: list[dict[str, Any]], ask: Callable[[dict[str, Any]], str],
+                      workers: int) -> int:
     # Several workers only fill several server slots (llama-server -np N); map keeps the file in eval order.
+    start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as ex, Path(args.out).open("w") as out:
         for r, text in zip(rows, ex.map(ask, rows), strict=True):
             out.write(json.dumps({"user": r["messages"][1]["content"], "prediction": text}) + "\n")
-    print("wrote", args.out)
+    seconds = time.perf_counter() - start
+    print(f"wrote {args.out}: {len(rows)} answers in {seconds:.1f} s, {seconds / max(len(rows), 1):.3f} s each")
     return 0
 
 
@@ -3853,8 +3887,14 @@ def main() -> int:
     r = sub.add_parser("refresh"); r.add_argument("tool"); r.add_argument("--version", required=True)
     r.add_argument("--install"); r.add_argument("--python")
     sub.add_parser("stats").add_argument("--write-readme", action="store_true")
-    p = sub.add_parser("predict"); p.add_argument("--endpoint", required=True)
-    p.add_argument("--model", default="local"); p.add_argument("--out", default="predictions.jsonl")
+    p = sub.add_parser("predict"); source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--endpoint", help="an OpenAI-compatible server, such as llama-server")
+    source.add_argument("--engine", choices=["dex"], help="decode in this process the way dex does")
+    p.add_argument("--model", help="the server's model name (default local), or with --engine dex the GGUF "
+                   "(default: DEX_MODEL, else the installed dex-model)")
+    p.add_argument("--cache-prompt", choices=["on", "off"], default="on",
+                   help="with --engine dex: reuse the previous request's KV cache, as dex does (on)")
+    p.add_argument("--out", default="predictions.jsonl")
     p.add_argument("--workers", type=int, default=1,
                    help="concurrent requests; match llama-server -np, and keep 1 for runs you compare")
     p.add_argument("--grammar", help="GBNF file sent with every request (from the grammar command)")

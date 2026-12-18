@@ -238,6 +238,8 @@ def _libgomp_hint() -> str:
 class LlamaEngine:
     """A GGUF model loaded with xllamacpp, generating greedily."""
 
+    cache_prompt = True  # reuse the previous request's KV cache; the eval tools can turn it off
+
     def __init__(self, path: str, threads: int, http_socket: str) -> None:
         """Load the model.
 
@@ -286,7 +288,7 @@ class LlamaEngine:
                 "n_predict": max_tokens,
                 "temperature": 0.0,
                 "stop": list(stop),
-                "cache_prompt": True,
+                "cache_prompt": self.cache_prompt,
             }
         )
         if isinstance(reply, dict) and isinstance(reply.get("error"), dict):
