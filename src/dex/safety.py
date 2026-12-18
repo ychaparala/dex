@@ -32,10 +32,15 @@ _VERBS = "delete|destroy|terminate|purge|deregister|uninstall|wipe|remove|drop|c
 # its newline available to the whitespace before a command word. Each alternative starts
 # with a different character, so there is one way to match. A rule keeps its adjacent form first and
 # adds the _ARGS form as an alternative. Use _ARGS once per pattern, or in lookaheads: two in a
-# row backtrack in cubic time.
-# shortcut: a | ; & inside $(...) or backticks before the subcommand still ends it, upgrade when
-# a real command needs it.
-_ARGS = r"""(?:\\(?:[^\n]|(?=\n))|[^|;&"'\\]|"(?:[^"\\]|\\.)*"|'[^']*')*"""
+# row backtrack in cubic time. A $(...) or `...` is skipped as one argument, so a | ; & inside it
+# doesn't end the scan; an unclosed one is read on as plain text. The atomic groups keep one way
+# to match.
+# shortcut: $(...) nests two deep, so a | ; & three substitutions deep still ends the scan,
+# upgrade when a real command needs it.
+_ARGS = (
+    r"""(?:\\(?:[^\n]|(?=\n))|[^|;&"'\\$`]|(?>\$\((?:[^()]|\([^()]*\))*\)|\$)|(?>`[^`]*`|`)"""
+    r"""|"(?:[^"\\]|\\.)*"|'[^']*')*"""
+)
 _REMOVE_SUBCOMMANDS = (
     r"aws\s+s3\s+(?:rm|rb)"
     rf"|aws\b{_ARGS}\ss3\s+(?:rm|rb)"
@@ -686,6 +691,46 @@ def _sync_delete(text: str) -> bool:
     return False
 
 
+# Commands that grant access: each is a CLI and the words that must follow it, in order, with
+# options allowed between them (`kubectl -n x create rolebinding`). Read on shell words, since a
+# regex that skips options rescans the line from every repeated command word.
+_ROLES = frozenset({"role", "rolebinding", "clusterrole", "clusterrolebinding"})
+_GRANTS: dict[str, tuple[frozenset[str], ...]] = {
+    "kubectl": (frozenset({"create"}), _ROLES),
+    "oc": (frozenset({"create"}), _ROLES),
+    "aws": (
+        frozenset({"iam"}),
+        frozenset(
+            {
+                "create-user", "create-access-key", "create-login-profile",
+                "create-policy-version", "add-user-to-group", "attach-user-policy",
+                "attach-group-policy", "attach-role-policy", "put-user-policy",
+                "put-group-policy", "put-role-policy", "update-assume-role-policy",
+            }
+        ),
+    ),
+    "az": (frozenset({"role"}), frozenset({"assignment"}), frozenset({"create"})),
+    "gsutil": (frozenset({"iam"}), frozenset({"ch", "set"})),
+}  # fmt: skip
+# Grants that a flag or one subcommand word gives away wherever it appears.
+_GRANT_WORDS = (
+    r"--(?:cluster)?role[=\s]+[\"']?cluster-admin\b|\badd-(?:cluster-)?role-to-(?:user|group)\b"
+    r"|\b(?:add-iam-policy-binding|set-iam-policy)\b"
+)
+
+
+def _privilege_grant(text: str) -> bool:
+    """Whether a command creates a role or binding, or grants a user access or a policy."""
+    if re.search(_GRANT_WORDS, text):
+        return True
+    for step in _steps(text):
+        args = iter(step.args)
+        # Each any() resumes the iterator where the last word was found: one pass.
+        if (words := _GRANTS.get(step.tool)) and all(any(a in w for a in args) for w in words):
+            return True
+    return False
+
+
 # Go's strconv.ParseBool true spellings; any other value makes terraform reject the flag.
 # training/nl2sh.py terraform_approval spells the flag the same way.
 _TERRAFORM_TRUE = frozenset({"1", "t", "T", "TRUE", "true", "True"})
@@ -825,6 +870,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
     ),
     ("kubectl drain", ("drain", "cordon"), r"\bkubectl\b.*\s(?:drain|cordon)\b"),
     ("scale to zero", ("--replicas",), r"--replicas[=\s]+[\"']?0\b"),
+    ("privilege grant", ("role", "iam"), _privilege_grant),
     (
         "compose down -v",
         ("compose",),
@@ -911,8 +957,11 @@ RESERVED = frozenset(
 )  # fmt: skip
 _RESERVED_PREFIXES = ("LD_", "DYLD_", "DEX_", "LC_", "BASH_", "ZSH_")
 _NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.S)
-# A quoted flag such as "-k" or '--dispose': the rules see it bare.
-_QUOTED_FLAG = re.compile(r"""(["'])(-[\w-]*)\1""")
+# A word with quoted or escaped parts but no space inside them, such as "-k", 'reset' or re"set":
+# the rules see it joined, the way the shell reads it. Quoted text with a space in it stays as it
+# is, so data such as -m "reset --hard" doesn't newly match. Each alternative starts with a
+# different character, so the scan is linear.
+_QUOTED_WORD = re.compile(r"""(?:[^\s"'\\]|\\\S|"[^\s"\\]*"|'[^\s']*')+""")
 _REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
 # Quoted text can become a command in an inner shell. Preserve pairs of escaped slashes.
 _CONTINUATION = re.compile(r"(?<!\\)((?:\\\\)*)\\\r?\n")
@@ -963,7 +1012,8 @@ def check(
     texts = {}
     for spelling in spellings:
         full = _expanded(spelling)
-        texts.update(dict.fromkeys((spelling, full, _QUOTED_FLAG.sub(r"\2", full))))
+        joined = _QUOTED_WORD.sub(lambda m: m[0].translate(_UNQUOTE), full)
+        texts.update(dict.fromkeys((spelling, full, joined)))
     hits = [
         name
         for name, needles, pattern in RULES
