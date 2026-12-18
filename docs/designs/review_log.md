@@ -469,3 +469,27 @@ The note promised no flag added, no literal dropped and no reorder, but the code
 removed anything extra. The maintainer chose to narrow the rebuild to the one case the note was written for (held-out
 57): it removes only one bare-variable value right after a boolean flag of the trained form (a flag that ends the
 command or comes right before another flag), and refuses everything else. "What the user sees" now says so.
+
+## retry-on-failed-check.md
+
+A reviewer with a fresh context read only `retry-on-failed-check.md`, `AGENTS.md`, the code it names (`engine.py`,
+`cli.py`, `server.py`, `parse.py`, `templates.py`, `known_flags.py`, `safety.py`, and the unset-variable gate and
+credential rule in `nl2sh.py`) and the measurement artifacts, at `main` 4e7ada6. Verdict: sound idea, not ready.
+The measurement didn't test the design, and the win rule didn't cover rule 6.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| RT1 | Blocking: the measurement also fired on, and gated acceptance on, the destructive-without-delete-word signal the design excludes, so "77 flagged" was five signals; the design's three give 63. | Accepted: the measurement is redone with exactly the design's triggers and win rule before approval; the table, latency and share of requests flagged are restated from it. |
+| RT2 | Blocking: the win rule (keep preview flags, add no new rule name) still let a retry widen a destructive target (`rm -i f` to `rm -rf dir`, `s3 rm` to `s3 rb`), drop a namespace or `--no-delete`, or swap a user value for a placeholder. | Fixed: a retry must keep every request value and head assignment, every preview, confirm or scope flag with its value, and every path or URI, add no safety hit if the first had none, and otherwise match the first answer's destructive text exactly. One test per case. |
+| RT3 | Blocking: the warm-server protocol forwards only `prompt`, `max_tokens` and `stop`, so on the default warm path every retry would be greedy and identical. | Fixed: `server.py`, its docstring, `_generate` and the `Engine` protocol are in "Code it touches", with a test that a seed crosses the socket. |
+| RT4 | All 14 gains came from the off-template trigger; the only loss came from the unset-variable trigger alone, whose credential regex wasn't the one proposed. | Fixed: the unset-variable trigger is dropped, and with it the shared credential rule and the `parse.py`/`nl2sh.py` coupling. |
+| RT5 | The measurement used llama-server's chat endpoint with the cache off, not dex's prompt and cache; held-out is not significant (5 / 1, p = 0.22) and most gains are seen rows. | Accepted: the in-process `predict --engine dex` re-run is a precondition for approval, and it reports held-out first with its interval. |
+| RT6 | "Same answer every time" ignores threads, build, warm prompt cache and CPU/GPU drift (3 held-out rows differed). | Fixed: reworded to repeatable on one machine, build and thread setting; safety rests on the win rule. |
+| RT7 | Failure paths unspecified: a retry's parse or server error could turn a printable first answer into exit 1. | Fixed: a failed retry counts as failing; a first-answer `ParseError` is not a trigger and stays exit 1. |
+| RT8 | The example named flink, which has no flag table, and "this is try 2" gave no instruction; `-q` silently changing the command wasn't stated. | Fixed: the message names the check and ends "check it before you run it"; the `-q` bullet says so. Open question 2 is answered by this. |
+| RT9 | The latency figures didn't match the artifacts (230.88 / 1552.97 ms) and included the 14 rows that shouldn't trigger. | Accepted: restated from the re-measurement, naming the run. |
+| RT10 | xllamacpp very likely accepts `temperature`, `top_p` and `seed` (the request JSON goes to llama.cpp's parser) but it's untested. | Fixed: a slow test checks two seeds differ and one seed repeats; rule 8's line points at it. |
+| RT11 | "23 of 23 destructive answers kept" couldn't be traced; the artifacts count 33, 4 already lost by greedy. | Accepted: dropped from the note; the re-measurement states the count and its source. |
+
+The reviewer's alternative, a narrowed triggered retry with a stricter win rule, re-measured through dex's engine,
+is now the design. The `logit_bias` ban is listed as alternative 5.
