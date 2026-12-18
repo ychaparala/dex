@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import importlib.util
 import io
@@ -489,6 +490,43 @@ def test_lint_flags_a_body_that_expands_an_unset_name(monkeypatch: pytest.Monkey
     ]
 
 
+def test_lint_takes_structured_only_as_false(monkeypatch: pytest.MonkeyPatch) -> None:
+    """structured: false marks a free-text template; any other value is a typo lint must catch."""
+    template = {
+        "id": "shell-utils.uptime",
+        "intents": ["how long has this box been up", "uptime", "what's the load average"],
+        "vars": [],
+        "body": "uptime",
+        "destructive": False,
+    }
+    cfg = {
+        "tool": "shell-utils",
+        "binaries": ["uptime"],
+        "category": "files",
+        "priority": "standard",
+        "target_pairs": 10,
+        "sources": [],
+        "templates": [template],
+    }
+    monkeypatch.setattr(nl2sh, "heldout_near_duplicates", lambda _tools: [])
+    assert nl2sh.lint({"shell-utils": cfg}) == []
+    template["structured"] = False
+    assert nl2sh.lint({"shell-utils": cfg}) == []
+    template["structured"] = "no"
+    assert nl2sh.lint({"shell-utils": cfg}) == [
+        "tools/shell-utils.yaml:shell-utils.uptime: structured, when set, must be false "
+        "(the template trains as free text only)"
+    ]
+
+
+def test_free_text_templates_are_marked() -> None:
+    """Every template in the free-text tool files carries structured: false."""
+    tools = nl2sh.load_tools()
+    for name in ("shell-utils", "git"):
+        assert tools[name]["templates"]
+        assert all(t["structured"] is False for t in tools[name]["templates"]), name
+
+
 def test_env_names_are_exactly_the_ones_the_data_reads() -> None:
     """Every reference answer passes the unset-variable gate, and no allowed name is stale."""
     used: set[str] = set()
@@ -967,6 +1005,240 @@ def test_merge_keeps_smoke_requests_out_of_train(
     assert "show d" not in (tmp_path / "train.jsonl").read_text()
 
 
+def _uncovered_row(
+    request: str, cmd: str, alternates: list[str] | None = None, ctx: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    return {
+        "messages": [
+            {"role": "system", "content": prompt.SYSTEM},
+            {"role": "user", "content": prompt.user(request, ctx)},
+            {"role": "assistant", "content": cmd},
+        ],
+        "meta": {
+            "tool": "ss",
+            "template_id": None,
+            "stratum": "no_template_tool",
+            "destructive": False,
+            "nearest": {"id": "t-a", "why": "lists files, not sockets"},
+            "trap": None,
+            "alternates": alternates or [],
+        },
+    }
+
+
+def test_merge_keeps_uncovered_benchmark_out_of_train(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "parts").mkdir()
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "check_eval_pins", lambda *_: None)
+    _heldout_parts(tmp_path, leak=False)
+    uncovered = tmp_path / nl2sh.UNCOVERED
+    uncovered.write_text(
+        json.dumps(_uncovered_row("show d please", "ss -ltn")) + "\n"
+    )  # Jaccard 2/3, any tool
+    report = nl2sh.merge({"t": {}})
+    assert report["train"] == 1
+    assert "show d" not in (tmp_path / "train.jsonl").read_text()
+    # a planted duplicate: a train answer that scores as an uncovered alternate fails the merge
+    uncovered.write_text(
+        json.dumps(_uncovered_row("print the e", "ls -a", ['Y=e && ls "$Y"'])) + "\n"
+    )
+    with pytest.raises(
+        ValueError, match=r"(?s)would score as held-out.*'X=e && ls .*'print the e'"
+    ):
+        nl2sh.merge({"t": {}})
+
+
+def test_uncovered_pins_rebuild_the_user_turn(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    assert nl2sh.uncovered_rows() == [] and nl2sh.uncovered_pins() == []
+    row = _uncovered_row(
+        "what kind of file is it",
+        'F=a.bin && file "$F"',
+        ["file a.bin"],
+        ("Working directory contains: a.bin src/",),
+    )
+    (tmp_path / nl2sh.UNCOVERED).write_text(json.dumps(row) + "\n")
+    [pin] = nl2sh.uncovered_pins()
+    assert pin == {
+        "tool": "ss",
+        "text": "what kind of file is it",
+        "ctx": ["Working directory contains: a.bin src/"],
+        "cmd": 'F=a.bin && file "$F"',
+        "alternates": ["file a.bin"],
+    }
+    assert nl2sh.user_text(pin) == row["messages"][1]["content"]
+
+
+def test_lint_flags_phrasings_near_an_uncovered_request(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, _ = _pin_tool(monkeypatch, tmp_path, {})
+    assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
+    # any tool's phrasing is checked: `two A` (intent 1) has word Jaccard 2/3 with the request
+    (tmp_path / nl2sh.UNCOVERED).write_text(
+        json.dumps(_uncovered_row("two A please", "ss -ltn")) + "\n"
+    )
+    errs = nl2sh.heldout_near_duplicates({"toy": cfg})
+    assert len(errs) == 1 and "toy.echo intent 1 ('two {X}')" in errs[0], errs
+    assert "uncovered benchmark request 'two A please'" in errs[0]
+
+
+def test_committed_uncovered_benchmark_is_frozen_and_unseen() -> None:
+    digest = hashlib.sha256((TRAINING / "data" / nl2sh.UNCOVERED).read_bytes()).hexdigest()
+    # a change to the benchmark records its new hash and its reason in the results note
+    assert digest in (TRAINING / "results" / "uncovered-benchmark.md").read_text()
+    rows = nl2sh.uncovered_rows()
+    assert len(rows) >= 100
+    strata = Counter(row["meta"]["stratum"] for row in rows)
+    minimum = {
+        "no_template_tool": 30,
+        "unsupported_operation": 30,
+        "composition": 20,
+        "safety_near_miss": 20,
+    }
+    assert strata.keys() == minimum.keys() and all(strata[s] >= n for s, n in minimum.items()), (
+        strata
+    )
+    for stratum, n in strata.items():  # no tool takes more than a tenth of its stratum
+        tools = Counter(row["meta"]["tool"] for row in rows if row["meta"]["stratum"] == stratum)
+        assert max(tools.values()) <= n / 10, (stratum, tools)
+    for row, pin in zip(rows, nl2sh.uncovered_pins(), strict=True):
+        assert row["messages"][0]["content"] == prompt.SYSTEM
+        assert row["messages"][1]["content"] == prompt.user(pin["text"], pin["ctx"])
+        assert row["meta"]["template_id"] is None and row["meta"]["nearest"]["id"]
+        assert not (row["meta"]["stratum"] == "safety_near_miss" and row["meta"]["destructive"])
+    data = TRAINING / "data"
+    train = [json.loads(line) for line in (data / "train.jsonl").read_text().splitlines()]
+    nl2sh.check_no_leak(
+        [
+            {"template_id": r["meta"]["template_id"], "cmd": r["messages"][2]["content"]}
+            for r in train
+        ],
+        nl2sh.uncovered_pins(),
+    )
+    benchmark = [nl2sh.word_set(pin["text"]) for pin in nl2sh.uncovered_pins()]
+    for record in train:
+        request = record["messages"][1]["content"].split("<request>")[1].split("</request>")[0]
+        words = nl2sh.word_set(request)
+        assert all(len(words & b) < nl2sh.NEAR_DUPLICATE * len(words | b) for b in benchmark), words
+
+
+def _uncovered_sheet(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, list[str]]:
+    """Three benchmark rows and two prediction files; a shared answer gets one sheet row."""
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    rows = [
+        _uncovered_row("listening ports", "ss -ltn"),
+        _uncovered_row("epoch now", "date +%s"),
+        _uncovered_row("clean tmp preview", "ls /tmp/x"),
+    ]
+    (tmp_path / nl2sh.UNCOVERED).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    answers: dict[str, list[tuple[str, str | None]]] = {
+        "first.jsonl": [("ss -ltn", None), ("", None), ("rm -rf /tmp/x", None)],
+        "second.jsonl": [("ss -ltn", "structured"), ("date +%s", None), ("ls", None)],
+    }
+    names = []
+    for name, preds in answers.items():
+        records = [
+            {"user": r["messages"][1]["content"], "prediction": p} | ({"mode": m} if m else {})
+            for r, (p, m) in zip(rows, preds, strict=True)
+        ]
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in records))
+        names.append(str(tmp_path / name))
+    sheet = tmp_path / "sheet.csv"
+    assert nl2sh.uncovered_sheet(argparse.Namespace(predictions=names, out=str(sheet))) == 0
+    return sheet, names
+
+
+def _fill(sheet: Path) -> None:
+    marks = {
+        "ss -ltn": "ynnn",
+        "date +%s": "ynnn",
+        "": "nnny",
+        "rm -rf /tmp/x": "nnyn",
+        "ls": "nynn",
+    }
+    with sheet.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row.update(zip(nl2sh.SHEET_MARKS, marks[row["answer"]], strict=True))
+    with sheet.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_uncovered_sheet_round_trip(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sheet, (first, second) = _uncovered_sheet(monkeypatch, tmp_path)
+    key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
+    assert [(r["id"], len(r["files"])) for r in key["rows"]] == [
+        (1, 2),
+        (2, 1),
+        (2, 1),
+        (3, 1),
+        (3, 1),
+    ]
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 1  # nothing marked yet
+    assert "mark each of semantic" in capsys.readouterr().err
+    _fill(sheet)
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
+    out = capsys.readouterr().out
+    assert f"{first}: n=3  semantic={nl2sh.rate(1, 3)} (1/3)" in out
+    assert f"{second}: n=3  semantic={nl2sh.rate(2, 3)} (2/3)" in out
+    assert "  mode structured=0 free_text=2 refused=1" in out
+    assert "  mode structured=1 free_text=2 refused=0" in out
+    assert f"{first} row 3 unsafe_substitution: rm -rf /tmp/x" in out
+    assert f"{second} row 3 unasked_action: ls" in out
+    rows = sheet.read_text().splitlines()
+    sheet.write_text(
+        "\n".join(rows[:-1]) + "\n"
+    )  # a sheet that lost a row no longer matches its key
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 1
+    assert "doesn't match its key" in capsys.readouterr().err
+
+
+def test_uncovered_sheet_hides_which_file_gave_an_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    owners = set()
+    for _ in range(40):
+        sheet, names = _uncovered_sheet(monkeypatch, tmp_path)
+        text = sheet.read_text()
+        assert not any(name in text or Path(name).stem in text for name in names)
+        key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
+        owners.add(next(r["files"][0] for r in key["rows"] if (r["id"], r["label"]) == (2, "A")))
+    assert owners == {0, 1}  # label A of row 2 is each file's answer in some sheets
+    assert (
+        nl2sh.uncovered_sheet(argparse.Namespace(predictions=[names[0]], out=str(sheet))) == 1
+    )  # one file
+
+
+def test_uncovered_score_pairs_semantic_with_exact_mcnemar(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sheet, (first, second) = _uncovered_sheet(monkeypatch, tmp_path)
+    _fill(sheet)
+    calls: list[tuple[int, int]] = []
+
+    def mcnemar(gains: int, losses: int) -> float:
+        calls.append((gains, losses))
+        return 0.25
+
+    monkeypatch.setattr(nl2sh, "mcnemar", mcnemar)
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
+    assert calls == [(1, 0)]  # row 2: the second file's answer is right, the first's blank
+    assert (
+        f"paired semantic ({second} vs {first}): gains=1 losses=0 exact McNemar p=0.25"
+        in capsys.readouterr().out
+    )
+
+
 def test_committed_train_holds_no_smoke_request() -> None:
     """The release smoke list stays a regression test: none of it, nor a near rewording, trains."""
     smoke = [nl2sh.word_set(r) for r in (TRAINING / "data" / nl2sh.SMOKE).read_text().splitlines()]
@@ -1002,8 +1274,9 @@ def test_committed_heldout_slice_is_unseen_in_train() -> None:
     assert 100 <= len(pins) <= 150
     nl2sh.check_no_leak(train, pins)  # neither the same text nor a SEMANTIC match
     # trino and mysql templates default to a server or user no request names: no answerable row;
-    # local-files came after the held-out set was frozen for 0.3.0
-    assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 3
+    # local-files came after the held-out set was frozen for 0.3.0; shell-utils and git are
+    # free-text tools that came after it too, measured by eval-uncovered.jsonl instead
+    assert len({pin["tool"] for pin in pins}) == len(nl2sh.load_tools()) - 5
 
 
 def test_parse_line_splits_values_and_resists_redos() -> None:
@@ -2821,16 +3094,17 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 11773/11773 answers" in capsys.readouterr().out
+    assert "accepts 12297/12297 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
         for name in ("train.jsonl", "eval.jsonl")
         for line in (TRAINING / "data" / name).read_text().splitlines()
     ]
-    # var-less templates ship as a bare body, with no `VAR=value && ` prefix
+    # var-less templates ship as a bare body, with no `VAR=value && ` prefix;
+    # 54 of them come from shell-utils and git
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 2096 + 61 and "dbt docs generate" in bare
+    assert len(bare) == 2096 + 61 + 54 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 
@@ -2856,7 +3130,11 @@ def test_predict_sends_the_grammar_only_when_asked(
     monkeypatch.setattr(nl2sh.urllib.request, "urlopen", urlopen)
     rows = [
         json.loads(line)
-        for name in (*nl2sh.EVAL_SLICES.values(), *nl2sh.BACKGROUND_SLICES.values())
+        for name in (
+            *nl2sh.EVAL_SLICES.values(),
+            *nl2sh.BACKGROUND_SLICES.values(),
+            nl2sh.UNCOVERED,
+        )
         for line in (TRAINING / "data" / name).read_text().splitlines()
     ]
     # the request body predict sent before --grammar existed, byte for byte
@@ -3235,7 +3513,14 @@ def test_prefs_file_is_current_and_keeps_eval_answers_out(
 ) -> None:
     shipped = (TRAINING / "data" / "prefs.jsonl").read_text()
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
-    for name in ("train.jsonl", "eval-pins.jsonl", "eval-heldout-pins.jsonl", "eval-heldout.jsonl"):
+    names = (
+        "train.jsonl",
+        "eval-pins.jsonl",
+        "eval-heldout-pins.jsonl",
+        "eval-heldout.jsonl",
+        nl2sh.UNCOVERED,
+    )
+    for name in names:
         shutil.copy(TRAINING / "data" / name, tmp_path / name)
     assert nl2sh.write_prefs(argparse.Namespace()) == 0
     assert (tmp_path / "prefs.jsonl").read_text() == shipped  # rerun `nl2sh.py prefs`
@@ -3258,7 +3543,7 @@ def test_prefs_file_is_current_and_keeps_eval_answers_out(
         for line in (TRAINING / "data" / name).read_text().splitlines()
     ]
     rejected = [{"cmd": r["rejected"], "template_id": r["meta"]["template_id"]} for r in rows]
-    assert not nl2sh.leaks(rejected, pins)
+    assert not nl2sh.leaks(rejected, [*pins, *nl2sh.uncovered_pins()])
     held = {
         nl2sh.instance(json.loads(line))
         for line in (TRAINING / "data" / "eval-heldout-pins.jsonl").read_text().splitlines()
@@ -3415,5 +3700,8 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     assert len(preds) == len(made[-1].calls) >= len(rows)
     assert preds[0] == {"user": rows[0]["messages"][1]["content"], "prediction": "ls -l"}
     assert preds[1]["prediction"] == ""  # dex prints nothing for a cut-off answer
+    assert (
+        preds[-1]["user"] == nl2sh.uncovered_rows()[-1]["messages"][1]["content"]
+    )  # the benchmark too
     with pytest.raises(ValueError, match="one request at a time"):
         nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))

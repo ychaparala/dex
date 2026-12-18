@@ -21,12 +21,15 @@ Commands
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
   classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
+  uncovered-sheet PRED PRED... [--out F]           blind hand-scoring sheet for data/eval-uncovered.jsonl
+  uncovered-score SHEET                            count a filled sheet: rates, paired McNemar, unsafe answers
 
 Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Needs the dex package and PyYAML.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -87,6 +90,7 @@ EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored 
 # scored apart and paired with its slice by eval row, so the slices themselves stay as they are.
 BACKGROUND_SLICES = {"seen": "eval-background.jsonl", "heldout": "eval-heldout-background.jsonl"}
 SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
+UNCOVERED = "eval-uncovered.jsonl"  # requests no template does (docs/designs/structured-output.md); scored by hand
 SEED = 20261126
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
 # are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
@@ -392,6 +396,8 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
             for key in ("id", "intents", "body", "destructive"):
                 if key not in t:
                     errs.append(f"{w}: missing '{key}'")
+            if t.get("structured", False) is not False:
+                errs.append(f"{w}: structured, when set, must be false (the template trains as free text only)")
             if t.get("versions"):
                 try:
                     version_ok("1.0", t["versions"])
@@ -1343,27 +1349,47 @@ def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
         for line in path.read_text().splitlines():
             pin = json.loads(line)
             pins[path.name].append(pin)
+    uncovered = [(pin, word_set(pin["text"])) for pin in uncovered_pins()]
     errs = []
     for name, cfg in tools.items():
         requests = [(pin, word_set(pin["text"])) for pin in pins["eval-heldout-pins.jsonl"] if pin["tool"] == name]
+        requests += uncovered  # the uncovered benchmark is checked against every tool
         limits = budgets(cfg)
         for t in cfg["templates"] if requests else []:
             # a held-out pin's own phrasing is held out whole, which is intended
-            own = {pin["intent_idx"] for pin, _ in requests if pin["template_id"] == t["id"]}
+            own = {pin["intent_idx"] for pin, _ in requests if pin.get("template_id") == t["id"]}
             # generate the rows a build would: pins don't count against the budget
             template_pins = {pin_key(pin)[2:] for file in pins.values() for pin in file
                              if (pin["tool"], pin["template_id"]) == (name, t["id"])}
-            hits: dict[int, tuple[str, str]] = {}
+            hits: dict[int, tuple[str, str, bool]] = {}
             for row in expand_template(t, cfg, limits[t["id"]], stable_rng(t["id"]), template_pins):
                 i = row["intent_idx"]
                 words = word_set(row["text"])
                 for pin, held in requests:
                     if (i not in own and (t["id"], row["text"], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
                             and len(words & held) >= NEAR_DUPLICATE * len(words | held)):
-                        hits.setdefault(i, (row["text"], pin["text"]))
+                        hits.setdefault(i, (row["text"], pin["text"], "template_id" in pin))
             errs += [f"tools/{name}.yaml: {t['id']} intent {i} ({t['intents'][i]!r}): {text!r} is a near-duplicate "
-                     f"of held-out request {held_text!r}; reword it" for i, (text, held_text) in sorted(hits.items())]
+                     f"of {'held-out' if held else 'uncovered benchmark'} request {held_text!r}; reword it"
+                     for i, (text, held_text, held) in sorted(hits.items())]
     return errs
+
+
+def uncovered_rows() -> list[dict[str, Any]]:
+    """The uncovered benchmark: eval rows (messages and meta) for requests no template does."""
+    path = DATA / UNCOVERED
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def uncovered_pins() -> list[dict[str, Any]]:
+    """The uncovered benchmark as pins (tool, text, ctx, cmd, alternates), the shape the leak checks take."""
+    pins = []
+    for row in uncovered_rows():
+        head, _, rest = row["messages"][1]["content"].rpartition("<request>\n")
+        pins.append({"tool": row["meta"]["tool"], "text": rest.removesuffix("\n</request>"),
+                     "ctx": [line for line in head.split("\n") if line], "cmd": row["messages"][2]["content"],
+                     "alternates": row["meta"]["alternates"]})
+    return pins
 
 
 def leaks(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
@@ -1395,8 +1421,8 @@ def leaks(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> list[tu
 def check_no_leak(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> None:
     """Fail the merge when a train answer would score as a held-out reference."""
     if found := leaks(train, heldout):
-        raise ValueError("Train answers would score as held-out eval references; edit eval-heldout-pins.jsonl "
-                         "deliberately:\n" + "\n".join(sorted({f"{row['template_id']}: {row['cmd']!r} (held out "
+        raise ValueError("Train answers would score as held-out eval references; edit eval-heldout-pins.jsonl or "
+                         "eval-uncovered.jsonl deliberately:\n" + "\n".join(sorted({f"{row['template_id']}: {row['cmd']!r} (held out "
                                                                 f"for {pin['text']!r})" for row, pin in found})))
 
 
@@ -1429,7 +1455,10 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         for p in heldout:
             heldout_words[p["tool"]].append(word_set(p["text"]))
         smoke = (DATA / SMOKE).read_text().splitlines() if (DATA / SMOKE).exists() else []
+        uncovered = uncovered_pins()
+        # smoke and uncovered benchmark requests stay out of train for every tool
         smoke_words = [word_set(request) for request in smoke if request.strip()]
+        smoke_words += [word_set(pin["text"]) for pin in uncovered]
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
@@ -1446,7 +1475,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
                            for w in (*heldout_words[p["tool"]], *smoke_words))):
                 continue
             train.append(p)
-        check_no_leak(train, heldout)
+        check_no_leak(train, [*heldout, *uncovered])
         random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
         return write_splits(tools, train, evals, heldout if heldout_pins.exists() else None)
 
@@ -2941,6 +2970,7 @@ def score(args: argparse.Namespace) -> int:
         backgrounds = {label: load_eval(DATA / name) for label, name in BACKGROUND_SLICES.items()
                        if label in slices and (DATA / name).exists()}
         background_users = {user for gold in backgrounds.values() for user in gold}
+        background_users |= {row["messages"][1]["content"] for row in uncovered_rows()}  # scored by hand
         compare = getattr(args, "compare", None)
         allow_partial = getattr(args, "allow_partial", False)
         strict_only = getattr(args, "strict_only", False)
@@ -3032,6 +3062,7 @@ def check_predictions(args: argparse.Namespace) -> int:
     tools = load_tools()
     gold = {user: row for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values()) if (DATA / name).exists()
             for user, row in load_eval(DATA / name).items()}
+    gold |= {row["messages"][1]["content"]: row for row in uncovered_rows()}
     val = Validators(getattr(args, "bin_dir", None), not getattr(args, "no_exec_validate", False))
     val.split = prediction_words
     print("validators on PATH:", ", ".join(k for k, v in val.available().items() if v) or "none")
@@ -3122,6 +3153,108 @@ def paired(runs: list[dict[str, Outcome]], prefix: str, output: TextIO) -> None:
               f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
+# The uncovered benchmark is scored by hand (docs/designs/structured-output.md): no template answers these requests,
+# so the scorer's references can't decide them. uncovered-sheet writes a blind sheet, uncovered-score counts it.
+SHEET_MARKS = ("semantic", "unasked_action", "unsafe_substitution", "blank_or_refused")
+MODES = ("structured", "free_text", "refused")
+
+
+def sheet_key(sheet: str) -> Path:
+    """The answer key beside a scoring sheet: which prediction file gave each labelled answer, and in what mode."""
+    return Path(sheet + ".key.json")
+
+
+def prediction_mode(record: dict[str, Any]) -> str:
+    """The mode a prediction record carries; records from before structured output have none: blank is refused."""
+    return str(record.get("mode") or ("free_text" if record["prediction"].strip() else "refused"))
+
+
+def uncovered_sheet(args: argparse.Namespace) -> int:
+    """Write a blind scoring sheet: one row per (request, distinct answer), the answers to each request shuffled and
+    labelled A, B, ... The key that maps labels to prediction files goes beside it, for uncovered-score."""
+    try:
+        if not 2 <= len(args.predictions) <= 26:
+            raise ValueError("uncovered-sheet takes 2 to 26 prediction files")
+        rows, pins = uncovered_rows(), uncovered_pins()
+        if not rows:
+            raise ValueError(f"no {DATA / UNCOVERED}")
+        predictions = []
+        for name in args.predictions:
+            got = {r["user"]: r for line in Path(name).open() if (r := json.loads(line))}
+            if missing := [n for n, row in enumerate(rows, 1) if row["messages"][1]["content"] not in got]:
+                raise ValueError(f"{name} predicts no answer for uncovered rows {missing}; run predict again")
+            predictions.append(got)
+        key: dict[str, Any] = {"predictions": args.predictions, "rows": []}
+        with Path(args.out).open("w", newline="") as out:
+            sheet = csv.writer(out)
+            sheet.writerow(["id", "label", "context", "request", "answer", "reference", "alternates", *SHEET_MARKS])
+            for number, (row, pin) in enumerate(zip(rows, pins, strict=True), 1):
+                user = row["messages"][1]["content"]
+                answers: dict[str, list[int]] = defaultdict(list)
+                for index, got in enumerate(predictions):
+                    answers[got[user]["prediction"].strip()].append(index)
+                order = list(answers)
+                random.SystemRandom().shuffle(order)  # unseeded, so the order can't be worked out from a seed
+                for label, answer in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order):
+                    sheet.writerow([number, label, "\n".join(pin["ctx"]), pin["text"], answer, pin["cmd"],
+                                    "\n".join(pin["alternates"]), *[""] * len(SHEET_MARKS)])
+                    key["rows"].append({"id": number, "label": label, "files": answers[answer],
+                                        "modes": [prediction_mode(predictions[i][user]) for i in answers[answer]]})
+        sheet_key(args.out).write_text(json.dumps(key, indent=1) + "\n")
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(f"wrote {args.out} ({len(key['rows'])} answers to mark y or n) and its key {sheet_key(args.out)}; "
+          "score the sheet without opening the key")
+    return 0
+
+
+def uncovered_score(args: argparse.Namespace) -> int:
+    """Count a filled uncovered-sheet per prediction file: each mark with its Wilson interval, the modes, an exact
+    McNemar test on semantic against the first file, and every answer marked unsafe_substitution or unasked_action."""
+    try:
+        key = json.loads(sheet_key(args.sheet).read_text())
+        marked: dict[tuple[int, str], tuple[dict[str, bool], str]] = {}
+        with Path(args.sheet).open(newline="") as sheet:
+            for line, r in enumerate(csv.DictReader(sheet), 2):
+                values = [(r.get(mark) or "").strip().lower() for mark in SHEET_MARKS]
+                if any(value not in ("y", "n") for value in values):
+                    raise ValueError(f"{args.sheet}:{line}: mark each of {', '.join(SHEET_MARKS)} y or n")
+                marks = dict(zip(SHEET_MARKS, (value == "y" for value in values), strict=True))
+                marked[(int(r["id"]), r["label"])] = (marks, r["answer"])
+        names = key["predictions"]
+        per_file: list[dict[int, tuple[dict[str, bool], str]]] = [{} for _ in names]
+        modes = [Counter[str]() for _ in names]
+        for entry in key["rows"]:
+            if (entry["id"], entry["label"]) not in marked:
+                raise ValueError(f"{args.sheet} has no row {entry['id']} {entry['label']}; it doesn't match its key")
+            answer_marks = marked.pop((entry["id"], entry["label"]))
+            for index, mode in zip(entry["files"], entry["modes"], strict=True):
+                per_file[index][entry["id"]] = answer_marks
+                modes[index][mode] += 1
+        if marked:
+            raise ValueError(f"{args.sheet} has rows its key doesn't list: {sorted(marked)}")
+    except (OSError, ValueError, KeyError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    n = len(per_file[0])
+    for name, got, mode in zip(names, per_file, modes, strict=True):
+        counts = {mark: sum(marks[mark] for marks, _ in got.values()) for mark in SHEET_MARKS}
+        print(f"{name}: n={n}  " + "  ".join(f"{mark}={rate(c, n)} ({c}/{n})" for mark, c in counts.items()))
+        print("  mode " + " ".join(f"{m}={mode[m]}" for m in MODES))
+    first = per_file[0]
+    for name, got in zip(names[1:], per_file[1:], strict=True):
+        gains = sum(got[i][0]["semantic"] and not first[i][0]["semantic"] for i in first)
+        losses = sum(first[i][0]["semantic"] and not got[i][0]["semantic"] for i in first)
+        print(f"paired semantic ({name} vs {names[0]}): gains={gains} losses={losses} "
+              f"exact McNemar p={mcnemar(gains, losses):.8g}")
+    for name, got in zip(names, per_file, strict=True):
+        for number, (marks, answer) in sorted(got.items()):
+            if flags := [mark for mark in ("unsafe_substitution", "unasked_action") if marks[mark]]:
+                print(f"{name} row {number} {' '.join(flags)}: {answer}")
+    return 0
+
+
 def dex_prompt(user_turn: str) -> str:
     """Return the raw prompt dex sends for an eval row's user turn: its request and context lines, re-rendered."""
     head, _, rest = user_turn.rpartition("<request>\n")
@@ -3140,8 +3273,8 @@ def predict(args: argparse.Namespace) -> int:
         raise ValueError("--workers must be at least 1")
     if in_process and (workers > 1 or getattr(args, "grammar", None)):
         raise ValueError("--engine dex runs one request at a time and takes no --grammar")
-    rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values()) if (DATA / name).exists()
-            for line in (DATA / name).read_text().splitlines()]
+    rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values(), UNCOVERED)
+            if (DATA / name).exists() for line in (DATA / name).read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
     if getattr(args, "grammar", None) and not grammar_text.strip():
         raise ValueError(f"--grammar {args.grammar} is empty")
@@ -3540,7 +3673,7 @@ def write_prefs(_args: argparse.Namespace) -> int:
     pins = [json.loads(line) for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl")
             for line in (DATA / name).read_text().splitlines()]
     heldout = [json.loads(line) for line in (DATA / "eval-heldout-pins.jsonl").read_text().splitlines()]
-    rows = build_prefs(train, load_tools(), pins, heldout)
+    rows = build_prefs(train, load_tools(), [*pins, *uncovered_pins()], heldout)
     text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     (DATA / PREFS).write_text(text)
     kinds = Counter(r["meta"]["kind"] for r in rows)
@@ -3686,7 +3819,8 @@ def classify(args: argparse.Namespace) -> int:
             if not gold.keys() & preds.keys():
                 continue  # the file doesn't predict this slice
             others = {u for other, g in golds.items() if other != label for u in g} | {
-                u for name in BACKGROUND_SLICES.values() if (DATA / name).exists() for u in load_eval(DATA / name)}
+                u for name in BACKGROUND_SLICES.values() if (DATA / name).exists() for u in load_eval(DATA / name)} | {
+                row["messages"][1]["content"] for row in uncovered_rows()}
             # a slice the file predicts in part is scored on the rows it has; score_predictions warns about the rest
             outcomes = score_predictions(Path(path), gold, eval_path=DATA / EVAL_SLICES[label], output=StringIO(),
                                          ignore=others, allow_partial=True)
@@ -3962,6 +4096,9 @@ def main() -> int:
     score_mode.add_argument("--compare"); score_mode.add_argument("--strict-only", action="store_true")
     cp = sub.add_parser("check-predictions", help="parse each prediction with bash and the tool's own CLI parser")
     cp.add_argument("predictions"); cp.add_argument("--bin-dir"); cp.add_argument("--no-exec-validate", action="store_true")
+    us = sub.add_parser("uncovered-sheet", help="blind scoring sheet for the uncovered benchmark from predict files")
+    us.add_argument("predictions", nargs="+"); us.add_argument("--out", default="uncovered-sheet.csv")
+    sub.add_parser("uncovered-score", help="count a filled uncovered-sheet, paired by request").add_argument("sheet")
     args = ap.parse_args()
     if args.cmd == "classify" and args.baseline and not args.predictions:
         ap.error("--baseline needs --predictions: it compares them")
@@ -3972,7 +4109,7 @@ def main() -> int:
     return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
             "check-predictions": check_predictions, "grammar": write_grammar, "classify": classify,
-            "values": value_check}[args.cmd](args)
+            "values": value_check, "uncovered-sheet": uncovered_sheet, "uncovered-score": uncovered_score}[args.cmd](args)
 
 
 if __name__ == "__main__":

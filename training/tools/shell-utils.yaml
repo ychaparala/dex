@@ -1,0 +1,759 @@
+tool: shell-utils
+binaries: [grep, sed, cut, sort, tr, tail, head, wc, tar, gzip, gunzip, ls, shasum, diff, mkdir, ln, chmod, cp, uptime, free, pgrep, ps, kill, pkill]
+category: files
+priority: standard
+target_pairs: 390
+version_note: "GNU coreutils, grep, sed, tar and procps on Linux, and the BSD tools that ship with macOS; flags common to both unless an intent says Linux (free, ps --sort)"
+sources:
+  - url: https://www.gnu.org/software/grep/manual/grep.html
+    license: "GFDL 1.3 (GNU grep manual); facts only"
+  - url: https://www.gnu.org/software/sed/manual/sed.html
+    license: "GFDL 1.3 (GNU sed manual); facts only"
+  - url: https://www.gnu.org/software/coreutils/manual/html_node/index.html
+    license: "GFDL 1.3 (GNU coreutils manual); facts only"
+  - url: https://www.gnu.org/software/tar/manual/tar.html
+    license: "GFDL 1.3 (GNU tar manual); facts only"
+  - url: https://man7.org/linux/man-pages/man1/pgrep.1.html
+    license: "GPL (procps-ng manual pages); facts only"
+  - url: https://man.freebsd.org/cgi/man.cgi?query=grep
+    license: "BSD (FreeBSD manual pages); facts only"
+destructive_patterns:
+  - '^\s*p?kill\b'
+# Free-text templates (structured: false): commands for requests the structured vocabulary leaves out. They train in
+# free-text form only, never as template ids (docs/designs/structured-output.md).
+templates:
+  - id: shell-utils.grep.recursive
+    group: grep
+    structured: false
+    intents:
+      - search every file under {DIR} for {PATTERN}
+      - grep -rn {PATTERN} {DIR}
+      - where in {DIR} does {PATTERN} appear? show the lines
+      - i need each line that contains {PATTERN} in this project, with its line number
+      - find the text {PATTERN} inside the code, not a file name
+      - recursive grep for a string here
+      - look through {DIR} for {PATTERN} and print file and line
+      - the setting {PATTERN} is used somewhere in {DIR}, track it down
+      - search the source tree for a word
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [TODO, ERROR, api_key, read_parquet]}
+      - {name: DIR, default: ".", samples: [src, config, dags, scripts]}
+    body: grep -rn "$PATTERN" "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/grep/manual/grep.html
+    verified: docs
+
+  - id: shell-utils.grep.ignore_case
+    group: grep
+    structured: false
+    intents:
+      - lines in {FILE} containing {PATTERN}, any case
+      - grep -i {PATTERN} {FILE}
+      - case-insensitive search for {PATTERN} in {FILE}
+      - does {FILE} mention {PATTERN} anywhere, upper or lower case?
+      - i need the {PATTERN} lines from {FILE} whether it's capitalised or not
+      - show matching lines from one file ignoring case, not a whole folder
+      - pull the {PATTERN} lines out of {FILE} regardless of case
+      - grep a single file without caring about case
+      - filter {FILE} down to lines with {PATTERN} in it, any capitalisation
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [error, timeout, warning, refused]}
+      - {name: FILE, default: "<file>", samples: [app.log, server.log, notes.txt, access.log], ctx: local_file}
+    body: grep -i "$PATTERN" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/grep/manual/grep.html
+    verified: docs
+
+  - id: shell-utils.grep.count
+    group: grep
+    structured: false
+    intents:
+      - how many lines in {FILE} contain {PATTERN}
+      - grep -c {PATTERN} {FILE}
+      - count the {PATTERN} lines in {FILE}
+      - how often does {PATTERN} show up in {FILE}? one number please
+      - i need a count of matching lines, not the lines themselves
+      - number of lines matching {PATTERN} in {FILE}
+      - count matches of a word in a log file
+      - just tell me how many lines of {FILE} have {PATTERN}
+      - tally the {PATTERN} lines in {FILE}
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [ERROR, WARN, " 404 ", Exception]}
+      - {name: FILE, default: "<file>", samples: [app.log, access.log, worker.log, build.log], ctx: local_file}
+    body: grep -c "$PATTERN" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/grep/manual/grep.html
+    verified: docs
+
+  - id: shell-utils.grep.invert
+    group: grep
+    structured: false
+    intents:
+      - show {FILE} without the lines matching {PATTERN}
+      - grep -v {PATTERN} {FILE}
+      - drop every line containing {PATTERN} from the output of {FILE}
+      - everything in {FILE} except the {PATTERN} lines
+      - i need the lines that don't match a pattern
+      - invert a grep on a file
+      - filter out the {PATTERN} noise from {FILE}
+      - lines of {FILE} that do not have {PATTERN}, not the ones that do
+      - hide the {PATTERN} lines while reading {FILE}
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [DEBUG, healthcheck, "^#", INFO]}
+      - {name: FILE, default: "<file>", samples: [app.log, access.log, settings.conf, worker.log], ctx: local_file}
+    body: grep -v "$PATTERN" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/grep/manual/grep.html
+    verified: docs
+
+  - id: shell-utils.grep.files_with
+    group: grep
+    structured: false
+    intents:
+      - which files under {DIR} contain {PATTERN}
+      - grep -rl {PATTERN} {DIR}
+      - list only the file names that mention {PATTERN}
+      - i need the paths of files containing {PATTERN}, not the matching lines
+      - what files in {DIR} reference {PATTERN}?
+      - names of files with a given string in them
+      - find every file in {DIR} that uses {PATTERN}
+      - just the filenames, recursively, where {PATTERN} appears
+      - which scripts still call {PATTERN}
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [old_helper, "localhost:5432", boto, requests.get]}
+      - {name: DIR, default: ".", samples: [src, dags, scripts, lib]}
+    body: grep -rl "$PATTERN" "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/grep/manual/grep.html
+    verified: docs
+
+  - id: shell-utils.sed.replace_in_place
+    group: sed
+    structured: false
+    intents:
+      - replace {OLD} with {NEW} in {FILE}
+      - sed find and replace {OLD} with {NEW} in place
+      - swap every {OLD} for {NEW} inside {FILE}, editing the file itself
+      - can you change all {OLD} to {NEW} in {FILE}?
+      - i need {OLD} renamed to {NEW} throughout {FILE}, keep a backup
+      - in-place search and replace in a file
+      - edit {FILE} so it says {NEW} wherever it says {OLD}
+      - substitute text in a config file, don't just print it
+      - "{FILE} still points at {OLD}, make it {NEW}"
+    vars:
+      - {name: OLD, default: "<old>", samples: [localhost, v1, staging, "8080"]}
+      - {name: NEW, default: "<new>", samples: [db.internal, v2, prod, "9090"]}
+      - {name: FILE, default: "<file>", samples: [config.yaml, settings.ini, deploy.sh, app.conf], ctx: local_file}
+    body: sed -i.bak "s/$OLD/$NEW/g" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/sed/manual/sed.html
+    verified: docs
+
+  - id: shell-utils.sed.line_range
+    group: sed
+    structured: false
+    intents:
+      - print lines {START} to {END} of {FILE}
+      - sed -n {START},{END}p {FILE}
+      - show me just lines {START} through {END} in {FILE}
+      - what's on lines {START}-{END} of {FILE}?
+      - i need a slice of {FILE}, lines {START} to {END}
+      - print a range of lines from a file, not the head or the tail
+      - the traceback points at line {START}, show {FILE} from there to {END}
+      - extract lines {START} to {END}
+      - view a chunk from the middle of a big file
+    vars:
+      - {name: START, default: "1", samples: ["10", "100", "250", "40"]}
+      - {name: END, default: "20", samples: ["20", "150", "300", "60"]}
+      - {name: FILE, default: "<file>", samples: [app.log, schema.sql, main.py, notes.txt], ctx: local_file}
+    body: sed -n "${START},${END}p" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/sed/manual/sed.html
+    verified: docs
+
+  - id: shell-utils.sed.drop_blank_lines
+    group: sed
+    structured: false
+    intents:
+      - print {FILE} without its blank lines
+      - sed delete empty lines from {FILE}
+      - strip the empty lines out of {FILE} when showing it
+      - how do i show a file with blank lines removed?
+      - i need {FILE} squeezed, no empty lines
+      - remove blank lines from the output, leave the file alone
+      - "{FILE} is full of gaps, show it without them"
+      - skip empty lines when printing a text file
+      - drop whitespace-only gaps between lines of {FILE}
+    vars:
+      - {name: FILE, default: "<file>", samples: [notes.txt, query.sql, hosts.txt, draft.md], ctx: local_file}
+    body: sed '/^[[:space:]]*$/d' "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/sed/manual/sed.html
+    verified: docs
+
+  - id: shell-utils.cut.field
+    group: text
+    structured: false
+    intents:
+      - take field {FIELD} of {FILE} split on {DELIM}
+      - cut -d {DELIM} -f {FIELD} {FILE}
+      - print only field {FIELD} of each line in {FILE}
+      - i need field {FIELD} from a {DELIM}-separated text file
+      - how do i get one field out of a delimited text file?
+      - split each line of {FILE} on {DELIM} and keep part {FIELD}
+      - extract a single field from colon separated lines
+      - pull field {FIELD} from {FILE} with cut, not a csv tool
+      - keep one field per line of a delimited file
+    vars:
+      - {name: FIELD, default: "1", samples: ["1", "2", "3", "5"]}
+      - {name: DELIM, default: ":", keep_default: true, samples: [":", "|", ";", "="]}
+      - {name: FILE, default: "<file>", samples: [/etc/passwd, users.txt, export.psv, settings.env], ctx: local_file}
+    body: cut -d "$DELIM" -f "$FIELD" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/cut-invocation.html
+    verified: docs
+
+  - id: shell-utils.sort.unique
+    group: text
+    structured: false
+    intents:
+      - sort {FILE} and drop duplicate lines
+      - sort -u {FILE}
+      - unique lines of {FILE}, in order
+      - dedupe a list of names in a text file
+      - i need each line once, sorted
+      - remove repeated lines from {FILE} and sort what's left
+      - distinct lines of a text file, not a csv column
+      - "{FILE} has duplicates, give me the clean sorted list"
+      - sorted unique values one per line from {FILE}
+    vars:
+      - {name: FILE, default: "<file>", samples: [emails.txt, hosts.txt, ids.txt, tags.txt], ctx: local_file}
+    body: sort -u "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
+    verified: docs
+
+  - id: shell-utils.sort.numeric_desc
+    group: text
+    structured: false
+    intents:
+      - sort {FILE} numerically, biggest first
+      - sort -rn {FILE}
+      - order the numbers in {FILE} from high to low
+      - which values in {FILE} are largest? sort them descending
+      - i need a reverse numeric sort of a file
+      - sort as numbers, not as text, largest on top
+      - rank the lines of {FILE} by their leading number, high to low
+      - numeric sort in descending order
+      - put {FILE} in descending numeric order
+    vars:
+      - {name: FILE, default: "<file>", samples: [sizes.txt, scores.txt, counts.txt, latency.txt], ctx: local_file}
+    body: sort -rn "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
+    verified: docs
+
+  - id: shell-utils.tr.lowercase
+    group: text
+    structured: false
+    intents:
+      - print {FILE} in lowercase
+      - tr upper to lower on {FILE}
+      - convert all the text in {FILE} to lower case
+      - how do i lowercase a whole file?
+      - i need {FILE} with every capital letter made small
+      - lowercase the contents, don't rename the file
+      - make the text of {FILE} all lowercase for comparing
+      - downcase every line of a text file
+      - turn {FILE} into lower case letters
+    vars:
+      - {name: FILE, default: "<file>", samples: [names.txt, emails.txt, tags.txt, headers.txt], ctx: local_file}
+    body: tr '[:upper:]' '[:lower:]' < "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html
+    verified: docs
+
+  - id: shell-utils.tr.strip_cr
+    group: text
+    structured: false
+    intents:
+      - convert {FILE} from windows line endings into {OUT_FILE}
+      - tr -d carriage returns from {FILE} to {OUT_FILE}
+      - strip the \r characters out of {FILE}, saving as {OUT_FILE}
+      - why does {FILE} show ^M everywhere? clean it into {OUT_FILE}
+      - i need unix line endings, write the fixed copy to {OUT_FILE}
+      - remove carriage returns from a file without dos2unix
+      - "{FILE} came from windows, fix its line endings into a new file"
+      - crlf to lf for a text file
+      - delete the ^M at the end of each line of {FILE}
+    vars:
+      - {name: FILE, default: "<file>", samples: [export.txt, script.sh, hosts.txt, notes.txt], ctx: local_file}
+      - {name: OUT_FILE, default: "<out-file>", samples: [export-unix.txt, script-fixed.sh, hosts-lf.txt, notes-lf.txt]}
+    body: tr -d '\r' < "$FILE" > "$OUT_FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html
+    verified: docs
+
+  - id: shell-utils.tail.follow
+    group: view
+    structured: false
+    intents:
+      - follow {FILE} as it grows
+      - tail -f {FILE}
+      - watch new lines arrive in {FILE}
+      - can you stream {FILE} live while the job runs?
+      - i need to keep an eye on a log file as it's written
+      - follow a local log, not a container's
+      - the server is starting, tail its log {FILE}
+      - live view of the end of a file
+      - keep printing {FILE} as lines are appended
+    vars:
+      - {name: FILE, default: "<file>", samples: [app.log, worker.log, nohup.out, /var/log/syslog], ctx: local_file}
+    body: tail -f "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/tail-invocation.html
+    verified: docs
+
+  - id: shell-utils.tail.last
+    group: view
+    structured: false
+    intents:
+      - last {COUNT} lines of {FILE}
+      - tail -n {COUNT} {FILE}
+      - show the end of {FILE}, {COUNT} lines
+      - what are the final {COUNT} lines in {FILE}?
+      - i need the bottom of a log file
+      - print the tail of a file once, don't follow it
+      - the job just failed, show the last {COUNT} lines of {FILE}
+      - end of a text file
+      - see the most recent {COUNT} entries at the bottom of {FILE}
+    vars:
+      - {name: COUNT, default: "20", samples: ["50", "100", "200", "5"]}
+      - {name: FILE, default: "<file>", samples: [app.log, build.log, worker.log, history.txt], ctx: local_file}
+    body: tail -n "$COUNT" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/tail-invocation.html
+    verified: docs
+
+  - id: shell-utils.head.first
+    group: view
+    structured: false
+    intents:
+      - first {COUNT} lines of {FILE}
+      - head -n {COUNT} {FILE}
+      - show the top of {FILE}, {COUNT} lines
+      - what does {FILE} start with? first {COUNT} lines
+      - i need the beginning of a text file
+      - print the start of a plain file, not a parquet preview
+      - glance at the opening {COUNT} lines of {FILE}
+      - top of a log file
+      - the first few lines of {FILE} please
+    vars:
+      - {name: COUNT, default: "10", samples: ["5", "20", "40", "100"]}
+      - {name: FILE, default: "<file>", samples: [app.log, requirements.txt, notes.md, schema.sql], ctx: local_file}
+    body: head -n "$COUNT" "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/head-invocation.html
+    verified: docs
+
+  - id: shell-utils.wc.words
+    group: text
+    structured: false
+    intents:
+      - how many words are in {FILE}
+      - wc -w {FILE}
+      - word count of {FILE}
+      - count the words in {FILE}, not the lines
+      - i need the number of words in my draft
+      - how long is {FILE} in words?
+      - total words in a text file
+      - check {FILE} is under the word limit
+      - give me a word count
+    vars:
+      - {name: FILE, default: "<file>", samples: [essay.md, README.md, draft.txt, report.md], ctx: local_file}
+    body: wc -w "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html
+    verified: docs
+
+  - id: shell-utils.tar.extract
+    group: archive
+    structured: false
+    intents:
+      - extract {ARCHIVE} here
+      - tar -xzf {ARCHIVE}
+      - unpack {ARCHIVE} into the current folder
+      - how do i open a tar.gz file?
+      - i need the contents of {ARCHIVE} out
+      - untar a gzipped archive right here, not somewhere else
+      - i downloaded {ARCHIVE}, unpack it
+      - decompress and extract a tarball
+      - unzip the .tar.gz {ARCHIVE}
+    vars:
+      - {name: ARCHIVE, default: "<archive>", samples: [release.tar.gz, backup.tar.gz, data.tar.gz, logs.tar.gz], ctx: local_file}
+    body: tar -xzf "$ARCHIVE"
+    destructive: false
+    source: https://www.gnu.org/software/tar/manual/tar.html
+    verified: docs
+
+  - id: shell-utils.tar.extract_to
+    group: archive
+    structured: false
+    intents:
+      - extract {ARCHIVE} into {DIR}
+      - tar -xzf {ARCHIVE} -C {DIR}
+      - unpack {ARCHIVE} under {DIR} instead of here
+      - can you untar {ARCHIVE} into the {DIR} folder?
+      - i need the tarball's files placed in {DIR}
+      - extract a tar.gz into another directory
+      - put the contents of {ARCHIVE} in {DIR}, it already exists
+      - untar to a target folder
+      - unpack a release archive into a chosen folder
+    vars:
+      - {name: ARCHIVE, default: "<archive>", samples: [release.tar.gz, backup.tar.gz, data.tar.gz, site.tar.gz], ctx: local_file}
+      - {name: DIR, default: "<dir>", samples: [/opt/app, restore, vendor, /srv/www]}
+    body: tar -xzf "$ARCHIVE" -C "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/tar/manual/tar.html
+    verified: docs
+
+  - id: shell-utils.tar.list
+    group: archive
+    structured: false
+    intents:
+      - what's inside {ARCHIVE}
+      - tar -tzf {ARCHIVE}
+      - list the files in {ARCHIVE} without extracting
+      - can you show me the contents of a tarball before i unpack it?
+      - i need to see what {ARCHIVE} holds
+      - peek inside a tar.gz, don't extract it
+      - which files would {ARCHIVE} unpack?
+      - list a gzipped tar archive
+      - table of contents of {ARCHIVE}
+    vars:
+      - {name: ARCHIVE, default: "<archive>", samples: [release.tar.gz, backup.tar.gz, data.tar.gz, logs.tar.gz], ctx: local_file}
+    body: tar -tzf "$ARCHIVE"
+    destructive: false
+    source: https://www.gnu.org/software/tar/manual/tar.html
+    verified: docs
+
+  - id: shell-utils.gzip.keep
+    group: archive
+    structured: false
+    intents:
+      - gzip {FILE} and keep the original
+      - gzip -k {FILE}
+      - compress {FILE} but don't delete it
+      - make a .gz copy of {FILE}
+      - i need {FILE} compressed alongside the uncompressed one
+      - gzip a single file, not a folder
+      - shrink {FILE} for upload, keep the source file
+      - compress one file with gzip, keeping it
+      - create {FILE}.gz next to the file
+    vars:
+      - {name: FILE, default: "<file>", samples: [dump.sql, events.log, export.json, access.log], ctx: local_file}
+    body: gzip -k "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/gzip/manual/gzip.html
+    verified: docs
+
+  - id: shell-utils.gunzip.file
+    group: archive
+    structured: false
+    intents:
+      - decompress {FILE}
+      - gunzip {FILE}
+      - unzip the .gz file {FILE}
+      - how do i open a .gz file?
+      - i need {FILE} uncompressed
+      - expand a gzip file, not a tarball
+      - "{FILE} is gzipped, turn it back into the plain file"
+      - decompress a single gz file
+      - ungzip {FILE} in place
+    vars:
+      - {name: FILE, default: "<file>", samples: [dump.sql.gz, events.log.gz, export.json.gz, access.log.gz], ctx: local_file}
+    body: gunzip "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/gzip/manual/gzip.html
+    verified: docs
+
+  - id: shell-utils.ls.newest_first
+    group: fs
+    structured: false
+    intents:
+      - list {DIR} newest first
+      - ls -lt {DIR}
+      - what changed most recently in {DIR}? sort by time
+      - show the files in {DIR} with the latest modified on top
+      - i need a long listing sorted by modification time
+      - list a folder by date, not by name
+      - which file in {DIR} did the job write last?
+      - newest files at the top of the listing
+      - time-sorted ls of {DIR}
+    vars:
+      - {name: DIR, default: ".", samples: [logs, downloads, output, /tmp]}
+    body: ls -lt "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html
+    verified: docs
+
+  - id: shell-utils.ls.all_long
+    group: fs
+    structured: false
+    intents:
+      - list everything in {DIR} including hidden files
+      - ls -la {DIR}
+      - show the dotfiles in {DIR} too
+      - are there hidden files in {DIR}?
+      - i need a long listing with permissions and dotfiles
+      - list a folder with hidden entries, not just the visible ones
+      - is there a .env in {DIR}? show all files
+      - detailed listing including dot files
+      - all files with owners and sizes in {DIR}
+    vars:
+      - {name: DIR, default: ".", samples: [~, config, project, /etc/nginx]}
+    body: ls -la "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html
+    verified: docs
+
+  - id: shell-utils.shasum.sha256
+    group: fs
+    structured: false
+    intents:
+      - sha256 of {FILE}
+      - shasum -a 256 {FILE}
+      - compute the sha-256 checksum of {FILE}
+      - what's the checksum of {FILE}? i want to compare it with the website
+      - i need a sha256 hash to verify a download
+      - hash a file with sha256, not md5
+      - verify {FILE} downloaded intact by printing its sha256
+      - checksum a file
+      - print the sha256 digest of {FILE}
+    vars:
+      - {name: FILE, default: "<file>", samples: [installer.pkg, release.tar.gz, model.gguf, backup.zip], ctx: local_file}
+    body: shasum -a 256 "$FILE"
+    destructive: false
+    source: https://man.freebsd.org/cgi/man.cgi?query=shasum
+    verified: docs
+
+  - id: shell-utils.diff.unified
+    group: fs
+    structured: false
+    intents:
+      - diff {OLD_FILE} and {NEW_FILE}
+      - diff -u {OLD_FILE} {NEW_FILE}
+      - what changed between {OLD_FILE} and {NEW_FILE}?
+      - show the differences between two files as a unified diff
+      - i need to compare {OLD_FILE} with {NEW_FILE} line by line
+      - compare two local files, not git revisions
+      - "{NEW_FILE} broke something, how does it differ from {OLD_FILE}"
+      - unified diff of two text files
+      - side by side changes from {OLD_FILE} to {NEW_FILE}, unified format
+    vars:
+      - {name: OLD_FILE, default: "<old-file>", samples: [config.old.yaml, v1.sql, before.txt, settings.ini.bak], ctx: local_file}
+      - {name: NEW_FILE, default: "<new-file>", samples: [config.yaml, v2.sql, after.txt, settings.ini], ctx: local_file}
+    body: diff -u "$OLD_FILE" "$NEW_FILE"
+    destructive: false
+    source: https://www.gnu.org/software/diffutils/manual/diffutils.html
+    verified: docs
+
+  - id: shell-utils.mkdir.parents
+    group: fs
+    structured: false
+    intents:
+      - create the folder {DIR} with any missing parents
+      - mkdir -p {DIR}
+      - make the directory {DIR}, nested
+      - how do i create a nested directory in one go?
+      - i need {DIR} to exist, no error if it already does
+      - create a directory tree, not a single level
+      - set up the output path {DIR}
+      - make a directory and its parents
+      - new folder {DIR}
+    vars:
+      - {name: DIR, default: "<dir>", samples: [data/raw/2026, output/reports, logs/archive, build/tmp]}
+    body: mkdir -p "$DIR"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/mkdir-invocation.html
+    verified: docs
+
+  - id: shell-utils.ln.symlink
+    group: fs
+    structured: false
+    intents:
+      - make {LINK} a symlink to {SOURCE_PATH}
+      - ln -s {SOURCE_PATH} {LINK}
+      - create a symbolic link {LINK} pointing at {SOURCE_PATH}
+      - how do i symlink a file?
+      - i need {LINK} to point to {SOURCE_PATH}
+      - soft link, not a hard link
+      - link {SOURCE_PATH} into place as {LINK}
+      - create a shortcut link to a directory
+      - symlink {SOURCE_PATH} as {LINK}
+    vars:
+      - {name: SOURCE_PATH, default: "<source-path>", samples: [/opt/app/current, ../shared/config.yaml, /data/models, releases/v2]}
+      - {name: LINK, default: "<link>", samples: [current, config.yaml, models, app]}
+    body: ln -s "$SOURCE_PATH" "$LINK"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html
+    verified: docs
+
+  - id: shell-utils.chmod.executable
+    group: fs
+    structured: false
+    intents:
+      - make {FILE} executable
+      - chmod +x {FILE}
+      - give {FILE} execute permission
+      - why do i get permission denied running {FILE}? fix it
+      - i need to be able to run {FILE} directly
+      - add the execute bit, don't change owner
+      - mark a script as runnable
+      - allow {FILE} to be executed
+      - set the executable flag on a script
+    vars:
+      - {name: FILE, default: "<file>", samples: [deploy.sh, run.sh, scripts/backup.sh, bin/start], ctx: local_file}
+    body: chmod +x "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
+    verified: docs
+
+  - id: shell-utils.cp.recursive
+    group: fs
+    structured: false
+    intents:
+      - copy the folder {SRC} to {DEST}
+      - cp -R {SRC} {DEST}
+      - duplicate {SRC} as {DEST}, everything inside it
+      - how do i copy a directory locally?
+      - i need a copy of {SRC} at {DEST}
+      - copy a directory recursively, not over ssh
+      - back up {SRC} to {DEST} before editing
+      - recursive local copy of a folder
+      - clone the directory {SRC} into {DEST}
+    vars:
+      - {name: SRC, default: "<src>", samples: [config, templates, notebooks, site]}
+      - {name: DEST, default: "<dest>", samples: [config.bak, /tmp/templates, notebooks-copy, site-old]}
+    body: cp -R "$SRC" "$DEST"
+    destructive: false
+    source: https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html
+    verified: docs
+
+  - id: shell-utils.uptime
+    group: system
+    structured: false
+    intents:
+      - how long has this machine been up
+      - uptime
+      - what's the load average right now
+      - when did this box last reboot?
+      - i need the system load and uptime
+      - check the load on this server, not a pod
+      - is the machine busy? show load
+      - time since boot
+      - current load averages
+    vars: []
+    body: uptime
+    destructive: false
+    source: https://man7.org/linux/man-pages/man1/uptime.1.html
+    verified: docs
+
+  - id: shell-utils.free.memory
+    group: system
+    structured: false
+    intents:
+      - how much ram is left on this linux box
+      - free -h
+      - show memory and swap use in human units
+      - am i running out of memory?
+      - i need the memory usage of this server
+      - check ram, not storage
+      - the job got oom killed, how much memory does this host have
+      - available memory on linux
+      - total and used memory, readable sizes
+    vars: []
+    body: free -h
+    destructive: false
+    source: https://man7.org/linux/man-pages/man1/free.1.html
+    verified: docs
+
+  - id: shell-utils.pgrep.match
+    group: processes
+    structured: false
+    intents:
+      - is a {PATTERN} process running
+      - pgrep -fl {PATTERN}
+      - find the pid of {PATTERN}
+      - which processes match {PATTERN}?
+      - i need the process id of the running {PATTERN}
+      - look up a process by name, don't kill it
+      - did the {PATTERN} job start? check the process list
+      - search running processes by command line
+      - list pids for {PATTERN}
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [gunicorn, celery, postgres, jupyter]}
+    body: pgrep -fl "$PATTERN"
+    destructive: false
+    source: https://man7.org/linux/man-pages/man1/pgrep.1.html
+    verified: docs
+
+  - id: shell-utils.ps.top_memory
+    group: processes
+    structured: false
+    intents:
+      - top {COUNT} processes by memory
+      - ps aux sorted by memory, first {COUNT}
+      - what's using the most ram on this linux box?
+      - which processes eat memory? show the top {COUNT}
+      - i need the biggest memory users right now
+      - list processes by memory, not cpu
+      - the server is swapping, show what's hogging memory
+      - heaviest processes by resident memory
+      - rank running processes by memory use
+    vars:
+      - {name: COUNT, default: "10", samples: ["5", "15", "20", "3"]}
+    body: ps aux --sort=-%mem | head -n "$COUNT"
+    destructive: false
+    source: https://man7.org/linux/man-pages/man1/ps.1.html
+    verified: docs
+
+  - id: shell-utils.kill.pid
+    group: processes
+    structured: false
+    intents:
+      - kill process {PID}
+      - kill {PID}
+      - stop pid {PID}
+      - can you terminate process {PID}?
+      - i need process {PID} gone
+      - send a terminate signal to one pid, not by name
+      - "{PID} is stuck, end it"
+      - stop a process by its id
+      - end the process with pid {PID}
+    vars:
+      - {name: PID, default: "<pid>", samples: ["4312", "18077", "991", "27015"]}
+    body: kill "$PID"
+    destructive: true
+    source: https://man7.org/linux/man-pages/man1/kill.1.html
+    verified: docs
+
+  - id: shell-utils.pkill.match
+    group: processes
+    structured: false
+    intents:
+      - kill every process matching {PATTERN}
+      - pkill -f {PATTERN}
+      - stop all the {PATTERN} processes
+      - can you kill whatever is running {PATTERN}?
+      - i need all {PATTERN} workers stopped
+      - kill processes by name, not by pid
+      - "{PATTERN} is hung, kill it everywhere on this box"
+      - terminate processes by command line pattern
+      - end all {PATTERN} jobs
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [celery, "python train.py", jupyter-lab, node]}
+    body: pkill -f "$PATTERN"
+    destructive: true
+    source: https://man7.org/linux/man-pages/man1/pkill.1.html
+    verified: docs
