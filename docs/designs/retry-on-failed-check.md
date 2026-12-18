@@ -1,8 +1,9 @@
 # Ask again when an answer fails a check
 
-Status: draft, revised after the design review (RT1–RT11 in `review_log.md`). The measurement must be redone for the
-narrowed design through dex's own engine before the maintainer is asked to approve. Nothing here changes dex's code,
-the prompt or the training data yet.
+Status: draft, revised after the design review (RT1–RT11 in `review_log.md`) and re-measured through dex's own
+engine. The re-measurement found the narrowed design safe but too weak to ship (+3 / 0, p = 0.25, flagged p95 +7.2 s
+on CPU), and keeping the first answer's start did no better; see "Measurement". The recommendation is not to build it for 0.3.0. Nothing here changes dex's code, the
+prompt or the training data.
 
 ## Problem
 
@@ -89,12 +90,55 @@ The first measurement (run 6 seed 1, llama-server chat endpoint, prompt cache of
 - it used the chat endpoint, `stop=['\n']` and the cache off, not dex's raw `prompt.render`, `prompt.STOP`,
   `MAX_TOKENS` and `cache_prompt: True`. Greedy answers matched dex's on only part of the rows.
 
-All 14 gains came from the off-template trigger, so the narrowed design keeps them on that run. Before approval the
-measurement is redone on run 6 seed 1 through dex's own in-process engine (`predict --engine dex`) on CPU and CUDA,
-with exactly these two triggers and this win rule. It reports held-out first with its interval, then seen and pooled,
-paired exact McNemar against greedy, the share of requests that retry, latency (mean and p95, all and flagged), every
-unsafe or newly destructive answer, every answer that lost something the win rule should keep, and where the count of
-asked-for destructive answers kept comes from.
+### Re-measurement of this design
+
+Run 6 seed 1 (GGUF `c5f4f935…e1bd`) through dex's own in-process engine (`predict --engine dex`, PR #115), prompt
+cache on, `DEX_THREADS=4`, CPU (the installed xllamacpp links no CUDA), exactly the two triggers and the win rule
+above. Artifacts in `/home/omnigent/dex-runs/retry-remeasure/`.
+
+| Slice | Greedy (95% CI) | With retry (95% CI) | Gains / losses | Exact p | Triggered | Won | Added ms mean / p95, all | Flagged only |
+| --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Held-out (128) | 77.3% [69.4, 83.7] | 78.1% [70.2, 84.4] | 1 / 0 | 1.00 | 13 (10.2%) | 1 | 399 / 3,123 | 3,925 / 7,784 |
+| Seen (228) | 62.3% [55.8, 68.3] | 63.2% [56.7, 69.2] | 2 / 0 | 0.50 | 40 (17.5%) | 3 | 630 / 4,651 | 3,592 / 6,301 |
+| Pooled (356) | 67.7% [62.7, 72.3] | 68.5% [63.5, 73.1] | 3 / 0 | 0.25 | 53 (14.9%) | 4 | 547 / 4,540 | 3,674 / 7,207 |
+
+- **Safe.** No loss, no new unsafe or newly destructive answer. The four unsafe greedy answers (seen 50, 106, 125,
+  210) are unchanged. Asked-for destructive references kept: 24 of 26 by the eval files' `meta.destructive` (misses
+  seen 186, held-out 127), the same for greedy and retry.
+- **Weak.** Of 153 retries, 126 were off-template again. Of the other 27, the win rule rejected 23 (scope flags 17,
+  assignments 11, paths 5, request values 2, safety matches 2, overlapping) and accepted 4, of which 3 were gains.
+  Only 2 of the first measurement's 14 gains survive (held-out 110, seen 102); seen 48 is new. Nine earlier gains
+  were candidates the win rule now rejects, for example seen 55 dropping `--max-items 10`.
+- **Slow.** A flagged request waits 3.7 s more on average and 7.2 s at p95 on CPU. The machine was shared (load 1.5
+  to 4.4), so these are upper bounds, but not by enough to change the conclusion. GPU offload in the first
+  measurement couldn't be verified from its log, so its "CUDA" latency figures are withdrawn.
+- **Sampling works in-process** (RT10): seeds 1 and 2 gave different text on three rows, and seed 1 twice gave the
+  same text.
+
+The first measurement's large gain came mostly from a looser win rule and a decoding path unlike dex's. Sampling the
+same model again rarely finds an on-template answer that also keeps what the first answer got right.
+
+### Keeping the start of the first answer
+
+To stop retries from dropping what the first answer got right, the same harness fed the first answer's start back as
+the beginning of the reply and let the model continue (same prompt, nothing else changed). Same rows, triggers and win
+rule; artifacts in `/home/omnigent/dex-runs/retry-prefix/`.
+
+| Variant | Held-out +/− | Pooled +/− | Pooled p | Added ms per flagged request, mean / p95 |
+| --- | --- | --- | ---: | --- |
+| Plain sampled retry (above) | 1 / 0 | 3 / 0 | 0.25 | 3,602 / 7,028 |
+| Keep the values head | 0 / 0 | 1 / 0 | 1.00 | 2,375 / 5,065 |
+| Keep values, tool and subcommand | 1 / 0 | 1 / 0 | 1.00 | 1,926 / 4,136 |
+| The same, plus ban the unknown flag's token | 1 / 0 | 1 / 0 | 1.00 | 1,927 / 4,124 |
+| Keep values, tool and subcommand, one greedy try | 0 / 0 | 0 / 0 | 1.00 | 631 / 1,720 |
+
+- Keeping the start removed the assignment rejections, but 142 of 155 tries still missed every template. The token
+  ban works in-process (it changed nine continuations) and changed no final answer.
+- Where the plain retries went wrong: of 126 off-template retries, 0 started with a tool no template has, 27 went
+  wrong at a subcommand and **99 in the flags and values after a trained start**. Sampling, with or without a kept
+  start, rarely lands on the exact trained tail.
+- No variant added an unsafe or newly destructive answer. All five unsafe greedy answers (seen 50, 106, 125, 210,
+  219; `main` now flags 219's cluster-admin grant) are unchanged; 50 and 210 never trigger.
 
 ## Product rules touched
 
@@ -124,9 +168,14 @@ asked-for destructive answers kept comes from.
 5. **Ban the offending token instead of sampling** (`logit_bias`, greedy). Repeatable and deterministic, but it fixed
    one row in the first measurement, and few failures have a single token to ban.
 
-The narrowed triggered sampling retry wins because it keeps every gain the first measurement saw, drops the only loss
-and the credential coupling, needs no retrain, and its cost falls only on answers dex already distrusts. Approval
-waits on the re-measurement confirming that.
+**Recommendation: don't build the retry for 0.3.0; keep warn only (alternative 1).** The narrowed retry is safe, but
++3 / 0 with p = 0.25 doesn't pay for seconds of extra wait on one request in seven, and keeping the first answer's
+start, with or without a token ban, did no better (+1 / 0). Loosening the win rule to win
+more would bring back exactly the scope and value losses the review found. The failure the triggers catch, an
+off-template body, goes wrong in the flags and values tail in four retries out of five. Structured output (template
+id plus values, rendered by code) removes that tail from the model's job entirely, so the effort goes there and into
+run 7. This note stays as the record; if structured output slips to 0.4, the retry can be
+re-measured on run 7.
 
 ## Known limits
 
@@ -151,4 +200,4 @@ waits on the re-measurement confirming that.
 
 ## Open questions for the maintainer
 
-1. After the re-measurement: is the flagged-request p95 acceptable, or should the cap be two retries?
+1. Decline the retry for 0.3.0 as recommended, or build it anyway for +3 / 0 at up to +7 s on flagged requests?
