@@ -841,6 +841,7 @@ def test_reads_and_quoted_data_stay_safe(cmd: str) -> None:
         'mysql -e "show grants for current_user"',
         "curl -d grant_type=client_credentials https://example.com/token",
         'psql -c "create table users (id int)"',
+        'TOPIC=user-events && confluent kafka topic create "$TOPIC"',
     ],
 )
 def test_sql_reads_of_grants_stay_quiet(cmd: str) -> None:
