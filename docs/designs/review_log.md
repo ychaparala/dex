@@ -493,3 +493,8 @@ The measurement didn't test the design, and the win rule didn't cover rule 6.
 
 The reviewer's alternative, a narrowed triggered retry with a stricter win rule, re-measured through dex's engine,
 is now the design. The `logit_bias` ban is listed as alternative 5.
+
+Re-measured as RT1, RT5 and RT9 asked, through dex's engine with the narrowed triggers and win rule: +3 / 0 pooled
+(p = 0.25), held-out +1 / 0, no new unsafe answer, flagged p95 +7.2 s on CPU. Only 2 of the first measurement's 14
+gains survive. Keeping the first answer's start (values, tool, a token ban) did no better (+1 / 0). The note now
+recommends declining the retry for 0.3.0.
