@@ -3357,3 +3357,63 @@ def test_score_pairs_background_rows_by_eval_row(
     assert "== seen background (eval-background.jsonl, 1/1 rows predicted)" in out
     assert "without the lines=1.000" in out and "with them=0.000" in out
     assert "gains=0  losses=1" in out
+
+
+def test_dex_prompt_is_what_dex_sends(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from dex import cli, context
+
+    rows = [
+        json.loads(line)
+        for name in ("eval.jsonl", "eval-heldout.jsonl")
+        for line in (TRAINING / "data" / name).read_text().splitlines()
+    ]
+    with_context = 0
+    for r in rows:
+        user = r["messages"][1]["content"]
+        head, _, rest = user.rpartition("<request>\n")
+        lines = [line for line in head.split("\n") if line]
+        with_context += bool(lines)
+        monkeypatch.setattr(context, "gather", lambda request, lines=lines: lines)
+        assert cli.main(["--show-prompt", "--", rest.removesuffix("\n</request>")]) == 0
+        assert nl2sh.dex_prompt(user) == capsys.readouterr().out
+    assert with_context > 5
+
+
+def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from dex import engine
+
+    made: list[Any] = []
+
+    class Stub:
+        cache_prompt = True
+
+        def __init__(self, path: str, threads: int, http_socket: str) -> None:
+            self.path = path
+            self.calls: list[tuple[str, int, Any, bool]] = []
+            made.append(self)
+
+        def complete(self, text: str, max_tokens: int, stop: Any) -> tuple[str, bool]:
+            self.calls.append((text, max_tokens, stop, self.cache_prompt))
+            n = len(self.calls)
+            return ("ls -" if n == 2 else "```\nls -l\n```"), n == 2  # the second row is cut off
+
+    monkeypatch.setattr(engine, "LlamaEngine", Stub)
+    rows = [json.loads(line) for line in (TRAINING / "data/eval.jsonl").read_text().splitlines()]
+    out = tmp_path / "predictions.jsonl"
+    for cache, model in (("on", "/m.gguf"), ("off", "/n.gguf")):
+        args = argparse.Namespace(engine="dex", model=model, cache_prompt=cache, out=out)
+        assert nl2sh.predict(args) == 0
+        stub = made[-1]
+        assert stub.path == model
+        text, max_tokens, stop, _ = stub.calls[0]
+        assert text == nl2sh.dex_prompt(rows[0]["messages"][1]["content"])
+        assert (max_tokens, stop) == (prompt.MAX_TOKENS, prompt.STOP)
+        assert all(call[3] is (cache == "on") for call in stub.calls)
+    preds = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(preds) == len(made[-1].calls) >= len(rows)
+    assert preds[0] == {"user": rows[0]["messages"][1]["content"], "prediction": "ls -l"}
+    assert preds[1]["prediction"] == ""  # dex prints nothing for a cut-off answer
+    with pytest.raises(ValueError, match="one request at a time"):
+        nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))
