@@ -30,12 +30,32 @@ also appears in the training data.
 
 LoRA on Qwen2.5-Coder-0.5B-Instruct, loss on the answer only, at a 512-token context.
 `training/finetune/finetune.py` builds each prompt with `dex.prompt.render`, so training sees the bytes dex sends,
-then merges the adapter. From the repo root, with `LLAMA_CPP` set to your own built llama.cpp checkout:
+then merges the adapter.
+
+### Offline Jetson setup
+
+From the repo root, use the populated Jetson uv cache (`uv cache dir`) and the two installed Python versions
+from release run 6. Set `LLAMA_CPP` to the built llama.cpp b12977 checkout
+(`1579b02545274244eb159d204218d8dfab37baf0`). The converter uses that checkout's gguf-py and a separate
+environment because the cache has SentencePiece 0.2.3 for Python 3.14 but lacks its Python 3.12 wheel.
+The converter requirements freeze run 6's Linux aarch64 packages, including the CUDA 13.2 build of torch 2.15.0.
 
 ```sh
-uv sync --extra train
-uv run python training/finetune/finetune.py          # train and merge into training/outputs/merged
-python $LLAMA_CPP/convert_hf_to_gguf.py training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
+UV_PYTHON=3.12.16 uv sync --locked --offline --extra train
+.venv/bin/python -c 'import torch, transformers, peft, trl'
+uv venv --offline --python 3.14.10 .venv-convert
+uv pip sync --offline --python .venv-convert/bin/python training/finetune/requirements-convert.txt
+.venv-convert/bin/python "$LLAMA_CPP/convert_hf_to_gguf.py" --help
+```
+
+Keep Transformers at 5.24.1 until a clean offline sync and import check pass with the proposed update.
+For offline training, cache the pinned base model snapshot first and set `HF_HUB_OFFLINE=1`.
+
+### Train and convert
+
+```sh
+.venv/bin/python training/finetune/finetune.py          # train and merge into training/outputs/merged
+.venv-convert/bin/python "$LLAMA_CPP/convert_hf_to_gguf.py" training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
 $LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M   # or Q8_0; release builds: docs/releasing-the-model.md
 $LLAMA_CPP/build/bin/llama-server -m training/outputs/dex.gguf --host 127.0.0.1 --port 8080 &
 until curl -sf http://127.0.0.1:8080/health >/dev/null; do sleep 1; done
