@@ -32,7 +32,7 @@ classifiers = [
 train = [
   "pyyaml>=6.0.4",
   "torch>=2.15.0",
-  "transformers==5.24.1",
+  "transformers==5.27.0",
   "datasets>=5.2.0",
   "peft>=0.22.0",
   "trl>=1.19.0",
