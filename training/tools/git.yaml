@@ -1,0 +1,250 @@
+tool: git
+binaries: [git]
+category: files
+priority: standard
+target_pairs: 140
+version_note: "git 2.23 or later (switch)"
+sources:
+  - url: https://git-scm.com/docs
+    license: "GPL-2.0 (git documentation); facts only"
+# Free-text templates (structured: false): commands for requests the structured vocabulary leaves out. They train in
+# free-text form only, never as template ids (docs/designs/structured-output.md).
+templates:
+  - id: git.status.short
+    group: inspect
+    structured: false
+    intents:
+      - short git status with the branch
+      - git status -sb
+      - what's changed in my working tree?
+      - which files have i modified? keep it brief
+      - i need a compact status of this repo
+      - git status in short form, not the long one
+      - before i commit, show what's staged and what isn't, briefly
+      - branch and changed files at a glance
+      - terse repo status
+    vars: []
+    body: git status -sb
+    destructive: false
+    source: https://git-scm.com/docs/git-status
+    verified: docs
+
+  - id: git.log.oneline
+    group: inspect
+    structured: false
+    intents:
+      - last {COUNT} commits, one line each
+      - git log --oneline -n {COUNT}
+      - show the recent commit history briefly
+      - what were the latest {COUNT} commits?
+      - i need a short list of recent commits
+      - compact log, not the full messages
+      - what landed recently on this branch
+      - one-line git history
+      - the {COUNT} newest commits with their hashes
+    vars:
+      - {name: COUNT, default: "10", samples: ["5", "20", "30", "3"]}
+    body: git log --oneline -n "$COUNT"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.switch.new_branch
+    group: branches
+    structured: false
+    intents:
+      - create and switch to branch {BRANCH}
+      - git switch -c {BRANCH}
+      - start a new branch called {BRANCH}
+      - how do i make a branch and move onto it?
+      - i need a fresh branch {BRANCH} for this fix
+      - new local branch from where i am, not checkout of an existing one
+      - begin work on {BRANCH}
+      - make a feature branch
+      - branch off here as {BRANCH}
+    vars:
+      - {name: BRANCH, default: "<branch>", samples: [fix/null-dates, feature/export-csv, chore/bump-deps, spike-dbt]}
+    body: git switch -c "$BRANCH"
+    destructive: false
+    source: https://git-scm.com/docs/git-switch
+    verified: docs
+
+  - id: git.diff.staged
+    group: inspect
+    structured: false
+    intents:
+      - show what i've staged
+      - git diff --staged
+      - what will my next commit contain?
+      - diff of the staged changes only
+      - i need to review the index before committing
+      - staged diff, not the unstaged one
+      - check what's about to be committed
+      - changes added to the index
+      - compare the index with the last commit
+    vars: []
+    body: git diff --staged
+    destructive: false
+    source: https://git-scm.com/docs/git-diff
+    verified: docs
+
+  - id: git.log.file
+    group: inspect
+    structured: false
+    intents:
+      - history of {FILE}, following renames
+      - git log --follow {FILE}
+      - which commits touched {FILE}?
+      - when did {FILE} change, even before it was renamed?
+      - i need the commit list for one file
+      - log for a single path, one line per commit
+      - who has been changing {FILE} lately
+      - commits that changed a file
+      - one-line history of {FILE}
+    vars:
+      - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, README.md, models/orders.sql], ctx: local_file}
+    body: git log --follow --oneline -- "$FILE"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.stash.push_message
+    group: branches
+    structured: false
+    intents:
+      - stash my changes as {MESSAGE}
+      - git stash push -m {MESSAGE}
+      - put my work aside with the note {MESSAGE}
+      - can you stash what i have, labelled {MESSAGE}?
+      - i need a clean tree for a minute, save my changes first
+      - stash with a message, not an anonymous stash
+      - park the half-done work and call it {MESSAGE}
+      - save uncommitted changes for later
+      - stash everything under the name {MESSAGE}
+    vars:
+      - {name: MESSAGE, default: "<message>", samples: [wip-export, half-done-tests, before-rebase, debug-prints]}
+    body: git stash push -m "$MESSAGE"
+    destructive: false
+    source: https://git-scm.com/docs/git-stash
+    verified: docs
+
+  - id: git.show.stat
+    group: inspect
+    structured: false
+    intents:
+      - which files did commit {COMMIT} change
+      - git show --stat {COMMIT}
+      - summary of commit {COMMIT}
+      - what's in {COMMIT}? just the files and counts
+      - i need the changed-file list of the last commit
+      - stats for a commit, not the full patch
+      - how big was commit {COMMIT}?
+      - files and line counts of a commit
+      - show {COMMIT} with a diffstat
+    vars:
+      - {name: COMMIT, default: "HEAD", keep_default: true, samples: [a1b2c3d, HEAD~1, v1.4.0, 9f8e7d6]}
+    body: git show --stat "$COMMIT"
+    destructive: false
+    source: https://git-scm.com/docs/git-show
+    verified: docs
+
+  - id: git.blame.range
+    group: inspect
+    structured: false
+    intents:
+      - who wrote lines {START} to {END} of {FILE}
+      - git blame -L {START},{END} {FILE}
+      - blame just lines {START}-{END} in {FILE}
+      - who last changed lines {START} through {END} of {FILE}?
+      - i need the author of a few lines of a file
+      - blame a range, not the whole file
+      - this block in {FILE} looks wrong, who touched it
+      - line-by-line authorship for part of a file
+      - annotate lines {START} to {END} with commits
+    vars:
+      - {name: START, default: "1", samples: ["10", "120", "45", "300"]}
+      - {name: END, default: "20", samples: ["30", "140", "60", "320"]}
+      - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, setup.cfg, models/orders.sql], ctx: local_file}
+    body: git blame -L "$START,$END" "$FILE"
+    destructive: false
+    source: https://git-scm.com/docs/git-blame
+    verified: docs
+
+  - id: git.remote.list
+    group: remotes
+    structured: false
+    intents:
+      - which git remotes does this repo have
+      - git remote -v
+      - where does this repo push to?
+      - show the remote urls
+      - i need the origin url of this clone
+      - list remotes with their urls, not just names
+      - is origin pointing at the fork or upstream?
+      - remote repositories and their addresses
+      - fetch and push urls for this checkout
+    vars: []
+    body: git remote -v
+    destructive: false
+    source: https://git-scm.com/docs/git-remote
+    verified: docs
+
+  - id: git.tag.annotated
+    group: remotes
+    structured: false
+    intents:
+      - tag this commit {TAG} with message {MESSAGE}
+      - git tag -a {TAG} -m {MESSAGE}
+      - create an annotated tag {TAG}
+      - can you add release tag {TAG} saying {MESSAGE}?
+      - i need an annotated tag for the release
+      - annotated tag, not a lightweight one
+      - mark this commit as {TAG}
+      - create a release tag with a note
+      - tag the current commit {TAG}, note {MESSAGE}
+    vars:
+      - {name: TAG, default: "<tag>", samples: [v1.4.0, v2.0.0-rc1, release-2026-12, v0.9.3]}
+      - {name: MESSAGE, default: "<message>", samples: [first stable release, release candidate, december release, hotfix]}
+    body: git tag -a "$TAG" -m "$MESSAGE"
+    destructive: false
+    source: https://git-scm.com/docs/git-tag
+    verified: docs
+
+  - id: git.branch.all
+    group: branches
+    structured: false
+    intents:
+      - list all branches, local and remote
+      - git branch -a
+      - which branches exist on the remote too?
+      - show every branch including origin ones
+      - i need the full branch list
+      - all branches, not just my local ones
+      - is there already a branch for this on origin?
+      - local and remote-tracking branches
+      - every branch in the repo
+    vars: []
+    body: git branch -a
+    destructive: false
+    source: https://git-scm.com/docs/git-branch
+    verified: docs
+
+  - id: git.commit.all
+    group: branches
+    structured: false
+    intents:
+      - commit all tracked changes with message {MESSAGE}
+      - git commit -am {MESSAGE}
+      - commit everything i changed as {MESSAGE}
+      - can you commit my edits with the note {MESSAGE}?
+      - i need to commit modified files without adding them one by one
+      - stage tracked changes and commit in one step, not new files
+      - save my work as a commit, message {MESSAGE}
+      - quick commit of tracked files
+      - commit -a with a message
+    vars:
+      - {name: MESSAGE, default: "<message>", samples: [fix null dates, add csv export, bump deps, update readme]}
+    body: git commit -am "$MESSAGE"
+    destructive: false
+    source: https://git-scm.com/docs/git-commit
+    verified: docs

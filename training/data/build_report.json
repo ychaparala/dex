@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-13T18:17:57Z",
- "train": 11417,
+ "built_at": "2026-12-18T13:15:15Z",
+ "train": 11941,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -418,6 +418,23 @@
    "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
+  "git": {
+   "train": 132,
+   "eval": 0,
+   "eval_heldout": 0,
+   "destructive_train": 0,
+   "templates": 12,
+   "versions_pinned": [],
+   "versions_checked": [],
+   "per_version_status": {
+    "None": {
+     "ok": 132
+    }
+   },
+   "dropped_templates": {},
+   "parser_checked_pairs": 0,
+   "unpinned_parser_pairs": 0
+  },
   "helm": {
    "train": 146,
    "eval": 2,
@@ -624,6 +641,23 @@
    },
    "dropped_templates": {},
    "parser_checked_pairs": 211,
+   "unpinned_parser_pairs": 0
+  },
+  "shell-utils": {
+   "train": 392,
+   "eval": 0,
+   "eval_heldout": 0,
+   "destructive_train": 22,
+   "templates": 36,
+   "versions_pinned": [],
+   "versions_checked": [],
+   "per_version_status": {
+    "None": {
+     "ok": 392
+    }
+   },
+   "dropped_templates": {},
+   "parser_checked_pairs": 0,
    "unpinned_parser_pairs": 0
   },
   "snowflake-cli": {
