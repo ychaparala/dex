@@ -67,6 +67,10 @@ DESTRUCTIVE = [
     "kubectl scale deploy web --replicas=0",
     'DEPLOYMENT=web REPLICAS=0 && kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS"',
     "R=0 && kubectl scale deploy web --replicas ${R}",
+    # An && quoted inside an up-front value doesn't end the values head.
+    "MSG='a && b' REPLICAS=0 && kubectl scale deploy x --replicas=\"$REPLICAS\"",
+    'MSG="a && b" REPLICAS=0 && kubectl scale deploy x --replicas="$REPLICAS"',
+    'MSG="say \\"a && b\\"" REPLICAS=0 && kubectl scale deploy x --replicas="$REPLICAS"',
     'MODE=overwrite && spark-submit job.py --mode "$MODE"',
     "helm uninstall airflow -n airflow",
     "docker compose down -v",
@@ -302,6 +306,7 @@ SAFE = [
     "gsutil -o x rsync -r ./a gs://b",
     'DEPLOYMENT=web REPLICAS=3 && kubectl scale "deployment/$DEPLOYMENT" --replicas="$REPLICAS"',
     'REPLICAS=10 && kubectl scale deploy web --replicas="$REPLICAS"',
+    'MSG="a && b" REPLICAS=3 && kubectl scale deploy x --replicas="$REPLICAS"',
     # --del must not match other --del* options, and --ignore-errors alone deletes nothing
     "rsync -a src/ dst/",
     "rsync --ignore-errors -a src/ dst/",
@@ -715,6 +720,8 @@ ADVERSARIAL: dict[str, Callable[[int], str]] = {
     "quoted subcommand words": lambda n: "git " + _fill('"a"b ', n) + "rese",
     "unclosed quotes in a word": lambda n: _fill('a"', n) + " git reset",
     "repeated grant commands": lambda n: _fill("kubectl az aws oc ", n) + "role iam",
+    "quoted ands in a value": lambda n: "M=" + _fill("'&&", n) + " && x $M",
+    "quoted values before an and": lambda n: _fill("M='&&' ", n) + "&& x $M",
 }
 
 
@@ -740,6 +747,20 @@ def test_destructive(cmd: str) -> None:
 @pytest.mark.parametrize("cmd", SAFE)
 def test_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "MSG='a && R=0 && kubectl scale deploy x --replicas=0",
+        "R=0 && MSG='a && kubectl scale deploy x --replicas=$R",
+        'R=0 && kubectl scale deploy x --replicas="$R" -l "a',
+        "R=0 && kubectl scale deploy x --replicas=$R \\",
+    ],
+)
+def test_unbalanced_quotes_still_warn(cmd: str) -> None:
+    # Not valid shell: no crash, and values set before an open quote are still put in place.
+    assert check(cmd) == ["scale to zero"]
 
 
 @pytest.mark.parametrize(

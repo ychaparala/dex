@@ -969,6 +969,9 @@ _NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.S)
 # is, so data such as -m "reset --hard" doesn't newly match. Each alternative starts with a
 # different character, so the scan is linear.
 _QUOTED_WORD = re.compile(r"""(?:[^\s"'\\]|\\\S|"[^\s"\\]*"|'[^\s']*')+""")
+# The line up to its first && outside quotes. Each alternative starts with a different
+# character, so the scan is linear; an unclosed quote or a trailing backslash ends it.
+_BEFORE_AND = re.compile(r"""(?:[^'"\\&]|\\.|'[^']*'|"(?:[^"\\]|\\.)*"|&(?!&))*""", re.S)
 _REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
 # Quoted text can become a command in an inner shell. Preserve pairs of escaped slashes.
 _CONTINUATION = re.compile(r"(?<!\\)((?:\\\\)*)\\\r?\n")
@@ -981,8 +984,9 @@ def _expanded(line: str) -> str:
     ``... --replicas="0"``, so the rules see the value the command would run with.
     A line without a values-first prefix comes back unchanged.
     """
-    head, sep, rest = line.partition("&&")
-    if not sep or "$" not in rest:
+    end = _BEFORE_AND.match(line).end()  # type: ignore[union-attr]
+    head, sep, rest = line[:end], line[end : end + 2], line[end + 2 :]
+    if sep != "&&" or "$" not in rest:
         return line
     try:
         words = shlex.split(head)
