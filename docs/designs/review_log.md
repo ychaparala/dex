@@ -470,7 +470,7 @@ removed anything extra. The maintainer chose to narrow the rebuild to the one ca
 57): it removes only one bare-variable value right after a boolean flag of the trained form (a flag that ends the
 command or comes right before another flag), and refuses everything else. "What the user sees" now says so.
 
-## retry-on-failed-check.md
+## Review of retry-on-failed-check
 
 A reviewer with a fresh context read only `retry-on-failed-check.md`, `AGENTS.md`, the code it names (`engine.py`,
 `cli.py`, `server.py`, `parse.py`, `templates.py`, `known_flags.py`, `safety.py`, and the unset-variable gate and
