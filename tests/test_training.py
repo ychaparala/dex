@@ -461,12 +461,23 @@ def test_unset_references(line: str, unset: list[str]) -> None:
     assert unset_references(line, nl2sh.ENV_NAMES) == unset
 
 
+def test_gate_skips_environment_names_but_requires_values() -> None:
+    prediction = (
+        "echo $K8S_API_KEY $K8S_API_SECRET $SNOWSQL_PASSWORD $AZURE_CLIENT_ID $AWS_REGION "
+        "$FILE $TEMP_FILE $item $KEYFILE"
+    )
+    assert nl2sh.gate_failures([{"prediction": prediction}]) == (
+        [],
+        [(0, ["FILE", "TEMP_FILE", "item", "KEYFILE"])],
+    )
+
+
 def test_lint_flags_a_body_that_expands_an_unset_name(monkeypatch: pytest.MonkeyPatch) -> None:
     template = {
         "id": "psql.restore.x",
         "intents": ["restore a dump", "load a dump back", "replace the tables from a dump"],
         "vars": [{"name": "FILE", "default": "<file>"}],
-        "body": 'pg_restore --clean -d "$PG_URI" "$FILE"',
+        "body": 'pg_restore --clean -d "$PG_URI" "$FILE" "$K8S_API_KEY"',
         "destructive": True,
     }
     cfg = {"tool": "psql", "binaries": ["psql"], "category": "db", "priority": "standard",
@@ -2656,7 +2667,7 @@ def test_check_predictions_reports_unset_variables(
     gold = {"messages": [{}, {"content": request}, {"content": "ls"}], "meta": {"tool": "psql"}}
     (tmp_path / "eval.jsonl").write_text(json.dumps(gold) + "\n")
     predictions = tmp_path / "p.jsonl"
-    answer = 'FILE=db.dump && pg_restore --clean -d "$PG_URI" "$FILE"'
+    answer = 'FILE=db.dump && pg_restore --clean -d "$PG_URI" "$FILE" "$K8S_API_KEY"'
     predictions.write_text(json.dumps({"user": request, "prediction": answer}) + "\n")
     assert nl2sh.check_predictions(argparse.Namespace(predictions=predictions)) == 1
     out = capsys.readouterr().out

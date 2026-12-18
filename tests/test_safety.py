@@ -797,6 +797,26 @@ def test_quoted_words_substitutions_and_grants(cmd: str, rule: str) -> None:
 @pytest.mark.parametrize(
     "cmd",
     [
+        # Release run 6, seen 202, seeds 0 and 2.
+        """CONN=default && snowsql -c "$CONN" -q "CREATE USER default PASSWORD='x';\"""",
+        'CONN=default && snowsql -c "$CONN" -q "CREATE ROLE default WITH EXECUTE POWER;"',
+        'psql -c "GRANT SELECT ON ALL TABLES IN SCHEMA public TO analyst"',
+        "psql -c 'revoke insert on orders from app'",
+        "bq query --use_legacy_sql=false 'GRANT `roles/bigquery.dataViewer` ON TABLE d.t TO \"u\"'",
+        "bq query \"REVOKE `roles/bigquery.dataViewer` ON TABLE d.t FROM 'user:a@b.c'\"",
+        "mysql -e \"alter user 'app'@'%' identified by 'pw'\"",
+        "snow sql -q \"alter role analyst set comment = 'x'\"",
+        'duckdb -c "create user u"',
+        'psql -c "grant\nall on t to u"',
+    ],
+)
+def test_sql_users_or_grants(cmd: str) -> None:
+    assert "sql users or grants" in check(cmd), check(cmd)
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
         'git commit -m "reset --hard"',
         "git commit -m 'reset --hard'",
         "git log --oneline $(git merge-base a b)..HEAD",
@@ -811,6 +831,20 @@ def test_quoted_words_substitutions_and_grants(cmd: str, rule: str) -> None:
 )
 def test_reads_and_quoted_data_stay_safe(cmd: str) -> None:
     assert check(cmd) == [], (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        'psql -c "select * from grants"',
+        'snowsql -q "SHOW GRANTS TO ROLE analyst"',
+        'mysql -e "show grants for current_user"',
+        "curl -d grant_type=client_credentials https://example.com/token",
+        'psql -c "create table users (id int)"',
+    ],
+)
+def test_sql_reads_of_grants_stay_quiet(cmd: str) -> None:
+    assert "sql users or grants" not in check(cmd), check(cmd)
 
 
 def test_docker_continuation_keeps_remove_subcommand_warning() -> None:
