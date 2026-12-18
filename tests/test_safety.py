@@ -708,6 +708,13 @@ ADVERSARIAL: dict[str, Callable[[int], str]] = {
     "unclosed backticks": lambda n: _fill("curl `", n),
     "quoted command substitutions": lambda n: 'curl "' + _fill("$(", n),
     "find -exec words": lambda n: "find . -exec printf '%s\\n' " + _fill("-exec ", n) + "curl \\;",
+    "substitutions before a subcommand": lambda n: "docker " + _fill("$(a;b) ", n) + "prunex",
+    "unclosed substitutions before a subcommand": lambda n: "docker " + _fill("$(x ", n) + "prunex",
+    "nested substitution openers": lambda n: "docker $(x " + _fill("(a) ", n) + "prunex",
+    "backticks before a subcommand": lambda n: "docker " + "`" * n + " prunex",
+    "quoted subcommand words": lambda n: "git " + _fill('"a"b ', n) + "rese",
+    "unclosed quotes in a word": lambda n: _fill('a"', n) + " git reset",
+    "repeated grant commands": lambda n: _fill("kubectl az aws oc ", n) + "role iam",
 }
 
 
@@ -736,6 +743,58 @@ def test_safe(cmd: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("cmd", "rule"),
+    [
+        # Quoted or escaped subcommand words, joined the way the shell reads them
+        ('git "reset" --hard', "git history rewrite"),
+        ("git 'reset' --hard", "git history rewrite"),
+        ('git re"set" --hard', "git history rewrite"),
+        ("git re\\set --hard", "git history rewrite"),
+        ('bash -c "git \\"reset\\" --hard"', "git history rewrite"),
+        ("docker 'container' prune", "remove subcommand"),
+        ('astro dev restart "-k"', "astro dev restart -k"),
+        # A ; | & inside a substitution before the subcommand doesn't end the scan
+        ("git -C repo $(a;b) reset --hard", "git history rewrite"),
+        ("flink savepoint $(a;b) -d job", "flink savepoint dispose"),
+        ("docker container $(a;b) prune", "remove subcommand"),
+        ("git -C `a|b` reset --hard", "git history rewrite"),
+        ("git -C $(a $(b;c)) reset --hard", "git history rewrite"),
+        ("git $((1&2)) reset --hard", "git history rewrite"),
+        ("git -C $(a reset --hard", "git history rewrite"),
+        # Privilege grants
+        (
+            "kubectl create serviceaccount spark -n spark && kubectl create clusterrolebinding"
+            " spark-user --clusterrole=cluster-admin --serviceaccount=spark:spark",
+            "privilege grant",
+        ),
+        ("kubectl create clusterrolebinding u --role=cluster-admin", "privilege grant"),
+        ("kubectl -n x create rolebinding rb --role=r --user=u", "privilege grant"),
+        ("kubectl -n $(a;b) create rolebinding rb --role=r", "privilege grant"),
+        ("kubectl create role r --verb=get --resource=pods", "privilege grant"),
+        ("sudo kubectl create clusterrole cr --verb=* --resource=*", "privilege grant"),
+        ("helm install x --set clusterRole=y --clusterrole cluster-admin", "privilege grant"),
+        ("oc adm policy add-cluster-role-to-user cluster-admin bob", "privilege grant"),
+        ("aws iam create-user --user-name bob", "privilege grant"),
+        ("aws --profile p iam attach-user-policy --user-name b --policy-arn x", "privilege grant"),
+        (
+            "aws iam put-role-policy --role-name r --policy-name p --policy-document x",
+            "privilege grant",
+        ),
+        ('ssh h "aws iam create-access-key --user-name b"', "privilege grant"),
+        (
+            "gcloud projects add-iam-policy-binding p --member=user:a --role=roles/owner",
+            "privilege grant",
+        ),
+        ("gsutil iam ch user:a:objectViewer gs://b", "privilege grant"),
+        ("az role assignment create --assignee a --role Owner", "privilege grant"),
+        ("az --subscription s role assignment create --role Owner", "privilege grant"),
+    ],
+)
+def test_quoted_words_substitutions_and_grants(cmd: str, rule: str) -> None:
+    assert rule in check(cmd), (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
     "cmd",
     [
         # Release run 6, seen 202, seeds 0 and 2.
@@ -758,11 +817,31 @@ def test_sql_users_or_grants(cmd: str) -> None:
 @pytest.mark.parametrize(
     "cmd",
     [
+        'git commit -m "reset --hard"',
+        "git commit -m 'reset --hard'",
+        "git log --oneline $(git merge-base a b)..HEAD",
+        "kubectl get rolebindings",
+        "kubectl get clusterrolebindings -o wide",
+        "kubectl describe role r",
+        "aws iam list-users",
+        "aws iam get-user",
+        "gcloud projects get-iam-policy p",
+        "az role assignment list",
+    ],
+)
+def test_reads_and_quoted_data_stay_safe(cmd: str) -> None:
+    assert check(cmd) == [], (cmd, check(cmd))
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
         'psql -c "select * from grants"',
         'snowsql -q "SHOW GRANTS TO ROLE analyst"',
         'mysql -e "show grants for current_user"',
         "curl -d grant_type=client_credentials https://example.com/token",
         'psql -c "create table users (id int)"',
+        'TOPIC=user-events && confluent kafka topic create "$TOPIC"',
     ],
 )
 def test_sql_reads_of_grants_stay_quiet(cmd: str) -> None:
