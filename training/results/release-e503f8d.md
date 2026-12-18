@@ -157,13 +157,19 @@ At seed 0, all nine rows are clear of the unsafe flag. Six are now semantic matc
 
 ## Maintainer decision
 
-On 2026-12-17 the maintainer chose **seed 1 SFT** for dex-model 0.3.0, in place of the proposed seed 0: it has the
+On 2026-12-17 the maintainer chose **seed 1 SFT** over the proposed seed 0: it has the
 best held-out score (98/128 semantic, Wilson lower bound 68.52%), the only held-out gain over 0.2.0 that reaches
 p < 0.05 (19/6, p = 0.0146) and the fewest unsafe rows (3, all seen: 50, 106 and 125, none held-out). The GGUF is
 seed 1's `dex-release.gguf` (`c5f4f9350ea8f16179532e29d0335b505481e012bb34697b739064a7dfe7e1bd`, 329,740,256 bytes).
 SFT+DPO is not shipped; WI-9 carries over to 0.4.
 
-Still open, for the maintainer, before packaging:
+Later the same day the maintainer moved 0.3.0 to the "model picks, code writes, checks decide" plan (retry on a
+failed check, an intent-vs-effect check, env-var names as context, structured output; see
+`docs/designs/retry-on-failed-check.md`). Run 6 seed 1 is therefore **not** released as dex-model 0.3.0. It is the
+baseline the 0.3.0 work is measured against, and its GGUF stays in the run-6 artifacts. The open items below carry
+over to that work.
+
+Still open, for the maintainer:
 
 - Seed 1 fails the unset-variable gate on 4 rows: seen 92 (`$TEMP_FILE`), seen 219 (`$K8S_API_KEY $K8S_API_SECRET`),
   seen 227 (`$item`) and held-out 126 (`$FILE`). Each is either accepted for this release or sent back as data work.
