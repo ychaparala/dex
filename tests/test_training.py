@@ -712,8 +712,10 @@ def _pin_tool(
     monkeypatch.setattr(nl2sh, "EXTRA_ROWS", 0)
 
     class Val:
+        status = "ok"
+
         def run(self, p: dict[str, Any], bindir: Path | None) -> tuple[str, str, None]:
-            return "bash", "ok", None
+            return "bash", self.status, None
 
     return cfg, Val()
 
@@ -762,10 +764,11 @@ def test_refill_replaces_removed_samples(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert _part_texts(tmp_path) == ["one 20", "two 20", "pin 20"]
 
 
+@pytest.mark.parametrize("pins_file", ["eval-pins.jsonl", "eval-heldout-pins.jsonl"])
 def test_refill_retains_valid_samples_placeholders_and_pins(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pins_file: str
 ) -> None:
-    cfg, val = _pin_tool(monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"]})
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {pins_file: ["B"]})
     template = cfg["templates"][0]
     template["intents"][1] = "two"
     var = template["vars"][0]
@@ -774,9 +777,46 @@ def test_refill_retains_valid_samples_placeholders_and_pins(
     part = tmp_path / "parts/toy.jsonl"
     before = part.read_bytes()
     assert _part_texts(tmp_path) == ["one Mixed Case", "two", "pin Mixed Case", "pin B"]
+    val.status = "skipped"
     var["samples"].append("new")
     nl2sh.build_part("toy", cfg, val, refill=True)
+    pin = next(
+        row for row in map(json.loads, part.read_text().splitlines()) if row["text"] == "pin B"
+    )
+    assert pin["validation"] == "ok"
     assert part.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("source", "intent", "keep"),
+    [("local_file", "preview a csv file", False), ("aws_profile", "list aws buckets", True)],
+)
+def test_refill_checks_context_pool(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: str, intent: str, keep: bool
+) -> None:
+    cfg, _ = _pin_tool(monkeypatch, tmp_path, {})
+    template = cfg["templates"][0]
+    template["intents"] = [intent]
+    var = template["vars"][0]
+    var.update(ctx=source, samples=["old.csv"])
+    rows = nl2sh.expand_template(template, cfg, 2, nl2sh.stable_rng("toy.echo"))
+    row = next(p for p in rows if p["kind"] == "context")
+    assert nl2sh.pair_fits(template, row, check_samples=True)
+    var["samples"] = ["new.csv"]
+    assert nl2sh.pair_fits(template, row, check_samples=True) is keep
+
+
+def test_named_default_does_not_draw_a_sample(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, _ = _pin_tool(monkeypatch, tmp_path, {})
+    template = cfg["templates"][0]
+    del template["vars"][0]["samples"]
+    rng = nl2sh.stable_rng("toy.echo")
+    before = rng.getstate()
+    rows = nl2sh.expand_template(template, cfg, 3, rng)
+    assert [row["text"] for row in rows] == ["one A", "two A", "pin A"]
+    assert rng.getstate() == before
 
 
 def test_a_sampled_pin_does_not_use_up_the_budget(

@@ -365,11 +365,12 @@ change the eval set, edit the pins deliberately and rebuild. Run `python nl2sh.p
 from the committed parts without invoking validators. The reproducibility test merges the committed parts
 and pins into a temporary directory and compares both splits and the build report against the shipped files.
 
-For an existing part, `python nl2sh.py build --refill --only TOOL[,TOOL...]` retains validated rows that still
-fit the template and fills open slots with newly generated, validated examples. Sampled values must still
-belong to the current sample or context pool. Eval pins are exempt from this sample check. Use `setup-envs` to prepare pinned
-validators. Refill accepts Bash syntax checks for tools whose build supports Bash alone. For tools with a native
-validator it requires the relevant parser evidence for new examples. Per-version status tallies describe the
-most recent validation run, and retained rows carry their original evidence.
+For an existing part, `python nl2sh.py build --refill --only TOOL[,TOOL...]` retains validated rows that
+still fit the template and fills open slots with newly generated, validated examples. Sampled values must
+still belong to the current sample or context pool. Eval pins are exempt from this sample check. Use
+`setup-envs` to prepare pinned validators. Refill accepts Bash syntax checks for tools whose build supports
+Bash alone. For tools with a native validator it requires the relevant parser evidence for new examples.
+Per-version status tallies describe the most recent validation run, and retained rows carry their original
+evidence.
 
 Run `python nl2sh.py stats --write-readme` from this directory after a merge to regenerate the counts section.

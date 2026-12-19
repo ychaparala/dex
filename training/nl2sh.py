@@ -580,7 +580,7 @@ def expand_template(
     aren't eval pins (keyed by intent index, user prompt and command) exist."""
     vars_ = t.get("vars") or []
     defaults = {v["name"]: str(v["default"]) for v in vars_}
-    samples = {v["name"]: sample_pool(v) for v in vars_}
+    samples = {v["name"]: sample_pool(v) for v in vars_ if v.get("samples")}
     ctxvars = [v for v in vars_ if v.get("ctx")]
     # files a user of this tool would have lying around: the tool's own file samples
     tool_files = sorted({str(x) for other in cfg.get("templates") or [] for v in other.get("vars") or []
