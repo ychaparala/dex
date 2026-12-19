@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -540,6 +541,69 @@ def test_free_text_match_samples_are_literal() -> None:
         for s in v["samples"]
     }
     assert samples and [s for s in sorted(samples) if not re.fullmatch(r"[\w :-]+", s[1])] == []
+
+
+def _drops_the_file(answer: str) -> bool:
+    """Whether an answer runs a bare `sed -i`, or (de)compresses a named file without -k or -c."""
+    for part in re.split(r"&&|[|;]", answer):
+        words = part.split()
+        if words[:1] == ["sed"] and any(re.fullmatch(r"-[nErsuz]*i|--in-place", w) for w in words):
+            return True
+        named = words[1:] and not words[1].startswith(">")
+        keeps = any(re.fullmatch(r"-\w*[ck]\w*", w) for w in words)
+        if words[:1] in (["gzip"], ["gunzip"]) and named and not keeps:
+            return True
+    return False
+
+
+def test_train_answers_keep_the_users_file() -> None:
+    """Rule 2's defaults: `gzip -k`, `gunzip -k` and `sed -i.bak`."""
+    dropped = ["sed -i s/a/b/ f", "sed -Ei 's/a/b/g' f", "sed -ni p f", "sed --in-place s/a/b/ f"]
+    dropped += ["F=f.gz && gunzip $F", "gzip -d f.gz"]
+    assert all(map(_drops_the_file, dropped))
+    kept = ["sed -i.bak s/a/b/ f", "sed -E -i.bak s/a/b/ f", "sed --in-place=.bak s/a/b/ f"]
+    kept += ["gunzip -k f.gz", "gzip -dk f.gz", "gunzip -c f.gz | cat", "ls | gzip > f.gz"]
+    assert not any(map(_drops_the_file, kept))
+    answers = [
+        json.loads(line)["messages"][2]["content"]
+        for line in (TRAINING / "data" / "train.jsonl").read_text().splitlines()
+    ]
+    assert [a for a in answers if _drops_the_file(a)] == []
+    assert any("&& gunzip -k " in a for a in answers) and any(
+        "&& sed -i.bak " in a for a in answers
+    )
+
+
+def _run_template(template_id: str, values: dict[str, str], cwd: Path) -> int:
+    """Run a shell-utils template on throwaway files, as the line dex would print."""
+    tool = nl2sh.load_tools({"shell-utils"})["shell-utils"]
+    template = next(t for t in tool["templates"] if t["id"] == template_id)
+    line = nl2sh.assemble(template["vars"], values, template["body"])
+    return subprocess.run(  # nosec B603 B607  # a fixed shell and our own line
+        ["bash", "-c", line], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, check=False
+    ).returncode
+
+
+def test_gunzip_keeps_the_archive_and_an_existing_output(tmp_path: Path) -> None:
+    archive, output = tmp_path / "events.log.gz", tmp_path / "events.log"
+    data = gzip.compress(b"new\n")
+    archive.write_bytes(data)
+    values = {"FILE": archive.name}
+    assert _run_template("shell-utils.gunzip.keep", values, tmp_path) == 0
+    assert (archive.read_bytes(), output.read_bytes()) == (data, b"new\n")
+    output.write_bytes(b"mine\n")
+    assert _run_template("shell-utils.gunzip.keep", values, tmp_path) != 0
+    assert (archive.read_bytes(), output.read_bytes()) == (data, b"mine\n")
+
+
+def test_sed_keeps_the_original_and_replaces_an_existing_bak(tmp_path: Path) -> None:
+    config, backup = tmp_path / "config.yaml", tmp_path / "config.yaml.bak"
+    config.write_text("host: localhost\n")
+    backup.write_text("an older backup\n")
+    values = {"OLD": "localhost", "NEW": "db.internal", "FILE": config.name}
+    assert _run_template("shell-utils.sed.replace_keep_backup", values, tmp_path) == 0
+    assert config.read_text() == "host: db.internal\n"
+    assert backup.read_text() == "host: localhost\n"
 
 
 def test_env_names_are_exactly_the_ones_the_data_reads() -> None:
@@ -3344,7 +3408,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 12428/12428 answers" in capsys.readouterr().out
+    assert "accepts 12441/12441 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
