@@ -93,7 +93,7 @@ running them.
 | docker | standard | 19 | 180 | 2 | 2 | 0 | 0 |
 | flink | standard | 19 | 195 | 2 | 2 | 0 | 0 |
 | gcloud | standard | 47 | 468 | 5 | 5 | 0 | 0 |
-| git | standard | 12 | 132 | 0 | 0 | 0 | 0 |
+| git | standard | 14 | 144 | 0 | 0 | 0 | 0 |
 | helm | standard | 14 | 146 | 2 | 2 | 0 | 0 |
 | jq | standard | 25 | 261 | 3 | 3 | 0 | 0 |
 | kcat | standard | 23 | 252 | 3 | 2 | 0 | 0 |
@@ -105,21 +105,21 @@ running them.
 | psql | standard | 22 | 220 | 2 | 2 | 0 | 0 |
 | rclone | standard | 11 | 107 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
-| shell-utils | standard | 36 | 392 | 0 | 0 | 0 | 0 |
+| shell-utils | standard | 44 | 478 | 0 | 0 | 0 | 0 |
 | sqlite3 | standard | 10 | 102 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 149 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 84 | 2 | 0 | 0 | 0 |
 | yq | standard | 10 | 110 | 1 | 2 | 0 | 0 |
-| total | | 1202 | 11941 | 228 | 128 | 3231 | 1800 |
+| total | | 1212 | 12039 | 228 | 128 | 3231 | 1800 |
 
-11,941 training, 228 seen eval and 128 held-out eval pairs from 1,202 templates across
+12,039 training, 228 seen eval and 128 held-out eval pairs from 1,212 templates across
 42 tool files. The core tools account for 6,997 pairs.
 3,231 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
 Another 1,800 shipped pairs passed an unpinned real parser,
 including 1,435 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-808 training pairs (834 across train and eval) are marked destructive.
+863 training pairs (889 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.

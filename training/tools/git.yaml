@@ -16,35 +16,54 @@ templates:
     intents:
       - short git status with the branch
       - git status -sb
-      - what's changed in my working tree?
-      - which files have i modified? keep it brief
-      - i need a compact status of this repo
-      - git status in short form, not the long one
-      - before i commit, show what's staged and what isn't, briefly
+      - what's changed in my working tree? short form, with the branch
+      - which files have i modified, and on which branch? keep it brief
+      - i need a compact status of this repo and its branch
+      - git status in short form with the branch line, not the long one
+      - before i commit, show what's staged and what isn't, briefly, and name the branch
       - branch and changed files at a glance
-      - terse repo status
+      - terse repo status, branch included
     vars: []
     body: git status -sb
     destructive: false
     source: https://git-scm.com/docs/git-status
     verified: docs
 
-  - id: git.log.oneline
+  - id: git.log.oneline_count
     group: inspect
     structured: false
     intents:
       - last {COUNT} commits, one line each
       - git log --oneline -n {COUNT}
+      - show the last {COUNT} commits briefly
+      - what were the latest {COUNT} commits? just hash and subject
+      - i need a short list of the last {COUNT} commits
+      - compact log of {COUNT} commits, not the full messages
+      - one line for each of the {COUNT} commits that landed last on this branch
+      - one-line git history, only a set number of commits
+      - the {COUNT} newest commits with their short hashes and titles
+    vars:
+      - {name: COUNT, default: "<count>", samples: ["5", "20", "30", "3"]}
+    body: git log --oneline -n "$COUNT"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.log.oneline
+    group: inspect
+    structured: false
+    intents:
+      - commit history, one line each
+      - git log --oneline
       - show the recent commit history briefly
-      - what were the latest {COUNT} commits?
+      - what commits are on this branch? one line per commit
       - i need a short list of recent commits
       - compact log, not the full messages
-      - what landed recently on this branch
+      - what landed recently on this branch, in short form
       - one-line git history
-      - the {COUNT} newest commits with their hashes
-    vars:
-      - {name: COUNT, default: "10", samples: ["5", "20", "30", "3"]}
-    body: git log --oneline -n "$COUNT"
+      - commit hashes and subjects, newest first
+    vars: []
+    body: git log --oneline
     destructive: false
     source: https://git-scm.com/docs/git-log
     verified: docs
@@ -55,13 +74,13 @@ templates:
     intents:
       - create and switch to branch {BRANCH}
       - git switch -c {BRANCH}
-      - start a new branch called {BRANCH}
+      - create branch {BRANCH} and check it out
       - how do i make a branch and move onto it?
-      - i need a fresh branch {BRANCH} for this fix
-      - new local branch from where i am, not checkout of an existing one
-      - begin work on {BRANCH}
-      - make a feature branch
-      - branch off here as {BRANCH}
+      - i need to be on a fresh branch {BRANCH} for this fix
+      - new local branch from here and switch to it, not an existing one
+      - start working on a new branch {BRANCH}
+      - make a feature branch and switch to it
+      - branch off here as {BRANCH} and move me onto it
     vars:
       - {name: BRANCH, default: "<branch>", samples: [fix/null-dates, feature/export-csv, chore/bump-deps, spike-dbt]}
     body: git switch -c "$BRANCH"
@@ -92,18 +111,38 @@ templates:
     group: inspect
     structured: false
     intents:
-      - history of {FILE}, following renames
-      - git log --follow {FILE}
-      - which commits touched {FILE}?
-      - when did {FILE} change, even before it was renamed?
-      - i need the commit list for one file
-      - log for a single path, one line per commit
-      - who has been changing {FILE} lately
-      - commits that changed a file
-      - one-line history of {FILE}
+      - history of {FILE}, following renames, one line per commit
+      - git log --follow --oneline {FILE}
+      - which commits touched {FILE}, renames included? short list
+      - short commit list for {FILE}, even from before it was renamed
+      - i need the brief commit list for one file across renames
+      - log for a single path through renames, one line per commit
+      - what commits changed {FILE} under its old names too, in brief
+      - commits that changed a file or its earlier names, one line each
+      - one-line history of {FILE} past any rename
     vars:
       - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, README.md, models/orders.sql], ctx: local_file}
     body: git log --follow --oneline -- "$FILE"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.log.file_authors
+    group: inspect
+    structured: false
+    intents:
+      - who changed {FILE}, and when
+      - git log with author and date for {FILE}
+      - when did {FILE} change, and who did it?
+      - who has been changing {FILE} lately
+      - i need the author and date of every commit to one file
+      - show the date and author of each commit that touched {FILE}
+      - who wrote the commits to a file, and on what day
+      - authors and dates in the history of {FILE}, not just the subjects
+      - when was {FILE} changed, commit by commit, and by whom
+    vars:
+      - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, README.md, models/orders.sql], ctx: local_file}
+    body: git log --format='%h %an %ad %s' -- "$FILE"
     destructive: false
     source: https://git-scm.com/docs/git-log
     verified: docs
@@ -114,13 +153,13 @@ templates:
     intents:
       - stash my changes as {MESSAGE}
       - git stash push -m {MESSAGE}
-      - put my work aside with the note {MESSAGE}
-      - can you stash what i have, labelled {MESSAGE}?
-      - i need a clean tree for a minute, save my changes first
+      - put my edits aside in a stash with the note {MESSAGE}
+      - can you stash my edits, labelled {MESSAGE}?
+      - i need my edits out of the way for a minute, stash them with a note
       - stash with a message, not an anonymous stash
-      - park the half-done work and call it {MESSAGE}
-      - save uncommitted changes for later
-      - stash everything under the name {MESSAGE}
+      - park my half-done edits in a stash called {MESSAGE}
+      - stash my uncommitted edits under a label
+      - stash my edits under the name {MESSAGE}
     vars:
       - {name: MESSAGE, default: "<message>", samples: [wip-export, half-done-tests, before-rebase, debug-prints]}
     body: git stash push -m "$MESSAGE"
@@ -132,14 +171,14 @@ templates:
     group: inspect
     structured: false
     intents:
-      - which files did commit {COMMIT} change
+      - what did commit {COMMIT} change? summary with files and line counts
       - git show --stat {COMMIT}
-      - summary of commit {COMMIT}
-      - what's in {COMMIT}? just the files and counts
-      - i need the changed-file list of the last commit
-      - stats for a commit, not the full patch
-      - how big was commit {COMMIT}?
-      - files and line counts of a commit
+      - summary of commit {COMMIT} with its changed files
+      - what's in {COMMIT}? message, files and line counts
+      - i need the last commit's message and changed files with line counts
+      - stats for the latest commit, not the full patch
+      - how big was commit {COMMIT}? show it with the line counts
+      - show the last commit with its diffstat
       - show {COMMIT} with a diffstat
     vars:
       - {name: COMMIT, default: "HEAD", keep_default: true, samples: [a1b2c3d, HEAD~1, v1.4.0, 9f8e7d6]}
@@ -152,7 +191,7 @@ templates:
     group: inspect
     structured: false
     intents:
-      - who wrote lines {START} to {END} of {FILE}
+      - who last touched lines {START} to {END} of {FILE}
       - git blame -L {START},{END} {FILE}
       - blame just lines {START}-{END} in {FILE}
       - who last changed lines {START} through {END} of {FILE}?
@@ -162,8 +201,8 @@ templates:
       - line-by-line authorship for part of a file
       - annotate lines {START} to {END} with commits
     vars:
-      - {name: START, default: "1", samples: ["10", "120", "45", "300"]}
-      - {name: END, default: "20", samples: ["30", "140", "60", "320"]}
+      - {name: START, default: "<start>", samples: ["10", "12", "28", "45"]}
+      - {name: END, default: "<end>", samples: ["45", "60", "140", "320"]}
       - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, setup.cfg, models/orders.sql], ctx: local_file}
     body: git blame -L "$START,$END" "$FILE"
     destructive: false
@@ -174,13 +213,13 @@ templates:
     group: remotes
     structured: false
     intents:
-      - which git remotes does this repo have
+      - which git remotes does this repo have, and what are their urls
       - git remote -v
-      - where does this repo push to?
+      - where does this repo fetch from and push to?
       - show the remote urls
-      - i need the origin url of this clone
+      - i need the urls of origin and any other remotes
       - list remotes with their urls, not just names
-      - is origin pointing at the fork or upstream?
+      - show the remote urls, i can't tell if origin is the fork or upstream
       - remote repositories and their addresses
       - fetch and push urls for this checkout
     vars: []
@@ -199,7 +238,7 @@ templates:
       - can you add release tag {TAG} saying {MESSAGE}?
       - i need an annotated tag for the release
       - annotated tag, not a lightweight one
-      - mark this commit as {TAG}
+      - mark this commit as {TAG} with an annotated tag
       - create a release tag with a note
       - tag the current commit {TAG}, note {MESSAGE}
     vars:
@@ -216,13 +255,13 @@ templates:
     intents:
       - list all branches, local and remote
       - git branch -a
-      - which branches exist on the remote too?
+      - which branches exist locally and on the remote?
       - show every branch including origin ones
-      - i need the full branch list
+      - i need the full branch list, remotes too
       - all branches, not just my local ones
-      - is there already a branch for this on origin?
+      - show my branches and the ones i've fetched from origin
       - local and remote-tracking branches
-      - every branch in the repo
+      - every branch this clone knows about
     vars: []
     body: git branch -a
     destructive: false
@@ -235,12 +274,12 @@ templates:
     intents:
       - commit all tracked changes with message {MESSAGE}
       - git commit -am {MESSAGE}
-      - commit everything i changed as {MESSAGE}
-      - can you commit my edits with the note {MESSAGE}?
+      - commit every tracked file i changed as {MESSAGE}
+      - can you commit all my edits to tracked files with the note {MESSAGE}?
       - i need to commit modified files without adding them one by one
-      - stage tracked changes and commit in one step, not new files
-      - save my work as a commit, message {MESSAGE}
-      - quick commit of tracked files
+      - stage tracked changes and commit in one step, leave untracked files alone
+      - add all my tracked edits and commit them, message {MESSAGE}
+      - quick commit of all my tracked changes
       - commit -a with a message
     vars:
       - {name: MESSAGE, default: "<message>", samples: [fix null dates, add csv export, bump deps, update readme]}
