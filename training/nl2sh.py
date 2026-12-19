@@ -3543,18 +3543,19 @@ def write_bodies(_args: argparse.Namespace) -> int:
 _BODY_WORD = re.compile(r"""(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\])+""")
 
 
-def slot_kind(v: dict[str, Any], body: str) -> str:
+def slot_kind(v: dict[str, Any], t: dict[str, Any]) -> str:
     """How the body uses a variable (render.KINDS): the config's `kind`, else the strictest use found.
 
     shortcut: the code in `sh -c "$CMD"` would count as shell; give nested shells a kind before adding one."""
     if v.get("kind"):
         return str(v["kind"])
+    values = {o["name"]: [x for x in map(str, [o["default"], *(o.get("samples") or [])]) if not PLACEHOLDER.match(x)]
+              for o in t["vars"]}
     name = v["name"]
-    values = [x for x in map(str, [v["default"], *(v.get("samples") or [])]) if not PLACEHOLDER.match(x)]
-    if values and all(map(KINDS["number"].fullmatch, values)):
+    if values[name] and all(map(KINDS["number"].fullmatch, values[name])):
         return "number"
     found, command, starts = set(), "", True
-    for word in _BODY_WORD.findall(body):
+    for word in _BODY_WORD.findall(t["body"]):
         if word in ("|", "&&", "||", ";"):
             starts = True
             continue
@@ -3564,13 +3565,27 @@ def slot_kind(v: dict[str, Any], body: str) -> str:
             continue
         if word == f'"${name}"':
             found.add("query" if name in ("QUERY", "SQL") else "shell")
-        elif name not in references(word.replace(f'\\"${name}\\"', "")):
-            found.add("string")
-        elif any("*" in x for x in values):
-            found.add("glob")
-        else:
-            found.add("jq" if command in ("jq", "yq") else "name")
-    return next(kind for kind in ("name", "jq", "glob", "string", "query", "shell") if kind in found)
+            continue
+        for use in re.finditer(rf"\${name}\b", word):
+            before, after = word[:use.start()], word[use.end():]
+            # what comes before it with real values in: a URL's scheme is often in another variable. A variable from
+            # the environment counts as a URL, the stricter reading.
+            text = VAR_REF.sub(lambda m: (values.get(m[1], ["https://env"]) or ["x"])[0], before).replace('"', "")
+            uri = re.search(r"(\w+)://([^\s,'\[]*)$", text)
+            if before.endswith('\\"') and after.startswith('\\"'):
+                found.add("string")
+            elif before.endswith("'") and after.startswith("'"):
+                found.add("file")
+            elif uri and uri[1] != "file" and uri[1] != "fileb":
+                found.add("path" if "/" in uri[2] and not uri[1].startswith("http") else "segment")
+            elif any("*" in x for x in values[name]):
+                found.add("path")
+            elif command in ("jq", "yq"):
+                found.add("field" if before.endswith(".") else "jq")
+            else:
+                found.add("name")
+    return next(kind for kind in ("segment", "name", "jq", "field", "path", "string", "file", "query", "shell")
+                if kind in found)
 
 
 def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
@@ -3584,7 +3599,7 @@ def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
             if t.get("structured") is False:
                 continue
             tid, body = t["id"], t["body"]
-            table[tid] = ([{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, body)}
+            table[tid] = ([{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, t)}
                            for v in t.get("vars") or []], body)
             first = by_body.setdefault(body, tid)
             if table[first][0] != table[tid][0]:

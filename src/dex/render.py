@@ -7,8 +7,13 @@ The model answers in one of two forms (docs/designs/structured-output.md)::
 
 Code writes the line of the first form from a table of templates, quoting each value the way
 the training data does. An answer that doesn't fit the form exactly is refused: nothing is
-filled in, and its text is never returned as a command. ``training/nl2sh.py`` builds its
-commands with the same :func:`quote` and :func:`assemble`.
+filled in, and its text is never returned as a command.
+
+A value may only fill its blank: it must not change which program, host, endpoint, file source or
+kind of statement the template names. A value that is merely odd is fine, because the user reads
+the line before running it and :mod:`dex.safety` still checks it.
+
+``training/nl2sh.py`` builds its commands with the same :func:`quote` and :func:`assemble`.
 """
 
 from __future__ import annotations
@@ -25,26 +30,38 @@ _UNREADABLE = re.compile(
     "\ud800-\udfff\U000e0000-\U000e007f]"
 )
 _PLACEHOLDER = "<[a-z0-9]+(?:-[a-z0-9]+)*>"
-# What a SQL client runs itself where a statement starts: `.shell`, `!system`, `source x`.
-_CLIENT = r"\s*(?:[.!]|(?i:system|source|tee|pager|edit|delimiter|dfs)\b)"
+# An argument that starts this way is an option, or has curl or the AWS CLI use a local file.
+_ARG = r"(?!-|(?i:fileb?:/))"
+_NAME = rf"{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~-]"
+_FIELD = rf"(?:{_PLACEHOLDER}|[A-Za-z0-9_.-]|\[[0-9]*\])"
+_SQL = (
+    r"[\s(]*(?i:select|with|insert|update|delete|merge|create|alter|drop|truncate|show|describe|desc"
+    r"|explain|use|set|copy|grant|revoke|vacuum|msck|summarize)\b"
+)
 # How a template's body uses a variable -> what its value may look like besides a <placeholder>.
-# A value inside a longer word (SQL, a URL, AWS shorthand) is a plain name, path or number unless
-# the training data needs more. No kind takes a leading - : the command would read an option.
 KINDS = {
-    # a whole argument: any text but an option, or find's lone ! and (
-    "shell": re.compile(r"(?!-|[!(]$).+"),
-    # a whole argument that is a SQL query: any statements, but no client command. A backslash,
-    # which starts one in mysql and psql, only inside quotes.
+    # a whole argument: any text, but not find's lone ! or (
+    "shell": re.compile(rf"{_ARG}(?![!(]$).+"),
+    # a whole argument that is SQL: any statements, each starting with a keyword, so never a client
+    # command (.shell, \!). No comment, and no \ outside quotes or before a quote: clients
+    # disagree about where those end.
     "query": re.compile(
-        rf"(?!{_CLIENT})[(\s]*[A-Za-z]+(?=[\s(;*]|$)"
-        rf"""(?:[^'"\\;]|;(?!{_CLIENT})|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")*"""
+        rf"""{_SQL}(?:[^'"\\;#/-]|-(?!-)|/(?!\*)|;(?=\s*(?:;|$)|{_SQL})"""
+        r"""|'(?:[^'\\]|\\[^'"])*'|"(?:[^"\\]|\\[^'"])*")*"""
     ),
-    "name": re.compile(rf"(?!-|.*--)(?:{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~-])+"),
-    # a name with * in it
-    "glob": re.compile(rf"(?!-|.*--)(?:{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~*-])+"),
-    # a jq or yq path: .spec.containers[0].image
-    "jq": re.compile(rf"(?!-|.*--|.*\.\.)(?:{_PLACEHOLDER}|[A-Za-z0-9_.-]|\[[0-9]*\])+"),
-    # all of a double-quoted JSON, jq or yq string
+    # part of a longer word: one plain name or path, and no -- (a SQL comment)
+    "name": re.compile(rf"{_ARG}(?!.*--)(?:{_NAME})+"),
+    # a name that may hold = and *: an s3:// key or a glob
+    "path": re.compile(rf"{_ARG}(?!.*--)(?:{_NAME}|[=*])+"),
+    # one part of a URL, or a bucket: it can't end the host or change the endpoint
+    "segment": re.compile(rf"(?!-|\.\.?$)(?:{_PLACEHOLDER}|[A-Za-z0-9_.~-])+"),
+    # a segment that may hold : and +, as Airflow's run ids do
+    "run_id": re.compile(rf"(?!-|\.\.?$)(?:{_PLACEHOLDER}|[A-Za-z0-9_.~:+-])+"),
+    # a jq or yq path, .spec.containers[0].image, and the rest of one after the body's own dot
+    "jq": re.compile(rf"(?!.*\.\.)\.{_FIELD}*"),
+    "field": re.compile(rf"(?![.-]|.*\.\.){_FIELD}+"),
+    # all of a '...' SQL string, and all of a "..." string in JSON or yq
+    "file": re.compile(rf"""{_ARG}[^'"\\]+"""),
     "string": re.compile(r'[^"\\]+'),
     "number": re.compile(r"[0-9]+(?:\.[0-9]+)?"),
 }

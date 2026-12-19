@@ -118,6 +118,8 @@ def test_refused(answer: str, reason: str) -> None:
         "@t.copy [" + "9" * 100_000 + ',"b"]',
         '@t.copy ["' + "\\" * 1_000_001 + '"]',
         "@" + "x" * 1_000_000,
+        '@t.jq [".' + "a." * 300_000 + '|"]',
+        '@t.field ["' + "a." * 300_000 + '|"]',
         '@t.name ["' + "$" * 1_000_000 + '$("]',
         '@t.query ["select ' + "; " * 500_000 + '!"]',
         '@t.query ["select ' + "'a'" * 300_000 + "'\"]",
@@ -134,33 +136,29 @@ def test_a_cut_off_answer_is_refused(answer: str) -> None:
         render(answer, TABLE, truncated=True)
 
 
-CODE = [
-    "a b",
-    "a,b",
-    "a;b",
-    "a|b",
-    "a`id`",
-    "$(id)",
-    "a'b",
-    'a"b',
-    "a\\",
-    "a=b",
-    "a#b",
-    "a--",
-]
+CODE = ["a b", "a,b", "a;b", "a|b", "a`id`", "$(id)", "a'b", 'a"b', "a\\", "a#b", "a(b", "a{b"]
+URLISH = ["a/b", "../b", ".", "..", "a@b", "a%2fb", "a?b", "a=b", "a*"]
 
 
 @pytest.mark.parametrize(
     ("kind", "good", "bad"),
     [
-        ("shell", ["{} .*", "~", "#a", "!a", "(a|b)", *CODE], ["-x", "--help", "!", "("]),
+        (
+            "shell",
+            ["{} .*", "~", "#a", "!a", "(a|b)", "a file://b", "files/x", "file:x.db", *CODE],
+            ["-x", "--help", "!", "(", "file:///etc/passwd", "FileB://x", "file:/etc/passwd"],
+        ),
         (
             "name",
-            ["orders/2025.csv", "s3://<bucket>/<key>", "a@b", "1-2"],
-            ["*", "a/*", "-x", "é", *CODE],
+            ["orders/2025.csv", "s3://<bucket>/<key>", "http://h:80", "a@b", "../a"],
+            ["*", "-x", "é", "a=b", "a--", "file:///x", "a/*", *CODE],
         ),
-        ("glob", ["exports/**/a-*.csv"], ["--help *.csv", "-*", "a --*", *CODE]),
-        ("jq", [".a.b-c[0].d[]"], [".a | env", ".a = 0", "..", "[.x]", "x]", "a/b", "-a", *CODE]),
+        ("path", ["dt=2026-03-15/", "a/**/b-*.csv"], ["--help *.csv", "-*", "a--", *CODE]),
+        ("segment", ["org-1.us", "a..b", "<a>_key"], ["a:b", "a+b", "-x", *URLISH, *CODE]),
+        ("run_id", ["manual__2026-03-15T08:00:00+00:00"], ["-x", *URLISH, *CODE]),
+        ("jq", [".", ".a.b-c[0].d[]"], ["length", ".a | env", ".a = 0", "..", ".[x]", ".a/b"]),
+        ("field", ["a.b-c[0].d[]"], [".a", "a | env", "a//env", "a = 0", "[x]", "x]", "-a", *CODE]),
+        ("file", ["My File.csv", "dt=1/*.csv", "a;b"], ["a'b", 'a"b', "a\\", "-x", "file:///x"]),
         ("string", ["user#42", "select f('a', b)", "-x"], ['a"b', "a\\", "\\(.a)"]),
         (
             "number",
@@ -170,12 +168,9 @@ CODE = [
         (
             "query",
             [
-                *("select 1; drop table t", "show tables;", "(select 1)", "VACUUM"),
-                *(
-                    "select '.a; .b', \"!\" -- x",
-                    "select '\\\\d', 'it''s'",
-                    "select * from {{ ref('a') }}",
-                ),
+                *("select 1; drop table t", "SHOW tables;", " ( select 1)", "VACUUM", "select 1;;"),
+                *("select '.a; .b -- /* #', \"!\"", "select '\\\\d', 'it''s'", "select 5-3/2"),
+                *("with a as (select 1) select * from a", "select * from {{ ref('a') }}"),
             ],
             [
                 *(".shell id", " .shell id", "\\! id", "!system id", "SYSTEM id", "source a.sql"),
@@ -185,7 +180,17 @@ CODE = [
                     "select 1; !id",
                     "select 1; ;system id",
                 ),
-                *("select 'a", "file://x", "-x", "| id", "dfs -rm x", "select '' \\! 'id'"),
+                *(
+                    "select 'a",
+                    "file://x",
+                    "-x",
+                    "| id",
+                    "dfs -rm x",
+                    "select '' \\! 'id'",
+                    "selects",
+                ),
+                *("select 1 -- x", "select 1--", "select /* x */ 1", "/* x */ select 1"),
+                *("select 1 # x", "select '\\'; drop table t; select '", "pager less"),
             ],
         ),
     ],
