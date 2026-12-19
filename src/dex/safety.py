@@ -941,7 +941,9 @@ RULES: tuple[tuple[str, tuple[str, ...], str | Callable[[str], bool]], ...] = (
 # /dev/null. Checked against the line with each quoted word, $((...)) and <placeholder>
 # replaced by Q, so `awk '$3 > 1'` passes while `> "$OUT"` is still caught.
 _REDIRECT = r"(?<![>&])(?:&|\d)?>(?![>&])\|?\s*(?!/dev/null\b)[^\s>&|]"
-_QUOTED = r"""'[^']*'|"(?:[^"\\]|\\.)*"|\$\(\([^)]*\)\)|<[A-Za-z][\w.:/-]*>"""
+# A filename touching the closing > can be a real redirect, as in cmd <in>out.
+_PLACEHOLDER = r"<[A-Za-z][\w.:/-]*>(?=$|[\s;&|()<>])"
+_QUOTED = r"""'[^']*'|"(?:[^"\\]|\\.)*"|\$\(\([^)]*\)\)|""" + _PLACEHOLDER
 
 # Variables a values-first line must never set: `VAR=value && cmd` keeps VAR in the shell.
 RESERVED = frozenset(
@@ -1025,6 +1027,9 @@ def check(
         full = _expanded(spelling)
         joined = _QUOTED_WORD.sub(lambda m: m[0].translate(_UNQUOTE), full)
         texts.update(dict.fromkeys((spelling, full, joined)))
+    # Give every rule a word in place of each placeholder. Keep the shell reading too.
+    if "<" in line:
+        texts.update(dict.fromkeys(re.sub(_PLACEHOLDER, "Q", text) for text in texts))
     hits = [
         name
         for name, needles, pattern in RULES

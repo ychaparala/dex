@@ -658,6 +658,30 @@ def test_terraform_destroy_variable_stays_unflagged(cmd: str) -> None:
     assert "terraform destroy via a variable" not in check(cmd), (cmd, check(cmd))
 
 
+@pytest.mark.parametrize(
+    ("cmd", "rule"),
+    [
+        ('SRC=<src> && rsync -a --del "$SRC" /dst', "sync --delete"),
+        ('URL=<url> && curl -o f "$URL" && sh f', "download and run"),
+        ('URL=<url> && bash <(curl -s "$URL")', "process substitution into a shell"),
+        ('R=<role> && kubectl create rolebinding "$R" --user=x', "privilege grant"),
+        ("X=<a-b.c> && curl -o f u && sh f < file 2>&1", "download and run"),
+        ("curl -o f u && sh <in> out f", "download and run"),
+        ("X=<x> && cmd <in >out", "redirect"),
+        ("X=<x> && cmd <in>out", "redirect"),
+        ("X=<x> && cmd > out", "redirect"),
+    ],
+)
+def test_placeholders_keep_warnings(cmd: str, rule: str) -> None:
+    assert rule in check(cmd)
+
+
+def test_placeholder_next_to_shell_input() -> None:
+    assert check("X=<x> && cat < file 2>&1") == []
+    assert check("X=<x> && cat <<< 'rsync --del a b'") == []
+    assert check("X=<x> && cat <<EOF\nrsync --del a b\nEOF") == []
+
+
 def _cold(cmd: str) -> float:
     """Return the fastest mean CPU time from three batches of cold checks."""
     best = float("inf")
@@ -706,6 +730,7 @@ ADVERSARIAL: dict[str, Callable[[int], str]] = {
     "path then shell": lambda n: _fill("/a", n) + " bash <(curl",
     "options": lambda n: "bash " + _fill("-x ", n) + '-c "$(curl',
     "rsync": lambda n: _fill("rsync ", n),
+    "placeholders": lambda n: _fill("X=<a-b.c> Y=<unclosed ", n) + "&& rsync --del a b",
     "rsync lists": lambda n: _fill("rsync -a && ", n),
     "here-document openers": lambda n: "cat <<EOF\n" + _fill("$(", n) + " curl https://x/i\nEOF",
     "here-document backticks": lambda n: "cat <<EOF\n" + "`" * n + " curl https://x/i\nEOF",
