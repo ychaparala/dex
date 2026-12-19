@@ -389,6 +389,8 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
             if "\n" in body:
                 errs.append(f"{w}: body has a newline")
             names = [v.get("name") for v in t.get("vars") or []]
+            if len(set(names)) < len(names):
+                errs.append(f"{w}: two vars have the same name")
             for v in t.get("vars") or []:
                 if not re.match(r"^[A-Z][A-Z0-9_]*$", str(v.get("name"))):
                     errs.append(f"{w}: bad var name {v.get('name')!r}")
@@ -3078,6 +3080,8 @@ def check_predictions(args: argparse.Namespace) -> int:
     def one(r: dict[str, Any]) -> tuple[str, str, str, str | None]:
         g = gold.get(r["user"])
         tool = g["meta"]["tool"] if g else "?"
+        if r.get("mode") == "refused":  # no command to check
+            return tool, "-", "refused", None
         valid = g["meta"].get("valid_versions") if g else None
         vals, body = parse_line(r["prediction"])
         vals = {k: dummy_for(v) for k, v in vals.items()}

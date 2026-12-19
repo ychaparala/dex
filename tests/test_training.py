@@ -3325,6 +3325,23 @@ def test_check_predictions_reports_unset_variables(
     assert f"UNSET psql $PG_URI\n       {answer}" in out
 
 
+def test_check_predictions_counts_a_refusal_apart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A refusal has no command to check; a blank without a mode still reads as bash-only."""
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    rows = [{"user": "a", "prediction": "ls"}, {"user": "b", "prediction": ""}]
+    path = tmp_path / "p.jsonl"
+    for extra, counted in (({}, "bash-only=2"), ({"mode": "refused"}, "bash-only=1, refused=1")):
+        rows[1] |= extra
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        assert nl2sh.check_predictions(argparse.Namespace(predictions=path)) == 0
+        out = capsys.readouterr().out
+        assert "bash syntax fail=0.000 [0.000, 0.658] (0/2)" in out
+        assert "checked by a CLI or jq parser: 0/2\n" in out
+        assert f"  not parser-checked: {counted}\n" in out
+
+
 def test_score_fails_the_release_gates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -4241,6 +4258,14 @@ def test_sample_order_does_not_change_the_table(shipped: Any) -> None:
             for v in t.get("vars") or []:
                 v["samples"] = list(reversed(v.get("samples") or []))
     assert nl2sh.template_table(tools)[0] == shipped
+
+
+def test_lint_flags_two_variables_with_one_name() -> None:
+    tools = nl2sh.load_tools({"kafka"})
+    template = next(t for t in tools["kafka"]["templates"] if t["id"] == "kafka.topics.describe")
+    assert not [e for e in nl2sh.lint(tools) if "same name" in e]
+    template["vars"].append(dict(template["vars"][0]))
+    assert [e for e in nl2sh.lint(tools) if "two vars have the same name" in e]
 
 
 def test_lint_takes_only_known_slot_kinds() -> None:
