@@ -399,7 +399,7 @@ templates:
       - the search term has spaces and breaks the url
     vars:
       - {name: URL, default: <url>, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
-      - {name: QUERY, default: <query>, samples: [orders 2026, customer churn]}
+      - {name: QUERY, default: <query>, samples: [orders 2026, customer churn], kind: shell}  # curl encodes it
     body: curl -sS -G "$URL" --data-urlencode "q=$QUERY"
     destructive: false
     source: "local: curl --help all"

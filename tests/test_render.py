@@ -21,7 +21,7 @@ TABLE: Table = {
     "t.version": ([], "t --version"),
     "t.copy": ([slot("SRC"), slot("DEST")], 't cp "$SRC" "$DEST"'),
     "t.note": ([slot("NOTE", default="")], 't note "$NOTE"'),
-    "t.note.sql": ([slot("NOTE", "sql", "")], "t -c \"select '$NOTE'\""),
+    "t.note.sql": ([slot("NOTE", "name", "")], "t -c \"select '$NOTE'\""),
     "t.rm": ([slot("DIR")], 'rm -rf "$DIR"'),
     **{f"t.{kind}": ([slot("V", kind)], f't {kind} "$V"') for kind in KINDS},
 }
@@ -45,6 +45,7 @@ TABLE: Table = {
         ("!df -h /", (None, "df -h /")),
         ("!@t.version []", (None, "@t.version []")),
         ("!! -f x", (None, "! -f x")),
+        ("!df -h / \n", (None, "df -h /")),
     ],
 )
 def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
@@ -65,7 +66,7 @@ def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
         ("@unknown FILE=x && rm -rf /", "id is unknown"),
         ('@T.COPY ["a","b"]', "id is unknown"),
         ('@t.copy["a","b"]', "id is unknown"),
-        ('@t.copy\t["a","b"]', "one line of plain text"),
+        ('@t.copy\t["a","b"]', "one line of readable text"),
         ("@t.copy", "one JSON array"),
         ('@t.copy ["a","b"', "one JSON array"),
         ('@t.copy ["a","b"] && rm -rf /', "one JSON array"),
@@ -75,10 +76,16 @@ def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
         ('@t.copy {"SRC":"a","DEST":"b"}', "one JSON array"),
         ('@t.copy "ab"', "one JSON array"),
         ("@t.copy NaN", "one JSON array"),
-        ('@t.copy ["a","b"]\nrm -rf /', "one line of plain text"),
-        ('@t.copy ["a",\n"b"]', "one line of plain text"),
-        ('@t.copy ["a","b\x00"]', "one line of plain text"),
-        ('@t.copy ["a","b\ud800"]', "one line of plain text"),
+        ('@t.copy ["a","b"]\nrm -rf /', "one line of readable text"),
+        ('@t.copy ["a",\n"b"]', "one line of readable text"),
+        ('@t.copy ["a","b\x00"]', "one line of readable text"),
+        ('@t.copy ["a","b\ud800"]', "one line of readable text"),
+        ("@t.version []\x1c", "one line of readable text"),
+        ("@t.version []\u2028", "one line of readable text"),
+        ("!a\nb", "one line of readable text"),
+        ("!a\x1c", "one line of readable text"),
+        ("!a \ud800", "one line of readable text"),
+        ("!a\u200bb", "one line of readable text"),
         ("@t.copy []", "takes 2 values, not 0"),
         ('@t.copy ["a"]', "takes 2 values, not 1"),
         ('@t.copy ["a","b","c"]', "takes 2 values, not 3"),
@@ -88,10 +95,11 @@ def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
         ('@t.copy ["a",["b"]]', "DEST isn't a string"),
         ('@t.copy ["a",""]', "DEST is empty"),
         *(
-            (f'@t.copy ["a","b{escape}"]', "DEST holds control characters")
+            (f'@t.copy ["a","b{escape}"]', "DEST holds unreadable characters")
             for escape in (
                 *("\\n", "\\r", "\\t", "\\u0000", "\\u001b[2J", "\\u007f", "\\u0085", "\\u2028"),
                 *("\\ud800", "\\udc00", "\\ude00\\ud83d", "\\ud83d\\ud83d\\ude00", "\\u202e"),
+                *("\\u200b", "\\u200d", "\\u2060", "\\u2066", "\\ufeff", "\\udb40\\udc41"),
             )
         ),
     ],
@@ -110,7 +118,9 @@ def test_refused(answer: str, reason: str) -> None:
         "@t.copy [" + "9" * 100_000 + ',"b"]',
         '@t.copy ["' + "\\" * 1_000_001 + '"]',
         "@" + "x" * 1_000_000,
-        '@t.sql ["' + "$" * 1_000_000 + '$("]',
+        '@t.name ["' + "$" * 1_000_000 + '$("]',
+        '@t.query ["select ' + "; " * 500_000 + '!"]',
+        '@t.query ["select ' + "'a'" * 300_000 + "'\"]",
     ],
 )
 def test_huge_or_deep_answers_are_refused(answer: str) -> None:
@@ -124,29 +134,67 @@ def test_a_cut_off_answer_is_refused(answer: str) -> None:
         render(answer, TABLE, truncated=True)
 
 
-SPLICED = ["a' or 1=1", 'a"b', "a;b", "a`id`", "$(id)", "a\\"]
+CODE = [
+    "a b",
+    "a,b",
+    "a;b",
+    "a|b",
+    "a`id`",
+    "$(id)",
+    "a'b",
+    'a"b',
+    "a\\",
+    "a=b",
+    "a#b",
+    "a--",
+]
 
 
 @pytest.mark.parametrize(
     ("kind", "good", "bad"),
     [
-        ("shell", ["a b", *SPLICED], []),
-        ("sql", ["orders/2025-*.csv", "a > 1", "s3://<bucket>/<key>", "é"], SPLICED),
-        ("jq", [".a.b", "user#42", "$v"], SPLICED),
-        ("glob", ["exports/*.csv", "a b"], SPLICED),
+        ("shell", ["{} .*", "~", "#a", "!a", "(a|b)", *CODE], ["-x", "--help", "!", "("]),
+        (
+            "name",
+            ["orders/2025.csv", "s3://<bucket>/<key>", "a@b", "1-2"],
+            ["*", "a/*", "-x", "é", *CODE],
+        ),
+        ("glob", ["exports/**/a-*.csv"], ["--help *.csv", "-*", "a --*", *CODE]),
+        ("jq", [".a.b-c[0].d[]"], [".a | env", ".a = 0", "..", "[.x]", "x]", "a/b", "-a", *CODE]),
+        ("string", ["user#42", "select f('a', b)", "-x"], ['a"b', "a\\", "\\(.a)"]),
         (
             "number",
-            ["20", "-1", "0.5"],
-            ["1 -- x", "1e3", "\u0661", "20; drop table t", "s3://<n>"],
+            ["20", "0.5"],
+            ["-1", "1 -- x", "1e3", "\u0661", "20; drop table t", "s3://<n>"],
         ),
-        ("unquoted", ["data-prod", "arn:aws:iam::1:role/x"], ["a b", "*", "~", "$X", *SPLICED]),
+        (
+            "query",
+            [
+                *("select 1; drop table t", "show tables;", "(select 1)", "VACUUM"),
+                *(
+                    "select '.a; .b', \"!\" -- x",
+                    "select '\\\\d', 'it''s'",
+                    "select * from {{ ref('a') }}",
+                ),
+            ],
+            [
+                *(".shell id", " .shell id", "\\! id", "!system id", "SYSTEM id", "source a.sql"),
+                *(
+                    "select 1 \\! id",
+                    "select 1; .shell id",
+                    "select 1; !id",
+                    "select 1; ;system id",
+                ),
+                *("select 'a", "file://x", "-x", "| id", "dfs -rm x", "select '' \\! 'id'"),
+            ],
+        ),
     ],
 )
 def test_slot_kinds(kind: str, good: list[str], bad: list[str]) -> None:
-    for value in [*good, "<value>"]:
+    for value in [*good, "<a-value>"]:
         assert render(f"@t.{kind} {json.dumps([value])}", TABLE)[0] == f"t.{kind}", value
     for value in bad:
-        with pytest.raises(RefusedError, match=f"V isn't safe as {kind}"):
+        with pytest.raises(RefusedError, match=f"V isn't a safe {kind}"):
             render(f"@t.{kind} {json.dumps([value])}", TABLE)
 
 

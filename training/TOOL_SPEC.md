@@ -62,8 +62,9 @@ templates:
   snowflake_connection, kafka_bootstrap, k8s_namespace, k8s_context, gcp_project, dbt_target,
   airflow_dag. Tag every var that a source's fact fills: an untagged PROFILE, REGION, CONN, BOOTSTRAP, NAMESPACE,
   CONTEXT, PROJECT, TARGET or DAG_ID still keeps that source's background lines off the template. Use at most 4
-  vars per template. `kind` overrides how the body uses the value (shell, sql, jq, glob, number or unquoted), which
-  decides what a structured answer may put there; `nl2sh.py table` derives it, so set it only where that is wrong.
+  vars per template. `kind` overrides how the body uses the value, which decides what a structured answer may put there:
+  shell (a whole argument), query (a whole SQL argument), name (inside a longer word), glob, jq (a path), string (a
+  whole `\"$VAR\"`) or number. `nl2sh.py table` derives it, so set it only where that is wrong.
 - body: one line of valid bash; no assignments (the generator writes `VAR1=... VAR2=... && body`). Fixed values stay
   inline. Pipes welcome where natural (| jq, | head, | less -S, | column -t, | sort | uniq -c, xargs) — about a quarter
   of templates. No sudo except package installs that need it.

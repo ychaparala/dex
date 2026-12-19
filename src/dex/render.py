@@ -18,21 +18,35 @@ import re
 
 PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
 SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
-# Control characters, the line breaks str.splitlines also honours, text-direction overrides (the
-# line would read differently from what runs) and lone surrogates (they can't be printed).
-_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
-# A value spliced into another language's source can't close a string, end a statement, start a
-# substitution or escape the character after it.
-_SPLICED = re.compile(r"""(?!.*\$\()[^'"`;\\]*""")
+# Control characters, line breaks, lone surrogates (they can't be printed) and characters that are
+# invisible or turn the text around, so the line would read differently from what runs.
+_UNREADABLE = re.compile(
+    "[\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff"
+    "\ud800-\udfff\U000e0000-\U000e007f]"
+)
+_PLACEHOLDER = "<[a-z0-9]+(?:-[a-z0-9]+)*>"
+# What a SQL client runs itself where a statement starts: `.shell`, `!system`, `source x`.
+_CLIENT = r"\s*(?:[.!]|(?i:system|source|tee|pager|edit|delimiter|dfs)\b)"
 # How a template's body uses a variable -> what its value may look like besides a <placeholder>.
-# shell: quoted whole, so any text. jq also covers JSON and other bracketed arguments.
-KINDS: dict[str, re.Pattern[str] | None] = {
-    "shell": None,
-    "sql": _SPLICED,
-    "jq": _SPLICED,
-    "glob": _SPLICED,
-    "number": re.compile(r"-?[0-9]+(?:\.[0-9]+)?"),
-    "unquoted": SAFE,
+# A value inside a longer word (SQL, a URL, AWS shorthand) is a plain name, path or number unless
+# the training data needs more. No kind takes a leading - : the command would read an option.
+KINDS = {
+    # a whole argument: any text but an option, or find's lone ! and (
+    "shell": re.compile(r"(?!-|[!(]$).+"),
+    # a whole argument that is a SQL query: any statements, but no client command. A backslash,
+    # which starts one in mysql and psql, only inside quotes.
+    "query": re.compile(
+        rf"(?!{_CLIENT})[(\s]*[A-Za-z]+(?=[\s(;*]|$)"
+        rf"""(?:[^'"\\;]|;(?!{_CLIENT})|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")*"""
+    ),
+    "name": re.compile(rf"(?!-|.*--)(?:{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~-])+"),
+    # a name with * in it
+    "glob": re.compile(rf"(?!-|.*--)(?:{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~*-])+"),
+    # a jq or yq path: .spec.containers[0].image
+    "jq": re.compile(rf"(?!-|.*--|.*\.\.)(?:{_PLACEHOLDER}|[A-Za-z0-9_.-]|\[[0-9]*\])+"),
+    # all of a double-quoted JSON, jq or yq string
+    "string": re.compile(r'[^"\\]+'),
+    "number": re.compile(r"[0-9]+(?:\.[0-9]+)?"),
 }
 
 # Template id -> its variables ({"name", "default", "kind"} each, in head order) and its body.
@@ -78,15 +92,14 @@ def _check(var: dict[str, str], value: object) -> str:
     name, kind = var["name"], var["kind"]
     if not isinstance(value, str):
         raise RefusedError(f"the value of {name} isn't a string")
-    if _CONTROL.search(value):
-        raise RefusedError(f"the value of {name} holds control characters")
+    if _UNREADABLE.search(value):
+        raise RefusedError(f"the value of {name} holds unreadable characters")
     if not value:
         if var["default"]:
             raise RefusedError(f"the value of {name} is empty")
         return value
-    pattern = KINDS[kind]
-    if pattern and not pattern.fullmatch(value) and not PLACEHOLDER.fullmatch(value):
-        raise RefusedError(f"the value of {name} isn't safe as {kind}")
+    if not KINDS[kind].fullmatch(value) and not re.fullmatch(_PLACEHOLDER, value):
+        raise RefusedError(f"the value of {name} isn't a safe {kind}")
     return value
 
 
@@ -99,24 +112,24 @@ def render(text: str, table: Table, *, truncated: bool = False) -> tuple[str | N
         truncated: Whether generation stopped at the token limit.
 
     Returns:
-        The template's id and the line written from it, or None and the text after ``!``, which
-        is as unchecked as any free-text answer and still has to go through :func:`dex.parse.parse`.
+        The template's id and the line written from it, or None and the text after ``!``: one
+        readable line, but still to be checked by :func:`dex.parse.parse` like any free text.
 
     Raises:
         RefusedError: The answer was cut off, has no tag, or doesn't fit its form exactly.
     """
     if truncated:
         raise RefusedError("the answer was cut off")
+    text = text.rstrip(" \n")
+    if _UNREADABLE.search(text):
+        raise RefusedError("the answer isn't one line of readable text")
+    if not text.startswith(("@", "!")):
+        raise RefusedError("the answer has no @ or ! tag")
     if text.startswith("!"):
         if not text[1:].strip():
             raise RefusedError("the answer holds no command")
         return None, text[1:]
-    if not text.startswith("@"):
-        raise RefusedError("the answer has no @ or ! tag")
-    line = text[1:].rstrip()
-    if _CONTROL.search(line):
-        raise RefusedError("the answer isn't one line of plain text")
-    template_id, _, rest = line.partition(" ")
+    template_id, _, rest = text[1:].partition(" ")
     if template_id not in table:
         raise RefusedError("the template id is unknown")
     try:

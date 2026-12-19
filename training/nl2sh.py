@@ -57,7 +57,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from dex import context, prompt
-from dex.parse import ParseError, parse, unset_references
+from dex.parse import ParseError, parse, references, unset_references
 from dex.render import KINDS, PLACEHOLDER, SAFE, RefusedError, Table, assemble, quote, render
 
 try:
@@ -3538,23 +3538,20 @@ def write_bodies(_args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ structured answers
-# One shell word of a body, and the quoted and bare pieces of a word. $(...) inside double quotes isn't tracked, so a
-# variable quoted in there reads as bare and gets the strictest kind.
+# One shell word of a body. $(...) inside double quotes isn't tracked, so a variable quoted in there reads as part of a
+# longer word and gets the strict kind.
 _BODY_WORD = re.compile(r"""(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\])+""")
-_WORD_PIECE = re.compile(r"""\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\]+""")
-_PLAIN_TEXT = re.compile(r"[A-Za-z0-9_./:@%+,=?&#-]*")  # a path, URL or option around a value, not source code
 
 
 def slot_kind(v: dict[str, Any], body: str) -> str:
-    """How the body uses a variable (render.KINDS): the config's `kind`, else the strictest use found. Text around a
-    value that isn't plainly a path, URL or option counts as source code.
+    """How the body uses a variable (render.KINDS): the config's `kind`, else the strictest use found.
 
-    shortcut: a value spliced into `sh -c "..."` would count as sql; give nested shells a kind before adding one."""
+    shortcut: the code in `sh -c "$CMD"` would count as shell; give nested shells a kind before adding one."""
     if v.get("kind"):
         return str(v["kind"])
+    name = v["name"]
     values = [x for x in map(str, [v["default"], *(v.get("samples") or [])]) if not PLACEHOLDER.match(x)]
-    number = KINDS["number"]
-    if number and values and all(map(number.fullmatch, values)):
+    if values and all(map(KINDS["number"].fullmatch, values)):
         return "number"
     found, command, starts = set(), "", True
     for word in _BODY_WORD.findall(body):
@@ -3563,34 +3560,30 @@ def slot_kind(v: dict[str, Any], body: str) -> str:
             continue
         if starts:
             command, starts = word, False
-        around = VAR_REF.sub("", word).replace('"', "")
-        for piece in _WORD_PIECE.findall(word):
-            if piece[0] in "\\'" or v["name"] not in VAR_REF.findall(piece):
-                continue
-            if piece[0] != '"':
-                found.add("glob" if any("*" in x for x in values) else "unquoted")
-            elif not around:
-                found.add("shell")
-            elif command in ("jq", "yq") or re.search(r'[\[{]', around):
-                found.add("jq")
-            else:
-                found.add("shell" if _PLAIN_TEXT.fullmatch(around) else "sql")
-    return next(kind for kind in ("unquoted", "glob", "jq", "sql", "shell") if kind in found)
+        if name not in references(word):
+            continue
+        if word == f'"${name}"':
+            found.add("query" if name in ("QUERY", "SQL") else "shell")
+        elif name not in references(word.replace(f'\\"${name}\\"', "")):
+            found.add("string")
+        elif any("*" in x for x in values):
+            found.add("glob")
+        else:
+            found.add("jq" if command in ("jq", "yq") else "name")
+    return next(kind for kind in ("name", "jq", "glob", "string", "query", "shell") if kind in found)
 
 
 def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
     """The templates a structured answer can name, and every reason the table can't ship."""
     table: Table = {}
-    errs = []
+    ids = Counter(t["id"] for cfg in tools.values() for t in cfg.get("templates") or [])
+    errs = [f"duplicate template id {tid}" for tid, n in ids.items() if n > 1]
     by_body: dict[str, str] = {}
     for cfg in tools.values():
         for t in cfg.get("templates") or []:
             if t.get("structured") is False:
                 continue
             tid, body = t["id"], t["body"]
-            if tid in table:
-                errs.append(f"duplicate template id {tid}")
-                continue
             table[tid] = ([{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, body)}
                            for v in t.get("vars") or []], body)
             first = by_body.setdefault(body, tid)
@@ -3613,7 +3606,7 @@ def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter
     stored = [PARTS / f"{name}.jsonl" for name in tools] + [DATA / "eval-pins.jsonl", DATA / "eval-heldout-pins.jsonl"]
     for row in (json.loads(line) for path in stored if path.exists() for line in path.read_text().splitlines()):
         tid, values, cmd = row["template_id"], row["values"], row["cmd"]
-        if tid in free:
+        if tid in free and tid not in table:
             counts["free text"] += 1
             continue
         counts["stored"] += 1
@@ -3636,7 +3629,7 @@ def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter
         for line in (DATA / name).read_text().splitlines():
             row = json.loads(line)
             tid, cmd = row["meta"]["template_id"], row["messages"][2]["content"]
-            if tid not in free:
+            if tid in table or tid not in free:
                 counts["split"] += 1
                 if (tid, cmd) not in rebuilt:
                     misses[f"{name}: {tid}: no stored row rebuilds it: {cmd}"] += 1

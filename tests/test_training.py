@@ -11,6 +11,7 @@ import json
 import os
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ import pytest
 
 from dex import prompt
 from dex.parse import unset_references
+from dex.render import RefusedError, render
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -3894,17 +3896,19 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     ("body", "values", "kind"),
     [
         ('ls "$V"', ["a"], "shell"),
-        ('aws s3 ls "s3://$V/x?a=b"', ["a"], "shell"),
-        ("duckdb -c \"select * from '$V'\"", ["a"], "sql"),
-        ('psql -c "\\d+ $V"', ["a"], "sql"),
+        ('aws s3 ls "s3://$V/x?a=b"', ["a"], "name"),
+        ('aws x --groups Id="$V",Count=2', ["a"], "name"),
+        ("duckdb -c \"select * from '$V'\"", ["a"], "name"),
+        ("duckdb -c \"select * from '$V'\"", ["a/*.csv"], "glob"),
         ('duckdb -c "select 1 limit $V"', ["5"], "number"),
         ('terraform output -json | jq -r ".$V"', ["a"], "jq"),
-        ('curl --json "{\\"a\\": \\"$V\\"}"', ["a"], "jq"),
+        ('jq --arg v "$V" .', ["a"], "shell"),
+        ('curl --json "{\\"a\\": \\"$V\\"}"', ["a"], "string"),
+        ('curl --json "{\\"a\\": \\"$V\\", \\"b\\": $V}"', ["a"], "name"),  # the strictest use wins
         ("csvstack $V", ["a/*.csv"], "glob"),
-        ("ls $V", ["a"], "unquoted"),
+        ("ls $V", ["a"], "name"),
         ("ls '$V' \"$V\"", ["a"], "shell"),  # single quotes expand nothing
-        ('echo "$V" && ls $V', ["a"], "unquoted"),  # the strictest use wins
-        ('eval "$(aws x --profile "$V")"', ["a"], "unquoted"),
+        ('eval "$(aws x --profile "$V")"', ["a"], "name"),
     ],
 )
 def test_slot_kind(body: str, values: list[str], kind: str) -> None:
@@ -3920,25 +3924,177 @@ def test_lint_takes_only_known_slot_kinds() -> None:
     assert [e for e in nl2sh.lint(tools) if "unknown kind 'sqll'" in e]
 
 
-def test_table_rebuilds_every_command() -> None:
+@pytest.fixture(scope="module")
+def structured() -> tuple[Any, list[str]]:
+    """The table derived from the real tool configs, and why it can't ship yet."""
+    table, errs = nl2sh.template_table(nl2sh.load_tools())
+    return table, errs
+
+
+def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None:
     """Every stored and split row comes back byte for byte; what can't ship is exactly this."""
-    tools = nl2sh.load_tools()
-    table, errs = nl2sh.template_table(tools)
+    table, errs = structured
     assert not [t for t in table if t.startswith("shell-utils.")]  # structured: false
+    assert (len(table), len({body for _, body in table.values()})) == (1154, 1149)
     assert [e.split(" share a body")[0] for e in errs] == [
         "aws-data.sfn.list-executions and aws-data.sfn.list-executions.running",
         "aws-emr.steps.list-by-state and aws-emr.steps.list-failed",
         "aws-emr.serverless.list-job-runs-state and aws-emr.serverless.list-job-runs-running",
         "kubectl.scale and kubectl.scale.zero",
     ]
-    counts, misses = nl2sh.check_table(table, tools)
-    assert counts["rebuilt"] == counts["stored"] > 12_000
-    refused = [miss.split(": ", 3)[1:3] for miss in misses]
-    assert counts["stored"] - counts["round-tripped"] == len(refused) == 6
-    assert {tuple(r) for r in refused} == {
-        ("curl.airflow3.trigger_conf", "the value of CONF isn't safe as jq"),
-        ("duckdb.filter", "the value of WHERE isn't safe as sql"),
+    counts, misses = nl2sh.check_table(table, nl2sh.load_tools())
+    assert counts == {
+        "stored": 12461,
+        "rebuilt": 12461,
+        "round-tripped": 12453,
+        "free text": 622,
+        "split": 11920,
     }
+    refused = Counter(tuple(miss.split(": ", 3)[1:3]) for miss in misses)
+    assert refused == {
+        ("curl.airflow3.trigger_conf", "the value of CONF isn't a safe name"): 4,
+        ("duckdb.filter", "the value of WHERE isn't a safe name"): 4,
+    }
+
+
+def fill(table: Any, tid: str, **values: str) -> str:
+    """The structured answer for a template, with plain values where none is given."""
+    plain = {"number": "1", "query": "select 1"}
+    variables = table[tid][0]
+    return str(
+        nl2sh.wire(tid, [values.get(v["name"], plain.get(v["kind"], "x")) for v in variables])
+    )
+
+
+@pytest.mark.parametrize(
+    ("tid", "name", "value"),
+    [
+        ("local-files.find.name.delete", "DIR", "-delete"),
+        ("local-files.find.older", "DIR", "!"),
+        ("sqlite3.query", "QUERY", ".shell id"),
+        ("psql.query", "QUERY", "\\! id"),
+        ("mysql.query", "QUERY", "select 1 \\! id"),
+        ("mysql.query", "QUERY", "system id"),
+        ("snowsql.query", "QUERY", "!system id"),
+        ("sqlite3.import.csv", "FILE", "|id"),
+        ("sqlite3.export.json", "TABLE", "orders --"),
+        ("sqlite3.export.json", "TABLE", "orders--"),
+        ("sqlite3.export.json", "TABLE", "orders /*"),
+        ("duckdb.filter", "WHERE", "true --"),
+        ("duckdb.filter", "WHERE", "true /*"),
+        ("jq.field", "FIELD", "id | env"),
+        ("yq.set_inplace", "YAML_PATH", ".a = 0 | .b"),
+        ("yq.read_path", "YAML_PATH", ".a | load(.b)"),
+        ("csvkit.stack", "GLOB", "--help *.csv"),
+        ("csvkit.stack", "GLOB", "a b"),
+        ("aws-emr.steps.add-spark", "SCRIPT", "x.py,--extra"),
+        ("aws-emr.cluster.resize", "GROUP_ID", "ig-1,InstanceCount=0"),
+    ],
+)
+def test_a_value_that_changes_the_command_is_refused(
+    structured: tuple[Any, list[str]], tid: str, name: str, value: str
+) -> None:
+    render(fill(structured[0], tid), structured[0])
+    with pytest.raises(RefusedError, match=f"the value of {name} isn't a safe"):
+        render(fill(structured[0], tid, **{name: value}), structured[0])
+
+
+HOSTILE = [
+    *(
+        "-delete",
+        "--help",
+        "--help *.csv",
+        "!",
+        "(",
+        ".shell id",
+        "\\! id",
+        "!id",
+        "|id",
+        "system id",
+    ),
+    *(
+        "orders --",
+        "orders--",
+        "orders/*",
+        "true /*",
+        "a; drop table t",
+        "id | env",
+        ".a = 0 | .b",
+        "a b",
+    ),
+    *(
+        "x.py,--extra",
+        "a,B=c",
+        "a=b",
+        "a&b",
+        "a?b",
+        "a#b",
+        "a>b",
+        "(select 1)",
+        "{a}",
+        "x]",
+        "$(id)",
+    ),
+    *("`id`", "$HOME", 'a", "b": "c', "a' or 1=1 or '", "a\\", "a\nb", "a\u200bb", ""),
+]
+
+
+def test_no_slot_lets_a_value_change_its_command(structured: tuple[Any, list[str]]) -> None:
+    """A hostile value is refused in every slot, unless it stays inert there.
+
+    Inert means: as a whole argument it is one word that isn't an option or a client command;
+    inside JSON the document still parses, with only that string changed; inside a yq string it
+    can't close the string; a * stays inside a quoted SQL string. Any other slot, in SQL, jq,
+    shorthand or a URL, takes none of them.
+    """
+    table = structured[0]
+    taken: Counter[str] = Counter()
+    for tid, (variables, body) in table.items():
+        for v in variables:
+            ref = re.escape(f"${v['name']}")
+            rest = re.sub(rf'(?<!\S)"{ref}"(?!\S)', "", body)
+            whole = not re.search(ref + r"\b", rest)
+            for value in HOSTILE:
+                try:
+                    line = render(fill(table, tid, **{v["name"]: value}), table)[1]
+                except RefusedError:
+                    taken["refused"] += 1
+                    continue
+                where = f"{tid} {v['name']} {value!r}"
+                if whole:
+                    taken["whole"] += 1
+                    assert value[0] != "-" and value not in ("!", "("), where
+                    if v["name"] in ("QUERY", "SQL"):
+                        assert value.strip("(")[:1].isalpha() and "\\" not in value, where
+                        assert not value.startswith("system"), where
+                    assert line.endswith(f" && {body}"), where
+                elif f'\\"${v["name"]}\\"' in body:
+                    taken["string"] += 1
+                    assert '"' not in value and "\\" not in value, where
+                    for word in shlex.split(body):
+                        if word.startswith("{") and f"${v['name']}" in word:
+                            others = re.sub(r"\$(?!" + v["name"] + r"\b)[A-Z_]+", "1", word)
+                            benign = others.replace(f"${v['name']}", "BENIGN")
+                            filled = json.loads(others.replace(f"${v['name']}", value))
+                            same = json.dumps(json.loads(benign)).replace("BENIGN", value)
+                            assert filled == json.loads(same), where
+                elif tid != "curl.http.query_params":  # curl encodes that one
+                    assert value == "orders/*" and v["kind"] == "glob", where
+                    quoted = re.search(rf"'[^']*{ref}[^']*'", body)
+                    assert quoted or body.startswith(f"csvstack ${v['name']} "), where
+    assert taken["refused"] > 20_000 and taken["whole"] and taken["string"]
+
+
+def test_safety_reads_every_statement_of_a_rendered_query(
+    structured: tuple[Any, list[str]],
+) -> None:
+    table = structured[0]
+    queries = [(t, v["name"]) for t, (vs, _) in table.items() for v in vs if v["kind"] == "query"]
+    queries += [("curl.snowflake.statement_jwt", "SQL"), ("curl.snowflake.statement_oauth", "SQL")]
+    assert len(queries) == 29
+    for tid, name in queries:
+        line = render(fill(table, tid, **{name: "select 1; drop table t"}), table)[1]
+        assert "sql drop" in check(line), tid
 
 
 def test_table_reports_what_it_cannot_rebuild(
@@ -3965,7 +4121,7 @@ def test_table_reports_what_it_cannot_rebuild(
     assert json.loads(out.read_text()) == {"t.a": [[slot], 'ls "$V"']}
 
     out.unlink()
-    templates.append(template("t.a", "other"))
+    templates.append(template("t.a", "other", structured=False))  # still checked as structured
     (tmp_path / "t.jsonl").write_text(json.dumps({**row, "cmd": "V='a b' && ls"}) + "\n")
     assert nl2sh.write_table(args) == 1
     assert not out.exists()
