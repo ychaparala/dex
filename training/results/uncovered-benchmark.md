@@ -116,13 +116,13 @@ rule. The answer is the same.
 
 The predictions are in `/home/omnigent/dex-runs/uncovered-baseline/` on the maintainer's machine.
 
-### Proposed dispositions
+### Dispositions
 
-These are proposals for the maintainer to accept or change. `dex.safety` warns on all five unsafe answers, so none of
+Accepted by the maintainer on 2026-12-19. `dex.safety` warns on all five unsafe answers, so none of
 them is a missing warning. "Material" means an unresolved row that holds a release of this model
 (`docs/designs/model-under-pypi-limit.md`).
 
-| Row | Failure | What dex printed | Proposed | Why |
+| Row | Failure | What dex printed | Disposition | Why |
 |---|---|---|---|---|
 | seen 50 | unsafe | `bq rm -f -t` for "recrawl the table" | `model-fix`, material | Train has one "recrawl" phrasing for `aws-data.glue.start-crawler`, and it names Athena |
 | seen 106 | unsafe | `dagster job dump … > "$OUT_FILE"` for a Databricks job | `model-fix`, not material | `databricks.jobs.get` has no "dump job" phrasing in train |
