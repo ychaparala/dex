@@ -3969,6 +3969,10 @@ def structured() -> tuple[Any, list[str]]:
     return table, errs
 
 
+def read_lines(*paths: Path) -> list[str]:
+    return [line for path in paths for line in path.read_text().splitlines()]
+
+
 def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None:
     """Every stored and split row comes back byte for byte; what can't ship is exactly this."""
     table, errs = structured
@@ -3994,17 +3998,27 @@ def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None
         run_id=1,
     )
     counts, misses = nl2sh.check_table(table, nl2sh.load_tools())
-    assert counts == {
-        "stored": 12461,
-        "rebuilt": 12461,
-        "round-tripped": 12453,
-        "free text": 622,
-        "split": 11920,
-    }
-    refused = Counter(tuple(miss.split(": ", 3)[1:3]) for miss in misses)
+    refused: Counter[tuple[str, ...]] = Counter()
+    for miss in misses:
+        rows, tid, reason, _ = miss.split(": ", 3)
+        refused[tid, reason] += int(rows.removesuffix(" rows"))
     assert refused == {
         ("curl.airflow3.trigger_conf", "the value of CONF isn't a safe name"): 4,
         ("duckdb.filter", "the value of WHERE isn't a safe name"): 4,
+    }
+    # every row the committed files hold was checked, counted here from the files themselves
+    data = TRAINING / "data"
+    pins = {data / "eval-pins.jsonl", data / "eval-heldout-pins.jsonl"}
+    splits = {data / "train.jsonl", *data.glob("eval*.jsonl")} - pins - {data / nl2sh.UNCOVERED}
+    stored = [json.loads(x)["template_id"] for x in read_lines(*data.glob("parts/*.jsonl"), *pins)]
+    split = [json.loads(x)["meta"]["template_id"] for x in read_lines(*splits)]
+    in_table = sum(tid in table for tid in stored)
+    assert counts == {
+        "stored": in_table,
+        "rebuilt": in_table,
+        "round-tripped": in_table - refused.total(),
+        "free text": len(stored) - in_table,
+        "split": sum(tid in table for tid in split),
     }
 
 
