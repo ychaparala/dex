@@ -518,7 +518,7 @@ request changes.
 The reviewer's alternative, a tagged hybrid with JSON values and a trained free-text exit judged on an uncovered
 benchmark, is now the design; keeping the current format is the shipping fallback.
 
-## Review of macos-sed-hint
+## Review of the macOS hint (now keep-the-file-defaults)
 
 A reviewer with a fresh context read only the first draft (`macos-command-hint.md`, covering `sed`, `free` and `ps`),
 `AGENTS.md`, `install.py`, `cli.py`, `parse.py`, `shell-utils.yaml` and `TOOL_SPEC.md`, at 79dd8f6. Verdict: request
@@ -534,4 +534,6 @@ changes.
 | MH6 | Rules 6 and 10 weren't covered, and rule 10 doesn't rule out a rewrite. | Fixed: both are covered and tested, and the rewrite alternative is argued on risk. |
 | MH7 | Some counts and claims couldn't be checked from the files the reviewer read. | Fixed: the shipped-model claim names its source, and "dex says nothing" is now "no hint about macOS differences". The row counts come from `train.jsonl`. |
 
-The reviewer's alternative, a hint for the trained `sed -i` form only, is now the design.
+The reviewer's alternative, a hint for the trained `sed -i` form only, became the design. The maintainer then chose a
+default that keeps the file (`sed -i.bak`, `gunzip -k`) over any hint or warning, and the note was rewritten as
+`keep-the-file-defaults.md`.

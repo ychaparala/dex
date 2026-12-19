@@ -13,7 +13,8 @@ however well it is coded, and only the maintainer can change a rule.
    question.
 2. **The command does only what was asked.** One line, no extra steps chained in: no installs, setup, logins or
    cleanup the request didn't name. Anything else dex has to say (a warning, a hint) goes to stderr, outside the
-   command.
+   command. The one exception: when the command would delete or overwrite its input and the tool has an option that
+   keeps it and works the same on Linux and macOS, use it (`gunzip -k`, `sed -i.bak`).
 3. **Values first.** The values a user is likely to change come first as shell variables, then `&&` and the command,
    pipes allowed: `FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"`. Values dex can't
    know stay as `<placeholders>`.
