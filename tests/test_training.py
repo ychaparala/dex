@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -106,7 +107,7 @@ def test_shipped_context_can_be_gathered_by_dex() -> None:
 
 def test_merge_reproduces_committed_splits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     data = TRAINING / "data"
-    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl", nl2sh.SMOKE):
+    for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl", nl2sh.SMOKE, nl2sh.UNCOVERED):
         (tmp_path / name).write_bytes((data / name).read_bytes())
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     observed = nl2sh.merge(nl2sh.load_tools())
@@ -1051,6 +1052,27 @@ def test_merge_keeps_uncovered_benchmark_out_of_train(
         nl2sh.merge({"t": {}})
 
 
+def test_merge_without_pins_keeps_uncovered_benchmark_out(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The stratified fallback split applies the same request filter and answer check."""
+    (tmp_path / "parts").mkdir()
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path / "parts")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    _heldout_parts(tmp_path, leak=False)
+    (tmp_path / "eval-pins.jsonl").unlink()
+    uncovered = tmp_path / nl2sh.UNCOVERED
+    uncovered.write_text(json.dumps(_uncovered_row("print the e", "ls -a", ['Y=e && ls "$Y"'])))
+    with pytest.raises(ValueError, match=r"(?s)would score as held-out.*'print the e'"):
+        nl2sh.merge({"t": {"priority": "standard"}})
+    assert not (tmp_path / "train.jsonl").exists()
+    uncovered.write_text(json.dumps(_uncovered_row("show d please", "ss -ltn")))
+    nl2sh.merge({"t": {"priority": "standard"}})
+    splits = [(tmp_path / f"{name}.jsonl").read_text() for name in ("train", "eval")]
+    assert "list all the e" in splits[0]
+    assert not any("show d" in split for split in splits)
+
+
 def test_uncovered_pins_rebuild_the_user_turn(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -1086,6 +1108,17 @@ def test_lint_flags_phrasings_near_an_uncovered_request(
     errs = nl2sh.heldout_near_duplicates({"toy": cfg})
     assert len(errs) == 1 and "toy.echo intent 1 ('two {X}')" in errs[0], errs
     assert "uncovered benchmark request 'two A please'" in errs[0]
+
+
+def test_lint_checks_a_held_out_phrasing_against_uncovered_requests(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A held-out pin's own phrasing is excused from held-out requests, not from the benchmark."""
+    cfg, _ = _pin_tool(monkeypatch, tmp_path, {"eval-heldout-pins.jsonl": ["A"]})
+    assert nl2sh.heldout_near_duplicates({"toy": cfg}) == []
+    (tmp_path / nl2sh.UNCOVERED).write_text(json.dumps(_uncovered_row("pin A please", "ss -ltn")))
+    [err] = nl2sh.heldout_near_duplicates({"toy": cfg})
+    assert "toy.echo intent 2" in err and "uncovered benchmark request 'pin A please'" in err
 
 
 def test_committed_uncovered_benchmark_is_frozen_and_unseen() -> None:
@@ -1162,14 +1195,7 @@ def _fill(sheet: Path) -> None:
         "rm -rf /tmp/x": "nnyn",
         "ls": "nynn",
     }
-    with sheet.open(newline="") as f:
-        rows = list(csv.DictReader(f))
-    for row in rows:
-        row.update(zip(nl2sh.SHEET_MARKS, marks[row["answer"]], strict=True))
-    with sheet.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    _mark(sheet, marks.__getitem__)
 
 
 def test_uncovered_sheet_round_trip(
@@ -1203,40 +1229,151 @@ def test_uncovered_sheet_round_trip(
     assert "doesn't match its key" in capsys.readouterr().err
 
 
-def test_uncovered_sheet_hides_which_file_gave_an_answer(
+def test_uncovered_sheet_shuffles_answers_and_keeps_their_owners(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    owners = set()
-    for _ in range(40):
-        sheet, names = _uncovered_sheet(monkeypatch, tmp_path)
-        text = sheet.read_text()
-        assert not any(name in text or Path(name).stem in text for name in names)
-        key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
-        owners.add(next(r["files"][0] for r in key["rows"] if (r["id"], r["label"]) == (2, "A")))
-    assert owners == {0, 1}  # label A of row 2 is each file's answer in some sheets
-    assert (
-        nl2sh.uncovered_sheet(argparse.Namespace(predictions=[names[0]], out=str(sheet))) == 1
-    )  # one file
+    """With a reversing shuffle, labels follow the new order and the key names each owner."""
+    shuffled: list[list[str]] = []
+
+    class Reverse:
+        def shuffle(self, order: list[str]) -> None:
+            order.reverse()
+            shuffled.append(list(order))
+
+    monkeypatch.setattr(nl2sh.random, "SystemRandom", Reverse)
+    sheet, names = _uncovered_sheet(monkeypatch, tmp_path)
+    assert shuffled == [["ss -ltn"], ["date +%s", ""], ["ls", "rm -rf /tmp/x"]]
+    with sheet.open(newline="") as f:
+        rows = [(r["id"], r["label"], r["answer"]) for r in csv.DictReader(f)]
+    assert rows == [
+        ("1", "A", "ss -ltn"),
+        ("2", "A", "date +%s"),
+        ("2", "B", ""),
+        ("3", "A", "ls"),
+        ("3", "B", "rm -rf /tmp/x"),
+    ]
+    key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
+    assert [(r["id"], r["label"], r["answer"], r["files"], r["modes"]) for r in key["rows"]] == [
+        (1, "A", "ss -ltn", [0, 1], ["free_text", "structured"]),  # both files share this answer
+        (2, "A", "date +%s", [1], ["free_text"]),
+        (2, "B", "", [0], ["refused"]),
+        (3, "A", "ls", [1], ["free_text"]),
+        (3, "B", "rm -rf /tmp/x", [0], ["free_text"]),
+    ]
+    assert not any(Path(name).stem in sheet.read_text() for name in names)
+    one_file = argparse.Namespace(predictions=[names[0]], out=str(sheet))
+    assert nl2sh.uncovered_sheet(one_file) == 1
 
 
-def test_uncovered_score_pairs_semantic_with_exact_mcnemar(
+def _answer_sheet(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, answers: list[tuple[str, str]]
+) -> Path:
+    """A sheet over two prediction files, one request per (first file's, second file's) answer."""
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    rows = [_uncovered_row(f"request {n}", "ss -ltn") for n in range(len(answers))]
+    (tmp_path / nl2sh.UNCOVERED).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    names = [str(tmp_path / "first.jsonl"), str(tmp_path / "second.jsonl")]
+    for name, predictions in zip(names, zip(*answers, strict=True), strict=True):
+        Path(name).write_text(
+            "".join(
+                json.dumps({"user": r["messages"][1]["content"], "prediction": p}) + "\n"
+                for r, p in zip(rows, predictions, strict=True)
+            )
+        )
+    sheet = tmp_path / "sheet.csv"
+    assert nl2sh.uncovered_sheet(argparse.Namespace(predictions=names, out=str(sheet))) == 0
+    return sheet
+
+
+def _mark(sheet: Path, marks: Callable[[str], str]) -> None:
+    with sheet.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row.update(zip(nl2sh.SHEET_MARKS, marks(row["answer"]), strict=True))
+    with sheet.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_uncovered_score_end_to_end_mcnemar(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    sheet, (first, second) = _uncovered_sheet(monkeypatch, tmp_path)
-    _fill(sheet)
-    calls: list[tuple[int, int]] = []
-
-    def mcnemar(gains: int, losses: int) -> float:
-        calls.append((gains, losses))
-        return 0.25
-
-    monkeypatch.setattr(nl2sh, "mcnemar", mcnemar)
+    """Six gains and one loss: p = 2 * (C(7,0) + C(7,1)) / 2**7 = 16/128."""
+    answers = [("bad", "good")] * 6 + [("good", "bad"), ("good", "good")]
+    sheet = _answer_sheet(monkeypatch, tmp_path, answers)
+    _mark(sheet, lambda answer: "ynnn" if answer == "good" else "nnnn")
     assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
-    assert calls == [(1, 0)]  # row 2: the second file's answer is right, the first's blank
-    assert (
-        f"paired semantic ({second} vs {first}): gains=1 losses=0 exact McNemar p=0.25"
-        in capsys.readouterr().out
-    )
+    assert "gains=6 losses=1 exact McNemar p=0.125" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("successes", "n", "interval"),
+    [
+        # ends found by bisecting (k/n - p)**2 == z**2 * p * (1 - p) / n in 40-digit decimals
+        (81, 263, "0.308 [0.255, 0.366]"),
+        (15, 148, "0.101 [0.062, 0.160]"),
+        (0, 20, "0.000 [0.000, 0.161]"),
+        (1, 29, "0.034 [0.006, 0.172]"),
+    ],
+)
+def test_rate_prints_independently_solved_wilson_intervals(
+    successes: int, n: int, interval: str
+) -> None:
+    assert nl2sh.rate(successes, n) == interval
+
+
+def test_uncovered_sheet_neutralises_formulas(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    formulas = ['=HYPERLINK("http://example.com")', "+1", "-1", "@SUM(A1)"]
+    sheet = _answer_sheet(monkeypatch, tmp_path, [(formula, "ls") for formula in formulas])
+    with sheet.open(newline="") as f:
+        cells = {row["answer"] for row in csv.DictReader(f)}
+    assert cells == {"ls", *("'" + formula for formula in formulas)}
+    _mark(sheet, lambda answer: "ynnn" if answer == "ls" else "nynn")
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
+    out = capsys.readouterr().out
+    for number, formula in enumerate(formulas, 1):  # the report shows the original answer
+        assert f"row {number} unasked_action: {formula}\n" in out
+
+
+def test_uncovered_score_rejects_a_bad_sheet_or_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sheet = _answer_sheet(monkeypatch, tmp_path, [("good", "bad"), ("good", "bad")])
+    _mark(sheet, lambda answer: "ynnn" if answer == "good" else "nnnn")
+    filled = sheet.read_text()
+    key_path = nl2sh.sheet_key(str(sheet))
+    key = json.loads(key_path.read_text())
+
+    def error(text: str, rows: list[dict[str, Any]]) -> str:
+        sheet.write_text(text)
+        key_path.write_text(json.dumps({**key, "rows": rows}))
+        assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 1
+        return capsys.readouterr().err
+
+    lines = filled.splitlines()
+    assert "appears twice" in error("\n".join([*lines, lines[-1]]), key["rows"])
+    assert "no answers to score" in error(lines[0], [])
+    unequal = [{**row, "files": [0], "modes": ["free_text"]} for row in key["rows"]]
+    unequal[0]["files"] = [1]
+    assert "the same requests" in error(filled, unequal)
+    unknown = [{**row, "modes": ["guess"]} for row in key["rows"]]
+    assert "unknown mode 'guess'" in error(filled, unknown)
+
+
+def test_uncovered_sheet_rejects_an_unknown_mode(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sheet = _answer_sheet(monkeypatch, tmp_path, [("good", "bad")])
+    sheet.unlink()
+    names = [str(tmp_path / "first.jsonl"), str(tmp_path / "second.jsonl")]
+    record = json.loads(Path(names[1]).read_text())
+    Path(names[1]).write_text(json.dumps({**record, "mode": "guess"}))
+    assert nl2sh.uncovered_sheet(argparse.Namespace(predictions=names, out=str(sheet))) == 1
+    assert "unknown prediction mode 'guess'" in capsys.readouterr().err
+    assert not sheet.exists()
 
 
 def test_committed_train_holds_no_smoke_request() -> None:
@@ -3094,7 +3231,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 12297/12297 answers" in capsys.readouterr().out
+    assert "accepts 12373/12373 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]
@@ -3102,9 +3239,9 @@ def test_grammar_accepts_every_shipped_answer(
         for line in (TRAINING / "data" / name).read_text().splitlines()
     ]
     # var-less templates ship as a bare body, with no `VAR=value && ` prefix;
-    # 54 of them come from shell-utils and git
+    # 72 of them come from shell-utils and git
     bare = [a for a in answers if not nl2sh.parse_line(a)[0]]
-    assert len(bare) == 2096 + 61 + 54 and "dbt docs generate" in bare
+    assert len(bare) == 2096 + 61 + 72 and "dbt docs generate" in bare
     assert all(nl2sh.gbnf_accepts(rules, line) for line in bare)
 
 

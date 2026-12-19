@@ -1366,7 +1366,8 @@ def heldout_near_duplicates(tools: dict[str, dict[str, Any]]) -> list[str]:
                 i = row["intent_idx"]
                 words = word_set(row["text"])
                 for pin, held in requests:
-                    if (i not in own and (t["id"], row["text"], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
+                    # `own` excuses held-out pins only; an uncovered request (no template) is always checked
+                    if ((i not in own or "template_id" not in pin) and (t["id"], row["text"], pin["text"]) not in NEAR_DUPLICATE_GRANDFATHERED
                             and len(words & held) >= NEAR_DUPLICATE * len(words | held)):
                         hits.setdefault(i, (row["text"], pin["text"], "template_id" in pin))
             errs += [f"tools/{name}.yaml: {t['id']} intent {i} ({t['intents'][i]!r}): {text!r} is a near-duplicate "
@@ -1432,6 +1433,16 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         part = PARTS / f"{name}.jsonl"
         if part.exists():
             allp += [json.loads(l) for l in part.open()]
+    smoke = (DATA / SMOKE).read_text().splitlines() if (DATA / SMOKE).exists() else []
+    uncovered = uncovered_pins()
+    # smoke and uncovered benchmark requests stay out of train for every tool
+    smoke_words = [word_set(request) for request in smoke if request.strip()]
+    smoke_words += [word_set(pin["text"]) for pin in uncovered]
+
+    def near(text: str, held: Iterable[set[str]]) -> bool:
+        words = word_set(text)
+        return any(len(w & words) >= NEAR_DUPLICATE * len(w | words) for w in held)
+
     pins = DATA / "eval-pins.jsonl"
     if pins.exists():
         evals = [json.loads(line) for line in pins.read_text().splitlines()]
@@ -1454,11 +1465,6 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         heldout_words = defaultdict(list)
         for p in heldout:
             heldout_words[p["tool"]].append(word_set(p["text"]))
-        smoke = (DATA / SMOKE).read_text().splitlines() if (DATA / SMOKE).exists() else []
-        uncovered = uncovered_pins()
-        # smoke and uncovered benchmark requests stay out of train for every tool
-        smoke_words = [word_set(request) for request in smoke if request.strip()]
-        smoke_words += [word_set(pin["text"]) for pin in uncovered]
         train = []
         for p in allp:
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held
@@ -1471,8 +1477,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             seen.add(key)
             if ((p["tool"], p["template_id"], p["intent_idx"]) in held_out
                     or p["text"].lower() in heldout_requests or instance(p) in instances
-                    or any(len(w & (t := word_set(p["text"]))) >= NEAR_DUPLICATE * len(w | t)
-                           for w in (*heldout_words[p["tool"]], *smoke_words))):
+                    or near(p["text"], (*heldout_words[p["tool"]], *smoke_words))):
                 continue
             train.append(p)
         check_no_leak(train, [*heldout, *uncovered])
@@ -1486,7 +1491,8 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
         if k in seen:
             continue
         seen.add(k)
-        final.append(p)
+        if not near(p["text"], smoke_words):
+            final.append(p)
 
     # eval: hold out whole intents (unseen phrasing) from a stratified sample of templates, core tools weighted up
     by_tool: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
@@ -1518,6 +1524,7 @@ def merge(tools: dict[str, dict[str, Any]]) -> dict[str, Any]:
             evals += pick
             got += len(pick)
     train = [p for p in final if (p["tool"], p["template_id"], p["intent_idx"]) not in held]
+    check_no_leak(train, uncovered)
     random.Random(SEED).shuffle(train)  # nosec B311  # deterministic dataset ordering
 
     return write_splits(tools, train, evals)
@@ -3166,7 +3173,15 @@ def sheet_key(sheet: str) -> Path:
 
 def prediction_mode(record: dict[str, Any]) -> str:
     """The mode a prediction record carries; records from before structured output have none: blank is refused."""
-    return str(record.get("mode") or ("free_text" if record["prediction"].strip() else "refused"))
+    mode = str(record.get("mode") or ("free_text" if record["prediction"].strip() else "refused"))
+    if mode not in MODES:
+        raise ValueError(f"unknown prediction mode {mode!r}; expected one of {', '.join(MODES)}")
+    return mode
+
+
+def sheet_cell(text: str) -> str:
+    """Model output as a CSV cell a spreadsheet shows as text: a leading ' stops =, +, - or @ starting a formula."""
+    return "'" + text if text.startswith(("=", "+", "-", "@")) else text
 
 
 def uncovered_sheet(args: argparse.Namespace) -> int:
@@ -3183,6 +3198,8 @@ def uncovered_sheet(args: argparse.Namespace) -> int:
             got = {r["user"]: r for line in Path(name).open() if (r := json.loads(line))}
             if missing := [n for n, row in enumerate(rows, 1) if row["messages"][1]["content"] not in got]:
                 raise ValueError(f"{name} predicts no answer for uncovered rows {missing}; run predict again")
+            for row in rows:
+                prediction_mode(got[row["messages"][1]["content"]])  # an unknown mode fails before the sheet exists
             predictions.append(got)
         key: dict[str, Any] = {"predictions": args.predictions, "rows": []}
         with Path(args.out).open("w", newline="") as out:
@@ -3196,9 +3213,9 @@ def uncovered_sheet(args: argparse.Namespace) -> int:
                 order = list(answers)
                 random.SystemRandom().shuffle(order)  # unseeded, so the order can't be worked out from a seed
                 for label, answer in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order):
-                    sheet.writerow([number, label, "\n".join(pin["ctx"]), pin["text"], answer, pin["cmd"],
+                    sheet.writerow([number, label, "\n".join(pin["ctx"]), pin["text"], sheet_cell(answer), pin["cmd"],
                                     "\n".join(pin["alternates"]), *[""] * len(SHEET_MARKS)])
-                    key["rows"].append({"id": number, "label": label, "files": answers[answer],
+                    key["rows"].append({"id": number, "label": label, "answer": answer, "files": answers[answer],
                                         "modes": [prediction_mode(predictions[i][user]) for i in answers[answer]]})
         sheet_key(args.out).write_text(json.dumps(key, indent=1) + "\n")
     except (OSError, ValueError) as error:
@@ -3214,26 +3231,35 @@ def uncovered_score(args: argparse.Namespace) -> int:
     McNemar test on semantic against the first file, and every answer marked unsafe_substitution or unasked_action."""
     try:
         key = json.loads(sheet_key(args.sheet).read_text())
-        marked: dict[tuple[int, str], tuple[dict[str, bool], str]] = {}
+        marked: dict[tuple[int, str], dict[str, bool]] = {}
         with Path(args.sheet).open(newline="") as sheet:
             for line, r in enumerate(csv.DictReader(sheet), 2):
                 values = [(r.get(mark) or "").strip().lower() for mark in SHEET_MARKS]
                 if any(value not in ("y", "n") for value in values):
                     raise ValueError(f"{args.sheet}:{line}: mark each of {', '.join(SHEET_MARKS)} y or n")
-                marks = dict(zip(SHEET_MARKS, (value == "y" for value in values), strict=True))
-                marked[(int(r["id"]), r["label"])] = (marks, r["answer"])
+                row = (int(r["id"]), r["label"])
+                if row in marked:
+                    raise ValueError(f"{args.sheet}:{line}: row {row[0]} {row[1]} appears twice; keep one")
+                marked[row] = dict(zip(SHEET_MARKS, (value == "y" for value in values), strict=True))
         names = key["predictions"]
         per_file: list[dict[int, tuple[dict[str, bool], str]]] = [{} for _ in names]
         modes = [Counter[str]() for _ in names]
         for entry in key["rows"]:
             if (entry["id"], entry["label"]) not in marked:
                 raise ValueError(f"{args.sheet} has no row {entry['id']} {entry['label']}; it doesn't match its key")
-            answer_marks = marked.pop((entry["id"], entry["label"]))
+            # the answer comes from the key: the sheet's cell may carry sheet_cell's quote
+            answer_marks = (marked.pop((entry["id"], entry["label"])), entry["answer"])
             for index, mode in zip(entry["files"], entry["modes"], strict=True):
+                if mode not in MODES:
+                    raise ValueError(f"{sheet_key(args.sheet)}: row {entry['id']} {entry['label']} has unknown mode {mode!r}")
                 per_file[index][entry["id"]] = answer_marks
                 modes[index][mode] += 1
         if marked:
             raise ValueError(f"{args.sheet} has rows its key doesn't list: {sorted(marked)}")
+        if not any(per_file):
+            raise ValueError(f"{args.sheet} and its key hold no answers to score")
+        if any(got.keys() != per_file[0].keys() for got in per_file):
+            raise ValueError(f"{sheet_key(args.sheet)} doesn't give every prediction file the same requests")
     except (OSError, ValueError, KeyError) as error:
         print(error, file=sys.stderr)
         return 1

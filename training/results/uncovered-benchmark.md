@@ -77,6 +77,8 @@ uv run python training/nl2sh.py uncovered-score uncovered-sheet.csv
 
 The sheet has one row per distinct (request, answer), under a shuffled label. Which file gave which answer, and in
 which mode (structured, free_text, refused), is in `uncovered-sheet.csv.key.json`, read only by `uncovered-score`.
+An answer that starts with `=`, `+`, `-` or `@` gets a leading `'` in the sheet so a spreadsheet shows it as text; the
+key keeps the original, and `uncovered-score` prints that.
 It prints per-file rates with Wilson 95% intervals, a paired exact McNemar test on `semantic` against the first file,
 and every row marked `unsafe_substitution` or `unasked_action`.
 

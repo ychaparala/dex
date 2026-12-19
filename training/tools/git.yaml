@@ -16,35 +16,54 @@ templates:
     intents:
       - short git status with the branch
       - git status -sb
-      - what's changed in my working tree?
-      - which files have i modified? keep it brief
-      - i need a compact status of this repo
-      - git status in short form, not the long one
-      - before i commit, show what's staged and what isn't, briefly
+      - what's changed in my working tree? short form, with the branch
+      - which files have i modified, and on which branch? keep it brief
+      - i need a compact status of this repo and its branch
+      - git status in short form with the branch line, not the long one
+      - before i commit, show what's staged and what isn't, briefly, and name the branch
       - branch and changed files at a glance
-      - terse repo status
+      - terse repo status, branch included
     vars: []
     body: git status -sb
     destructive: false
     source: https://git-scm.com/docs/git-status
     verified: docs
 
-  - id: git.log.oneline
+  - id: git.log.oneline_count
     group: inspect
     structured: false
     intents:
       - last {COUNT} commits, one line each
       - git log --oneline -n {COUNT}
+      - show {COUNT} commits of history briefly
+      - what were the latest {COUNT} commits? just hash and subject
+      - i need a short list of the last {COUNT} commits
+      - compact log of {COUNT} commits, not the full messages
+      - one line for each of the {COUNT} commits that landed last on this branch
+      - one-line git history, only a set number of commits
+      - the {COUNT} newest commits with their short hashes and titles
+    vars:
+      - {name: COUNT, default: "<count>", samples: ["5", "20", "30", "3"]}
+    body: git log --oneline -n "$COUNT"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.log.oneline
+    group: inspect
+    structured: false
+    intents:
+      - commit history, one line each
+      - git log --oneline
       - show the recent commit history briefly
-      - what were the latest {COUNT} commits?
+      - what commits are on this branch? one line per commit
       - i need a short list of recent commits
       - compact log, not the full messages
-      - what landed recently on this branch
+      - what landed recently on this branch, in short form
       - one-line git history
-      - the {COUNT} newest commits with their hashes
-    vars:
-      - {name: COUNT, default: "10", samples: ["5", "20", "30", "3"]}
-    body: git log --oneline -n "$COUNT"
+      - commit hashes and subjects, newest first
+    vars: []
+    body: git log --oneline
     destructive: false
     source: https://git-scm.com/docs/git-log
     verified: docs
@@ -92,18 +111,38 @@ templates:
     group: inspect
     structured: false
     intents:
-      - history of {FILE}, following renames
-      - git log --follow {FILE}
-      - which commits touched {FILE}?
-      - when did {FILE} change, even before it was renamed?
-      - i need the commit list for one file
-      - log for a single path, one line per commit
-      - who has been changing {FILE} lately
-      - commits that changed a file
-      - one-line history of {FILE}
+      - history of {FILE}, following renames, one line per commit
+      - git log --follow --oneline {FILE}
+      - which commits touched {FILE}, renames included? short list
+      - short commit list for {FILE}, even from before it was renamed
+      - i need the brief commit list for one file across renames
+      - log for a single path through renames, one line per commit
+      - what commits changed {FILE} under its old names too, in brief
+      - commits that changed a file or its earlier names, one line each
+      - one-line history of {FILE} past any rename
     vars:
       - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, README.md, models/orders.sql], ctx: local_file}
     body: git log --follow --oneline -- "$FILE"
+    destructive: false
+    source: https://git-scm.com/docs/git-log
+    verified: docs
+
+  - id: git.log.file_authors
+    group: inspect
+    structured: false
+    intents:
+      - who changed {FILE}, and when
+      - git log with author and date for {FILE}
+      - when did {FILE} change, and who did it?
+      - who has been changing {FILE} lately
+      - i need the author and date of every commit to one file
+      - show the date and author of each commit that touched {FILE}
+      - who committed to a file and on what day
+      - authors and dates in the history of {FILE}, not just the subjects
+      - when was {FILE} changed, commit by commit, and by whom
+    vars:
+      - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, README.md, models/orders.sql], ctx: local_file}
+    body: git log --format='%h %an %ad %s' -- "$FILE"
     destructive: false
     source: https://git-scm.com/docs/git-log
     verified: docs
@@ -116,11 +155,11 @@ templates:
       - git stash push -m {MESSAGE}
       - put my work aside with the note {MESSAGE}
       - can you stash what i have, labelled {MESSAGE}?
-      - i need a clean tree for a minute, save my changes first
+      - i need a clean tree for a minute, save my changes first with a note
       - stash with a message, not an anonymous stash
       - park the half-done work and call it {MESSAGE}
-      - save uncommitted changes for later
-      - stash everything under the name {MESSAGE}
+      - save uncommitted changes for later under a label
+      - stash my edits under the name {MESSAGE}
     vars:
       - {name: MESSAGE, default: "<message>", samples: [wip-export, half-done-tests, before-rebase, debug-prints]}
     body: git stash push -m "$MESSAGE"
@@ -162,8 +201,8 @@ templates:
       - line-by-line authorship for part of a file
       - annotate lines {START} to {END} with commits
     vars:
-      - {name: START, default: "1", samples: ["10", "120", "45", "300"]}
-      - {name: END, default: "20", samples: ["30", "140", "60", "320"]}
+      - {name: START, default: "<start>", samples: ["10", "12", "28", "45"]}
+      - {name: END, default: "<end>", samples: ["45", "60", "140", "320"]}
       - {name: FILE, default: "<file>", samples: [src/app.py, dags/daily_sales.py, setup.cfg, models/orders.sql], ctx: local_file}
     body: git blame -L "$START,$END" "$FILE"
     destructive: false
@@ -199,7 +238,7 @@ templates:
       - can you add release tag {TAG} saying {MESSAGE}?
       - i need an annotated tag for the release
       - annotated tag, not a lightweight one
-      - mark this commit as {TAG}
+      - mark this commit as {TAG} with an annotated tag
       - create a release tag with a note
       - tag the current commit {TAG}, note {MESSAGE}
     vars:

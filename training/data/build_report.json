@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-18T13:15:15Z",
- "train": 11941,
+ "built_at": "2026-12-19T14:05:33Z",
+ "train": 12017,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -419,16 +419,16 @@
    "unpinned_parser_pairs": 0
   },
   "git": {
-   "train": 132,
+   "train": 144,
    "eval": 0,
    "eval_heldout": 0,
    "destructive_train": 0,
-   "templates": 12,
+   "templates": 14,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 132
+     "ok": 144
     }
    },
    "dropped_templates": {},
@@ -644,16 +644,16 @@
    "unpinned_parser_pairs": 0
   },
   "shell-utils": {
-   "train": 392,
+   "train": 456,
    "eval": 0,
    "eval_heldout": 0,
-   "destructive_train": 22,
-   "templates": 36,
+   "destructive_train": 66,
+   "templates": 42,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 392
+     "ok": 456
     }
    },
    "dropped_templates": {},
