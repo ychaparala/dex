@@ -348,6 +348,11 @@ templates:
   - the definition, not its runs
   - check which cluster job {JOB_ID} uses
   - show a databricks job's settings
+  - print job {JOB_ID}'s full config
+  - dump a databricks job definition to stdout
+  - json dump of job {JOB_ID}'s settings
+  - export the settings of job {JOB_ID} to the terminal
+  - export a job's config as json, just print it
   vars:
   - name: JOB_ID
     default: <job-id>

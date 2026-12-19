@@ -244,6 +244,11 @@ templates:
       - i need the big download continued
       - resume, don't start over
       - the wifi dropped mid download
+      - continue the download at whatever offset it stopped
+      - curl resume, work out the offset from the partial file
+      - let curl find the offset and resume {URL}
+      - auto resume offset for a curl download
+      - curl with -C - to finish a partial download
     vars:
       - {name: URL, default: <url>, samples: [https://example.com/dumps/warehouse_backup.tar.gz, https://data.example.com/archive/2025.parquet]}
     body: curl -sSL -C - -O "$URL"

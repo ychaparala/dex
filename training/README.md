@@ -72,18 +72,18 @@ running them.
 | airflow | core | 73 | 740 | 19 | 8 | 757 | 0 |
 | astro | core | 39 | 347 | 8 | 4 | 306 | 0 |
 | aws-core | core | 35 | 339 | 9 | 4 | 0 | 174 |
-| aws-data | core | 50 | 486 | 11 | 5 | 0 | 491 |
+| aws-data | core | 50 | 491 | 11 | 5 | 0 | 496 |
 | aws-emr | core | 55 | 570 | 14 | 7 | 0 | 469 |
 | aws-s3 | core | 29 | 300 | 8 | 4 | 0 | 301 |
 | confluent | core | 47 | 437 | 11 | 5 | 428 | 0 |
-| curl | core | 49 | 494 | 11 | 6 | 0 | 0 |
-| databricks | core | 55 | 540 | 15 | 6 | 525 | 0 |
-| dbt | core | 54 | 503 | 13 | 6 | 511 | 0 |
+| curl | core | 49 | 499 | 11 | 6 | 0 | 0 |
+| databricks | core | 55 | 545 | 15 | 6 | 530 | 0 |
+| dbt | core | 54 | 508 | 13 | 6 | 516 | 0 |
 | duckdb | core | 43 | 423 | 12 | 6 | 0 | 365 |
 | kafka | core | 60 | 595 | 13 | 6 | 0 | 0 |
 | snowflake-cli | core | 27 | 247 | 9 | 4 | 221 | 0 |
 | snowsql | core | 17 | 168 | 4 | 2 | 0 | 0 |
-| spark | core | 56 | 555 | 16 | 7 | 0 | 0 |
+| spark | core | 56 | 560 | 16 | 7 | 0 | 0 |
 | airbyte | standard | 12 | 109 | 2 | 1 | 0 | 0 |
 | argo | standard | 27 | 278 | 3 | 2 | 272 | 0 |
 | azure | standard | 20 | 192 | 2 | 2 | 0 | 0 |
@@ -110,15 +110,15 @@ running them.
 | sqlite3 | standard | 10 | 102 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 149 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 84 | 2 | 0 | 0 | 0 |
-| yq | standard | 10 | 110 | 1 | 2 | 0 | 0 |
-| total | | 1212 | 12039 | 228 | 128 | 3231 | 1800 |
+| yq | standard | 10 | 118 | 1 | 2 | 0 | 0 |
+| total | | 1212 | 12072 | 228 | 128 | 3241 | 1805 |
 
-12,039 training, 228 seen eval and 128 held-out eval pairs from 1,212 templates across
-42 tool files. The core tools account for 6,997 pairs.
-3,231 distinct shipped pairs (train and eval) passed their tool's own CLI
+12,072 training, 228 seen eval and 128 held-out eval pairs from 1,212 templates across
+42 tool files. The core tools account for 7,022 pairs.
+3,241 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
-Another 1,800 shipped pairs passed an unpinned real parser,
-including 1,435 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
+Another 1,805 shipped pairs passed an unpinned real parser,
+including 1,440 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
 863 training pairs (889 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.

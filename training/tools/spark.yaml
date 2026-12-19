@@ -866,6 +866,11 @@ templates:
   - i need spark pods in a specific namespace
   - a named namespace, not default
   - our spark jobs must run in their own namespace
+  - run the spark job on kubernetes under the spark service account
+  - rbac is on, submit the job to k8s as the spark service account
+  - the spark service account already has its rbac role, just submit the job
+  - spark-submit to an rbac cluster using the existing spark service account
+  - submit {APP} to k8s namespace {NAMESPACE} as the spark service account
   vars:
   - name: K8S_API
     default: <k8s-api>
