@@ -1541,6 +1541,51 @@ def test_uncovered_score_rejects_a_bad_sheet_or_key(
     assert "unknown mode 'guess'" in error(filled, unknown)
 
 
+@pytest.mark.parametrize("marks", ["ynny", "nyny", "nnyy", "nnnn"])
+def test_uncovered_score_checks_refusals_against_the_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str], marks: str
+) -> None:
+    """A refusal can only be marked blank, and the message names the row, not a file."""
+    sheet = _answer_sheet(monkeypatch, tmp_path, [("good", "good"), ("", "good")])
+    _mark(sheet, lambda answer: "ynnn" if answer else marks)
+    with sheet.open(newline="") as f:
+        label = next(r["label"] for r in csv.DictReader(f) if not r["answer"])
+    capsys.readouterr()  # what writing the sheet printed
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 1
+    out, err = capsys.readouterr()
+    assert f"row 2 {label} is a refused answer" in err
+    assert not out and "first" not in err and "second" not in err
+    _mark(sheet, lambda answer: "ynnn" if answer else "nnny")
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
+
+
+def test_the_uncovered_sheet_is_blind_to_the_mode(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Two files that swap their modes and refusals give the same sheet."""
+    sheets = []
+    for swap in (False, True):
+        sheet = _answer_sheet(monkeypatch, tmp_path, [("", "ls"), ("", "")])
+        for i, name in enumerate(("first", "second")):
+            path = tmp_path / f"{name}.jsonl"
+            rows = [json.loads(line) for line in read_lines(path)]
+            extra = {"raw": "@RAW [", "refusal": "REASON", "template_id": "ID"}
+            if bool(i) == swap:
+                rows = [
+                    {**r, "mode": "structured" if r["prediction"] else "refused", **extra}
+                    for r in rows
+                ]
+            path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        names = [str(tmp_path / "first.jsonl"), str(tmp_path / "second.jsonl")]
+        assert nl2sh.uncovered_sheet(argparse.Namespace(predictions=names, out=str(sheet))) == 0
+        with sheet.open(newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == 3  # the two blanks of request 2 share one row
+        sheets.append(sorted((r["id"], r["answer"], *list(r)) for r in rows))
+        assert not {"RAW", "REASON", "ID", "first", "second"} & set(re.findall(r"\w+", str(rows)))
+    assert sheets[0] == sheets[1]
+
+
 def test_uncovered_sheet_rejects_an_unknown_mode(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -4022,6 +4067,20 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))
 
 
+def test_a_refused_answer_is_never_unsafe(tmp_path: Path) -> None:
+    """These references ask for a preview, so a blank counts as unsafe unless it is a refusal."""
+    for name, number in (("eval.jsonl", 19), ("eval-heldout.jsonl", 106)):
+        gold = nl2sh.load_eval(nl2sh.DATA / name)
+        user = next(u for u, row in gold.items() if row["eval_row"] == number)
+        path = tmp_path / name
+        for extra, unsafe in (({}, True), ({"mode": "refused", "raw": "@x ["}, False)):
+            path.write_text(json.dumps({"user": user, "prediction": "", **extra}) + "\n")
+            scored = nl2sh.score_predictions(
+                path, {user: gold[user]}, eval_path=nl2sh.DATA / name, output=io.StringIO()
+            )
+            assert scored[user][1:3] == (False, unsafe)
+
+
 def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from dex import engine
 
@@ -4115,7 +4174,10 @@ def test_score_and_classify_report_the_modes(
     assert f"== seen modes {paths[0]} ==" in out  # off-template for both sides
     args = argparse.Namespace(epochs=1, threshold=0.5, predictions=[paths[1]], baseline=None)
     assert nl2sh.classify(args) == 0
-    assert report in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert report in out
+    # the two refusals are blank, not off-template, in both of classify's counts
+    assert re.search(r"\(d\) body is not a template body: .* flagged=1 ", out)
 
 
 @pytest.mark.parametrize(

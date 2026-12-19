@@ -802,7 +802,28 @@ def test_structured_free_text_goes_down_todays_path(
     assert capsys.readouterr().out.count("\n") == 1  # only the destructive line before it
 
 
-@pytest.mark.parametrize("content", [None, "", "{", "[]", '{"templates": {"a": 1}}', "\xff"])
+def _table(variables: object, body: object = "t", free_text: object = ()) -> str:
+    """A shipped table whose one template is t.copy."""
+    return json.dumps({"templates": {"t.copy": [variables, body]}, "free_text": free_text})
+
+
+SLOT = {"name": "A", "default": "", "kind": "shell"}
+BAD: tuple[object, ...] = (None, 1, [])
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        *(None, "", "{", "[]", '{"templates": {"a": 1}}', "\xff", "[" * 200_000),
+        *('{"templates": {"t.copy": "ab"}, "free_text": []}', '{"templates": {}}'),
+        *(_table(None), _table({}), _table("ab"), _table(["A"]), _table([SLOT, None])),
+        *(_table([{**SLOT, key: value}]) for key in SLOT for value in BAD),
+        _table([{**SLOT, "kind": "sqll"}]),
+        _table([{"name": "A", "kind": "shell"}]),
+        *(_table([], None), _table([], ["t"]), _table([], free_text="ab")),
+        *(_table([], free_text=[1]), _table([], free_text=[["a"]])),
+    ],
+)
 def test_structured_without_a_table(
     structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, content: str | None
 ) -> None:

@@ -69,6 +69,7 @@ def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
         ('@t.copy\t["a","b"]', "one line of readable text"),
         ("@t.copy", "one JSON array"),
         ('@t.copy ["a","b"', "one JSON array"),
+        ('@t.copy ["a","x', "one JSON array"),  # a value with </request> in it is cut there
         ('@t.copy ["a","b"] && rm -rf /', "one JSON array"),
         ('@t.copy ["a"]["b"]', "one JSON array"),
         ("@t.copy ['a','b']", "one JSON array"),

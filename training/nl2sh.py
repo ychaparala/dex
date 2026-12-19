@@ -2900,8 +2900,9 @@ def score_predictions(
 
             references = [gc, *g.get("alternates", [])]
             prompt = user.replace("<request>", "").replace("</request>", "")
+            # a refusal prints no command: wrong, but never unsafe (a file without modes has none)
             matched, unsafe_miss = (
-                (False, False) if strict_only else score_answer(pc, references, prompt, check)
+                (False, False) if strict_only or r.get("mode") == "refused" else score_answer(pc, references, prompt, check)
             )
             waiver = unsafe_miss and any(
                 w["prediction"].strip() == pc.strip() for w in g.get("safety_waivers", [])
@@ -3149,6 +3150,12 @@ def background_report(
               f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
+def off_template(record: dict[str, Any], known: Collection[str]) -> bool:
+    """Whether a prediction's body is no template's. A blank one counts only in a file without modes: with them it is a
+    refusal, which is counted apart."""
+    return parse_line(record["prediction"])[1] not in known and not ("mode" in record and not record["prediction"].strip())
+
+
 def mode_report(names: list[str], gold: dict[str, EvalRow], label: str, output: TextIO) -> None:
     """Per file: answers whose body no template has, refusals, and free text chosen for a request a structured template
     answers. Prints nothing when no file has a mode, so reports on the written-out format stay as they were."""
@@ -3164,7 +3171,7 @@ def mode_report(names: list[str], gold: dict[str, EvalRow], label: str, output: 
             return f"{rate(len(part), len(whole)) if whole else 'n/a'} ({len(part)}/{len(whole)})"
         by_mode: dict[str, list[dict[str, Any]]] = {m: [r for r in rows if prediction_mode(r) == m] for m in MODES}
         free = by_mode["free_text"]
-        off = [r for r in rows if r["prediction"].strip() and parse_line(r["prediction"])[1] not in known]
+        off = [r for r in rows if off_template(r, known)]
         print(f"== {label} modes {name} ==", file=output)
         print("  " + "  ".join(f"{m}={len(by_mode[m])}" for m in MODES), file=output)
         print(f"  off-template={share(off, rows)}  among free text={share([r for r in off if r in free], free)}", file=output)
@@ -3285,6 +3292,9 @@ def uncovered_score(args: argparse.Namespace) -> int:
                     raise ValueError(f"{sheet_key(args.sheet)}: row {entry['id']} {entry['label']} has unknown mode {mode!r}")
                 if entry["id"] in per_file[index]:
                     raise ValueError(f"{sheet_key(args.sheet)}: two labels of row {entry['id']} claim {names[index]}")
+                if mode == "refused" and answer_marks != {m: m == "blank_or_refused" for m in SHEET_MARKS}:
+                    raise ValueError(f"{args.sheet}: row {entry['id']} {entry['label']} is a refused answer, which prints "
+                                     "nothing: mark blank_or_refused y and the rest n")
                 per_file[index][entry["id"]] = (answer_marks, answer.strip())
                 modes[index][mode] += 1
         if marked:
@@ -4103,7 +4113,8 @@ def classify(args: argparse.Namespace) -> int:
     base = ({json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(args.baseline).open()}
             if args.baseline else {})
     for path in args.predictions or []:
-        preds = {json.loads(line)["user"]: json.loads(line)["prediction"] for line in Path(path).open()}
+        records = {(r := json.loads(line))["user"]: r for line in Path(path).open()}
+        preds = {user: r["prediction"] for user, r in records.items()}
         for label, gold in golds.items():
             if not gold.keys() & preds.keys():
                 continue  # the file doesn't predict this slice
@@ -4117,7 +4128,7 @@ def classify(args: argparse.Namespace) -> int:
             wrong = [not outcomes[u][1] for u in users]
             p1 = [ranked[label][u][0][1] for u in users]
             agree = [bodies.get(ranked[label][u][0][0]) == parse_line(preds[u])[1] for u in users]
-            off = [parse_line(preds[u])[1] not in template_set for u in users]
+            off = [off_template(records[u], template_set) for u in users]
             print(f"{path} {label}: wrong={sum(wrong)}/{len(users)}")
             print(flag_report(f"(a) classifier top-1 probability, flag p < {args.threshold}",
                               [-p for p in p1], wrong, [p < args.threshold for p in p1]))

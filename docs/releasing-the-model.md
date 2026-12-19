@@ -157,8 +157,22 @@ this once, in the dex-cli change that pins it:
    the list of known bodies.
 3. Delete `src/dex/templates.txt`, and what still reads or writes it in `src/dex/templates.py` and `nl2sh.py bodies`.
 4. Update `test_the_shipped_format` and the tests that read `templates.txt`.
+5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model. With
+   `dist/` empty:
 
-Later releases repeat step 1 only. To go back, undo that change along with the pin.
+   ```sh
+   uv build --wheel
+   uv run python -c '
+   import importlib.resources, json, sys, zipfile
+   table = json.loads(zipfile.ZipFile(sys.argv[1]).read("dex/templates.json"))["gguf_sha256"]
+   model = json.loads((importlib.resources.files("dex_model") / "manifest.json").read_text())["gguf"]["sha256"]
+   sys.exit(f"MISMATCH: table {table}, model {model}" if table != model else print("ok", model))
+   ' dist/dex_cli-*.whl
+   ```
+
+`training/data/prefs.jsonl` is in the old format: never use it on a structured model.
+
+Later releases repeat steps 1 and 5. To go back, undo that change along with the pin.
 
 ## Updating the model
 

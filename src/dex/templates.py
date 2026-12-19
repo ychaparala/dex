@@ -37,12 +37,24 @@ def load(path: str = "") -> tuple[Table, frozenset[str]]:
     Raises:
         TableError: The file is missing or isn't a table.
     """
+    from dex.render import KINDS
+
     try:
         with open(path or TABLE, encoding="utf-8") as f:
             data = json.load(f)
         table = {tid: (variables, body) for tid, (variables, body) in data["templates"].items()}
-        return table, frozenset([*(body for _, body in table.values()), *data["free_text"]])
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        lists = [data["free_text"], *(variables for variables, _ in table.values())]
+        texts = [*data["free_text"], *(body for _, body in table.values())]
+        slots = [v for variables, _ in table.values() for v in variables]
+        names = [v[key] for v in slots for key in ("name", "default")]
+        if not (
+            all(isinstance(x, list) for x in lists)
+            and all(isinstance(x, str) for x in (*texts, *names))
+            and all(v["kind"] in KINDS for v in slots)
+        ):
+            raise TypeError
+        return table, frozenset(texts)
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as e:
         raise TableError(f"dex's template table can't be read ({type(e).__name__})") from None
 
 
