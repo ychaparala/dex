@@ -537,3 +537,16 @@ changes.
 The reviewer's alternative, a hint for the trained `sed -i` form only, became the design. The maintainer then chose a
 default that keeps the file (`sed -i.bak`, `gunzip -k`) over any hint or warning, and the note was rewritten as
 `keep-the-file-defaults.md`.
+
+## Review of keep-the-file-defaults
+
+A reviewer with a fresh context read only the note, the `AGENTS.md` change and the code it names, at 79dd8f6. Verdict:
+request changes.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| KF1 | Blocking: the rule 2 exception was open-ended. It could oblige changes to `perl -i` or `yq -i`, stretch to remote resources, and override a request for no backup. | Fixed: a closed list of three options, and the request wins. |
+| KF2 | Blocking: an existing `.bak` can be lost on the first run, and `gunzip -k` can stop at an existing output, so "can undo the result" was too strong. | Fixed: both cases are under "Limits", and the claim is gone. |
+| KF3 | All nine `sed` phrasings can move, but the merged template has 18 against a guideline of about nine. | Accepted: they are added after the existing ones, and the rebuild checks sampling and pins. |
+| KF4 | The YAML's `binaries`, `sources` and `version_note` need updating, and `bash -n` can't show what the commands do. | Accepted: all are in the change, with tests on throwaway files on Linux. macOS stays unverified. |
+| KF5 | `dex.safety` already flags `sed -i.bak`. | No change needed. A test asserts the warning and exit code 3. |

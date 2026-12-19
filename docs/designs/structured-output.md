@@ -1,7 +1,8 @@
 # Structured output: the model picks a template and values, code writes the command
 
-Status: approved by the maintainer on 2026-12-19, after the design review (SO1–SO10 in `review_log.md`). It changes the prompt and the training format (rule 9), so it ships only with a
-retrain (run 7), and only if it passes the gate below; otherwise the current format stays.
+Status: approved by the maintainer on 2026-12-19, after the design review (SO1–SO10 in `review_log.md`). It changes
+the prompt and the training format (rule 9), so it ships only with a retrain (run 7), and only if it passes the gate
+below; otherwise the current format stays.
 
 ## Problem
 
