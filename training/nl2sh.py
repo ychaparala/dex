@@ -543,7 +543,13 @@ def hidden_values(
             and (v.get("ctx"), values[v["name"]]) not in visible}
 
 
-def pair_fits(template: dict[str, Any], pair: dict[str, Any]) -> bool:
+def sample_pool(v: dict[str, Any], *, context_value: bool = False) -> list[str]:
+    if context_value and (pool := CTX[v["ctx"]][1]):
+        return pool
+    return [str(x) for x in v.get("samples") or []] or [str(v["default"])]
+
+
+def pair_fits(template: dict[str, Any], pair: dict[str, Any], *, check_samples: bool = False) -> bool:
     """Check that a stored command still follows from its template and runtime context."""
     intents = template["intents"]
     idx, values = pair["intent_idx"], pair["values"]
@@ -552,6 +558,13 @@ def pair_fits(template: dict[str, Any], pair: dict[str, Any]) -> bool:
     variables = template.get("vars") or []
     if values.keys() != {v["name"] for v in variables}:
         return False
+    if check_samples:
+        mentioned = set(INTENT_REF.findall(intents[idx]))
+        for v in variables:
+            name = v["name"]
+            from_context = name not in mentioned and pair["kind"] == "context" and bool(v.get("ctx"))
+            if (name in mentioned or from_context) and values[name] not in sample_pool(v, context_value=from_context):
+                return False
     request = INTENT_REF.sub(lambda match: values[match[1]], intents[idx])
     if request != pair["text"] or assemble(variables, values, template["body"]) != pair["cmd"]:
         return False
@@ -567,7 +580,7 @@ def expand_template(
     aren't eval pins (keyed by intent index, user prompt and command) exist."""
     vars_ = t.get("vars") or []
     defaults = {v["name"]: str(v["default"]) for v in vars_}
-    samples = {v["name"]: [str(s) for s in v.get("samples") or []] for v in vars_}
+    samples = {v["name"]: sample_pool(v) for v in vars_}
     ctxvars = [v for v in vars_ if v.get("ctx")]
     # files a user of this tool would have lying around: the tool's own file samples
     tool_files = sorted({str(x) for other in cfg.get("templates") or [] for v in other.get("vars") or []
@@ -627,7 +640,7 @@ def expand_template(
         facts: dict[str, list[str]] = defaultdict(list)
         for v in free:
             kind = v["ctx"]
-            pool = CTX[kind][1] or samples[v["name"]] or [str(v["default"])]
+            pool = sample_pool(v, context_value=True)
             val = rng.choice(pool)
             facts[kind].append(val)
             pick[v["name"]] = val
@@ -1136,7 +1149,7 @@ def build_part(name: str, cfg: dict[str, Any], val: Validators, *, refill: bool 
             is_pin = pin_key(p) in pin_keys
             # an ordinary row with a pin's prompt would hide the pin, so the pin wins
             if (tid not in by_id or key in seen or (key in pin_prompts and not is_pin)
-                    or not pair_fits(by_id[tid], p)):
+                    or not pair_fits(by_id[tid], p, check_samples=not is_pin)):
                 continue
             pinned_counts, unpinned_counts = parser_checked_counts([p], {name: summary}, {name: cfg})
             p.update(pinned_parser_pass=bool(pinned_counts[name]), unpinned_parser_pass=bool(unpinned_counts[name]))

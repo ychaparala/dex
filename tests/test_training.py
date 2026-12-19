@@ -754,6 +754,31 @@ def test_refill_keeps_pins_outside_the_budget(
     assert _part_texts(tmp_path) == ["one A", "two A", "pin A", "pin B"]
 
 
+def test_refill_replaces_removed_samples(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {})
+    nl2sh.build_part("toy", cfg, val)
+    cfg["templates"][0]["vars"][0]["samples"] = [20]
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    assert _part_texts(tmp_path) == ["one 20", "two 20", "pin 20"]
+
+
+def test_refill_retains_valid_samples_placeholders_and_pins(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    cfg, val = _pin_tool(monkeypatch, tmp_path, {"eval-pins.jsonl": ["B"]})
+    template = cfg["templates"][0]
+    template["intents"][1] = "two"
+    var = template["vars"][0]
+    var.update(default="<x>", samples=["Mixed Case"])
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    part = tmp_path / "parts/toy.jsonl"
+    before = part.read_bytes()
+    assert _part_texts(tmp_path) == ["one Mixed Case", "two", "pin Mixed Case", "pin B"]
+    var["samples"].append("new")
+    nl2sh.build_part("toy", cfg, val, refill=True)
+    assert part.read_bytes() == before
+
+
 def test_a_sampled_pin_does_not_use_up_the_budget(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
