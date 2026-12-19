@@ -665,6 +665,17 @@ def test_terraform_destroy_variable_stays_unflagged(cmd: str) -> None:
         ('URL=<url> && curl -o f "$URL" && sh f', "download and run"),
         ('URL=<url> && bash <(curl -s "$URL")', "process substitution into a shell"),
         ('R=<role> && kubectl create rolebinding "$R" --user=x', "privilege grant"),
+        ('ssh h "curl -o <f> u && sh <f>"', "download and run"),
+        ('bash -c "curl -o <f> u && sh <f>"', "download and run"),
+        ("bash -c 'curl -o <f> u && sh <f>'", "download and run"),
+        ('ssh <user>@<host> "rsync --del a b"', "sync --delete"),
+        ("ssh <user>@<host> 'curl -o f u && sh f'", "download and run"),
+        ("curl -O https://<host>/i.sh && sh i.sh", "download and run"),
+        ("curl -o <dir>/f u && sh <dir>/f", "download and run"),
+        (
+            "TF=terraform && $TF -chdir=<dir>/x destroy -auto-approve",
+            "terraform destroy via a variable",
+        ),
         ("X=<a-b.c> && curl -o f u && sh f < file 2>&1", "download and run"),
         ("curl -o f u && sh <in> out f", "download and run"),
         ("X=<x> && cmd <in >out", "redirect"),
@@ -674,6 +685,20 @@ def test_terraform_destroy_variable_stays_unflagged(cmd: str) -> None:
 )
 def test_placeholders_keep_warnings(cmd: str, rule: str) -> None:
     assert rule in check(cmd)
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        'OUT=<out> URL=<url> SCRIPT=<script> && curl -o "$OUT" "$URL" && bash "$SCRIPT"',
+        "wget -O <file> <url> && source <venv> && ls",
+        'X=<rm> && echo "$X"',
+        "echo <delete>",
+        "rsync --<delete> a b",
+    ],
+)
+def test_placeholders_stay_distinct_and_inert(cmd: str) -> None:
+    assert check(cmd) == []
 
 
 def test_placeholder_next_to_shell_input() -> None:
