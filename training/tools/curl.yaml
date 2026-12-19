@@ -399,7 +399,7 @@ templates:
       - the search term has spaces and breaks the url
     vars:
       - {name: URL, default: <url>, samples: [https://api.example.com/v1/tables, https://data.example.com/api/search]}
-      - {name: QUERY, default: <query>, samples: [orders 2026, customer churn]}
+      - {name: QUERY, default: <query>, samples: [orders 2026, customer churn], kind: shell}  # curl encodes it
     body: curl -sS -G "$URL" --data-urlencode "q=$QUERY"
     destructive: false
     source: "local: curl --help all"
@@ -498,7 +498,7 @@ templates:
     vars:
       - {name: AIRFLOW_URL, default: "http://localhost:8080", samples: ["https://airflow.example.com"]}
       - {name: DAG_ID, default: <dag-id>, samples: [daily_sales_etl, ingest_events], ctx: airflow_dag}
-      - {name: RUN_ID, default: <run-id>, samples: ["manual__2026-03-15T08:00:00+00:00", "scheduled__2026-03-14T00:00:00+00:00"]}
+      - {name: RUN_ID, default: <run-id>, samples: ["manual__2026-03-15T08:00:00+00:00", "scheduled__2026-03-14T00:00:00+00:00"], kind: run_id}
     body: 'curl -sS "$AIRFLOW_URL/api/v2/dags/$DAG_ID/dagRuns/$RUN_ID" -H "Authorization: Bearer $AIRFLOW_TOKEN" | jq -r .state'
     destructive: false
     source: https://github.com/apache/airflow/blob/main/airflow-core/src/airflow/api_fastapi/core_api/openapi/v2-rest-api-generated.yaml

@@ -47,7 +47,7 @@ templates:
       - read a single key, don't edit anything
       - check the configured image tag in the values file
     vars:
-      - {name: YAML_PATH, default: <yaml-path>, samples: [.image.tag, ".spec.template.spec.containers[0].image", .executor, .dags.gitSync.repo]}
+      - {name: YAML_PATH, default: <yaml-path>, samples: [.image.tag, ".spec.template.spec.containers[0].image", .executor, .dags.gitSync.repo], kind: jq}  # the whole program
       - {name: FILE, default: <file>, samples: [values.yaml, deployment.yaml, docker-compose.yml], ctx: local_file}
     body: yq "$YAML_PATH" "$FILE"
     destructive: false

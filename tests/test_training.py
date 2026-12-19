@@ -11,6 +11,7 @@ import json
 import os
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ import pytest
 
 from dex import prompt
 from dex.parse import unset_references
+from dex.render import RefusedError, render
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -3953,3 +3955,431 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     )  # the benchmark too
     with pytest.raises(ValueError, match="one request at a time"):
         nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))
+
+
+@pytest.mark.parametrize(
+    ("body", "values", "kind"),
+    [
+        ('ls "$V"', ["a"], "shell"),
+        ('aws x --groups Id="$V",Count=2', ["a"], "name"),
+        ('curl "https://$V.example.com/x"', ["a"], "segment"),
+        ('curl -X DELETE "$BASE/x/$V"', ["a"], "segment"),  # the scheme is in BASE's values
+        ('curl "$BASE/x"; ls "$V/y"', ["a"], "name"),
+        ('curl "$DATABRICKS_HOST/x/$V"', ["a"], "segment"),
+        ('aws s3 ls "s3://$V/x"', ["a"], "segment"),
+        ('aws s3 ls "s3://b/$V"', ["a"], "path"),
+        ('aws x --steps "Jar=s3://b/j.jar,Args=[$V]"', ["a"], "name"),
+        ('aws x --zip-file "fileb://$V"', ["a"], "name"),
+        ("duckdb -c \"select * from '$V'\"", ["a"], "file"),
+        ("duckdb -c \"attach 'dbname=$V'\"", ["a"], "name"),
+        ('duckdb -c "select 1 limit $V"', ["5"], "number"),
+        ('terraform output -json | jq -r ".$V"', ["a"], "field"),
+        ('yq "$V | keys"', ["a"], "jq"),
+        ('jq --arg v "$V" .', ["a"], "shell"),
+        ('curl --json "{\\"a\\": \\"$V\\"}"', ["a"], "string"),
+        ('curl --json "{\\"a\\": \\"$V\\", \\"b\\": $V}"', ["a"], "name"),  # the strictest use wins
+        ("csvstack $V", ["a/*.csv"], "path"),
+        ("ls $V", ["a"], "name"),
+        ("ls '$V' \"$V\"", ["a"], "shell"),  # single quotes expand nothing
+        ('eval "$(aws x --profile "$V")"', ["a"], "name"),
+    ],
+)
+def test_slot_kind(body: str, values: list[str], kind: str) -> None:
+    var = {"name": "V", "default": "<v>", "samples": values}
+    base = {"name": "BASE", "default": "<base>", "samples": ["http://localhost:80"]}
+    template = {"body": body, "vars": [base, var]}
+    assert nl2sh.slot_kind(var, template) == kind
+    assert nl2sh.slot_kind({**var, "kind": "shell"}, template) == "shell"
+
+
+@pytest.mark.parametrize(
+    "samples",
+    [
+        ["http://localhost:80", "localhost:80"],
+        ["localhost:80", "http://localhost:80"],
+        ["s3://b/x", "http://localhost:80"],
+        ["localhost:80"],
+        [],
+    ],
+)
+@pytest.mark.parametrize("body", ['curl "$BASE/x/$V"', 'wget "$BASE:80/$V"', 'x "$API_HOST/x/$V"'])
+def test_slot_kind_of_a_url_part(body: str, samples: list[str]) -> None:
+    """One part of a URL, wherever the scheme stands in the base's samples, or if it is nowhere."""
+    name = "API_HOST" if "API_HOST" in body else "BASE"
+    var = {"name": "V", "default": "<v>", "samples": ["a"]}
+    base = {"name": name, "default": "<base>", "samples": samples}
+    assert nl2sh.slot_kind(var, {"body": body, "vars": [base, var]}) == "segment"
+
+
+def test_sample_order_does_not_change_the_table(structured: tuple[Any, list[str]]) -> None:
+    tools = nl2sh.load_tools()
+    for cfg in tools.values():
+        for t in cfg["templates"]:
+            for v in t.get("vars") or []:
+                v["samples"] = list(reversed(v.get("samples") or []))
+    assert nl2sh.template_table(tools)[0] == structured[0]
+
+
+def test_lint_takes_only_known_slot_kinds() -> None:
+    tools = nl2sh.load_tools({"kafka"})
+    template = next(t for t in tools["kafka"]["templates"] if t["id"] == "kafka.topics.describe")
+    template["vars"][0]["kind"] = "sqll"
+    assert [e for e in nl2sh.lint(tools) if "unknown kind 'sqll'" in e]
+
+
+@pytest.fixture(scope="module")
+def structured() -> tuple[Any, list[str]]:
+    """The table derived from the real tool configs, and why it can't ship yet."""
+    table, errs = nl2sh.template_table(nl2sh.load_tools())
+    return table, errs
+
+
+def read_lines(*paths: Path) -> list[str]:
+    return [line for path in paths for line in path.read_text().splitlines()]
+
+
+def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None:
+    """Every stored and split row comes back byte for byte; what can't ship is exactly this."""
+    table, errs = structured
+    assert not [t for t in table if t.startswith("shell-utils.")]  # structured: false
+    assert (len(table), len({body for _, body in table.values()})) == (1154, 1149)
+    assert [e.split(" share a body")[0] for e in errs] == [
+        "aws-data.sfn.list-executions and aws-data.sfn.list-executions.running",
+        "aws-emr.steps.list-by-state and aws-emr.steps.list-failed",
+        "aws-emr.serverless.list-job-runs-state and aws-emr.serverless.list-job-runs-running",
+        "kubectl.scale and kubectl.scale.zero",
+    ]
+    assert Counter(v["kind"] for variables, _ in table.values() for v in variables) == Counter(
+        shell=1196,
+        name=168,
+        number=83,
+        segment=53,
+        file=37,
+        query=27,
+        path=26,
+        string=10,
+        field=9,
+        jq=4,
+        run_id=1,
+    )
+    counts, misses = nl2sh.check_table(table, nl2sh.load_tools())
+    refused: Counter[tuple[str, ...]] = Counter()
+    for miss in misses:
+        rows, tid, reason, _ = miss.split(": ", 3)
+        refused[tid, reason] += int(rows.removesuffix(" rows"))
+    assert refused == {
+        ("curl.airflow3.trigger_conf", "the value of CONF isn't a safe name"): 4,
+        ("duckdb.filter", "the value of WHERE isn't a safe name"): 4,
+    }
+    # every row the committed files hold was checked, counted here from the files themselves
+    data = TRAINING / "data"
+    pins = {data / "eval-pins.jsonl", data / "eval-heldout-pins.jsonl"}
+    splits = {data / "train.jsonl", *data.glob("eval*.jsonl")} - pins - {data / nl2sh.UNCOVERED}
+    stored = [json.loads(x)["template_id"] for x in read_lines(*data.glob("parts/*.jsonl"), *pins)]
+    split = [json.loads(x)["meta"]["template_id"] for x in read_lines(*splits)]
+    in_table = sum(tid in table for tid in stored)
+    assert counts == {
+        "stored": in_table,
+        "rebuilt": in_table,
+        "round-tripped": in_table - refused.total(),
+        "free text": len(stored) - in_table,
+        "split": sum(tid in table for tid in split),
+    }
+
+
+def fill(table: Any, tid: str, **values: str) -> str:
+    """The structured answer for a template, with plain values where none is given."""
+    plain = {"number": "1", "query": "select 1", "jq": ".x"}
+    variables = table[tid][0]
+    return str(
+        nl2sh.wire(tid, [values.get(v["name"], plain.get(v["kind"], "x")) for v in variables])
+    )
+
+
+@pytest.mark.parametrize(
+    ("tid", "name", "value"),
+    [
+        ("local-files.find.name.delete", "DIR", "-delete"),
+        ("local-files.find.older", "DIR", "!"),
+        ("sqlite3.query", "QUERY", ".shell id"),
+        ("psql.query", "QUERY", "\\! id"),
+        ("mysql.query", "QUERY", "select 1 \\! id"),
+        ("mysql.query", "QUERY", "system id"),
+        ("snowsql.query", "QUERY", "!system id"),
+        ("sqlite3.import.csv", "FILE", "|id"),
+        ("sqlite3.export.json", "TABLE", "orders --"),
+        ("sqlite3.export.json", "TABLE", "orders--"),
+        ("sqlite3.export.json", "TABLE", "orders /*"),
+        ("duckdb.filter", "WHERE", "true --"),
+        ("duckdb.filter", "WHERE", "true /*"),
+        ("jq.field", "FIELD", "id | env"),
+        ("yq.set_inplace", "YAML_PATH", ".a = 0 | .b"),
+        ("yq.read_path", "YAML_PATH", ".a | load(.b)"),
+        ("csvkit.stack", "GLOB", "--help *.csv"),
+        ("csvkit.stack", "GLOB", "a b"),
+        ("aws-emr.steps.add-spark", "SCRIPT", "x.py,--extra"),
+        ("aws-emr.cluster.resize", "GROUP_ID", "ig-1,InstanceCount=0"),
+        ("aws-emr.steps.add-script-runner", "REGION", "other-bucket/x"),
+        ("aws-emr.steps.add-spark", "SCRIPT", "s3://b/dt=1/x.py"),
+        ("curl.snowflake.statement_jwt", "ACCOUNT", "other.example/"),
+        ("curl.snowflake.statement_oauth", "ACCOUNT", "other.example/"),
+        ("curl.snowflake.statement_status", "ACCOUNT", "other.example/"),
+        ("curl.connect.delete", "CONNECTOR", "../other"),
+        ("curl.connect.delete", "CONNECTOR", ".."),
+        ("curl.connect.pause", "CONNECTOR", "a?b"),
+        ("curl.connect.delete", "CONNECT_URL", "file:///tmp"),
+        ("curl.airflow3.run_state", "RUN_ID", "../../x"),
+        ("curl.http.upload_put", "URL", "file:///etc/passwd"),
+        ("aws-data.sfn.start", "INPUT", "FILE://secret.json"),
+        ("aws-data.kinesis.put-record", "DATA", "fileb://secret"),
+        ("mysql.query", "QUERY", "pager less"),
+        ("psql.query", "QUERY", "select 1 -- x"),
+        ("mysql.query", "QUERY", "select 1 # x"),
+        ("yq.read_path", "YAML_PATH", "length"),
+        ("yq.delete_key", "YAML_PATH", "length"),
+        ("aws-s3.ls.prefix", "BUCKET", "dt=1"),
+        ("sqlite3.import.csv", "FILE", "My File.csv"),
+        ("duckdb.attach.postgres", "PG_DB", "app host=other"),
+        ("psql.connect.flags", "PG_DB", "dbname=sales host=other.example"),
+        ("psql.connect.flags", "PG_DB", "postgresql://other.example/sales"),
+        ("psql.connect.pgpassword", "PG_DB", "dbname=sales host=other.example"),
+        ("psql.connect.pgpassword", "PG_DB", "postgresql://other.example/sales"),
+    ],
+)
+def test_a_value_that_changes_the_command_is_refused(
+    structured: tuple[Any, list[str]], tid: str, name: str, value: str
+) -> None:
+    render(fill(structured[0], tid), structured[0])
+    with pytest.raises(RefusedError, match=f"the value of {name} isn't a safe"):
+        render(fill(structured[0], tid, **{name: value}), structured[0])
+
+
+@pytest.mark.parametrize(
+    ("tid", "name", "value"),
+    [
+        ("aws-s3.ls.prefix", "PREFIX", "events/dt=2026-03-15/"),
+        ("aws-s3.rm.object", "KEY", "dt=2026-03-15/part-0.parquet"),
+        ("duckdb.s3.read", "KEY", "dt=2026-03-15/*.parquet"),
+        ("duckdb.parquet.head", "FILE", "My File.csv"),
+        ("psql.copy.out", "OUT_FILE", "My File.csv"),
+        ("curl.airflow3.run_state", "RUN_ID", "manual__2026-03-15T08:00:00+00:00"),
+        ("jq.field", "FIELD", "items[0].id"),
+        ("duckdb.groupby", "COLUMN", "a+b"),
+    ],
+)
+def test_a_real_value_is_taken(
+    structured: tuple[Any, list[str]], tid: str, name: str, value: str
+) -> None:
+    assert value in render(fill(structured[0], tid, **{name: value}), structured[0])[1]
+
+
+HOSTILE = [
+    *(
+        "-delete",
+        "--help",
+        "--help *.csv",
+        "!",
+        "(",
+        ".shell id",
+        "\\! id",
+        "!id",
+        "|id",
+        "system id",
+    ),
+    *("orders --", "orders--", "orders/*", "true /*", "a; drop table t", "id | env", ".a = 0 | .b"),
+    *(
+        "x.py,--extra",
+        "a,B=c",
+        "a=b",
+        "a&b",
+        "a?b",
+        "a#b",
+        "a>b",
+        "(select 1)",
+        "{a}",
+        "x]",
+        "$(id)",
+    ),
+    *("`id`", "$HOME", 'a", "b": "c', "a' or 1=1 or '", "a\\", "a\nb", "a\u200bb", "", "a b"),
+    *("other.example/", "../other", "..", "a:b@other.example", "a%2fb", "length", "a//env"),
+    *("file:///etc/passwd", "FILEB://x", "select 1; .shell id", "select 1 -- x", "select 1 # x"),
+    *("dbname=sales host=other.example", "postgresql://other.example/sales"),
+]
+# Where each client takes a program: what comes before it, or jq's, yq's and sqlite3's position.
+SQL_FLAGS = {
+    "aws": ("--query-string", "--sql"),
+    "clickhouse": ("--query",),
+    "dbt": ("--inline",),
+    "duckdb": ("-c",),
+    "mysql": ("-e",),
+    "psql": ("-c",),
+    "snow": ("-q",),
+    "snowsql": ("-q",),
+    "spark-sql": ("-e",),
+    "trino": ("--execute",),
+}
+
+
+def programs(body: str) -> dict[str, str]:
+    """The variables that are a whole program for the client that gets them, read off the body."""
+    found = {}
+    for part in re.split(r" (?:\||&&) ", body):
+        words = part.split()
+        command, previous = words[0], ""
+        operands = [w for w in words[1:] if not w.startswith("-")]
+        for word in words[1:]:
+            if m := re.fullmatch(r'"\$([A-Z_]+)"', word):
+                second = command == "sqlite3" and word in operands[1:2]
+                if second or previous in SQL_FLAGS.get(command, ()):
+                    found[m[1]] = "sql"
+                elif command in ("jq", "yq") and word in operands[:-1][:1] and "--arg" not in words:
+                    found[m[1]] = "path"
+            previous = word
+    return found
+
+
+def inert(body: str, name: str, value: str) -> bool:
+    """Whether a value only fills its blank, judged from the body alone and not from its kind.
+
+    - A program: SQL that starts with a keyword and holds no comment or client command, or a path.
+    - Another whole argument: not an option, a local file reference or an operator of find's,
+      and no connection string as the database of a Postgres client that is also given a host.
+    - In a URL: the same host and the same number of parts. In an s3:// key: no separator.
+    - All of a string: nothing that ends it, and JSON still parses with only that string changed.
+    - Anywhere else: one plain name or path.
+    """
+    ok: object
+    local = re.match(r"(?i)fileb?:/", value)
+    for use in re.finditer(rf"\$\{{?{name}\b\}}?", body):
+        before, after = body[: use.start()], body[use.end() :]
+        word = before[max(before.rfind(" "), before.rfind("(")) + 1 :].replace('"', "")
+        if re.search(r'(?:^| )"$', before) and re.match(r'"(?: |$)', after):
+            program = programs(body).get(name)
+            if program == "sql":
+                ok = re.match(r"\(?select\b", value) and not re.search(r"--|#|/\*|\\|; *\W", value)
+            elif program == "path":
+                ok = re.fullmatch(r"\.[\w.\[\]-]*", value) and ".." not in value
+            else:
+                ok = not value.startswith("-") and not local and value not in ("!", "(")
+                client = re.search(r"\b(?:psql|pg_\w+) [^|]*$", before)
+                if client and " -h " in client[0] + after and before.endswith(' -d "'):
+                    ok = ok and "=" not in value and "://" not in value
+        elif before.endswith('\\"') and after.startswith('\\"'):
+            ok = '"' not in value and "\\" not in value
+            for arg in shlex.split(body):
+                if ok and arg.startswith("{") and f"${name}" in arg:
+                    others = re.sub(rf"\$(?!{name}\b)[A-Z_]+", "1", arg)
+                    filled = json.dumps(json.loads(others.replace(f"${name}", "BENIGN")))
+                    expected = json.loads(filled.replace("BENIGN", value))
+                    ok = json.loads(others.replace(f"${name}", value)) == expected
+        elif before.endswith("'") and after.startswith("'"):
+            ok = not re.search(r"['\"\\]", value) and not value.startswith("-") and not local
+        elif re.match(r"https?://|\$(?:[A-Z]+_)?(?:URL|HOST|ENDPOINT)/", word):
+            ok = re.fullmatch(r"[\w.~:+-]+", value) and value not in (".", "..")
+            ok = ok and (":" not in value or "/" in word.split("://")[-1])
+        elif re.search(r"s3a?://[^/,]*$", word):
+            ok = re.fullmatch(r"[\w.-]+", value)
+        elif re.search(r"(?:s3a?://|\$LOG_URI/)[^,]*$", word) or body.startswith(
+            f"csvstack ${name} "
+        ):
+            ok = re.fullmatch(r"[\w./:@%+~=*-]+", value) and not value.startswith("-")
+        elif re.search(r"\b[jy]q .*\.$", before):
+            ok = re.fullmatch(r"[\w\[\].-]+", value) and value[0] not in ".-]" and "x]" not in value
+        else:
+            ok = re.fullmatch(r"[\w./:@%+~-]+", value) and not local and not value.startswith("-")
+            source = any(f"${name}" in arg and " " in arg for arg in shlex.split(body))
+            ok = ok and not (source and "--" in value)
+        if not ok:
+            return False
+    return True
+
+
+def harmful(table: Any, tid: str, name: str) -> list[str]:
+    """The hostile values a slot takes although they do more than fill it."""
+    taken = []
+    for value in HOSTILE:
+        try:
+            render(fill(table, tid, **{name: value}), table)
+        except RefusedError:
+            continue
+        if not inert(table[tid][1], name, value):
+            taken.append(value)
+    return taken
+
+
+def test_no_slot_lets_a_value_change_its_command(structured: tuple[Any, list[str]]) -> None:
+    table = structured[0]
+    slots = [(tid, v["name"]) for tid, (variables, _) in table.items() for v in variables]
+    found = {slot: taken for slot in slots if (taken := harmful(table, *slot))}
+    # curl encodes this one after its q=, so any text is one search term
+    assert found.pop(("curl.http.query_params", "QUERY"))
+    assert found == {}
+
+
+def test_the_sweep_catches_a_loosened_slot(structured: tuple[Any, list[str]]) -> None:
+    """Take any slot but a plain argument to be one, and the sweep objects."""
+    table = structured[0]
+    strict, unflagged = [], []
+    for tid, (variables, body) in table.items():
+        for i, v in enumerate(variables):
+            if v["kind"] not in ("shell", "number"):
+                strict.append((tid, v["name"], v["kind"]))
+                loose = [*variables[:i], {**v, "kind": "shell"}, *variables[i + 1 :]]
+                if not harmful({tid: (loose, body)}, tid, v["name"]):
+                    unflagged.append((tid, v["name"]))
+    assert unflagged == [  # whole arguments after all, quoted inside "$(...)"
+        ("aws-core.env.export-creds", "PROFILE"),
+        ("aws-core.sts.assume-role", "ROLE_ARN"),
+        ("aws-core.sts.assume-role", "SESSION"),
+    ]
+    assert ("yq.read_path", "YAML_PATH", "jq") in strict
+    read_as_programs = {(t, n) for t, (_, body) in table.items() for n in programs(body)}
+    assert read_as_programs == {(t, n) for t, n, kind in strict if kind == "query"} | {
+        ("yq.read_path", "YAML_PATH")
+    }
+
+
+def test_safety_reads_every_statement_of_a_rendered_query(
+    structured: tuple[Any, list[str]],
+) -> None:
+    table = structured[0]
+    queries = [(t, v["name"]) for t, (vs, _) in table.items() for v in vs if v["kind"] == "query"]
+    queries += [("curl.snowflake.statement_jwt", "SQL"), ("curl.snowflake.statement_oauth", "SQL")]
+    assert len(queries) == 29
+    for tid, name in queries:
+        line = render(fill(table, tid, **{name: "select 1; drop table t"}), table)[1]
+        assert "sql drop" in check(line), tid
+
+
+def test_table_reports_what_it_cannot_rebuild(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def template(tid: str, body: str, **extra: Any) -> dict[str, Any]:
+        return {"id": tid, "body": body, "vars": [{"name": "V", "default": "<v>"}], **extra}
+
+    templates = [template("t.a", 'ls "$V"'), template("t.free", "x $V", structured=False)]
+    tools = {"t": {"templates": templates}}
+    monkeypatch.setattr(nl2sh, "load_tools", lambda: tools)
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
+    row = {"template_id": "t.a", "values": {"V": "a b"}, "cmd": "V='a b' && ls \"$V\""}
+    free = {"template_id": "t.free", "values": {"V": "y"}, "cmd": "V=y && x $V"}
+    split = {"meta": {"template_id": "t.a"}, "messages": [{}, {}, {"content": row["cmd"]}]}
+    for name in ("train", "eval", "eval-heldout", "eval-background", "eval-heldout-background"):
+        (tmp_path / f"{name}.jsonl").write_text(json.dumps(split) + "\n")
+    (tmp_path / "t.jsonl").write_text(json.dumps(row) + "\n" + json.dumps(free) + "\n")
+    out = tmp_path / "table.json"
+    args = argparse.Namespace(out=str(out))
+    assert nl2sh.write_table(args) == 0
+    slot = {"name": "V", "default": "<v>", "kind": "shell"}
+    assert json.loads(out.read_text()) == {"t.a": [[slot], 'ls "$V"']}
+
+    out.unlink()
+    templates.append(template("t.a", "other", structured=False))  # still checked as structured
+    (tmp_path / "t.jsonl").write_text(json.dumps({**row, "cmd": "V='a b' && ls"}) + "\n")
+    assert nl2sh.write_table(args) == 1
+    assert not out.exists()
+    printed = capsys.readouterr().out
+    assert "duplicate template id t.a" in printed
+    assert "1 rows: t.a: not rebuilt: V='a b' && ls\n" in printed
+    assert "1 rows: train.jsonl: t.a: no stored row rebuilds it" in printed
