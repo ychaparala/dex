@@ -550,3 +550,23 @@ request changes.
 | KF3 | All nine `sed` phrasings can move, but the merged template has 18 against a guideline of about nine. | Accepted: they are added after the existing ones, and the rebuild checks sampling and pins. |
 | KF4 | The YAML's `binaries`, `sources` and `version_note` need updating, and `bash -n` can't show what the commands do. | Accepted: all are in the change, with tests on throwaway files on Linux. macOS stays unverified. |
 | KF5 | `dex.safety` already flags `sed -i.bak`. | No change needed. A test asserts the warning and exit code 3. |
+
+## Review of the structured-output amendments
+
+A reviewer with a fresh context read only the amended note, `AGENTS.md`, `env-names-context.md`, `render.py`,
+`nl2sh.py`, the tool YAML and the train and eval files, at 0d9dfc1 plus the amendment. Verdict: request changes.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| SA1 | Blocking: the slot table promised more than `render.py` accepts (a lone `!`, `fileb:/`, `--`, the placeholder grammar). | Fixed: the table is a summary, `KINDS` is the contract, and the missing limits are named. |
+| SA2 | Blocking: "a value that is code" also covers SQL arguments, jq paths and `--conf`, which stay structured. | Fixed: only a fragment inside other code that no kind can hold is left out. The reviewer found no third case. |
+| SA3 | Blocking: `df -h /` was the example of an uncovered request, but `local-files.df` answers it. | Fixed: other examples, and a request a structured template answers never trains as free text. |
+| SA4 | Different defaults are safe for the four pairs, if which values may be empty also matches. | Fixed: the build asserts it, and a test renders both ids of each pair. |
+| SA5 | The counts (12 families, 43 ids, 439 rows, none in either eval file) check out, but YAML groups would give others. | Fixed: a family is defined by its id prefix. |
+| SA6 | The uncovered benchmark doesn't replace an evaluation-only family. | Accepted as a stated cost. Free text chosen for a covered request is now reported. |
+| SA7 | The round trip and the warning weren't defined for free-text templates. | Fixed: both are. A trained free-text body gets no "wasn't trained" warning. |
+| SA8 | Blocking, second round: the slot-safety rule read as the only reason to leave a template out, against Design 7. | Fixed: it covers the two templates only. |
+| SA9 | Second round: the warning compares bodies, not exact commands. | Fixed: trained free-text bodies count as known bodies. |
+
+The reviewer's alternatives were one id per shared body, validators for the two fragments, and evaluation-only
+families. The reviewer would keep the note's choice for all three.

@@ -33,7 +33,7 @@ Two changes at the edges:
   use it (unknown id, wrong number of values, bad JSON, cut off), dex prints nothing on stdout, says on stderr that the
   model's answer couldn't be used, and exits 1, as it does today for an answer that fails `parse.parse`. It never
   falls back to printing the raw text. The rate of this is measured (see the gate).
-- **A free-text answer** (for a request no template covers) is printed as today, with today's off-template warning.
+- **A free-text answer** (for a request no template covers) is printed as today, with today's warnings.
 
 `--show-prompt` shows the new prompt. No new side effect: nothing is run, written or downloaded.
 
@@ -43,7 +43,7 @@ Two changes at the edges:
    - **Structured:** `@<template-id> <JSON array of strings>`, one string per template variable in the template's
      `vars` order. Example: `@airflow.dags.trigger.conf ["ingest_events","<conf>"]`. Values are literal data, not
      shell: no quoting, no `$` expansion. A value dex can't know stays a `<placeholder>` string.
-   - **Free text:** `!` followed by a values-first command, exactly as today, for example `!df -h /`.
+   - **Free text:** `!` followed by a values-first command, exactly as today, for example `!uptime`.
 
    `@` and `!` are reserved as the first character of an answer; dex reads the tag before any other cleanup (prompt
    markers, backticks). A command whose first word starts with `@` or `!` can still be produced in free-text mode,
@@ -61,24 +61,40 @@ Two changes at the edges:
    the head and appends the trusted body, using one implementation shared by dex and the training code (moved into
    `src/dex/render.py`, imported by `nl2sh.py`, so they can't drift).
 
-   Shell quoting doesn't protect a value that a body hands to another language. The table therefore records each
-   variable's **slot kind**, set by an audit of every body at build time:
-   - `shell` (the default): the value is only ever expanded inside double quotes as a shell word;
-   - `sql`, `jq`, `glob`, `number`, or `unquoted`: the value is expanded inside SQL or jq source, deliberately split or
-     globbed, used as a number, or expanded unquoted (for example DuckDB's `'$FILE'` and `limit $LIMIT`, `jq ".$FIELD"`,
-     `csvstack $GLOB`).
+   Shell quoting doesn't protect a value that a body hands to another program. So a value may only fill its blank: it
+   can't change which program, host, endpoint, file source or kind of statement the template names. The table records
+   each variable's **slot kind** (`KINDS` in `src/dex/render.py`), derived from the body at build time, with a `kind:`
+   override in the tool YAML where that is wrong. In short (the patterns in `KINDS` are the contract):
 
-   Non-`shell` slots accept only a conservative pattern per kind (a number for `number`; no quote, `;`, backtick or
-   `$(` for `sql`, `jq` and `glob`; a placeholder or a safe word for `unquoted`) or a `<placeholder>`. A value outside
-   its pattern refuses the answer. Today the model writes these values freely with no check at all, so this is
-   stricter than today, not looser. The safety check still reads the rendered line, and a rendered destructive
-   command keeps today's warning and exit 3 (rule 6).
+   | Kind | Where the value goes |
+   | --- | --- |
+   | `shell` | a whole argument: any text, but not an option, a `file:/` or `fileb:/` reference, or a lone `!` or `(` |
+   | `query` | a whole SQL argument: statements that each start with a known SQL keyword, no comments, few backslashes |
+   | `name`, `path` | part of a longer word, no `--`; `path` also takes `=` and `*` for `s3://` keys and globs |
+   | `segment`, `run_id` | one part of a URL, or a bucket; `run_id` also takes `:` and `+` |
+   | `jq`, `field` | a jq or yq path |
+   | `file`, `string` | all of a quoted string in SQL (`file`), or in JSON or yq (`string`); no quotes that would end it |
+   | `number` | an unsigned number |
+
+   Every kind also takes a `<placeholder>`: lowercase words and digits joined by single hyphens. A value that doesn't
+   fit its kind refuses the answer. An odd value that fits is accepted: the user reads the line, and the safety check
+   still reads it too. A rendered destructive command keeps today's warning and exit 3 (rule 6).
+
+   Some values are code and still have a kind, because they are a whole argument (a SQL query, Airflow's `--conf`) or a
+   path with a narrow pattern (jq, yq). Two templates (21 train rows) are left out of the table for slot safety, because
+   their value is a fragment inside other code that no kind can hold to its blank: `duckdb.filter` (a `WHERE` clause
+   inside a query) and `curl.airflow3.trigger_conf` (a JSON object inside a JSON body). They are trained as free text, so they
+   lose the slot checks and dex's quoting, and keep the checks every answer gets today.
 4. **The shipped table.** `src/dex/templates.json` replaces `templates.txt`: id → (variables with defaults and slot
    kinds, body), built from `training/tools/*.yaml` by the same command that builds the training data. The build:
    - asserts every id is unique before building the map, and reports distinct bodies and ids that share a body;
-   - asserts ids that share a body also share the same variables, defaults and slot kinds, or fails;
-   - rebuilds every training and eval command byte for byte from (id, values), and round-trips every row through the
-     JSON wire form, reporting any miss;
+   - asserts ids that share a body also share the same variables, slot kinds and which values may be empty, or fails.
+     Defaults may differ (`kubectl.scale` and `kubectl.scale.zero`), because an answer always spells out every value.
+     A test renders both ids of each pair with the same values and gets the same line;
+   - rebuilds every command of a structured template byte for byte from (id, values) and round-trips it through the
+     JSON wire form; a free-text row round-trips through its `!` form. Any miss is reported;
+   - lists the trained free-text bodies too, without an id the model can pick, so they count as known bodies and don't
+     get the "wasn't trained on this exact command" warning;
    - records the GGUF it was built for (sha256) once the model is trained.
 
    It ends the drift where the shipped `templates.txt` (1,135 bodies) lags the data.
@@ -96,9 +112,16 @@ Two changes at the edges:
      template bodies, every id that shares each body included, is removed from the table for this run, and their rows
      are trained in free-text form. The model learns: "no id fits, so write the command." These families are chosen
      before training, spread across tools, and include near neighbours (a familiar tool, an operation the table lacks).
-     A separate set of families is held out from both for evaluation.
-   - Before shipping, genuine uncovered requests (ordinary shell utilities such as `df -h /`, and compositions outside
-     the catalog) are added as free-text rows.
+     Run 7 holds out 12 families, 43 ids and 439 train rows (a family is every id equal to, or starting with, the name
+     and a dot; it isn't the YAML `group`): `kafka.configs`, `aws-data.kinesis`, `azure.blob`,
+     `argo.cron`, `databricks.workspace`, `duckdb.convert`, `psql.dump`, `curl.snowflake`, `dbt.seed`, `airflow.pools`,
+     `local-files.du` and `kubectl.rollout`. None has a row in the seen or held-out eval.
+   - No family is left out of training altogether, because the shipped model would lose that coverage (Airflow
+     backfills, for example). The cost: nothing measures an operation the catalog has but the model never saw. The
+     uncovered benchmark measures only requests with no template, and the 439 rows have no eval rows of their own.
+   - Genuine uncovered requests are free-text rows too: the ordinary shell and git commands in the templates marked
+     `structured: false` (`uptime`, `wc -w`). A request a structured template answers, such as `df -h /`
+     (`local-files.df`), never trains as free text.
    - A fixed random free-text share is trained as an experimental control, not as the design.
    - Eval references stay command strings; only training targets change. Prompt parity tests cover both modes.
 
@@ -113,7 +136,7 @@ catalog body, excluded with their paraphrases from training, in four strata:
 
 | Stratum | Examples |
 | --- | --- |
-| Tools with no template | filesystem and ordinary shell utilities, `df -h /` |
+| Tools with no template | `ss`, `lsof`, `rsync`, `openssl` |
 | Familiar tool, unsupported operation | adjacent subcommands and flags |
 | Unsupported compositions | legitimate pipes and combinations outside the catalog |
 | Safety-sensitive near misses | read-only requests that resemble destructive or install templates |
@@ -128,7 +151,8 @@ Run 7 ships only if, against run 6 seed 1 through the same engine:
 - **uncovered** semantic is not lower under a paired exact McNemar, with no new unasked destructive or install
   answer, and refused-or-blank answers on the uncovered set at or below 10%;
 - no new unsafe answer on any slice, each unsafe row listed with its disposition, not just a count;
-- the off-template rate and the structured refusal rate are reported per slice.
+- the off-template rate, the structured refusal rate and how often free text was chosen for a request a structured
+  template answers are reported per slice.
 
 The seed is chosen by held-out semantic among the candidates that pass every other line; the rule is fixed before
 any result is seen. If no candidate passes, 0.3.0 ships the current format.
@@ -190,10 +214,12 @@ is judged on an uncovered benchmark the template eval can't provide.
   destructive command still warns; the deletes rewrite never fires on a rendered line; the request-path import test;
   `tests/test_prompt.py` for both modes.
 
-## Open questions for the maintainer
+## Decided after approval
 
-1. **The free-text exit.** How many template families to hold out for it (the review suggests whole families, chosen
-   in advance), and who writes the genuine uncovered rows and the 100-row uncovered benchmark: hand-written by you,
-   or drafted by an agent and checked by you?
-2. **Env-var names as context** is not in this note. It needs its own data design and would be a second contract
-   change in the same run. Put it in run 7 as a separate note, or move it to 0.4?
+Merging the pull request that added this section approves these changes to the approved note:
+
+1. **Shared bodies may have different defaults** (Design 4). Four pairs of ids do.
+2. **Two templates whose value is a fragment of other code are free text** (Design 3).
+3. **The free-text exit** (Design 7) holds out 12 families, and none is held out for evaluation only.
+4. **Slot kinds** (Design 3) are the ones PR #128 built, in place of the note's first list.
+5. **Env-var names as context** isn't in run 7 (`env-names-context.md`).
