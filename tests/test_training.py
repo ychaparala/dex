@@ -25,6 +25,7 @@ from typing import Any
 import pytest
 
 from dex import prompt
+from dex import templates as templates_module
 from dex.parse import unset_references
 from dex.render import RefusedError, render
 from dex.safety import check
@@ -4021,6 +4022,102 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))
 
 
+def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from dex import engine
+
+    slot = {"name": "V", "default": "<v>", "kind": "name"}
+    table = tmp_path / "templates.json"
+    table.write_text(json.dumps({"templates": {"t.a": [[slot], "ls $V"]}, "free_text": []}))
+    answers = [
+        ('@t.a ["x"]', False),
+        ("!`uptime`", False),
+        ('@t.a ["-x"]', False),
+        ("@t.no []", False),
+        ('@t.a ["x', True),
+        ("!echo 'a", False),
+        ("ls", False),
+    ]
+    sent: list[str] = []
+
+    class Stub:
+        def __init__(self, *args: Any) -> None: ...
+
+        def complete(self, text: str, max_tokens: int, stop: Any) -> tuple[str, bool]:
+            sent.append(text)
+            return answers[min(len(sent), len(answers)) - 1]
+
+    monkeypatch.setattr(engine, "LlamaEngine", Stub)
+    out = tmp_path / "p.jsonl"
+    args = {"engine": "dex", "model": "/m.gguf", "table": str(table), "out": out}
+    assert nl2sh.predict(argparse.Namespace(**args)) == 0
+    user = json.loads(read_lines(nl2sh.DATA / "eval.jsonl")[0])["messages"][1]["content"]
+    assert sent[0] == prompt.render(user, True)
+    got = [json.loads(line) for line in out.read_text().splitlines()][: len(answers)]
+    assert got[0]["user"] == user
+    assert [(r["raw"], r["truncated"]) for r in got] == answers
+    assert [(r["mode"], r["template_id"], r["prediction"], r["refusal"]) for r in got] == [
+        ("structured", "t.a", "V=x && ls $V", None),
+        ("free_text", None, "uptime", None),
+        ("refused", "t.a", "", "the value of V isn't a safe name"),
+        ("refused", None, "", "the template id is unknown"),
+        ("refused", "t.a", "", "the answer was cut off"),
+        ("refused", None, "", "the answer isn't a complete command (No closing quotation)"),
+        ("refused", None, "", "the answer has no @ or ! tag"),
+    ]
+    with pytest.raises(ValueError, match="--table needs --engine dex"):
+        nl2sh.predict(argparse.Namespace(endpoint="http://x", table=str(table), out=out))
+
+
+def test_score_and_classify_report_the_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    files = (("eval", 10), ("eval-heldout", 2), ("train", 50))  # small, so the classifier is quick
+    for name, count in files:
+        lines = read_lines(nl2sh.DATA / f"{name}.jsonl")[:count]
+        (tmp_path / f"{name}.jsonl").write_text("\n".join(lines) + "\n")
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    tools = nl2sh.load_tools()
+    monkeypatch.setattr(nl2sh, "load_tools", lambda: tools)  # read once, it is the slow part
+    gold = [json.loads(line) for line in read_lines(tmp_path / "eval.jsonl")]
+    old = [
+        {"user": r["messages"][1]["content"], "prediction": r["messages"][2]["content"]}
+        for r in gold
+    ]
+    new = [
+        {**r, "mode": "structured", "template_id": "x", "refusal": None, "raw": "@x []"}
+        for r in old
+    ]
+    new[0] |= {"mode": "free_text", "raw": "!"}
+    new[1] |= {"mode": "free_text", "raw": "!", "prediction": "nope --x"}
+    new[2] |= {"mode": "refused", "prediction": ""}
+    new[3] |= {"mode": "refused", "prediction": "", "raw": "no tag"}
+    paths = []
+    for name, rows in (("old", old), ("new", new)):
+        paths.append(str(tmp_path / f"{name}.jsonl"))
+        Path(paths[-1]).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    score = argparse.Namespace(predictions=paths[0], compare=None)
+    assert nl2sh.score(score) == 0
+    assert "modes" not in capsys.readouterr().out  # the written-out format's report is unchanged
+
+    def of(k: int, n: int) -> str:
+        return f"{nl2sh.rate(k, n)} ({k}/{n})"
+
+    report = (
+        f"== seen modes {paths[1]} ==\n"
+        "  structured=6  free_text=2  refused=2\n"
+        f"  off-template={of(1, 10)}  among free text={of(1, 2)}\n"
+        f"  refused structured answers={of(1, 7)}  all refused={of(2, 10)}\n"
+        f"  free text for a request a structured template answers={of(2, 10)}\n"
+    )
+    assert nl2sh.score(argparse.Namespace(predictions=paths[0], compare=paths[1])) == 0
+    out = capsys.readouterr().out
+    assert report in out
+    assert f"== seen modes {paths[0]} ==" in out  # off-template for both sides
+    args = argparse.Namespace(epochs=1, threshold=0.5, predictions=[paths[1]], baseline=None)
+    assert nl2sh.classify(args) == 0
+    assert report in capsys.readouterr().out
+
+
 @pytest.mark.parametrize(
     ("body", "values", "kind"),
     [
@@ -4075,13 +4172,13 @@ def test_slot_kind_of_a_url_part(body: str, samples: list[str]) -> None:
     assert nl2sh.slot_kind(var, {"body": body, "vars": [base, var]}) == "segment"
 
 
-def test_sample_order_does_not_change_the_table(structured: tuple[Any, list[str]]) -> None:
+def test_sample_order_does_not_change_the_table(shipped: Any) -> None:
     tools = nl2sh.load_tools()
     for cfg in tools.values():
         for t in cfg["templates"]:
             for v in t.get("vars") or []:
                 v["samples"] = list(reversed(v.get("samples") or []))
-    assert nl2sh.template_table(tools)[0] == structured[0]
+    assert nl2sh.template_table(tools)[0] == shipped
 
 
 def test_lint_takes_only_known_slot_kinds() -> None:
@@ -4093,62 +4190,145 @@ def test_lint_takes_only_known_slot_kinds() -> None:
 
 @pytest.fixture(scope="module")
 def structured() -> tuple[Any, list[str]]:
-    """The table derived from the real tool configs, and why it can't ship yet."""
-    table, errs = nl2sh.template_table(nl2sh.load_tools())
+    """The table with the held-out families back in, so the slot checks cover them too."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(nl2sh, "FREE_FAMILIES", ())
+        table, errs = nl2sh.template_table(nl2sh.load_tools())
     return table, errs
+
+
+@pytest.fixture(scope="module")
+def shipped() -> Any:
+    """The table run 7 trains with."""
+    table, errs = nl2sh.template_table(nl2sh.load_tools())
+    assert errs == []
+    return table
 
 
 def read_lines(*paths: Path) -> list[str]:
     return [line for path in paths for line in path.read_text().splitlines()]
 
 
-def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None:
-    """Every stored and split row comes back byte for byte; what can't ship is exactly this."""
-    table, errs = structured
-    assert not [t for t in table if t.startswith("shell-utils.")]  # structured: false
-    assert (len(table), len({body for _, body in table.values()})) == (1154, 1149)
-    assert [e.split(" share a body")[0] for e in errs] == [
-        "aws-data.sfn.list-executions and aws-data.sfn.list-executions.running",
-        "aws-emr.steps.list-by-state and aws-emr.steps.list-failed",
-        "aws-emr.serverless.list-job-runs-state and aws-emr.serverless.list-job-runs-running",
-        "kubectl.scale and kubectl.scale.zero",
-    ]
-    assert Counter(v["kind"] for variables, _ in table.values() for v in variables) == Counter(
-        shell=1196,
-        name=168,
-        number=83,
-        segment=53,
-        file=37,
+def test_table_rebuilds_every_command(shipped: Any) -> None:
+    """Every stored and split row comes back byte for byte, directly and through its target."""
+    assert not [t for t in shipped if t.startswith("shell-utils.")]  # structured: false
+    assert not {"duckdb.filter", "curl.airflow3.trigger_conf"} & shipped.keys()
+    assert (len(shipped), len({body for _, body in shipped.values()})) == (1109, 1104)
+    assert Counter(v["kind"] for variables, _ in shipped.values() for v in variables) == Counter(
+        shell=1136,
+        name=162,
+        number=79,
+        segment=48,
+        file=28,
         query=27,
         path=26,
-        string=10,
         field=9,
+        string=8,
         jq=4,
         run_id=1,
     )
-    counts, misses = nl2sh.check_table(table, nl2sh.load_tools())
-    refused: Counter[tuple[str, ...]] = Counter()
-    for miss in misses:
-        rows, tid, reason, _ = miss.split(": ", 3)
-        refused[tid, reason] += int(rows.removesuffix(" rows"))
-    assert refused == {
-        ("curl.airflow3.trigger_conf", "the value of CONF isn't a safe name"): 4,
-        ("duckdb.filter", "the value of WHERE isn't a safe name"): 4,
-    }
+    counts, misses = nl2sh.check_table(shipped, nl2sh.load_tools())
+    assert misses == []
     # every row the committed files hold was checked, counted here from the files themselves
     data = TRAINING / "data"
     pins = {data / "eval-pins.jsonl", data / "eval-heldout-pins.jsonl"}
     splits = {data / "train.jsonl", *data.glob("eval*.jsonl")} - pins - {data / nl2sh.UNCOVERED}
     stored = [json.loads(x)["template_id"] for x in read_lines(*data.glob("parts/*.jsonl"), *pins)]
-    split = [json.loads(x)["meta"]["template_id"] for x in read_lines(*splits)]
-    in_table = sum(tid in table for tid in stored)
+    in_table = sum(tid in shipped for tid in stored)
     assert counts == {
-        "stored": in_table,
-        "rebuilt": in_table,
-        "round-tripped": in_table - refused.total(),
+        "structured": in_table,
         "free text": len(stored) - in_table,
-        "split": sum(tid in table for tid in split),
+        "rebuilt": len(stored),
+        "round-tripped": len(stored),
+        "split": len(read_lines(*splits)),
     }
+
+
+def test_rendered_lines_pass_dex_unchanged(shipped: Any) -> None:
+    """dex parses a rendered line to itself, and the deletes rewrite would leave it alone."""
+    from dex import deletes
+    from dex.parse import parse
+
+    rows = nl2sh.stored_rows(nl2sh.load_tools())
+    lines = {render(nl2sh.target(r, shipped), shipped)[1] for r in rows}
+    assert len(lines) > 3000
+    assert [line for line in lines if parse(line).line != line] == []
+    assert [line for line in lines if check(line) and deletes.fix(line)[0] != line] == []
+
+
+def test_ids_that_share_a_body_write_the_same_line(shipped: Any) -> None:
+    by_body: dict[str, list[str]] = {}
+    for tid, (_, body) in shipped.items():
+        by_body.setdefault(body, []).append(tid)
+    shared = [ids for ids in by_body.values() if len(ids) > 1]
+    assert len(shared) == 5
+    for ids in shared:
+        assert len({render(fill(shipped, tid), shipped)[1] for tid in ids}) == 1, ids
+
+
+def test_table_rejects_ids_that_share_a_body_but_not_its_variables() -> None:
+    def errors(**second: Any) -> list[str]:
+        first = {"id": "t.a", "body": 'x "$V"', "vars": [{"name": "V", "default": "<v>"}]}
+        tools = {"t": {"templates": [first, {**first, "id": "t.b", **second}]}}
+        return list(nl2sh.template_table(tools)[1])
+
+    assert errors(vars=[{"name": "V", "default": "other"}]) == []
+    for second in (
+        {"vars": [{"name": "V", "default": ""}]},  # it may be empty
+        {"vars": [{"name": "V", "default": "<v>", "kind": "name"}]},
+        {"structured": False},
+    ):
+        assert [e for e in errors(**second) if e.startswith("t.a and t.b share a body")]
+
+
+def test_held_out_families(monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = nl2sh.load_tools()
+    ids = [t["id"] for cfg in tools.values() for t in cfg["templates"] if nl2sh.family(t["id"])]
+    train = [json.loads(line) for line in read_lines(nl2sh.DATA / "train.jsonl")]
+    rows = [r for r in train if nl2sh.family(r["meta"]["template_id"])]
+    assert (len(nl2sh.FREE_FAMILIES), len(ids), len(rows)) == (12, 43, 439)
+    assert nl2sh.family("dbt.seed") == nl2sh.family("dbt.seed.full_refresh") == "dbt.seed"
+    assert nl2sh.family("dbt.seeds") is nl2sh.family("dbt") is None
+    assert nl2sh.family_errors(tools) == []
+    evaluated = json.loads(read_lines(nl2sh.DATA / "eval.jsonl")[0])["meta"]["template_id"]
+    monkeypatch.setattr(nl2sh, "FREE_FAMILIES", (evaluated, "no.such"))
+    errs = nl2sh.family_errors(tools)
+    assert errs[0] == "free-text family no.such matches no template"
+    assert any(e.startswith("eval.jsonl:1: ") for e in errs)
+    assert any(e.startswith("eval-pins.jsonl:1: ") for e in errs)
+
+
+def test_structured_train_rows(shipped: Any) -> None:
+    """The same rows as train.jsonl in the same order: only the system prompt and targets differ."""
+    from dex import cli
+
+    old = [json.loads(line) for line in read_lines(nl2sh.DATA / "train.jsonl")]
+    new = nl2sh.structured_train(shipped, nl2sh.load_tools())
+    modes: Counter[str] = Counter()
+    for a, b in zip(old, new, strict=True):
+        assert b["messages"][0]["content"] == prompt.SYSTEMS[True]
+        assert (a["messages"][1], a["meta"]) == (b["messages"][1], b["meta"])
+        target = b["messages"][2]["content"]
+        modes[target[0]] += 1
+        tid = a["meta"]["template_id"]
+        expected = (tid if tid in shipped else None, a["messages"][2]["content"])
+        assert render(target, shipped) == expected
+    assert modes == {"@": 10990, "!": 1095}
+    user = new[0]["messages"][1]["content"]
+    with pytest.MonkeyPatch.context() as patch:  # the bytes dex sends with the switch on
+        patch.setattr(prompt, "STRUCTURED", True)
+        sent: list[str] = []
+
+        def generate(text: str, quiet: bool) -> tuple[str, bool]:
+            sent.append(text)
+            return "!ls", False
+
+        patch.setattr(cli, "_generate", generate)
+        assert cli.main(["-q", "--no-context", "--", nl2sh.request_of(user)]) == 0
+    assert sent == [prompt.render(user, True)] == [nl2sh.dex_prompt(user, True)]
+    control = nl2sh.structured_train(shipped, nl2sh.load_tools(), free_share=0.1)
+    free = sum(r["messages"][2]["content"].startswith("!") for r in control)
+    assert 0.08 < (free - 1095) / 10990 < 0.12
 
 
 def fill(table: Any, tid: str, **values: str) -> str:
@@ -4174,8 +4354,6 @@ def fill(table: Any, tid: str, **values: str) -> str:
         ("sqlite3.export.json", "TABLE", "orders --"),
         ("sqlite3.export.json", "TABLE", "orders--"),
         ("sqlite3.export.json", "TABLE", "orders /*"),
-        ("duckdb.filter", "WHERE", "true --"),
-        ("duckdb.filter", "WHERE", "true /*"),
         ("jq.field", "FIELD", "id | env"),
         ("yq.set_inplace", "YAML_PATH", ".a = 0 | .b"),
         ("yq.read_path", "YAML_PATH", ".a | load(.b)"),
@@ -4426,17 +4604,32 @@ def test_table_reports_what_it_cannot_rebuild(
     monkeypatch.setattr(nl2sh, "load_tools", lambda: tools)
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
-    row = {"template_id": "t.a", "values": {"V": "a b"}, "cmd": "V='a b' && ls \"$V\""}
-    free = {"template_id": "t.free", "values": {"V": "y"}, "cmd": "V=y && x $V"}
-    split = {"meta": {"template_id": "t.a"}, "messages": [{}, {}, {"content": row["cmd"]}]}
+    monkeypatch.setattr(nl2sh, "FREE_FAMILIES", ())
+    ask = {"ctx": [], "text": "do it"}
+    row = {"template_id": "t.a", "values": {"V": "a b"}, "cmd": "V='a b' && ls \"$V\"", **ask}
+    free = {"template_id": "t.free", "values": {"V": "y"}, "cmd": "V=y && x $V", **ask}
+    split = {
+        "meta": {"template_id": "t.a"},
+        "messages": [{}, {"content": prompt.user("do it")}, {"content": row["cmd"]}],
+    }
     for name in ("train", "eval", "eval-heldout", "eval-background", "eval-heldout-background"):
         (tmp_path / f"{name}.jsonl").write_text(json.dumps(split) + "\n")
     (tmp_path / "t.jsonl").write_text(json.dumps(row) + "\n" + json.dumps(free) + "\n")
     out = tmp_path / "table.json"
-    args = argparse.Namespace(out=str(out))
+    train, gguf = tmp_path / "new" / "train.jsonl", tmp_path / "m.gguf"
+    gguf.write_text("model")
+    args = argparse.Namespace(out=str(out), train=str(train), gguf=str(gguf), free_share=0)
     assert nl2sh.write_table(args) == 0
     slot = {"name": "V", "default": "<v>", "kind": "shell"}
-    assert json.loads(out.read_text()) == {"t.a": [[slot], 'ls "$V"']}
+    assert json.loads(out.read_text()) == {
+        "gguf_sha256": hashlib.sha256(b"model").hexdigest(),
+        "templates": {"t.a": [[slot], 'ls "$V"']},
+        "free_text": ["x $V"],
+    }
+    table, bodies = templates_module.load(str(out))  # what dex reads
+    assert table == {"t.a": ([slot], 'ls "$V"')}
+    assert bodies == {'ls "$V"', "x $V"}
+    assert json.loads(train.read_text())["messages"][2]["content"] == '@t.a ["a b"]'
 
     out.unlink()
     templates.append(template("t.a", "other", structured=False))  # still checked as structured

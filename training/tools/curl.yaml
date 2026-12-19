@@ -470,6 +470,7 @@ templates:
     verified: source
 
   - id: curl.airflow3.trigger_conf
+    structured: false  # CONF is JSON inside a JSON body; no slot kind holds it to its blank
     group: airflow
     intents:
       - trigger {DAG_ID} via the airflow api with conf {CONF}

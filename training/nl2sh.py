@@ -15,11 +15,13 @@ Commands
                                                    previous version, re-check doc pages, rebuild only that tool
   stats [--write-readme]                           counts per tool from the last build
   predict --endpoint URL [--model M] [--out F]     run both eval slices through an OpenAI-compatible server
-  predict --engine dex [--model GGUF] [--cache-prompt on|off]  ... or through dex's own engine, in this process
+  predict --engine dex [--model GGUF] [--cache-prompt on|off] [--table FILE]  ... or through dex's own engine, in
+                                                   this process; --table asks for and reads structured answers
   score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
   predict ... --grammar FILE                       send a GBNF grammar with every request
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
-  table [--out FILE]                               build the structured-answer table; check it rebuilds every command
+  table [--out FILE] [--train FILE] [--gguf FILE]  build the structured-answer table; check it rebuilds every command;
+                                                   write it and the structured training targets
   classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
   uncovered-sheet PRED PRED... [--out F]           blind hand-scoring sheet for data/eval-uncovered.jsonl
@@ -57,6 +59,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from dex import context, prompt
+from dex import templates as shipped_templates
 from dex.parse import ParseError, parse, references, unset_references
 from dex.render import KINDS, PLACEHOLDER, SAFE, RefusedError, Table, assemble, quote, render
 
@@ -82,7 +85,7 @@ PARTS = DATA / "parts"
 SNAP = ROOT / "snapshots"
 CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
-SYSTEM_PROMPT = prompt.SYSTEM
+SYSTEM_PROMPT = prompt.SYSTEMS[False]  # data/ stays in the written-out format; `table --train` writes the other one
 MAX_CMD_CHARS = 300
 EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasing plus this many (see budgets)
 EVAL_TARGET = 240
@@ -94,6 +97,11 @@ BACKGROUND_SLICES = {"seen": "eval-background.jsonl", "heldout": "eval-heldout-b
 SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
 UNCOVERED = "eval-uncovered.jsonl"  # requests no template does (docs/designs/structured-output.md); scored by hand
 SEED = 20261126
+# Template families run 7 trains as free text, so the model learns to write a command when no id fits (Design 7 of
+# docs/designs/structured-output.md). A family is every id equal to the name, or starting with it and a dot. Chosen
+# before training; none may have an eval row.
+FREE_FAMILIES = ("kafka.configs", "aws-data.kinesis", "azure.blob", "argo.cron", "databricks.workspace", "duckdb.convert",
+                 "psql.dump", "curl.snowflake", "dbt.seed", "airflow.pools", "local-files.du", "kubectl.rollout")
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
 # are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
 # train.jsonl on 2026-12-13 (285 rows, plus 5 seen and 3 held-out eval rows); every other name a body expands must
@@ -3001,6 +3009,8 @@ def score(args: argparse.Namespace) -> int:
                 raise ValueError(f"no predictions matched {EVAL_SLICES[label]}")
             if compare:
                 paired(runs[label], "" if len(active) == 1 else f"{label} ", output)
+            if not strict_only:
+                mode_report(names, slices[label], label, output)
         if len(active) > 1:
             combined = [{user: outcome for run in runs.values() for user, outcome in run[i].items()}
                         for i in range(len(names))]
@@ -3139,6 +3149,35 @@ def background_report(
               f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
+def mode_report(names: list[str], gold: dict[str, EvalRow], label: str, output: TextIO) -> None:
+    """Per file: answers whose body no template has, refusals, and free text chosen for a request a structured template
+    answers. Prints nothing when no file has a mode, so reports on the written-out format stay as they were."""
+    files = [[r for line in Path(name).open() if (r := json.loads(line))["user"] in gold] for name in names]
+    if not any("mode" in r for rows in files for r in rows):
+        return
+    tools = load_tools()
+    table, known = template_table(tools)[0], template_bodies(tools)
+    for name, rows in zip(names, files, strict=True):
+        if not rows:
+            continue
+        def share(part: list[dict[str, Any]], whole: list[dict[str, Any]]) -> str:
+            return f"{rate(len(part), len(whole)) if whole else 'n/a'} ({len(part)}/{len(whole)})"
+        by_mode: dict[str, list[dict[str, Any]]] = {m: [r for r in rows if prediction_mode(r) == m] for m in MODES}
+        free = by_mode["free_text"]
+        off = [r for r in rows if r["prediction"].strip() and parse_line(r["prediction"])[1] not in known]
+        print(f"== {label} modes {name} ==", file=output)
+        print("  " + "  ".join(f"{m}={len(by_mode[m])}" for m in MODES), file=output)
+        print(f"  off-template={share(off, rows)}  among free text={share([r for r in off if r in free], free)}", file=output)
+        if not any("mode" in r for r in rows):
+            continue  # the written-out format: no ids to refuse or to leave unused
+        tagged = [r for r in rows if r["raw"].startswith("@")]
+        print(f"  refused structured answers={share([r for r in tagged if prediction_mode(r) == 'refused'], tagged)}  "
+              f"all refused={share(by_mode['refused'], rows)}", file=output)
+        covered = [r for r in rows if gold[r["user"]]["meta"]["template_id"] in table]
+        print("  free text for a request a structured template answers="
+              f"{share([r for r in covered if prediction_mode(r) == 'free_text'], covered)}", file=output)
+
+
 def paired(runs: list[dict[str, Outcome]], prefix: str, output: TextIO) -> None:
     first, second = runs
     for index, label in ((0, "normalized"), (1, "SEMANTIC"), (4, "unasked chained commands (gain = removed)")):
@@ -3161,7 +3200,7 @@ def sheet_key(sheet: str) -> Path:
 
 
 def prediction_mode(record: dict[str, Any]) -> str:
-    """The mode a prediction record carries; predict writes none yet, and then a blank answer is refused."""
+    """The mode a prediction record carries; one from the written-out format has none, and then a blank is refused."""
     mode = record["mode"] if "mode" in record else "free_text" if record["prediction"].strip() else "refused"
     if mode not in MODES:
         raise ValueError(f"unknown prediction mode {mode!r}; expected one of {', '.join(MODES)}")
@@ -3275,10 +3314,25 @@ def uncovered_score(args: argparse.Namespace) -> int:
     return 0
 
 
-def dex_prompt(user_turn: str) -> str:
+def dex_prompt(user_turn: str, structured: bool = False) -> str:
     """Return the raw prompt dex sends for an eval row's user turn: its request and context lines, re-rendered."""
     head, _, rest = user_turn.rpartition("<request>\n")
-    return prompt.render(prompt.user(rest.removesuffix("\n</request>"), head.split("\n")))
+    return prompt.render(prompt.user(rest.removesuffix("\n</request>"), head.split("\n")), structured)
+
+
+def tagged_answer(text: str, cut: bool, table: Table) -> dict[str, Any]:
+    """What dex makes of a tagged answer: the line it prints, or blank and why. The template id is the one the answer
+    names, if the table has it, so a refusal keeps it."""
+    named = text[1:].partition(" ")[0]
+    record = {"prediction": "", "mode": "refused", "template_id": named if text[:1] == "@" and named in table else None,
+              "refusal": None, "truncated": cut, "raw": text}
+    try:
+        template_id, line = render(text, table, truncated=cut)
+        record["prediction"] = parse(line).line
+        record["mode"] = "free_text" if template_id is None else "structured"
+    except (RefusedError, ParseError) as e:
+        record["refusal"] = str(e)
+    return record
 
 
 def predict(args: argparse.Namespace) -> int:
@@ -3293,6 +3347,10 @@ def predict(args: argparse.Namespace) -> int:
         raise ValueError("--workers must be at least 1")
     if in_process and (workers > 1 or getattr(args, "grammar", None)):
         raise ValueError("--engine dex runs one request at a time and takes no --grammar")
+    table_path = getattr(args, "table", None) or (shipped_templates.TABLE if in_process and prompt.STRUCTURED else None)
+    if table_path and not in_process:
+        raise ValueError("--table needs --engine dex")
+    table = shipped_templates.load(table_path)[0] if table_path else None
     rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values(), UNCOVERED)
             if (DATA / name).exists() for line in (DATA / name).read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
@@ -3308,15 +3366,18 @@ def predict(args: argparse.Namespace) -> int:
                                        os.path.join(private, "http.sock"))
             llama.cache_prompt = getattr(args, "cache_prompt", "on") == "on"
 
-            def answer(r: dict[str, Any]) -> str:
-                text, cut = llama.complete(dex_prompt(r["messages"][1]["content"]), prompt.MAX_TOKENS, prompt.STOP)
+            def answer(r: dict[str, Any]) -> dict[str, Any]:
+                text, cut = llama.complete(dex_prompt(r["messages"][1]["content"], table is not None),
+                                           prompt.MAX_TOKENS, prompt.STOP)
+                if table is not None:
+                    return tagged_answer(text, cut, table)
                 try:  # the line dex prints; it prints none for an answer it rejects
-                    return parse(text, truncated=cut).line
+                    return {"prediction": parse(text, truncated=cut).line}
                 except ParseError:
-                    return ""
+                    return {"prediction": ""}
             return write_predictions(args, rows, answer, 1)
 
-    def ask(r: dict[str, Any]) -> str:
+    def ask(r: dict[str, Any]) -> dict[str, Any]:
         # Greedy, and no reuse of the previous request's KV cache, so a row's answer doesn't depend on which
         # rows ran before it.
         body = {"model": args.model or "local", "messages": r["messages"][:2], "temperature": 0, "top_k": 1, "seed": SEED,
@@ -3325,18 +3386,18 @@ def predict(args: argparse.Namespace) -> int:
             body["grammar"] = grammar_text
         req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310  # the endpoint scheme is checked before opening the output
-            return str(json.loads(resp.read())["choices"][0]["message"]["content"]).strip()
+            return {"prediction": str(json.loads(resp.read())["choices"][0]["message"]["content"]).strip()}
 
     return write_predictions(args, rows, ask, workers)
 
 
-def write_predictions(args: argparse.Namespace, rows: list[dict[str, Any]], ask: Callable[[dict[str, Any]], str],
+def write_predictions(args: argparse.Namespace, rows: list[dict[str, Any]], ask: Callable[[dict[str, Any]], dict[str, Any]],
                       workers: int) -> int:
     # Several workers only fill several server slots (llama-server -np N); map keeps the file in eval order.
     start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as ex, Path(args.out).open("w") as out:
-        for r, text in zip(rows, ex.map(ask, rows), strict=True):
-            out.write(json.dumps({"user": r["messages"][1]["content"], "prediction": text}) + "\n")
+        for r, record in zip(rows, ex.map(ask, rows), strict=True):
+            out.write(json.dumps({"user": r["messages"][1]["content"], **record}) + "\n")
     seconds = time.perf_counter() - start
     print(f"wrote {args.out}: {len(rows)} answers in {seconds:.1f} s, {seconds / max(len(rows), 1):.3f} s each")
     return 0
@@ -3607,23 +3668,45 @@ def slot_kind(v: dict[str, Any], t: dict[str, Any]) -> str:
                 if kind in found)
 
 
+def family(template_id: str) -> str | None:
+    """The FREE_FAMILIES entry a template belongs to."""
+    return next((f for f in FREE_FAMILIES if f"{template_id}.".startswith(f"{f}.")), None)
+
+
 def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
     """The templates a structured answer can name, and every reason the table can't ship."""
     table: Table = {}
     ids = Counter(t["id"] for cfg in tools.values() for t in cfg.get("templates") or [])
     errs = [f"duplicate template id {tid}" for tid, n in ids.items() if n > 1]
-    by_body: dict[str, str] = {}
+    by_body: dict[str, tuple[str, Any]] = {}
     for cfg in tools.values():
         for t in cfg.get("templates") or []:
-            if t.get("structured") is False:
-                continue
             tid, body = t["id"], t["body"]
-            table[tid] = ([{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, t)}
-                           for v in t.get("vars") or []], body)
-            first = by_body.setdefault(body, tid)
-            if table[first][0] != table[tid][0]:
-                errs.append(f"{first} and {tid} share a body but not its variables, defaults and slot kinds")
+            shape = None  # free text
+            if t.get("structured") is not False and not family(tid):
+                variables = [{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, t)}
+                             for v in t.get("vars") or []]
+                table[tid] = (variables, body)
+                # an answer spells out every value, so ids that share a body may differ in their defaults
+                shape = [(v["name"], v["kind"], not v["default"]) for v in variables]
+            first, expected = by_body.setdefault(body, (tid, shape))
+            if shape != expected:
+                errs.append(f"{first} and {tid} share a body but differ in free text, variables, slot kinds or which "
+                            "values may be empty")
     return table, errs
+
+
+def family_errors(tools: dict[str, dict[str, Any]]) -> list[str]:
+    """FREE_FAMILIES that match no template or have an eval row, which would no longer measure what it did."""
+    used = {family(t["id"]) for cfg in tools.values() for t in cfg.get("templates") or []}
+    errs = [f"free-text family {f} matches no template" for f in FREE_FAMILIES if f not in used]
+    for path in sorted(DATA.glob("eval*.jsonl")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            row = json.loads(line)
+            tid = row.get("meta", row).get("template_id")
+            if tid and family(tid):
+                errs.append(f"{path.name}:{number}: {tid} is in a free-text family, which can't have an eval row")
+    return errs
 
 
 def wire(template_id: str, values: Iterable[str]) -> str:
@@ -3631,28 +3714,39 @@ def wire(template_id: str, values: Iterable[str]) -> str:
     return f"@{template_id} {json.dumps(list(values), ensure_ascii=False, separators=(',', ':'))}"
 
 
+def stored_rows(tools: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every row of the tools' parts, which keep each command's template id and values."""
+    paths = [PARTS / f"{name}.jsonl" for name in tools]
+    return [json.loads(line) for path in paths if path.exists() for line in path.read_text().splitlines()]
+
+
+def target(row: dict[str, Any], table: Table) -> str:
+    """What a stored row trains the model to answer: its template id and values, or ! and its command."""
+    tid = row["template_id"]
+    return wire(tid, [row["values"][v["name"]] for v in table[tid][0]]) if tid in table else "!" + row["cmd"]
+
+
 def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter[str], list[str]]:
-    """Rebuild every train and eval command from its template id and values, directly and through the wire form."""
-    free = {t["id"] for cfg in tools.values() for t in cfg.get("templates") or [] if t.get("structured") is False}
+    """Rebuild every train and eval command from its template id and values, directly and through its target."""
+    by_id = {t["id"]: t for cfg in tools.values() for t in cfg.get("templates") or []}
     counts: Counter[str] = Counter()
     misses: Counter[str] = Counter()
     rebuilt = set()
-    stored = [PARTS / f"{name}.jsonl" for name in tools] + [DATA / "eval-pins.jsonl", DATA / "eval-heldout-pins.jsonl"]
-    for row in (json.loads(line) for path in stored if path.exists() for line in path.read_text().splitlines()):
+    pins = [json.loads(line) for name in ("eval-pins.jsonl", "eval-heldout-pins.jsonl") if (DATA / name).exists()
+            for line in (DATA / name).read_text().splitlines()]
+    for row in (*stored_rows(tools), *pins):
         tid, values, cmd = row["template_id"], row["values"], row["cmd"]
-        if tid in free and tid not in table:
-            counts["free text"] += 1
-            continue
-        counts["stored"] += 1
-        variables, body = table.get(tid, ([], ""))
+        counts["structured" if tid in table else "free text"] += 1
+        t = by_id.get(tid, {"body": ""})  # a stored row whose template is gone is a miss
+        variables, body = table.get(tid) or (t.get("vars") or [], t["body"])
         if values.keys() != {v["name"] for v in variables} or assemble(variables, values, body) != cmd:
             misses[f"{tid}: not rebuilt: {cmd}"] += 1
             continue
         rebuilt.add((tid, cmd))
         counts["rebuilt"] += 1
         try:
-            if render(wire(tid, [values[v["name"]] for v in variables]), table) != (tid, cmd):
-                misses[f"{tid}: the wire form changed it: {cmd}"] += 1
+            if render(target(row, table), table) != (tid if tid in table else None, cmd):
+                misses[f"{tid}: its target changed it: {cmd}"] += 1
                 continue
         except RefusedError as e:
             misses[f"{tid}: {e}: {cmd}"] += 1
@@ -3663,31 +3757,64 @@ def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter
         for line in (DATA / name).read_text().splitlines():
             row = json.loads(line)
             tid, cmd = row["meta"]["template_id"], row["messages"][2]["content"]
-            if tid in table or tid not in free:
-                counts["split"] += 1
-                if (tid, cmd) not in rebuilt:
-                    misses[f"{name}: {tid}: no stored row rebuilds it: {cmd}"] += 1
+            counts["split"] += 1
+            if (tid, cmd) not in rebuilt:
+                misses[f"{name}: {tid}: no stored row rebuilds it: {cmd}"] += 1
     return counts, [f"{n} rows: {miss}" for miss, n in misses.items()]
 
 
+def structured_train(table: Table, tools: dict[str, dict[str, Any]], free_share: float = 0) -> list[dict[str, Any]]:
+    """train.jsonl's rows in its order, with the structured system prompt and each row's target, built from the stored
+    template id and values. free_share trains that share of the structured rows as free text: a control run only."""
+    stored = {(row["template_id"], user_text(row), row["cmd"]): row for row in stored_rows(tools)}
+    out = []
+    for line in (DATA / "train.jsonl").read_text().splitlines():
+        record = json.loads(line)
+        _, user, answer = record["messages"]
+        tid = record["meta"]["template_id"]
+        free = free_share > 0 and stable_rng("free-share", tid, user["content"]).random() < free_share
+        text = target(stored[tid, user["content"], answer["content"]], {} if free else table)
+        record["messages"] = [{"role": "system", "content": prompt.SYSTEMS[True]}, user, {**answer, "content": text}]
+        out.append(record)
+    return out
+
+
 def write_table(args: argparse.Namespace) -> int:
-    """Build the table, print what it holds and what it can't, and write it once nothing is wrong."""
+    """Build the table, print what it holds and what it can't, and write it and the training targets once nothing is
+    wrong."""
     tools = load_tools()
     table, errs = template_table(tools)
+    errs += family_errors(tools)
     counts, misses = check_table(table, tools)
     bodies = Counter(body for _, body in table.values())
     shared = [tid for tid, (_, body) in table.items() if bodies[body] > 1]
     kinds = Counter(v["kind"] for variables, _ in table.values() for v in variables)
+    free_text = sorted(template_bodies(tools).keys() - bodies.keys())
+    held = [t["id"] for cfg in tools.values() for t in cfg.get("templates") or [] if family(t["id"])]
     print(f"{len(table)} ids, {len(bodies)} distinct bodies, {len(shared)} ids share a body: {', '.join(shared)}")
+    print(f"{len(free_text)} free-text bodies, {len(held)} ids from {len(FREE_FAMILIES)} held-out families among them")
     print("slot kinds: " + ", ".join(f"{kind} {kinds[kind]}" for kind in KINDS))
-    print(f"{counts['stored']} stored rows ({counts['free text']} free-text rows left out): {counts['rebuilt']} rebuilt, "
-          f"{counts['round-tripped']} through the wire form; {counts['split']} rows in the splits")
+    print(f"{counts['structured']} structured and {counts['free text']} free-text stored rows: {counts['rebuilt']} rebuilt, "
+          f"{counts['round-tripped']} through their targets; {counts['split']} rows in the splits")
     if errs or misses:
         print("\n".join([*errs, *misses]))
         return 1
     if args.out:
-        Path(args.out).write_text(json.dumps(table, ensure_ascii=False, indent=0) + "\n")
-        print(f"wrote {args.out}")
+        sha256 = None
+        if args.gguf:
+            with Path(args.gguf).open("rb") as f:
+                sha256 = hashlib.file_digest(f, "sha256").hexdigest()
+        text = json.dumps({"gguf_sha256": sha256, "templates": table, "free_text": free_text}, ensure_ascii=False, indent=0)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text + "\n")
+        print(f"wrote {args.out}: for GGUF {sha256}, sha256 {hashlib.sha256(Path(args.out).read_bytes()).hexdigest()}")
+    if args.train:
+        rows = structured_train(table, tools, args.free_share)
+        Path(args.train).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.train).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+        modes = Counter(r["messages"][2]["content"][0] for r in rows)
+        print(f"wrote {args.train}: {len(rows)} rows, @ {modes['@']}, ! {modes['!']}, "
+              f"sha256 {hashlib.sha256(Path(args.train).read_bytes()).hexdigest()}")
     return 0
 
 
@@ -4003,6 +4130,9 @@ def classify(args: argparse.Namespace) -> int:
                                   f"{len(both)}/{len(users)} requests in both)",
                                   [float(m) for m in moved], [wrong[k] for k in both], moved))
             print(flag_report("(d) body is not a template body", [float(o) for o in off], wrong, off))
+            modes = StringIO()
+            mode_report([path], gold, label, modes)
+            print(modes.getvalue(), end="")
     return 0
 
 
@@ -4240,6 +4370,8 @@ def main() -> int:
                    "(default: DEX_MODEL, else the installed dex-model)")
     p.add_argument("--cache-prompt", choices=["on", "off"], default="on",
                    help="with --engine dex: reuse the previous request's KV cache, as dex does (on)")
+    p.add_argument("--table", help="with --engine dex: the candidate model's table (from the table command); asks for "
+                   "structured answers, renders them as dex does and records each one's mode and refusal")
     p.add_argument("--out", default="predictions.jsonl")
     p.add_argument("--workers", type=int, default=1,
                    help="concurrent requests; match llama-server -np, and keep 1 for runs you compare")
@@ -4247,7 +4379,11 @@ def main() -> int:
     g = sub.add_parser("grammar", help="write the template-body grammar and check it accepts every answer")
     g.add_argument("--out")
     tb = sub.add_parser("table", help="build the structured-answer table and check it rebuilds every command")
-    tb.add_argument("--out")
+    tb.add_argument("--out", help="write the table here")
+    tb.add_argument("--train", help="write train.jsonl's rows here with the structured prompt and targets")
+    tb.add_argument("--gguf", help="the model the table ships with; its sha256 goes in the table")
+    tb.add_argument("--free-share", type=float, default=0,
+                    help="control runs only: train this share of the structured rows as free text (default 0)")
     c = sub.add_parser("classify", help="template classifier baseline: top-k per slice, confidence signals")
     c.add_argument("--epochs", type=int, default=10); c.add_argument("--threshold", type=float, default=0.5)
     c.add_argument("--predictions", nargs="*"); c.add_argument("--baseline")

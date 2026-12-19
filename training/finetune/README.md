@@ -3,6 +3,8 @@
 LoRA fine-tuning, adapter merge and GGUF export for the dex model: LoRA on Qwen2.5-Coder-0.5B-Instruct with
 `../data/train.jsonl`, loss on the answer only, 512-token context. `finetune.py` builds every prompt with dex's own
 `dex.prompt.render`, so training sees the bytes dex sends, and rejects a record whose system prompt isn't dex's.
+The records' system prompt picks the answer format: `--data` takes the structured rows from `nl2sh.py table --train` as
+they are ([docs/training.md](../../docs/training.md#train-and-convert)).
 
 Run from the repo root. llama.cpp isn't vendored: `LLAMA_CPP` is your own checkout, built, with its convert
 requirements installed (`pip install -r $LLAMA_CPP/requirements/requirements-convert_hf_to_gguf.txt`).
@@ -120,6 +122,9 @@ default is one epoch and `--beta 0.1`. Export and score the result as any other 
 uv run python training/finetune/finetune.py --prefs training/data/prefs.jsonl \
   --base training/outputs/merged --revision local --out training/outputs/merged-dpo
 ```
+
+`prefs.jsonl` holds written-out commands under the old system prompt, so don't use it on a model trained on the
+structured rows. That stage would need pairs in the structured format.
 
 The DPO stage's memory and time on the Jetson aren't measured yet; the note's budget is under 6 GiB and 60 minutes.
 
