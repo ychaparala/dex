@@ -46,7 +46,7 @@ templates:
   - set up argo on the build agent
   vars:
   - {name: VERSION, default: v4.1.7, samples: [v4.1.6, v3.7.4]}
-  body: curl -sLO "https://github.com/argoproj/argo-workflows/releases/download/$VERSION/argo-linux-amd64.gz" && gunzip argo-linux-amd64.gz && chmod +x argo-linux-amd64 && sudo mv argo-linux-amd64 /usr/local/bin/argo
+  body: curl -sLO "https://github.com/argoproj/argo-workflows/releases/download/$VERSION/argo-linux-amd64.gz" && gunzip -k argo-linux-amd64.gz && chmod +x argo-linux-amd64 && sudo mv argo-linux-amd64 /usr/local/bin/argo
   destructive: false
   source: https://github.com/argoproj/argo-workflows/releases
   verified: docs
