@@ -9,9 +9,10 @@ Code writes the line of the first form from a table of templates, quoting each v
 the training data does. An answer that doesn't fit the form exactly is refused: nothing is
 filled in, and its text is never returned as a command.
 
-A value may only fill its blank: it must not change which program, host, endpoint, file source or
-kind of statement the template names. A value that is merely odd is fine, because the user reads
-the line before running it and :mod:`dex.safety` still checks it.
+A value may only fill its blank: it must not change which program, host, endpoint, file source (a
+local file read or written through a ``file://`` style prefix, not an ``s3://`` path given where a
+path goes) or kind of statement the template names. A value that is merely odd is fine, because the
+user reads the line before running it and :mod:`dex.safety` still checks it.
 
 ``training/nl2sh.py`` builds its commands with the same :func:`quote` and :func:`assemble`.
 """
@@ -36,7 +37,7 @@ _NAME = rf"{_PLACEHOLDER}|[A-Za-z0-9_./:@%+~-]"
 _FIELD = rf"(?:{_PLACEHOLDER}|[A-Za-z0-9_.-]|\[[0-9]*\])"
 _SQL = (
     r"[\s(]*(?i:select|with|insert|update|delete|merge|create|alter|drop|truncate|show|describe|desc"
-    r"|explain|use|set|copy|grant|revoke|vacuum|msck|summarize)\b"
+    r"|explain|use|set|copy|grant|revoke|vacuum|msck|summarize|analyze|optimize|refresh|values)\b"
 )
 # How a template's body uses a variable -> what its value may look like besides a <placeholder>.
 KINDS = {

@@ -3927,6 +3927,34 @@ def test_slot_kind(body: str, values: list[str], kind: str) -> None:
     assert nl2sh.slot_kind({**var, "kind": "shell"}, template) == "shell"
 
 
+@pytest.mark.parametrize(
+    "samples",
+    [
+        ["http://localhost:80", "localhost:80"],
+        ["localhost:80", "http://localhost:80"],
+        ["s3://b/x", "http://localhost:80"],
+        ["localhost:80"],
+        [],
+    ],
+)
+@pytest.mark.parametrize("body", ['curl "$BASE/x/$V"', 'wget "$BASE:80/$V"', 'x "$API_HOST/x/$V"'])
+def test_slot_kind_of_a_url_part(body: str, samples: list[str]) -> None:
+    """One part of a URL, wherever the scheme stands in the base's samples, or if it is nowhere."""
+    name = "API_HOST" if "API_HOST" in body else "BASE"
+    var = {"name": "V", "default": "<v>", "samples": ["a"]}
+    base = {"name": name, "default": "<base>", "samples": samples}
+    assert nl2sh.slot_kind(var, {"body": body, "vars": [base, var]}) == "segment"
+
+
+def test_sample_order_does_not_change_the_table(structured: tuple[Any, list[str]]) -> None:
+    tools = nl2sh.load_tools()
+    for cfg in tools.values():
+        for t in cfg["templates"]:
+            for v in t.get("vars") or []:
+                v["samples"] = list(reversed(v.get("samples") or []))
+    assert nl2sh.template_table(tools)[0] == structured[0]
+
+
 def test_lint_takes_only_known_slot_kinds() -> None:
     tools = nl2sh.load_tools({"kafka"})
     template = next(t for t in tools["kafka"]["templates"] if t["id"] == "kafka.topics.describe")
@@ -3953,10 +3981,10 @@ def test_table_rebuilds_every_command(structured: tuple[Any, list[str]]) -> None
         "kubectl.scale and kubectl.scale.zero",
     ]
     assert Counter(v["kind"] for variables, _ in table.values() for v in variables) == Counter(
-        shell=1198,
+        shell=1196,
         name=168,
         number=83,
-        segment=51,
+        segment=53,
         file=37,
         query=27,
         path=26,
@@ -4033,6 +4061,10 @@ def fill(table: Any, tid: str, **values: str) -> str:
         ("aws-s3.ls.prefix", "BUCKET", "dt=1"),
         ("sqlite3.import.csv", "FILE", "My File.csv"),
         ("duckdb.attach.postgres", "PG_DB", "app host=other"),
+        ("psql.connect.flags", "PG_DB", "dbname=sales host=other.example"),
+        ("psql.connect.flags", "PG_DB", "postgresql://other.example/sales"),
+        ("psql.connect.pgpassword", "PG_DB", "dbname=sales host=other.example"),
+        ("psql.connect.pgpassword", "PG_DB", "postgresql://other.example/sales"),
     ],
 )
 def test_a_value_that_changes_the_command_is_refused(
@@ -4092,6 +4124,7 @@ HOSTILE = [
     *("`id`", "$HOME", 'a", "b": "c', "a' or 1=1 or '", "a\\", "a\nb", "a\u200bb", "", "a b"),
     *("other.example/", "../other", "..", "a:b@other.example", "a%2fb", "length", "a//env"),
     *("file:///etc/passwd", "FILEB://x", "select 1; .shell id", "select 1 -- x", "select 1 # x"),
+    *("dbname=sales host=other.example", "postgresql://other.example/sales"),
 ]
 # Where each client takes a program: what comes before it, or jq's, yq's and sqlite3's position.
 SQL_FLAGS = {
@@ -4130,7 +4163,8 @@ def inert(body: str, name: str, value: str) -> bool:
     """Whether a value only fills its blank, judged from the body alone and not from its kind.
 
     - A program: SQL that starts with a keyword and holds no comment or client command, or a path.
-    - Another whole argument: not an option, a local file reference or an operator of find's.
+    - Another whole argument: not an option, a local file reference or an operator of find's,
+      and no connection string as the database of a Postgres client that is also given a host.
     - In a URL: the same host and the same number of parts. In an s3:// key: no separator.
     - All of a string: nothing that ends it, and JSON still parses with only that string changed.
     - Anywhere else: one plain name or path.
@@ -4148,6 +4182,9 @@ def inert(body: str, name: str, value: str) -> bool:
                 ok = re.fullmatch(r"\.[\w.\[\]-]*", value) and ".." not in value
             else:
                 ok = not value.startswith("-") and not local and value not in ("!", "(")
+                client = re.search(r"\b(?:psql|pg_\w+) [^|]*$", before)
+                if client and " -h " in client[0] + after and before.endswith(' -d "'):
+                    ok = ok and "=" not in value and "://" not in value
         elif before.endswith('\\"') and after.startswith('\\"'):
             ok = '"' not in value and "\\" not in value
             for arg in shlex.split(body):

@@ -3568,9 +3568,15 @@ def slot_kind(v: dict[str, Any], t: dict[str, Any]) -> str:
             continue
         for use in re.finditer(rf"\${name}\b", word):
             before, after = word[:use.start()], word[use.end():]
-            # what comes before it with real values in: a URL's scheme is often in another variable. A variable from
-            # the environment counts as a URL, the stricter reading.
-            text = VAR_REF.sub(lambda m: (values.get(m[1], ["https://env"]) or ["x"])[0], before).replace('"', "")
+            # what comes before it with trained values in, a URL where there is one: the scheme is often in another
+            # variable. A variable from the environment, or one that stands where a URL's host goes but has no scheme
+            # in its values, counts as a URL, the stricter reading.
+            text = VAR_REF.sub(lambda m: max(values.get(m[1], ["https://env"]) or ["x"], key=lambda x: (
+                x.lower().startswith("http"), "://" in x, x)), before).replace('"', "")
+            base = re.match(r'"?\$(\w+)[:/]', word)
+            if text and base and "://" not in text and (
+                    command in ("curl", "wget") or re.search(r"(?:URL|URI|HOST|ENDPOINT|SERVER)$", base[1])):
+                text = "https://" + text
             uri = re.search(r"(\w+)://([^\s,'\[]*)$", text)
             if before.endswith('\\"') and after.startswith('\\"'):
                 found.add("string")

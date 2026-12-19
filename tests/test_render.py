@@ -169,6 +169,7 @@ URLISH = ["a/b", "../b", ".", "..", "a@b", "a%2fb", "a?b", "a=b", "a*"]
             "query",
             [
                 *("select 1; drop table t", "SHOW tables;", " ( select 1)", "VACUUM", "select 1;;"),
+                *("analyze t", "optimize table t", "refresh table t", "values (1)"),
                 *("select '.a; .b -- /* #', \"!\"", "select '\\\\d', 'it''s'", "select 5-3/2"),
                 *("with a as (select 1) select * from a", "select * from {{ ref('a') }}"),
             ],
