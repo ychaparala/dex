@@ -517,3 +517,21 @@ request changes.
 
 The reviewer's alternative, a tagged hybrid with JSON values and a trained free-text exit judged on an uncovered
 benchmark, is now the design; keeping the current format is the shipping fallback.
+
+## Review of macos-sed-hint
+
+A reviewer with a fresh context read only the first draft (`macos-command-hint.md`, covering `sed`, `free` and `ps`),
+`AGENTS.md`, `install.py`, `cli.py`, `parse.py`, `shell-utils.yaml` and `TOOL_SPEC.md`, at 79dd8f6. Verdict: request
+changes.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| MH1 | Blocking: `ps aux \| sort -rnk 4` ties the header with processes at 0.0, so it can appear among the results, and rounded percentages and decimal commas lose precision. | Fixed: the `ps` change is dropped and listed under "Left out". |
+| MH2 | Blocking: `install.commands()` gives program names without arguments, so a check built on it would fire on `sed -n 1p file \| grep -i x`. | Fixed: the hint matches only a command that starts with `sed -i` and a substitution script. The wrapper and remote forms are listed as not covered and are tests. |
+| MH3 | Blocking: the advice was wrong for `-Ei` (it drops `-E`), `--in-place` and an intended suffix. | Fixed: those forms get no hint, and the wording says to replace `-i` with `-i ''`. |
+| MH4 | The import timing was wrong: `install` loads before generation, and `_plan` looks up the platform only when a program is missing. | Fixed: the note no longer claims it, and the platform is checked first. |
+| MH5 | `vm_stat` and `memory_pressure` don't answer the same question as `free -h`. | Fixed: the `free` hint is dropped. |
+| MH6 | Rules 6 and 10 weren't covered, and rule 10 doesn't rule out a rewrite. | Fixed: both are covered and tested, and the rewrite alternative is argued on risk. |
+| MH7 | Some counts and claims couldn't be checked from the files the reviewer read. | Fixed: the shipped-model claim names its source, and "dex says nothing" is now "no hint about macOS differences". The row counts come from `train.jsonl`. |
+
+The reviewer's alternative, a hint for the trained `sed -i` form only, is now the design.
