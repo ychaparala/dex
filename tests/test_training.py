@@ -3277,7 +3277,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 12395/12395 answers" in capsys.readouterr().out
+    assert "accepts 12428/12428 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]

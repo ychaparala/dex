@@ -113,6 +113,11 @@ templates:
   - dbt run --select +{MODEL}+ to include ancestors and descendants
   - run {MODEL} together with every model it depends on and every model that depends on it
   - graph operator + before and after {MODEL} in a dbt run select
+  - dbt run with a plus before and after the model
+  - plus sign on each side of the model, dbt
+  - put + around the model in dbt run --select
+  - dbt run a model and both sides of its lineage
+  - select the model with a plus both ways and run it
   vars:
   - {name: MODEL, default: <model>, samples: [fct_sales, dim_customers, int_order_items]}
   body: dbt run --select "+$MODEL+"

@@ -128,9 +128,14 @@ templates:
       - i need {FILE} printed with {YAML_PATH} removed
       - print without the key, leave the file unchanged
       - strip a section before sharing the yaml
+      - delete {YAML_PATH} from {FILE} and print the result
+      - show {FILE} minus {YAML_PATH}
+      - yq del {YAML_PATH} {FILE}
+      - leave {YAML_PATH} out of {FILE} when printing it
+      - what does {FILE} look like without {YAML_PATH}?
     vars:
-      - {name: YAML_PATH, default: <yaml-path>, samples: [.metadata.annotations, .status, .resources]}
-      - {name: FILE, default: <file>, samples: [deployment.yaml, values.yaml], ctx: local_file}
+      - {name: YAML_PATH, default: <yaml-path>, samples: [.metadata.annotations, .status, .resources, .spec.replicas, .services.postgres]}
+      - {name: FILE, default: <file>, samples: [deployment.yaml, values.yaml, docker-compose.yml, values-prod.yaml, pod.yaml], ctx: local_file}
     body: yq "del($YAML_PATH)" "$FILE"
     destructive: false
     source: https://github.com/mikefarah/yq/blob/master/pkg/yqlib/doc/operators/delete.md
@@ -208,6 +213,8 @@ templates:
       - use yq eval-all to deep merge {FILE} and {OVERRIDE_FILE}
       - multiply-merge two yaml documents with yq, the later file overrides
       - merge yaml files with yq ireduce so keys from {OVERRIDE_FILE} win
+      - eval-all in yq so the second file overrides the first
+      - yq eval-all, overlay a second yaml on the first
     vars:
       - {name: FILE, default: <file>, samples: [values.yaml, base.yaml], ctx: local_file}
       - {name: OVERRIDE_FILE, default: <override-file>, samples: [values-prod.yaml, override.yaml]}

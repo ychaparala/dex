@@ -159,6 +159,11 @@ templates:
       - i need new partitions picked up
       - start the crawler, don't check it
       - athena can't see today's data, recrawl
+      - crawl the table again
+      - schema changed upstream, recrawl it
+      - re-scan the source so the table schema is current
+      - recrawl so the catalog table gets the new columns
+      - rerun crawler {CRAWLER} to refresh the table schema
     vars:
       - {name: CRAWLER, default: <crawler-name>, samples: [raw-orders-crawler, clickstream-crawler]}
     body: aws glue start-crawler --name "$CRAWLER"
