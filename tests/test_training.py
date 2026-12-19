@@ -547,18 +547,22 @@ def _drops_the_file(answer: str) -> bool:
     """Whether an answer runs a bare `sed -i`, or (de)compresses a named file without -k or -c."""
     for part in re.split(r"&&|[|;]", answer):
         words = part.split()
-        if words[:1] == ["sed"] and {"-i", "--in-place"} & set(words):
+        if words[:1] == ["sed"] and any(re.fullmatch(r"-[nErsuz]*i|--in-place", w) for w in words):
             return True
         named = words[1:] and not words[1].startswith(">")
-        if words[:1] in (["gzip"], ["gunzip"]) and named and not {"-k", "-c"} & set(words):
+        keeps = any(re.fullmatch(r"-\w*[ck]\w*", w) for w in words)
+        if words[:1] in (["gzip"], ["gunzip"]) and named and not keeps:
             return True
     return False
 
 
 def test_train_answers_keep_the_users_file() -> None:
     """Rule 2's defaults: `gzip -k`, `gunzip -k` and `sed -i.bak`."""
-    assert all(map(_drops_the_file, ["sed -i s/a/b/ f", "F=f.gz && gunzip $F", "gzip -d f.gz"]))
-    kept = ["sed -i.bak s/a/b/ f", "gunzip -k f.gz", "gunzip -c f.gz | cat", "ls | gzip > f.gz"]
+    dropped = ["sed -i s/a/b/ f", "sed -Ei 's/a/b/g' f", "sed -ni p f", "sed --in-place s/a/b/ f"]
+    dropped += ["F=f.gz && gunzip $F", "gzip -d f.gz"]
+    assert all(map(_drops_the_file, dropped))
+    kept = ["sed -i.bak s/a/b/ f", "sed -E -i.bak s/a/b/ f", "sed --in-place=.bak s/a/b/ f"]
+    kept += ["gunzip -k f.gz", "gzip -dk f.gz", "gunzip -c f.gz | cat", "ls | gzip > f.gz"]
     assert not any(map(_drops_the_file, kept))
     answers = [
         json.loads(line)["messages"][2]["content"]
