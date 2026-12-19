@@ -3888,3 +3888,88 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     )  # the benchmark too
     with pytest.raises(ValueError, match="one request at a time"):
         nl2sh.predict(argparse.Namespace(engine="dex", model="/m.gguf", out=out, workers=2))
+
+
+@pytest.mark.parametrize(
+    ("body", "values", "kind"),
+    [
+        ('ls "$V"', ["a"], "shell"),
+        ('aws s3 ls "s3://$V/x?a=b"', ["a"], "shell"),
+        ("duckdb -c \"select * from '$V'\"", ["a"], "sql"),
+        ('psql -c "\\d+ $V"', ["a"], "sql"),
+        ('duckdb -c "select 1 limit $V"', ["5"], "number"),
+        ('terraform output -json | jq -r ".$V"', ["a"], "jq"),
+        ('curl --json "{\\"a\\": \\"$V\\"}"', ["a"], "jq"),
+        ("csvstack $V", ["a/*.csv"], "glob"),
+        ("ls $V", ["a"], "unquoted"),
+        ("ls '$V' \"$V\"", ["a"], "shell"),  # single quotes expand nothing
+        ('echo "$V" && ls $V', ["a"], "unquoted"),  # the strictest use wins
+        ('eval "$(aws x --profile "$V")"', ["a"], "unquoted"),
+    ],
+)
+def test_slot_kind(body: str, values: list[str], kind: str) -> None:
+    var = {"name": "V", "default": "<v>", "samples": values}
+    assert nl2sh.slot_kind(var, body) == kind
+    assert nl2sh.slot_kind({**var, "kind": "shell"}, body) == "shell"
+
+
+def test_lint_takes_only_known_slot_kinds() -> None:
+    tools = nl2sh.load_tools({"kafka"})
+    template = next(t for t in tools["kafka"]["templates"] if t["id"] == "kafka.topics.describe")
+    template["vars"][0]["kind"] = "sqll"
+    assert [e for e in nl2sh.lint(tools) if "unknown kind 'sqll'" in e]
+
+
+def test_table_rebuilds_every_command() -> None:
+    """Every stored and split row comes back byte for byte; what can't ship is exactly this."""
+    tools = nl2sh.load_tools()
+    table, errs = nl2sh.template_table(tools)
+    assert not [t for t in table if t.startswith("shell-utils.")]  # structured: false
+    assert [e.split(" share a body")[0] for e in errs] == [
+        "aws-data.sfn.list-executions and aws-data.sfn.list-executions.running",
+        "aws-emr.steps.list-by-state and aws-emr.steps.list-failed",
+        "aws-emr.serverless.list-job-runs-state and aws-emr.serverless.list-job-runs-running",
+        "kubectl.scale and kubectl.scale.zero",
+    ]
+    counts, misses = nl2sh.check_table(table, tools)
+    assert counts["rebuilt"] == counts["stored"] > 12_000
+    refused = [miss.split(": ", 3)[1:3] for miss in misses]
+    assert counts["stored"] - counts["round-tripped"] == len(refused) == 6
+    assert {tuple(r) for r in refused} == {
+        ("curl.airflow3.trigger_conf", "the value of CONF isn't safe as jq"),
+        ("duckdb.filter", "the value of WHERE isn't safe as sql"),
+    }
+
+
+def test_table_reports_what_it_cannot_rebuild(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def template(tid: str, body: str, **extra: Any) -> dict[str, Any]:
+        return {"id": tid, "body": body, "vars": [{"name": "V", "default": "<v>"}], **extra}
+
+    templates = [template("t.a", 'ls "$V"'), template("t.free", "x $V", structured=False)]
+    tools = {"t": {"templates": templates}}
+    monkeypatch.setattr(nl2sh, "load_tools", lambda: tools)
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
+    row = {"template_id": "t.a", "values": {"V": "a b"}, "cmd": "V='a b' && ls \"$V\""}
+    free = {"template_id": "t.free", "values": {"V": "y"}, "cmd": "V=y && x $V"}
+    split = {"meta": {"template_id": "t.a"}, "messages": [{}, {}, {"content": row["cmd"]}]}
+    for name in ("train", "eval", "eval-heldout", "eval-background", "eval-heldout-background"):
+        (tmp_path / f"{name}.jsonl").write_text(json.dumps(split) + "\n")
+    (tmp_path / "t.jsonl").write_text(json.dumps(row) + "\n" + json.dumps(free) + "\n")
+    out = tmp_path / "table.json"
+    args = argparse.Namespace(out=str(out))
+    assert nl2sh.write_table(args) == 0
+    slot = {"name": "V", "default": "<v>", "kind": "shell"}
+    assert json.loads(out.read_text()) == {"t.a": [[slot], 'ls "$V"']}
+
+    out.unlink()
+    templates.append(template("t.a", "other"))
+    (tmp_path / "t.jsonl").write_text(json.dumps({**row, "cmd": "V='a b' && ls"}) + "\n")
+    assert nl2sh.write_table(args) == 1
+    assert not out.exists()
+    printed = capsys.readouterr().out
+    assert "duplicate template id t.a" in printed
+    assert "1 rows: t.a: not rebuilt: V='a b' && ls\n" in printed
+    assert "1 rows: train.jsonl: t.a: no stored row rebuilds it" in printed

@@ -19,6 +19,7 @@ Commands
   score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
   predict ... --grammar FILE                       send a GBNF grammar with every request
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
+  table [--out FILE]                               build the structured-answer table; check it rebuilds every command
   classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
   uncovered-sheet PRED PRED... [--out F]           blind hand-scoring sheet for data/eval-uncovered.jsonl
@@ -57,6 +58,7 @@ from urllib.parse import urlsplit
 
 from dex import context, prompt
 from dex.parse import ParseError, parse, unset_references
+from dex.render import KINDS, PLACEHOLDER, SAFE, RefusedError, Table, assemble, quote, render
 
 try:
     import yaml
@@ -271,11 +273,9 @@ def usage_depth(help_text: str) -> int | None:
 
 VAR_REF = re.compile(r"\$\{?([A-Z][A-Z0-9_]*)\}?")
 INTENT_REF = re.compile(r"\{([A-Z][A-Z0-9_]*)\}")
-PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
 # a default a request that doesn't name the value may still get (TOOL_SPEC.md, vars)
 CONVENTIONAL_DEFAULT = re.compile(r"-?\d+(?:\.\d+)*[a-zA-Z]?|v?\d+(?:\.\d+)+|default|DEFAULT|\."
                                   r"|(?:https?://)?(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/\S*)?")
-SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
 # a value that starts with a quoted ~ (VAR='~/x'): the shell never expands it, so the path is wrong
 QUOTED_TILDE = re.compile(r"""(?:^|\s)[A-Z][A-Z0-9_]*=['"]~""")
 
@@ -322,32 +322,6 @@ def env_dir(tool: str, version: str) -> Path:
 def env_bin(tool: str, version: str) -> Path | None:
     b = env_dir(tool, version) / "bin"
     return b if b.is_dir() else None
-
-
-def quote(v: str) -> str:
-    """Shell-quote a var value. <placeholders> stay bare so they stand out, but they don't reliably stop the line:
-    bash reads them as redirects, so `FILE=<file> LIMIT=10 && cmd` runs if a file named `file` exists. dex never runs
-    a line itself and puts the cursor on the first placeholder instead (see README.md).
-
-    A leading ~ only expands outside quotes, so ~/path stays bare when the rest is safe (bash and zsh expand ~ right
-    after the = of an assignment) and becomes "$HOME/path" otherwise."""
-    v = str(v)
-    if PLACEHOLDER.match(v) or SAFE.match(v):
-        return v
-    if v == "~" or v.startswith("~/"):
-        rest = v[1:]
-        if not rest or SAFE.match(rest):
-            return v
-        return '"$HOME' + re.sub(r'(["\\$`])', r"\\\1", rest) + '"'
-    if "'" not in v:
-        return f"'{v}'"
-    return '"' + re.sub(r'(["\\$`])', r"\\\1", v) + '"'
-
-
-def assemble(vars_: list[dict[str, Any]], values: dict[str, str], body: str) -> str:
-    if not vars_:
-        return body
-    return " ".join(f"{v['name']}={quote(values[v['name']])}" for v in vars_) + " && " + body
 
 
 def made_up_default(v: dict[str, Any]) -> bool:
@@ -418,6 +392,8 @@ def lint(tools: dict[str, dict[str, Any]]) -> list[str]:
                     errs.append(f"{w}: var {v['name']} defaults to {v['default']!r}, which a request that doesn't "
                                 f"name it can't know; use <{str(v['name']).lower().replace('_', '-')}>, a "
                                 f"conventional value or keep_default: true")
+                if v.get("kind", "shell") not in KINDS:
+                    errs.append(f"{w}: var {v.get('name')} has unknown kind {v['kind']!r}; use {', '.join(KINDS)}")
                 if v.get("ctx") and v["ctx"] not in CTX:
                     errs.append(f"{w}: unknown ctx {v['ctx']!r}")
             used = set(VAR_REF.findall(body))
@@ -3561,6 +3537,134 @@ def write_bodies(_args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------ structured answers
+# One shell word of a body, and the quoted and bare pieces of a word. $(...) inside double quotes isn't tracked, so a
+# variable quoted in there reads as bare and gets the strictest kind.
+_BODY_WORD = re.compile(r"""(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\])+""")
+_WORD_PIECE = re.compile(r"""\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\]+""")
+_PLAIN_TEXT = re.compile(r"[A-Za-z0-9_./:@%+,=?&#-]*")  # a path, URL or option around a value, not source code
+
+
+def slot_kind(v: dict[str, Any], body: str) -> str:
+    """How the body uses a variable (render.KINDS): the config's `kind`, else the strictest use found. Text around a
+    value that isn't plainly a path, URL or option counts as source code.
+
+    shortcut: a value spliced into `sh -c "..."` would count as sql; give nested shells a kind before adding one."""
+    if v.get("kind"):
+        return str(v["kind"])
+    values = [x for x in map(str, [v["default"], *(v.get("samples") or [])]) if not PLACEHOLDER.match(x)]
+    number = KINDS["number"]
+    if number and values and all(map(number.fullmatch, values)):
+        return "number"
+    found, command, starts = set(), "", True
+    for word in _BODY_WORD.findall(body):
+        if word in ("|", "&&", "||", ";"):
+            starts = True
+            continue
+        if starts:
+            command, starts = word, False
+        around = VAR_REF.sub("", word).replace('"', "")
+        for piece in _WORD_PIECE.findall(word):
+            if piece[0] in "\\'" or v["name"] not in VAR_REF.findall(piece):
+                continue
+            if piece[0] != '"':
+                found.add("glob" if any("*" in x for x in values) else "unquoted")
+            elif not around:
+                found.add("shell")
+            elif command in ("jq", "yq") or re.search(r'[\[{]', around):
+                found.add("jq")
+            else:
+                found.add("shell" if _PLAIN_TEXT.fullmatch(around) else "sql")
+    return next(kind for kind in ("unquoted", "glob", "jq", "sql", "shell") if kind in found)
+
+
+def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
+    """The templates a structured answer can name, and every reason the table can't ship."""
+    table: Table = {}
+    errs = []
+    by_body: dict[str, str] = {}
+    for cfg in tools.values():
+        for t in cfg.get("templates") or []:
+            if t.get("structured") is False:
+                continue
+            tid, body = t["id"], t["body"]
+            if tid in table:
+                errs.append(f"duplicate template id {tid}")
+                continue
+            table[tid] = ([{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, body)}
+                           for v in t.get("vars") or []], body)
+            first = by_body.setdefault(body, tid)
+            if table[first][0] != table[tid][0]:
+                errs.append(f"{first} and {tid} share a body but not its variables, defaults and slot kinds")
+    return table, errs
+
+
+def wire(template_id: str, values: Iterable[str]) -> str:
+    """The structured answer for a template and its values."""
+    return f"@{template_id} {json.dumps(list(values), ensure_ascii=False, separators=(',', ':'))}"
+
+
+def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter[str], list[str]]:
+    """Rebuild every train and eval command from its template id and values, directly and through the wire form."""
+    free = {t["id"] for cfg in tools.values() for t in cfg.get("templates") or [] if t.get("structured") is False}
+    counts: Counter[str] = Counter()
+    misses: Counter[str] = Counter()
+    rebuilt = set()
+    stored = [PARTS / f"{name}.jsonl" for name in tools] + [DATA / "eval-pins.jsonl", DATA / "eval-heldout-pins.jsonl"]
+    for row in (json.loads(line) for path in stored if path.exists() for line in path.read_text().splitlines()):
+        tid, values, cmd = row["template_id"], row["values"], row["cmd"]
+        if tid in free:
+            counts["free text"] += 1
+            continue
+        counts["stored"] += 1
+        variables, body = table.get(tid, ([], ""))
+        if values.keys() != {v["name"] for v in variables} or assemble(variables, values, body) != cmd:
+            misses[f"{tid}: not rebuilt: {cmd}"] += 1
+            continue
+        rebuilt.add((tid, cmd))
+        counts["rebuilt"] += 1
+        try:
+            if render(wire(tid, [values[v["name"]] for v in variables]), table) != (tid, cmd):
+                misses[f"{tid}: the wire form changed it: {cmd}"] += 1
+                continue
+        except RefusedError as e:
+            misses[f"{tid}: {e}: {cmd}"] += 1
+            continue
+        counts["round-tripped"] += 1
+    # the splits keep no values, so each of their commands must be one rebuilt above
+    for name in ("train.jsonl", *EVAL_SLICES.values(), *BACKGROUND_SLICES.values()):
+        for line in (DATA / name).read_text().splitlines():
+            row = json.loads(line)
+            tid, cmd = row["meta"]["template_id"], row["messages"][2]["content"]
+            if tid not in free:
+                counts["split"] += 1
+                if (tid, cmd) not in rebuilt:
+                    misses[f"{name}: {tid}: no stored row rebuilds it: {cmd}"] += 1
+    return counts, [f"{n} rows: {miss}" for miss, n in misses.items()]
+
+
+def write_table(args: argparse.Namespace) -> int:
+    """Build the table, print what it holds and what it can't, and write it once nothing is wrong."""
+    tools = load_tools()
+    table, errs = template_table(tools)
+    counts, misses = check_table(table, tools)
+    bodies = Counter(body for _, body in table.values())
+    shared = [tid for tid, (_, body) in table.items() if bodies[body] > 1]
+    kinds = Counter(v["kind"] for variables, _ in table.values() for v in variables)
+    print(f"{len(table)} ids, {len(bodies)} distinct bodies, {len(shared)} ids share a body: {', '.join(shared)}")
+    print("slot kinds: " + ", ".join(f"{kind} {kinds[kind]}" for kind in KINDS))
+    print(f"{counts['stored']} stored rows ({counts['free text']} free-text rows left out): {counts['rebuilt']} rebuilt, "
+          f"{counts['round-tripped']} through the wire form; {counts['split']} rows in the splits")
+    if errs or misses:
+        print("\n".join([*errs, *misses]))
+        return 1
+    if args.out:
+        Path(args.out).write_text(json.dumps(table, ensure_ascii=False, indent=0) + "\n")
+        print(f"wrote {args.out}")
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------- known flags
 def flag_tables() -> dict[str, str]:
     """Each covered binary's table file text: the union of its pinned snapshots' paths and flags, and their versions."""
     out = {}
@@ -4115,6 +4219,8 @@ def main() -> int:
     p.add_argument("--grammar", help="GBNF file sent with every request (from the grammar command)")
     g = sub.add_parser("grammar", help="write the template-body grammar and check it accepts every answer")
     g.add_argument("--out")
+    tb = sub.add_parser("table", help="build the structured-answer table and check it rebuilds every command")
+    tb.add_argument("--out")
     c = sub.add_parser("classify", help="template classifier baseline: top-k per slice, confidence signals")
     c.add_argument("--epochs", type=int, default=10); c.add_argument("--threshold", type=float, default=0.5)
     c.add_argument("--predictions", nargs="*"); c.add_argument("--baseline")
@@ -4139,7 +4245,7 @@ def main() -> int:
         return 1 if errs else 0
     return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
-            "check-predictions": check_predictions, "grammar": write_grammar, "classify": classify,
+            "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "classify": classify,
             "values": value_check, "uncovered-sheet": uncovered_sheet, "uncovered-score": uncovered_score}[args.cmd](args)
 
 

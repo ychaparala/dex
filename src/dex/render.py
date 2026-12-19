@@ -1,0 +1,132 @@
+"""Turn a structured answer into the command line it stands for.
+
+The model answers in one of two forms (docs/designs/structured-output.md)::
+
+    @duckdb.parquet.head ["sales.parquet","20"]     a template id and its values, in order
+    !df -h /                                        a command written out
+
+Code writes the line of the first form from a table of templates, quoting each value the way
+the training data does. An answer that doesn't fit the form exactly is refused: nothing is
+filled in, and its text is never returned as a command. ``training/nl2sh.py`` builds its
+commands with the same :func:`quote` and :func:`assemble`.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
+SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
+# Control characters, the line breaks str.splitlines also honours, text-direction overrides (the
+# line would read differently from what runs) and lone surrogates (they can't be printed).
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
+# A value spliced into another language's source can't close a string, end a statement, start a
+# substitution or escape the character after it.
+_SPLICED = re.compile(r"""(?!.*\$\()[^'"`;\\]*""")
+# How a template's body uses a variable -> what its value may look like besides a <placeholder>.
+# shell: quoted whole, so any text. jq also covers JSON and other bracketed arguments.
+KINDS: dict[str, re.Pattern[str] | None] = {
+    "shell": None,
+    "sql": _SPLICED,
+    "jq": _SPLICED,
+    "glob": _SPLICED,
+    "number": re.compile(r"-?[0-9]+(?:\.[0-9]+)?"),
+    "unquoted": SAFE,
+}
+
+# Template id -> its variables ({"name", "default", "kind"} each, in head order) and its body.
+Table = dict[str, tuple[list[dict[str, str]], str]]
+
+
+class RefusedError(ValueError):
+    """The answer can't be used; the message says why and quotes none of the model's text."""
+
+
+def quote(v: str) -> str:
+    """Shell-quote a var value.
+
+    <placeholders> stay bare so they stand out, but they don't reliably stop the line: bash reads
+    them as redirects, so `FILE=<file> LIMIT=10 && cmd` runs if a file named `file` exists. dex
+    never runs a line itself and puts the cursor on the first placeholder instead (see README.md).
+
+    A leading ~ only expands outside quotes, so ~/path stays bare when the rest is safe (bash and
+    zsh expand ~ right after the = of an assignment) and becomes "$HOME/path" otherwise.
+    """
+    v = str(v)
+    if PLACEHOLDER.match(v) or SAFE.match(v):
+        return v
+    if v == "~" or v.startswith("~/"):
+        rest = v[1:]
+        if not rest or SAFE.match(rest):
+            return v
+        return '"$HOME' + re.sub(r'(["\\$`])', r"\\\1", rest) + '"'
+    if "'" not in v:
+        return f"'{v}'"
+    return '"' + re.sub(r'(["\\$`])', r"\\\1", v) + '"'
+
+
+def assemble(vars_: list[dict[str, str]], values: dict[str, str], body: str) -> str:
+    """Write the values-first line: each variable's quoted value, then ``&&`` and the body."""
+    if not vars_:
+        return body
+    return " ".join(f"{v['name']}={quote(values[v['name']])}" for v in vars_) + " && " + body
+
+
+def _check(var: dict[str, str], value: object) -> str:
+    """Return the value if its slot takes it."""
+    name, kind = var["name"], var["kind"]
+    if not isinstance(value, str):
+        raise RefusedError(f"the value of {name} isn't a string")
+    if _CONTROL.search(value):
+        raise RefusedError(f"the value of {name} holds control characters")
+    if not value:
+        if var["default"]:
+            raise RefusedError(f"the value of {name} is empty")
+        return value
+    pattern = KINDS[kind]
+    if pattern and not pattern.fullmatch(value) and not PLACEHOLDER.fullmatch(value):
+        raise RefusedError(f"the value of {name} isn't safe as {kind}")
+    return value
+
+
+def render(text: str, table: Table, *, truncated: bool = False) -> tuple[str | None, str]:
+    """Read a tagged answer.
+
+    Args:
+        text: The model's raw text.
+        table: The templates the model was trained on.
+        truncated: Whether generation stopped at the token limit.
+
+    Returns:
+        The template's id and the line written from it, or None and the text after ``!``, which
+        is as unchecked as any free-text answer and still has to go through :func:`dex.parse.parse`.
+
+    Raises:
+        RefusedError: The answer was cut off, has no tag, or doesn't fit its form exactly.
+    """
+    if truncated:
+        raise RefusedError("the answer was cut off")
+    if text.startswith("!"):
+        if not text[1:].strip():
+            raise RefusedError("the answer holds no command")
+        return None, text[1:]
+    if not text.startswith("@"):
+        raise RefusedError("the answer has no @ or ! tag")
+    line = text[1:].rstrip()
+    if _CONTROL.search(line):
+        raise RefusedError("the answer isn't one line of plain text")
+    template_id, _, rest = line.partition(" ")
+    if template_id not in table:
+        raise RefusedError("the template id is unknown")
+    try:
+        values = json.loads(rest)
+    except (ValueError, RecursionError):
+        raise RefusedError("the values aren't one JSON array") from None
+    if not isinstance(values, list):
+        raise RefusedError("the values aren't one JSON array")
+    variables, body = table[template_id]
+    if len(values) != len(variables):
+        raise RefusedError(f"the template takes {len(variables)} values, not {len(values)}")
+    checked = {v["name"]: _check(v, value) for v, value in zip(variables, values, strict=True)}
+    return template_id, assemble(variables, checked, body)
