@@ -1,9 +1,9 @@
 tool: shell-utils
-binaries: [grep, sed, cut, sort, tr, tail, head, wc, tar, gzip, ls, shasum, diff, mkdir, ln, chmod, cp, uptime, free, pgrep, ps, kill, pkill]
+binaries: [grep, sed, cut, sort, tr, tail, head, wc, tar, gzip, gunzip, ls, shasum, diff, mkdir, ln, chmod, cp, uptime, free, pgrep, ps, kill, pkill]
 category: files
 priority: standard
 target_pairs: 390
-version_note: "GNU coreutils, grep, sed, tar and procps on Linux, and the BSD tools that ship with macOS; flags common to both except free, ps --sort and sed -i with no suffix, which are GNU/Linux (macOS sed wants -i '')"
+version_note: "GNU coreutils, grep, sed, tar, gzip and procps on Linux, and the BSD tools that ship with macOS; flags common to both except free and ps --sort, which are GNU/Linux. sed -i always gets a suffix: macOS sed requires one, and -i.bak works on both"
 sources:
   - url: https://www.gnu.org/software/grep/manual/grep.html
     license: "GFDL 1.3 (GNU grep manual); facts only"
@@ -13,10 +13,16 @@ sources:
     license: "GFDL 1.3 (GNU coreutils manual); facts only"
   - url: https://www.gnu.org/software/tar/manual/tar.html
     license: "GFDL 1.3 (GNU tar manual); facts only"
+  - url: https://www.gnu.org/software/gzip/manual/gzip.html
+    license: "GFDL 1.3 (GNU gzip manual); facts only"
   - url: https://man7.org/linux/man-pages/man1/pgrep.1.html
     license: "GPL (procps-ng manual pages); facts only"
   - url: https://man.freebsd.org/cgi/man.cgi?query=grep
     license: "BSD (FreeBSD manual pages); facts only"
+  - url: https://github.com/apple-oss-distributions/text_cmds/blob/main/sed/sed.1
+    license: "BSD (macOS sed manual page); facts only"
+  - url: https://github.com/apple-oss-distributions/file_cmds/blob/main/gzip/gzip.1
+    license: "BSD (macOS gzip manual page); facts only"
 destructive_patterns:
   - '^\s*p?kill\b'
 # Free-text templates (structured: false): commands for requests the structured vocabulary leaves out. They train in
@@ -127,28 +133,6 @@ templates:
     source: https://www.gnu.org/software/grep/manual/grep.html
     verified: docs
 
-  - id: shell-utils.sed.replace_in_place
-    group: sed
-    structured: false
-    intents:
-      - replace {OLD} with {NEW} in {FILE}
-      - sed find and replace {OLD} with {NEW} in place
-      - swap every {OLD} for {NEW} inside {FILE}, editing the file itself
-      - can you change all {OLD} to {NEW} in {FILE}?
-      - i need {OLD} renamed to {NEW} throughout {FILE}
-      - in-place search and replace in a file
-      - edit {FILE} so it says {NEW} wherever it says {OLD}
-      - substitute text in a config file, don't just print it
-      - "{FILE} still points at {OLD}, make it {NEW}"
-    vars:
-      - {name: OLD, default: "<old>", samples: [localhost, v1, staging, "8080"]}
-      - {name: NEW, default: "<new>", samples: [db.internal, v2, prod, "9090"]}
-      - {name: FILE, default: "<file>", samples: [config.yaml, settings.ini, deploy.sh, app.conf], ctx: local_file}
-    body: sed -i "s/$OLD/$NEW/g" "$FILE"
-    destructive: true
-    source: https://www.gnu.org/software/sed/manual/sed.html
-    verified: docs
-
   - id: shell-utils.sed.replace_keep_backup
     group: sed
     structured: false
@@ -162,6 +146,15 @@ templates:
       - edit {FILE} so {OLD} becomes {NEW}, i want to be able to undo it from a .bak
       - substitute text in a config file and keep the previous version next to it
       - "{FILE} still points at {OLD}, make it {NEW} and back up the original"
+      - replace {OLD} with {NEW} in {FILE}
+      - sed find and replace {OLD} with {NEW} in place
+      - swap every {OLD} for {NEW} inside {FILE}, editing the file itself
+      - can you change all {OLD} to {NEW} in {FILE}?
+      - i need {OLD} renamed to {NEW} throughout {FILE}
+      - in-place search and replace in a file
+      - edit {FILE} so it says {NEW} wherever it says {OLD}
+      - substitute text in a config file, don't just print it
+      - "{FILE} still points at {OLD}, make it {NEW}"
     vars:
       - {name: OLD, default: "<old>", samples: [localhost, v1, staging, "8080"]}
       - {name: NEW, default: "<new>", samples: [db.internal, v2, prod, "9090"]}
@@ -532,9 +525,33 @@ templates:
       - shrink {FILE} for upload, keep the source file
       - compress one file with gzip, keeping it
       - create {FILE}.gz next to the file
+      - compress {FILE}
+      - gzip {FILE}
+      - can you make {FILE} smaller with gzip?
+      - i need one file gzipped, not a tarball
     vars:
       - {name: FILE, default: "<file>", samples: [dump.sql, events.log, export.json, access.log], ctx: local_file}
     body: gzip -k "$FILE"
+    destructive: false
+    source: https://www.gnu.org/software/gzip/manual/gzip.html
+    verified: docs
+
+  - id: shell-utils.gunzip.keep
+    group: archive
+    structured: false
+    intents:
+      - unzip {FILE}
+      - gunzip {FILE}
+      - how do i decompress a .gz file?
+      - extract {FILE}
+      - i need {FILE} decompressed
+      - gunzip one file, not a tarball
+      - the export came gzipped as {FILE}, decompress it
+      - unzip a single .gz file
+      - decompress {FILE} but keep the .gz
+    vars:
+      - {name: FILE, default: "<file>", samples: [events.log.gz, dump.sql.gz, export.json.gz, orders.csv.gz], ctx: local_file}
+    body: gunzip -k "$FILE"
     destructive: false
     source: https://www.gnu.org/software/gzip/manual/gzip.html
     verified: docs

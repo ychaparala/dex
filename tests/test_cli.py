@@ -276,6 +276,17 @@ def test_destructive(dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     assert capsys.readouterr().err == ""
 
 
+def test_in_place_edit_with_a_backup_still_warns(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    line = 'OLD=a NEW=b FILE=config.yaml && sed -i.bak "s/$OLD/$NEW/g" "$FILE"'
+    answer(monkeypatch, line)
+    assert cli.main(["replace", "a", "with", "b", "in", "config.yaml"]) == 3
+    out, err = capsys.readouterr()
+    assert out == line + "\n"
+    assert "looks destructive (in-place edit)" in err
+
+
 def test_delete_in_its_trained_form(
     dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
