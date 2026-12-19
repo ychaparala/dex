@@ -3172,20 +3172,22 @@ def sheet_key(sheet: str) -> Path:
 
 
 def prediction_mode(record: dict[str, Any]) -> str:
-    """The mode a prediction record carries; records from before structured output have none: blank is refused."""
-    mode = str(record.get("mode") or ("free_text" if record["prediction"].strip() else "refused"))
+    """The mode a prediction record carries; predict writes none yet, and then a blank answer is refused."""
+    mode = record["mode"] if "mode" in record else "free_text" if record["prediction"].strip() else "refused"
     if mode not in MODES:
         raise ValueError(f"unknown prediction mode {mode!r}; expected one of {', '.join(MODES)}")
-    return mode
+    return str(mode)
 
 
 def sheet_cell(text: str) -> str:
-    """Model output as a CSV cell a spreadsheet shows as text: a leading ' stops =, +, - or @ starting a formula."""
+    """Model output as a CSV cell a spreadsheet shows as text: without the whitespace around it, and with a ' before a
+    leading =, +, - or @, which would start a formula."""
+    text = text.strip()
     return "'" + text if text.startswith(("=", "+", "-", "@")) else text
 
 
 def uncovered_sheet(args: argparse.Namespace) -> int:
-    """Write a blind scoring sheet: one row per (request, distinct answer), the answers to each request shuffled and
+    """Write a blind scoring sheet: one row per (request, distinct answer as displayed), the answers to each request shuffled and
     labelled A, B, ... The key that maps labels to prediction files goes beside it, for uncovered-score."""
     try:
         if not 2 <= len(args.predictions) <= 26:
@@ -3209,13 +3211,14 @@ def uncovered_sheet(args: argparse.Namespace) -> int:
                 user = row["messages"][1]["content"]
                 answers: dict[str, list[int]] = defaultdict(list)
                 for index, got in enumerate(predictions):
-                    answers[got[user]["prediction"].strip()].append(index)
+                    answers[sheet_cell(got[user]["prediction"])].append(index)
                 order = list(answers)
                 random.SystemRandom().shuffle(order)  # unseeded, so the order can't be worked out from a seed
                 for label, answer in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order):
-                    sheet.writerow([number, label, "\n".join(pin["ctx"]), pin["text"], sheet_cell(answer), pin["cmd"],
+                    sheet.writerow([number, label, "\n".join(pin["ctx"]), pin["text"], answer, pin["cmd"],
                                     "\n".join(pin["alternates"]), *[""] * len(SHEET_MARKS)])
-                    key["rows"].append({"id": number, "label": label, "answer": answer, "files": answers[answer],
+                    key["rows"].append({"id": number, "label": label, "files": answers[answer],
+                                        "answers": [predictions[i][user]["prediction"] for i in answers[answer]],
                                         "modes": [prediction_mode(predictions[i][user]) for i in answers[answer]]})
         sheet_key(args.out).write_text(json.dumps(key, indent=1) + "\n")
     except (OSError, ValueError) as error:
@@ -3247,12 +3250,14 @@ def uncovered_score(args: argparse.Namespace) -> int:
         for entry in key["rows"]:
             if (entry["id"], entry["label"]) not in marked:
                 raise ValueError(f"{args.sheet} has no row {entry['id']} {entry['label']}; it doesn't match its key")
-            # the answer comes from the key: the sheet's cell may carry sheet_cell's quote
-            answer_marks = (marked.pop((entry["id"], entry["label"])), entry["answer"])
-            for index, mode in zip(entry["files"], entry["modes"], strict=True):
+            answer_marks = marked.pop((entry["id"], entry["label"]))
+            # each file's answer comes from the key: the sheet's cell is sheet_cell's version
+            for index, answer, mode in zip(entry["files"], entry["answers"], entry["modes"], strict=True):
                 if mode not in MODES:
                     raise ValueError(f"{sheet_key(args.sheet)}: row {entry['id']} {entry['label']} has unknown mode {mode!r}")
-                per_file[index][entry["id"]] = answer_marks
+                if entry["id"] in per_file[index]:
+                    raise ValueError(f"{sheet_key(args.sheet)}: two labels of row {entry['id']} claim {names[index]}")
+                per_file[index][entry["id"]] = (answer_marks, answer.strip())
                 modes[index][mode] += 1
         if marked:
             raise ValueError(f"{args.sheet} has rows its key doesn't list: {sorted(marked)}")

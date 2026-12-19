@@ -26,15 +26,15 @@ templates:
     group: grep
     structured: false
     intents:
-      - search every file under {DIR} for {PATTERN}, with line numbers
+      - grep for {PATTERN} under {DIR} with line numbers
       - grep -rn {PATTERN} {DIR}
-      - where in {DIR} does {PATTERN} appear? show the lines
-      - i need each line that contains {PATTERN} in this project, with its line number
-      - find the text {PATTERN} inside the code and number the lines, not a file name
-      - recursive grep for a string here, line numbers too
-      - look through {DIR} for {PATTERN} and print file and line
-      - the setting {PATTERN} is used somewhere in {DIR}, track it down
-      - search the source tree for a word and show the line numbers
+      - where in {DIR} is {PATTERN}? give me the file and line number
+      - i need every line with {PATTERN} in this project, plus its line number
+      - which files and line numbers have {PATTERN} in the code here
+      - recursive grep for a string, with line numbers
+      - look through {DIR} for {PATTERN}, file:line please
+      - "{PATTERN} turns up somewhere in {DIR}, what file and line is it on?"
+      - search the source tree for a string and number the matching lines
     vars:
       - {name: PATTERN, default: "<pattern>", samples: [TODO, ERROR, api_key, read_parquet]}
       - {name: DIR, default: ".", samples: [src, config, dags, scripts]}
@@ -74,11 +74,11 @@ templates:
       - on how many lines does {PATTERN} show up in {FILE}? one number please
       - i need a count of matching lines, not the lines themselves
       - number of lines matching {PATTERN} in {FILE}
-      - count the lines of a log file that mention a word
+      - count the lines of a log file that mention a string
       - just tell me how many lines of {FILE} have {PATTERN}
       - tally the {PATTERN} lines in {FILE}
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: [ERROR, WARN, " 404 ", Exception]}
+      - {name: PATTERN, default: "<pattern>", samples: [ERROR, WARN, Traceback, Exception]}
       - {name: FILE, default: "<file>", samples: [app.log, access.log, worker.log, build.log], ctx: local_file}
     body: grep -c "$PATTERN" "$FILE"
     destructive: false
@@ -99,7 +99,7 @@ templates:
       - lines of {FILE} that do not have {PATTERN}, not the ones that do
       - hide the {PATTERN} lines while reading {FILE}
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: [DEBUG, healthcheck, "^#", INFO]}
+      - {name: PATTERN, default: "<pattern>", samples: [DEBUG, healthcheck, TRACE, INFO]}
       - {name: FILE, default: "<file>", samples: [app.log, access.log, settings.conf, worker.log], ctx: local_file}
     body: grep -v "$PATTERN" "$FILE"
     destructive: false
@@ -112,15 +112,15 @@ templates:
     intents:
       - which files under {DIR} contain {PATTERN}
       - grep -rl {PATTERN} {DIR}
-      - list only the file names that mention {PATTERN}
+      - list only the names of files that mention {PATTERN}
       - i need the paths of files containing {PATTERN}, not the matching lines
-      - what files in {DIR} reference {PATTERN}?
+      - what files in {DIR} mention {PATTERN}?
       - names of files with a given string in them
-      - find every file in {DIR} that uses {PATTERN}
+      - find every file in {DIR} with {PATTERN} in it
       - just the filenames, recursively, where {PATTERN} appears
-      - which scripts still call {PATTERN}
+      - which files still mention {PATTERN}
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: [old_helper, "localhost:5432", boto, requests.get]}
+      - {name: PATTERN, default: "<pattern>", samples: [old_helper, "localhost:5432", boto, read_csv]}
       - {name: DIR, default: ".", samples: [src, dags, scripts, lib]}
     body: grep -rl "$PATTERN" "$DIR"
     destructive: false
@@ -198,13 +198,13 @@ templates:
     structured: false
     intents:
       - print {FILE} without its blank lines
-      - sed delete empty lines from {FILE}
-      - strip the empty lines out of {FILE} when showing it
+      - use sed to print {FILE} minus the blank lines
+      - strip the blank lines out of {FILE} when showing it
       - how do i show a file with blank lines removed?
-      - i need {FILE} squeezed, no empty lines
+      - i need to read {FILE} with no blank lines, even ones that only hold spaces
       - remove blank lines from the output, leave the file alone
       - "{FILE} is full of gaps, show it without them"
-      - skip empty lines when printing a text file
+      - skip blank lines when printing a text file
       - drop whitespace-only gaps between lines of {FILE}
     vars:
       - {name: FILE, default: "<file>", samples: [notes.txt, query.sql, hosts.txt, draft.md], ctx: local_file}
@@ -245,7 +245,7 @@ templates:
       - dedupe and sort a list of names in a text file
       - i need each line once, sorted
       - remove repeated lines from {FILE} and sort what's left
-      - distinct lines of a text file, not a csv column
+      - sorted distinct lines of a text file, not a csv column
       - "{FILE} has duplicates, give me the clean sorted list"
       - sorted unique values one per line from {FILE}
     vars:
@@ -280,14 +280,14 @@ templates:
     structured: false
     intents:
       - print {FILE} in lowercase
-      - tr upper to lower on {FILE}
-      - convert all the text in {FILE} to lower case
-      - how do i lowercase a whole file?
-      - i need {FILE} with every capital letter made small
-      - lowercase the contents, don't rename the file
-      - make the text of {FILE} all lowercase for comparing
-      - downcase every line of a text file
-      - turn {FILE} into lower case letters
+      - use tr to show {FILE} in lower case
+      - print all the text in {FILE} in lower case
+      - how do i print a whole file in lowercase?
+      - i need to see {FILE} with every capital letter made small
+      - show the contents in lowercase, don't rename the file
+      - output {FILE} all lowercase for comparing
+      - show a text file with every line downcased
+      - display {FILE} in lower case letters
     vars:
       - {name: FILE, default: "<file>", samples: [names.txt, emails.txt, tags.txt, headers.txt], ctx: local_file}
     body: tr '[:upper:]' '[:lower:]' < "$FILE"
@@ -300,13 +300,13 @@ templates:
     structured: false
     intents:
       - print {FILE} without its carriage returns
-      - tr -d carriage returns from {FILE}
+      - use tr to print {FILE} without carriage returns
       - show {FILE} with unix line endings
       - how do i get rid of ^M when printing a file?
       - i need the text of {FILE} without the \r characters
-      - remove carriage returns from a file without dos2unix
-      - crlf to lf for a text file
-      - delete the ^M at the end of each line of {FILE}
+      - print a file minus its carriage returns, i don't have dos2unix
+      - show a crlf text file with lf endings
+      - print {FILE} with all the ^M characters gone
       - "{FILE} came from windows, print it with the line endings fixed"
     vars:
       - {name: FILE, default: "<file>", samples: [export.txt, script.sh, hosts.txt, notes.txt], ctx: local_file}
@@ -322,12 +322,12 @@ templates:
       - convert {FILE} from windows line endings into {OUT_FILE}
       - tr -d carriage returns from {FILE} to {OUT_FILE}
       - strip the \r characters out of {FILE}, saving as {OUT_FILE}
-      - why does {FILE} show ^M everywhere? clean it into {OUT_FILE}
+      - "{FILE} shows ^M everywhere, clean it into {OUT_FILE}"
       - i need unix line endings, write the fixed copy to {OUT_FILE}
       - remove carriage returns without dos2unix, result in another file
       - "{FILE} came from windows, fix its line endings into a new file"
-      - crlf to lf for a text file, saved under a new name
-      - delete the ^M at the end of each line of {FILE} and store it as {OUT_FILE}
+      - convert a crlf text file to lf and save it under a new name
+      - take the ^M characters out of {FILE} and save the result as {OUT_FILE}
     vars:
       - {name: FILE, default: "<file>", samples: [export.txt, script.sh, hosts.txt, notes.txt], ctx: local_file}
       - {name: OUT_FILE, default: "<out-file>", samples: [export-unix.txt, script-fixed.sh, hosts-lf.txt, notes-lf.txt]}
@@ -346,7 +346,7 @@ templates:
       - can you stream {FILE} live while the job runs?
       - i need to keep an eye on a log file as it's written
       - follow a local log, not a container's
-      - the server is starting, tail its log {FILE}
+      - the server is starting, follow its log {FILE}
       - live view of the end of a file
       - keep printing {FILE} as lines are appended
     vars:
@@ -368,7 +368,7 @@ templates:
       - print {COUNT} lines off the tail of a file once, don't follow it
       - the job just failed, show the last {COUNT} lines of {FILE}
       - "{COUNT} lines from the end of a text file"
-      - see the most recent {COUNT} entries at the bottom of {FILE}
+      - see the newest {COUNT} lines at the bottom of {FILE}
     vars:
       - {name: COUNT, default: "<count>", samples: ["50", "100", "200", "5"]}
       - {name: FILE, default: "<file>", samples: [app.log, build.log, worker.log, history.txt], ctx: local_file}
@@ -388,7 +388,7 @@ templates:
       - print the tail of a file once, don't follow it
       - end of a text file
       - the job just failed, show me how {FILE} ends
-      - most recent entries at the bottom of {FILE}
+      - newest lines at the bottom of {FILE}
       - the last few lines of {FILE} please
     vars:
       - {name: FILE, default: "<file>", samples: [app.log, build.log, worker.log, history.txt], ctx: local_file}
@@ -409,7 +409,7 @@ templates:
       - print the first {COUNT} lines of a plain file, not a parquet preview
       - glance at the opening {COUNT} lines of {FILE}
       - top {COUNT} lines of a log file
-      - cut {FILE} off after the first {COUNT} lines
+      - just the first {COUNT} lines of {FILE}, nothing after that
     vars:
       - {name: COUNT, default: "<count>", samples: ["5", "20", "40", "100"]}
       - {name: FILE, default: "<file>", samples: [app.log, requirements.txt, notes.md, schema.sql], ctx: local_file}
@@ -449,7 +449,7 @@ templates:
       - i need the number of words in my draft
       - how long is {FILE} in words?
       - total words in a text file
-      - check {FILE} is under the word limit
+      - word total for {FILE}
       - give me a word count
     vars:
       - {name: FILE, default: "<file>", samples: [essay.md, README.md, draft.txt, report.md], ctx: local_file}
@@ -465,7 +465,7 @@ templates:
       - extract {ARCHIVE} here
       - tar -xzf {ARCHIVE}
       - unpack {ARCHIVE} into the current folder
-      - how do i open a tar.gz file?
+      - how do i unpack a tar.gz file?
       - i need the contents of {ARCHIVE} out
       - untar a gzipped archive right here, not somewhere else
       - i downloaded {ARCHIVE}, unpack it
@@ -545,13 +545,13 @@ templates:
     intents:
       - list {DIR} newest first, with dates
       - ls -lt {DIR}
-      - what changed most recently in {DIR}? sort by time and show the times
-      - show the files in {DIR} and their times with the latest modified on top
+      - what changed most recently in {DIR}, and when?
+      - show the files in {DIR} with their modified times, latest on top
       - i need a long listing sorted by modification time
       - detailed list of a folder by date, not by name
-      - which file in {DIR} did the job write last, and when?
+      - which file in {DIR} was modified last, and at what time?
       - long listing with the newest files at the top
-      - time-sorted long ls of {DIR}
+      - long ls of {DIR} sorted by time
     vars:
       - {name: DIR, default: ".", samples: [logs, downloads, output, /tmp]}
     body: ls -lt "$DIR"
@@ -589,7 +589,7 @@ templates:
       - what's the sha256 checksum of {FILE}? i want to compare it with the website
       - i need a sha256 hash to verify a download
       - hash a file with sha256, not md5
-      - verify {FILE} downloaded intact by printing its sha256
+      - print the sha256 of {FILE} so i can check the download myself
       - sha-256 checksum a file
       - print the sha256 digest of {FILE}
     vars:
@@ -626,7 +626,7 @@ templates:
     intents:
       - create the folder {DIR} with any missing parents
       - mkdir -p {DIR}
-      - make the directory {DIR}, nested
+      - make the nested directory {DIR}, parents included
       - how do i create a nested directory in one go?
       - i need {DIR} to exist, no error if it already does
       - create a directory tree, not a single level
@@ -648,10 +648,10 @@ templates:
       - ln -s {SOURCE_PATH} {LINK}
       - create a symbolic link {LINK} pointing at {SOURCE_PATH}
       - how do i symlink a file?
-      - i need {LINK} to point to {SOURCE_PATH}
+      - i need {LINK} to be a symlink that points to {SOURCE_PATH}
       - soft link, not a hard link
       - soft link {SOURCE_PATH} into place as {LINK}
-      - create a shortcut link to a directory
+      - make a symbolic link to a directory
       - symlink {SOURCE_PATH} as {LINK}
     vars:
       - {name: SOURCE_PATH, default: "<source-path>", samples: [/opt/app/current, ../shared/config.yaml, /data/models, releases/v2]}
@@ -668,7 +668,7 @@ templates:
       - make {FILE} executable
       - chmod +x {FILE}
       - give {FILE} execute permission
-      - why do i get permission denied running {FILE}? fix it
+      - running {FILE} says permission denied, make it executable
       - i need to be able to run {FILE} directly
       - add the execute bit, don't change owner
       - mark a script as runnable
@@ -691,9 +691,9 @@ templates:
       - how do i copy a directory locally?
       - i need a copy of {SRC} at {DEST}
       - copy a directory recursively, not over ssh
-      - back up {SRC} to {DEST} before editing
+      - i'm about to edit {SRC}, copy the folder to {DEST} first
       - recursive local copy of a folder
-      - clone the directory {SRC} into {DEST}
+      - clone the directory {SRC} as {DEST}
     vars:
       - {name: SRC, default: "<src>", samples: [config, templates, notebooks, site]}
       - {name: DEST, default: "<dest>", samples: [config.bak, /tmp/templates, notebooks-copy, site-old]}
@@ -709,7 +709,7 @@ templates:
       - how long has this machine been up
       - uptime
       - what's the load average right now
-      - when did this box last reboot?
+      - how long since this box last rebooted?
       - i need the system load and uptime
       - check the load on this server, not a pod
       - is the machine busy? show load
@@ -725,14 +725,14 @@ templates:
     group: system
     structured: false
     intents:
-      - how much ram is left on this linux box
+      - how much ram is left on this linux box, human readable
       - free -h
       - show memory and swap use in human units
-      - am i running out of memory?
-      - i need the memory usage of this server
-      - check ram, not storage
-      - the job got oom killed, how much memory does this host have
-      - available memory on linux
+      - am i running out of memory? readable numbers please
+      - i need this server's memory usage in readable units
+      - check ram in human readable form, not storage
+      - the job got oom killed, how much memory does this host have in mb or gb
+      - available memory on linux, human readable
       - total and used memory, readable sizes
     vars: []
     body: free -h
@@ -740,19 +740,39 @@ templates:
     source: https://man7.org/linux/man-pages/man1/free.1.html
     verified: docs
 
-  - id: shell-utils.pgrep.name
+  - id: shell-utils.pgrep.exact
     group: processes
     structured: false
     intents:
-      - is a {PATTERN} process running? pid and name
+      - is a process named {NAME} running?
+      - pgrep -x {NAME}
+      - find the pid of {NAME}
+      - what's the process id of {NAME}?
+      - i need the pid of the running {NAME} process
+      - look up a pid by exact process name, don't kill it
+      - did {NAME} start? give me its pid
+      - pids of every process called {NAME}
+      - get process ids by exact name
+    vars:
+      - {name: NAME, default: "<name>", samples: [nginx, postgres, redis-server, node]}
+    body: pgrep -x "$NAME"
+    destructive: false
+    source: https://man7.org/linux/man-pages/man1/pgrep.1.html
+    verified: docs
+
+  - id: shell-utils.pgrep.match
+    group: processes
+    structured: false
+    intents:
+      - which processes have {PATTERN} in their name? pid and name
       - pgrep -l {PATTERN}
-      - find the pid and name of {PATTERN}
-      - which process names match {PATTERN}, and what are their pids?
-      - i need the process id and name of the running {PATTERN}
-      - look up processes by name and print name and pid, don't kill them
-      - did the {PATTERN} job start? list its pid and name
-      - search running processes by name, names in the output
-      - list pids with names for {PATTERN}
+      - list pids and names of processes matching {PATTERN}
+      - what's running with {PATTERN} in the name, and what are the pids?
+      - i need the pid and name of anything with {PATTERN} in its process name
+      - look up processes by part of their name and show name and pid, don't kill them
+      - show pid and name for any process name containing {PATTERN}
+      - search running process names for a pattern, names and pids in the output
+      - search the process names for {PATTERN}, i want pids and names
     vars:
       - {name: PATTERN, default: "<pattern>", samples: [gunicorn, celery, postgres, jupyter]}
     body: pgrep -l "$PATTERN"
@@ -764,17 +784,17 @@ templates:
     group: processes
     structured: false
     intents:
-      - pid of the process whose command line contains {PATTERN}
+      - pids of processes whose command line contains {PATTERN}
       - pgrep -f {PATTERN}
-      - which pids were started with {PATTERN} in their arguments?
+      - which pids have {PATTERN} in their command line?
       - find process ids by full command line, not just the name
-      - i need the pid of whatever was launched as {PATTERN}
+      - i need the pids of anything launched with {PATTERN} in the command
       - match {PATTERN} against full command lines and print the pids
-      - search running processes by command line
+      - search the running command lines and give me the pids
       - is anything running with {PATTERN} on its command line?
-      - look for {PATTERN} in the arguments of running processes, pids only
+      - look for {PATTERN} in running command lines, pids only
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: ["python train.py", "manage.py runserver", "celery worker", etl_job.py]}
+      - {name: PATTERN, default: "<pattern>", samples: ["celery worker", "airflow scheduler", "dbt run", etl_job]}
     body: pgrep -f "$PATTERN"
     destructive: false
     source: https://man7.org/linux/man-pages/man1/pgrep.1.html
@@ -804,7 +824,7 @@ templates:
     group: processes
     structured: false
     intents:
-      - all processes sorted by memory
+      - all processes sorted by memory, biggest first
       - ps aux sorted by memory
       - what's using the most ram on this linux box?
       - which processes eat memory?
@@ -839,21 +859,41 @@ templates:
     source: https://man7.org/linux/man-pages/man1/kill.1.html
     verified: docs
 
-  - id: shell-utils.pkill.name
+  - id: shell-utils.pkill.exact
     group: processes
     structured: false
     intents:
-      - kill every process named {PATTERN}
-      - pkill {PATTERN}
-      - stop all the {PATTERN} processes
-      - can you kill all the processes called {PATTERN}?
-      - i need all {PATTERN} workers stopped
-      - kill processes by name, not by pid
-      - "{PATTERN} is hung, kill it everywhere on this box"
-      - terminate processes whose name matches a pattern
-      - end all {PATTERN} jobs
+      - kill every process named {NAME}
+      - pkill -x {NAME}
+      - stop all processes called {NAME}
+      - can you kill the processes named exactly {NAME}?
+      - i need {NAME} stopped, every process with that name
+      - kill processes by exact name, not by pid
+      - "{NAME} is hung, kill all processes with that exact name"
+      - kill {NAME} only, not processes whose names just contain it
+      - terminate all processes with a given name
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: [celery, gunicorn, jupyter-lab, node]}
+      - {name: NAME, default: "<name>", samples: [nginx, gunicorn, redis-server, node]}
+    body: pkill -x "$NAME"
+    destructive: true
+    source: https://man7.org/linux/man-pages/man1/pkill.1.html
+    verified: docs
+
+  - id: shell-utils.pkill.match
+    group: processes
+    structured: false
+    intents:
+      - kill every process with {PATTERN} in its name
+      - pkill {PATTERN}
+      - stop anything whose process name contains {PATTERN}
+      - can you kill all the processes with names matching {PATTERN}?
+      - i need everything with {PATTERN} in the process name stopped
+      - kill processes by part of their name, not by pid
+      - terminate whatever has {PATTERN} in its process name
+      - terminate processes whose name matches a pattern
+      - end all processes whose names contain {PATTERN}
+    vars:
+      - {name: PATTERN, default: "<pattern>", samples: [celery, gunicorn, jupyter, node]}
     body: pkill "$PATTERN"
     destructive: true
     source: https://man7.org/linux/man-pages/man1/pkill.1.html
@@ -865,15 +905,15 @@ templates:
     intents:
       - kill every process whose command line contains {PATTERN}
       - pkill -f {PATTERN}
-      - stop whatever was started as {PATTERN}
-      - can you kill anything with {PATTERN} in its arguments?
-      - i need the processes launched with {PATTERN} stopped
+      - stop anything with {PATTERN} in its command line
+      - can you kill whatever was launched with {PATTERN} in the command?
+      - i need every process that has {PATTERN} in its full command stopped
       - kill processes by full command line, not just the name
-      - "the {PATTERN} run is hung, match its command line and kill it"
+      - "{PATTERN} is hung, kill whatever has that in its command line"
       - terminate processes by command line pattern
       - end everything running with {PATTERN} on its command line
     vars:
-      - {name: PATTERN, default: "<pattern>", samples: ["python train.py", "manage.py runserver", "celery worker", etl_job.py]}
+      - {name: PATTERN, default: "<pattern>", samples: ["celery worker", "airflow scheduler", "dbt run", etl_job]}
     body: pkill -f "$PATTERN"
     destructive: true
     source: https://man7.org/linux/man-pages/man1/pkill.1.html

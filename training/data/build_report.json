@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-19T14:05:33Z",
- "train": 12017,
+ "built_at": "2026-12-19T14:21:39Z",
+ "train": 12039,
  "eval": 228,
  "eval_heldout": 128,
  "system_prompt": "Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.",
@@ -644,16 +644,16 @@
    "unpinned_parser_pairs": 0
   },
   "shell-utils": {
-   "train": 456,
+   "train": 478,
    "eval": 0,
    "eval_heldout": 0,
-   "destructive_train": 66,
-   "templates": 42,
+   "destructive_train": 77,
+   "templates": 44,
    "versions_pinned": [],
    "versions_checked": [],
    "per_version_status": {
     "None": {
-     "ok": 456
+     "ok": 478
     }
    },
    "dropped_templates": {},

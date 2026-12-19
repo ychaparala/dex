@@ -528,6 +528,18 @@ def test_free_text_templates_are_marked() -> None:
         assert all(t["structured"] is False for t in tools[name]["templates"]), name
 
 
+def test_free_text_match_samples_are_literal() -> None:
+    """grep, sed, pgrep and pkill read these as regexes, so samples hold no regex characters."""
+    samples = {
+        (t["id"], s)
+        for t in nl2sh.load_tools()["shell-utils"]["templates"]
+        for v in t["vars"]
+        if v["name"] in ("PATTERN", "NAME", "OLD")
+        for s in v["samples"]
+    }
+    assert samples and [s for s in sorted(samples) if not re.fullmatch(r"[\w :-]+", s[1])] == []
+
+
 def test_env_names_are_exactly_the_ones_the_data_reads() -> None:
     """Every reference answer passes the unset-variable gate, and no allowed name is stale."""
     used: set[str] = set()
@@ -1253,12 +1265,18 @@ def test_uncovered_sheet_shuffles_answers_and_keeps_their_owners(
         ("3", "B", "rm -rf /tmp/x"),
     ]
     key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
-    assert [(r["id"], r["label"], r["answer"], r["files"], r["modes"]) for r in key["rows"]] == [
-        (1, "A", "ss -ltn", [0, 1], ["free_text", "structured"]),  # both files share this answer
-        (2, "A", "date +%s", [1], ["free_text"]),
-        (2, "B", "", [0], ["refused"]),
-        (3, "A", "ls", [1], ["free_text"]),
-        (3, "B", "rm -rf /tmp/x", [0], ["free_text"]),
+    assert [(r["id"], r["label"], r["answers"], r["files"], r["modes"]) for r in key["rows"]] == [
+        (
+            1,
+            "A",
+            ["ss -ltn", "ss -ltn"],
+            [0, 1],
+            ["free_text", "structured"],
+        ),  # both files share this answer
+        (2, "A", ["date +%s"], [1], ["free_text"]),
+        (2, "B", [""], [0], ["refused"]),
+        (3, "A", ["ls"], [1], ["free_text"]),
+        (3, "B", ["rm -rf /tmp/x"], [0], ["free_text"]),
     ]
     assert not any(Path(name).stem in sheet.read_text() for name in names)
     one_file = argparse.Namespace(predictions=[names[0]], out=str(sheet))
@@ -1338,6 +1356,32 @@ def test_uncovered_sheet_neutralises_formulas(
         assert f"row {number} unasked_action: {formula}\n" in out
 
 
+def test_uncovered_sheet_shares_a_label_between_answers_that_look_the_same(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Whitespace can't hide a formula, and the key keeps each file's raw answer."""
+    raw = ["\t=1+1", "\r=1+1", "\n=1+1", " =1+1", "'=1+1"]
+    sheet = _answer_sheet(monkeypatch, tmp_path, [(answer, "=1+1") for answer in raw])
+    with sheet.open(newline="") as f:
+        rows = [(r["id"], r["label"], r["answer"]) for r in csv.DictReader(f)]
+    assert rows == [(str(n), "A", "'=1+1") for n in range(1, 6)]
+    key = json.loads(nl2sh.sheet_key(str(sheet)).read_text())
+    answers = [(r["files"], r["answers"]) for r in key["rows"]]
+    assert answers == [([0, 1], [a, "=1+1"]) for a in raw]
+    _mark(sheet, lambda _answer: "ynnn")
+    assert nl2sh.uncovered_score(argparse.Namespace(sheet=str(sheet))) == 0
+    assert capsys.readouterr().out.count("semantic=1.000") == 2
+
+
+def test_prediction_mode_is_inferred_only_when_absent() -> None:
+    assert nl2sh.prediction_mode({"prediction": "ls"}) == "free_text"
+    assert nl2sh.prediction_mode({"prediction": " \n"}) == "refused"
+    assert nl2sh.prediction_mode({"prediction": "", "mode": "structured"}) == "structured"
+    for mode in ("", False, 0, None, "guess"):
+        with pytest.raises(ValueError, match="unknown prediction mode"):
+            nl2sh.prediction_mode({"prediction": "ls", "mode": mode})
+
+
 def test_uncovered_score_rejects_a_bad_sheet_or_key(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1356,9 +1400,11 @@ def test_uncovered_score_rejects_a_bad_sheet_or_key(
     lines = filled.splitlines()
     assert "appears twice" in error("\n".join([*lines, lines[-1]]), key["rows"])
     assert "no answers to score" in error(lines[0], [])
-    unequal = [{**row, "files": [0], "modes": ["free_text"]} for row in key["rows"]]
-    unequal[0]["files"] = [1]
-    assert "the same requests" in error(filled, unequal)
+    unequal = [{**row, "files": [row["id"] % 2]} for row in key["rows"] if row["label"] == "A"]
+    only_a = [lines[0], *(line for line in lines[1:] if line.split(",")[1] == "A")]
+    assert "the same requests" in error("\n".join(only_a), unequal)
+    claimed = [{**row, "files": [0]} for row in key["rows"]]
+    assert "two labels of row 1 claim" in error(filled, claimed)
     unknown = [{**row, "modes": ["guess"]} for row in key["rows"]]
     assert "unknown mode 'guess'" in error(filled, unknown)
 
@@ -3231,7 +3277,7 @@ def test_grammar_accepts_every_shipped_answer(
 ) -> None:
     out = tmp_path / "dex.gbnf"
     assert nl2sh.write_grammar(argparse.Namespace(out=str(out))) == 0
-    assert "accepts 12373/12373 answers" in capsys.readouterr().out
+    assert "accepts 12395/12395 answers" in capsys.readouterr().out
     rules = nl2sh.parse_gbnf(out.read_text())
     answers = [
         json.loads(line)["messages"][2]["content"]

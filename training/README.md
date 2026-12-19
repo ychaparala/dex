@@ -105,21 +105,21 @@ running them.
 | psql | standard | 22 | 220 | 2 | 2 | 0 | 0 |
 | rclone | standard | 11 | 107 | 2 | 2 | 0 | 0 |
 | rpk | standard | 22 | 216 | 2 | 2 | 211 | 0 |
-| shell-utils | standard | 42 | 456 | 0 | 0 | 0 | 0 |
+| shell-utils | standard | 44 | 478 | 0 | 0 | 0 | 0 |
 | sqlite3 | standard | 10 | 102 | 2 | 2 | 0 | 0 |
 | terraform | standard | 16 | 149 | 2 | 2 | 0 | 0 |
 | trino | standard | 9 | 84 | 2 | 0 | 0 | 0 |
 | yq | standard | 10 | 110 | 1 | 2 | 0 | 0 |
-| total | | 1210 | 12017 | 228 | 128 | 3231 | 1800 |
+| total | | 1212 | 12039 | 228 | 128 | 3231 | 1800 |
 
-12,017 training, 228 seen eval and 128 held-out eval pairs from 1,210 templates across
+12,039 training, 228 seen eval and 128 held-out eval pairs from 1,212 templates across
 42 tool files. The core tools account for 6,997 pairs.
 3,231 distinct shipped pairs (train and eval) passed their tool's own CLI
 parser on at least one pinned version.
 Another 1,800 shipped pairs passed an unpinned real parser,
 including 1,435 AWS CLI pairs and 365 DuckDB pairs.[^duckdb-parser]
 The build report records both counts after deduplication and splitting.
-852 training pairs (878 across train and eval) are marked destructive.
+863 training pairs (889 across train and eval) are marked destructive.
 The parsers dropped 2 templates during command validation.
 
 [^duckdb-parser]: DuckDB validation covers SQL syntax only. CLI flag parsing is outside that check.
