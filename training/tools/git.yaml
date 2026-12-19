@@ -277,7 +277,7 @@ templates:
       - commit every tracked file i changed as {MESSAGE}
       - can you commit all my edits to tracked files with the note {MESSAGE}?
       - i need to commit modified files without adding them one by one
-      - stage tracked changes and commit in one step, not new files
+      - stage tracked changes and commit in one step, leave untracked files alone
       - add all my tracked edits and commit them, message {MESSAGE}
       - quick commit of all my tracked changes
       - commit -a with a message
