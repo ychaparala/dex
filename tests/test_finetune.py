@@ -48,8 +48,11 @@ def test_every_record_loads_as_dex_renders_it() -> None:
     assert len(pairs) == len(lines)
     messages = json.loads(lines[0])["messages"]
     p, t = pairs[0]
-    assert p + t == prompt.render(messages[1]["content"]) + messages[2]["content"] + "<|im_end|>"
-    assert p == prompt.render(messages[1]["content"])
+    assert (
+        p + t
+        == prompt.render(messages[1]["content"], False) + messages[2]["content"] + "<|im_end|>"
+    )
+    assert p == prompt.render(messages[1]["content"], False)
 
 
 def test_foreign_system_prompt_is_rejected(tmp_path: Path) -> None:
@@ -62,6 +65,23 @@ def test_foreign_system_prompt_is_rejected(tmp_path: Path) -> None:
         ],
     )
     with pytest.raises(ValueError, match=r"t\.jsonl:1: system prompt differs"):
+        ft.load_pairs(path)
+
+
+def test_the_system_prompt_picks_one_format_for_the_file(tmp_path: Path) -> None:
+    def record(structured: bool) -> str:
+        roles = ("system", "user", "assistant")
+        texts = (prompt.SYSTEMS[structured], "<request>\nx\n</request>", '@ls.all ["a"]')
+        return json.dumps(
+            {"messages": [{"role": r, "content": t} for r, t in zip(roles, texts, strict=True)]}
+        )
+
+    path = tmp_path / "t.jsonl"
+    path.write_text(record(True) + "\n")
+    text = prompt.render("<request>\nx\n</request>", True)
+    assert ft.load_pairs(path) == [(text, '@ls.all ["a"]<|im_end|>')]
+    path.write_text(record(True) + "\n" + record(False) + "\n")
+    with pytest.raises(ValueError, match=r"t\.jsonl:2: system prompt differs"):
         ft.load_pairs(path)
 
 

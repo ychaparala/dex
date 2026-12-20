@@ -14,10 +14,22 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-SYSTEM = (
-    "Turn the request into one bash command. "
-    "Put editable values first as VAR=value, then && and the command."
-)
+# Which format the shipped model answers in. False: a command written out (dex-model 0.2.0).
+# True: a template id and its values, or ! and a command (docs/designs/structured-output.md).
+# It changes only with the model: docs/releasing-the-model.md has the steps.
+STRUCTURED = False
+SYSTEMS = {
+    False: (
+        "Turn the request into one bash command. "
+        "Put editable values first as VAR=value, then && and the command."
+    ),
+    True: (
+        "Turn the request into one bash command. "
+        "Answer @id and a JSON array of its values. "
+        "If no id fits, answer ! then editable values as VAR=value, && and the command."
+    ),
+}
+SYSTEM = SYSTEMS[STRUCTURED]
 MAX_TOKENS = 200
 STOP = ("\n\n", "</request>")
 
@@ -37,17 +49,19 @@ def user(request: str, context_lines: Sequence[str] = ()) -> str:
     return f"{head}<request>\n{request.strip()}\n</request>"
 
 
-def render(user_turn: str) -> str:
+def render(user_turn: str, structured: bool | None = None) -> str:
     """Wrap the system prompt and a user turn in ChatML, ready for the assistant's answer.
 
     Args:
         user_turn: The output of :func:`user`.
+        structured: The format to ask for; None asks for the shipped model's.
 
     Returns:
         The complete prompt text.
     """
+    system = SYSTEMS[STRUCTURED if structured is None else structured]
     return (
-        f"<|im_start|>system\n{SYSTEM}<|im_end|>\n"
+        f"<|im_start|>system\n{system}<|im_end|>\n"
         f"<|im_start|>user\n{user_turn}<|im_end|>\n"
         "<|im_start|>assistant\n"
     )

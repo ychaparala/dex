@@ -140,7 +140,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def load_pairs(path: Path) -> list[tuple[str, str]]:
     """Read training records as (prompt, target) pairs.
 
-    The prompt is built with dex's own ``prompt.render``, so training sees the bytes dex sends.
+    The prompt is built with dex's own ``prompt.render``, so training sees the bytes dex sends. The
+    records' system prompt picks the answer format, which must be the same in the whole file.
 
     Args:
         path: A JSONL file of ``{"messages": [system, user, assistant]}`` records.
@@ -149,9 +150,11 @@ def load_pairs(path: Path) -> list[tuple[str, str]]:
         One (prompt, answer plus ``<|im_end|>``) pair per record.
 
     Raises:
-        ValueError: A record isn't system, user, assistant, or its system prompt isn't dex's.
+        ValueError: A record isn't system, user, assistant, or its system prompt isn't dex's or
+            isn't the first record's.
     """
     pairs = []
+    first = ""
     with path.open(encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
             try:
@@ -161,9 +164,13 @@ def load_pairs(path: Path) -> list[tuple[str, str]]:
                 raise ValueError(f"{path}:{n}: not a messages record: {e}") from e
             if roles != ["system", "user", "assistant"]:
                 raise ValueError(f"{path}:{n}: expected system, user, assistant, got {roles}")
-            if messages[0]["content"] != prompt.SYSTEM:
-                raise ValueError(f"{path}:{n}: system prompt differs from dex.prompt.SYSTEM")
-            pairs.append((prompt.render(messages[1]["content"]), messages[2]["content"] + END))
+            system = messages[0]["content"]
+            if system not in prompt.SYSTEMS.values() or system != (first := first or system):
+                raise ValueError(
+                    f"{path}:{n}: system prompt differs from dex.prompt.SYSTEMS or from line 1's"
+                )
+            text = prompt.render(messages[1]["content"], system == prompt.SYSTEMS[True])
+            pairs.append((text, messages[2]["content"] + END))
     return pairs
 
 

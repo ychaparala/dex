@@ -26,6 +26,9 @@ held-out slice; see [Eval slices](../training/README.md#eval-slices).
 user turn with dex's own code and fails on any byte of difference, and checks that each context line dex can write
 also appears in the training data.
 
+That is the shipped model's format. The structured format run 7 trains is the other entry in `prompt.SYSTEMS`, off
+until `prompt.STRUCTURED` is set; see [The structured format](../training/README.md#the-structured-format).
+
 ## Fine-tuning
 
 LoRA on Qwen2.5-Coder-0.5B-Instruct, loss on the answer only, at a 512-token context.
@@ -64,6 +67,15 @@ uv run python training/nl2sh.py score training/outputs/predictions.jsonl
 kill %1
 uv run dex --stop                                    # so the warm process loads the new model
 DEX_MODEL="$PWD/training/outputs/dex.gguf" uv run dex "list my s3 buckets"
+```
+
+To train the structured format, write its rows and table first, train on those rows, and give `predict` that table:
+
+```sh
+uv run python training/nl2sh.py table --out training/outputs/templates.json --train training/outputs/train.jsonl
+.venv/bin/python training/finetune/finetune.py --data training/outputs/train.jsonl
+uv run python training/nl2sh.py predict --engine dex --model training/outputs/dex.gguf \
+    --table training/outputs/templates.json --out training/outputs/predictions.jsonl
 ```
 
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that

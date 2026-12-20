@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from dex import __version__, cli, client, engine, install, templates
+from dex import __version__, cli, client, deletes, engine, install, prompt, templates
 from tests.conftest import LIBGOMP, Dirs, FakeEngine, fail_import
 
 
@@ -23,6 +25,12 @@ SHIPPED_BODIES = templates.bodies
 def no_template_list(monkeypatch: pytest.MonkeyPatch) -> None:
     """No unknown-template warning, as with no list shipped; the trained fixture restores it."""
     monkeypatch.setattr(templates, "bodies", frozenset)
+
+
+@pytest.fixture(autouse=True)
+def written_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The written-out format, whichever one ships; the structured fixture switches to the other."""
+    monkeypatch.setattr(prompt, "STRUCTURED", False)
 
 
 @pytest.fixture
@@ -536,9 +544,18 @@ def test_stop(monkeypatch: pytest.MonkeyPatch, runtime: Path) -> None:
     assert sent == ["a.sock", "b.sock"]
 
 
-@pytest.mark.parametrize("source", ["env", "package", "split"])
+@pytest.mark.parametrize(
+    ("source", "text"),
+    [
+        ("env", "no-such-cli x"),
+        ("package", "no-such-cli x"),
+        ("split", "no-such-cli x"),
+        ("package", "!no-such-cli x"),  # the structured format, both modes
+        ("package", "@no.such []"),
+    ],
+)
 def test_request_path_imports_stay_light(
-    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, source: str
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, source: str, text: str
 ) -> None:
     """Startup time is a feature: keep slow modules off the request path."""
     import subprocess
@@ -572,12 +589,15 @@ def test_request_path_imports_stay_light(
         "import sys\n"
         # a venv's site hook may load one first; forget it, so only dex can bring it back
         f"for m in {slow!r}: sys.modules.pop(m, None)\n"
-        "from dex import cli, client\n"
+        "from dex import cli, client, prompt\n"
+        f"prompt.STRUCTURED = {text.startswith(('!', '@'))}\n"
         # a CLI nobody has, so the install table is read too
         "used = []\n"
         "def call(path, payload, command):\n"
+        # both load only after the model has answered
+        "    assert not {'dex.render', 'dex.templates'} & set(sys.modules)\n"
         "    used.append(command[command.index('--model') + 1])\n"
-        "    return {'text': 'no-such-cli x', 'truncated': False}\n"
+        f"    return {{'text': {text!r}, 'truncated': False}}\n"
         "client.call = call\n"
         "cli.main(['--', 'first', 'rows', 'of', 'a.parquet', 'in', 's3', 'and', 'kafka'])\n"
         "print(' '.join(used))\n"
@@ -684,3 +704,163 @@ def test_untrained_and_destructive(
     err = capsys.readouterr().err
     assert "looks destructive" in err
     assert err.endswith("table has no --everything for fs rm; check it before you run it\n")
+
+
+@pytest.fixture
+def structured(
+    trained: None, dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> Iterator[Path]:
+    """The structured format switched on, with a small shipped table."""
+
+    def slot(name: str, kind: str = "shell") -> dict[str, str]:
+        return {"name": name, "default": f"<{name.lower()}>", "kind": kind}
+
+    table = {
+        "gguf_sha256": None,
+        "templates": {
+            "t.copy": [[slot("SRC"), slot("DEST")], 't cp "$SRC" "$DEST"'],
+            "t.jq": [[slot("FIELD", "field")], 'jq ".$FIELD" a.json'],
+            "gcs.rm": [[slot("GCS_PATH")], 'gcloud storage rm -r -q "$GCS_PATH"'],
+        },
+        "free_text": ["uptime"],
+    }
+    path = dirs.write("templates.json", json.dumps(table))
+    monkeypatch.setattr(prompt, "STRUCTURED", True)
+    monkeypatch.setattr(templates, "TABLE", str(path))
+    SHIPPED_BODIES.cache_clear()
+    yield path
+    SHIPPED_BODIES.cache_clear()
+
+
+def test_structured_answer_is_written_from_its_template(
+    structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    def never(*args: Any) -> Any:
+        raise AssertionError("a rendered line is the trained form")
+
+    monkeypatch.setattr(templates, "unknown", never)
+    monkeypatch.setattr(deletes, "fix", never)
+    prompts = answer(monkeypatch, '@t.copy ["a b","$(id)"]\n')
+    assert cli.main(["copy", "it"]) == 0
+    assert capsys.readouterr() == ("SRC='a b' DEST='$(id)' && t cp \"$SRC\" \"$DEST\"\n", "")
+    assert prompt.SYSTEMS[True] in prompts[0]
+    answer(monkeypatch, '@gcs.rm ["gs://b/x"]')
+    assert cli.main(["delete", "it"]) == 3  # destructive: still warned about
+    out, err = capsys.readouterr()
+    assert out == 'GCS_PATH=gs://b/x && gcloud storage rm -r -q "$GCS_PATH"\n'
+    assert "looks destructive" in err
+    assert cli.main(["-q", "delete", "it"]) == 3
+    assert capsys.readouterr() == (out, "")
+
+
+@pytest.mark.parametrize(
+    ("text", "truncated", "reason"),
+    [
+        ('@t.nope ["SECRET"]', False, "the template id is unknown"),
+        ('@t.copy ["SECRET"]', False, "the template takes 2 values, not 1"),
+        ('@t.copy ["SECRET",1]', False, "the value of DEST isn't a string"),
+        ('@t.copy ["SECRET","b"] && rm x', False, "the values aren't one JSON array"),
+        ('@t.copy ["SECRET","\\n"]', False, "the value of DEST holds unreadable characters"),
+        ('@t.jq ["SECRET | env"]', False, "the value of FIELD isn't a safe field"),
+        ('@t.copy ["SECRET","b', True, "the answer was cut off"),
+        ("echo SECRET", False, "the answer has no @ or ! tag"),
+        ('`@t.copy ["SECRET","b"]`', False, "the answer has no @ or ! tag"),
+        ("", False, "the answer has no @ or ! tag"),
+    ],
+)
+@pytest.mark.parametrize("quiet", [[], ["-q"]])
+def test_structured_refusal_prints_no_command(
+    structured: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: Any,
+    text: str,
+    truncated: bool,
+    reason: str,
+    quiet: list[str],
+) -> None:
+    answer(monkeypatch, text, truncated)
+    assert cli.main([*quiet, "do", "it"]) == 1
+    assert capsys.readouterr() == ("", f"dex: the model's answer can't be used: {reason}\n")
+
+
+def test_structured_free_text_goes_down_todays_path(
+    structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, "!uptime")
+    assert cli.main(["load"]) == 0
+    assert capsys.readouterr() == ("uptime\n", "")  # a trained free-text body
+    answer(monkeypatch, "! `uptime -p`")
+    assert cli.main(["load"]) == 0
+    assert capsys.readouterr() == ("uptime -p\n", UNTRAINED)
+    answer(monkeypatch, "!@x y")
+    assert cli.main(["-q", "load"]) == 0
+    assert capsys.readouterr() == ("@x y\n", "")
+    answer(monkeypatch, "!GCS_PATH=gs://b/x && gcloud storage rm -r --force $GCS_PATH")
+    assert cli.main(["delete", "it"]) == 3
+    answer(monkeypatch, "!echo 'a")
+    assert cli.main(["load"]) == 1
+    assert capsys.readouterr().out.count("\n") == 1  # only the destructive line before it
+
+
+def _table(variables: object, body: object = "t", free_text: object = ()) -> str:
+    """A shipped table whose one template is t.copy."""
+    return json.dumps({"templates": {"t.copy": [variables, body]}, "free_text": free_text})
+
+
+SLOT = {"name": "A", "default": "", "kind": "shell"}
+BAD: tuple[object, ...] = (None, 1, [])
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        *(None, "", "{", "[]", '{"templates": {"a": 1}}', "\xff", "[" * 200_000),
+        *('{"templates": {"t.copy": "ab"}, "free_text": []}', '{"templates": {}}'),
+        *(_table(None), _table({}), _table("ab"), _table(["A"]), _table([SLOT, None])),
+        *(_table([{**SLOT, key: value}]) for key in SLOT for value in BAD),
+        _table([{**SLOT, "kind": "sqll"}]),
+        _table([{"name": "A", "kind": "shell"}]),
+        *(_table([], None), _table([], ["t"]), _table([], free_text="ab")),
+        *(_table([], free_text=[1]), _table([], free_text=[["a"]])),
+    ],
+)
+def test_structured_without_a_table(
+    structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, content: str | None
+) -> None:
+    """Only an answer that names a template needs the table."""
+    if content is None:
+        structured.unlink()
+    else:
+        structured.write_bytes(content.encode("latin-1"))
+    answer(monkeypatch, '@t.copy ["a","b"]')
+    assert cli.main(["do", "it"]) == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert "template table can't be read" in err
+    answer(monkeypatch, "!uptime -p")
+    assert cli.main(["do", "it"]) == 0
+    assert capsys.readouterr() == ("uptime -p\n", "")
+
+
+def test_structured_with_a_custom_model(
+    structured: Path, model: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    answer(monkeypatch, '@t.copy ["a","b"]')
+    assert cli.main(["do", "it"]) == 0
+    out, err = capsys.readouterr()
+    assert out == 'SRC=a DEST=b && t cp "$SRC" "$DEST"\n'
+    assert err == (
+        "dex: this line comes from the shipped model's templates, which may not match DEX_MODEL\n"
+    )
+    assert cli.main(["-q", "do", "it"]) == 0
+    assert capsys.readouterr() == (out, "")
+
+
+def test_a_tag_means_nothing_with_the_switch_off(
+    dirs: Dirs, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    for text in ('@t.copy ["a","b"]', "!uptime"):
+        prompts = answer(monkeypatch, text)
+        assert cli.main(["do", "it"]) == 0
+        assert capsys.readouterr() == (text + "\n", "")
+        assert prompt.SYSTEMS[False] in prompts[0]

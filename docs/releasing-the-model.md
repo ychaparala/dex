@@ -139,6 +139,41 @@ dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X
 differ, so a dex-cli-only fix ships as a new dex-cli patch on the same pin and never makes users download the model
 again (dex-cli 0.2.0 pins dex-model 0.2.0).
 
+### Switching to the structured format
+
+The first model trained on the structured format ([designs/structured-output.md](designs/structured-output.md)) needs
+this once, in the dex-cli change that pins it:
+
+1. In the worktree at the training commit, with the release GGUF:
+
+   ```sh
+   uv run python training/nl2sh.py table --out src/dex/templates.json --gguf dex-release.gguf
+   uv run python training/nl2sh.py bodies
+   ```
+
+   Copy `templates.json` and `deletes.json` to `src/dex/`. The `gguf_sha256` in the table must equal the one in the
+   model's `manifest.json`.
+2. Set `STRUCTURED = True` in `src/dex/prompt.py`. That switches the system prompt, the reading of `@` and `!`, and
+   the list of known bodies.
+3. Delete `src/dex/templates.txt`, and what still reads or writes it in `src/dex/templates.py` and `nl2sh.py bodies`.
+4. Update `test_the_shipped_format` and the tests that read `templates.txt`.
+5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model. With
+   `dist/` empty:
+
+   ```sh
+   uv build --wheel
+   uv run python -c '
+   import importlib.resources, json, sys, zipfile
+   table = json.loads(zipfile.ZipFile(sys.argv[1]).read("dex/templates.json"))["gguf_sha256"]
+   model = json.loads((importlib.resources.files("dex_model") / "manifest.json").read_text())["gguf"]["sha256"]
+   sys.exit(f"MISMATCH: table {table}, model {model}" if table != model else print("ok", model))
+   ' dist/dex_cli-*.whl
+   ```
+
+`training/data/prefs.jsonl` is in the old format: never use it on a structured model.
+
+Later releases repeat steps 1 and 5. To go back, undo that change along with the pin.
+
 ## Updating the model
 
 A new model must pass the release gate first (see [The release model](#the-release-model)), then ships as a new

@@ -547,6 +547,7 @@ templates:
   source: https://duckdb.org/docs/2.0/sql/statements/copy.html
   verified: docs
 - id: duckdb.filter
+  structured: false  # WHERE is a fragment of the query; no slot kind holds it to its blank
   group: query
   intents:
   - filter {FILE} where {WHERE}

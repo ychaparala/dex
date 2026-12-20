@@ -249,6 +249,24 @@ def _offer_install(line: str) -> None:
         _say(f"install failed (exit {code})")
 
 
+def _untag(output: str, truncated: bool) -> tuple[str, bool]:
+    """Read a tagged answer: the command it stands for, and whether dex wrote it from a template.
+
+    Raises:
+        ParseError: The answer can't be used, or it names a template and the table can't be read.
+    """
+    from dex import parse, render, templates
+
+    try:
+        table = templates.load()[0] if output.startswith("@") else {}
+        template_id, line = render.render(output, table, truncated=truncated)
+    except templates.TableError as e:
+        raise parse.ParseError(f"{e}; reinstall dex-cli") from None
+    except render.RefusedError as e:
+        raise parse.ParseError(f"the model's answer can't be used: {e}") from None
+    return line, template_id is not None
+
+
 def _trained_form(answer: Answer, hits: list[str], quiet: bool) -> tuple[Answer, list[str]]:
     """Put a destructive answer in the one form dex was trained on, when only one fits."""
     from dex import deletes, parse, safety
@@ -315,14 +333,19 @@ def run(opts: Options) -> int:
 
     quiet = "quiet" in opts.flags
     output, truncated = _generate(text, quiet)
+    rendered = False  # whether dex wrote the line from a template, so it is the trained form
+    if prompt.STRUCTURED:
+        output, rendered = _untag(output, truncated)
     answer = parse.parse(output, truncated=truncated)
     hits = safety.check(answer.line, answer.assigned, os.environ)
     shipped = not os.environ.get("DEX_MODEL", "").strip()  # the lists are the shipped model's
-    if hits and shipped:
+    if rendered and not shipped and not quiet:
+        _say("this line comes from the shipped model's templates, which may not match DEX_MODEL")
+    if hits and shipped and not rendered:
         answer, hits = _trained_form(answer, hits, quiet)
     if not quiet and hits:
         _say(f"warning: this looks destructive ({', '.join(hits)}). Read it before you run it.")
-    if not quiet:
+    if not quiet and not rendered:
         from dex import templates
 
         # the template list is the shipped model's; the flag tables are the tools', for any model

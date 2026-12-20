@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from dex import prompt
 
 EVAL = Path(__file__).parent.parent / "training" / "data" / "eval.jsonl"
@@ -30,13 +32,32 @@ def test_render_is_chatml() -> None:
     )
 
 
+def test_the_shipped_format() -> None:
+    """dex-model 0.2.0 writes its commands out. This changes only with the model pin."""
+    assert prompt.STRUCTURED is False
+    assert prompt.SYSTEMS[False] == prompt.SYSTEM
+
+
+def test_each_format_has_its_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nothing but the system prompt differs, and the switch picks the one dex sends."""
+    written, structured = (prompt.render("x", mode) for mode in (False, True))
+    assert prompt.SYSTEMS[False] == (
+        "Turn the request into one bash command. "
+        "Put editable values first as VAR=value, then && and the command."
+    )  # what dex-model 0.2.0 was trained with
+    assert structured == written.replace(prompt.SYSTEMS[False], prompt.SYSTEMS[True]) != written
+    for mode, text in ((False, written), (True, structured)):
+        monkeypatch.setattr(prompt, "STRUCTURED", mode)
+        assert prompt.render("x") == text
+
+
 def test_matches_the_training_data() -> None:
     """Rebuild every eval user turn from its parts: the bytes must be the same."""
     records = [json.loads(line) for line in EVAL.read_text().splitlines()]
     assert len(records) > 100
     for record in records:
         system, user, _ = record["messages"]
-        assert system["content"] == prompt.SYSTEM
+        assert system["content"] == prompt.SYSTEMS[False]  # eval keeps the written-out format
         head, _, rest = user["content"].rpartition("<request>\n")
         request = rest.removesuffix("\n</request>")
         lines = [line for line in head.split("\n") if line]
