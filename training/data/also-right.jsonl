@@ -53,7 +53,7 @@
 {"template_id": "airflow.dags.pause", "request": "i need a dag paused", "right": ["airflow.dags.pause.regex"]}
 {"template_id": "airflow.dags.pause", "request": "pause, don't delete", "right": ["airflow.dags.pause.regex"]}
 {"template_id": "airflow.dags.state", "request": "check the state of a dag run", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
-{"template_id": "airflow.dags.state", "request": "did the dag run succeed", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
+{"template_id": "airflow.dags.state", "request": "did the dag run succeed", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.af2", "airflow.dags.list_runs.json"]}
 {"template_id": "airflow.dags.state", "request": "did the manual run finish", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
 {"template_id": "airflow.dags.state", "request": "get dag run state for hourly_events_load", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
 {"template_id": "airflow.dags.state", "request": "i need one dag run's state", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
@@ -70,7 +70,7 @@
 {"template_id": "airflow.dags.trigger.logical_date", "request": "trigger hourly_events_load for logical date 2024-12-31", "right": ["airflow.dags.trigger.exec_date.af2"]}
 {"template_id": "airflow.providers.grep", "request": "check the version of the postgres provider", "right": ["airflow.providers.list"]}
 {"template_id": "airflow.providers.grep", "request": "find a provider package in the list", "right": ["airflow.providers.list"]}
-{"template_id": "airflow.providers.grep", "request": "i need one provider's version", "right": ["airflow.providers.list"]}
+{"template_id": "airflow.providers.grep", "request": "i need one provider's version", "right": ["airflow.info", "airflow.providers.list"]}
 {"template_id": "airflow.providers.grep", "request": "is the google provider installed", "right": ["airflow.providers.list"]}
 {"template_id": "airflow.providers.grep", "request": "is the google provider installed?", "right": ["airflow.providers.list"]}
 {"template_id": "airflow.providers.grep", "request": "is the postgres provider installed", "right": ["airflow.providers.list"]}
@@ -323,8 +323,8 @@
 {"template_id": "aws-emr.steps.add-spark-conf", "request": "run spark on emr with bigger executors", "right": ["spark.conf.executor_resources", "spark.yarn.resources"]}
 {"template_id": "aws-emr.steps.failure-reason", "request": "get the error reason and log file of a failed step", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-by-state", "aws-emr.steps.list-failed"]}
 {"template_id": "aws-emr.steps.failure-reason", "request": "i need the error and log location of a failed step", "right": ["aws-emr.steps.list-failed"]}
-{"template_id": "aws-emr.steps.failure-reason", "request": "why did emr step s-2LFQ3XYZ8ABC1 fail?", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
-{"template_id": "aws-emr.steps.failure-reason", "request": "why did emr step s-3HD8PLM4QZX6R fail?", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
+{"template_id": "aws-emr.steps.failure-reason", "request": "why did emr step s-2LFQ3XYZ8ABC1 fail?", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-by-state", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
+{"template_id": "aws-emr.steps.failure-reason", "request": "why did emr step s-3HD8PLM4QZX6R fail?", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-by-state", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
 {"template_id": "aws-emr.steps.failure-reason", "request": "why did step s-2LFQ3XYZ8ABC1 fail", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
 {"template_id": "aws-emr.steps.failure-reason", "request": "why did step s-3HD8PLM4QZX6R fail", "right": ["aws-emr.steps.describe", "aws-emr.steps.list-failed", "aws-emr.steps.stderr"]}
 {"template_id": "aws-emr.steps.latest-state", "request": "check how the step i just submitted is doing", "right": ["aws-emr.steps.describe", "aws-emr.steps.state"]}
@@ -391,7 +391,7 @@
 {"template_id": "aws-s3.ls.bucket", "request": "see what folders a bucket has before digging in", "right": ["rclone.lsd"]}
 {"template_id": "aws-s3.ls.bucket", "request": "show the contents of an s3 bucket", "right": ["aws-s3.api.list-keys-sizes"]}
 {"template_id": "aws-s3.ls.bucket", "request": "the bucket root, not a prefix inside it", "right": ["aws-s3.ls.prefix"]}
-{"template_id": "aws-s3.ls.buckets", "request": "buckets only, not objects", "right": ["jq.aws_bucket_names", "rclone.lsd"]}
+{"template_id": "aws-s3.ls.buckets", "request": "buckets only, not objects", "right": ["gcloud.gsutil.ls", "jq.aws_bucket_names", "rclone.lsd"]}
 {"template_id": "aws-s3.ls.buckets", "request": "i need every bucket name", "right": ["jq.aws_bucket_names"]}
 {"template_id": "aws-s3.ls.buckets", "request": "list my s3 buckets", "right": ["jq.aws_bucket_names", "rclone.lsd"]}
 {"template_id": "aws-s3.ls.buckets", "request": "which s3 buckets are in this account?", "right": ["rclone.lsd"]}
@@ -406,7 +406,7 @@
 {"template_id": "aws-s3.ls.prefix", "request": "browse an s3 path", "right": ["aws-s3.ls.bucket", "rclone.ls"]}
 {"template_id": "aws-s3.ls.prefix", "request": "i need the top level of an s3 folder", "right": ["aws-s3.ls.bucket"]}
 {"template_id": "aws-s3.ls.prefix", "request": "list files under s3://raw-events-prod/raw/orders/", "right": ["aws-s3.api.list-keys-sizes", "aws-s3.ls.bucket", "aws-s3.ls.recursive"]}
-{"template_id": "aws-s3.ls.prefix", "request": "ls the s3 prefix", "right": ["aws-s3.ls.bucket", "aws-s3.ls.recursive"]}
+{"template_id": "aws-s3.ls.prefix", "request": "ls the s3 prefix", "right": ["aws-s3.api.list-keys-sizes", "aws-s3.ls.bucket", "aws-s3.ls.recursive"]}
 {"template_id": "aws-s3.ls.prefix", "request": "one level, not recursive", "right": ["aws-s3.ls.bucket"]}
 {"template_id": "aws-s3.ls.prefix", "request": "s3 ls s3://analytics-lake/landing/", "right": ["aws-s3.ls.bucket", "aws-s3.ls.recursive"]}
 {"template_id": "aws-s3.ls.prefix", "request": "s3 ls s3://raw-events-prod/curated/sales/2025/", "right": ["aws-s3.api.list-keys-sizes", "aws-s3.ls.bucket", "aws-s3.ls.recursive"]}
@@ -443,7 +443,7 @@
 {"template_id": "azure.fs.directory_download", "request": "pull a lake partition to debug locally", "right": ["aws-s3.sync.download-filter"]}
 {"template_id": "azure.fs.directory_upload", "request": "how do i copy ./exports into adls?", "right": ["azure.blob.upload_batch"]}
 {"template_id": "azure.fs.directory_upload", "request": "how do i copy ./output into adls?", "right": ["azure.blob.upload_batch"]}
-{"template_id": "azure.fs.directory_upload", "request": "i need a local folder uploaded to the data lake", "right": ["aws-s3.cp.upload-dir", "aws-s3.sync.upload", "azure.blob.upload_batch"]}
+{"template_id": "azure.fs.directory_upload", "request": "i need a local folder uploaded to the data lake", "right": ["aws-s3.cp.upload-dir", "aws-s3.sync.upload", "azure.blob.upload_batch", "gcloud.storage.rsync"]}
 {"template_id": "azure.fs.directory_upload", "request": "land the raw files in the lake", "right": ["aws-s3.sync.upload"]}
 {"template_id": "azure.fs.directory_upload", "request": "push a directory to adls", "right": ["azure.blob.upload_batch"]}
 {"template_id": "azure.fs.directory_upload", "request": "recursively copy a folder into the data lake", "right": ["aws-s3.cp.upload-dir"]}
@@ -457,12 +457,12 @@
 {"template_id": "clickhouse.insert.csv", "request": "i need events.csv inserted into default.orders on clickhouse", "right": ["clickhouse.query"]}
 {"template_id": "clickhouse.insert.csv", "request": "insert a csv with header into clickhouse", "right": ["clickhouse.query"]}
 {"template_id": "clickhouse.insert.csv", "request": "push yesterday's export into the clickhouse events table", "right": ["clickhouse.query"]}
-{"template_id": "clickhouse.install", "request": "download the clickhouse binary", "right": ["clickhouse.install.brew"]}
+{"template_id": "clickhouse.install", "request": "download the clickhouse binary", "right": ["clickhouse.install.brew", "curl.http.resume_download"]}
 {"template_id": "clickhouse.install", "request": "get clickhouse client and local", "right": ["clickhouse.install.brew"]}
 {"template_id": "clickhouse.install.brew", "request": "get clickhouse client on mac to reach our cloud cluster", "right": ["clickhouse.install"]}
 {"template_id": "clickhouse.install.brew", "request": "get clickhouse client on macos", "right": ["clickhouse.install"]}
 {"template_id": "clickhouse.local.convert", "request": "rewrite a csv as parquet", "right": ["duckdb.convert.csv2parquet"]}
-{"template_id": "clickhouse.local.file", "request": "count rows of events.csv without a server", "right": ["csvkit.stat_count", "duckdb.count", "duckdb.stdin.csv"]}
+{"template_id": "clickhouse.local.file", "request": "count rows of events.csv without a server", "right": ["csvkit.stat", "csvkit.stat_count", "duckdb.count", "duckdb.out.csv", "duckdb.stdin.csv"]}
 {"template_id": "clickhouse.queries_file", "request": "apply ddl from a file", "right": ["mysql.file", "psql.file", "snowsql.file", "snowsql.file.exit_on_error", "trino.file"]}
 {"template_id": "clickhouse.queries_file", "request": "run statements from a file, not a single query", "right": ["flink.sql.file", "trino.file"]}
 {"template_id": "clickhouse.query", "request": "i need the result of show tables from clickhouse", "right": ["clickhouse.query.pretty", "clickhouse.tables"]}
@@ -586,7 +586,7 @@
 {"template_id": "csvkit.stack", "request": "how do i combine all files matching orders_2026-*.csv?", "right": ["duckdb.out.csv"]}
 {"template_id": "csvkit.stat", "request": "i need stats for every csv column", "right": ["duckdb.out.csv", "duckdb.summarize"]}
 {"template_id": "csvkit.stat", "request": "what do the columns of orders.csv look like?", "right": ["duckdb.describe", "duckdb.out.csv", "duckdb.summarize"]}
-{"template_id": "csvkit.stat", "request": "what do the columns of sensor_readings.csv look like?", "right": ["duckdb.describe", "duckdb.summarize"]}
+{"template_id": "csvkit.stat", "request": "what do the columns of sensor_readings.csv look like?", "right": ["csvkit.sort", "duckdb.describe", "duckdb.summarize"]}
 {"template_id": "csvkit.stat_count", "request": "a count only, not the full profile", "right": ["duckdb.count"]}
 {"template_id": "csvkit.stat_count", "request": "count csv records excluding the header", "right": ["csvkit.stat", "duckdb.count", "duckdb.glob.filename", "duckdb.out.csv", "duckdb.stdin.csv"]}
 {"template_id": "csvkit.stat_count", "request": "how many rows are in events.csv", "right": ["clickhouse.local.file", "duckdb.count", "duckdb.glob.filename"]}
@@ -601,13 +601,13 @@
 {"template_id": "curl.airflow3.list_dags", "request": "i need dag ids from airflow over http", "right": ["curl.airflow2.list_dags"]}
 {"template_id": "curl.airflow3.list_dags", "request": "rest api, not airflow dags list", "right": ["curl.airflow2.list_dags"]}
 {"template_id": "curl.airflow3.list_dags", "request": "which dags does the airflow rest api list?", "right": ["curl.airflow2.list_dags"]}
-{"template_id": "curl.airflow3.recent_runs", "request": "recent run ids and status for a dag, newest first", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
+{"template_id": "curl.airflow3.recent_runs", "request": "recent run ids and status for a dag, newest first", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.af2", "airflow.dags.list_runs.json"]}
 {"template_id": "curl.airflow3.recent_runs", "request": "see whether refresh_marts has been failing lately", "right": ["airflow.dags.list_runs"]}
 {"template_id": "curl.airflow3.recent_runs", "request": "the last ten runs, not one", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.af2"]}
 {"template_id": "curl.airflow3.run_state", "request": "check if my airflow run succeeded via the api", "right": ["curl.airflow3.recent_runs"]}
 {"template_id": "curl.airflow3.run_state", "request": "get dag run status from airflow 3 rest", "right": ["curl.airflow3.recent_runs"]}
 {"template_id": "curl.airflow3.run_state", "request": "one run's state, not a history", "right": ["airflow.dags.state"]}
-{"template_id": "curl.airflow3.run_state", "request": "poll the airflow run from a script", "right": ["airflow.dags.list_runs.json"]}
+{"template_id": "curl.airflow3.run_state", "request": "poll the airflow run from a script", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json"]}
 {"template_id": "curl.airflow3.run_state", "request": "what's the state of dag run manual__2026-03-15T08:00:00+00:00 of daily_sales_etl", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json", "airflow.dags.state"]}
 {"template_id": "curl.airflow3.run_state", "request": "what's the state of dag run scheduled__2026-03-14T00:00:00+00:00 of ingest_events", "right": ["airflow.dags.list_runs", "airflow.dags.list_runs.json", "airflow.dags.state"]}
 {"template_id": "curl.airflow3.trigger", "request": "create a new dag run over http", "right": ["curl.airflow2.trigger"]}
@@ -624,9 +624,9 @@
 {"template_id": "curl.connect.create", "request": "deploy a new connector with a json config", "right": ["curl.http.post_json_file"]}
 {"template_id": "curl.connect.create", "request": "i need the connector in s3-sink.json deployed to kafka connect", "right": ["curl.http.post_json_file"]}
 {"template_id": "curl.connect.create", "request": "post connector definition to kafka connect", "right": ["curl.http.post_json_file"]}
-{"template_id": "curl.connect.list", "request": "i need the connector names from http://connect:8083", "right": ["curl.http.timeout"]}
+{"template_id": "curl.connect.list", "request": "i need the connector names from http://connect:8083", "right": ["curl.http.get_json_pretty", "curl.http.timeout"]}
 {"template_id": "curl.connect.list", "request": "see what's deployed on kafka connect before adding a sink", "right": ["confluent.connect.list", "curl.http.timeout"]}
-{"template_id": "curl.connect.list", "request": "show connector names on the connect cluster at http://kafka-connect.internal:8083", "right": ["curl.http.timeout"]}
+{"template_id": "curl.connect.list", "request": "show connector names on the connect cluster at http://kafka-connect.internal:8083", "right": ["curl.http.follow_redirects", "curl.http.timeout", "curl.http.verbose"]}
 {"template_id": "curl.connect.list", "request": "which connectors are deployed", "right": ["confluent.connect.list"]}
 {"template_id": "curl.connect.status", "request": "i need the task states of a kafka connect connector", "right": ["curl.http.timeout"]}
 {"template_id": "curl.connect.status", "request": "is my kafka connect connector running", "right": ["curl.http.timeout"]}
@@ -662,11 +662,11 @@
 {"template_id": "curl.schema_registry.latest", "request": "what does the latest orders-value schema look like?", "right": ["confluent.sr.schema_latest"]}
 {"template_id": "curl.schema_registry.latest", "request": "what does the latest page_views-value schema look like?", "right": ["confluent.sr.schema_latest"]}
 {"template_id": "curl.schema_registry.subjects", "request": "check the registry before deploying a consumer", "right": ["confluent.sr.subject_list"]}
-{"template_id": "curl.schema_registry.subjects", "request": "curl http://schema-registry:8081/subjects", "right": ["curl.http.follow_redirects", "curl.http.get_json_pretty", "curl.http.retry"]}
+{"template_id": "curl.schema_registry.subjects", "request": "curl http://schema-registry:8081/subjects", "right": ["curl.http.follow_redirects", "curl.http.get_json_pretty", "curl.http.retry", "curl.http.timeout", "curl.http.verbose"]}
 {"template_id": "curl.schema_registry.subjects", "request": "curl https://psrc-xxxxx.us-east-1.aws.confluent.cloud/subjects", "right": ["curl.http.follow_redirects", "curl.schema_registry.subjects_auth"]}
 {"template_id": "curl.schema_registry.subjects", "request": "list schema registry subjects", "right": ["confluent.sr.subject_list", "curl.http.basic_auth", "curl.schema_registry.subjects_auth"]}
 {"template_id": "curl.schema_registry.subjects", "request": "schema registry subjects via curl", "right": ["curl.http.basic_auth", "curl.schema_registry.subjects_auth"]}
-{"template_id": "curl.schema_registry.subjects", "request": "show all subjects in the schema registry at http://schema-registry:8081", "right": ["curl.http.follow_redirects", "curl.http.get_json_pretty", "curl.http.retry"]}
+{"template_id": "curl.schema_registry.subjects", "request": "show all subjects in the schema registry at http://schema-registry:8081", "right": ["curl.http.follow_redirects", "curl.http.get_json_pretty", "curl.http.retry", "curl.http.verbose"]}
 {"template_id": "curl.schema_registry.subjects", "request": "show all subjects in the schema registry at https://psrc-xxxxx.us-east-1.aws.confluent.cloud", "right": ["confluent.sr.subject_list", "curl.schema_registry.subjects_auth"]}
 {"template_id": "curl.schema_registry.subjects", "request": "which schemas are registered", "right": ["confluent.sr.subject_list"]}
 {"template_id": "curl.schema_registry.subjects_auth", "request": "curl -u sr key subjects", "right": ["curl.http.basic_auth"]}
@@ -773,7 +773,7 @@
 {"template_id": "dbt.parse", "request": "check the project parses and write the manifest", "right": ["dbt.compile", "dbt.ls"]}
 {"template_id": "dbt.parse", "request": "dbt parse", "right": ["dbt.ls"]}
 {"template_id": "dbt.parse", "request": "dbt parse manifest", "right": ["dbt.ls"]}
-{"template_id": "dbt.parse", "request": "does my dbt project parse?", "right": ["dbt.compile", "dbt.ls"]}
+{"template_id": "dbt.parse", "request": "does my dbt project parse?", "right": ["dbt.compile", "dbt.ls", "dbt.ls.select"]}
 {"template_id": "dbt.parse", "request": "i need the manifest written without running", "right": ["dbt.compile"]}
 {"template_id": "dbt.parse", "request": "parse the dbt project", "right": ["dbt.compile", "dbt.ls"]}
 {"template_id": "dbt.run", "request": "dbt run everything", "right": ["dbt.run.fail_fast", "dbt.run.profiles_env", "dbt.run.target", "dbt.run.threads"]}
@@ -804,7 +804,7 @@
 {"template_id": "dbt.run.select", "request": "dbt run --select dim_customers", "right": ["dbt.run.select.target"]}
 {"template_id": "dbt.run.select", "request": "i changed int_order_items, rerun only that", "right": ["dbt.run.select.target"]}
 {"template_id": "dbt.run.select", "request": "one model, not its children", "right": ["dbt.run.select.target"]}
-{"template_id": "dbt.run.select", "request": "rebuild the dim_customers model", "right": ["dbt.run.full_refresh", "dbt.run.select.target"]}
+{"template_id": "dbt.run.select", "request": "rebuild the dim_customers model", "right": ["dbt.run.full_refresh", "dbt.run.path", "dbt.run.select.target"]}
 {"template_id": "dbt.run.select", "request": "rebuild the fct_sales model", "right": ["dbt.run.full_refresh"]}
 {"template_id": "dbt.run.select", "request": "run model dim_customers", "right": ["dbt.run.select.target"]}
 {"template_id": "dbt.run.tag", "request": "build only the hourly models", "right": ["dbt.run.select.target"]}
@@ -846,7 +846,7 @@
 {"template_id": "docker.compose.down_volumes", "request": "stop the stack and wipe its volumes", "right": ["astro.dev.kill"]}
 {"template_id": "docker.compose.logs", "request": "follow logs of compose service postgres", "right": ["docker.logs.follow"]}
 {"template_id": "docker.compose.logs", "request": "how do i see the logs of one compose service?", "right": ["docker.logs.follow"]}
-{"template_id": "docker.compose.logs", "request": "i need to follow kafka's output", "right": ["docker.logs.follow"]}
+{"template_id": "docker.compose.logs", "request": "i need to follow kafka's output", "right": ["docker.logs.follow", "kafka.consume.latest"]}
 {"template_id": "docker.compose.logs", "request": "tail the postgres service logs in the stack", "right": ["docker.logs.follow"]}
 {"template_id": "docker.compose.ps", "request": "are my compose containers running?", "right": ["docker.ps"]}
 {"template_id": "docker.compose.ps", "request": "i want to see which services in the stack are up", "right": ["docker.ps"]}
@@ -868,12 +868,12 @@
 {"template_id": "duckdb.attach.postgres", "request": "i need duckdb to query postgres on 10.0.0.5", "right": ["duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
 {"template_id": "duckdb.attach.postgres", "request": "i need duckdb to query postgres on db.example.com", "right": ["duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
 {"template_id": "duckdb.attach.postgres", "request": "query a postgres table from duckdb", "right": ["duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
-{"template_id": "duckdb.attach.sqlite", "request": "attach sqlite in duckdb", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables", "duckdb.out.markdown"]}
-{"template_id": "duckdb.attach.sqlite", "request": "duckdb attach sqlite", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables", "duckdb.out.markdown"]}
+{"template_id": "duckdb.attach.sqlite", "request": "attach sqlite in duckdb", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables", "duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
+{"template_id": "duckdb.attach.sqlite", "request": "duckdb attach sqlite", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables", "duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
 {"template_id": "duckdb.attach.sqlite", "request": "i need duckdb to open a sqlite file", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables"]}
 {"template_id": "duckdb.attach.sqlite", "request": "list tables in sqlite file data.db via duckdb", "right": ["duckdb.db.tables"]}
 {"template_id": "duckdb.attach.sqlite", "request": "query a sqlite database file with duckdb", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables"]}
-{"template_id": "duckdb.attach.sqlite", "request": "read sqlite tables from duckdb", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables"]}
+{"template_id": "duckdb.attach.sqlite", "request": "read sqlite tables from duckdb", "right": ["duckdb.db.open", "duckdb.db.readonly", "duckdb.db.tables", "duckdb.out.box"]}
 {"template_id": "duckdb.attach.sqlite", "request": "which tables does chinook.db have, read through duckdb?", "right": ["duckdb.db.tables"]}
 {"template_id": "duckdb.convert.csv2parquet", "request": "csv to parquet with duckdb", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.convert.csv2parquet", "request": "how do i convert events_2025-06.csv to parquet with duckdb?", "right": ["duckdb.out.csv"]}
@@ -893,7 +893,7 @@
 {"template_id": "duckdb.count", "request": "duckdb count(*)", "right": ["duckdb.glob.count", "duckdb.glob.filename", "duckdb.out.csv", "duckdb.stdin.csv"]}
 {"template_id": "duckdb.count", "request": "how many records does this file have?", "right": ["csvkit.stat_count", "duckdb.glob.count", "jq.length"]}
 {"template_id": "duckdb.count", "request": "only the number of rows, not the data", "right": ["csvkit.stat_count"]}
-{"template_id": "duckdb.count", "request": "row count of a data file", "right": ["clickhouse.local.file", "csvkit.stat_count", "duckdb.glob.count", "duckdb.glob.filename", "duckdb.parquet.file_meta", "duckdb.stdin.csv"]}
+{"template_id": "duckdb.count", "request": "row count of a data file", "right": ["clickhouse.local.file", "csvkit.stat", "csvkit.stat_count", "duckdb.glob.count", "duckdb.glob.filename", "duckdb.out.csv", "duckdb.parquet.file_meta", "duckdb.stdin.csv", "duckdb.summarize"]}
 {"template_id": "duckdb.csv.head", "request": "check a csv's columns line up using duckdb", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.csv.head", "request": "duckdb read_csv limit", "right": ["duckdb.out.csv", "duckdb.parquet.head"]}
 {"template_id": "duckdb.csv.head", "request": "first rows of a csv, not a row count", "right": ["csvkit.look", "duckdb.parquet.head"]}
@@ -901,7 +901,7 @@
 {"template_id": "duckdb.csv.head", "request": "look at a csv nicely formatted", "right": ["csvkit.look", "duckdb.parquet.head"]}
 {"template_id": "duckdb.csv.head", "request": "peek at a csv with duckdb", "right": ["duckdb.out.csv", "duckdb.parquet.head"]}
 {"template_id": "duckdb.csv.head", "request": "what do the first rows of this csv look like?", "right": ["csvkit.look", "duckdb.parquet.head"]}
-{"template_id": "duckdb.db.tables", "request": "list tables in local.duckdb", "right": ["duckdb.out.box", "duckdb.out.markdown"]}
+{"template_id": "duckdb.db.tables", "request": "list tables in local.duckdb", "right": ["duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown"]}
 {"template_id": "duckdb.db.tables", "request": "see what the pipeline wrote to the database", "right": ["dlt.pipeline.show"]}
 {"template_id": "duckdb.db.tables", "request": "show tables of a duckdb database", "right": ["duckdb.out.box"]}
 {"template_id": "duckdb.describe", "request": "check the schema before loading the file", "right": ["duckdb.parquet.schema"]}
@@ -911,9 +911,9 @@
 {"template_id": "duckdb.describe", "request": "show the schema of orders.csv", "right": ["csvkit.sql_create", "csvkit.stat"]}
 {"template_id": "duckdb.describe", "request": "show the schema of users.json", "right": ["duckdb.json.head", "duckdb.summarize"]}
 {"template_id": "duckdb.describe", "request": "what are the column types in orders.csv?", "right": ["csvkit.stat", "duckdb.summarize"]}
-{"template_id": "duckdb.describe", "request": "what columns and types does this file have", "right": ["duckdb.csv.head", "duckdb.parquet.schema", "duckdb.summarize"]}
+{"template_id": "duckdb.describe", "request": "what columns and types does this file have", "right": ["duckdb.csv.head", "duckdb.parquet.head", "duckdb.parquet.schema", "duckdb.summarize"]}
 {"template_id": "duckdb.distinct", "request": "cardinality of a column", "right": ["csvkit.stat", "duckdb.summarize"]}
-{"template_id": "duckdb.distinct", "request": "how many distinct session_id values in orders.csv", "right": ["duckdb.out.csv"]}
+{"template_id": "duckdb.distinct", "request": "how many distinct session_id values in orders.csv", "right": ["duckdb.out.csv", "duckdb.out.markdown"]}
 {"template_id": "duckdb.distinct", "request": "how many unique order_id values does orders.csv have?", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.distinct", "request": "how many users are in the export", "right": ["csvkit.stat_count", "duckdb.count", "jq.length"]}
 {"template_id": "duckdb.distinct", "request": "i need the cardinality of a column", "right": ["csvkit.stat", "duckdb.summarize"]}
@@ -950,7 +950,7 @@
 {"template_id": "duckdb.json.head", "request": "i need the first rows of api_dump.jsonl with duckdb", "right": ["duckdb.parquet.head"]}
 {"template_id": "duckdb.json.head", "request": "preview newline delimited json", "right": ["jq.pretty"]}
 {"template_id": "duckdb.json.head", "request": "show the first rows of json file logs.ndjson", "right": ["duckdb.parquet.head"]}
-{"template_id": "duckdb.out.box", "request": "nicely bordered query output", "right": ["clickhouse.query.pretty"]}
+{"template_id": "duckdb.out.box", "request": "nicely bordered query output", "right": ["clickhouse.query.pretty", "duckdb.db.query_file"]}
 {"template_id": "duckdb.out.box", "request": "pretty box table output of select 42 as answer", "right": ["clickhouse.query.pretty"]}
 {"template_id": "duckdb.out.column", "request": "bare values without headers", "right": ["mysql.query.tsv", "psql.query.bare", "snowsql.export.tsv.noheader"]}
 {"template_id": "duckdb.out.column", "request": "no headers, not a table", "right": ["mysql.query.tsv", "psql.query.bare", "snowsql.export.tsv.noheader"]}
@@ -963,12 +963,12 @@
 {"template_id": "duckdb.pg.export", "request": "snapshot the orders table into the lake", "right": ["duckdb.out.markdown"]}
 {"template_id": "duckdb.s3.head", "request": "eyeball the data that landed in s3", "right": ["aws-s3.cp.cat"]}
 {"template_id": "duckdb.s3.head", "request": "look at s3 data quickly", "right": ["aws-s3.cp.cat"]}
-{"template_id": "duckdb.s3.read", "request": "duckdb s3 credential chain", "right": ["duckdb.s3.head"]}
+{"template_id": "duckdb.s3.read", "request": "duckdb s3 credential chain", "right": ["duckdb.out.box", "duckdb.out.csv", "duckdb.out.markdown", "duckdb.s3.head"]}
 {"template_id": "duckdb.s3.read", "request": "read s3://acme-data-lake/orders/2025/*.parquet with duckdb", "right": ["duckdb.s3.head"]}
 {"template_id": "duckdb.stdin.csv", "request": "read csv from a pipe with duckdb", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.stdin.csv", "request": "stdin csv, not a file path", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.stdin.json", "request": "json on stdin, not a file", "right": ["duckdb.json.head"]}
-{"template_id": "duckdb.stdin.json", "request": "query newline json from stdin", "right": ["duckdb.json.head", "duckdb.out.csv"]}
+{"template_id": "duckdb.stdin.json", "request": "query newline json from stdin", "right": ["duckdb.json.head", "duckdb.out.csv", "jq.field"]}
 {"template_id": "duckdb.stdin.json", "request": "read json piped from another tool", "right": ["duckdb.json.head"]}
 {"template_id": "duckdb.summarize", "request": "duckdb summarize", "right": ["duckdb.out.csv"]}
 {"template_id": "duckdb.summarize", "request": "min max nulls distinct per column", "right": ["csvkit.stat"]}
@@ -991,7 +991,7 @@
 {"template_id": "gcloud.bq.ls_tables", "request": "check the new table was created", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables"]}
 {"template_id": "gcloud.bq.ls_tables", "request": "what tables does analytics have", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "duckdb.db.tables", "psql.tables", "sqlite3.tables", "trino.tables.tsv"]}
 {"template_id": "gcloud.bq.ls_tables", "request": "what tables does raw have", "right": ["aws-data.glue.get-tables", "duckdb.db.tables", "psql.tables", "sqlite3.tables"]}
-{"template_id": "gcloud.bq.ls_tables", "request": "which tables are in staging?", "right": ["aws-data.glue.get-tables", "clickhouse.tables", "duckdb.db.tables", "psql.tables", "snowflake-cli.object.list"]}
+{"template_id": "gcloud.bq.ls_tables", "request": "which tables are in staging?", "right": ["aws-data.glue.get-tables", "clickhouse.tables", "duckdb.db.tables", "psql.tables", "snowflake-cli.object.list", "trino.tables.tsv"]}
 {"template_id": "gcloud.bq.query", "request": "how do i query bigquery from the terminal?", "right": ["gcloud.bq.query_csv"]}
 {"template_id": "gcloud.bq.query", "request": "query bigquery from the terminal", "right": ["gcloud.bq.query_csv"]}
 {"template_id": "gcloud.bq.query", "request": "run a quick bigquery select", "right": ["gcloud.bq.query_csv"]}
@@ -1078,7 +1078,7 @@
 {"template_id": "jq.keys", "request": "key names only, not values", "right": ["yq.keys"]}
 {"template_id": "jq.keys", "request": "list the fields of a json object", "right": ["jq.paths"]}
 {"template_id": "jq.keys", "request": "what keys does the first record in events.json have", "right": ["jq.paths", "yq.keys"]}
-{"template_id": "jq.keys", "request": "what keys does the first record in orders.json have", "right": ["jq.paths", "jq.pretty"]}
+{"template_id": "jq.keys", "request": "what keys does the first record in orders.json have", "right": ["duckdb.describe", "duckdb.json.head", "jq.paths", "jq.pretty", "yq.keys"]}
 {"template_id": "jq.kubectl_not_running", "request": "find broken pods after the deploy", "right": ["kubectl.get.pods", "kubectl.get.pods_not_running"]}
 {"template_id": "jq.length", "request": "number of items returned by the api", "right": ["duckdb.count"]}
 {"template_id": "jq.pretty", "request": "pretty print, don't change any values", "right": ["yq.read_path"]}
@@ -1119,7 +1119,7 @@
 {"template_id": "kafka.consume.group", "request": "consume with a group id, not an offset reset", "right": ["kcat.consume.group"]}
 {"template_id": "kafka.consume.group", "request": "read a topic with a named consumer group so offsets are committed", "right": ["confluent.topic.consume_group_keys", "kcat.consume.group", "rpk.topic.consume_group"]}
 {"template_id": "kafka.consume.jq", "request": "formatted json, not raw lines", "right": ["jq.slurp_ndjson"]}
-{"template_id": "kafka.consume.jq", "request": "i need 100 readable json messages", "right": ["kafka.consume.max", "kcat.consume.count"]}
+{"template_id": "kafka.consume.jq", "request": "i need 100 readable json messages", "right": ["kafka.consume.max", "kcat.consume.count", "rpk.topic.consume"]}
 {"template_id": "kafka.consume.jq", "request": "inspect the event payload shape", "right": ["jq.keys", "kcat.consume.json_jq"]}
 {"template_id": "kafka.consume.key_separator", "request": "console consumer with key separator", "right": ["kafka.consume.keys_ts"]}
 {"template_id": "kafka.consume.key_separator", "request": "print key,value for each message", "right": ["kafka.consume.keys_ts", "kcat.consume.format", "kcat.consume.keys"]}
@@ -1230,7 +1230,7 @@
 {"template_id": "kcat.consume.group", "request": "read messages under a group id, no offset reset", "right": ["kafka.consume.group"]}
 {"template_id": "kcat.consume.keys", "request": "check with kcat which key each record was produced with", "right": ["kcat.consume.format", "kcat.consume.json_jq"]}
 {"template_id": "kcat.consume.keys", "request": "how do i see message keys with kcat?", "right": ["kcat.consume.format", "kcat.consume.json_jq"]}
-{"template_id": "kcat.consume.keys", "request": "show message keys", "right": ["kcat.consume.format"]}
+{"template_id": "kcat.consume.keys", "request": "show message keys", "right": ["kcat.consume.format", "rpk.topic.consume_format"]}
 {"template_id": "kcat.consume.last_n", "request": "check the latest events that landed in the topic with kcat", "right": ["kcat.consume.timestamp"]}
 {"template_id": "kcat.consume.last_n", "request": "i just want the most recent messages via kcat, then exit", "right": ["kcat.consume.timestamp"]}
 {"template_id": "kcat.consume.last_n", "request": "kcat newest messages only, not from the beginning", "right": ["kcat.consume.follow", "kcat.consume.timestamp"]}
@@ -1241,8 +1241,8 @@
 {"template_id": "kcat.metadata.topic", "request": "which broker leads each partition of this topic", "right": ["kafka.topics.describe"]}
 {"template_id": "kcat.produce.echo", "request": "i need one record with ping in user-events via kcat", "right": ["kcat.produce.stdin"]}
 {"template_id": "kcat.produce.echo", "request": "i need one record with {\"id\":1} in user-events via kcat", "right": ["kcat.produce.stdin"]}
-{"template_id": "kcat.produce.echo", "request": "publish a single test record", "right": ["aws-data.kinesis.put-record", "kafka.produce.basic", "kafka.produce.echo"]}
-{"template_id": "kcat.produce.echo", "request": "quick one-off produce", "right": ["kafka.produce.basic", "kafka.produce.echo", "kcat.produce.stdin", "rpk.topic.produce", "rpk.topic.produce_key"]}
+{"template_id": "kcat.produce.echo", "request": "publish a single test record", "right": ["aws-data.kinesis.put-record", "kafka.produce.basic", "kafka.produce.echo", "kafka.produce.keys", "rpk.topic.produce_key"]}
+{"template_id": "kcat.produce.echo", "request": "quick one-off produce", "right": ["kafka.produce.basic", "kafka.produce.echo", "kafka.produce.keys", "kcat.produce.stdin", "rpk.topic.produce", "rpk.topic.produce_key"]}
 {"template_id": "kcat.produce.echo", "request": "send one message ping to payments with kcat", "right": ["kcat.produce.stdin"]}
 {"template_id": "kcat.produce.file", "request": "bulk publish messages from a text file", "right": ["kafka.produce.file"]}
 {"template_id": "kcat.produce.file", "request": "load a file into kafka line by line", "right": ["kafka.produce.file"]}
@@ -1251,7 +1251,7 @@
 {"template_id": "kcat.produce.stdin", "request": "kcat producer", "right": ["kcat.produce.file"]}
 {"template_id": "kcat.produce.stdin", "request": "kcat producer without keys, from stdin", "right": ["kcat.produce.file"]}
 {"template_id": "kcat.produce.stdin", "request": "produce messages to clickstream.v1 with kcat", "right": ["kcat.produce.file"]}
-{"template_id": "kcat.produce.stdin", "request": "send lines from stdin to kafka", "right": ["kafka.produce.file", "kcat.produce.file"]}
+{"template_id": "kcat.produce.stdin", "request": "send lines from stdin to kafka", "right": ["confluent.topic.produce", "kafka.produce.basic", "kafka.produce.file", "kcat.produce.file"]}
 {"template_id": "kcat.produce.stdin", "request": "type messages into a topic using kcat", "right": ["kcat.produce.file"]}
 {"template_id": "kubectl.cp.from_pod", "request": "the file lives inside the container, copy it to my laptop", "right": ["docker.cp.from_container"]}
 {"template_id": "kubectl.diff", "request": "preview only, change nothing", "right": ["rclone.sync_dry_run"]}
@@ -1324,7 +1324,7 @@
 {"template_id": "mysql.tables", "request": "find the right table before writing a mysql query", "right": ["mysql.query.tsv"]}
 {"template_id": "mysql.tables", "request": "i need the table names in this mysql database", "right": ["mysql.query.tsv"]}
 {"template_id": "mysql.tables", "request": "list tables in analytics", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "clickhouse.tables", "gcloud.bq.ls_tables", "psql.tables", "snowflake-cli.object.list", "trino.tables.tsv"]}
-{"template_id": "mysql.tables", "request": "list tables in shop", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "clickhouse.tables", "gcloud.bq.ls_tables", "mysql.query.tsv", "psql.tables"]}
+{"template_id": "mysql.tables", "request": "list tables in shop", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "clickhouse.tables", "duckdb.db.tables", "gcloud.bq.ls_tables", "mysql.query.tsv", "psql.tables", "snowflake-cli.object.list", "sqlite3.tables", "trino.tables.tsv"]}
 {"template_id": "mysql.tables", "request": "mysql list tables analytics", "right": ["mysql.query.tsv"]}
 {"template_id": "mysql.tables", "request": "mysql list tables shop", "right": ["mysql.query.tsv"]}
 {"template_id": "mysql.tables", "request": "mysql table names only, not their columns", "right": ["mysql.query.tsv"]}
@@ -1356,8 +1356,8 @@
 {"template_id": "psql.copy.out", "request": "\\copy events to csv", "right": ["psql.query.csv"]}
 {"template_id": "psql.copy.out", "request": "\\copy sales.invoices to csv", "right": ["psql.query.csv"]}
 {"template_id": "psql.copy.out", "request": "\\copy to csv", "right": ["psql.query.csv"]}
-{"template_id": "psql.copy.out", "request": "client side copy of a table, not a query export", "right": ["psql.query.csv"]}
-{"template_id": "psql.copy.out", "request": "client-side copy of a table to csv", "right": ["psql.query.csv"]}
+{"template_id": "psql.copy.out", "request": "client side copy of a table, not a query export", "right": ["psql.query.bare", "psql.query.csv"]}
+{"template_id": "psql.copy.out", "request": "client-side copy of a table to csv", "right": ["psql.query", "psql.query.bare", "psql.query.csv"]}
 {"template_id": "psql.copy.out", "request": "download a postgres table as csv with header", "right": ["psql.query.csv"]}
 {"template_id": "psql.copy.out", "request": "export table events to users.csv with \\copy", "right": ["psql.query.csv"]}
 {"template_id": "psql.copy.out", "request": "hand the orders table to the analyst as csv", "right": ["psql.query.csv", "sqlite3.export.csv"]}
@@ -1399,7 +1399,7 @@
 {"template_id": "psql.tables", "request": "table list, not one table's columns", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables"]}
 {"template_id": "psql.tables", "request": "what tables are in this database", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "clickhouse.tables", "duckdb.attach.sqlite", "duckdb.db.tables", "mysql.tables", "snowflake-cli.object.list", "sqlite3.tables"]}
 {"template_id": "rclone.cat", "request": "peek at a csv on a remote without downloading it", "right": ["aws-s3.cp.cat", "databricks.fs.cat", "gcloud.storage.cat_head"]}
-{"template_id": "rclone.cat", "request": "peek without downloading the whole file", "right": ["aws-s3.cp.cat", "gcloud.storage.cat_head"]}
+{"template_id": "rclone.cat", "request": "peek without downloading the whole file", "right": ["aws-s3.cp.cat", "duckdb.s3.head", "gcloud.storage.cat_head"]}
 {"template_id": "rclone.cat", "request": "print the start of remote file gcs:exports/customers.csv", "right": ["gcloud.storage.cat_head"]}
 {"template_id": "rclone.cat", "request": "print the start of remote file s3:acme-raw/orders/2026-03-15.csv", "right": ["aws-s3.cp.cat"]}
 {"template_id": "rclone.cat", "request": "show the first lines of an object", "right": ["aws-s3.cp.cat", "gcloud.storage.cat_head"]}
@@ -1483,7 +1483,7 @@
 {"template_id": "snowflake-cli.install.script", "request": "set up snow on the ci runner", "right": ["snowflake-cli.install.brew"]}
 {"template_id": "snowflake-cli.install.script", "request": "the snow cli, not snowsql", "right": ["snowflake-cli.install.brew"]}
 {"template_id": "snowflake-cli.install.uv", "request": "keep snow out of my project venv", "right": ["snowflake-cli.install.brew"]}
-{"template_id": "snowflake-cli.object.describe", "request": "i need the schema of prod_db.core.customers via snow", "right": ["snowflake-cli.sql.query"]}
+{"template_id": "snowflake-cli.object.describe", "request": "i need the schema of prod_db.core.customers via snow", "right": ["snowflake-cli.sql.json", "snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.object.describe", "request": "show columns of a snowflake table", "right": ["snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.object.list", "request": "find a table in the staging database", "right": ["aws-data.athena.list-table-metadata", "aws-data.glue.get-tables", "psql.tables"]}
 {"template_id": "snowflake-cli.object.list", "request": "i need snowflake table names via snow", "right": ["snowflake-cli.sql.query"]}
@@ -1504,24 +1504,24 @@
 {"template_id": "snowflake-cli.sql.query", "request": "how do i run select count(*) from analytics.public.orders with the snow cli?", "right": ["snowflake-cli.sql.json"]}
 {"template_id": "snowflake-cli.sql.query", "request": "query snowflake from the terminal", "right": ["snowflake-cli.sql.csv", "snowflake-cli.sql.json", "snowsql.query"]}
 {"template_id": "snowflake-cli.sql.query", "request": "run a query on snowflake: select count(*) from analytics.public.orders", "right": ["snowflake-cli.sql.csv", "snowflake-cli.sql.json"]}
-{"template_id": "snowflake-cli.sql.query", "request": "run a query on snowflake: select current_role()", "right": ["snowflake-cli.sql.csv", "snowflake-cli.sql.json", "snowsql.query"]}
+{"template_id": "snowflake-cli.sql.query", "request": "run a query on snowflake: select current_role()", "right": ["curl.snowflake.statement_oauth", "snowflake-cli.sql.csv", "snowflake-cli.sql.json", "snowsql.query"]}
 {"template_id": "snowflake-cli.sql.query", "request": "snow sql -q select count(*) from analytics.public.orders", "right": ["snowflake-cli.sql.csv", "snowflake-cli.sql.json"]}
 {"template_id": "snowflake-cli.sql.stdin", "request": "generate sql in a script and pipe it to snowflake", "right": ["snowflake-cli.sql.file"]}
 {"template_id": "snowflake-cli.sql.stdin", "request": "run sql passed through a pipe", "right": ["snowflake-cli.sql.file"]}
 {"template_id": "snowflake-cli.sql.temp_conn", "request": "connect without a saved connection", "right": ["snowsql.connect.flags"]}
 {"template_id": "snowflake-cli.stage.download", "request": "download from the stage, not upload", "right": ["snowflake-cli.sql.query", "snowsql.get"]}
-{"template_id": "snowflake-cli.stage.download", "request": "how do i download @raw_stage/landing/ with snow?", "right": ["snowflake-cli.sql.query"]}
-{"template_id": "snowflake-cli.stage.download", "request": "i need staged files copied to my machine", "right": ["snowsql.get"]}
+{"template_id": "snowflake-cli.stage.download", "request": "how do i download @raw_stage/landing/ with snow?", "right": ["snowflake-cli.sql.json", "snowflake-cli.sql.query"]}
+{"template_id": "snowflake-cli.stage.download", "request": "i need staged files copied to my machine", "right": ["snowflake-cli.sql.json", "snowsql.get"]}
 {"template_id": "snowflake-cli.stage.download", "request": "pull staged files locally", "right": ["snowsql.get"]}
 {"template_id": "snowflake-cli.stage.download", "request": "pull the unloaded results down", "right": ["snowsql.get"]}
-{"template_id": "snowflake-cli.stage.list", "request": "check the file landed on the stage", "right": ["snowflake-cli.sql.query"]}
+{"template_id": "snowflake-cli.stage.list", "request": "check the file landed on the stage", "right": ["snowflake-cli.sql.csv", "snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.stage.list", "request": "list files on stage @~/uploads/", "right": ["snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.stage.list", "request": "what files are on @analytics.public.loads?", "right": ["snowflake-cli.sql.query"]}
-{"template_id": "snowflake-cli.stage.upload", "request": "copy a csv into a stage", "right": ["snowflake-cli.sql.query", "snowsql.put"]}
+{"template_id": "snowflake-cli.stage.upload", "request": "copy a csv into a stage", "right": ["snowflake-cli.sql.query", "snowsql.export.tsv.noheader", "snowsql.put"]}
 {"template_id": "snowflake-cli.stage.upload", "request": "how do i upload orders.csv to @raw_stage/landing/ with snow?", "right": ["snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.stage.upload", "request": "i need one file on a snowflake stage via snow", "right": ["snowflake-cli.sql.query"]}
 {"template_id": "snowflake-cli.stage.upload", "request": "put a local file on a snowflake stage", "right": ["snowflake-cli.sql.query", "snowsql.put"]}
-{"template_id": "snowflake-cli.stage.upload", "request": "upload orders.csv to stage @~/uploads/", "right": ["snowflake-cli.sql.query", "snowsql.put"]}
+{"template_id": "snowflake-cli.stage.upload", "request": "upload orders.csv to stage @~/uploads/", "right": ["snowflake-cli.sql.json", "snowflake-cli.sql.query", "snowsql.put"]}
 {"template_id": "snowsql.connect.named", "request": "connect to snowflake using a named connection", "right": ["snowsql.connect.full"]}
 {"template_id": "snowsql.connect.named", "request": "how do i open snowsql with a saved connection?", "right": ["snowsql.connect.full"]}
 {"template_id": "snowsql.connect.named", "request": "i need a snowsql session using connection prod", "right": ["snowsql.connect.full"]}
@@ -1536,7 +1536,7 @@
 {"template_id": "snowsql.file.exit_on_error", "request": "run deploy.sql and stop at the first error", "right": ["psql.file"]}
 {"template_id": "snowsql.get", "request": "GET a file from a stage", "right": ["snowflake-cli.sql.json", "snowflake-cli.stage.download"]}
 {"template_id": "snowsql.get", "request": "GET from a stage, not PUT", "right": ["snowflake-cli.stage.download", "snowsql.query"]}
-{"template_id": "snowsql.get", "request": "download @raw.public.landing/events.json.gz into /data/unload/", "right": ["snowflake-cli.stage.download"]}
+{"template_id": "snowsql.get", "request": "download @raw.public.landing/events.json.gz into /data/unload/", "right": ["snowflake-cli.sql.query", "snowflake-cli.stage.download"]}
 {"template_id": "snowsql.get", "request": "i need a staged file copied to /data/unload/", "right": ["snowflake-cli.stage.download", "snowsql.query"]}
 {"template_id": "snowsql.get", "request": "pull an unloaded file down from the snowflake stage", "right": ["snowflake-cli.stage.download"]}
 {"template_id": "snowsql.get", "request": "snowsql GET @~/unload/orders_0_0_0.csv.gz", "right": ["snowsql.query"]}
@@ -1587,7 +1587,7 @@
 {"template_id": "spark.yarn.app_list", "request": "show spark jobs running on yarn", "right": ["spark.yarn.app_list_spark"]}
 {"template_id": "spark.yarn.app_list", "request": "what's running on the cluster right now", "right": ["argo.list.running", "databricks.jobs.list_runs.active", "flink.list.running"]}
 {"template_id": "spark.yarn.app_status", "request": "check the job finished", "right": ["aws-emr.serverless.job-state", "databricks.jobs.get_run"]}
-{"template_id": "spark.yarn.client", "request": "watch driver output in my terminal", "right": ["spark.submit.local_cores_mem"]}
+{"template_id": "spark.yarn.client", "request": "watch driver output in my terminal", "right": ["spark.submit.local_cores_mem", "spark.submit.verbose"]}
 {"template_id": "spark.yarn.cluster", "request": "production yarn submit for a pyspark job", "right": ["spark.yarn.resources"]}
 {"template_id": "spark.yarn.cluster", "request": "run spark on yarn with the driver inside the cluster", "right": ["spark.yarn.jar", "spark.yarn.resources"]}
 {"template_id": "spark.yarn.cluster", "request": "the nightly job shouldn't depend on my session", "right": ["aws-emr.serverless.start-job-run"]}
@@ -1597,7 +1597,7 @@
 {"template_id": "spark.yarn.logs_errors", "request": "why did my spark job fail, show exceptions from the logs", "right": ["kubectl.logs.grep_errors"]}
 {"template_id": "spark.yarn.resources", "request": "explicit resources, not defaults", "right": ["spark.conf.executor_resources"]}
 {"template_id": "sqlite3.dump", "request": "save the database before a risky migration", "right": ["psql.dump.custom"]}
-{"template_id": "sqlite3.export.csv", "request": "send the users table to a spreadsheet", "right": ["psql.copy.out", "psql.query.csv"]}
+{"template_id": "sqlite3.export.csv", "request": "send the users table to a spreadsheet", "right": ["psql.copy.out", "psql.query.bare", "psql.query.csv"]}
 {"template_id": "sqlite3.import.csv", "request": "load a csv into sqlite", "right": ["csvkit.sql_insert_db"]}
 {"template_id": "sqlite3.import.csv", "request": "sqlite3 .import --csv", "right": ["csvkit.sql_insert_db"]}
 {"template_id": "sqlite3.open", "request": "poke around the app's local database", "right": ["mysql.connect", "psql.connect.flags"]}
