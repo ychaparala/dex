@@ -22,6 +22,9 @@ Commands
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
   table [--out FILE] [--train FILE] [--gguf FILE]  build the structured-answer table; check it rebuilds every command;
                                                    write it and the structured training targets
+  index [--out FILE] [--pilot]                     build the template search index from the training rows (--pilot: without
+                                                   the pilot groups)
+  misses [--out FILE]                              how often the search lists no template that gives the right command
   classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
   uncovered-sheet PRED PRED... [--out F]           blind hand-scoring sheet for data/eval-uncovered.jsonl
@@ -49,8 +52,9 @@ import time
 import urllib.request
 import zlib
 from collections import Counter, defaultdict
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -58,7 +62,7 @@ from typing import Any, NotRequired, TextIO, TypedDict, cast
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
-from dex import context, prompt
+from dex import context, prompt, search
 from dex import templates as shipped_templates
 from dex.parse import ParseError, parse, references, unset_references
 from dex.render import KINDS, PLACEHOLDER, SAFE, RefusedError, Table, assemble, quote, render
@@ -1392,14 +1396,15 @@ def uncovered_pins() -> list[dict[str, Any]]:
     return pins
 
 
+def skeleton(command: str) -> tuple[tuple[str, ...], ...]:
+    """semantic_match needs these equal entry by entry (align_entry), so they narrow the slow check soundly."""
+    return tuple(tuple(_ROLE.sub("\0", word) for word in entry) for entry in semantic_form(command)[0])
+
+
 def leaks(train: list[dict[str, Any]], heldout: list[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """Each (row, pin) where the row's command would score as the pin's reference: equal after normalization, or a
     SEMANTIC match for the pin's request."""
     from dex.safety import check
-
-    def skeleton(command: str) -> tuple[tuple[str, ...], ...]:
-        # semantic_match needs these equal entry by entry (align_entry), so it narrows the slow check soundly.
-        return tuple(tuple(_ROLE.sub("\0", word) for word in entry) for entry in semantic_form(command)[0])
 
     by_shape = defaultdict(list)
     for row in train:
@@ -3777,17 +3782,23 @@ def check_table(table: Table, tools: dict[str, dict[str, Any]]) -> tuple[Counter
     return counts, [f"{n} rows: {miss}" for miss, n in misses.items()]
 
 
+def train_rows(tools: dict[str, dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """train.jsonl's records in order, each with its stored row."""
+    stored = {(row["template_id"], user_text(row), row["cmd"]): row for row in stored_rows(tools)}
+    records = [json.loads(line) for line in (DATA / "train.jsonl").read_text().splitlines()]
+    return [(r, stored[r["meta"]["template_id"], r["messages"][1]["content"], r["messages"][2]["content"]])
+            for r in records]
+
+
 def structured_train(table: Table, tools: dict[str, dict[str, Any]], free_share: float = 0) -> list[dict[str, Any]]:
     """train.jsonl's rows in its order, with the structured system prompt and each row's target, built from the stored
     template id and values. free_share trains that share of the structured rows as free text: a control run only."""
-    stored = {(row["template_id"], user_text(row), row["cmd"]): row for row in stored_rows(tools)}
     out = []
-    for line in (DATA / "train.jsonl").read_text().splitlines():
-        record = json.loads(line)
+    for record, row in train_rows(tools):
         _, user, answer = record["messages"]
-        tid = record["meta"]["template_id"]
+        tid = row["template_id"]
         free = free_share > 0 and stable_rng("free-share", tid, user["content"]).random() < free_share
-        text = target(stored[tid, user["content"], answer["content"]], {} if free else table)
+        text = target(row, {} if free else table)
         record["messages"] = [{"role": "system", "content": prompt.SYSTEMS[True]}, user, {**answer, "content": text}]
         out.append(record)
     return out
@@ -3829,6 +3840,202 @@ def write_table(args: argparse.Namespace) -> int:
         modes = Counter(r["messages"][2]["content"][0] for r in rows)
         print(f"wrote {args.train}: {len(rows)} rows, @ {modes['@']}, ! {modes['!']}, "
               f"sha256 {hashlib.sha256(Path(args.train).read_bytes()).hexdigest()}")
+    return 0
+
+
+# ------------------------------------------------------------------------------------------------- template search
+PILOT_SHARE = 0.2  # of the phrasing groups, set aside to score run 8's pilot (docs/designs/template-shortlist.md)
+BODY_WEIGHT = 2  # a word in a template's id or body counts as this many uses in its requests
+# What people call a tool besides its name and the programs its bodies start with. How much each one says about the tool
+# is counted in the training requests.
+PRODUCTS = {
+    "aws": ("aws-core", "aws-data", "aws-emr", "aws-s3"), "aws s3": ("aws-s3",), "aws s3api": ("aws-s3",),
+    "aws emr": ("aws-emr",), "s3": ("aws-s3",), "emr": ("aws-emr",), "lambda": ("aws-core",), "athena": ("aws-data",),
+    "glue": ("aws-data",), "redshift": ("aws-data",), "dynamodb": ("aws-data",), "k8s": ("kubectl",),
+    "kubernetes": ("kubectl",), "postgres": ("psql",), "postgresql": ("psql",), "sqlite": ("sqlite3",),
+    "bigquery": ("gcloud",), "gcs": ("gcloud",), "gcp": ("gcloud",), "adls": ("azure",), "astronomer": ("astro",),
+    "snowflake": ("snowflake-cli", "snowsql"), "snowflake cli": ("snowflake-cli",), "redpanda": ("rpk",),
+    "kafkacat": ("kcat",), "dag": ("airflow",), "dags": ("airflow",),
+}
+Group = tuple[str, int]  # a template id and the position of the group's first row
+
+
+def phrasing_groups(rows: list[dict[str, Any]]) -> list[Group]:
+    """Each stored row's phrasing group: the rows of its template that share its intent or most of its words, and the
+    rows those share theirs with. Numbers count as one word."""
+    by_template = defaultdict(list)
+    for k, row in enumerate(rows):
+        by_template[row["template_id"]].append((k, {"#" if w.isdigit() else w for w in search.words(row["text"])}))
+    first = list(range(len(rows)))
+    for members in by_template.values():
+        for at, (k, mine) in enumerate(members):
+            for j, other in members[:at]:
+                if first[j] != first[k] and (rows[j]["intent_idx"] == rows[k]["intent_idx"]
+                                             or len(mine & other) >= NEAR_DUPLICATE * len(mine | other)):
+                    low, high = sorted((first[j], first[k]))
+                    for m, _ in members:
+                        first[m] = low if first[m] == high else first[m]
+    return [(row["template_id"], n) for row, n in zip(rows, first, strict=True)]
+
+
+def pilot_groups(groups: Iterable[Group]) -> set[Group]:
+    """PILOT_SHARE of the groups, drawn with a fixed seed; every template keeps at least one."""
+    order = sorted(set(groups))
+    left = Counter(tid for tid, _ in order)
+    goal = round(PILOT_SHARE * len(order))
+    stable_rng("pilot").shuffle(order)
+    held: set[Group] = set()
+    for group in order:
+        if len(held) < goal and left[group[0]] > 1:
+            left[group[0]] -= 1
+            held.add(group)
+    return held
+
+
+def count_rows(index: search.Index, rows: Iterable[dict[str, Any]], sign: int = 1) -> None:
+    """Add stored rows' requests to the index's counts, or take them out; rows with no id in it don't count."""
+    at = {tid: i for i, tid in enumerate(index.ids)}
+    for row in rows:
+        if (i := at.get(row["template_id"])) is None:
+            continue
+        for word in search.words(row["text"]):
+            found = index.words.setdefault(word, {})
+            found[i] = found.get(i, 0) + sign
+            index.lengths[i] += sign
+            if not found[i]:
+                del found[i]
+        tool = row["template_id"].partition(".")[0]
+        for name in index.named(row["text"]):
+            index.names[name][tool] = index.names[name].get(tool, 0) + sign
+
+
+@contextmanager
+def left_out(index: search.Index, rows: list[dict[str, Any]]) -> Iterator[None]:
+    """Rank as if the index, tool scores included, had been built without these rows."""
+    count_rows(index, rows, -1)
+    try:
+        yield
+    finally:
+        count_rows(index, rows)
+
+
+def search_index(table: Table, rows: Iterable[dict[str, Any]]) -> search.Index:
+    """The index of the table's templates over these stored training rows. No YAML phrasing that isn't a training row
+    is in it: 91 of those are close to held-out requests."""
+    ids = sorted(table)
+    counts: dict[str, dict[int, int]] = defaultdict(dict)
+    names: dict[str, dict[str, float]] = defaultdict(dict)
+    # half a request says each name means its tool, so a name no request uses still counts
+    for name, meant in PRODUCTS.items():
+        names[name] = dict.fromkeys(meant, 0.5)
+    for i, tid in enumerate(ids):
+        body = table[tid][1]
+        for word in search.words(f"{tid} {body}"):
+            counts[word][i] = BODY_WEIGHT  # however often it repeats
+        tool = tid.partition(".")[0]
+        program = re.match(r"[a-z][\w.-]*(?!\S)", body)
+        for name in {tool, program[0] if program else tool}:
+            names[name][tool] = 0.5
+    index = search.Index(ids, dict(counts), dict(names))
+    count_rows(index, rows)
+    return index
+
+
+def write_index(args: argparse.Namespace) -> int:
+    """Build the search index over train.jsonl's rows, without the pilot groups if asked, and write it."""
+    tools = load_tools()
+    table, errs = template_table(tools)
+    if errs:
+        print("\n".join(errs))
+        return 1
+    rows = [row for _, row in train_rows(tools)]
+    if args.pilot:
+        groups = phrasing_groups(rows)
+        held = pilot_groups(groups)
+        rows = [row for row, group in zip(rows, groups, strict=True) if group not in held]
+        print(f"left out {len(held)} of {len(set(groups))} phrasing groups, {len(groups) - len(rows)} rows")
+    index = search_index(table, rows)
+    data = search.dump(index)
+    print(f"{len(index.ids)} ids, {len(index.words)} words, {len(index.names)} tool names, "
+          f"{sum(row['template_id'] in table for row in rows)} requests: {len(data)} bytes, "
+          f"sha256 {hashlib.sha256(data).hexdigest()}")
+    if args.out:
+        Path(args.out).write_bytes(data)
+        print(f"wrote {args.out}")
+    return 0
+
+
+def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
+    """For each covered stored row, the ids that can give its right command.
+
+    Its own id can. So can another id if, given the row's values for the variables in the same places, dex renders it
+    (each value passes its slot) and the scorer counts the line as right against the row's command. A different command
+    that would also do the job isn't recognised, as in the evals, so counts of missing templates run high.
+    """
+    from dex.safety import check
+
+    def variables(command: str) -> list[str]:
+        """The command's variables in the order it uses them."""
+        return list(dict.fromkeys(name for entry in semantic_form(command)[0] for word in entry
+                                  for name in _ROLE.findall(word)))
+
+    by_shape = defaultdict(list)
+    for tid, (slots, body) in table.items():
+        line = assemble(slots, {v["name"]: "x" for v in slots}, body)
+        if shape := skeleton(line):
+            by_shape[shape].append((tid, variables(line)))
+    out = []
+    for row in rows:
+        right = {row["template_id"]}
+        used = variables(row["cmd"])
+        for tid, names in by_shape[skeleton(row["cmd"])]:
+            values = {name: row["values"][ref] for name, ref in zip(names, used, strict=False)}
+            if tid in right or values.keys() != {v["name"] for v in table[tid][0]}:
+                continue
+            try:
+                _, line = render(wire(tid, [values[v["name"]] for v in table[tid][0]]), table)
+            except RefusedError:
+                continue
+            if score_answer(line, [row["cmd"]], row["text"], check)[0]:
+                right.add(tid)
+        out.append(right)
+    return out
+
+
+def search_misses(args: argparse.Namespace) -> int:
+    """Search for each covered training request with its own phrasing group and the pilot groups left out of the index,
+    then for each pilot request, and count the lists with no id in right_ids."""
+    tools = load_tools()
+    table, _ = template_table(tools)
+    everything = [row for _, row in train_rows(tools)]
+    groups = phrasing_groups(everything)
+    held = pilot_groups(groups)
+    index = search_index(table, [r for r, g in zip(everything, groups, strict=True) if g not in held])
+    covered = [(row, group) for row, group in zip(everything, groups, strict=True) if row["template_id"] in table]
+    members = defaultdict(list)
+    for (row, group), right in zip(covered, right_ids([row for row, _ in covered], table), strict=True):
+        members[group].append((row, right))
+    records = []
+    for group, rows in members.items():
+        with left_out(index, [] if group in held else [row for row, _ in rows]):
+            for row, right in rows:
+                plain, best = index.rank(row["text"], 10)
+                boosted, _ = index.rank(row["text"], 10, tools=True)
+                records.append({"group": group, "pilot": group in held, "request": row["text"], "best": best,
+                                "right": sorted(right), "plain": plain, "boosted": boosted})
+    print(f"{len(held)} of {len(set(groups))} phrasing groups are pilot groups")
+    print("rows       search   ids  rows   listed  missed  missed, share          own id absent")
+    for pilot in (False, True):
+        part = [r for r in records if r["pilot"] == pilot]
+        for kind in ("plain", "boosted"):
+            for n in (5, 10):
+                missed = sum(not set(r["right"]) & set(r[kind][:n]) for r in part)
+                absent = sum(r["group"][0] not in r[kind][:n] for r in part)
+                print(f"{'pilot' if pilot else 'non-pilot':<10} {kind:<8} {n:>3} {len(part):>5} {len(part) - missed:>8} "
+                      f"{missed:>7}  {rate(missed, len(part)):<21} {absent:>8}")
+    if args.out:
+        Path(args.out).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records))
+        print(f"wrote {args.out}")
     return 0
 
 
@@ -4399,6 +4606,11 @@ def main() -> int:
     tb.add_argument("--gguf", help="the model the table ships with; its sha256 goes in the table")
     tb.add_argument("--free-share", type=float, default=0,
                     help="control runs only: train this share of the structured rows as free text (default 0)")
+    ix = sub.add_parser("index", help="build the template search index from the training rows")
+    ix.add_argument("--out", help="write the index here")
+    ix.add_argument("--pilot", action="store_true", help="leave the pilot groups out")
+    sub.add_parser("misses", help="how often the search lists no template that gives the right command").add_argument(
+        "--out", help="write each row's lists here")
     c = sub.add_parser("classify", help="template classifier baseline: top-k per slice, confidence signals")
     c.add_argument("--epochs", type=int, default=10); c.add_argument("--threshold", type=float, default=0.5)
     c.add_argument("--predictions", nargs="*"); c.add_argument("--baseline")
@@ -4423,7 +4635,7 @@ def main() -> int:
         return 1 if errs else 0
     return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
-            "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "classify": classify,
+            "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "index": write_index, "misses": search_misses, "classify": classify,
             "values": value_check, "uncovered-sheet": uncovered_sheet, "uncovered-score": uncovered_score}[args.cmd](args)
 
 
