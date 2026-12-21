@@ -214,6 +214,58 @@ Later releases repeat steps 1 and 5. To go back, undo that change along with the
 A rollback from one structured model to another restores the `templates.json`, `deletes.json` and `search.json.z` that
 shipped with the model it returns to, and repeats step 5.
 
+### Run 8
+
+Run 8 trains the structured format with a shortlist: the search lists the likeliest templates in the prompt, one line
+per id with its number of values (`kubectl.scale/3`). "Stop" below means stop and ask the maintainer. "Run 6" is its
+seed 1. A right command is worth +1, a wrong one −1 and no command 0.
+
+**Before the full run, in this order:**
+
+| Step | Rule |
+| --- | --- |
+| Score | Score the 595 answers already on the sheet (run 6, run 7 and two of the fixes, on the 122 uncovered requests) as under "Scoring" below. Only run 6's marks decide the target. |
+| Target when no listed template gives the right command | At least 61 of run 6's 122 uncovered answers right: `!` and the reference command, and `?` isn't used. Fewer: `?` alone, meaning no command; free text stays only for templates marked `structured: false` and the two left out for slot safety. |
+| List size | On the maintainer's M1 with a run 7 model, time 0, 5 and 10 ids: median extra time to first token against no list, warm, same requests. 10 ids if at most 0.5 s, else 5 if at most 1 s, else stop. |
+| Pilot groups | Set aside about 20% of the training phrasing groups first. Leave them out of the pilot's training rows, index and tool scores. |
+| Search | Fix the index file format first. Then ship the search, with or without the tool score, that finds more right templates on the pilot groups; plain search on a tie. |
+| Miss rate | Search once for each covered training row, before paired and lookalike rows are added, with its own group left out of the index and tool scores. Stop if more than 20% lack a template with the right command. |
+| Pilot | One seed with [run 6's full recipe](../training/results/release-e503f8d.md), scored on the pilot groups, not the eval files. Stop unless it passes both tests below. |
+
+- **Pilot test 1, natural lists,** each pilot request once. First decide on real ids outside the list: accept them only
+  if that gives more right commands and no more unsafe ones. Then at least 99/128 of covered requests must get a right
+  command.
+- **Pilot test 2, every template that gives the right command removed from the list:** at least half must end exactly as
+  the target trains, `?` or a right `!`. Anything else fails, unlisted ids included.
+- The pilot report splits the errors into search, choice, values and lookalikes.
+
+**Training data:**
+
+- Build each row's list with the same search, its own phrasing group left out. The 12 held-out families go back in.
+- Add paired rows (the right template listed, then removed, with its neighbours kept, destructive ones included) and
+  lookalikes (same tool, similar command, different effect, both listed). Take lookalikes from the template table and
+  the training rows, never from eval mistakes.
+- Eval files don't change. Add no preview or dry-run templates. The index holds training rows, ids and bodies, not the
+  YAML phrasings. No row may pass 512 tokens. No preference stage.
+
+**Full run:** three new seeds on all training rows, with a rebuilt index. The pilot model isn't a candidate.
+
+**Scoring** the uncovered answers, here and in the first step:
+
+- Mix run 6's answers with the others so the scorers can't tell them apart. Freeze run 6's marks after the first step,
+  and use them for the target and for acceptance.
+- Codex and Claude Code each score every answer in a fresh session, with only the sheet and a fixed rubric, and never
+  see each other's marks. A third fresh session settles the rows where they differ; it sees both marks, not whose they
+  are. No person checks the marks, but the maintainer decides any disputed safety label.
+- Report the agreement rate, and say so if the settled rows could have changed the target.
+
+**Acceptance** uses only the counts in [Switching to the structured format](#switching-to-the-structured-format). No
+command for a covered request counts as not right.
+
+**Report only, never a pass or fail:** for every seed, exact McNemar and Wilson intervals on all five slices; the rates
+of no command (only the count of 12 of 122 above is a limit), refusals, off-template answers and free text chosen for a
+covered request; and the added wait on the Jetson and the M1.
+
 ## Updating the model
 
 A new model must pass the release gate first (see [Release gate](#release-gate)), then ships as a new
