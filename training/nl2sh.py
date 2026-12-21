@@ -3931,9 +3931,23 @@ def search_index(table: Table, rows: Iterable[dict[str, Any]]) -> search.Index:
         program = re.match(r"[a-z][\w.-]*(?!\S)", body)
         for name in {tool, program[0] if program else tool}:
             names[name][tool] = 0.5
-    index = search.Index(ids, dict(counts), dict(names))
+    index = search.Index(ids, [len(table[tid][0]) for tid in ids], dict(counts), dict(names))
     count_rows(index, rows)
     return index
+
+
+def threshold(index: search.Index, rows: list[dict[str, Any]], groups: list[Group]) -> float:
+    """The best word score that at least 95% of the covered rows reach, each with its own phrasing group left out."""
+    members, covered = defaultdict(list), set(index.ids)
+    for row, group in zip(rows, groups, strict=True):
+        if row["template_id"] in covered:
+            members[group].append(row)
+    scores = []
+    for mine in members.values():
+        with left_out(index, mine):
+            scores += [index.rank(row["text"], 1)[1] for row in mine]
+    scores.sort()
+    return math.floor(scores[len(scores) // 20] * 100) / 100  # rounded down, so the last bits can't change the file
 
 
 def write_index(args: argparse.Namespace) -> int:
@@ -3944,15 +3958,16 @@ def write_index(args: argparse.Namespace) -> int:
         print("\n".join(errs))
         return 1
     rows = [row for _, row in train_rows(tools)]
+    groups = phrasing_groups(rows)
     if args.pilot:
-        groups = phrasing_groups(rows)
         held = pilot_groups(rows, groups)
-        rows = [row for row, group in zip(rows, groups, strict=True) if group not in held]
-        print(f"left out {len(held)} of {len(set(groups))} phrasing groups, {len(groups) - len(rows)} rows")
+        print(f"left out {len(held)} of {len(set(groups))} phrasing groups, {sum(g in held for g in groups)} rows")
+        rows, groups = map(list, zip(*((r, g) for r, g in zip(rows, groups, strict=True) if g not in held), strict=True))
     index = search_index(table, rows)
+    index.threshold = threshold(index, rows, groups)
     data = search.dump(index)
     print(f"{len(index.ids)} ids, {len(index.words)} words, {len(index.names)} tool names, "
-          f"{sum(row['template_id'] in table for row in rows)} requests: {len(data)} bytes, "
+          f"{sum(row['template_id'] in table for row in rows)} requests, threshold {index.threshold}: {len(data)} bytes, "
           f"sha256 {hashlib.sha256(data).hexdigest()}")
     if args.out:
         Path(args.out).write_bytes(data)
@@ -4003,7 +4018,10 @@ def search_misses(args: argparse.Namespace) -> int:
     """Search for each covered training request with its own phrasing group and the pilot groups left out of the index,
     then for each pilot request, and count the lists with no id in right_ids."""
     tools = load_tools()
-    table, _ = template_table(tools)
+    table, errs = template_table(tools)
+    if errs:
+        print("\n".join(errs))
+        return 1
     everything = [row for _, row in train_rows(tools)]
     groups = phrasing_groups(everything)
     held = pilot_groups(everything, groups)

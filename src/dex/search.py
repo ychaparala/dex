@@ -1,4 +1,7 @@
-"""Find the templates most likely to answer a request.
+"""Find the templates most likely to answer a request, and build the prompt that lists them.
+
+The warm process loads the index once; the dex command loads this module only when there is no warm
+process, or to show the prompt.
 
 The index holds counts, not finished scores: how often each template's training requests, id and
 body use a word, and how often a tool's name in a request meant that tool. Both searches, with and
@@ -10,15 +13,15 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import re
 import zlib
+
+from dex import prompt
 
 TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Iterable, Mapping, Sequence
 
-INDEX = os.path.join(os.path.dirname(__file__), "search.json.z")
 _WORD = re.compile(r"[a-z0-9]+")
 # Settings picked on training rows only.
 _K1, _B = 2.0, 0.75
@@ -57,16 +60,25 @@ class Index:
 
     Attributes:
         ids: The template ids; the rest refers to a template by its position here.
+        values: How many values each template takes.
         words: Word -> {template: count}, with no zero counts.
         lengths: How many words each template has.
         names: What people call a tool -> {tool: how often a request saying it meant that tool}.
+        threshold: The best word score that 95% of covered training requests reach; below it, the
+            search found no good match.
     """
 
     def __init__(
-        self, ids: list[str], words: dict[str, dict[int, int]], names: dict[str, dict[str, float]]
+        self,
+        ids: list[str],
+        values: list[int],
+        words: dict[str, dict[int, int]],
+        names: dict[str, dict[str, float]],
+        threshold: float = 0.0,
     ) -> None:
         """Take the counts and work out each template's length and tool."""
-        self.ids, self.words, self.names = ids, words, names
+        self.ids, self.values, self.words, self.names = ids, values, words, names
+        self.threshold = threshold
         self.lengths = [0] * len(ids)
         for found in words.values():
             for i, n in found.items():
@@ -128,10 +140,35 @@ class Index:
         return [a + _NAME * b + _TOOL_TEXT * c for a, b, c in zip(top, shares, text, strict=True)]
 
 
+def build(
+    index: Index, request: str, context_lines: Sequence[str]
+) -> tuple[str, list[str], list[str]]:
+    """Rank the templates for a request and build the prompt that lists them.
+
+    Every path uses this one function, so a request gets the same list from each.
+
+    Returns:
+        The prompt, the listed ids, and the tools of the two best templates, to name if there is no
+        command (none when the search found no good match).
+    """
+    ids, best = index.rank(request, prompt.LISTED, tools=True)
+    values = dict(zip(index.ids, index.values, strict=True))
+    listed = [f"{tid}/{values[tid]}" for tid in ids]
+    tools = list(dict.fromkeys(tid.partition(".")[0] for tid in ids[:2]))
+    text = prompt.render(prompt.user(request, context_lines, listed), True)
+    return text, ids, tools if best >= index.threshold else []
+
+
 def dump(index: Index) -> bytes:
     """Return the index file's bytes: the same counts always give the same JSON."""
     flat = {w: [x for i in sorted(c) for x in (i, c[i])] for w, c in index.words.items() if c}
-    data = {"ids": index.ids, "words": flat, "names": index.names}
+    data = {
+        "ids": index.ids,
+        "values": index.values,
+        "words": flat,
+        "names": index.names,
+        "threshold": index.threshold,
+    }
     text = json.dumps(data, separators=(",", ":"), sort_keys=True)
     return zlib.compress(text.encode(), 9)
 
@@ -143,21 +180,26 @@ def load(path: str = "") -> Index:
         SearchError: The file is missing or isn't an index.
     """
     try:
-        with open(path or INDEX, "rb") as f:
+        with open(path or prompt.INDEX, "rb") as f:
             data = json.loads(zlib.decompress(f.read()))
         found = {
             w: dict(zip(flat[::2], flat[1::2], strict=True)) for w, flat in data["words"].items()
         }
-        ids, names = data["ids"], data["names"]
+        ids, values, names = data["ids"], data["values"], data["names"]
+        threshold = data["threshold"]
         if not (
             isinstance(ids, list)
             and all(isinstance(x, str) for x in ids)
+            and isinstance(values, list)
+            and len(values) == len(ids)
+            and all(type(n) is int and n >= 0 for n in values)
+            and type(threshold) in (int, float)
             and all(set(map(type, flat)) == {int} for flat in data["words"].values())
             and all(min(c) >= 0 and min(c.values()) > 0 for c in found.values())
             and (ids and names and all(sum(m.values()) > 0 for m in names.values()))
         ):
             raise TypeError
-        return Index(ids, found, names)
+        return Index(ids, values, found, names, threshold)
     except (
         OSError,
         zlib.error,
@@ -167,4 +209,6 @@ def load(path: str = "") -> Index:
         AttributeError,
         RecursionError,
     ) as e:
-        raise SearchError(f"dex's search index can't be read ({type(e).__name__})") from None
+        raise SearchError(
+            f"dex's search index can't be read ({type(e).__name__}); reinstall dex-cli"
+        ) from None

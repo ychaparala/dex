@@ -1,9 +1,10 @@
 """Turn a structured answer into the command line it stands for.
 
-The model answers in one of two forms::
+The model answers in one of three forms::
 
     @duckdb.parquet.head ["sales.parquet","20"]     a template id and its values, in order
     !df -h /                                        a command written out
+    ?                                               no command
 
 Code writes the line of the first form from a table of templates, quoting each value the way
 the training data does. An answer that doesn't fit the form exactly is refused: nothing is
@@ -21,6 +22,13 @@ from __future__ import annotations
 
 import json
 import re
+
+TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
+if TYPE_CHECKING:  # pragma: no cover
+    from collections.abc import Collection
+
+# Whether to accept a real template id that wasn't in the prompt's list. Run 8's pilot decides.
+ACCEPT_UNLISTED = False
 
 PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
 SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
@@ -121,28 +129,34 @@ def _check(var: dict[str, str], value: object) -> str:
     return value
 
 
-def render(text: str, table: Table, *, truncated: bool = False) -> tuple[str | None, str]:
+def render(
+    text: str, table: Table, *, truncated: bool = False, listed: Collection[str] | None = None
+) -> tuple[str | None, str]:
     """Read a tagged answer.
 
     Args:
         text: The model's raw text.
         table: The templates the model was trained on.
         truncated: Whether generation stopped at the token limit.
+        listed: The ids the prompt listed; None when it had no list.
 
     Returns:
         The template's id and the line written from it, or None and the text after ``!``: one
         readable line, but still to be checked by :func:`dex.parse.parse` like any free text.
 
     Raises:
-        RefusedError: The answer was cut off, has no tag, or doesn't fit its form exactly.
+        RefusedError: The answer is ``?``, was cut off, has no tag, names a template that wasn't
+            listed, or doesn't fit its form exactly.
     """
     if truncated:
         raise RefusedError("the answer was cut off")
     text = text.rstrip(" \n")
     if _UNREADABLE.search(text):
         raise RefusedError("the answer isn't one line of readable text")
+    if text == "?":
+        raise RefusedError("the model has no command for this")
     if not text.startswith(("@", "!")):
-        raise RefusedError("the answer has no @ or ! tag")
+        raise RefusedError("the answer has no @ or ! tag and isn't ? alone")
     if text.startswith("!"):
         if not text[1:].strip():
             raise RefusedError("the answer holds no command")
@@ -150,6 +164,8 @@ def render(text: str, table: Table, *, truncated: bool = False) -> tuple[str | N
     template_id, _, rest = text[1:].partition(" ")
     if template_id not in table:
         raise RefusedError("the template id is unknown")
+    if listed is not None and template_id not in listed and not ACCEPT_UNLISTED:
+        raise RefusedError("the template id wasn't listed")
     try:
         values = json.loads(rest)
     except (ValueError, RecursionError):
