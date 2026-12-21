@@ -46,6 +46,7 @@ dex = "dex.cli:main"
 Homepage = "https://github.com/ychaparala/dex"
 Documentation = "https://github.com/ychaparala/dex/tree/main/docs"
 Issues = "https://github.com/ychaparala/dex/issues"
+Changelog = "https://github.com/ychaparala/dex/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
