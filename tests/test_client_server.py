@@ -197,7 +197,7 @@ from dex.server import serve
 class E:
     def complete(self, prompt, max_tokens, stop):
         return "started", False
-serve(E(), Path(sys.argv[1]), 30)
+serve(E(), Path(sys.argv[1]), 30, int(sys.argv[-1]))
 """
 
 
@@ -490,15 +490,12 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     served: list[tuple[Path, float]] = []
 
     def make(path: str, threads: int, http_socket: str) -> FakeEngine:
-        lock_path = Path(http_socket).with_suffix(".lock")
-        with lock_path.open() as lock, pytest.raises(BlockingIOError):
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         assert not Path(http_socket).exists()
         made.append((path, threads, http_socket))
         return FakeEngine()
 
     monkeypatch.setattr(server, "LlamaEngine", make)
-    monkeypatch.setattr(server, "serve", lambda e, p, idle: served.append((p, idle)))
+    monkeypatch.setattr(server, "serve", lambda e, p, idle, fd: served.append((p, idle)))
     sock = short_dir / "m.sock"
     with socket.socket(socket.AF_UNIX) as stale:
         stale.bind(str(sock.with_suffix(".http.sock")))
@@ -625,3 +622,116 @@ def test_update_idle(running: Running, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_invalid_idle(running: Running, idle: object) -> None:
     with pytest.raises(client.ServerError, match="invalid idle timeout"):
         client.call(str(running.path), {"prompt": "P", "idle": idle}, None)
+
+
+def test_interrupted_start_and_retry(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+    import time
+
+    path = short_dir / "retry.sock"
+    loaded = short_dir / "loaded"
+    resume = short_dir / "resume"
+    code = """
+import os, sys, time
+from pathlib import Path
+from dex import server
+def load(*args):
+    with open(sys.argv[1], 'a') as f:
+        print(os.getpid(), file=f)
+    while not Path(sys.argv[2]).exists():
+        time.sleep(.01)
+    return object()
+server.LlamaEngine = load
+sys.exit(server.main(sys.argv[3:]))
+"""
+    command = [
+        sys.executable,
+        "-c",
+        code,
+        str(loaded),
+        str(resume),
+        *client.server_command(str(path), "fake", "1", 1)[4:],
+    ]
+    children: list[subprocess.Popen[bytes]] = []
+    popen = subprocess.Popen
+
+    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
+        children.append(popen(*args, **kwargs))
+        return children[-1]
+
+    def interrupt(_: float) -> None:
+        if loaded.exists():
+            raise KeyboardInterrupt
+        threading.Event().wait(0.01)
+
+    monkeypatch.setattr(subprocess, "Popen", spawn)
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(time, "sleep", interrupt)
+            with pytest.raises(KeyboardInterrupt):
+                client.start(str(path), command)
+        timer = threading.Timer(0.3, resume.touch)
+        timer.start()
+        client.start(str(path), command)
+        timer.join()
+        assert len(children) == 1
+        assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
+        for child in children:
+            child.wait(3)
+        assert not path.exists()
+    finally:
+        for child in children:
+            child.kill()
+            child.wait()
+
+
+def test_recover_deleted_sockets(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    path = short_dir / "lost.sock"
+    code = """
+import sys, socket
+from dex import server
+def load(model, threads, http):
+    sock = socket.socket(socket.AF_UNIX)
+    sock.bind(http)
+    return sock
+server.LlamaEngine = load
+sys.exit(server.main(sys.argv[1:]))
+"""
+    command = [sys.executable, "-c", code, *client.server_command(str(path), "fake", "1", 1)[4:]]
+    monkeypatch.setattr(client, "START_TIMEOUT", 3)
+    with subprocess.Popen(command) as old:
+        try:
+            for _ in range(300):
+                if path.exists():
+                    break
+                threading.Event().wait(0.01)
+            path.unlink()
+            path.with_suffix(".http.sock").unlink()
+            client.start(str(path), command)
+            assert old.wait(3) == 0
+            assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
+        finally:
+            old.kill()
+
+
+def test_late_server_preserves_winner(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    path = short_dir / "winner.sock"
+    popen = subprocess.Popen
+    children: list[subprocess.Popen[bytes]] = []
+
+    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
+        Running(FakeEngine("winner"), path)
+        children.append(popen(*args, **kwargs))
+        return children[-1]
+
+    monkeypatch.setattr(subprocess, "Popen", spawn)
+    try:
+        client.start(str(path), [sys.executable, "-c", START, str(path)])
+        assert children[0].returncode == 0
+        assert client.call(str(path), {"prompt": "P"}, None)["text"] == "winner"
+    finally:
+        client.call(str(path), {"op": "stop"}, None)

@@ -252,8 +252,11 @@ def start(path: str, command: Sequence[str]) -> None:
                 out.truncate(0)
             import subprocess  # nosec B404  # only when starting the process
 
+            os.ftruncate(lock, 0)
             proc = subprocess.Popen(  # nosec B603  # our own interpreter and module
-                list(command),
+                [*command, "--start-fd", str(lock)],
+                # If the client is interrupted, keep retries behind this child until publication.
+                pass_fds=(lock,),
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=out,
@@ -262,9 +265,12 @@ def start(path: str, command: Sequence[str]) -> None:
             )
         deadline = time.monotonic() + START_TIMEOUT
         while time.monotonic() < deadline:
-            if os.path.exists(path) and _alive(path):
+            # Wait for our child to publish or exit, even if a different server answers.
+            if os.fstat(lock).st_size and _alive(path):
                 return
-            if proc.poll() is not None:
+            if (status := proc.poll()) is not None:
+                if status == 0 and _alive(path):
+                    return
                 tail = _log_tail(log)
                 raise ServerError(f"the model process exited ({tail or 'no output'}; log: {log})")
             time.sleep(0.02)
