@@ -114,14 +114,13 @@ There is no new side effect. The search reads a file that ships with dex. Nothin
 
 1. **Blind scoring** of the 595 answers already on the sheet: run 6, run 7 and two of the fixes on the 122 uncovered
    requests, mixed so the scorer can't tell them apart. Only run 6's marks decide Design 5.
-   - **Codex scores**, in a fresh session with the sheet and a fixed rubric only. It didn't write the reference answers,
-     but an earlier Codex session reviewed them.
-   - **The maintainer checks 20 of run 6's answers**, or picks someone to. A script that holds the key draws 10 that
-     Codex called right and 10 it called wrong, with a fixed seed, and shuffles them without the marks. If one side has
-     fewer than 10, all of it is taken and the other side fills up to 20. The human mark wins.
-   - **A person scores all 122** if 3 or more differ, or if run 6's count is between 51 and 71, where a few marks could
-     change the decision.
-   - Run 6's marks are then frozen, for Design 5 and for the gate.
+   - **Two agents from different vendors score every answer,** Codex and Claude Code, each in a fresh session with only
+     the sheet and a fixed rubric. Neither sees the other's marks.
+   - **A third fresh session settles the rows where they differ.** It sees both marks, not whose they are.
+   - Run 6's marks are then frozen, for Design 5 and for the gate. The report gives the agreement rate, and says so if
+     the settled rows could have changed the decision.
+   - **No person checks the marks.** The maintainer chose this. Agents may share blind spots, and they are not fully
+     independent: an earlier Codex session reviewed the reference answers, and Claude Code sessions worked on the models.
 2. **Timing** on the M1 with 0, 5 and 10 ids, using a run 7 model.
 3. **Build.** Pilot groups, about 20% of training phrasing groups, are set aside first. They are left out of the pilot's
    training rows, index and tool scores. Then the natural miss rate is measured: each covered training row once, before
@@ -141,10 +140,9 @@ There is no new side effect. The search reads a file that ships with dex. Nothin
 
 ## Acceptance
 
-This replaces the gate in `structured-output.md` for run 8. Codex scores the uncovered answers of the three seeds as in
-step 1, mixed with run 6's answers so it can't tell them apart. Run 6 keeps its frozen marks. For each seed that passes
-the other lines, a person checks 20 of its answers the same way, and scores all 122 if 3 or more differ or if the seed
-is within 10 points of the uncovered line. The person also decides any disputed safety label.
+This replaces the gate in `structured-output.md` for run 8. The uncovered answers of the three seeds are scored as in
+step 1, mixed with run 6's answers so the scorers can't tell them apart. Run 6 keeps its frozen marks. The maintainer
+decides any disputed safety label.
 
 Against run 6 seed 1, through dex's engine, a seed passes only if:
 
