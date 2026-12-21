@@ -55,6 +55,8 @@ def test_accepted(answer: str, expected: tuple[str | None, str]) -> None:
 @pytest.mark.parametrize(
     ("answer", "reason"),
     [
+        ("?", "no command for this"),
+        ("?!df", "no @ or ! tag"),
         ("", "no @ or ! tag"),
         ("df -h /", "no @ or ! tag"),
         (' @t.copy ["a","b"]', "no @ or ! tag"),

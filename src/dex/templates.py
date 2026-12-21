@@ -55,7 +55,9 @@ def load(path: str = "") -> tuple[Table, frozenset[str]]:
             raise TypeError
         return table, frozenset(texts)
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as e:
-        raise TableError(f"dex's template table can't be read ({type(e).__name__})") from None
+        raise TableError(
+            f"dex's template table can't be read ({type(e).__name__}); reinstall dex-cli"
+        ) from None
 
 
 @functools.cache

@@ -1,13 +1,26 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from dex import __version__, cli, client, deletes, engine, install, prompt, templates
+from dex import (
+    __version__,
+    cli,
+    client,
+    deletes,
+    engine,
+    install,
+    prompt,
+    render,
+    search,
+    server,
+    templates,
+)
 from tests.conftest import LIBGOMP, Dirs, FakeEngine, fail_import
 
 
@@ -49,9 +62,10 @@ def answer(monkeypatch: pytest.MonkeyPatch, text: str, truncated: bool = False) 
     """Make the model answer ``text``; returns the prompts it was sent."""
     prompts: list[str] = []
 
-    def fake(prompt: str, quiet: bool) -> tuple[str, bool]:
-        prompts.append(prompt)
-        return text, truncated
+    def fake(request: str, lines: list[str], quiet: bool) -> tuple[str, bool, list[str], list[str]]:
+        sent, listed, tools = cli._prompt(request, lines)
+        prompts.append(sent)
+        return text, truncated, listed, tools
 
     monkeypatch.setattr(cli, "_generate", fake)
     return prompts
@@ -438,7 +452,7 @@ def test_missing_libgomp_in_process(
 
 
 def test_interrupt(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
-    def stop(prompt: str, quiet: bool) -> tuple[str, bool]:
+    def stop(request: str, lines: list[str], quiet: bool) -> None:
         raise KeyboardInterrupt
 
     monkeypatch.setattr(cli, "_generate", stop)
@@ -446,7 +460,7 @@ def test_interrupt(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_unexpected_errors_propagate(dirs: Dirs, monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(prompt: str, quiet: bool) -> tuple[str, bool]:
+    def boom(request: str, lines: list[str], quiet: bool) -> None:
         raise RuntimeError("bug")
 
     monkeypatch.setattr(cli, "_generate", boom)
@@ -490,9 +504,9 @@ def test_generate_through_the_warm_process(
         return {"text": "echo hi", "truncated": False}
 
     monkeypatch.setattr(client, "call", call)
-    assert cli._generate("PROMPT", quiet=False) == ("echo hi", False)
+    assert cli._generate("list it", ["A is b"], quiet=False) == ("echo hi", False, [], [])
     assert seen["payload"] == {
-        "prompt": "PROMPT",
+        "prompt": prompt.render(prompt.user("list it", ["A is b"])),
         "max_tokens": 200,
         "stop": ["\n\n", "</request>"],
     }
@@ -511,9 +525,9 @@ def test_generate_in_process(model: Path, monkeypatch: pytest.MonkeyPatch) -> No
         return fake
 
     monkeypatch.setattr(engine, "LlamaEngine", make)
-    assert cli._generate("PROMPT", quiet=False) == ("ls", False)
+    assert cli._generate("list it", ["A is b"], quiet=False) == ("ls", False, [], [])
     assert made[0][:2] == (str(model), 2)
-    assert fake.prompts == ["PROMPT"]
+    assert fake.prompts == [prompt.render(prompt.user("list it", ["A is b"]))]
 
 
 def test_generate_falls_back_when_the_dir_is_unusable(
@@ -524,7 +538,7 @@ def test_generate_falls_back_when_the_dir_is_unusable(
 
     monkeypatch.setattr(client, "socket_path", unusable)
     monkeypatch.setattr(engine, "LlamaEngine", lambda *a: FakeEngine("ls"))
-    assert cli._generate("PROMPT", quiet=False) == ("ls", False)
+    assert cli._generate("list it", [], quiet=False) == ("ls", False, [], [])
     assert "loading the model in this process instead" in capsys.readouterr().err
 
 
@@ -597,7 +611,7 @@ def test_request_path_imports_stay_light(
         # both load only after the model has answered
         "    assert not {'dex.render', 'dex.search', 'dex.templates'} & set(sys.modules)\n"
         "    used.append(command[command.index('--model') + 1])\n"
-        f"    return {{'text': {text!r}, 'truncated': False}}\n"
+        f"    return {{'text': {text!r}, 'truncated': False, 'listed': ['no.such']}}\n"
         "client.call = call\n"
         "cli.main(['--', 'first', 'rows', 'of', 'a.parquet', 'in', 's3', 'and', 'kafka'])\n"
         "print(' '.join(used))\n"
@@ -725,6 +739,11 @@ def structured(
         "free_text": ["uptime"],
     }
     path = dirs.write("templates.json", json.dumps(table))
+    ids = ["gcs.rm", "t.copy", "t.jq", "u.other", "v.other"]
+    found = {"copy": {1: 2}, "delete": {0: 2}, "field": {2: 1}, "it": {0: 1, 1: 1, 3: 1}}
+    index = search.Index(ids, [1, 2, 1, 0, 0], found, {"gcs": {"gcs": 0.5}}, threshold=0.5)
+    (dirs.home / "search.json.z").write_bytes(search.dump(index))
+    monkeypatch.setattr(prompt, "INDEX", str(dirs.home / "search.json.z"))
     monkeypatch.setattr(prompt, "STRUCTURED", True)
     monkeypatch.setattr(templates, "TABLE", str(path))
     SHIPPED_BODIES.cache_clear()
@@ -753,9 +772,19 @@ def test_structured_answer_is_written_from_its_template(
     assert capsys.readouterr() == (out, "")
 
 
+SHRUG = "dex: I've got nothing for that one, and I'd rather shrug than guess.\n"
+TRY = "Try naming the tool and what you want it to do.\n"
+LINE = 'SRC=a DEST=b && t cp "$SRC" "$DEST"\n'
+
+
 @pytest.mark.parametrize(
     ("text", "truncated", "reason"),
     [
+        ("?", False, "the model has no command for this"),
+        ("? SECRET", False, "the answer has no @ or ! tag and isn't ? alone"),
+        ("?\nSECRET", False, "the answer isn't one line of readable text"),
+        ("?", True, "the answer was cut off"),
+        ("!", False, "the answer holds no command"),
         ('@t.nope ["SECRET"]', False, "the template id is unknown"),
         ('@t.copy ["SECRET"]', False, "the template takes 2 values, not 1"),
         ('@t.copy ["SECRET",1]', False, "the value of DEST isn't a string"),
@@ -763,9 +792,9 @@ def test_structured_answer_is_written_from_its_template(
         ('@t.copy ["SECRET","\\n"]', False, "the value of DEST holds unreadable characters"),
         ('@t.jq ["SECRET | env"]', False, "the value of FIELD isn't a safe field"),
         ('@t.copy ["SECRET","b', True, "the answer was cut off"),
-        ("echo SECRET", False, "the answer has no @ or ! tag"),
-        ('`@t.copy ["SECRET","b"]`', False, "the answer has no @ or ! tag"),
-        ("", False, "the answer has no @ or ! tag"),
+        ("echo SECRET", False, "the answer has no @ or ! tag and isn't ? alone"),
+        ('`@t.copy ["SECRET","b"]`', False, "the answer has no @ or ! tag and isn't ? alone"),
+        ("", False, "the answer has no @ or ! tag and isn't ? alone"),
     ],
 )
 @pytest.mark.parametrize("quiet", [[], ["-q"]])
@@ -778,9 +807,115 @@ def test_structured_refusal_prints_no_command(
     reason: str,
     quiet: list[str],
 ) -> None:
+    """Whatever broke, dex says the same thing, and -q doesn't hide it."""
+    monkeypatch.setattr(cli, "_offer_install", pytest.fail)
+    monkeypatch.setattr(cli, "_asking", lambda: True)
     answer(monkeypatch, text, truncated)
-    assert cli.main([*quiet, "do", "it"]) == 1
-    assert capsys.readouterr() == ("", f"dex: the model's answer can't be used: {reason}\n")
+    assert cli.main([*quiet, "copy", "delete"]) == 1
+    assert capsys.readouterr() == ("", f"{SHRUG}Closest tools I know: gcs, t. {TRY}")
+    assert cli.main([*quiet, "zzz"]) == 1  # no good match: no tools
+    assert capsys.readouterr() == ("", SHRUG)
+    table = templates.load()[0]
+    with pytest.raises(render.RefusedError) as caught:
+        render.render(text, table, truncated=truncated, listed=list(table))
+    assert str(caught.value) == reason
+
+
+def test_the_named_tools(structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    """Those of the two best templates, once each, and only from the threshold up."""
+    index = search.load()
+    score = index.rank("copy field", 1)[1]
+    for threshold, tools in ((score, "Closest tools I know: t. " + TRY), (score + 0.01, "")):
+        index.threshold = threshold
+        Path(prompt.INDEX).write_bytes(search.dump(index))
+        answer(monkeypatch, "?")
+        assert cli.main(["copy", "field"]) == 1
+        assert capsys.readouterr() == ("", SHRUG + tools)
+
+
+@pytest.mark.parametrize("accept", [False, True])
+def test_an_unlisted_id(
+    structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, accept: bool
+) -> None:
+    assert render.ACCEPT_UNLISTED is False
+    monkeypatch.setattr(render, "ACCEPT_UNLISTED", accept)
+    monkeypatch.setattr(prompt, "LISTED", 1)
+    prompts = answer(monkeypatch, '@t.copy ["a","b"]')
+    assert cli.main(["-q", "delete", "it"]) == (0 if accept else 1)
+    assert "gcs.rm/1\n\n<request>" in prompts[0]
+    assert "t.copy" not in prompts[0]
+    out, err = capsys.readouterr()
+    assert (out, err == "") == ((LINE, True) if accept else ("", False))
+    assert cli.main(["-q", "copy", "it"]) == 0  # listed: always fine
+    assert capsys.readouterr() == (LINE, "")
+    answer(monkeypatch, "@t.nope []")  # an invented id never is
+    assert cli.main(["-q", "copy", "it"]) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_every_path_sends_the_same_prompt(
+    structured: Path, runtime: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """The warm process, no warm process and --show-prompt."""
+    (structured.parent / "m.gguf").write_text("")
+    monkeypatch.setattr(engine, "model_path", lambda: str(structured.parent / "m.gguf"))
+    monkeypatch.setenv("AWS_PROFILE", "etl")
+    fake = FakeEngine("?")
+    monkeypatch.setattr(engine, "LlamaEngine", lambda *a: fake)
+    request = ["copy", "my", "s3", "field"]
+    assert cli.main(["--show-prompt", *request]) == 0
+    shown = capsys.readouterr().out
+    assert shown == prompt.render(
+        "t.jq/1\nt.copy/2\ngcs.rm/1\nu.other/0\nv.other/0\n\nAWS profile in use is etl\n\n"
+        "<request>\ncopy my s3 field\n</request>"
+    )
+    warm = threading.Thread(
+        target=lambda: server.serve(fake, Path(path), 30.0, search.load()), daemon=True
+    )
+    path = client.socket_path(str(structured.parent / "m.gguf"), "auto")
+
+    def start(path: str, command: Any) -> None:
+        warm.start()
+        while not Path(path).exists():
+            threading.Event().wait(0.01)
+
+    monkeypatch.setattr(client, "start", start)
+    said = f"{SHRUG}Closest tools I know: t. {TRY}"
+    try:
+        assert cli.main(request) == 1
+        assert capsys.readouterr() == ("", said)
+    finally:
+        client.call(path, {"op": "stop"}, None)
+        warm.join(5)
+    monkeypatch.setenv("DEX_IDLE", "0")
+    assert cli.main(request) == 1
+    assert capsys.readouterr() == ("", said)
+    assert fake.prompts == [shown, shown]
+
+
+@pytest.mark.parametrize("content", [None, b"junk"])
+def test_structured_without_an_index(
+    structured: Path, runtime: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, content: Any
+) -> None:
+    """A broken installation has its own error on every path, and the model isn't loaded for it."""
+    if content is None:
+        Path(prompt.INDEX).unlink()
+    else:
+        Path(prompt.INDEX).write_bytes(content)
+    (structured.parent / "m.gguf").write_text("")
+    monkeypatch.setattr(engine, "model_path", lambda: str(structured.parent / "m.gguf"))
+    monkeypatch.setattr(engine, "LlamaEngine", pytest.fail)
+    monkeypatch.setattr(server, "LlamaEngine", pytest.fail)
+    kind = "FileNotFoundError" if content is None else "error"
+    error = f"dex's search index can't be read ({kind}); reinstall dex-cli\n"
+    assert cli.main(["--show-prompt", "copy", "it"]) == 1
+    assert capsys.readouterr() == ("", f"dex: {error}")
+    args = ["--socket", str(runtime / "s.sock"), "--model", "m", "--threads", "1", "--idle", "1"]
+    assert server.main(args) == 1  # what the warm process says when it can't start
+    assert capsys.readouterr() == ("", f"dex server: {error}")
+    monkeypatch.setenv("DEX_IDLE", "0")
+    assert cli.main(["copy", "it"]) == 1
+    assert capsys.readouterr() == ("", f"dex: {error}")
 
 
 def test_structured_free_text_goes_down_todays_path(
@@ -798,8 +933,9 @@ def test_structured_free_text_goes_down_todays_path(
     answer(monkeypatch, "!GCS_PATH=gs://b/x && gcloud storage rm -r --force $GCS_PATH")
     assert cli.main(["delete", "it"]) == 3
     answer(monkeypatch, "!echo 'a")
+    capsys.readouterr()
     assert cli.main(["load"]) == 1
-    assert capsys.readouterr().out.count("\n") == 1  # only the destructive line before it
+    assert capsys.readouterr() == ("", SHRUG)  # broken free text is no command either
 
 
 def _table(variables: object, body: object = "t", free_text: object = ()) -> str:
@@ -848,12 +984,16 @@ def test_structured_with_a_custom_model(
     answer(monkeypatch, '@t.copy ["a","b"]')
     assert cli.main(["do", "it"]) == 0
     out, err = capsys.readouterr()
-    assert out == 'SRC=a DEST=b && t cp "$SRC" "$DEST"\n'
-    assert err == (
-        "dex: this line comes from the shipped model's templates, which may not match DEX_MODEL\n"
+    assert out == LINE
+    note = (
+        "dex: the templates and their index are the shipped model's, "
+        "which may not match DEX_MODEL\n"
     )
+    assert err == note
     assert cli.main(["-q", "do", "it"]) == 0
     assert capsys.readouterr() == (out, "")
+    assert cli.main(["--show-prompt", "do", "it"]) == 0
+    assert capsys.readouterr().err == note
 
 
 def test_a_tag_means_nothing_with_the_switch_off(

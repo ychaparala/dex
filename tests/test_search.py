@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -123,6 +124,26 @@ def test_left_out_ranks_as_if_the_rows_were_never_there() -> None:
     assert search.dump(index) == before
 
 
+GOOD = {
+    "ids": ["a.b"],
+    "values": [0],
+    "threshold": 1.5,
+    "words": {"a": [0, 1]},
+    "names": {"a": {"a": 1}},
+}
+BAD_FIELDS: dict[str, tuple[object, ...]] = {
+    "values": ([], [0, 0], [-1], [True], ["1"], {"0": 1}, 1),
+    "threshold": ("1", True, [], {}),
+}
+
+
+def test_the_smallest_good_index_loads(tmp_path: Path) -> None:
+    """So each bad one below fails for its own fault."""
+    (tmp_path / "index").write_bytes(zlib.compress(json.dumps(GOOD).encode()))
+    index = search.load(str(tmp_path / "index"))
+    assert (index.values, index.threshold) == ([0], 1.5)
+
+
 @pytest.mark.parametrize(
     "data",
     [
@@ -130,17 +151,38 @@ def test_left_out_ranks_as_if_the_rows_were_never_there() -> None:
         b"not compressed",
         zlib.compress(b"not json"),
         zlib.compress(b"[]"),
-        zlib.compress(b'{"ids":[],"words":{},"names":{}}'),
-        zlib.compress(b'{"ids":[1],"words":{},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[7,1]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,"x"]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{},"names":{"a":{}}}'),
-        zlib.compress(b'{"ids":"ab","words":{},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[-1,1]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,0]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,1.5]},"names":{"a":{"a":1}}}'),
-        zlib.compress(b'{"ids":["a.b"],"words":{"a":{}},"names":{"a":{"a":1}}}'),
+        *(
+            zlib.compress(json.dumps({**GOOD, key: bad}).encode() if bad is not None else b"{}")
+            for key, values in BAD_FIELDS.items()
+            for bad in values
+        ),
+        zlib.compress(b'{"ids":[],"values":[],"threshold":1,"words":{},"names":{}}'),
+        zlib.compress(b'{"ids":[1],"values":[0],"threshold":1,"words":{},"names":{"a":{"a":1}}}'),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[0]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[7,1]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[0,"x"]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{},"names":{"a":{}}}'),
+        zlib.compress(
+            b'{"ids":"ab","values":[0,0],"threshold":1,"words":{},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[-1,1]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[0,0]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":[0,1.5]},"names":{"a":{"a":1}}}'
+        ),
+        zlib.compress(
+            b'{"ids":["a.b"],"values":[0],"threshold":1,"words":{"a":{}},"names":{"a":{"a":1}}}'
+        ),
     ],
 )
 def test_a_missing_or_broken_index_is_a_clear_error(tmp_path: Path, data: bytes | None) -> None:
@@ -160,6 +202,14 @@ def test_search_brings_no_slow_import() -> None:
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert "dex.search" in out.stdout.split()
     assert not set(slow) & set(out.stdout.split())
+
+
+def test_the_threshold_is_the_score_95_percent_reach(monkeypatch: pytest.MonkeyPatch) -> None:
+    index = nl2sh.search_index(TABLE, ROWS)
+    rows = [row("kcat.list", str(k)) for k in range(40)] + [row("shell-utils.uptime", "-1")]
+    monkeypatch.setattr(index, "rank", lambda text, n: ([], float(text) + 0.129))
+    groups = [(r["template_id"], k) for k, r in enumerate(rows)]
+    assert nl2sh.threshold(index, rows, groups) == 2.12  # 38 of 40; the free-text row is no part
 
 
 def test_phrasing_groups_join_an_intent_and_near_duplicates() -> None:
@@ -262,7 +312,19 @@ def test_index_and_misses_commands(
     for pilot in (False, True):
         assert nl2sh.write_index(argparse.Namespace(out=str(out), pilot=pilot)) == 0
         kept = [r for r, g in zip(ROWS, groups, strict=True) if not (pilot and g in held)]
-        assert out.read_bytes() == search.dump(nl2sh.search_index(TABLE, kept))
+        index = nl2sh.search_index(TABLE, kept)
+        assert index.values == [len(TABLE[tid][0]) for tid in index.ids]
+        kept_groups = [g for g in groups if not (pilot and g in held)]
+        # each covered request's best score with its group's rows gone; under 20 rows, the lowest
+        lowest = min(
+            nl2sh.search_index(
+                TABLE, [r for r, h in zip(kept, kept_groups, strict=True) if h != g]
+            ).rank(row["text"], 1)[1]
+            for row, g in zip(kept, kept_groups, strict=True)
+            if g[0] in TABLE
+        )
+        index.threshold = math.floor(lowest * 100) / 100
+        assert out.read_bytes() == search.dump(index)
 
     assert nl2sh.search_misses(argparse.Namespace(out=str(tmp_path / "misses"))) == 0
     records = [json.loads(line) for line in (tmp_path / "misses").read_text().splitlines()]
@@ -280,3 +342,5 @@ def test_index_and_misses_commands(
 
     monkeypatch.setattr(nl2sh, "template_table", lambda tools: (TABLE, ["a bad table"]))
     assert nl2sh.write_index(argparse.Namespace(out=None, pilot=False)) == 1
+    assert nl2sh.search_misses(argparse.Namespace(out=None)) == 1
+    assert capsys.readouterr().out.endswith("a bad table\na bad table\n")
