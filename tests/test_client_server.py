@@ -31,7 +31,7 @@ class Running:
     def __init__(self, engine: Any, path: Path, index: search.Index | None = None) -> None:
         self.path = path
         self.thread = threading.Thread(
-            target=server.serve, args=(engine, path, 30.0, None, index), daemon=True
+            target=server.serve, args=(engine, path, 30.0, index), daemon=True
         )
         self.thread.start()
         for _ in range(500):
@@ -261,7 +261,7 @@ from dex.server import serve
 class E:
     def complete(self, prompt, max_tokens, stop):
         return "started", False
-serve(E(), Path(sys.argv[1]), 30, int(sys.argv[-1]))
+serve(E(), Path(sys.argv[1]), 30)
 """
 
 
@@ -575,9 +575,7 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         return FakeEngine()
 
     monkeypatch.setattr(server, "LlamaEngine", make)
-    monkeypatch.setattr(
-        server, "serve", lambda e, p, idle, fd, index: served.append((p, idle, index))
-    )
+    monkeypatch.setattr(server, "serve", lambda e, p, idle, index: served.append((p, idle, index)))
     loaded: list[bool] = []
 
     def load() -> search.Index:
@@ -702,13 +700,17 @@ def test_server_ignores_cwd(short_dir: Path, monkeypatch: pytest.MonkeyPatch) ->
     assert "--socket" in result.stdout
 
 
-def test_update_idle(running: Running, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("structured", [False, True])
+def test_update_idle(short_dir: Path, monkeypatch: pytest.MonkeyPatch, structured: bool) -> None:
     from dex import cli, engine
 
+    monkeypatch.setattr(prompt, "STRUCTURED", structured)
+    running = Running(FakeEngine("echo hi"), short_dir / "s.sock", INDEX if structured else None)
     monkeypatch.setattr(engine, "model_path", lambda: "model")
     monkeypatch.setattr(client, "socket_path", lambda model, threads: str(running.path))
     monkeypatch.setenv("DEX_IDLE", "0.002")
-    assert cli._generate("P", [], True) == ("echo hi", False, [], [])
+    listed, tools = (["a.x", "b.y"], ["a", "b"]) if structured else ([], [])
+    assert cli._generate("copy it", [], True) == ("echo hi", False, listed, tools)
     running.thread.join(10)
     assert not running.thread.is_alive()
 
@@ -719,114 +721,206 @@ def test_invalid_idle(running: Running, idle: object) -> None:
         client.call(str(running.path), {"prompt": "P", "idle": idle}, None)
 
 
-def test_interrupted_start_and_retry(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+# The real server around a fake engine. While the model file is missing, the load is stuck
+# the way a load inside C code is: SIGTERM does nothing.
+FAKE_SERVER = """
+import os, signal, socket, sys, time
+from dex import server
+class Engine:
+    def __init__(self, model, threads, http):
+        self.http = socket.socket(socket.AF_UNIX)
+        self.http.bind(http)
+        if not os.path.exists(model):
+            handler = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            open(model + '.loading', 'w').close()
+            while not os.path.exists(model):
+                time.sleep(.01)
+            signal.signal(signal.SIGTERM, handler)
+    def complete(self, prompt, max_tokens, stop):
+        return str(os.getpid()), False
+server.LlamaEngine = Engine
+sys.exit(server.main())
+"""
+
+
+def _fake_server(path: Path, model: str = "/dev/null") -> list[str]:
+    return [sys.executable, "-c", FAKE_SERVER, *client.server_command(str(path), model, "1", 1)[4:]]
+
+
+@pytest.fixture
+def children(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Any]]:
+    """Every process started through subprocess.Popen; killed after the test."""
     import subprocess
+
+    started: list[Any] = []
+
+    class Recorded(subprocess.Popen):  # type: ignore[type-arg]
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            started.append(self)
+
+    monkeypatch.setattr(subprocess, "Popen", Recorded)
+    yield started
+    for child in started:
+        child.kill()
+        child.wait()
+
+
+def _interrupt_when(
+    monkeypatch: pytest.MonkeyPatch, ready: Path, error: type[BaseException]
+) -> None:
+    """Raise ``error`` in the client's wait loop once ``ready`` exists."""
     import time
 
-    path = short_dir / "retry.sock"
-    loaded = short_dir / "loaded"
-    resume = short_dir / "resume"
-    code = """
-import os, sys, time
-from pathlib import Path
-from dex import server
-def load(*args):
-    with open(sys.argv[1], 'a') as f:
-        print(os.getpid(), file=f)
-    while not Path(sys.argv[2]).exists():
-        time.sleep(.01)
-    return object()
-server.LlamaEngine = load
-sys.exit(server.main(sys.argv[3:]))
-"""
-    command = [
-        sys.executable,
-        "-c",
-        code,
-        str(loaded),
-        str(resume),
-        *client.server_command(str(path), "fake", "1", 1)[4:],
-    ]
-    children: list[subprocess.Popen[bytes]] = []
+    def sleep(seconds: float) -> None:
+        if ready.exists():
+            raise error
+        time.sleep(seconds)
+
+    fake = SimpleNamespace(monotonic=time.monotonic, sleep=sleep)
+    monkeypatch.setattr(client, "time", fake)
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt, SystemExit])
+def test_interrupted_start_leaves_no_child(
+    short_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    children: list[Any],
+    error: type[BaseException],
+) -> None:
+    model = short_dir / "m.gguf"
+    path = short_dir / "s.sock"
+    _interrupt_when(monkeypatch, short_dir / "m.gguf.loading", error)
+    with pytest.raises(error):
+        client.start(str(path), _fake_server(path, str(model)))
+    assert [c.returncode is not None for c in children] == [True]
+
+
+def test_interrupt_while_spawning_leaves_no_child(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, children: list[Any]
+) -> None:
+    import signal
+    import subprocess
+
     popen = subprocess.Popen
 
-    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
-        children.append(popen(*args, **kwargs))
-        return children[-1]
+    def spawn(*args: Any, **kwargs: Any) -> Any:
+        child = popen(*args, **kwargs)
+        os.kill(os.getpid(), signal.SIGINT)
+        return child
 
-    def interrupt(_: float) -> None:
-        if loaded.exists():
+    monkeypatch.setattr(subprocess, "Popen", spawn)
+    path = short_dir / "s.sock"
+    with pytest.raises(KeyboardInterrupt):
+        client.start(str(path), _fake_server(path, str(short_dir / "m.gguf")))
+    assert [c.returncode is not None for c in children] == [True]
+    assert signal.SIGINT not in signal.pthread_sigmask(signal.SIG_BLOCK, [])
+
+
+def test_second_interrupt_leaves_no_child(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, children: list[Any]
+) -> None:
+    import subprocess
+
+    wait = subprocess.Popen.wait
+
+    def interrupted(self: Any, timeout: float | None = None) -> int:
+        if timeout is not None:
             raise KeyboardInterrupt
-        threading.Event().wait(0.01)
+        return wait(self)
 
-    monkeypatch.setattr(subprocess, "Popen", spawn)
-    try:
-        with monkeypatch.context() as m:
-            m.setattr(time, "sleep", interrupt)
-            with pytest.raises(KeyboardInterrupt):
-                client.start(str(path), command)
-        timer = threading.Timer(0.3, resume.touch)
-        timer.start()
-        client.start(str(path), command)
-        timer.join()
-        assert len(children) == 1
-        assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
-        for child in children:
-            child.wait(3)
-        assert not path.exists()
-    finally:
-        for child in children:
-            child.kill()
-            child.wait()
+    monkeypatch.setattr(subprocess.Popen, "wait", interrupted)
+    _interrupt_when(monkeypatch, short_dir / "m.gguf.loading", KeyboardInterrupt)
+    path = short_dir / "s.sock"
+    with pytest.raises(KeyboardInterrupt):
+        client.start(str(path), _fake_server(path, str(short_dir / "m.gguf")))
+    assert [c.returncode is not None for c in children] == [True]
 
 
-def test_recover_deleted_sockets(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import subprocess
-
-    path = short_dir / "lost.sock"
-    code = """
-import sys, socket
-from dex import server
-def load(model, threads, http):
-    sock = socket.socket(socket.AF_UNIX)
-    sock.bind(http)
-    return sock
-server.LlamaEngine = load
-sys.exit(server.main(sys.argv[1:]))
-"""
-    command = [sys.executable, "-c", code, *client.server_command(str(path), "fake", "1", 1)[4:]]
-    monkeypatch.setattr(client, "START_TIMEOUT", 3)
-    with subprocess.Popen(command) as old:
-        try:
-            for _ in range(300):
-                if path.exists():
-                    break
-                threading.Event().wait(0.01)
-            path.unlink()
-            path.with_suffix(".http.sock").unlink()
+def test_interrupted_start_and_retry(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch, children: list[Any]
+) -> None:
+    model = short_dir / "m.gguf"
+    path = short_dir / "s.sock"
+    command = _fake_server(path, str(model))
+    with monkeypatch.context() as m:
+        _interrupt_when(m, short_dir / "m.gguf.loading", KeyboardInterrupt)
+        with pytest.raises(KeyboardInterrupt):
             client.start(str(path), command)
-            assert old.wait(3) == 0
-            assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
-        finally:
-            old.kill()
+    with (short_dir / "s.start.lock").open("r+b") as lock:  # a held lock would hang the retry
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    assert children[0].returncode is not None
+    model.touch()
+    assert client.call(str(path), {"prompt": "P"}, command)["text"] == str(children[1].pid)
+    assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
+    assert children[1].wait(10) == 0
+    assert not path.exists()
 
 
-def test_late_server_preserves_winner(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("closed", ["<&-", "2>&-"])
+def test_cold_start_with_a_closed_descriptor(short_dir: Path, closed: str) -> None:
     import subprocess
 
-    path = short_dir / "winner.sock"
-    popen = subprocess.Popen
-    children: list[subprocess.Popen[bytes]] = []
-
-    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
-        Running(FakeEngine("winner"), path)
-        children.append(popen(*args, **kwargs))
-        return children[-1]
-
-    monkeypatch.setattr(subprocess, "Popen", spawn)
+    path = short_dir / "s.sock"
+    code = (
+        "import sys\n"
+        "from dex import client\n"
+        "print(client.call(sys.argv[1], {'prompt': 'P'}, sys.argv[2:])['text'])\n"
+    )
+    shell = ["sh", "-c", f'exec "$@" {closed}', "sh"]
     try:
-        client.start(str(path), [sys.executable, "-c", START, str(path)])
-        assert children[0].returncode == 0
+        result = subprocess.run(
+            [*shell, sys.executable, "-c", code, str(path), *_fake_server(path)],
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        assert result.returncode == 0
+        assert result.stdout.strip().isdigit()
+    finally:
+        if path.exists():
+            client.call(str(path), {"op": "stop"}, None)
+
+
+def test_recover_deleted_socket(short_dir: Path, children: list[Any]) -> None:
+    path = short_dir / "s.sock"
+    command = _fake_server(path)
+    client.start(str(path), command)
+    path.unlink()  # .http.sock stays, and the new server can't bind over it
+    client.start(str(path), command)
+    old, new = children
+    old.terminate()
+    assert old.wait(10) == 0
+    assert client.call(str(path), {"prompt": "P"}, None)["text"] == str(new.pid)
+    assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
+    assert new.wait(10) == 0
+
+
+def test_late_server_preserves_winner(short_dir: Path, children: list[Any]) -> None:
+    import subprocess
+
+    path = short_dir / "s.sock"
+    Running(FakeEngine("winner"), path)
+    try:
+        late = subprocess.Popen(_fake_server(path))
+        assert late.wait(10) == 0
         assert client.call(str(path), {"prompt": "P"}, None)["text"] == "winner"
     finally:
         client.call(str(path), {"op": "stop"}, None)
+
+
+def test_start_accepts_a_late_servers_exit(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another server publishes between the liveness check and our child's exit."""
+    import subprocess
+
+    path = short_dir / "s.sock"
+
+    class Late:
+        def poll(self) -> int:
+            Running(FakeEngine("winner"), path)
+            return 0
+
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: Late())
+    client.start(str(path), ["unused"])
+    assert client.call(str(path), {"op": "stop"}, None) == {"ok": True}
