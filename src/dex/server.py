@@ -1,12 +1,12 @@
 """The warm process: keeps the model loaded and generates on request.
 
-Started by :mod:`dex.client` as ``python -m dex.server``. It binds its Unix socket
+Started by :mod:`dex.client` as ``python -P -m dex.server``. It binds its Unix socket
 only once the model has loaded, so a socket that answers is a process that is ready.
 It does nothing but generate: context, parsing and safety checks run in the dex
 command, which sees the user's own shell.
 
 Protocol: one JSON line each way per connection. A request is
-``{"prompt": str, "max_tokens": int, "stop": [str]}`` or ``{"op": "stop"}``; the
+``{"prompt": str, "max_tokens": int, "stop": [str], "idle": minutes}`` or ``{"op": "stop"}``; the
 reply is ``{"text": str, "truncated": bool}``, ``{"ok": true}`` or ``{"error": str}``.
 """
 
@@ -16,13 +16,16 @@ import argparse
 import contextlib
 import json
 import os
+import select
 import signal
 import socket
 import sys
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from dex.client import _SUN_PATH, ServerError, _socket_lock, read_line, same_user
+from dex.cli import MAX_IDLE_MINUTES
+from dex.client import _SUN_PATH, ServerError, _alive, _socket_lock, read_line, same_user
 from dex.engine import LlamaEngine, ModelError, default_threads
 
 if TYPE_CHECKING:
@@ -32,7 +35,7 @@ MAX_REQUEST_BYTES = 1 << 20
 READ_TIMEOUT = 10.0
 
 
-def _handle(engine: Engine, conn: socket.socket) -> bool:
+def _handle(engine: Engine, conn: socket.socket, listener: socket.socket) -> bool:
     """Answer one connection. Returns False when asked to stop."""
     conn.settimeout(READ_TIMEOUT)
     if not same_user(conn):
@@ -50,6 +53,11 @@ def _handle(engine: Engine, conn: socket.socket) -> bool:
         if request.get("op") == "stop":
             reply, keep_going = {"ok": True}, False
         else:
+            if "idle" in request:
+                idle = request["idle"]
+                if type(idle) not in (int, float) or not 0 < idle <= MAX_IDLE_MINUTES:
+                    raise ValueError("invalid idle timeout")
+                listener.settimeout(idle * 60)
             text, truncated = engine.complete(
                 str(request["prompt"]),
                 int(request.get("max_tokens", 200)),
@@ -72,7 +80,7 @@ def _temporary_socket_path(path: Path) -> Path:
     return tmp
 
 
-def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
+def serve(engine: Engine, path: Path, idle_seconds: float, start_fd: int | None = None) -> None:
     """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
 
     The socket is bound under a temporary name and published by renaming it
@@ -94,7 +102,13 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
             bound = tmp.lstat()
             lock = _socket_lock(str(path))
             try:
+                if _alive(str(path)):
+                    tmp.unlink()
+                    return
                 tmp.replace(path)
+                if start_fd is not None:
+                    os.write(start_fd, f"{os.getpid()}\n".encode())
+                    os.close(start_fd)
             finally:
                 os.close(lock)
         except BaseException:
@@ -103,12 +117,26 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
             raise
         try:
             while True:
+                # Release an unreachable model even when the idle timeout is long.
+                idle = sock.gettimeout()
+                if idle and idle > 1:
+                    deadline = time.monotonic() + idle
+                    remaining = idle
+                    while not select.select([sock], [], [], min(remaining, 1))[0]:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            return
+                        try:
+                            if not os.path.samestat(path.lstat(), bound):
+                                return
+                        except FileNotFoundError:
+                            return
                 try:
                     conn, _ = sock.accept()
                 except TimeoutError:
                     break
                 with conn:
-                    if not _handle(engine, conn):
+                    if not _handle(engine, conn, sock):
                         break
         finally:
             # Keep the socket open through the check so Linux keeps its inode pinned.
@@ -129,24 +157,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", required=True, type=Path)
     ap.add_argument("--threads", required=True, help="a number, or auto")
     ap.add_argument("--idle", type=float, required=True, help="minutes")
+    ap.add_argument("--start-fd", type=int)
     args = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    http_socket = str(args.socket.with_suffix(".http.sock"))
+    http_socket = args.socket.with_suffix(".http.sock")
     try:
         _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
-        engine = LlamaEngine(str(args.model), max(threads, 1), http_socket)
-    except (ModelError, ServerError) as e:
+        # xllamacpp binds this listener, but completions run in-process.
+        http_socket.unlink(missing_ok=True)
+        try:
+            engine = LlamaEngine(str(args.model), max(threads, 1), str(http_socket))
+            serve(engine, args.socket, args.idle * 60, args.start_fd)
+        finally:
+            http_socket.unlink(missing_ok=True)
+    except (ModelError, ServerError, OSError) as e:
         print(f"dex server: {e}", file=sys.stderr)
         return 1
-    try:
-        serve(engine, args.socket, args.idle * 60)
-    except ServerError as e:
-        print(f"dex server: {e}", file=sys.stderr)
-        return 1
-    finally:
-        Path(http_socket).unlink(missing_ok=True)
     return 0
 
 

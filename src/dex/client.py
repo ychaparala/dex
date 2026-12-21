@@ -44,6 +44,10 @@ class ServerError(Exception):
     """The warm process couldn't be reached or started, or it reported an error."""
 
 
+class ServerNotRunningError(ServerError):
+    """No process is listening on the socket."""
+
+
 class UnusableDirError(ServerError):
     """The runtime directory isn't private to this user, so dex won't use it."""
 
@@ -248,8 +252,11 @@ def start(path: str, command: Sequence[str]) -> None:
                 out.truncate(0)
             import subprocess  # nosec B404  # only when starting the process
 
+            os.ftruncate(lock, 0)
             proc = subprocess.Popen(  # nosec B603  # our own interpreter and module
-                list(command),
+                [*command, "--start-fd", str(lock)],
+                # If the client is interrupted, keep retries behind this child until publication.
+                pass_fds=(lock,),
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=out,
@@ -258,12 +265,21 @@ def start(path: str, command: Sequence[str]) -> None:
             )
         deadline = time.monotonic() + START_TIMEOUT
         while time.monotonic() < deadline:
-            if os.path.exists(path) and _alive(path):
+            # Wait for our child to publish or exit, even if a different server answers.
+            if os.fstat(lock).st_size and _alive(path):
                 return
-            if proc.poll() is not None:
+            if (status := proc.poll()) is not None:
+                if status == 0 and _alive(path):
+                    return
                 tail = _log_tail(log)
                 raise ServerError(f"the model process exited ({tail or 'no output'}; log: {log})")
             time.sleep(0.02)
+        proc.terminate()
+        try:
+            proc.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
         raise ServerError(
             f"the model process didn't start within {START_TIMEOUT:.0f}s (log: {log})"
         )
@@ -274,7 +290,7 @@ def start(path: str, command: Sequence[str]) -> None:
 def server_command(path: str, model: str, threads: str, idle_minutes: float) -> list[str]:
     """Return the command that starts the warm process."""
     return [
-        sys.executable, "-m", "dex.server", "--socket", path, "--model", model,
+        sys.executable, "-P", "-m", "dex.server", "--socket", path, "--model", model,
         "--threads", threads, "--idle", str(idle_minutes),
     ]  # fmt: skip
 
@@ -300,7 +316,7 @@ def call(
             reply = _exchange(path, payload, timeout)
         except (FileNotFoundError, ConnectionRefusedError):
             if command is None:
-                raise ServerError("the model process isn't running") from None
+                raise ServerNotRunningError("the model process isn't running") from None
             start(path, command)
             continue
         except BlockingIOError:
@@ -314,6 +330,10 @@ def call(
             retried = True
             continue
         except TimeoutError:
+            if payload.get("op") == "stop":
+                raise ServerError(
+                    "the model process is busy and may stop when its current request finishes"
+                ) from None
             raise ServerError(f"no answer from the model process within {timeout:.0f}s") from None
         except (OSError, ValueError) as e:
             raise ServerError(f"can't talk to the model process: {e}") from None

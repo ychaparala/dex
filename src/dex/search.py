@@ -118,7 +118,7 @@ class Index:
             for i, n in counts.items():
                 by_tool[self._tool[i]] = by_tool.get(self._tool[i], 0) + n
             merged.append(by_tool)
-        top = _relative([sum(sorted(s, reverse=True)[:_BEST]) for s in own])
+        top = _relative([math.fsum(sorted(s, reverse=True)[:_BEST]) for s in own])
         text = _relative(_bm25(merged, lengths))
         meant = [self.names[name] for name in self.named(request)]
         shares = [
@@ -148,10 +148,16 @@ def load(path: str = "") -> Index:
         found = {
             w: dict(zip(flat[::2], flat[1::2], strict=True)) for w, flat in data["words"].items()
         }
-        names = data["names"]
-        if not (data["ids"] and names and all(sum(m.values()) > 0 for m in names.values())):
-            raise ValueError
-        return Index(data["ids"], found, names)
+        ids, names = data["ids"], data["names"]
+        if not (
+            isinstance(ids, list)
+            and all(isinstance(x, str) for x in ids)
+            and all(set(map(type, flat)) == {int} for flat in data["words"].values())
+            and all(min(c) >= 0 and min(c.values()) > 0 for c in found.values())
+            and (ids and names and all(sum(m.values()) > 0 for m in names.values()))
+        ):
+            raise TypeError
+        return Index(ids, found, names)
     except (
         OSError,
         zlib.error,

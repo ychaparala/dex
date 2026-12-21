@@ -227,9 +227,9 @@ seed 1. A right command is worth +1, a wrong one −1 and no command 0.
 | Score | Score the 595 answers already on the sheet (run 6, run 7 and two of the fixes, on the 122 uncovered requests) as under "Scoring" below. Only run 6's marks decide the target. |
 | Target when no listed template gives the right command | At least 61 of run 6's 122 uncovered answers right: `!` and the reference command, and `?` isn't used. Fewer: `?` alone, meaning no command. Free text stays only for templates marked `structured: false`, including `duckdb.filter` and `curl.airflow3.trigger_conf`, which are excluded for slot safety. |
 | List size | On the maintainer's M1 with a run 7 model, time 0, 5 and 10 ids: median extra time to first token against no list, warm, same requests. 10 ids if at most 0.5 s, else 5 if at most 1 s, else stop. |
-| Pilot groups | Set aside about 20% of the training phrasing groups first. Leave them out of the pilot's training rows, index and tool scores. |
+| Pilot groups | Set aside about 20% of the training phrasing groups first; groups holding requests with the same words stay on one side. Leave them out of the pilot's training rows, index and tool scores. `nl2sh.py index --pilot` covers the index, which the tool scores are read from, but not the training rows. |
 | Search | Fix the index file format first. Then ship the search, with or without the tool score, that finds more right templates on the pilot groups; plain search on a tie. |
-| Miss rate | Search once for each covered training row, before paired and lookalike rows are added, with its own group left out of the index and tool scores. Stop if more than 20% lack a template with the right command. |
+| Miss rate | Search once for each covered training row, before paired and lookalike rows are added, with its own group left out of the index and tool scores. Stop if more than 20% lack a template with the right command. `nl2sh.py misses` prints the rate for each search at 5 and 10 ids. |
 | Pilot | One seed with [run 6's full recipe](../training/results/release-e503f8d.md), scored on the pilot groups, not the eval files. Stop unless it passes both tests below. |
 
 - **Pilot test 1, natural lists,** each pilot request once. First decide on real ids outside the list: accept them only
@@ -241,7 +241,8 @@ seed 1. A right command is worth +1, a wrong one −1 and no command 0.
 
 **Training data:**
 
-- Build each row's list with the same search, its own phrasing group left out. The 12 held-out families go back in.
+- Build each row's list with the same search, its own phrasing group left out. The 12 families run 7 held out are back
+  in the table and train as structured rows.
 - Add paired rows (the right template listed, then removed, with its neighbours kept, destructive ones included) and
   lookalikes (same tool, similar command, different effect, both listed). Take lookalikes from the template table and
   the training rows, never from eval mistakes.
