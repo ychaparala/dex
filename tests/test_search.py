@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import zlib
@@ -135,6 +136,11 @@ def test_left_out_ranks_as_if_the_rows_were_never_there() -> None:
         zlib.compress(b'{"ids":["a.b"],"words":{"a":[7,1]},"names":{"a":{"a":1}}}'),
         zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,"x"]},"names":{"a":{"a":1}}}'),
         zlib.compress(b'{"ids":["a.b"],"words":{},"names":{"a":{}}}'),
+        zlib.compress(b'{"ids":"ab","words":{},"names":{"a":{"a":1}}}'),
+        zlib.compress(b'{"ids":["a.b"],"words":{"a":[-1,1]},"names":{"a":{"a":1}}}'),
+        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,0]},"names":{"a":{"a":1}}}'),
+        zlib.compress(b'{"ids":["a.b"],"words":{"a":[0,1.5]},"names":{"a":{"a":1}}}'),
+        zlib.compress(b'{"ids":["a.b"],"words":{"a":{}},"names":{"a":{"a":1}}}'),
     ],
 )
 def test_a_missing_or_broken_index_is_a_clear_error(tmp_path: Path, data: bytes | None) -> None:
@@ -170,10 +176,35 @@ def test_phrasing_groups_join_an_intent_and_near_duplicates() -> None:
 
 def test_pilot_groups_are_fixed_and_leave_every_template_one() -> None:
     groups = [(f"t{i}", n) for i in range(50) for n in range(1 + i % 6)]
-    held = nl2sh.pilot_groups(groups)
-    assert held == nl2sh.pilot_groups(reversed(groups))
+    rows = [{"text": f"{tid} w{n}"} for tid, n in groups]
+    held = nl2sh.pilot_groups(rows, groups)
+    assert held == nl2sh.pilot_groups(rows[::-1], groups[::-1])
     assert len(held) == round(0.2 * len(groups))
     assert {tid for tid, _ in set(groups) - held} == {tid for tid, _ in groups}
+
+
+def test_the_pilot_split_keeps_the_same_request_on_one_side() -> None:
+    """Whatever the template, word order and numbers; sharing only some words joins nothing."""
+    groups = [(f"{side}{i}", n) for i in range(50) for n in range(3) for side in "ab"]
+    rows = [
+        {"text": f"w{i} x{n} 5" if side == "a" else f"7 X{n}, w{i}"}
+        for i in range(50)
+        for n in range(3)
+        for side in "ab"
+    ]
+    units = nl2sh.split_units(rows, groups)
+    assert units["a4", 1] == units["b4", 1] == {("a4", 1), ("b4", 1)}
+    held = nl2sh.pilot_groups(rows, groups)
+    assert len(held) == 60
+    assert {(tid[1:], n) for tid, n in held if tid[0] == "a"} == {
+        (tid[1:], n) for tid, n in held if tid[0] == "b"
+    }
+    # a chain of same requests is one unit, and one that holds a template's every group stays in
+    chained = nl2sh.split_units(
+        [{"text": t} for t in ("p", "p", "q", "q")], [("a", 0), ("b", 1), ("b", 1), ("c", 3)]
+    )
+    assert chained["a", 0] == chained["c", 3] == {("a", 0), ("b", 1), ("c", 3)}
+    assert nl2sh.pilot_groups([{"text": "p"}] * 2, [("a", 0), ("b", 1)]) == set()
 
 
 def test_right_ids_are_the_templates_that_can_write_the_command() -> None:
@@ -181,8 +212,41 @@ def test_right_ids_are_the_templates_that_can_write_the_command() -> None:
     table = {**TABLE, "duckdb.word": ([{**VAR, "name": "W"}], 'duckdb -c "from t limit $W!"')}
     rows = [row("duckdb.head", "first 5 rows", N="5"), row("kcat.list", "metadata")]
     assert nl2sh.right_ids(rows, table) == [{"duckdb.head", "duckdb.sample"}, {"kcat.list"}]
-    odd = row("duckdb.head", "first few rows", N="few")  # no number, so only its own id is left
-    assert nl2sh.right_ids([odd], table) == [{"duckdb.head"}]
+    odd = row("duckdb.head", "first few rows", N="few")  # its slot takes only a number
+    assert nl2sh.right_ids([odd], table) == [set()]
+
+
+def test_a_list_with_only_another_right_id_is_no_miss(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Counted by hand: with own.a's one phrasing out, only same.b is listed for it."""
+    others: dict[str, Any] = {f"other.t{i:02}": ([], f"prog{i}") for i in range(12)}
+    table = {
+        "own.a": ([VAR], 'zip "$N"'),
+        "same.b": ([{**VAR, "name": "ROWS"}], 'zip "$ROWS"'),
+        "zz.c": ([VAR], 'tar "$N"'),
+        **others,
+    }
+
+    def make(tid: str, text: str, intent: int, **values: str) -> dict[str, Any]:
+        cmd = nl2sh.assemble(table[tid][0], values, table[tid][1])
+        return {**row("kcat.list", text, intent, **values), "template_id": tid, "cmd": cmd}
+
+    rows = [make("own.a", "squash 5", 0, N="5"), make("same.b", "squash hard 5", 0, ROWS="5")]
+    rows += [make("zz.c", "qqq 9", 0, N="9")]  # no list can hold it: nothing else knows its words
+    rows += [make(tid, f"filler{i}", 0) for i, tid in enumerate(others)]
+    monkeypatch.setattr(nl2sh, "load_tools", lambda: {})
+    monkeypatch.setattr(nl2sh, "template_table", lambda tools: (table, []))
+    monkeypatch.setattr(nl2sh, "train_rows", lambda tools: [({}, r) for r in rows])
+    held = ("other.t11", len(rows) - 1)
+    monkeypatch.setattr(nl2sh, "pilot_groups", lambda rows, groups: {held})
+    assert nl2sh.search_misses(argparse.Namespace(out=None)) == 0
+    # A filler alone knows its word, so its list is the first ids in order: t00 to t04 at 5,
+    # t00 to t09 at 10. own.a and same.b always find each other, so only their own ids are absent.
+    counts = [re.split(r"  +", line) for line in capsys.readouterr().out.splitlines()[2:6]]
+    counted = [(re.findall(r"\d+", " ".join(c))[:4], c[-1]) for c in counts]
+    at_5, at_10 = (["5", "14", "7", "7"], "9"), (["10", "14", "12", "2"], "4")
+    assert counted == [at_5, at_10, at_5, at_10]
 
 
 def test_index_and_misses_commands(
@@ -192,7 +256,7 @@ def test_index_and_misses_commands(
     monkeypatch.setattr(nl2sh, "template_table", lambda tools: (TABLE, []))
     monkeypatch.setattr(nl2sh, "train_rows", lambda tools: [({}, r) for r in ROWS])
     groups = nl2sh.phrasing_groups(ROWS)
-    held = nl2sh.pilot_groups(groups)
+    held = nl2sh.pilot_groups(ROWS, groups)
     assert held
     out = tmp_path / "index"
     for pilot in (False, True):

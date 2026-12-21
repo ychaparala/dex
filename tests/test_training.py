@@ -4276,17 +4276,8 @@ def test_lint_takes_only_known_slot_kinds() -> None:
 
 
 @pytest.fixture(scope="module")
-def structured() -> tuple[Any, list[str]]:
-    """The table with the held-out families back in, so the slot checks cover them too."""
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(nl2sh, "FREE_FAMILIES", ())
-        table, errs = nl2sh.template_table(nl2sh.load_tools())
-    return table, errs
-
-
-@pytest.fixture(scope="module")
 def shipped() -> Any:
-    """The table run 7 trains with."""
+    """The table run 8 trains with."""
     table, errs = nl2sh.template_table(nl2sh.load_tools())
     assert errs == []
     return table
@@ -4300,17 +4291,17 @@ def test_table_rebuilds_every_command(shipped: Any) -> None:
     """Every stored and split row comes back byte for byte, directly and through its target."""
     assert not [t for t in shipped if t.startswith("shell-utils.")]  # structured: false
     assert not {"duckdb.filter", "curl.airflow3.trigger_conf"} & shipped.keys()
-    assert (len(shipped), len({body for _, body in shipped.values()})) == (1109, 1104)
+    assert (len(shipped), len({body for _, body in shipped.values()})) == (1152, 1147)
     assert Counter(v["kind"] for variables, _ in shipped.values() for v in variables) == Counter(
-        shell=1136,
-        name=162,
-        number=79,
-        segment=48,
-        file=28,
+        shell=1196,
+        name=165,
+        number=83,
+        segment=52,
+        file=36,
         query=27,
         path=26,
         field=9,
-        string=8,
+        string=10,
         jq=4,
         run_id=1,
     )
@@ -4368,23 +4359,6 @@ def test_table_rejects_ids_that_share_a_body_but_not_its_variables() -> None:
         assert [e for e in errors(**second) if e.startswith("t.a and t.b share a body")]
 
 
-def test_held_out_families(monkeypatch: pytest.MonkeyPatch) -> None:
-    tools = nl2sh.load_tools()
-    ids = [t["id"] for cfg in tools.values() for t in cfg["templates"] if nl2sh.family(t["id"])]
-    train = [json.loads(line) for line in read_lines(nl2sh.DATA / "train.jsonl")]
-    rows = [r for r in train if nl2sh.family(r["meta"]["template_id"])]
-    assert (len(nl2sh.FREE_FAMILIES), len(ids), len(rows)) == (12, 43, 439)
-    assert nl2sh.family("dbt.seed") == nl2sh.family("dbt.seed.full_refresh") == "dbt.seed"
-    assert nl2sh.family("dbt.seeds") is nl2sh.family("dbt") is None
-    assert nl2sh.family_errors(tools) == []
-    evaluated = json.loads(read_lines(nl2sh.DATA / "eval.jsonl")[0])["meta"]["template_id"]
-    monkeypatch.setattr(nl2sh, "FREE_FAMILIES", (evaluated, "no.such"))
-    errs = nl2sh.family_errors(tools)
-    assert errs[0] == "free-text family no.such matches no template"
-    assert any(e.startswith("eval.jsonl:1: ") for e in errs)
-    assert any(e.startswith("eval-pins.jsonl:1: ") for e in errs)
-
-
 def test_structured_train_rows(shipped: Any) -> None:
     """The same rows as train.jsonl in the same order: only the system prompt and targets differ."""
     from dex import cli
@@ -4400,7 +4374,7 @@ def test_structured_train_rows(shipped: Any) -> None:
         tid = a["meta"]["template_id"]
         expected = (tid if tid in shipped else None, a["messages"][2]["content"])
         assert render(target, shipped) == expected
-    assert modes == {"@": 10990, "!": 1095}
+    assert modes == {"@": 11429, "!": 656}
     user = new[0]["messages"][1]["content"]
     with pytest.MonkeyPatch.context() as patch:  # the bytes dex sends with the switch on
         patch.setattr(prompt, "STRUCTURED", True)
@@ -4415,7 +4389,7 @@ def test_structured_train_rows(shipped: Any) -> None:
     assert sent == [prompt.render(user, True)] == [nl2sh.dex_prompt(user, True)]
     control = nl2sh.structured_train(shipped, nl2sh.load_tools(), free_share=0.1)
     free = sum(r["messages"][2]["content"].startswith("!") for r in control)
-    assert 0.08 < (free - 1095) / 10990 < 0.12
+    assert 0.08 < (free - 656) / 11429 < 0.12
 
 
 def fill(table: Any, tid: str, **values: str) -> str:
@@ -4476,11 +4450,11 @@ def fill(table: Any, tid: str, **values: str) -> str:
     ],
 )
 def test_a_value_that_changes_the_command_is_refused(
-    structured: tuple[Any, list[str]], tid: str, name: str, value: str
+    shipped: Any, tid: str, name: str, value: str
 ) -> None:
-    render(fill(structured[0], tid), structured[0])
+    render(fill(shipped, tid), shipped)
     with pytest.raises(RefusedError, match=f"the value of {name} isn't a safe"):
-        render(fill(structured[0], tid, **{name: value}), structured[0])
+        render(fill(shipped, tid, **{name: value}), shipped)
 
 
 @pytest.mark.parametrize(
@@ -4496,10 +4470,8 @@ def test_a_value_that_changes_the_command_is_refused(
         ("duckdb.groupby", "COLUMN", "a+b"),
     ],
 )
-def test_a_real_value_is_taken(
-    structured: tuple[Any, list[str]], tid: str, name: str, value: str
-) -> None:
-    assert value in render(fill(structured[0], tid, **{name: value}), structured[0])[1]
+def test_a_real_value_is_taken(shipped: Any, tid: str, name: str, value: str) -> None:
+    assert value in render(fill(shipped, tid, **{name: value}), shipped)[1]
 
 
 HOSTILE = [
@@ -4636,8 +4608,8 @@ def harmful(table: Any, tid: str, name: str) -> list[str]:
     return taken
 
 
-def test_no_slot_lets_a_value_change_its_command(structured: tuple[Any, list[str]]) -> None:
-    table = structured[0]
+def test_no_slot_lets_a_value_change_its_command(shipped: Any) -> None:
+    table = shipped
     slots = [(tid, v["name"]) for tid, (variables, _) in table.items() for v in variables]
     found = {slot: taken for slot in slots if (taken := harmful(table, *slot))}
     # curl encodes this one after its q=, so any text is one search term
@@ -4645,9 +4617,9 @@ def test_no_slot_lets_a_value_change_its_command(structured: tuple[Any, list[str
     assert found == {}
 
 
-def test_the_sweep_catches_a_loosened_slot(structured: tuple[Any, list[str]]) -> None:
+def test_the_sweep_catches_a_loosened_slot(shipped: Any) -> None:
     """Take any slot but a plain argument to be one, and the sweep objects."""
-    table = structured[0]
+    table = shipped
     strict, unflagged = [], []
     for tid, (variables, body) in table.items():
         for i, v in enumerate(variables):
@@ -4669,9 +4641,9 @@ def test_the_sweep_catches_a_loosened_slot(structured: tuple[Any, list[str]]) ->
 
 
 def test_safety_reads_every_statement_of_a_rendered_query(
-    structured: tuple[Any, list[str]],
+    shipped: Any,
 ) -> None:
-    table = structured[0]
+    table = shipped
     queries = [(t, v["name"]) for t, (vs, _) in table.items() for v in vs if v["kind"] == "query"]
     queries += [("curl.snowflake.statement_jwt", "SQL"), ("curl.snowflake.statement_oauth", "SQL")]
     assert len(queries) == 29
@@ -4691,7 +4663,6 @@ def test_table_reports_what_it_cannot_rebuild(
     monkeypatch.setattr(nl2sh, "load_tools", lambda: tools)
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     monkeypatch.setattr(nl2sh, "PARTS", tmp_path)
-    monkeypatch.setattr(nl2sh, "FREE_FAMILIES", ())
     ask = {"ctx": [], "text": "do it"}
     row = {"template_id": "t.a", "values": {"V": "a b"}, "cmd": "V='a b' && ls \"$V\"", **ask}
     free = {"template_id": "t.free", "values": {"V": "y"}, "cmd": "V=y && x $V", **ask}
