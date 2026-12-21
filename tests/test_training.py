@@ -4210,8 +4210,9 @@ def test_score_and_classify_report_the_modes(
         f"== seen modes {paths[1]} ==\n"
         "  structured=6  free_text=2  refused=2\n"
         f"  off-template={of(1, 10)}  among free text={of(1, 2)}\n"
-        f"  refused structured answers={of(0, 6)}  all refused={of(2, 10)}\n"
-        f"  no command (? alone)={of(1, 10)}  refused for another reason={of(1, 10)}\n"
+        f"  refused structured answers={of(0, 6)}\n"
+        f"  no usable command={of(2, 10)}: ? alone={of(1, 10)}  "
+        f"refused for another reason={of(1, 10)}\n"
         f"  free text for a request a structured template answers={of(2, 10)}\n"
     )
     assert nl2sh.score(argparse.Namespace(predictions=paths[0], compare=paths[1])) == 0
@@ -4224,7 +4225,7 @@ def test_score_and_classify_report_the_modes(
     with_uncovered.write_text(Path(paths[1]).read_text() + json.dumps(refused) + "\n")
     assert nl2sh.score(argparse.Namespace(predictions=str(with_uncovered), compare=None)) == 0
     uncovered = capsys.readouterr().out.split(f"== uncovered modes {with_uncovered} ==\n")[1]
-    assert f"  no command (? alone)={of(1, 1)}" in uncovered
+    assert f"  no usable command={of(1, 1)}: ? alone={of(1, 1)}" in uncovered
     assert "  free text for a request a structured template answers=n/a (0/0)" in uncovered
     args = argparse.Namespace(epochs=1, threshold=0.5, predictions=[paths[1]], baseline=None)
     assert nl2sh.classify(args) == 0

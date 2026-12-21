@@ -27,6 +27,7 @@ python nl2sh.py lists --out DIR [--pilot]             # the structured training 
 python nl2sh.py index --out search.json.z             # template search index over the training rows (--pilot: without the pilot groups)
 python nl2sh.py misses --out misses.jsonl             # how often the search lists no template with the right command
 python nl2sh.py predict --engine dex --model dex.gguf --table templates.json --index DIR/search.json.z   # structured answers, through dex's search and renderer
+python nl2sh.py review-sheet --out sheet.jsonl         # the requests whose target would be ?, to review for ids that would do
 python nl2sh.py pilot-report --table templates.json --natural ROWS PRED --removed ROWS PRED   # score run 8's pilot
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --grammar dex.gbnf   # constrain decoding to it
 python nl2sh.py classify --predictions p.jsonl        # template classifier baseline and confidence signals
@@ -78,23 +79,33 @@ extra, for the tokenizer. Every list comes from dex's own search, with the row's
 | `meta.kind` | The list | Target |
 | --- | --- | --- |
 | `own` | holds the row's own template | that id and the row's values |
-| `other` | holds only another template that writes the same command | that id and the same values |
+| `other` | holds only another template that writes the same command | that id and its values for that command |
 | `none` | holds no right template | `?` |
 | `paired` | a fixed 15% of the first two kinds again, right templates removed, filled up from the next ranks | `?` |
 | `free text` | any: the row's template is marked `structured: false`, so it has no id | `!` and the command |
 
-- **Lookalikes.** Where a right template is listed, its lookalike is too: it takes the place of the lowest-ranked wrong
-  id if the search didn't find it. Two templates of a tool can be lookalikes if they share a variable (or neither has any),
-  their commands differ in one word, not counting values, options that take a value and flags like `--yes`, and at least one
-  of them is destructive or a preview. Each must be the other's closest: a preview goes with a live form first, then the most
-  shared request words decide. The command prints the pairs.
+- **Right templates.** The row's own, and any that renders the same command, also with the text split differently:
+  `dbt.run.select` with `+orders+` for `dbt run --select "+$MODEL+"`. Two lines count as the same only if the shell
+  certainly runs the same words.
+- **Reviewed ids.** No rule finds a template that does the same job with other words. `data/also-right.jsonl` holds
+  those, one `{"template_id", "request", "right": [ids]}` a line, keyed by a row's template and request. A row that lists only such an
+  id is left out, because neither `?` nor that id is a sure target. Paired and removed lists lose those ids too. An
+  unknown template or a request no row asks fails the build. `review-sheet` writes the lines to review: each with its contexts,
+  references and listed templates, and in `next` the 5 that would fill a list if the review takes ids out. Fill in `right`, then
+  copy the lines that have one.
+- **Lookalikes.** Where a right template is listed, its lookalike is too: if the search didn't find it, it takes the place
+  of the lowest-ranked wrong id, and goes to a position drawn with a fixed seed. Lookalikes are templates of one tool that share a
+  variable (or neither has any). A preview (a dry run, `plan`, `diff`) pairs with its live form, the template whose
+  fixed words differ least from its own. Others pair if their fixed words, option names included, differ in one word and at least one is
+  destructive. Each must be the other's closest, and shared request words break ties. The command prints the pairs.
 - **Length.** A row over `finetune.py`'s 512 tokens fails the build, which names it and writes nothing.
 - **List size.** `prompt.LISTED`, as in dex. `--listed N` builds another size to compare; before such a model is scored
   on the eval slices, `prompt.LISTED` must say N too.
 
 **The pilot.** `lists --pilot` leaves the pilot groups out of the rows, the index and the choice of lookalikes, and writes
 them to two scoring files: `pilot-natural.jsonl`, each request once with the list the search gives it, and
-`pilot-removed.jsonl`, the ones with a right template listed, without it. Predict each, then score both:
+`pilot-removed.jsonl`, the ones with a right template listed, without it. Neither has lookalikes swapped in. Predict
+each, then score both:
 
 ```sh
 python nl2sh.py table --out pilot/templates.json
@@ -112,12 +123,14 @@ The report scores the same raw answers with real but unlisted ids refused and ac
 only if that gives more right commands and no more unsafe ones. It exits 1 if a pass line is missed: 99/128 of covered
 requests right on natural lists, and half of the removed lists answered `?` and nothing else. Each wrong answer counts
 once, as the first of: `search` (no right id listed), `values` (a right id, wrong values), `lookalikes` (the
-template's lookalike) or `choice` (anything else).
+template's lookalike) or `choice` (anything else). The reference decides what is right: requests that list only a
+reviewed id, and answers that name one, are printed apart. The report stops if the removed file isn't the natural file's.
 
 With `--table`, `predict --engine dex` adds to each row the `listed` ids, the raw answer, its `mode` (`structured`, `free_text`,
 `refused`), the `template_id` it names, the `refusal` reason and whether it was `truncated`. A refused answer's prediction
-is blank and scores as one. `score` then adds, for each of the five slices, the off-template rate, the refusal rates, how often
-the answer was `?`, and how often free text was chosen for a request a structured template answers. `classify` adds the same for its slices.
+is blank and scores as one. `score` then adds, for each of the five slices, the off-template rate, how often there
+was no usable command (`?`, or refused for another reason), and how often free text was chosen for a request a structured
+template answers. `classify` adds the same for its slices.
 
 Each JSONL record is `{"messages": [system, user, assistant], "meta": {...}}`. `meta` holds `tool`, `template_id`,
 `group`, `destructive`, `variant` (plain, resample, context), `valid_versions`, `checked_versions`, `verified`
