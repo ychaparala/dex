@@ -275,9 +275,29 @@ def test_start_reports_missing_libgomp_whole(short_dir: Path) -> None:
 
 def test_start_times_out(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(client, "START_TIMEOUT", 0.2)
-    command = [sys.executable, "-c", "import time; time.sleep(5)"]
+    import subprocess
+
+    children: list[subprocess.Popen[bytes]] = []
+    popen = subprocess.Popen
+
+    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
+        children.append(popen(*args, **kwargs))
+        return children[-1]
+
+    monkeypatch.setattr(subprocess, "Popen", spawn)
+    command = [
+        sys.executable,
+        "-c",
+        "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(5)",
+    ]
     with pytest.raises(client.ServerError, match="didn't start"):
         client.start(str(short_dir / "t.sock"), command)
+    child = children[0]
+    try:
+        assert child.returncode is not None
+    finally:
+        child.kill()
+        child.wait()
 
 
 def test_stale_socket_is_replaced(short_dir: Path) -> None:
@@ -453,7 +473,7 @@ def test_socket_path_covers_every_part(short_dir: Path, monkeypatch: pytest.Monk
 def test_server_command() -> None:
     cmd = client.server_command("/r/s.sock", "/m.gguf", "auto", 15.0)
     assert cmd == [
-        sys.executable, "-m", "dex.server", "--socket", "/r/s.sock", "--model", "/m.gguf",
+        sys.executable, "-P", "-m", "dex.server", "--socket", "/r/s.sock", "--model", "/m.gguf",
         "--threads", "auto", "--idle", "15.0",
     ]  # fmt: skip
 
@@ -567,3 +587,29 @@ def test_warm_process_listens_on_no_tcp_port(short_dir: Path) -> None:
     finally:
         proc.kill()
         proc.wait()
+
+
+def test_server_ignores_cwd(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    monkeypatch.chdir(short_dir)
+    monkeypatch.delenv("PYTHONSAFEPATH", raising=False)
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    Path("dex").mkdir()
+    for name in ("dex/__init__.py", "argparse.py"):
+        Path(name).write_text("raise RuntimeError('imported from cwd')")
+    command = client.server_command("s.sock", "m.gguf", "auto", 1)
+    result = subprocess.run([*command, "--help"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "--socket" in result.stdout
+
+
+def test_update_idle(running: Running, monkeypatch: pytest.MonkeyPatch) -> None:
+    from dex import cli, engine
+
+    monkeypatch.setattr(engine, "model_path", lambda: "model")
+    monkeypatch.setattr(client, "socket_path", lambda model, threads: str(running.path))
+    monkeypatch.setenv("DEX_IDLE", "0.002")
+    assert cli._generate("P", True) == ("echo hi", False)
+    running.thread.join(2)
+    assert not running.thread.is_alive()

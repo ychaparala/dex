@@ -44,6 +44,10 @@ class ServerError(Exception):
     """The warm process couldn't be reached or started, or it reported an error."""
 
 
+class ServerNotRunningError(ServerError):
+    """No process is listening on the socket."""
+
+
 class UnusableDirError(ServerError):
     """The runtime directory isn't private to this user, so dex won't use it."""
 
@@ -264,6 +268,12 @@ def start(path: str, command: Sequence[str]) -> None:
                 tail = _log_tail(log)
                 raise ServerError(f"the model process exited ({tail or 'no output'}; log: {log})")
             time.sleep(0.02)
+        proc.terminate()
+        try:
+            proc.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
         raise ServerError(
             f"the model process didn't start within {START_TIMEOUT:.0f}s (log: {log})"
         )
@@ -274,7 +284,7 @@ def start(path: str, command: Sequence[str]) -> None:
 def server_command(path: str, model: str, threads: str, idle_minutes: float) -> list[str]:
     """Return the command that starts the warm process."""
     return [
-        sys.executable, "-m", "dex.server", "--socket", path, "--model", model,
+        sys.executable, "-P", "-m", "dex.server", "--socket", path, "--model", model,
         "--threads", threads, "--idle", str(idle_minutes),
     ]  # fmt: skip
 
@@ -300,7 +310,7 @@ def call(
             reply = _exchange(path, payload, timeout)
         except (FileNotFoundError, ConnectionRefusedError):
             if command is None:
-                raise ServerError("the model process isn't running") from None
+                raise ServerNotRunningError("the model process isn't running") from None
             start(path, command)
             continue
         except BlockingIOError:
