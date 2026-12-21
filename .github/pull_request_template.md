@@ -9,8 +9,6 @@
 
 ## Product rules
 
-- [ ] If this changes what dex does for the user (its output, what it reads, its side effects, its dependencies, the
-      prompt or the training format), the maintainer approved the proposal, in a linked issue or above, before the code.
 - [ ] `prompt.py` and the context lines change only together with the training data, or not at all.
 - [ ] Nothing new on the request path imports the slow modules CONTRIBUTING.md names.
 

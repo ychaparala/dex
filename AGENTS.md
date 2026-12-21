@@ -31,25 +31,6 @@ the maintainer can change a rule.
 9. **The prompt is a contract.** `prompt.py` and the context lines change only together with the training data.
 10. **Model output is untrusted.** It is parsed and checked, never executed, and never assumed to be well formed.
 
-## How a change gets made
-
-Work in this order (google/elephant-goldfish-model): brainstorm, draft, review, remediate, then code.
-
-- **Approval gate.** A change to what dex does for the user (its output, what it reads, its side effects, its
-  dependencies, the prompt or the training format) needs the maintainer's approval before any code. Write a short
-  proposal in a GitHub issue or the pull request description: what the user sees, side effects on their machine, the
-  product rules touched, and at least two alternatives with why this one wins. Agreeing in chat doesn't replace it.
-- **Exempt:** bug fixes and internal changes that alter none of the above; training-data fixes that keep the format and
-  bring templates, phrasings or eval pins in line with the product rules (an unasked flag, pipe or value removed, a
-  missing phrasing added); and changes to the scoring and validation tools. The pull request says which rule the data
-  broke and what the rebuild changed.
-- **Proposal review.** Before asking for approval, a reviewer with fresh context (who reads only the proposal, these
-  rules and the code it names) checks it against the product rules and argues for the best alternative. Fix or decline
-  each finding, and record the findings and decisions with the proposal.
-- **Code review.** Codex reviews the pull request's code. It and CI check that the code is right, not that the idea is.
-- **Run reports.** Report a training or eval run as one table (each slice's scores with intervals, the unsafe rows and
-  their dispositions, and the GGUF, eval and predictions hashes) plus anything unexpected, not a narrative.
-
 ## Code and commits
 
 - Make the smallest change that fully does the job, including the callers and tests it affects. Add nothing unasked.
@@ -58,6 +39,6 @@ Work in this order (google/elephant-goldfish-model): brainstorm, draft, review, 
 - Never trade away input validation, security, protection against data loss, or accessibility to save code.
   (These four are inspired by [ponytail](https://github.com/DietrichGebert/ponytail).)
 - Run the [checks in CONTRIBUTING.md](CONTRIBUTING.md#checks) and pre-commit before you push.
-- Commit with the name and email of the existing commits. No AI attribution anywhere: no co-author trailers or
-  "generated with" lines in commits, pull requests, comments or code.
+- Report a training or eval run as one table (each slice's scores with intervals, the unsafe rows and
+  their dispositions, and the GGUF, eval and predictions hashes) plus anything unexpected, not a narrative.
 - Open a pull request for every change. Only the maintainer merges.
