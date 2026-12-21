@@ -324,6 +324,10 @@ def call(
             retried = True
             continue
         except TimeoutError:
+            if payload.get("op") == "stop":
+                raise ServerError(
+                    "the model process is busy and may stop when its current request finishes"
+                ) from None
             raise ServerError(f"no answer from the model process within {timeout:.0f}s") from None
         except (OSError, ValueError) as e:
             raise ServerError(f"can't talk to the model process: {e}") from None

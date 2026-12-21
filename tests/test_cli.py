@@ -886,3 +886,35 @@ def test_stop_failure(
     assert sent == ["a.sock", "b.sock"]
     err = capsys.readouterr().err
     assert "a.sock" in err and "busy" in err
+
+
+def test_stop_stale_socket(runtime: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import socket
+
+    with socket.socket(socket.AF_UNIX) as stale:
+        stale.bind(str(Path(client.runtime_dir()) / "stale.sock"))
+    assert cli.main(["--stop"]) == 0
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("timeout", [True, False])
+def test_stop_unconfirmed(
+    runtime: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    timeout: bool,
+) -> None:
+    (Path(client.runtime_dir()) / "model.sock").touch()
+
+    def exchange(*args: object) -> dict[str, object]:
+        if timeout:
+            raise TimeoutError
+        return {}
+
+    monkeypatch.setattr(client, "_exchange", exchange)
+    assert cli.main(["--stop"]) == 1
+    err = capsys.readouterr().err
+    if timeout:
+        assert "busy" in err and "may stop when its current request finishes" in err
+    else:
+        assert "stop was not acknowledged" in err

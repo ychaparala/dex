@@ -137,22 +137,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--idle", type=float, required=True, help="minutes")
     args = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    http_socket = str(args.socket.with_suffix(".http.sock"))
+    http_socket = args.socket.with_suffix(".http.sock")
     try:
         _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
-        engine = LlamaEngine(str(args.model), max(threads, 1), http_socket)
-    except (ModelError, ServerError) as e:
+        # Hold ownership through cleanup, even if the starting client exits early.
+        with contextlib.ExitStack() as cleanup:
+            lock = _socket_lock(str(args.socket), ".http.lock")
+            cleanup.callback(os.close, lock)
+            http_socket.unlink(missing_ok=True)
+            cleanup.callback(http_socket.unlink, missing_ok=True)
+            engine = LlamaEngine(str(args.model), max(threads, 1), str(http_socket))
+            serve(engine, args.socket, args.idle * 60)
+    except (ModelError, ServerError, OSError) as e:
         print(f"dex server: {e}", file=sys.stderr)
         return 1
-    try:
-        serve(engine, args.socket, args.idle * 60)
-    except ServerError as e:
-        print(f"dex server: {e}", file=sys.stderr)
-        return 1
-    finally:
-        Path(http_socket).unlink(missing_ok=True)
     return 0
 
 
