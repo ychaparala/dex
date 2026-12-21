@@ -31,6 +31,16 @@ How a request becomes a command line. The reasoning behind each choice, with mea
    shell, its output on stderr, before the line is printed, and the hints are worked out after it.
 9. `cli.py` prints the line. The zsh integration puts it on the next prompt.
 
+With the structured format (`prompt.STRUCTURED`, off until a model trained on it ships), four steps differ:
+
+- The dex command sends the request and context lines, not a prompt. The warm process ranks the templates with
+  **`search.py`**, lists the likeliest in the prompt (`search.build`), and sends back the listed ids too. Without a warm
+  process, and for `--show-prompt`, the dex command calls the same function itself.
+- **`render.py`** reads the answer before step 6: a listed template's id and values, `!` and a command, or `?`.
+- For `?`, or any answer it can't use, dex prints no command, says so on stderr and exits 1. It names the closest tools
+  if the search found a good match.
+- A missing or unreadable index or template table is an error of its own, exit 1.
+
 Everything that depends on the caller (working directory, environment, files) runs in the dex process, so the warm
 process only ever generates.
 
@@ -47,7 +57,7 @@ bare `python -c pass` 13 ms. Inference with a 0.5B-shaped model takes about a se
 ## The warm process
 
 - One per install and model: the socket name is a checksum of the dex version, `sys.prefix`, the model file and the
-  thread setting. An old process after an upgrade is never asked again and idles out.
+  thread setting, and with the structured format the search index, which the process loads once. An old process after an upgrade is never asked again and idles out.
 - Lives in `$XDG_RUNTIME_DIR/dex` (Linux), else `/tmp/dex-<uid>`, or `$TMPDIR/dex` (macOS). dex refuses the
   directory unless it is a real directory owned by the user with mode 0700, and both sides check the other's uid on
   connect. No TCP port is opened: xllamacpp's own HTTP listener is put on a Unix socket in the same directory.

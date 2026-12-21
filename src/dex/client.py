@@ -6,8 +6,9 @@ modules: paths are plain strings because ``pathlib`` takes milliseconds to impor
 and ``subprocess`` is imported only when the process has to be started.
 
 One process serves one install and one model: the socket name is a checksum of the
-dex version, ``sys.prefix``, the model file and the thread setting, so two installs
-never restart each other and an old process after an upgrade just idles out.
+dex version, ``sys.prefix``, the model file, the thread setting and, with the structured
+format, the search index, so two installs never restart each other and an old process after
+an upgrade just idles out.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import time
 import zlib
 from collections.abc import Sequence
 
-from dex import __version__
+from dex import __version__, prompt
 from dex.engine import model_files
 
 # JSON objects as they come off the socket; ``object`` rather than ``typing.Any`` so
@@ -109,7 +110,8 @@ def socket_path(model: str, threads: str) -> str:
     """Return the socket for this install, model and thread setting."""
     stats: list[str] = []
     # every part of a split model: replacing a later part in place must restart the process
-    for path in model_files(model):
+    # and the search index, which the process loads once
+    for path in [*model_files(model), *([prompt.INDEX] if prompt.STRUCTURED else [])]:
         try:
             st = os.stat(path)
             stats += [str(st.st_size), str(st.st_mtime_ns), str(st.st_ino)]

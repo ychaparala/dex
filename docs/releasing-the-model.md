@@ -148,23 +148,30 @@ this once, in the dex-cli change that pins it:
 
    ```sh
    uv run python training/nl2sh.py table --out src/dex/templates.json --gguf dex-release.gguf
+   uv run python training/nl2sh.py index --out src/dex/search.json.z
    uv run python training/nl2sh.py bodies
    ```
 
-   Copy `templates.json` and `deletes.json` to `src/dex/`. The `gguf_sha256` in the table must equal the one in the
-   model's `manifest.json`.
-2. Set `STRUCTURED = True` in `src/dex/prompt.py`. That switches the system prompt, the reading of `@` and `!`, and
-   the list of known bodies.
+   Copy `templates.json`, `search.json.z` and `deletes.json` to `src/dex/`. The index covers every training row, so
+   build it without `--pilot`. It also holds the score below which dex names no tools. The `gguf_sha256` in the table
+   must equal the one in the model's `manifest.json`.
+2. Set `STRUCTURED = True` in `src/dex/prompt.py`. That switches the prompt and its list of templates, the reading
+   of `@`, `!` and `?`, and the list of known bodies.
 3. Delete `src/dex/templates.txt`, and what still reads or writes it in `src/dex/templates.py` and `nl2sh.py bodies`.
 4. Update `test_the_shipped_format` and the tests that read `templates.txt`.
-5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model. With
-   `dist/` empty:
+5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model, and an
+   index of the same templates. With `dist/` empty:
 
    ```sh
    uv build --wheel
    uv run python -c '
-   import importlib.resources, json, sys, zipfile
-   table = json.loads(zipfile.ZipFile(sys.argv[1]).read("dex/templates.json"))["gguf_sha256"]
+   import importlib.resources, json, sys, zipfile, zlib
+   wheel = zipfile.ZipFile(sys.argv[1])
+   data = json.loads(wheel.read("dex/templates.json"))
+   index = json.loads(zlib.decompress(wheel.read("dex/search.json.z")))
+   if dict(zip(index["ids"], index["values"])) != {k: len(v) for k, (v, _) in data["templates"].items()}:
+       sys.exit("MISMATCH: the index and the table hold different templates")
+   table = data["gguf_sha256"]
    model = json.loads((importlib.resources.files("dex_model") / "manifest.json").read_text())["gguf"]["sha256"]
    sys.exit(f"MISMATCH: table {table}, model {model}" if table != model else print("ok", model))
    ' dist/dex_cli-*.whl

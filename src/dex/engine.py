@@ -297,4 +297,5 @@ class LlamaEngine:
             choice = reply["choices"][0]
             return str(choice["text"]), choice.get("finish_reason") == "length"
         except (KeyError, IndexError, TypeError):
-            raise ModelError(f"unexpected reply from the model: {str(reply)[:200]}") from None
+            # the reply isn't shown: it may hold text the model wrote
+            raise ModelError("the inference library sent a reply dex can't read") from None

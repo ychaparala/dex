@@ -14,7 +14,7 @@ from typing import Any, Self
 
 import pytest
 
-from dex import client, server
+from dex import client, prompt, search, server
 from dex.engine import ModelError
 from tests.conftest import LIBGOMP, FakeEngine
 
@@ -28,9 +28,11 @@ def short_dir() -> Iterator[Path]:
 
 
 class Running:
-    def __init__(self, engine: Any, path: Path) -> None:
+    def __init__(self, engine: Any, path: Path, index: search.Index | None = None) -> None:
         self.path = path
-        self.thread = threading.Thread(target=server.serve, args=(engine, path, 30.0), daemon=True)
+        self.thread = threading.Thread(
+            target=server.serve, args=(engine, path, 30.0, None, index), daemon=True
+        )
         self.thread.start()
         for _ in range(500):
             if path.exists():
@@ -62,6 +64,68 @@ def test_liveness_check_and_bad_requests(running: Running) -> None:
         s.connect(str(running.path))
         s.sendall(b"not json\n")
         assert b"bad request" in client.read_line(s, 1000)
+
+
+INDEX = search.Index(["a.x", "b.y"], [2, 0], {"copy": {0: 1}}, {"a": {"a": 0.5}})
+
+
+def test_structured_round_trip(short_dir: Path) -> None:
+    """The request goes over, and the listed ids and the tools come back."""
+    fake = FakeEngine("?")
+    r = Running(fake, short_dir / "s.sock", INDEX)
+    try:
+        reply = client.call(str(r.path), {"request": "copy it", "context": ["A is b"]}, None)
+        assert reply == {
+            "text": "?", "truncated": False, "listed": ["a.x", "b.y"], "tools": ["a", "b"],
+        }  # fmt: skip
+        assert fake.prompts == [search.build(INDEX, "copy it", ["A is b"])[0]]
+    finally:
+        client.call(str(r.path), {"op": "stop"}, None)
+        r.thread.join(5)
+
+
+@pytest.mark.parametrize(
+    ("index", "payload"),
+    [(None, {"request": "copy it", "context": []}), (INDEX, {"prompt": "P"})],
+)
+def test_the_other_formats_request_is_refused(
+    short_dir: Path, index: search.Index | None, payload: dict[str, object]
+) -> None:
+    """A new client with an old process, and the reverse: an error, and nothing generated."""
+    fake = FakeEngine()
+    r = Running(fake, short_dir / "s.sock", index)
+    try:
+        with pytest.raises(client.ServerError, match="bad request"):
+            client.call(str(r.path), payload, None)
+        assert fake.prompts == []
+    finally:
+        client.call(str(r.path), {"op": "stop"}, None)
+        r.thread.join(5)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        '"request": 1, "context": []',
+        '"request": "copy it", "context": "A is b"',
+        '"request": "copy it", "context": ["A is b", 1]',
+        '"request": "copy it", "context": null',
+        '"request": "copy it", "context": [], "max_tokens": 1e999',
+    ],
+)
+def test_wrong_field_types_are_a_bad_request(short_dir: Path, fields: str) -> None:
+    fake = FakeEngine()
+    r = Running(fake, short_dir / "s.sock", INDEX)
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(5)
+            s.connect(str(r.path))
+            s.sendall(f"{{{fields}}}\n".encode())
+            assert b"bad request" in client.read_line(s, 1000)
+        assert fake.prompts == []
+    finally:  # and it still serves
+        assert client.call(str(r.path), {"op": "stop"}, None) == {"ok": True}
+        r.thread.join(5)
 
 
 def test_stop_removes_the_socket(running: Running) -> None:
@@ -455,6 +519,22 @@ def test_socket_path(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.socket_path(str(short_dir / "missing"), "auto").endswith(".sock")
 
 
+def test_socket_path_covers_the_format_and_the_index(
+    short_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """So neither format's client meets the other's process, or one with a replaced index."""
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(short_dir))
+    monkeypatch.setattr(prompt, "INDEX", str(short_dir / "index"))
+    monkeypatch.setattr(prompt, "STRUCTURED", False)
+    off = client.socket_path("m", "auto")
+    (short_dir / "index").write_text("a")
+    assert client.socket_path("m", "auto") == off  # it plays no part with the switch off
+    monkeypatch.setattr(prompt, "STRUCTURED", True)
+    on = client.socket_path("m", "auto")
+    (short_dir / "index").write_text("ab")
+    assert len({off, on, client.socket_path("m", "auto")}) == 3
+
+
 def test_socket_path_covers_every_part(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(short_dir))
     for k in (1, 2):
@@ -487,7 +567,7 @@ def test_log_tail(short_dir: Path) -> None:
 
 def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     made: list[tuple[str, int, str]] = []
-    served: list[tuple[Path, float]] = []
+    served: list[tuple[Path, float, object]] = []
 
     def make(path: str, threads: int, http_socket: str) -> FakeEngine:
         assert not Path(http_socket).exists()
@@ -495,14 +575,29 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         return FakeEngine()
 
     monkeypatch.setattr(server, "LlamaEngine", make)
-    monkeypatch.setattr(server, "serve", lambda e, p, idle, fd: served.append((p, idle)))
+    monkeypatch.setattr(
+        server, "serve", lambda e, p, idle, fd, index: served.append((p, idle, index))
+    )
+    loaded: list[bool] = []
+
+    def load() -> search.Index:
+        loaded.append(True)
+        return INDEX
+
+    monkeypatch.setattr(search, "load", load)
+    monkeypatch.setattr(prompt, "STRUCTURED", False)
     sock = short_dir / "m.sock"
     with socket.socket(socket.AF_UNIX) as stale:
         stale.bind(str(sock.with_suffix(".http.sock")))
     args = ["--socket", str(sock), "--model", "/m.gguf", "--threads", "3", "--idle", "0.5"]
     assert server.main(args) == 0
     assert made == [("/m.gguf", 3, str(short_dir / "m.http.sock"))]
-    assert served == [(sock, 30.0)]
+    assert served == [(sock, 30.0, None)]
+    assert not loaded  # the written-out format never reads the index
+    monkeypatch.setattr(prompt, "STRUCTURED", True)
+    assert server.main(args) == 0
+    assert served[1:] == [(sock, 30.0, INDEX)]
+    assert loaded == [True]
 
 
 def test_server_main_rejects_long_socket_before_loading_model(
@@ -613,7 +708,7 @@ def test_update_idle(running: Running, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(engine, "model_path", lambda: "model")
     monkeypatch.setattr(client, "socket_path", lambda model, threads: str(running.path))
     monkeypatch.setenv("DEX_IDLE", "0.002")
-    assert cli._generate("P", True) == ("echo hi", False)
+    assert cli._generate("P", [], True) == ("echo hi", False, [], [])
     running.thread.join(10)
     assert not running.thread.is_alive()
 

@@ -23,6 +23,12 @@ def test_user_turn_with_context() -> None:
     )
 
 
+def test_user_turn_with_a_list() -> None:
+    assert prompt.user("scale it", ["Namespace is x"], ["kubectl.scale/3", "helm.list/0"]) == (
+        "kubectl.scale/3\nhelm.list/0\n\nNamespace is x\n\n<request>\nscale it\n</request>"
+    )
+
+
 def test_render_is_chatml() -> None:
     text = prompt.render("<request>\nx\n</request>")
     assert text == (
