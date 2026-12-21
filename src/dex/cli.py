@@ -197,7 +197,11 @@ def _generate(
                 if prompt.STRUCTURED
                 else {"prompt": _prompt(request, lines)[0]}
             )
-            payload |= {"max_tokens": prompt.MAX_TOKENS, "stop": list(prompt.STOP)}
+            payload |= {
+                "max_tokens": prompt.MAX_TOKENS,
+                "stop": list(prompt.STOP),
+                "idle": idle,
+            }
             command = client.server_command(path, model, threads, idle)
             reply = client.call(path, payload, command)
             if prompt.STRUCTURED and not {"text", "truncated", "listed", "tools"} <= reply.keys():
@@ -218,13 +222,21 @@ def _stop() -> int:
     from dex import client
 
     directory = client.runtime_dir()
+    status = EXIT_OK
     for name in sorted(os.listdir(directory)):
         if name.endswith(".sock") and not name.endswith(".http.sock"):
-            try:  # noqa: SIM105  # contextlib.suppress would cost an import
-                client.call(os.path.join(directory, name), {"op": "stop"}, None, timeout=5.0)
-            except client.ServerError:  # already gone, or not answering
-                pass
-    return EXIT_OK
+            try:
+                reply = client.call(
+                    os.path.join(directory, name), {"op": "stop"}, None, timeout=5.0
+                )
+                if reply.get("ok") is not True:
+                    raise client.ServerError("stop was not acknowledged")
+            except client.ServerNotRunningError:
+                continue
+            except client.ServerError as e:
+                _say(f"couldn't stop {name}: {e}")
+                status = EXIT_ERROR
+    return status
 
 
 def _init(shell: str) -> int:
