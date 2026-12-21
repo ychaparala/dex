@@ -23,6 +23,8 @@ python nl2sh.py check-predictions predictions.jsonl   # does each prediction par
 python nl2sh.py grammar --out dex.gbnf                # GBNF of the template bodies; checks it accepts every answer
 python nl2sh.py table                                 # structured-answer table; checks it rebuilds every command
 python nl2sh.py table --out templates.json --train train.jsonl   # ... and writes it and the structured training rows
+python nl2sh.py index --out search.json.z             # template search index over the training rows (--pilot: without the pilot groups)
+python nl2sh.py misses --out misses.jsonl             # how often the search lists no template with the right command
 python nl2sh.py predict --engine dex --model dex.gguf --table templates.json   # structured answers, through dex's renderer
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --grammar dex.gbnf   # constrain decoding to it
 python nl2sh.py classify --predictions p.jsonl        # template classifier baseline and confidence signals

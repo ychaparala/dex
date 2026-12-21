@@ -595,7 +595,7 @@ def test_request_path_imports_stay_light(
         "used = []\n"
         "def call(path, payload, command):\n"
         # both load only after the model has answered
-        "    assert not {'dex.render', 'dex.templates'} & set(sys.modules)\n"
+        "    assert not {'dex.render', 'dex.search', 'dex.templates'} & set(sys.modules)\n"
         "    used.append(command[command.index('--model') + 1])\n"
         f"    return {{'text': {text!r}, 'truncated': False}}\n"
         "client.call = call\n"

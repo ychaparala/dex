@@ -1,0 +1,164 @@
+"""Find the templates most likely to answer a request (docs/designs/template-shortlist.md).
+
+The index holds counts, not finished scores: how often each template's training requests, id and
+body use a word, and how often a tool's name in a request meant that tool. Both searches, with and
+without the tool score, read the same file, and the training code can take a phrasing out of the
+counts and rank as if the index had been built without it. ``training/nl2sh.py index`` writes it.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import zlib
+
+TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
+if TYPE_CHECKING:  # pragma: no cover
+    from collections.abc import Iterable, Mapping, Sequence
+
+INDEX = os.path.join(os.path.dirname(__file__), "search.json.z")
+_WORD = re.compile(r"[a-z0-9]+")
+# Settings from the measurements the design cites, picked on training rows only.
+_K1, _B = 2.0, 0.75
+_BEST = 3  # a tool's score starts from this many of its best templates
+_NAME, _TOOL_TEXT, _TOOL = 0.2, 0.6, 0.7
+
+
+class SearchError(ValueError):
+    """The search index is missing or unreadable."""
+
+
+def words(text: str) -> list[str]:
+    """Split text into the lower-case words the index counts."""
+    return _WORD.findall(text.lower())
+
+
+def _bm25(counts: Iterable[Mapping[int, int]], lengths: Sequence[int]) -> list[float]:
+    """Score each document on the query words' counts: one {document: count} map a word."""
+    scores = [0.0] * len(lengths)
+    average = sum(lengths) / len(lengths)
+    for found in counts:
+        rarity = math.log(1 + (len(lengths) - len(found) + 0.5) / (len(found) + 0.5))
+        for i, n in found.items():
+            norm = _K1 * (1 - _B + _B * lengths[i] / average)
+            scores[i] += rarity * n * (_K1 + 1) / (n + norm)
+    return scores
+
+
+def _relative(scores: list[float]) -> list[float]:
+    top = max(scores) or 1.0
+    return [s / top for s in scores]
+
+
+class Index:
+    """The counts for every template.
+
+    Attributes:
+        ids: The template ids; the rest refers to a template by its position here.
+        words: Word -> {template: count}, with no zero counts.
+        lengths: How many words each template has.
+        names: What people call a tool -> {tool: how often a request saying it meant that tool}.
+    """
+
+    def __init__(
+        self, ids: list[str], words: dict[str, dict[int, int]], names: dict[str, dict[str, float]]
+    ) -> None:
+        """Take the counts and work out each template's length and tool."""
+        self.ids, self.words, self.names = ids, words, names
+        self.lengths = [0] * len(ids)
+        for found in words.values():
+            for i, n in found.items():
+                self.lengths[i] += n
+        of = [tid.partition(".")[0] for tid in ids]
+        self._tools = sorted(set(of))
+        self._tool = [self._tools.index(tool) for tool in of]
+        longest_first = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+        self._name = re.compile(rf"(?<![\w.-])(?:{longest_first})(?![\w-]|\.\w)")
+
+    def named(self, request: str) -> set[str]:
+        """Return the tool names the request uses."""
+        return set(self._name.findall(request.lower()))
+
+    def rank(self, request: str, n: int, *, tools: bool = False) -> tuple[list[str], float]:
+        """Return the ``n`` likeliest template ids, best first, and the best word score.
+
+        Args:
+            request: The request, without its context lines.
+            n: How many ids to return.
+            tools: Whether to add the score for the likeliest tool.
+
+        Returns:
+            The ids, and the best template's word score before any tool score, so it means the
+            same in both searches. It is 0 when the index knows none of the request's words.
+        """
+        found = [self.words[w] for w in dict.fromkeys(words(request)) if w in self.words]
+        scores = _bm25(found, self.lengths)
+        best = max(scores)
+        if tools:
+            boost = self._tool_scores(request, found, scores)
+            pairs = zip(_relative(scores), self._tool, strict=True)
+            scores = [s + _TOOL * boost[t] for s, t in pairs]
+        order = sorted(range(len(scores)), key=lambda i: (-scores[i], self.ids[i]))
+        return [self.ids[i] for i in order[:n]], best
+
+    def _tool_scores(
+        self, request: str, found: list[dict[int, int]], scores: list[float]
+    ) -> list[float]:
+        """Score each tool on its best templates, all its text as one document, and its names."""
+        lengths = [0] * len(self._tools)
+        own: list[list[float]] = [[] for _ in self._tools]
+        for t, length, score in zip(self._tool, self.lengths, scores, strict=True):
+            lengths[t] += length
+            own[t].append(score)
+        merged = []
+        for counts in found:
+            by_tool: dict[int, int] = {}
+            for i, n in counts.items():
+                by_tool[self._tool[i]] = by_tool.get(self._tool[i], 0) + n
+            merged.append(by_tool)
+        top = _relative([sum(sorted(s, reverse=True)[:_BEST]) for s in own])
+        text = _relative(_bm25(merged, lengths))
+        meant = [self.names[name] for name in self.named(request)]
+        shares = [
+            max((m.get(tool, 0) / sum(m.values()) for m in meant), default=0.0)
+            for tool in self._tools
+        ]
+        return [a + _NAME * b + _TOOL_TEXT * c for a, b, c in zip(top, shares, text, strict=True)]
+
+
+def dump(index: Index) -> bytes:
+    """Return the index file's bytes: the same counts always give the same JSON."""
+    flat = {w: [x for i in sorted(c) for x in (i, c[i])] for w, c in index.words.items() if c}
+    data = {"ids": index.ids, "words": flat, "names": index.names}
+    text = json.dumps(data, separators=(",", ":"), sort_keys=True)
+    return zlib.compress(text.encode(), 9)
+
+
+def load(path: str = "") -> Index:
+    """Read an index file (default: the shipped one).
+
+    Raises:
+        SearchError: The file is missing or isn't an index.
+    """
+    try:
+        with open(path or INDEX, "rb") as f:
+            data = json.loads(zlib.decompress(f.read()))
+        found = {
+            w: dict(zip(flat[::2], flat[1::2], strict=True)) for w, flat in data["words"].items()
+        }
+        names = data["names"]
+        if not (data["ids"] and names and all(sum(m.values()) > 0 for m in names.values())):
+            raise ValueError
+        return Index(data["ids"], found, names)
+    except (
+        OSError,
+        zlib.error,
+        ValueError,
+        LookupError,
+        TypeError,
+        AttributeError,
+        RecursionError,
+    ) as e:
+        raise SearchError(f"dex's search index can't be read ({type(e).__name__})") from None
