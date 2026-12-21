@@ -91,8 +91,10 @@ extra, for the tokenizer. Every list comes from dex's own search, with the row's
   those, one `{"template_id", "request", "right": [ids]}` a line, keyed by a row's template and request. A row that lists only such an
   id is left out, because neither `?` nor that id is a sure target. Paired and removed lists lose those ids too. An
   unknown template, a request no row asks, a malformed line or a missing file fails the build; an empty file is fine.
-  `review-sheet` writes the lines to review: each with its contexts,
-  references and listed templates, and in `next` the 5 that would fill a list if the review takes ids out. Fill in `right`, then
+  Every template was first screened against the ones listed beside it. Then two independent review passes judged the requests that had
+  a flagged template: one took 2,340 of them, the other the remaining 463 and 60 of the first's, where the two agreed on 84 of 100
+  keep-or-drop calls. Clear and arguable matches are both in the file, because it only keeps a doubtful row out of `?`.
+  `review-sheet` writes the lines to review: each with its contexts, references and listed templates, and in `next` the 5 that would fill a list if the review takes ids out. Fill in `right`, then
   copy the lines that have one.
 - **Lookalikes.** Where a right template is listed, its lookalike is too: if the search didn't find it, it takes the place
   of the lowest-ranked wrong id, and goes to a position drawn with a fixed seed. Lookalikes are templates of one tool that share a

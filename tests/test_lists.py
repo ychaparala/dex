@@ -77,6 +77,8 @@ def build(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Build:
     monkeypatch.setattr(nl2sh, "template_table", lambda tools: (TABLE, []))
     monkeypatch.setattr(nl2sh, "train_rows", lambda tools: [(record(r), r) for r in ROWS])
     monkeypatch.setattr(nl2sh, "base_tokenizer", lambda base, revision: tokenizer)
+    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
+    (tmp_path / nl2sh.ALSO_RIGHT).write_text("")
 
     def run(name: str = "out", *, pilot: bool = False, listed: int | None = 3) -> Any:
         out = tmp_path / name
@@ -613,10 +615,8 @@ def test_reviewed_ids_drop_a_row_and_leave_its_lists(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     monkeypatch.setattr(nl2sh, "PAIR_SHARE", 1.0)
     also = tmp_path / nl2sh.ALSO_RIGHT
-    also.write_text("")
     before = build("before")["train"]
     # the sheet has every ? row; a reviewer marks one listed id on each line
     sheet = tmp_path / "sheet.jsonl"
@@ -641,6 +641,9 @@ def test_reviewed_ids_drop_a_row_and_leave_its_lists(
     marked = {(x["template_id"], x["request"]): x["right"][0] for x in lines}
     also.write_text("".join(json.dumps(line) + "\n" for line in lines))
     after = build("after")["train"]
+    assert [r["messages"] for r in after if answer(r) != "?"] == [
+        r["messages"] for r in before if answer(r) != "?"
+    ]
     kinds = [r["meta"]["kind"] for r in after]
     assert "reviewed" not in kinds
     assert kinds.count("none") < [r["meta"]["kind"] for r in before].count("none")
@@ -679,6 +682,7 @@ def test_every_target_the_lists_can_use_gives_a_right_command() -> None:
 
     table, _ = nl2sh.template_table(nl2sh.load_tools())
     rows = [r for _, r in nl2sh.train_rows(nl2sh.load_tools()) if r["template_id"] in table]
+    assert nl2sh.reviewed_ids(rows, table)  # the shipped file holds together
     others = 0
     for r, right in zip(rows, nl2sh.right_ids(rows, table), strict=True):
         assert r["template_id"] in right

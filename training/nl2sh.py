@@ -4354,7 +4354,8 @@ def build_lists(inputs: ListInputs, n: int, *, pilot: bool) -> Lists:
         pair = pairs.get(row["template_id"])
         at = stable_rng("lookalike", row["template_id"], user_text(row)).randrange(n)
         # a list without a right id gets no lookalike: there is nothing in it to mix that up with
-        ids = shortlist(ranked[k], {*right.get(k, ()), *also[k]}, n, pair if swap and k in has_right else None, at, remove=remove)
+        out = {*right.get(k, ()), *(also[k] if remove else ())}  # reviewed ids change no list that keeps its right id
+        ids = shortlist(ranked[k], out, n, pair if swap and k in has_right else None, at, remove=remove)
         return k, listed_row(records[k], row, ids, right.get(k, {}), table, pair, also[k])
 
     listed = [k for k in kept if k in has_right]
