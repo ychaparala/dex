@@ -200,6 +200,8 @@ def _generate(
             payload |= {"max_tokens": prompt.MAX_TOKENS, "stop": list(prompt.STOP)}
             command = client.server_command(path, model, threads, idle)
             reply = client.call(path, payload, command)
+            if prompt.STRUCTURED and not {"text", "truncated", "listed", "tools"} <= reply.keys():
+                raise client.ServerError("the model process sent an incomplete reply")
             listed, tools = _strings(reply.get("listed")), _strings(reply.get("tools"))
             return str(reply.get("text", "")), bool(reply.get("truncated")), listed, tools
     import tempfile

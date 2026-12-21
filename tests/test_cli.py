@@ -876,8 +876,11 @@ def test_every_path_sends_the_same_prompt(
 
     def start(path: str, command: Any) -> None:
         warm.start()
-        while not Path(path).exists():
+        for _ in range(500):
+            if Path(path).exists():
+                return
             threading.Event().wait(0.01)
+        raise AssertionError("server didn't start")
 
     monkeypatch.setattr(client, "start", start)
     said = f"{SHRUG}Closest tools I know: t. {TRY}"
@@ -891,6 +894,40 @@ def test_every_path_sends_the_same_prompt(
     assert cli.main(request) == 1
     assert capsys.readouterr() == ("", said)
     assert fake.prompts == [shown, shown]
+
+
+@pytest.mark.parametrize("missing", ["text", "truncated", "listed", "tools"])
+def test_structured_with_an_incomplete_reply(
+    structured: Path,
+    model: Path,
+    runtime: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: Any,
+    missing: str,
+) -> None:
+    reply = {"text": "!uptime", "truncated": False, "listed": ["t.copy"], "tools": ["t"]}
+    monkeypatch.setattr(client, "call", lambda *a: reply)
+    assert cli.main(["-q", "copy", "it"]) == 0  # complete, so the missing field is the fault
+    assert capsys.readouterr() == ("uptime\n", "")
+    del reply[missing]
+    assert cli.main(["-q", "copy", "it"]) == 1
+    assert capsys.readouterr() == ("", "dex: the model process sent an incomplete reply\n")
+
+
+def test_structured_with_a_prompt_over_the_context(
+    structured: Path, model: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """The engine's error is shown: it isn't the "no command" message, and no command comes."""
+    error = "request (1035 tokens) exceeds the available context size (1024 tokens)"
+
+    class Full:
+        def complete(self, *args: Any) -> tuple[str, bool]:
+            raise engine.ModelError(error)
+
+    monkeypatch.setattr(engine, "LlamaEngine", lambda *a: Full())
+    monkeypatch.setenv("DEX_IDLE", "0")
+    assert cli.main(["-q", "copy", "it"]) == 1
+    assert capsys.readouterr() == ("", f"dex: {error}\n")
 
 
 @pytest.mark.parametrize("content", [None, b"junk"])

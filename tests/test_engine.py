@@ -229,7 +229,11 @@ def test_llama_engine(xllamacpp: types.ModuleType) -> None:
     [
         ({"choices": [{"text": "ls -", "finish_reason": "length"}]}, ("ls -", True)),
         ({"error": {"message": "context full"}}, "context full"),
-        ({"weird": 1}, "unexpected reply"),
+        ({"weird": 1}, r"^the inference library sent a reply dex can't read$"),
+        (
+            {"choices": [{"content": "rm x"}]},
+            r"^the inference library sent a reply dex can't read$",
+        ),
     ],
 )
 def test_llama_engine_replies(
@@ -242,6 +246,17 @@ def test_llama_engine_replies(
     else:
         with pytest.raises(engine.ModelError, match=result):
             e.complete("P", 5, ())
+
+
+@pytest.mark.skipif(
+    not Path(os.environ.get("DEX_TEST_GGUF") or "/nonexistent").is_file(),
+    reason="set DEX_TEST_GGUF to a small real GGUF to run",
+)
+def test_a_prompt_over_the_context_is_an_error(tmp_path: Path) -> None:
+    """The library refuses it; it never cuts the prompt and answers what is left."""
+    e = engine.LlamaEngine(os.environ["DEX_TEST_GGUF"], 1, str(tmp_path / "h.sock"))
+    with pytest.raises(engine.ModelError, match="exceeds the available context size"):
+        e.complete("a " * 2 * engine.CONTEXT_TOKENS, 200, ())
 
 
 def test_llama_engine_load_errors(

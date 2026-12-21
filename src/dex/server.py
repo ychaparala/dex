@@ -58,8 +58,12 @@ def _handle(engine: Engine, conn: socket.socket, index: search.Index | None) -> 
             if index is None:
                 prompt_text = str(request["prompt"])
             else:
-                lines = [str(line) for line in request["context"]]
-                prompt_text, listed, tools = search.build(index, str(request["request"]), lines)
+                asked, lines = request["request"], request["context"]
+                if not isinstance(lines, list) or not all(
+                    isinstance(x, str) for x in (asked, *lines)
+                ):
+                    raise TypeError("request isn't a string or context isn't a list of strings")
+                prompt_text, listed, tools = search.build(index, asked, lines)
                 extra = {"listed": listed, "tools": tools}
             text, truncated = engine.complete(
                 prompt_text,
@@ -67,7 +71,7 @@ def _handle(engine: Engine, conn: socket.socket, index: search.Index | None) -> 
                 [str(s) for s in request.get("stop", [])],
             )
             reply = {"text": text, "truncated": truncated, **extra}
-    except (ValueError, KeyError, TypeError, AttributeError) as e:
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
         reply = {"error": f"bad request: {e}"}
     except ModelError as e:
         reply = {"error": str(e)}

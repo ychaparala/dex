@@ -103,6 +103,31 @@ def test_the_other_formats_request_is_refused(
         r.thread.join(5)
 
 
+@pytest.mark.parametrize(
+    "fields",
+    [
+        '"request": 1, "context": []',
+        '"request": "copy it", "context": "A is b"',
+        '"request": "copy it", "context": ["A is b", 1]',
+        '"request": "copy it", "context": null',
+        '"request": "copy it", "context": [], "max_tokens": 1e999',
+    ],
+)
+def test_wrong_field_types_are_a_bad_request(short_dir: Path, fields: str) -> None:
+    fake = FakeEngine()
+    r = Running(fake, short_dir / "s.sock", INDEX)
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(5)
+            s.connect(str(r.path))
+            s.sendall(f"{{{fields}}}\n".encode())
+            assert b"bad request" in client.read_line(s, 1000)
+        assert fake.prompts == []
+    finally:  # and it still serves
+        assert client.call(str(r.path), {"op": "stop"}, None) == {"ok": True}
+        r.thread.join(5)
+
+
 def test_stop_removes_the_socket(running: Running) -> None:
     assert client.call(str(running.path), {"op": "stop"}, None) == {"ok": True}
     running.thread.join(5)
