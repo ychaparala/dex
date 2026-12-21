@@ -8,7 +8,7 @@ measure performance on different eval sets.
 
 New eval SHA-256 `cddc7a44e7ef832c4faec626f6079a31991c81130182e7f773517dc6a63d80ee`.
 Predictions, request logs, score reports, parser checks, and server logs are in
-`/home/omnigent/dex-runs/rescore-context-gaps/` on the Jetson.
+`rescore-context-gaps/` on the Jetson.
 
 | Metric | Q4_K_M old | Q4_K_M new | Q8_0 old | Q8_0 new |
 | --- | ---: | ---: | ---: | ---: |

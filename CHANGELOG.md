@@ -20,6 +20,13 @@ Dates are those of the release tags.
 
 - Destructive commands that got no warning when a subcommand was quoted, a `$(...)` came before the subcommand, a value
   held a quoted `&&`, or a value held a `<placeholder>`.
+- Pressing Ctrl-C while the model loads, or a load that takes over 30 seconds, now stops the background process. Before,
+  it kept running.
+- dex starts again after a background process was killed while loading. Before, a leftover socket file made every start
+  fail.
+- `dex --stop` says when it couldn't stop a background process and exits with code 1. Before, it reported success.
+- A new `DEX_IDLE` value applies from the next request, without restarting the background process.
+- The background process no longer imports Python files from the directory you run dex in.
 
 ## [0.2.0] - 2026-12-11
 

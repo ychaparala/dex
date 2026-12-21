@@ -1,7 +1,7 @@
 # Eval through dex's own engine: run 6 seed 1 on the Jetson
 
-Measurement for alternative 1 of `docs/designs/eval-matching-decoding.md`. The run 6 seed 1 GGUF
-(`c5f4f935…e1bd`, Q4_0) was run through `nl2sh.py predict --engine dex`, which uses dex's `LlamaEngine`
+This measures the eval through dex's own engine, to see how far its answers are from llama-server's. The run
+6 seed 1 GGUF (`c5f4f935…e1bd`, Q4_0) was run through `nl2sh.py predict --engine dex`, which uses dex's `LlamaEngine`
 (xllamacpp 2026.11.12815), dex's raw ChatML from `prompt.render`, `MAX_TOKENS` 200, and stop strings `\n\n` and
 `</request>`. The answer kept is the line `parse.parse` returns, as dex prints it. That ran once with the prompt cache
 on (dex's setting) and once with it off. Run 6's llama-server predictions (`8754a864…d48e`) used `/chat/completions`
@@ -55,7 +55,7 @@ Semantic gains and losses are the same rows for cache on and cache off.
 | predictions, dex cache on | `75682c374be201b6ef90354f4064e5bcb83258396f28eb01aa0ef5593f8d95fb` |
 | predictions, dex cache off | `e966a0678de3e5ceb20c550d6d58690f62fdeaca9583415b8e752f9ae829c609` |
 
-Artifacts: `/home/omnigent/dex-runs/eval-dex-engine/` on the Jetson.
+Artifacts: `eval-dex-engine/` on the Jetson.
 
 ## Unexpected
 
@@ -64,7 +64,7 @@ Artifacts: `/home/omnigent/dex-runs/eval-dex-engine/` on the Jetson.
   the dex timings. Don't read the 1.68 s vs 0.41 s gap as an engine cost before a rerun on an idle machine.
 - **Threads.** dex's default here is 6 threads (all cores). On the loaded machine that ran far slower, so both runs
   set `DEX_THREADS=4`, which matches run 6's llama-server `-t 4` and keeps thread count out of the comparison.
-- **The cache changes answers even on one engine.** Cache on vs off differ on 4 rows. That backs the design note's
+- **The cache changes answers even on one engine.** Cache on vs off differ on 4 rows. That backs the
   point that a cached answer depends on the request before it. None of the 4 changed a score in this run.
 - **llama-server and dex differ on 37 of 503 rows** with no cache on either side. These decodes differ in the chat
   path (the server's template vs dex's own ChatML), the stop strings, the sampler settings and the llama.cpp build,

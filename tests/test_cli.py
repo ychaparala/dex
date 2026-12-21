@@ -871,7 +871,7 @@ def test_every_path_sends_the_same_prompt(
         "<request>\ncopy my s3 field\n</request>"
     )
     warm = threading.Thread(
-        target=lambda: server.serve(fake, Path(path), 30.0, None, search.load()), daemon=True
+        target=lambda: server.serve(fake, Path(path), 30.0, search.load()), daemon=True
     )
     path = client.socket_path(str(structured.parent / "m.gguf"), "auto")
 

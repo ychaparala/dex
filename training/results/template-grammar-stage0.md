@@ -251,7 +251,7 @@ between the two grammars.
 and the 10 requests ran with it. This is the only version used in process.
 
 The CPU in-process answers match the CUDA eval answers on 113 of 128 held-out rows without the grammar, and 120 of 128
-with revision 2's grammar. On the 10 requests, 19 of 20 match. This is the backend gap noted in `eval-matching-decoding.md`.
+with revision 2's grammar. On the 10 requests, 19 of 20 match. This is the gap between the CPU and CUDA backends.
 
 ## The ten requests (CUDA, eval settings)
 
@@ -271,7 +271,7 @@ This revision's grammar gives the same ten answers as revision 2's.
 | how much disk space is free | `df -h \| grep '^/dev' \| sort -rh \| head -n 1` | **`sudo apt-get install -y postgresql-client`** |
 
 - **Delete request.** The grammar replaced an invented `snow stage remove … --delete` with a harmless but wrong
-  DuckDB read. No template covers `find … -mtime +30 -delete` yet (design note #75).
+  DuckDB read. No template covers `find … -mtime +30 -delete` yet (#75).
 - **dbt request.** It dropped the invented `--tag` and landed on a `--full-refresh` body, which rebuilds every
   selected model.
 - **Disk-space request.** With no `df` template, it turned into an install.
@@ -349,7 +349,7 @@ Matching rules:
 - **Revision 4 rescore.** `KEY=exports/orders_2025-06.csv` in `aws s3api get-object --key "$KEY"` is the tail of
   the request's `s3://analytics-lake/…` URL. It counts as mentioned, because `--key` is an S3 URL-key option. The
   counts are the same as revision 3's.
-- **Seen references** score 183, the made-up-default problem from `placeholder-defaults.md`.
+- **Seen references** score 183, the made-up-default problem: a default the request never named.
 
 ## Confidence signals
 

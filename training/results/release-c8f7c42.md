@@ -181,7 +181,7 @@ destructive-command check (`dex.safety.check`).
 
 - **dbt request.** It is now right.
 - **Disk-space request.** It's right and simpler.
-- **Delete request.** It's still wrong: no template covers `find … -mtime +30 -delete` (design note #75). It's now a
+- **Delete request.** It's still wrong: no template covers `find … -mtime +30 -delete` (#75). It's now a
   local `rclone delete` of the whole directory with an invented `--delete-old` flag, which rclone would likely
   reject. It also sets `MINUTES=30` for "older than 30 days", the wrong unit. dex's check warns on it.
 - **jq request.** It still ignores `.items[].id`.

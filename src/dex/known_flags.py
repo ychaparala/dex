@@ -1,7 +1,7 @@
 """Name the subcommand or flag a line uses that the CLI doesn't have.
 
 ``flags/<binary>.json`` holds each covered CLI's subcommand paths and flags, the union of its
-pinned snapshots, written by ``python training/nl2sh.py flags`` (docs/designs/known-flags.md).
+pinned snapshots, written by ``python training/nl2sh.py flags``.
 The line is split as a string with parse's tokenizer and never run. cli imports this module
 only after the model has answered and the body is off-template, and only the tables of the
 tools the line invokes are read.

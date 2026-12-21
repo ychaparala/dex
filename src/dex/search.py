@@ -1,7 +1,7 @@
 """Find the templates most likely to answer a request, and build the prompt that lists them.
 
-See docs/designs/template-shortlist.md. The warm process loads the index once; the dex command loads
-this module only when there is no warm process, or to show the prompt.
+The warm process loads the index once; the dex command loads this module only when there is no warm
+process, or to show the prompt.
 
 The index holds counts, not finished scores: how often each template's training requests, id and
 body use a word, and how often a tool's name in a request meant that tool. Both searches, with and
@@ -23,7 +23,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Iterable, Mapping, Sequence
 
 _WORD = re.compile(r"[a-z0-9]+")
-# Settings from the measurements the design cites, picked on training rows only.
+# Settings picked on training rows only.
 _K1, _B = 2.0, 0.75
 _BEST = 3  # a tool's score starts from this many of its best templates
 _NAME, _TOOL_TEXT, _TOOL = 0.2, 0.6, 0.7

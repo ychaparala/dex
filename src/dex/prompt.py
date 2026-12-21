@@ -17,12 +17,11 @@ import os
 from collections.abc import Sequence
 
 # Which format the shipped model answers in. False: a command written out (dex-model 0.2.0).
-# True: a listed template's id and its values, ! and a command, or ? for no command
-# (docs/designs/structured-output.md, docs/designs/template-shortlist.md).
+# True: a listed template's id and its values, ! and a command, or ? for no command.
 # It changes only with the model: docs/releasing-the-model.md has the steps.
 STRUCTURED = False
 # How many templates the prompt lists, in dex and in training. The M1 timing decides it: 10, 5 or
-# no list at all (docs/designs/template-shortlist.md, Design 3).
+# no list at all.
 LISTED = 10
 # The search index the list comes from. Its path is here because dex.client needs it and mustn't
 # import dex.search.

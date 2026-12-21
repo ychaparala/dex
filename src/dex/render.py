@@ -1,7 +1,6 @@
 """Turn a structured answer into the command line it stands for.
 
-The model answers in one of three forms (docs/designs/structured-output.md and
-docs/designs/template-shortlist.md)::
+The model answers in one of three forms::
 
     @duckdb.parquet.head ["sales.parquet","20"]     a template id and its values, in order
     !df -h /                                        a command written out
@@ -28,8 +27,7 @@ TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Collection
 
-# Whether to accept a real template id that wasn't in the prompt's list. Run 8's pilot decides
-# (docs/designs/template-shortlist.md, Design 4).
+# Whether to accept a real template id that wasn't in the prompt's list. Run 8's pilot decides.
 ACCEPT_UNLISTED = False
 
 PLACEHOLDER = re.compile(r"^<([a-z0-9][a-z0-9-]*)>$")
