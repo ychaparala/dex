@@ -570,3 +570,30 @@ A reviewer with a fresh context read only the amended note, `AGENTS.md`, `env-na
 
 The reviewer's alternatives were one id per shared body, validators for the two fragments, and evaluation-only
 families. The reviewer would keep the note's choice for all three.
+
+## Review of the template-shortlist note
+
+A reviewer with a fresh context read only the draft, `AGENTS.md`, `structured-output.md`, `retry-on-failed-check.md`, the
+finetune README, the shipped code it names and the five experiment reports. Verdict: request changes.
+
+| # | Finding | Decision |
+| --- | --- | --- |
+| TS1 | Blocking: the `?` gate could be passed by refusing everything, or be out of reach. | Fixed: one valuation (+1, −1, 0) sets both the target and the gate. What it allows is stated for the maintainer. |
+| TS2 | Blocking: the one-half cutoff had no reason and didn't match the gate. | Fixed: it follows from the valuation. Run 6 is named as a stand-in. |
+| TS3 | Blocking: "not lower" and "material" were open to argument, and the destructive and install line was gone. | Fixed: the gate uses counts, the line is back, and reporting and ties are set. |
+| TS4 | Blocking: the human check could miss run 6's answers and the close calls. | Fixed: it draws from run 6 only, and a person scores all 122 near the cutoff. The mixed sheet stays, so scoring is blind. |
+| TS5 | Blocking: the pilot measured template choice, not right commands. | Fixed: it needs the held-out gate's share of right commands. The demand at 5 and 10 ids is stated. |
+| TS6 | Blocking: a missing id doesn't mean nothing fits, and the model could learn to reject odd wording. | Fixed: the target depends on whether any listed template gives the right command, and paired rows are added. |
+| TS7 | Blocking: the split could leak through the tool scores. | Fixed: pilot groups are set aside before any index, and YAML phrasings are left out. |
+| TS8 | Blocking: the paths without a warm process were missing. | Fixed: every path is listed and shares one function. |
+| TS9 | Blocking: choosing to print nothing touches rule 1. | Fixed: it is named for the maintainer's decision. `?` is accepted only if trained. |
+| TS10 | Blocking: stop rules were missing. | Fixed: each step says what stops it. |
+| TS11 | Some figures had the wrong denominator or claimed too much (TS11 to TS14 in one). | Fixed. Run 7's four hours come from its pipeline log, which the reviewer didn't have. |
+| TS12 | Blocking, second round: 77% is below 99/128, and the two pilot tests could reward opposite answers. | Fixed: the share is 99/128, and each test has its own lists and its own rule. |
+| TS13 | Blocking, second round: added training rows could trip the 20% stop. | Fixed: natural misses are measured before any rows are added. |
+| TS14 | Blocking, second round: nobody checked run 8's marks, and rescoring run 6 could move the baseline. | Fixed: run 6's marks are frozen, and each candidate gets a human check. |
+| TS15 | Blocking, second round: "dangerous" was undefined. | Fixed: the note lists what fails a seed. |
+| TS16 | Second round: the friendly message could name irrelevant tools, and some figures needed labels. | Fixed: tools appear only for a good match. Plain search's figures are added. |
+
+The reviewer would pilot the list as a hint. The note keeps "none fits" as a training target and tests accepting unlisted
+ids in the pilot.
