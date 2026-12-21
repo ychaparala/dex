@@ -91,8 +91,9 @@ Run 6 seed 1 (GGUF `c5f4f935…e1bd`) answered all 625 rows through dex's own en
 1bd8ef0:
 
 ```
+RUNS=/path/to/dex-runs  # holds every run's artifacts
 DEX_THREADS=4 uv run python training/nl2sh.py predict --engine dex \
-  --model release-run-6/sft-seed1/eval/dex-release.gguf --out run6-seed1.jsonl
+  --model "$RUNS/release-run-6/sft-seed1/eval/dex-release.gguf" --out run6-seed1.jsonl
 ```
 
 The 503 answers it shares with `eval-dex-engine-seed1.md` (cache on) are identical to that run's.

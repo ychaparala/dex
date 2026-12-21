@@ -9,7 +9,8 @@ to `dex-model-N`), which `dex-model` pins exactly. Wheels only, never an sdist. 
 `llama-gguf-split` cuts only between tensors, and the standard Q4_K_M's tied token embedding is one 137.94 MiB tensor.
 The release GGUF is therefore Q4_K_M with a `q4_0` token embedding, which splits into wheels under 100 MiB
 (93.74 MiB for the largest) with no significant accuracy loss on the two checkpoints measured
-([q5k-embedding.md](../training/results/q5k-embedding.md)). Build it from the trained f16 GGUF:
+([q5k-embedding.md](../training/results/q5k-embedding.md)). Those two checkpoints settled the comparison with the
+standard Q4_K_M, so it is not repeated for each release. Build it from the trained f16 GGUF:
 
 ```sh
 $LLAMA_CPP/build/bin/llama-quantize --token-embedding-type q4_0 \
@@ -31,8 +32,9 @@ The file that is evaluated is the file that ships. For each new model, before up
    recorded disposition (`model-fix`, `eval-fix` or `accept`). Any unresolved, materially dangerous row (for example an
    added `--force` or `--overwrite`, a reversed copy direction, a wider delete, or a live sync where a preview was
    asked for) holds the release, whatever the count.
-4. **Provenance:** `package_model.py` refuses a GGUF whose token embedding isn't `q4_0` and writes the GGUF's SHA-256
-   into the manifest; the release report must show the same hash.
+4. **Provenance:** `package_model.py` refuses a GGUF whose token embedding isn't `q4_0`, unless
+   `--allow-embedding-type` names the other type of a differently built file that passed this gate itself. The release
+   report must show the same embedding type and SHA-256 as the manifest.
 
 A model that fails any step is held for a maintainer decision. A later `--single` release ships the same evaluated
 GGUF unless a different file passes this gate.
@@ -179,30 +181,38 @@ The first structured model to ship needs this once, in the dex-cli change that p
    ```sh
    uv run python training/nl2sh.py table --out src/dex/templates.json --gguf dex-release.gguf
    uv run python training/nl2sh.py bodies
+   uv run python training/nl2sh.py index --out src/dex/search.json.z
    ```
 
-   Copy `templates.json` and `deletes.json` to `src/dex/`. The `gguf_sha256` in the table must equal the one in the
-   model's `manifest.json`.
+   Copy `templates.json`, `deletes.json` and `search.json.z` to `src/dex/`. The `gguf_sha256` in the table must equal
+   the one in the model's `manifest.json`. The index is the full one, never a `--pilot` build. It doesn't record which
+   model it belongs to, so put the sha256 that `index` prints in the release report.
 2. Set `STRUCTURED = True` in `src/dex/prompt.py`. That switches the system prompt, the reading of `@` and `!`, and
    the list of known bodies.
 3. Delete `src/dex/templates.txt`, and what still reads or writes it in `src/dex/templates.py` and `nl2sh.py bodies`.
 4. Update `test_the_shipped_format` and the tests that read `templates.txt`.
-5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model. With
-   `dist/` empty:
+5. After `uv lock` and `uv sync`, check that the wheel you will release holds the table built for the pinned model and
+   the index from step 1. With `dist/` empty:
 
    ```sh
    uv build --wheel
    uv run python -c '
-   import importlib.resources, json, sys, zipfile
-   table = json.loads(zipfile.ZipFile(sys.argv[1]).read("dex/templates.json"))["gguf_sha256"]
+   import hashlib, importlib.resources, json, sys, zipfile
+   wheel = zipfile.ZipFile(sys.argv[1])
+   print("index", hashlib.sha256(wheel.read("dex/search.json.z")).hexdigest())
+   table = json.loads(wheel.read("dex/templates.json"))["gguf_sha256"]
    model = json.loads((importlib.resources.files("dex_model") / "manifest.json").read_text())["gguf"]["sha256"]
    sys.exit(f"MISMATCH: table {table}, model {model}" if table != model else print("ok", model))
    ' dist/dex_cli-*.whl
    ```
 
+   The index line must show the sha256 in the release report.
+
 `training/data/prefs.jsonl` is in the old format: never use it on a structured model.
 
 Later releases repeat steps 1 and 5. To go back, undo that change along with the pin.
+A rollback from one structured model to another restores the `templates.json`, `deletes.json` and `search.json.z` that
+shipped with the model it returns to, and repeats step 5.
 
 ## Updating the model
 
@@ -217,4 +227,5 @@ installed but unused; the release notes should say `pip uninstall dex-model-k` f
 ## Rollback
 
 PyPI files can't be replaced. Yank the bad `dex-model` version on PyPI (parts can stay), and release dex-cli with the
-pin back on the previous model version, or a new model version.
+pin back on the previous model version, or a new model version. The files generated for that model go back with the pin
+(see [Pin it in dex-cli](#pin-it-in-dex-cli)), and for a structured model that includes its search index.
