@@ -1,12 +1,12 @@
 """The warm process: keeps the model loaded and generates on request.
 
-Started by :mod:`dex.client` as ``python -m dex.server``. It binds its Unix socket
+Started by :mod:`dex.client` as ``python -P -m dex.server``. It binds its Unix socket
 only once the model has loaded, so a socket that answers is a process that is ready.
 It does nothing but generate: context, parsing and safety checks run in the dex
 command, which sees the user's own shell.
 
 Protocol: one JSON line each way per connection. A request is
-``{"prompt": str, "max_tokens": int, "stop": [str]}`` or ``{"op": "stop"}``; the
+``{"prompt": str, "max_tokens": int, "stop": [str], "idle": minutes}`` or ``{"op": "stop"}``; the
 reply is ``{"text": str, "truncated": bool}``, ``{"ok": true}`` or ``{"error": str}``.
 """
 
@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from dex.cli import MAX_IDLE_MINUTES
 from dex.client import _SUN_PATH, ServerError, _socket_lock, read_line, same_user
 from dex.engine import LlamaEngine, ModelError, default_threads
 
@@ -32,7 +33,7 @@ MAX_REQUEST_BYTES = 1 << 20
 READ_TIMEOUT = 10.0
 
 
-def _handle(engine: Engine, conn: socket.socket) -> bool:
+def _handle(engine: Engine, conn: socket.socket, listener: socket.socket) -> bool:
     """Answer one connection. Returns False when asked to stop."""
     conn.settimeout(READ_TIMEOUT)
     if not same_user(conn):
@@ -50,6 +51,11 @@ def _handle(engine: Engine, conn: socket.socket) -> bool:
         if request.get("op") == "stop":
             reply, keep_going = {"ok": True}, False
         else:
+            if "idle" in request:
+                idle = request["idle"]
+                if type(idle) not in (int, float) or not 0 < idle <= MAX_IDLE_MINUTES:
+                    raise ValueError("invalid idle timeout")
+                listener.settimeout(idle * 60)
             text, truncated = engine.complete(
                 str(request["prompt"]),
                 int(request.get("max_tokens", 200)),
@@ -108,7 +114,7 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
                 except TimeoutError:
                     break
                 with conn:
-                    if not _handle(engine, conn):
+                    if not _handle(engine, conn, sock):
                         break
         finally:
             # Keep the socket open through the check so Linux keeps its inode pinned.

@@ -492,12 +492,13 @@ def test_generate_through_the_warm_process(
     monkeypatch.setattr(client, "call", call)
     assert cli._generate("PROMPT", quiet=False) == ("echo hi", False)
     assert seen["payload"] == {
+        "idle": 15.0,
         "prompt": "PROMPT",
         "max_tokens": 200,
         "stop": ["\n\n", "</request>"],
     }
     assert Path(seen["path"]).parent == runtime / "dex"
-    assert seen["command"][1:3] == ["-m", "dex.server"]
+    assert seen["command"][1:4] == ["-P", "-m", "dex.server"]
 
 
 def test_generate_in_process(model: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -537,7 +538,7 @@ def test_stop(monkeypatch: pytest.MonkeyPatch, runtime: Path) -> None:
     def call(path: str, payload: dict[str, Any], command: None, timeout: float) -> dict[str, Any]:
         sent.append(Path(path).name)
         assert payload == {"op": "stop"}
-        raise client.ServerError("the model process isn't running")
+        raise client.ServerNotRunningError("the model process isn't running")
 
     monkeypatch.setattr(client, "call", call)
     assert cli.main(["--stop"]) == 0
@@ -864,3 +865,24 @@ def test_a_tag_means_nothing_with_the_switch_off(
         assert cli.main(["do", "it"]) == 0
         assert capsys.readouterr() == (text + "\n", "")
         assert prompt.SYSTEMS[False] in prompts[0]
+
+
+def test_stop_failure(
+    runtime: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    directory = Path(client.runtime_dir())
+    for name in ("a.sock", "b.sock"):
+        (directory / name).touch()
+    sent: list[str] = []
+
+    def call(path: str, payload: dict[str, Any], command: None, timeout: float) -> dict[str, Any]:
+        sent.append(Path(path).name)
+        if len(sent) == 1:
+            raise client.ServerError("busy")
+        return {"ok": True}
+
+    monkeypatch.setattr(client, "call", call)
+    assert cli.main(["--stop"]) == 1
+    assert sent == ["a.sock", "b.sock"]
+    err = capsys.readouterr().err
+    assert "a.sock" in err and "busy" in err
