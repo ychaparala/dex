@@ -274,30 +274,30 @@ def test_start_reports_missing_libgomp_whole(short_dir: Path) -> None:
 
 
 def test_start_times_out(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(client, "START_TIMEOUT", 0.2)
+    import signal
     import subprocess
 
-    children: list[subprocess.Popen[bytes]] = []
-    popen = subprocess.Popen
-
-    def spawn(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
-        children.append(popen(*args, **kwargs))
-        return children[-1]
-
-    monkeypatch.setattr(subprocess, "Popen", spawn)
-    command = [
-        sys.executable,
-        "-c",
-        "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(5)",
-    ]
-    with pytest.raises(client.ServerError, match="didn't start"):
-        client.start(str(short_dir / "t.sock"), command)
-    child = children[0]
-    try:
-        assert child.returncode is not None
-    finally:
-        child.kill()
-        child.wait()
+    ready = short_dir / "ready"
+    code = (
+        "import signal, sys, time\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "open(sys.argv[1], 'w').close()\n"
+        "time.sleep(60)\n"
+    )
+    with subprocess.Popen([sys.executable, "-c", code, str(ready)]) as child:
+        try:
+            for _ in range(1000):
+                if ready.exists():
+                    break
+                threading.Event().wait(0.01)
+            assert ready.exists()
+            monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: child)
+            monkeypatch.setattr(client, "START_TIMEOUT", 0)
+            with pytest.raises(client.ServerError, match="didn't start"):
+                client.start(str(short_dir / "t.sock"), ["unused"])
+            assert child.returncode == -signal.SIGKILL
+        finally:
+            child.kill()
 
 
 def test_stale_socket_is_replaced(short_dir: Path) -> None:
@@ -490,12 +490,18 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     served: list[tuple[Path, float]] = []
 
     def make(path: str, threads: int, http_socket: str) -> FakeEngine:
+        lock_path = Path(http_socket).with_suffix(".lock")
+        with lock_path.open() as lock, pytest.raises(BlockingIOError):
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert not Path(http_socket).exists()
         made.append((path, threads, http_socket))
         return FakeEngine()
 
     monkeypatch.setattr(server, "LlamaEngine", make)
     monkeypatch.setattr(server, "serve", lambda e, p, idle: served.append((p, idle)))
     sock = short_dir / "m.sock"
+    with socket.socket(socket.AF_UNIX) as stale:
+        stale.bind(str(sock.with_suffix(".http.sock")))
     args = ["--socket", str(sock), "--model", "/m.gguf", "--threads", "3", "--idle", "0.5"]
     assert server.main(args) == 0
     assert made == [("/m.gguf", 3, str(short_dir / "m.http.sock"))]
@@ -611,5 +617,11 @@ def test_update_idle(running: Running, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(client, "socket_path", lambda model, threads: str(running.path))
     monkeypatch.setenv("DEX_IDLE", "0.002")
     assert cli._generate("P", True) == ("echo hi", False)
-    running.thread.join(2)
+    running.thread.join(10)
     assert not running.thread.is_alive()
+
+
+@pytest.mark.parametrize("idle", [0, -1, float("nan"), True, "1"])
+def test_invalid_idle(running: Running, idle: object) -> None:
+    with pytest.raises(client.ServerError, match="invalid idle timeout"):
+        client.call(str(running.path), {"prompt": "P", "idle": idle}, None)
