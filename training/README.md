@@ -65,14 +65,14 @@ when values still contain `<...>`, and it leaves the line in the buffer with the
 
 ### The structured format
 
-Run 7 trains a second format ([the note](../docs/designs/structured-output.md)): `@<template-id> ["value",...]` where a
+Run 7 trains a second format: `@<template-id> ["value",...]` where a
 template fits, else `!` and a command as above. `data/` stays in the format above, which the shipped model uses and
 which is the fallback. `nl2sh.py table --train FILE` writes the same rows in the same order with the structured system
 prompt and targets, built from the template id and values in `data/parts/`. Eval references stay commands in both.
 
-Templates marked `structured: false` train as free text and have no id in the table. Run 7 also held out 12 families;
-run 8 has them back ([the note](../docs/designs/template-shortlist.md), Design 6). `--free-share 0.1` also trains a fixed
-random tenth of the structured rows as free text; use it for a control run only.
+Templates marked `structured: false` train as free text and have no id in the table. Run 7 also held out 12 families, to
+teach "none fits"; run 8 has them back, because rows whose list lacks the right template teach that across all tools.
+`--free-share 0.1` also trains a fixed random tenth of the structured rows as free text; use it for a control run only.
 
 With `--table`, `predict --engine dex` adds to each row the raw answer, its `mode` (`structured`, `free_text`,
 `refused`), the `template_id` it names, the `refusal` reason and whether it was `truncated`. A refused answer's prediction

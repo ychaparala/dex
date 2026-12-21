@@ -1,7 +1,6 @@
 # Architecture
 
-How a request becomes a command line. The reasoning behind each choice, with measurements, is in
-[designs/design_draft.md](designs/design_draft.md).
+How a request becomes a command line.
 
 ## The request path
 
@@ -38,8 +37,11 @@ With the structured format (`prompt.STRUCTURED`, off until a model trained on it
   process, and for `--show-prompt`, the dex command calls the same function itself.
 - **`render.py`** reads the answer before step 6: a listed template's id and values, `!` and a command, or `?`.
 - For `?`, or any answer it can't use, dex prints no command, says so on stderr and exits 1. It names the closest tools
-  if the search found a good match.
+  if the search found a good match: those of the two best-ranked templates, when the best word score reaches what 95% of
+  covered training requests do. The wording is fixed, nothing the model wrote is shown, and no install is offered.
 - A missing or unreadable index or template table is an error of its own, exit 1.
+- `--show-prompt` needs the index but no model. Under `DEX_MODEL`, dex still uses the shipped index and table, and says
+  on stderr that they may not match that model (not with `-q`).
 
 Everything that depends on the caller (working directory, environment, files) runs in the dex process, so the warm
 process only ever generates.
@@ -71,8 +73,8 @@ bare `python -c pass` 13 ms. Inference with a 0.5B-shaped model takes about a se
 
 A fine-tuned Qwen2.5-Coder-0.5B, quantized to GGUF, run by llama.cpp through
 [xllamacpp](https://github.com/xorbitsai/xllamacpp) (MIT, prebuilt wheels, no dependencies). It ships as a
-separate `dex-model` package, so a dex release doesn't re-download the model; see §11 of the design for the PyPI
-size limits. While PyPI's 100 MB file limit applies, the GGUF is split with llama.cpp's `gguf-split` and each part is
+separate `dex-model` package, so a dex release doesn't re-download the model.
+While PyPI's 100 MB file limit applies, the GGUF is split with llama.cpp's `gguf-split` and each part is
 its own wheel (`dex-model-1` to `dex-model-N`) installing `dex_model/dex-<version>-0000k-of-0000N.gguf`; `dex-model`
 pins them exactly. Once PyPI raises the limit, `dex-model` holds `dex_model/dex.gguf` alone. `engine.py` looks for
 `dex.gguf` first, then for a complete set of parts (file names only, no hashing), and hands llama.cpp the first part,

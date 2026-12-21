@@ -105,7 +105,7 @@ Always-on grammar (b) adds 47 ms per answer on CUDA (pooled mean 432 → 479 ms,
 about three times that, and its p95 roughly doubles, because a falling-back request pays for two whole decodes.
 On CPU a grammar decode alone takes 1,865 ms on average (p50 1,709, p95 3,100 ms) on the rows that fall back. The
 CPU run was live and sequential on the b12977 CPU build. Its free answers match the CUDA run on 116 of 128 held-out
-rows, the backend gap from `eval-matching-decoding.md`, so it falls back on 30 rows rather than 32. Its (c) answers
+rows, the gap between the CPU and CUDA backends, so it falls back on 30 rows rather than 32. Its (c) answers
 match CUDA's on 120 of 128.
 
 ## Grammar
@@ -204,7 +204,7 @@ three variants.
 | Smoke, free / grammar | `ea723ae4…ac60` / `7721ee1e…cfc5` |
 | `training/nl2sh.py` / `src/dex/prompt.py` | `4c7d18a3…79e8` / `6cb1da9a…b775` |
 
-Artifacts are in `/home/omnigent/dex-runs/grammar-0.2.0/` on the Jetson: the wheels, parts, rebuilt GGUF,
+Artifacts are in `grammar-0.2.0/` on the Jetson: the wheels, parts, rebuilt GGUF,
 grammar, every predictions, timing and score file, and the scripts that built the fallback, the analysis and the
 timings (`scripts/`). None is committed.
 

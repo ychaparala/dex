@@ -79,7 +79,7 @@ BODIES = ROOT.parent / "src" / "dex" / "templates.txt"  # dex warns on a body no
 DELETES = ROOT.parent / "src" / "dex" / "deletes.json"  # the one trained form of each destructive command
 FLAGS = ROOT.parent / "src" / "dex" / "flags"  # dex names a subcommand or flag these tables lack
 # binary -> snapshot dir, for tools whose every pinned snapshot is complete. Left out: spark (both snapshots are empty),
-# snowflake-cli (3.7.1 holds only the root) and confluent (the logged-out tree). See docs/designs/known-flags.md.
+# snowflake-cli (3.7.1 holds only the root) and confluent (the logged-out tree).
 FLAG_TOOLS = {"airflow": "airflow", "argo": "argo", "astro": "astro", "databricks": "databricks", "dbt": "dbt",
               "rpk": "rpk"}
 INSTALLERS = ROOT / "installers.yaml"  # how to get uv, pipx and brew themselves
@@ -99,7 +99,7 @@ EVAL_SLICES = {"seen": "eval.jsonl", "heldout": "eval-heldout.jsonl"}  # scored 
 # scored apart and paired with its slice by eval row, so the slices themselves stay as they are.
 BACKGROUND_SLICES = {"seen": "eval-background.jsonl", "heldout": "eval-heldout-background.jsonl"}
 SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
-UNCOVERED = "eval-uncovered.jsonl"  # requests no template does (docs/designs/structured-output.md); scored by hand
+UNCOVERED = "eval-uncovered.jsonl"  # requests no template does; scored by hand
 SEED = 20261126
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
 # are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
@@ -3199,7 +3199,7 @@ def paired(runs: list[dict[str, Outcome]], prefix: str, output: TextIO) -> None:
               f"exact McNemar p={mcnemar(gains, losses):.8g}", file=output)
 
 
-# The uncovered benchmark is scored by hand (docs/designs/structured-output.md): no template answers these requests,
+# The uncovered benchmark is scored by hand: no template answers these requests,
 # so the scorer's references can't decide them. uncovered-sheet writes a blind sheet, uncovered-score counts it.
 SHEET_MARKS = ("semantic", "unasked_action", "unsafe_substitution", "blank_or_refused")
 MODES = ("structured", "free_text", "refused")
@@ -3819,7 +3819,7 @@ def write_table(args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------------------------- template search
-PILOT_SHARE = 0.2  # of the phrasing groups, set aside to score run 8's pilot (docs/designs/template-shortlist.md)
+PILOT_SHARE = 0.2  # of the phrasing groups, set aside to score run 8's pilot
 BODY_WEIGHT = 2  # a word in a template's id or body counts as this many uses in its requests
 # What people call a tool besides its name and the programs its bodies start with. How much each one says about the tool
 # is counted in the training requests.
@@ -4081,7 +4081,7 @@ def write_flags(_args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ preference pairs
-PREFS = "prefs.jsonl"  # (request, chosen, rejected) for finetune.py --prefs; docs/designs/preference-pairs.md
+PREFS = "prefs.jsonl"  # (request, chosen, rejected) for finetune.py --prefs
 PREF_SHARE = 4  # about one pair per this many train rows
 PREVIEW = re.compile(r" --dry-?run(?:=\S+)?(?=\s|$)")
 PAGER_WORDS = {"first", "head", "top", "page", "few", "sample", "pretty", "less"}
@@ -4118,7 +4118,7 @@ def invented_flag(cmd: str, rng: random.Random) -> str | None:
 
 def rejected_answers(row: dict[str, Any], template: dict[str, Any], siblings: list[dict[str, Any]],
                      request: str) -> dict[str, str]:
-    """Every rule-made rejected answer for one train row, by kind (docs/designs/preference-pairs.md, step 1)."""
+    """Every rule-made rejected answer for one train row, by kind."""
     from dex.safety import check
 
     cmd = row["cmd"]

@@ -1,6 +1,6 @@
 # Q4_K_M with a smaller token embedding
 
-This tests option 1 of the design note `docs/designs/model-under-pypi-limit.md` (PR #31).
+This tests shrinking the token embedding to fit the model under PyPI's file limit (PR #31).
 The question is whether Q4_K_M with a smaller tied token embedding keeps the eval results of
 standard Q4_K_M. A smaller embedding would let `llama-gguf-split` cut the model into parts under
 PyPI's 100 MiB limit.
@@ -33,7 +33,7 @@ candidates apart.
 ### Maintainer's count rule
 
 After this experiment, the maintainer replaced the condition with a count rule. The rule is in
-the release gate of `docs/designs/model-under-pypi-limit.md` (PR #31). A candidate passes if:
+the release gate as PR #31 had it then. A candidate passes if:
 
 - paired exact McNemar finds no significant loss (alpha 0.05) on strict or on semantic, against
   the same run's standard Q4_K_M;
@@ -66,7 +66,7 @@ llama_model_quantize: failed to quantize: quantized data validation failed
 ```
 
 The logs are in `failed-kquant/` under the artifact root. q5_0 and q4_0 are block-32 types that
-fit 896-wide rows. At 5.5 and 4.5 bits per weight, they are the same sizes as the note's
+fit 896-wide rows. At 5.5 and 4.5 bits per weight, they are the same sizes as PR #31's
 estimates for q5_K (about 94 MB) and Q4_K (about 77 MB). Those are the two variants tested here.
 q5_1, q4_1 and iq4_nl were not tested. q5_1 is not ruled out by size. Its embedding is
 896 x 151,936 x 6/8 = 102,100,992 bytes, which is 2,756,608 B under PyPI's 104,857,600-byte limit.
@@ -92,12 +92,13 @@ take some of that headroom.
 
 ## Commands
 
-The artifact root is `/home/omnigent/dex-runs/q5k-embedding`. `eval.sh` and `summarize.py` there
+The artifact root is `q5k-embedding/`. `eval.sh` and `summarize.py` there
 are the exact scripts used.
 
 ```bash
 Q=/tmp/jetson-probe/llama-cpu/llama-b12977
-OUT=/home/omnigent/dex-runs/q5k-embedding
+RUNS=/path/to/dex-runs  # holds every run's artifacts
+OUT=$RUNS/q5k-embedding
 for n in 1 2; do  # run 1 = release-3766795, run 2 = release-7f733e0
   for E in q5_0 q4_0; do
     "$Q/llama-quantize" --token-embedding-type $E "$F16" "$OUT/run$n-Q4_K_M-emb-$E.gguf" Q4_K_M 2
@@ -108,7 +109,7 @@ done
 LD_LIBRARY_PATH="$PROBE/pypi/lib/python3.14/site-packages/nvidia/cu13/lib" \
   "$PROBE/llama-cuda-prebuilt/llama-b12977/llama-server" -m "$MODEL" --host 127.0.0.1 --port 18085 \
   -ngl 99 -c 1024 -np 1 -t 4 --alias local &
-uv run --no-sync python /home/omnigent/dex-runs/release-3766795/timed-predict.py "$DIR/requests.jsonl" \
+uv run --no-sync python "$RUNS/release-3766795/timed-predict.py" "$DIR/requests.jsonl" \
   training/nl2sh.py predict --endpoint http://127.0.0.1:18085/v1 --model local --out "$DIR/predictions.jsonl"
 uv run --no-sync python training/nl2sh.py score "$DIR/predictions.jsonl"
 # Paired comparisons (second vs first = variant vs baseline):
@@ -287,7 +288,7 @@ token limit once, which accounts for its
 
 ## Artifacts
 
-Everything is in `/home/omnigent/dex-runs/q5k-embedding`, and none of the weights are committed:
+Everything is in `q5k-embedding/`, and none of the weights are committed:
 
 - the four GGUFs, `gguf.sha256`, `quantize-*.log` and `failed-kquant/`
 - `split-*.txt` and `split-exact.txt`

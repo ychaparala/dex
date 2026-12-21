@@ -75,7 +75,7 @@ templates:
 - structured: optional, and when set it must be `false` (lint). A `structured: false` template is a free-text
   template: a command for a request the structured vocabulary leaves out (ordinary shell utilities, git), or one whose
   value is a fragment of other code that no `kind` can hold to its blank. It trains in free-text form only and is never
-  given a template id in the structured table (docs/designs/structured-output.md).
+  given a template id in the structured table.
   Everything else about it follows these rules. Its requests must stay clear of `data/eval-uncovered.jsonl`; lint and
   the merge's leak check enforce that.
 - Setup belongs in each tool's own file: installing the CLI (official method), configuring auth / profiles /

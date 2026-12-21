@@ -8,7 +8,7 @@ sources:
   - url: https://git-scm.com/docs
     license: "GPL-2.0 (git documentation); facts only"
 # Free-text templates (structured: false): commands for requests the structured vocabulary leaves out. They train in
-# free-text form only, never as template ids (docs/designs/structured-output.md).
+# free-text form only, never as template ids.
 templates:
   - id: git.status.short
     group: inspect
