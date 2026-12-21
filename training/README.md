@@ -68,7 +68,7 @@ when values still contain `<...>`, and it leaves the line in the buffer with the
 
 ### The structured format
 
-The second format ([structured output](../docs/designs/structured-output.md), [the lists](../docs/designs/template-shortlist.md))
+The second format, which [run 8](../docs/releasing-the-model.md#run-8) trains,
 lists the likeliest templates before the context lines, one `id/number of values` a line. The answer is
 `@<template-id> ["value",...]` for a listed template, `!` and a command as above, or `?` for no command. `data/` stays
 in the format above, which the shipped model uses and which is the fallback. Eval references stay commands in both.

@@ -4540,7 +4540,7 @@ def pilot_error(row: dict[str, Any], answer: dict[str, Any]) -> str:
 
 
 def pilot_report(args: argparse.Namespace) -> int:
-    """Score the pilot (docs/designs/template-shortlist.md, Order of work 4). Exit 1 if it misses a pass line. With --smoke
+    """Score the pilot (docs/releasing-the-model.md, Run 8). Exit 1 if it misses a pass line. With --smoke
     any rows will do, and no pass line is applied."""
     from dex.safety import check
 
