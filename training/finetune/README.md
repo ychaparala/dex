@@ -112,8 +112,8 @@ uv run python training/finetune/finetune.py --dev 300 --epochs 3 --save-total-li
 
 ### Preference stage (DPO)
 
-After an SFT run, a second run can train on `../data/prefs.jsonl` (built by `nl2sh.py prefs`, see
-`docs/designs/preference-pairs.md`): each record is a training request, its answer, and a rejected answer made by
+After an SFT run, a second run can train on `../data/prefs.jsonl` (built by `nl2sh.py prefs`):
+each record is a training request, its answer, and a rejected answer made by
 rule. `--prefs` loads the merged SFT model as the base, scores both answers of every pair with it once, then trains
 a new adapter with the DPO loss and merges it. It trains on every pair, so `--dev` and `--subset` don't apply; the
 default is one epoch and `--beta 0.1`. Export and score the result as any other run.
@@ -126,7 +126,7 @@ uv run python training/finetune/finetune.py --prefs training/data/prefs.jsonl \
 `prefs.jsonl` holds written-out commands under the old system prompt, so don't use it on a model trained on the
 structured rows. That stage would need pairs in the structured format.
 
-The DPO stage's memory and time on the Jetson aren't measured yet; the note's budget is under 6 GiB and 60 minutes.
+The DPO stage's memory and time on the Jetson aren't measured yet; the budget is under 6 GiB and 60 minutes.
 
 Training runs in one process on one GPU. `finetune.py` stops under `torchrun`, `accelerate launch` or with several
 GPUs visible (set `CUDA_VISIBLE_DEVICES=0`).
@@ -151,4 +151,4 @@ compare (and the release gate) should use `-np 1` and the default `--workers 1`.
 dex would show.
 
 The GGUF ships in the `dex-model` package, built by `training/package/package_model.py` (see
-`docs/releasing-the-model.md` and `docs/designs/design_draft.md`, section 11).
+`docs/releasing-the-model.md`).

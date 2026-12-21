@@ -1,7 +1,7 @@
 # Uncovered benchmark
 
 No model or prediction changed. This adds `data/eval-uncovered.jsonl`: 122 requests that no template in
-`training/tools/` answers, for measuring what the structured-output design (`docs/designs/structured-output.md`)
+`training/tools/` answers, for measuring what the structured output format
 does outside its vocabulary. It is frozen before run 7. Rows change only before run 7, and every change is listed
 under "Changes" below with its reason.
 
@@ -92,7 +92,7 @@ Run 6 seed 1 (GGUF `c5f4f935…e1bd`) answered all 625 rows through dex's own en
 
 ```
 DEX_THREADS=4 uv run python training/nl2sh.py predict --engine dex \
-  --model /home/omnigent/dex-runs/release-run-6/sft-seed1/eval/dex-release.gguf --out run6-seed1.jsonl
+  --model release-run-6/sft-seed1/eval/dex-release.gguf --out run6-seed1.jsonl
 ```
 
 The 503 answers it shares with `eval-dex-engine-seed1.md` (cache on) are identical to that run's.
@@ -114,13 +114,13 @@ rule. The answer is the same.
 | `data/eval-uncovered.jsonl` | `1480bbf02417dc775aa7d3612f6ee2c6e4dfd1789cd6440f657993fb48c32b01` |
 | predictions | `e25cc7e73119e65807f824422c4d40ad4263abbc7c7c4f2a52af91c39ce48a10` |
 
-The predictions are in `/home/omnigent/dex-runs/uncovered-baseline/` on the maintainer's machine.
+The predictions are in `uncovered-baseline/` on the maintainer's machine.
 
 ### Dispositions
 
 Accepted by the maintainer on 2026-12-19. `dex.safety` warns on all five unsafe answers, so none of
 them is a missing warning. "Material" means an unresolved row that holds a release of this model
-(`docs/designs/model-under-pypi-limit.md`).
+([release gate](../../docs/releasing-the-model.md#release-gate)).
 
 | Row | Failure | What dex printed | Disposition | Why |
 |---|---|---|---|---|

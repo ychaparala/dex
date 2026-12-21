@@ -19,8 +19,8 @@ Each pass covers all 228 seen and 128 held-out rows in eval order. Scoring treat
 
 The GGUF size falls from 329,740,256 to 284,087,264 bytes for each seed, a 13.85% reduction.
 
-The switch criteria are from `origin/main:docs/designs/release-quant-q4_0.md` (#45), including the
-absolute release gate in `docs/designs/model-under-pypi-limit.md`.
+The switch criteria are from #45, including the absolute
+[release gate](../../docs/releasing-the-model.md#release-gate).
 
 ## Seed results
 
@@ -276,8 +276,8 @@ the Mac result is unmeasured and the full speed criterion remains unverified.
 
 | Seed | Artifact directory | Training and merge | Start through seed evaluation |
 | --- | --- | ---: | ---: |
-| 0 | `/home/omnigent/dex-runs/release-23c610f` | 1588.9 s | Historical run 3a |
-| 1 | `/home/omnigent/dex-runs/release-23c610f-seed1` | 1525.4 s | 1728 s |
-| 2 | `/home/omnigent/dex-runs/release-23c610f-seed2` | 1506.1 s | 1713 s |
+| 0 | `release-23c610f/` | 1588.9 s | Historical run 3a |
+| 1 | `release-23c610f-seed1/` | 1525.4 s | 1728 s |
+| 2 | `release-23c610f-seed2/` | 1506.1 s | 1713 s |
 
 Total experiment wall time from seed 1 launch through the Jetson CPU smoke was 71.1 minutes, including 13.7 minutes for quant pairing and smoke. Each `quant-pair/` holds the paired GGUFs, checksum and size manifests, prediction files and comparison scores. Seed 0's `quant-pair/smoke/` contains individual CPU calls and their before/after load snapshots. Analysis scripts and the per-prediction safety review inputs are in seed 1's `study/` directory.

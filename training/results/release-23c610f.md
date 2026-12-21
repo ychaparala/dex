@@ -28,12 +28,13 @@ allocator peaks. The evaluation wrapper measures the HTTP round trip after the s
 Run each model server in sequence and stop it before loading the next model.
 
 ```bash
-cd /home/omnigent/projects/dex-wt/release-run-3
-export PATH="/root/.local/bin:$PATH" UV_PYTHON_INSTALL_DIR=/home/omnigent/.local/share/uv/python
-RUN=/home/omnigent/dex-runs/release-23c610f
-ARTIFACTS=/home/omnigent/dex-runs/release-3766795
-BASELINE=/home/omnigent/dex-runs/release-7f733e0
-EMBEDDING=/home/omnigent/dex-runs/q5k-embedding
+RUNS=/path/to/dex-runs  # holds every run's artifacts
+cd release-run-3        # the dex worktree for this run
+export PATH="/root/.local/bin:$PATH" UV_PYTHON_INSTALL_DIR=/path/to/uv/python
+RUN=$RUNS/release-23c610f
+ARTIFACTS=$RUNS/release-3766795
+BASELINE=$RUNS/release-7f733e0
+EMBEDDING=$RUNS/q5k-embedding
 PROBE=/tmp/jetson-probe
 mkdir -p "$RUN"
 cp "$ARTIFACTS/measure-train.py" "$RUN/"
@@ -336,7 +337,7 @@ block width. See [the embedding quantization report](q5k-embedding.md).
 
 Training data SHA-256 `883a547eaec06587dd6cbeaa27ab13597394d41301d48d6e0c2b1c11a568ce83`.
 
-The artifact root is `/home/omnigent/dex-runs/release-23c610f`. It contains the merged model and
+The artifact root is `release-23c610f/`. It contains the merged model and
 three epoch checkpoints, the f16 and release GGUFs, `data.sha256`, `base-files.txt`, `gguf.sha256`,
 the training and evaluation logs, and the timing and analysis scripts. The `release/` and
 `run2-q4_0/` subdirectories hold the server logs, per-request timings, predictions and scores.

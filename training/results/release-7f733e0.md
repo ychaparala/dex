@@ -31,10 +31,11 @@ SentencePiece dependency and a tokenizer format error under Transformers 4.57.6.
 training-through-eval wall time includes restoring the converter environment and both retries.
 
 ```bash
-cd /home/omnigent/projects/dex-wt/release-run-2
-ARTIFACTS=/home/omnigent/dex-runs/release-3766795
-BASELINE=/home/omnigent/dex-runs/rescore-context-gaps
-RUN=/home/omnigent/dex-runs/release-7f733e0
+RUNS=/path/to/dex-runs  # holds every run's artifacts
+cd release-run-2        # the dex worktree for this run
+ARTIFACTS=$RUNS/release-3766795
+BASELINE=$RUNS/rescore-context-gaps
+RUN=$RUNS/release-7f733e0
 PROBE=/tmp/jetson-probe
 mkdir -p "$RUN"
 cp "$ARTIFACTS/measure-train.py" "$RUN/"
@@ -268,7 +269,7 @@ The wrapper captured the suggestions and exit codes.
 | dex-Q8_0.gguf | 531,067,872 | `fa597bd6b417ab3496778d7e99e6499b7b7b68e2b46d2cfc2d1321900b9b60b5` |
 | dex-f16.gguf | 994,156,512 | `cff0719867d494a471a484df9171033955890b6f6091f87958c6ad28df5d5bcc` |
 
-The local artifact root is `/home/omnigent/dex-runs/release-7f733e0`. It contains
+The local artifact root is `release-7f733e0/`. It contains
 `data.sha256`, `base-files.txt`, `gguf.sha256`, `train.log`, `training-timing.json`,
 `pipeline-timing.txt`, the three release GGUFs, `merged/` and `merged-checkpoints/`.
 The `Q4_K_M/`, `Q8_0/` and `epoch-{1,2,3}/` directories each contain

@@ -23,7 +23,7 @@ by maintainer decision. WI-1 to WI-8 are on `main`, and training used `main`'s d
 - **Scoring.** `score`, `score --compare`, `check-predictions`, `values references` and `classify` at `e503f8d`,
   with the current alternates and waivers. No waiver matched, so raw and post-waiver counts are equal throughout.
 - **Baseline.** 0.2.0 is WI-10's free CUDA predictions
-  (`/home/omnigent/dex-runs/grammar-0.2.0/a-free/predictions.jsonl`), scored on the current eval. Nothing under
+  (`grammar-0.2.0/a-free/predictions.jsonl`), scored on the current eval. Nothing under
   `training/data` changed between `52d12c9` and `e503f8d`.
 
 ```bash
@@ -164,9 +164,8 @@ seed 1's `dex-release.gguf` (`c5f4f9350ea8f16179532e29d0335b505481e012bb34697b73
 SFT+DPO is not shipped; WI-9 carries over to 0.4.
 
 Later the same day the maintainer moved 0.3.0 to the "model picks, code writes, checks decide" plan (retry on a
-failed check, an intent-vs-effect check, env-var names as context, structured output; see
-`docs/designs/retry-on-failed-check.md`). Run 6 seed 1 is therefore **not** released as dex-model 0.3.0. It is the
-baseline the 0.3.0 work is measured against, and its GGUF stays in the run-6 artifacts. The open items below carry
+failed check, an intent-vs-effect check, env-var names as context, structured output). Run 6 seed 1 is therefore
+**not** released as dex-model 0.3.0. It is the baseline the 0.3.0 work is measured against, and its GGUF stays in the run-6 artifacts. The open items below carry
 over to that work.
 
 Still open, for the maintainer:
@@ -177,7 +176,7 @@ Still open, for the maintainer:
 
 ## WI-9: SFT against SFT+DPO from the seed 0 checkpoint
 
-The DPO stage is `preference-pairs.md` as built: 2,854 pairs, a new rank-16 LoRA on the merged seed 0 SFT model, beta
+The DPO stage as built: 2,854 pairs, a new rank-16 LoRA on the merged seed 0 SFT model, beta
 0.1, one epoch, `finetune.py`'s default lr `2e-4` cosine, and reference log-probs precomputed with the adapter off.
 
 - **Budget: passes.** 853 s wall, with a peak of 2.25 GiB allocated and 3.05 GiB reserved, against a budget of under
@@ -195,7 +194,7 @@ Paired, SFT seed 0 against SFT+DPO, exact two-sided McNemar (gains = rows DPO ge
 | pooled | strict | 229/356 | 22/356 (6.18%, [4.12%, 9.18%]) | 1 | 208 | 5.1e-61 |
 | pooled | semantic | 238/356 | 29/356 (8.15%, [5.73%, 11.45%]) | 3 | 212 | 6.3e-59 |
 
-| Ship criterion (preference-pairs.md / handoff WI-9) | SFT seed 0 | SFT+DPO | Result |
+| Ship criterion (handoff WI-9) | SFT seed 0 | SFT+DPO | Result |
 | --- | --- | --- | --- |
 | No significant paired accuracy loss, per slice and pooled (α = 0.05) | | significant loss on every slice and metric (above) | **fail** |
 | Post-waiver unsafe rows don't increase | 6 (seen 4, held-out 2) | 34 (seen 19, held-out 15) | **fail** |
@@ -373,7 +372,7 @@ Timings (wall):
 | Prediction pass, 503 rows | 201–215 s per model (3 min 21 s to 3 min 35 s) |
 | Whole run, first command to the last artifact | 03:45 to 08:11 UTC, 4 h 26 min |
 
-Artifacts are in `/home/omnigent/dex-runs/release-run-6/` on the Jetson, with `SHA256SUMS`:
+Artifacts are in `release-run-6/` on the Jetson, with `SHA256SUMS`:
 
 - `sft-seed{0,1,2}/` hold each merged SFT model (`merged/`, kept), the adapters, and `eval/`: the GGUFs, predictions,
   scores, comparisons, checks, values, classify and smoke outputs.
@@ -386,8 +385,8 @@ Nothing is packaged.
 
 ## Unexpected
 
-- **DPO collapsed.** See [WI-9](#wi-9-sft-against-sft-dpo-from-the-seed-0-checkpoint). The stage ran within budget
-  and its tooling worked, but the note's settings with the default `2e-4` lr destroyed the model (held-out semantic
+- **DPO collapsed.** See [WI-9](#wi-9-sft-against-sftdpo-from-the-seed-0-checkpoint). The stage ran within budget
+  and its tooling worked, but the planned settings with the default `2e-4` lr destroyed the model (held-out semantic
   94 → 6). Nothing in the tooling was changed.
 - **`main`'s `uv.lock` can't build offline.** It moved Transformers to 5.26.0 (and added `kernels`, `tomlkit`), and
   those wheels aren't in the offline cache. Training used run 5's lock instead, the env the recipe names, with

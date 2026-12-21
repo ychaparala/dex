@@ -1,6 +1,6 @@
 """Turn a structured answer into the command line it stands for.
 
-The model answers in one of two forms (docs/designs/structured-output.md)::
+The model answers in one of two forms::
 
     @duckdb.parquet.head ["sales.parquet","20"]     a template id and its values, in order
     !df -h /                                        a command written out

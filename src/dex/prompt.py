@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 # Which format the shipped model answers in. False: a command written out (dex-model 0.2.0).
-# True: a template id and its values, or ! and a command (docs/designs/structured-output.md).
+# True: a template id and its values, or ! and a command.
 # It changes only with the model: docs/releasing-the-model.md has the steps.
 STRUCTURED = False
 SYSTEMS = {

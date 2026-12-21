@@ -65,7 +65,7 @@ when values still contain `<...>`, and it leaves the line in the buffer with the
 
 ### The structured format
 
-Run 7 trains a second format ([the note](../docs/designs/structured-output.md)): `@<template-id> ["value",...]` where a
+Run 7 trains a second format: `@<template-id> ["value",...]` where a
 template fits, else `!` and a command as above. `data/` stays in the format above, which the shipped model uses and
 which is the fallback. `nl2sh.py table --train FILE` writes the same rows in the same order with the structured system
 prompt and targets, built from the template id and values in `data/parts/`. Eval references stay commands in both.

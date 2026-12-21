@@ -46,7 +46,7 @@ N = "(0|[1-9][0-9]*)"  # normalized: no leading zeros, as wheel file names need
 VERSION = re.compile(rf"{N}(\.{N})*((a|b|rc){N})?(\.post{N})?(\.dev{N})?")
 QUANT = re.compile(r"[A-Za-z0-9_]+")
 EMBEDDING = "token_embd.weight"
-RELEASE_EMBEDDING = "q4_0"  # docs/designs/model-under-pypi-limit.md, "Release gate"
+RELEASE_EMBEDDING = "q4_0"  # splits under PyPI's limit; docs/releasing-the-model.md, "Release gate"
 # ggml_type ids to ggml_type_name, from ggml/include/ggml.h at llama.cpp b12977 (1579b0254)
 GGML_TYPES = {
     0: "f32", 1: "f16", 2: "q4_0", 3: "q4_1", 6: "q5_0", 7: "q5_1", 8: "q8_0", 9: "q8_1",

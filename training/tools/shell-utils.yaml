@@ -26,7 +26,7 @@ sources:
 destructive_patterns:
   - '^\s*p?kill\b'
 # Free-text templates (structured: false): commands for requests the structured vocabulary leaves out. They train in
-# free-text form only, never as template ids (docs/designs/structured-output.md).
+# free-text form only, never as template ids.
 templates:
   - id: shell-utils.grep.recursive
     group: grep

@@ -5,8 +5,8 @@
 ``templates.txt``. :func:`fix` rebuilds a destructive line only when the line's own words
 single out one of them and the only difference is one stray value after a boolean flag:
 every other word must match the template's as written, quotes included, and the head's
-assignments keep their order and text (docs/designs/deterministic-deletes.md). cli imports
-this module only after the model has answered and the line looked destructive.
+assignments keep their order and text. cli imports this module only after the model has
+answered and the line looked destructive.
 """
 
 from __future__ import annotations

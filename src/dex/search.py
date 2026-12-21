@@ -1,4 +1,4 @@
-"""Find the templates most likely to answer a request (docs/designs/template-shortlist.md).
+"""Find the templates most likely to answer a request.
 
 The index holds counts, not finished scores: how often each template's training requests, id and
 body use a word, and how often a tool's name in a request meant that tool. Both searches, with and
@@ -20,7 +20,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 INDEX = os.path.join(os.path.dirname(__file__), "search.json.z")
 _WORD = re.compile(r"[a-z0-9]+")
-# Settings from the measurements the design cites, picked on training rows only.
+# Settings picked on training rows only.
 _K1, _B = 2.0, 0.75
 _BEST = 3  # a tool's score starts from this many of its best templates
 _NAME, _TOOL_TEXT, _TOOL = 0.2, 0.6, 0.7
