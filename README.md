@@ -25,8 +25,9 @@ uv tool install dex-cli   # or: pipx install dex-cli
 
 The package is `dex-cli`. The one called `dex` on PyPI is an unrelated project.
 
-**Requirements:** macOS 13 or later, or Linux with glibc (x86-64 or arm64 on both), and Python 3.11 or later. The
-install downloads the model, about 330 MB. After that, dex downloads nothing when it runs.
+**Requirements:** macOS 13 or later, or Linux with glibc 2.17 or later (x86-64 or arm64 on both), and Python 3.11 or
+later. The install downloads the model, about 330 MB; after that it runs locally and needs no further downloads. Some
+Linux systems also need the OpenMP library, `libgomp.so.1`. If it's missing, dex tells you.
 
 ## Set up zsh
 
@@ -42,7 +43,7 @@ Or, with oh-my-zsh, clone this repo and link its `shell/zsh` as a plugin instead
 ln -s "$PWD/shell/zsh" "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/dex"   # then add dex to plugins=(...)
 ```
 
-Now make a first request:
+Now make a first request, with a Parquet file of your own in place of `sales.parquet`:
 
 ```sh
 dex show the first 20 rows of sales.parquet
@@ -55,21 +56,16 @@ Without the zsh integration, in bash for example, dex prints the command and you
 
 ## Accuracy and limits
 
-dex gets about a third of its test requests wrong. The model in dex-cli 0.2.0 gave a correct command for **85 of 128
-held-out requests (66.41%, 95% interval 57.85% to 74.00%)**, by the report's semantic score. Those requests use new
-values with kinds of command the model was trained on. The test doesn't measure other kinds of command.
+The model in dex-cli 0.2.0 gave a correct command for **85 of 128 test requests (66.41%, 95% confidence interval 57.85%
+to 74.00%)**, so about one answer in three was wrong. The test used familiar kinds of commands with new values; it
+doesn't measure other kinds.
 
-- A wrong command can look plausible: the wrong tool, a flag that doesn't exist, or a value you never gave. Read
-  every command before you run it.
-- Some answers were flagged unsafe: three held-out rows and five of the 228 in a second set, whose commands mostly also
-  appear in training. The report proposed four of the eight as materially dangerous: a delete with the wrong tool, a
-  task clear on an invented DAG, an offset reset when the request was to read, and a `pg_restore --clean` with no
-  database set. The maintainer accepted those four for this release only.
-- dex warns about commands that look destructive, but the warnings don't catch everything. No warning doesn't mean a
-  command is safe.
+Three answers in that test, and five in a second set of 228, were flagged unsafe. The release report proposed four of the
+eight as materially dangerous, and the maintainer accepted those for this release only.
 
-The [release report](https://github.com/ychaparala/dex/blob/main/training/results/release-c8f7c42.md) has every score
-and each unsafe row.
+**Read every command before you run it.** A wrong command can look convincing, and dex's warnings can miss a dangerous
+one. The [release report](https://github.com/ychaparala/dex/blob/main/training/results/release-c8f7c42.md) lists every
+score and each unsafe answer.
 
 ## Use
 
@@ -80,7 +76,8 @@ and each unsafe row.
 - Requests with `> | ; ' " #` need quotes on the command line, or the key binding. `*` and `?` are fine.
 - If a command looks destructive (deletes, drops, terminates, overwrites, resets offsets), dex prints it anyway,
   warns on stderr and exits with code 3. Read it before you press Enter.
-- If the command isn't one dex was trained on, dex prints it anyway and warns on stderr: check it before you run it.
+- If the command after the variable assignments doesn't match one the bundled model was trained on, dex prints it anyway
+  and warns on stderr. The warning doesn't check the values, and it's off when you use your own model.
 - Coming in the next release: if a destructive command differs from one dex was trained on only by a stray `$VALUE`
   after a flag that takes none, and only that one fits, dex prints the trained form and says on stderr what it removed.
 - Coming in the next release: if the command expands a `$NAME` that it doesn't set and that isn't exported, dex says
@@ -113,7 +110,8 @@ export DEX_MODEL=~/models/dex.gguf
 
 ### When a CLI is missing
 
-If the command needs a CLI you don't have, dex says how to install it on your OS and leaves the command as is:
+If the command needs a CLI you don't have, dex suggests an install command for your OS when it knows one, and leaves the
+command as is:
 
 ```console
 $ dex show the first 20 rows of sales.parquet
@@ -121,7 +119,7 @@ FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
 dex: duckdb not found, install with: brew install duckdb
 ```
 
-With the zsh integration, when the install needs no sudo (uv, pipx or Homebrew), dex first asks whether to install
+With the zsh integration, when the install needs no sudo (uv, pipx or Homebrew), dex may first ask whether to install
 it. On y it runs that install, then the command lands on your prompt. Enter, n or Ctrl-C skips it:
 
 ```console
