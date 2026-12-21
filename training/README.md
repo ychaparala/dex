@@ -70,9 +70,9 @@ template fits, else `!` and a command as above. `data/` stays in the format abov
 which is the fallback. `nl2sh.py table --train FILE` writes the same rows in the same order with the structured system
 prompt and targets, built from the template id and values in `data/parts/`. Eval references stay commands in both.
 
-Two kinds of template train as free text and have no id in the table: those marked `structured: false`, and the
-families in `FREE_FAMILIES` in `nl2sh.py` (the table build fails if one gets an eval row). `--free-share 0.1` also trains
-a fixed random tenth of the structured rows as free text; use it for a control run only.
+Templates marked `structured: false` train as free text and have no id in the table. Run 7 also held out 12 families;
+run 8 has them back ([the note](../docs/designs/template-shortlist.md), Design 6). `--free-share 0.1` also trains a fixed
+random tenth of the structured rows as free text; use it for a control run only.
 
 With `--table`, `predict --engine dex` adds to each row the raw answer, its `mode` (`structured`, `free_text`,
 `refused`), the `template_id` it names, the `refusal` reason and whether it was `truncated`. A refused answer's prediction

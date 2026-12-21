@@ -101,11 +101,6 @@ BACKGROUND_SLICES = {"seen": "eval-background.jsonl", "heldout": "eval-heldout-b
 SMOKE = "smoke.txt"  # the release smoke requests, one a line: run through dex at every release, never trained on
 UNCOVERED = "eval-uncovered.jsonl"  # requests no template does (docs/designs/structured-output.md); scored by hand
 SEED = 20261126
-# Template families run 7 trains as free text, so the model learns to write a command when no id fits (Design 7 of
-# docs/designs/structured-output.md). A family is every id equal to the name, or starting with it and a dot. Chosen
-# before training; none may have an eval row.
-FREE_FAMILIES = ("kafka.configs", "aws-data.kinesis", "azure.blob", "argo.cron", "databricks.workspace", "duckdb.convert",
-                 "psql.dump", "curl.snowflake", "dbt.seed", "airflow.pools", "local-files.du", "kubectl.rollout")
 # Names a command may expand without setting them first (rules 3 and 10): the shell sets HOME and PWD, and the rest
 # are secrets the data reads from the environment on purpose, so the user never types them into a line. Derived from
 # train.jsonl on 2026-12-13 (285 rows, plus 5 seen and 3 held-out eval rows); every other name a body expands must
@@ -3687,11 +3682,6 @@ def slot_kind(v: dict[str, Any], t: dict[str, Any]) -> str:
                 if kind in found)
 
 
-def family(template_id: str) -> str | None:
-    """The FREE_FAMILIES entry a template belongs to."""
-    return next((f for f in FREE_FAMILIES if f"{template_id}.".startswith(f"{f}.")), None)
-
-
 def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
     """The templates a structured answer can name, and every reason the table can't ship."""
     table: Table = {}
@@ -3702,7 +3692,7 @@ def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
         for t in cfg.get("templates") or []:
             tid, body = t["id"], t["body"]
             shape = None  # free text
-            if t.get("structured") is not False and not family(tid):
+            if t.get("structured") is not False:
                 variables = [{"name": v["name"], "default": str(v["default"]), "kind": slot_kind(v, t)}
                              for v in t.get("vars") or []]
                 table[tid] = (variables, body)
@@ -3713,19 +3703,6 @@ def template_table(tools: dict[str, dict[str, Any]]) -> tuple[Table, list[str]]:
                 errs.append(f"{first} and {tid} share a body but differ in free text, variables, slot kinds or which "
                             "values may be empty")
     return table, errs
-
-
-def family_errors(tools: dict[str, dict[str, Any]]) -> list[str]:
-    """FREE_FAMILIES that match no template or have an eval row, which would no longer measure what it did."""
-    used = {family(t["id"]) for cfg in tools.values() for t in cfg.get("templates") or []}
-    errs = [f"free-text family {f} matches no template" for f in FREE_FAMILIES if f not in used]
-    for path in sorted(DATA.glob("eval*.jsonl")):
-        for number, line in enumerate(path.read_text().splitlines(), 1):
-            row = json.loads(line)
-            tid = row.get("meta", row).get("template_id")
-            if tid and family(tid):
-                errs.append(f"{path.name}:{number}: {tid} is in a free-text family, which can't have an eval row")
-    return errs
 
 
 def wire(template_id: str, values: Iterable[str]) -> str:
@@ -3809,15 +3786,13 @@ def write_table(args: argparse.Namespace) -> int:
     wrong."""
     tools = load_tools()
     table, errs = template_table(tools)
-    errs += family_errors(tools)
     counts, misses = check_table(table, tools)
     bodies = Counter(body for _, body in table.values())
     shared = [tid for tid, (_, body) in table.items() if bodies[body] > 1]
     kinds = Counter(v["kind"] for variables, _ in table.values() for v in variables)
     free_text = sorted(template_bodies(tools).keys() - bodies.keys())
-    held = [t["id"] for cfg in tools.values() for t in cfg.get("templates") or [] if family(t["id"])]
     print(f"{len(table)} ids, {len(bodies)} distinct bodies, {len(shared)} ids share a body: {', '.join(shared)}")
-    print(f"{len(free_text)} free-text bodies, {len(held)} ids from {len(FREE_FAMILIES)} held-out families among them")
+    print(f"{len(free_text)} free-text bodies")
     print("slot kinds: " + ", ".join(f"{kind} {kinds[kind]}" for kind in KINDS))
     print(f"{counts['structured']} structured and {counts['free text']} free-text stored rows: {counts['rebuilt']} rebuilt, "
           f"{counts['round-tripped']} through their targets; {counts['split']} rows in the splits")
@@ -3860,12 +3835,17 @@ PRODUCTS = {
 Group = tuple[str, int]  # a template id and the position of the group's first row
 
 
+def request_words(row: dict[str, Any]) -> frozenset[str]:
+    """The words of a stored row's request; numbers count as one word."""
+    return frozenset("#" if w.isdigit() else w for w in search.words(row["text"]))
+
+
 def phrasing_groups(rows: list[dict[str, Any]]) -> list[Group]:
     """Each stored row's phrasing group: the rows of its template that share its intent or most of its words, and the
-    rows those share theirs with. Numbers count as one word."""
+    rows those share theirs with."""
     by_template = defaultdict(list)
     for k, row in enumerate(rows):
-        by_template[row["template_id"]].append((k, {"#" if w.isdigit() else w for w in search.words(row["text"])}))
+        by_template[row["template_id"]].append((k, request_words(row)))
     first = list(range(len(rows)))
     for members in by_template.values():
         for at, (k, mine) in enumerate(members):
@@ -3878,17 +3858,32 @@ def phrasing_groups(rows: list[dict[str, Any]]) -> list[Group]:
     return [(row["template_id"], n) for row, n in zip(rows, first, strict=True)]
 
 
-def pilot_groups(groups: Iterable[Group]) -> set[Group]:
-    """PILOT_SHARE of the groups, drawn with a fixed seed; every template keeps at least one."""
-    order = sorted(set(groups))
+def split_units(rows: list[dict[str, Any]], groups: list[Group]) -> dict[Group, set[Group]]:
+    """Each group's unit: the groups that must fall on one side of the pilot split, because they hold requests with the
+    same words, whatever their template."""
+    units = {group: {group} for group in groups}
+    first: dict[frozenset[str], Group] = {}
+    for row, group in zip(rows, groups, strict=True):
+        unit, other = units[first.setdefault(request_words(row), group)], units[group]
+        if unit is not other:
+            unit |= other
+            units.update(dict.fromkeys(other, unit))
+    return units
+
+
+def pilot_groups(rows: list[dict[str, Any]], groups: list[Group]) -> set[Group]:
+    """About PILOT_SHARE of the rows' groups, drawn in whole units with a fixed seed; every template keeps at least one."""
+    units = split_units(rows, groups)
+    order = sorted(units)
     left = Counter(tid for tid, _ in order)
     goal = round(PILOT_SHARE * len(order))
     stable_rng("pilot").shuffle(order)
     held: set[Group] = set()
     for group in order:
-        if len(held) < goal and left[group[0]] > 1:
-            left[group[0]] -= 1
-            held.add(group)
+        taken = Counter(tid for tid, _ in units[group])
+        if len(held) < goal and group not in held and all(left[tid] > n for tid, n in taken.items()):
+            left.subtract(taken)
+            held |= units[group]
     return held
 
 
@@ -3951,7 +3946,7 @@ def write_index(args: argparse.Namespace) -> int:
     rows = [row for _, row in train_rows(tools)]
     if args.pilot:
         groups = phrasing_groups(rows)
-        held = pilot_groups(groups)
+        held = pilot_groups(rows, groups)
         rows = [row for row, group in zip(rows, groups, strict=True) if group not in held]
         print(f"left out {len(held)} of {len(set(groups))} phrasing groups, {len(groups) - len(rows)} rows")
     index = search_index(table, rows)
@@ -3968,9 +3963,9 @@ def write_index(args: argparse.Namespace) -> int:
 def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
     """For each covered stored row, the ids that can give its right command.
 
-    Its own id can. So can another id if, given the row's values for the variables in the same places, dex renders it
-    (each value passes its slot) and the scorer counts the line as right against the row's command. A different command
-    that would also do the job isn't recognised, as in the evals, so counts of missing templates run high.
+    An id can if, given the row's values for the variables in the same places, dex renders it (each value passes its slot)
+    and the scorer counts the line as right against the row's command. The row's own id has to pass too. A different
+    command that would also do the job isn't recognised, as in the evals, so counts of missing templates run high.
     """
     from dex.safety import check
 
@@ -3986,11 +3981,13 @@ def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
             by_shape[shape].append((tid, variables(line)))
     out = []
     for row in rows:
-        right = {row["template_id"]}
+        right = set()
         used = variables(row["cmd"])
-        for tid, names in by_shape[skeleton(row["cmd"])]:
-            values = {name: row["values"][ref] for name, ref in zip(names, used, strict=False)}
-            if tid in right or values.keys() != {v["name"] for v in table[tid][0]}:
+        candidates = {tid: {name: row["values"][ref] for name, ref in zip(names, used, strict=False)}
+                      for tid, names in by_shape[skeleton(row["cmd"])]}
+        candidates[row["template_id"]] = row["values"]
+        for tid, values in candidates.items():
+            if values.keys() != {v["name"] for v in table[tid][0]}:
                 continue
             try:
                 _, line = render(wire(tid, [values[v["name"]] for v in table[tid][0]]), table)
@@ -4009,7 +4006,7 @@ def search_misses(args: argparse.Namespace) -> int:
     table, _ = template_table(tools)
     everything = [row for _, row in train_rows(tools)]
     groups = phrasing_groups(everything)
-    held = pilot_groups(groups)
+    held = pilot_groups(everything, groups)
     index = search_index(table, [r for r, g in zip(everything, groups, strict=True) if g not in held])
     covered = [(row, group) for row, group in zip(everything, groups, strict=True) if row["template_id"] in table]
     members = defaultdict(list)
