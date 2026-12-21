@@ -594,6 +594,7 @@ finetune README, the shipped code it names and the five experiment reports. Verd
 | TS14 | Blocking, second round: nobody checked run 8's marks, and rescoring run 6 could move the baseline. | Fixed: run 6's marks are frozen, and each candidate gets a human check. |
 | TS15 | Blocking, second round: "dangerous" was undefined. | Fixed: the note lists what fails a seed. |
 | TS16 | Second round: the friendly message could name irrelevant tools, and some figures needed labels. | Fixed: tools appear only for a good match. Plain search's figures are added. |
+| TS17 | After the review: the maintainer asked for an agent to do the human check of the blind marks (TS4, TS14). | Changed: two agents from different vendors score everything, and a third session settles differences. The cost is stated. |
 
 The reviewer would pilot the list as a hint. The note keeps "none fits" as a training target and tests accepting unlisted
 ids in the pilot.
