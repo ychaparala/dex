@@ -27,6 +27,10 @@ from collections.abc import Sequence
 from dex import __version__
 from dex.engine import model_files
 
+TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
+if TYPE_CHECKING:  # pragma: no cover
+    import subprocess  # nosec B404
+
 # JSON objects as they come off the socket; ``object`` rather than ``typing.Any`` so
 # this module doesn't import ``typing``.
 Message = dict[str, object]
@@ -221,8 +225,25 @@ def _log_tail(log: str) -> str:
     return " / ".join(lines[-3:])[-300:]
 
 
+def _wait_ready(path: str, proc: subprocess.Popen[bytes], log: str) -> None:
+    """Wait until a server answers on ``path``; raise if ``proc`` fails or takes too long."""
+    deadline = time.monotonic() + START_TIMEOUT
+    while time.monotonic() < deadline:
+        if os.path.exists(path) and _alive(path):
+            return
+        if (status := proc.poll()) is not None:
+            if status == 0 and _alive(path):  # it found another server and left
+                return
+            tail = _log_tail(log)
+            raise ServerError(f"the model process exited ({tail or 'no output'}; log: {log})")
+        time.sleep(0.02)
+    raise ServerError(f"the model process didn't start within {START_TIMEOUT:.0f}s (log: {log})")
+
+
 def start(path: str, command: Sequence[str]) -> None:
     """Start the warm process for ``path`` unless one is already answering.
+
+    If the wait fails or is interrupted, the process this call started is stopped.
 
     The sibling ``.start.lock`` keeps two clients from starting two servers.
     The sibling ``.lock`` serializes socket publication and cleanup, including stale
@@ -250,39 +271,36 @@ def start(path: str, command: Sequence[str]) -> None:
         with open(log, "ab") as out:
             if out.tell() > LOG_LIMIT:
                 out.truncate(0)
+            import signal
             import subprocess  # nosec B404  # only when starting the process
 
-            os.ftruncate(lock, 0)
-            proc = subprocess.Popen(  # nosec B603  # our own interpreter and module
-                [*command, "--start-fd", str(lock)],
-                # If the client is interrupted, keep retries behind this child until publication.
-                pass_fds=(lock,),
-                stdin=subprocess.DEVNULL,
-                stdout=out,
-                stderr=out,
-                start_new_session=True,
-                close_fds=True,
-            )
-        deadline = time.monotonic() + START_TIMEOUT
-        while time.monotonic() < deadline:
-            # Wait for our child to publish or exit, even if a different server answers.
-            if os.fstat(lock).st_size and _alive(path):
-                return
-            if (status := proc.poll()) is not None:
-                if status == 0 and _alive(path):
-                    return
-                tail = _log_tail(log)
-                raise ServerError(f"the model process exited ({tail or 'no output'}; log: {log})")
-            time.sleep(0.02)
-        proc.terminate()
-        try:
-            proc.wait(timeout=1)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
-        raise ServerError(
-            f"the model process didn't start within {START_TIMEOUT:.0f}s (log: {log})"
-        )
+            proc = None
+            # Hold Ctrl-C back until proc is set, or the child would be left running.
+            mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+            try:
+                try:
+                    proc = subprocess.Popen(  # nosec B603  # our own interpreter and module
+                        list(command),
+                        stdin=subprocess.DEVNULL,
+                        stdout=out,
+                        stderr=out,
+                        start_new_session=True,
+                        close_fds=True,
+                    )
+                finally:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+                _wait_ready(path, proc, log)
+            except BaseException:
+                if proc is not None:
+                    try:
+                        proc.terminate()
+                        proc.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    finally:  # also when a second Ctrl-C cuts the wait short
+                        proc.kill()
+                        proc.wait()
+                raise
     finally:
         os.close(lock)
 

@@ -16,11 +16,9 @@ import argparse
 import contextlib
 import json
 import os
-import select
 import signal
 import socket
 import sys
-import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -80,7 +78,7 @@ def _temporary_socket_path(path: Path) -> Path:
     return tmp
 
 
-def serve(engine: Engine, path: Path, idle_seconds: float, start_fd: int | None = None) -> None:
+def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
     """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
 
     The socket is bound under a temporary name and published by renaming it
@@ -106,9 +104,6 @@ def serve(engine: Engine, path: Path, idle_seconds: float, start_fd: int | None 
                     tmp.unlink()
                     return
                 tmp.replace(path)
-                if start_fd is not None:
-                    os.write(start_fd, f"{os.getpid()}\n".encode())
-                    os.close(start_fd)
             finally:
                 os.close(lock)
         except BaseException:
@@ -117,20 +112,6 @@ def serve(engine: Engine, path: Path, idle_seconds: float, start_fd: int | None 
             raise
         try:
             while True:
-                # Release an unreachable model even when the idle timeout is long.
-                idle = sock.gettimeout()
-                if idle and idle > 1:
-                    deadline = time.monotonic() + idle
-                    remaining = idle
-                    while not select.select([sock], [], [], min(remaining, 1))[0]:
-                        remaining = deadline - time.monotonic()
-                        if remaining <= 0:
-                            return
-                        try:
-                            if not os.path.samestat(path.lstat(), bound):
-                                return
-                        except FileNotFoundError:
-                            return
                 try:
                     conn, _ = sock.accept()
                 except TimeoutError:
@@ -157,9 +138,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", required=True, type=Path)
     ap.add_argument("--threads", required=True, help="a number, or auto")
     ap.add_argument("--idle", type=float, required=True, help="minutes")
-    ap.add_argument("--start-fd", type=int)
     args = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})  # the client blocks it to start us
     http_socket = args.socket.with_suffix(".http.sock")
     try:
         _temporary_socket_path(args.socket)
@@ -169,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         http_socket.unlink(missing_ok=True)
         try:
             engine = LlamaEngine(str(args.model), max(threads, 1), str(http_socket))
-            serve(engine, args.socket, args.idle * 60, args.start_fd)
+            serve(engine, args.socket, args.idle * 60)
         finally:
             http_socket.unlink(missing_ok=True)
     except (ModelError, ServerError, OSError) as e:
