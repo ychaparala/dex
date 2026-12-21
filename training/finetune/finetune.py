@@ -258,6 +258,12 @@ def words(text: str) -> set[str]:
     return set(text.lower().split())
 
 
+def asked(record: dict[str, Any]) -> str:
+    """A record's user turn without its list of templates, which isn't part of the phrasing."""
+    turn: str = record["messages"][1]["content"]
+    return turn.partition("\n\n")[2] if record["meta"].get("listed") else turn
+
+
 def dev_split(
     rows: Sequence[tuple[str, str, str]], n: int, seed: int
 ) -> tuple[list[int], list[int]]:
@@ -505,10 +511,7 @@ def train(args: argparse.Namespace) -> None:
         tools = [r["meta"]["tool"] for r in records]
         out_of_train: set[int] = set()
         if args.dev:
-            keys = [
-                (r["meta"]["tool"], r["meta"]["template_id"], r["messages"][1]["content"])
-                for r in records
-            ]
+            keys = [(r["meta"]["tool"], r["meta"]["template_id"], asked(r)) for r in records]
             dev, leaks = dev_split(keys, args.dev, args.seed)
             print(
                 f"check set: {len(dev)} pairs, {len(leaks)} near-duplicates dropped from training"

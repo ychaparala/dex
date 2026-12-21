@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -261,9 +262,12 @@ def test_right_ids_are_the_templates_that_can_write_the_command() -> None:
     """Another template counts if the row's values make it the same command and fit its slots."""
     table = {**TABLE, "duckdb.word": ([{**VAR, "name": "W"}], 'duckdb -c "from t limit $W!"')}
     rows = [row("duckdb.head", "first 5 rows", N="5"), row("kcat.list", "metadata")]
-    assert nl2sh.right_ids(rows, table) == [{"duckdb.head", "duckdb.sample"}, {"kcat.list"}]
+    assert nl2sh.right_ids(rows, table) == [
+        {"duckdb.head": '@duckdb.head ["5"]', "duckdb.sample": '@duckdb.sample ["5"]'},
+        {"kcat.list": "@kcat.list []"},
+    ]
     odd = row("duckdb.head", "first few rows", N="few")  # its slot takes only a number
-    assert nl2sh.right_ids([odd], table) == [set()]
+    assert nl2sh.right_ids([odd], table) == [{}]
 
 
 def test_a_list_with_only_another_right_id_is_no_miss(
@@ -285,6 +289,7 @@ def test_a_list_with_only_another_right_id_is_no_miss(
     rows = [make("own.a", "squash 5", 0, N="5"), make("same.b", "squash hard 5", 0, ROWS="5")]
     rows += [make("zz.c", "qqq 9", 0, N="9")]  # no list can hold it: nothing else knows its words
     rows += [make(tid, f"filler{i}", 0) for i, tid in enumerate(others)]
+    monkeypatch.setattr(nl2sh, "ALSO_RIGHT", os.devnull)
     monkeypatch.setattr(nl2sh, "load_tools", lambda: {})
     monkeypatch.setattr(nl2sh, "template_table", lambda tools: (table, []))
     monkeypatch.setattr(nl2sh, "train_rows", lambda tools: [({}, r) for r in rows])
@@ -302,6 +307,7 @@ def test_a_list_with_only_another_right_id_is_no_miss(
 def test_index_and_misses_commands(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    monkeypatch.setattr(nl2sh, "ALSO_RIGHT", os.devnull)
     monkeypatch.setattr(nl2sh, "load_tools", lambda: {})
     monkeypatch.setattr(nl2sh, "template_table", lambda tools: (TABLE, []))
     monkeypatch.setattr(nl2sh, "train_rows", lambda tools: [({}, r) for r in ROWS])

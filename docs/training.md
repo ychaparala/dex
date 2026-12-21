@@ -69,13 +69,15 @@ uv run dex --stop                                    # so the warm process loads
 DEX_MODEL="$PWD/training/outputs/dex.gguf" uv run dex "list my s3 buckets"
 ```
 
-To train the structured format, write its rows and table first, train on those rows, and give `predict` that table:
+To train the structured format, write its table, rows and index first, train on those rows, and give `predict` that table
+and index:
 
 ```sh
-uv run python training/nl2sh.py table --out training/outputs/templates.json --train training/outputs/train.jsonl
+uv run python training/nl2sh.py table --out training/outputs/templates.json
+.venv/bin/python training/nl2sh.py lists --out training/outputs   # needs the train extra, for the tokenizer
 .venv/bin/python training/finetune/finetune.py --data training/outputs/train.jsonl
 uv run python training/nl2sh.py predict --engine dex --model training/outputs/dex.gguf \
-    --table training/outputs/templates.json --out training/outputs/predictions.jsonl
+    --table training/outputs/templates.json --index training/outputs/search.json.z --out training/outputs/predictions.jsonl
 ```
 
 `predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
