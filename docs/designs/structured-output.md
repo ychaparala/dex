@@ -4,6 +4,9 @@ Status: approved by the maintainer on 2026-12-19, after the design review (SO1â€
 the prompt and the training format (rule 9), so it ships only with a retrain (run 7), and only if it passes the gate
 below; otherwise the current format stays.
 
+Result: run 7 trained three seeds on 2026-12-20 and none passed the gate (48â€“52% of uncovered requests had no usable
+answer, limit 10%). `template-shortlist.md` proposes the next step.
+
 ## Problem
 
 Run 6 seed 1 through dex's own engine (`predict --engine dex`, 356 eval rows) prints an answer whose body is not a
