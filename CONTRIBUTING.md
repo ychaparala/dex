@@ -38,7 +38,7 @@ and are skipped when zsh isn't installed.
 - **The denylist leans broad.** A false warning is fine; a missed destructive command isn't.
 - **Model output is untrusted.** It's parsed and checked, never executed, and never trusted to be well-formed.
 - Google-style docstrings, 100-character lines, type hints everywhere. AGENTS.md has dex's product rules, the
-  design workflow and the general coding principles this repo follows.
+  approval process for changes and the general coding principles this repo follows.
 - Use plain words in docs and messages, and say what something does rather than how clever it is.
 
 ## Releases
