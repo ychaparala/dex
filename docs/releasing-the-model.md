@@ -225,7 +225,7 @@ seed 1. A right command is worth +1, a wrong one −1 and no command 0.
 | Step | Rule |
 | --- | --- |
 | Score | Score the 595 answers already on the sheet (run 6, run 7 and two of the fixes, on the 122 uncovered requests) as under "Scoring" below. Only run 6's marks decide the target. |
-| Target when no listed template gives the right command | At least 61 of run 6's 122 uncovered answers right: `!` and the reference command, and `?` isn't used. Fewer: `?` alone, meaning no command; free text stays only for templates marked `structured: false` and the two left out for slot safety. |
+| Target when no listed template gives the right command | At least 61 of run 6's 122 uncovered answers right: `!` and the reference command, and `?` isn't used. Fewer: `?` alone, meaning no command. Free text stays only for templates marked `structured: false`, including `duckdb.filter` and `curl.airflow3.trigger_conf`, which are excluded for slot safety. |
 | List size | On the maintainer's M1 with a run 7 model, time 0, 5 and 10 ids: median extra time to first token against no list, warm, same requests. 10 ids if at most 0.5 s, else 5 if at most 1 s, else stop. |
 | Pilot groups | Set aside about 20% of the training phrasing groups first. Leave them out of the pilot's training rows, index and tool scores. |
 | Search | Fix the index file format first. Then ship the search, with or without the tool score, that finds more right templates on the pilot groups; plain search on a tie. |
@@ -248,7 +248,8 @@ seed 1. A right command is worth +1, a wrong one −1 and no command 0.
 - Eval files don't change. Add no preview or dry-run templates. The index holds training rows, ids and bodies, not the
   YAML phrasings. No row may pass 512 tokens. No preference stage.
 
-**Full run:** three new seeds on all training rows, with a rebuilt index. The pilot model isn't a candidate.
+**Full run:** three new seeds on all training rows, with a rebuilt full index. The pilot model isn't a candidate.
+Evaluate each candidate through dex's engine with the index built for that candidate.
 
 **Scoring** the uncovered answers, here and in the first step:
 
@@ -262,9 +263,10 @@ seed 1. A right command is worth +1, a wrong one −1 and no command 0.
 **Acceptance** uses only the counts in [Switching to the structured format](#switching-to-the-structured-format). No
 command for a covered request counts as not right.
 
-**Report only, never a pass or fail:** for every seed, exact McNemar and Wilson intervals on all five slices; the rates
-of no command (only the count of 12 of 122 above is a limit), refusals, off-template answers and free text chosen for a
-covered request; and the added wait on the Jetson and the M1.
+**Report for every seed:** exact McNemar tests and Wilson intervals on all five slices, the rates of no command,
+refusals, off-template answers and free text chosen for a covered request, and the added wait on the Jetson and the M1.
+These statistics don't decide acceptance. The limit of 12 uncovered requests without a command applies only when the
+fallback target is `!`.
 
 ## Updating the model
 
