@@ -90,7 +90,8 @@ extra, for the tokenizer. Every list comes from dex's own search, with the row's
 - **Reviewed ids.** No rule finds a template that does the same job with other words. `data/also-right.jsonl` holds
   those, one `{"template_id", "request", "right": [ids]}` a line, keyed by a row's template and request. A row that lists only such an
   id is left out, because neither `?` nor that id is a sure target. Paired and removed lists lose those ids too. An
-  unknown template or a request no row asks fails the build. `review-sheet` writes the lines to review: each with its contexts,
+  unknown template, a request no row asks, a malformed line or a missing file fails the build; an empty file is fine.
+  `review-sheet` writes the lines to review: each with its contexts,
   references and listed templates, and in `next` the 5 that would fill a list if the review takes ids out. Fill in `right`, then
   copy the lines that have one.
 - **Lookalikes.** Where a right template is listed, its lookalike is too: if the search didn't find it, it takes the place
@@ -98,6 +99,7 @@ extra, for the tokenizer. Every list comes from dex's own search, with the row's
   variable (or neither has any). A preview (a dry run, `plan`, `diff`) pairs with its live form, the template whose
   fixed words differ least from its own. Others pair if their fixed words, option names included, differ in one word and at least one is
   destructive. Each must be the other's closest, and shared request words break ties. The command prints the pairs.
+- **Manifest.** `manifest.json` holds the list size and the sha256 of each file the build made.
 - **Length.** A row over `finetune.py`'s 512 tokens fails the build, which names it and writes nothing.
 - **List size.** `prompt.LISTED`, as in dex. `--listed N` builds another size to compare; before such a model is scored
   on the eval slices, `prompt.LISTED` must say N too.
@@ -124,7 +126,9 @@ only if that gives more right commands and no more unsafe ones. It exits 1 if a 
 requests right on natural lists, and half of the removed lists answered `?` and nothing else. Each wrong answer counts
 once, as the first of: `search` (no right id listed), `values` (a right id, wrong values), `lookalikes` (the
 template's lookalike) or `choice` (anything else). The reference decides what is right: requests that list only a
-reviewed id, and answers that name one, are printed apart. The report stops if the removed file isn't the natural file's.
+reviewed id, and answers that name one, are printed apart. `predict --data` and the report refuse a file that isn't the one
+in the manifest beside it, and the report needs both files from one build and one prediction for each row. To try a subset, give
+both `--smoke`: the report then applies no pass line.
 
 With `--table`, `predict --engine dex` adds to each row the `listed` ids, the raw answer, its `mode` (`structured`, `free_text`,
 `refused`), the `template_id` it names, the `refusal` reason and whether it was `truncated`. A refused answer's prediction

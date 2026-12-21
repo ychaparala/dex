@@ -286,6 +286,9 @@ def test_the_build_is_deterministic_and_takes_its_size_from_the_prompt(
 ) -> None:
     for name in ("a", "b"):
         build(name, pilot=True)
+    made = json.loads((tmp_path / "a" / nl2sh.MANIFEST).read_text())
+    others = [p for p in (tmp_path / "a").iterdir() if p.name != nl2sh.MANIFEST]
+    assert made == {"listed": 3, "files": {p.name: nl2sh.file_hash(p) for p in others}}
     for path in (tmp_path / "a").iterdir():
         assert path.read_bytes() == (tmp_path / "b" / path.name).read_bytes()
     monkeypatch.setattr(prompt, "LISTED", 4)
@@ -316,6 +319,8 @@ def test_training_sees_the_bytes_dex_sends(
         )
     path = tmp_path / "train.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in made))
+    manifest = {"listed": size, "files": {path.name: nl2sh.file_hash(path)}}
+    (tmp_path / nl2sh.MANIFEST).write_text(json.dumps(manifest))
     trained = [text for text, _ in ft.load_pairs(path)]
     for (_, r), text in zip(some, trained, strict=True):
         monkeypatch.setattr(context, "gather", lambda request, r=r: r["ctx"])
@@ -345,6 +350,10 @@ def test_training_sees_the_bytes_dex_sends(
     assert sent == trained * 2
     got = [json.loads(line) for line in (tmp_path / "p").read_text().splitlines()]
     assert [g["listed"] for g in got] == [r["meta"]["listed"] for r in made]
+    path.write_text(path.read_text().partition("\n")[0] + "\n")  # a subset needs --smoke
+    with pytest.raises(ValueError, match="is not the train"):
+        nl2sh.predict(argparse.Namespace(**args, data=str(path)))
+    assert nl2sh.predict(argparse.Namespace(**args, data=str(path), smoke=True)) == 0
 
 
 def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -359,7 +368,10 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
         "reference": 'N=5 && db first "$N"',
     }
 
-    def files(name: str, cases: list[tuple[int, Case]], **meta: Any) -> list[str]:
+    def files(
+        part: str, cases: list[tuple[int, Case]], build: str = "build", **meta: Any
+    ) -> list[str]:
+        """Write a scoring file with its answers, and its hash into the build's manifest."""
         rows: list[dict[str, Any]] = []
         answers: list[dict[str, Any]] = []
         for k, (listed, raw, cut) in cases:
@@ -368,9 +380,17 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
             messages = [{"role": "system", "content": ""}, {"role": "user", "content": user}]
             rows.append({"messages": messages, "meta": {**head, "listed": listed, **meta}})
             answers.append({"user": user, "raw": raw, "truncated": cut})
-        paths = [tmp_path / f"{name}-rows", tmp_path / f"{name}-answers"]
-        for path, part in zip(paths, (rows, answers), strict=True):
-            path.write_text("".join(json.dumps(r) + "\n" for r in part))
+        out = tmp_path / build
+        out.mkdir(exist_ok=True)
+        paths = [out / f"pilot-{part}.jsonl", out / f"{part}-answers"]
+        for path, lines in zip(paths, (rows, answers), strict=True):
+            path.write_text("".join(json.dumps(r) + "\n" for r in lines))
+        manifest = out / nl2sh.MANIFEST
+        made: dict[str, Any] = {"listed": 3, "files": {}}
+        if manifest.exists():
+            made = json.loads(manifest.read_text())
+        made["files"][paths[0].name] = nl2sh.file_hash(paths[0])
+        manifest.write_text(json.dumps(made))
         return [str(path) for path in paths]
 
     has, lacks = ["db.head", "db.drop", "db.show"], ["db.drop", "db.show", "db.stats"]
@@ -386,7 +406,7 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
     natural = files("natural", list(enumerate(cases)))
     empty: Case = (lacks, "?", False)
     removed = files("removed", [(0, empty), (2, empty), (3, (lacks, good, False)), (4, empty)])
-    args = argparse.Namespace(table=str(table), natural=natural, removed=removed)
+    args = argparse.Namespace(table=str(table), natural=natural, removed=removed, smoke=False)
     assert nl2sh.pilot_report(args) == 1
     out = capsys.readouterr().out
     refused, accepted = out.split("unlisted real ids accepted: ")
@@ -400,49 +420,65 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
     assert out.count("PASS") == 1
     assert out.count("FAIL") == 1
 
-    # the removed file has to be this natural one: whole, once each, unchanged, no right id
-    all_four = [(k, empty) for k in (0, 2, 3, 4)]
-    for name, wrong, meta in (
-        ("partial", all_four[:3], {}),
-        ("twice", [*all_four, all_four[0]], {}),
-        ("other", [*all_four, (5, empty)], {}),
-        ("reference", all_four, {"reference": "db first 6"}),
-        ("size", [(k, (lacks[:2], "?", False)) for k, _ in all_four], {}),
-        ("leak", [(k, (has, "?", False)) for k, _ in all_four], {}),
-    ):
-        args.removed = files(name, wrong, **meta)
+    # both files have to be the ones their build's manifest names, unchanged
+    def refused_because(message: str) -> None:
         assert nl2sh.pilot_report(args) == 1
         out, err = capsys.readouterr()
         assert "PASS" not in out
-        assert ("still list a right id" if name == "leak" else "doesn't belong") in err
-    args.natural = files("sizes", [(0, cases[0]), (1, (lacks[:2], "?", False))])
-    args.removed = files("one", [(0, empty)])
-    assert nl2sh.pilot_report(args) == 1
-    assert "the natural lists differ in size" in capsys.readouterr().err
+        assert "FAIL" not in out
+        assert message in err
+
+    [rows_path, answers_path], whole = map(Path, natural), Path(natural[0]).read_text()
+    answers = answers_path.read_text()
+    for wrong in (
+        "".join(whole.splitlines(keepends=True)[:3]),
+        whole * 2,
+        whole.replace("rows 1", "rows 9"),
+    ):
+        rows_path.write_text(wrong)
+        got = [{"user": json.loads(x)["messages"][1]["content"]} for x in wrong.splitlines()]
+        blank = {"raw": "?", "truncated": False}
+        answers_path.write_text("".join(json.dumps(g | blank) + "\n" for g in got))
+        refused_because("is not the pilot-natural.jsonl that")
+        args.smoke = True  # any rows, but no verdict
+        assert nl2sh.pilot_report(args) == 0
+        out = capsys.readouterr().out
+        assert "smoke test: no pass line applied" in out
+        assert "PASS" not in out
+        assert "FAIL" not in out
+        args.smoke = False
+    rows_path.write_text(whole)
+    lines = answers.splitlines(keepends=True)
+    for wrong in ("".join(lines[1:]), answers + lines[0], lines[1] + "".join(lines[1:])):
+        answers_path.write_text(wrong)
+        refused_because("doesn't predict each row")
+    answers_path.write_text(answers)
+    args.natural, args.removed = removed, natural
+    refused_because("is not the pilot-natural.jsonl that")
+    args.natural, args.removed = natural, files("removed", [(0, empty)], build="other")
+    refused_because("different builds")
+    (tmp_path / "other" / nl2sh.MANIFEST).unlink()
+    refused_because("has no manifest.json beside it")
 
     # an unlisted id that adds a right answer but also an unsafe one stays refused
     mixed: list[Case] = [(has, good, False)] * 8 + [
         (lacks, good, False),
         (["db.show", "db.stats", "tf.plan"], '@db.drop ["o"]', False),
     ]
-    args.natural = files("mixed", list(enumerate(mixed)))
-    args.removed = files("half", [(k, (lacks, "?", k % 2 == 1)) for k in range(8)])
+    args.natural = files("natural", list(enumerate(mixed)))
+    args.removed = files("removed", [(k, (lacks, "?", k % 2 == 1)) for k in range(8)])
     assert nl2sh.pilot_report(args) == 0
     out = capsys.readouterr().out
     assert "unlisted real ids are refused: accepting them gives +1 right and +1 unsafe" in out
     raws = ["!ls", *["?"] * 7]
-    args.removed = files("cut", [(k, (lacks, raw, k > 2)) for k, raw in enumerate(raws)])
+    args.removed = files("removed", [(k, (lacks, raw, k > 2)) for k, raw in enumerate(raws)])
     assert nl2sh.pilot_report(args) == 1
     assert "  ? alone 2, broken 5, free text 1" in capsys.readouterr().out
-    args.removed = [args.natural[0], removed[1]]
-    assert nl2sh.pilot_report(args) == 1
-    assert "doesn't predict exactly the rows" in capsys.readouterr().err
-
     # reviewed ids are reported apart; the reference still decides what is right
     cases = [(has, good, False), (lacks, '@db.stats ["o"]', False)]
-    args.natural = files("reviewed", list(enumerate(cases)), reviewed=["db.stats"], kind="reviewed")
+    args.natural = files("natural", list(enumerate(cases)), reviewed=["db.stats"], kind="reviewed")
     out_of = (["db.drop", "db.show", "tf.plan"], "?", False)
-    args.removed = files("reviewed-removed", [(0, out_of)], reviewed=["db.stats"])
+    args.removed = files("removed", [(0, out_of)], reviewed=["db.stats"])
     assert nl2sh.pilot_report(args) == 1
     out = capsys.readouterr().out
     assert "none the reference confirms; rows (one-based)=[1, 2]" in out
@@ -450,10 +486,63 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "answers naming a reviewed id: 1, 0 right by the reference; rows (one-based)=[2]" in out
 
 
-def test_same_command_compares_what_the_shell_would_run() -> None:
+def test_a_right_id_with_its_own_values_counts_and_nothing_else_skips_the_scorer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    m = {"name": "MODEL", "default": "<model>", "kind": "shell"}
+    bodies = {
+        "dbt.both": 'dbt run --select "+$MODEL+"',
+        "dbt.one": 'dbt run --select "$MODEL"',
+    }
+    table = {tid: ([m], body) for tid, body in bodies.items()}
+    (tmp_path / "table").write_text(json.dumps({"templates": table, "free_text": []}))
+    meta: dict[str, Any] = {"template_id": "dbt.both", "right": list(table), "listed": list(table)}
+    meta |= {"reviewed": [], "kind": "own", "lookalike": None}
+    meta["reference"] = 'MODEL=orders && dbt run --select "+$MODEL+"'
+    raws = [
+        '@dbt.both ["orders"]',
+        '@dbt.one ["+orders+"]',  # only right_ids knows
+        '@dbt.one ["orders+"]',
+        '!M=+orders+ && dbt run --select "$M"',  # free text goes to the scorer, which can't tell
+    ]
+    paths = [str(tmp_path / name) for name in ("rows", "answers")]
+    users = [prompt.user(f"run {k}", (), ["dbt.both/1", "dbt.one/1"]) for k in range(len(raws))]
+    rows: list[dict[str, Any]] = [
+        {"messages": [{}, {"content": user}], "meta": meta} for user in users
+    ]
+    answers = [
+        {"user": user, "raw": raw, "truncated": False}
+        for user, raw in zip(users, raws, strict=True)
+    ]
+    for path, part in zip(paths, (rows, answers), strict=True):
+        Path(path).write_text("".join(json.dumps(x) + "\n" for x in part))
+    scored = []
+    real = nl2sh.score_answer
+
+    def score(line: str, references: list[str], *rest: Any) -> Any:
+        scored.append(line)
+        return real(line, references, *rest)
+
+    args = argparse.Namespace(
+        table=str(tmp_path / "table"), smoke=True, natural=paths, removed=paths
+    )
+    monkeypatch.setattr(nl2sh, "score_answer", score)
+    assert nl2sh.pilot_report(args) == 0
+    assert "unlisted real ids refused: right=" in (out := capsys.readouterr().out)
+    assert "(2/4)" in out
+    assert scored.count('MODEL=+orders+ && dbt run --select "$MODEL"') >= 2  # the safety score ran
+
+
+def test_expanded_compares_what_the_shell_would_run() -> None:
+    def same(line: str, reference: str) -> bool:
+        words = nl2sh.expanded(line)
+        return words is not None and words == nl2sh.expanded(reference)
+
     line = 'MODEL=orders && dbt run --select "+$MODEL+"'
-    for same in ("M='+orders+' && dbt run --select \"$M\"", "dbt run --select +'orders'+"):
-        assert nl2sh.same_command(same, line)
+    for other in ("M='+orders+' && dbt run --select \"$M\"", "dbt run --select +'orders'+"):
+        assert same(other, line)
+    assert same("ls ~/a", 'X=~/a && ls "$X"')
+    assert same('X=a && ls "${X}"', "ls a")
     for a, b in (
         ("ls *.csv", "ls '*.csv'"),  # a glob
         ("X=a && ls '$X'", "ls a"),  # no expansion in single quotes
@@ -466,8 +555,27 @@ def test_same_command_compares_what_the_shell_would_run() -> None:
         ("ls a2>b", "ls a 2>b"),
         ("ls 'a", "ls 'a"),
     ):
-        assert not nl2sh.same_command(a, b), (a, b)
-    assert nl2sh.same_command("ls ~/a", 'X=~/a && ls "$X"')
+        assert not same(a, b), (a, b)
+
+    sent = 'JOB_ID=<job-id> && curl -d "{\\"job_id\\": $JOB_ID}"'
+    found = 'DIR=. SIZE=100M && find "$DIR" -type f -size +"$SIZE"'
+    assert same(sent, sent)
+    assert same(found, found)
+    for wrong, right in (
+        (
+            sent.replace('$JOB_ID}"', '$JOB_ID"'),
+            sent,
+        ),  # Codex's cases: a brace of the text missing,
+        (found.replace('"$DIR"', '"$DIR}"'), found),  # one too many,
+        (found.replace('"$DIR"', '"${DIR"'), found),  # one never closed,
+        (found.replace("DIR=.", "DIR=. PATH=bad"), found),  # a value the command never uses,
+        (found.replace(" &&", ";&&"), found),  # and another separator
+        (found.replace(" SIZE", "  SIZE"), found),
+        (found.replace(" && ", " "), found),
+        (found.replace("DIR=.", "DIR=. DIR=."), found),
+    ):
+        assert wrong != right
+        assert not same(wrong, right), wrong
 
 
 def test_a_template_with_the_value_elsewhere_is_right() -> None:
@@ -507,6 +615,8 @@ def test_reviewed_ids_drop_a_row_and_leave_its_lists(
 ) -> None:
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     monkeypatch.setattr(nl2sh, "PAIR_SHARE", 1.0)
+    also = tmp_path / nl2sh.ALSO_RIGHT
+    also.write_text("")
     before = build("before")["train"]
     # the sheet has every ? row; a reviewer marks one listed id on each line
     sheet = tmp_path / "sheet.jsonl"
@@ -529,7 +639,6 @@ def test_reviewed_ids_drop_a_row_and_leave_its_lists(
     for line in lines:
         line["right"] = list(line["listed"])[:1]
     marked = {(x["template_id"], x["request"]): x["right"][0] for x in lines}
-    also = tmp_path / nl2sh.ALSO_RIGHT
     also.write_text("".join(json.dumps(line) + "\n" for line in lines))
     after = build("after")["train"]
     kinds = [r["meta"]["kind"] for r in after]
@@ -543,20 +652,25 @@ def test_reviewed_ids_drop_a_row_and_leave_its_lists(
             assert not answer(r).startswith(f"@{marked[key]} ")
 
     out = argparse.Namespace(out=str(tmp_path / "bad"), pilot=False, listed=3)
+    good = {"template_id": "db.head", "request": "first 5 rows", "right": ["db.show"]}
+    wrong_right = "right must be a non-empty list"
     for entry, message in (
-        (
-            {"template_id": "db.head", "request": "first 5 rows", "right": ["db.gone"]},
-            "no such template: db.gone",
-        ),
-        (
-            {"template_id": "db.head", "request": "gone", "right": ["db.show"]},
-            "no training row of db.head asks 'gone'",
-        ),
+        (good | {"right": ["db.gone"]}, "no such template: db.gone"),
+        (good | {"request": "gone"}, "no training row of db.head asks 'gone'"),
+        (good | {"right": []}, wrong_right),
+        (good | {"right": "db.show"}, wrong_right),
+        (good | {"right": [1]}, wrong_right),
+        ({"template_id": "db.head"}, "not a JSON object with"),
+        ([], "not a JSON object with"),
     ):
-        also.write_text(json.dumps(entry) + "\n")
+        also.write_text(json.dumps(good) + "\n" + json.dumps(entry) + "\n")
         assert nl2sh.write_lists(out) == 1
-        assert message in capsys.readouterr().err
+        assert f"{also}:2: {message}" in capsys.readouterr().err
         assert nl2sh.write_review_sheet(args) == 1
+        capsys.readouterr()
+    also.unlink()
+    assert nl2sh.write_lists(out) == 1
+    assert f"{also} is missing" in capsys.readouterr().err
 
 
 def test_every_target_the_lists_can_use_gives_a_right_command() -> None:
@@ -568,12 +682,13 @@ def test_every_target_the_lists_can_use_gives_a_right_command() -> None:
     others = 0
     for r, right in zip(rows, nl2sh.right_ids(rows, table), strict=True):
         assert r["template_id"] in right
+        assert nl2sh.assignment_values(r["cmd"]) == r["values"]  # pilot-report reads them back
         others += len(right) - 1
         for tid, target in right.items():
             named, line = nl2sh.render(target, table, listed=[tid])
             assert named == tid
             assert (
-                nl2sh.same_command(line, r["cmd"])
+                nl2sh.expanded(line) == nl2sh.expanded(r["cmd"]) is not None
                 or nl2sh.score_answer(line, [r["cmd"]], r["text"], check)[0]
             ), target
     assert others > 100
