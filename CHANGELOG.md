@@ -8,7 +8,7 @@ Dates are those of the release tags.
 ### Added
 
 - When a destructive command differs from one dex was trained on only by a stray `$VALUE` after a flag that takes
-  none, dex prints the trained form and says on stderr what it removed.
+  none, and only one trained form fits, dex prints that form and says on stderr what it removed.
 - When a command expands a `$NAME` that it doesn't set and that isn't exported, dex says so in its "before you run it"
   hint.
 - When a command dex wasn't trained on uses a subcommand or flag that dex's list for that CLI doesn't have, dex names
@@ -23,7 +23,7 @@ Dates are those of the release tags.
 
 ## [0.2.0] - 2026-12-11
 
-This release ships a new model, `dex-model` 0.2.0, and warns you when a command isn't one the model was trained on.
+This release ships a new model, `dex-model` 0.2.0, and warns you when a command doesn't match a form it was trained on.
 
 ### Added
 
