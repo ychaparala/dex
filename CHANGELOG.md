@@ -15,8 +15,6 @@ Dates are those of the release tags.
   it. This covers Airflow, Argo, Astronomer, Databricks, dbt and Redpanda's `rpk`.
 - Warnings for SQL that creates or alters users and roles or changes grants, and for `kubectl`, `oc`, `aws`, `az`,
   `gcloud` and `gsutil` commands that give someone access.
-- Training data for file housekeeping (`find`, `du`, `df`), common shell tools such as `grep`, `sed` and `sort`, and
-  `git`. These requests need a new model, so they start working in the release that ships one.
 
 ### Fixed
 
@@ -29,13 +27,15 @@ This release ships a new model, `dex-model` 0.2.0, and warns you when a command 
 
 ### Added
 
-- dex warns on stderr when a command isn't one it was trained on: `dex wasn't trained on this exact command; check it
-  before you run it`. The command is still printed. The warning is off when you use your own model with `DEX_MODEL`.
+- dex warns on stderr when the command after the variable assignments doesn't match one the bundled model was trained on:
+  `dex wasn't trained on this exact command; check it before you run it`. The command is still printed. The warning
+  doesn't check the values, and it's off when you use your own model with `DEX_MODEL`.
 
 ### Changed
 
 - The model was retrained on corrected and extended examples. On 128 held-out requests it gave a correct command for 85
-  (66.41%), against 76 (59.38%) for the previous model. That gain is within the noise of a test this size.
+  (66.41%), against 76 (59.38%) for the previous model. The test was too small to show that the new model
+  is more accurate.
 - Upgrading downloads the new model, about 330 MB.
 
 ### Known limits
@@ -75,7 +75,6 @@ The first release that includes a model: `dex-model` 0.1.0, about 330 MB, instal
 
 - Destructive commands that got no warning when split over lines with a backslash or written with escaped characters.
 - Two requests made at the same moment could interfere while the background model process was starting or stopping.
-- On macOS, dex no longer runs a program to count processor cores.
 
 ## [0.1.0] - 2026-11-27
 
