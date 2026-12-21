@@ -1,13 +1,16 @@
-"""The warm process: keeps the model loaded and generates on request.
+"""The warm process: keeps the model and the search index loaded and generates on request.
 
 Started by :mod:`dex.client` as ``python -P -m dex.server``. It binds its Unix socket
 only once the model has loaded, so a socket that answers is a process that is ready.
-It does nothing but generate: context, parsing and safety checks run in the dex
+It does nothing but list templates and generate: context, parsing and safety checks run in the dex
 command, which sees the user's own shell.
 
 Protocol: one JSON line each way per connection. A request is
 ``{"prompt": str, "max_tokens": int, "stop": [str], "idle": minutes}`` or ``{"op": "stop"}``; the
 reply is ``{"text": str, "truncated": bool}``, ``{"ok": true}`` or ``{"error": str}``.
+With the structured format a request has ``{"request": str, "context": [str]}`` in place of
+``"prompt"``, and the reply adds the ids the prompt listed and the tools to name if there is no
+command: ``{"listed": [str], "tools": [str]}``. A process refuses the other format's requests.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from dex import prompt, search
 from dex.cli import MAX_IDLE_MINUTES
 from dex.client import _SUN_PATH, ServerError, _alive, _socket_lock, read_line, same_user
 from dex.engine import LlamaEngine, ModelError, default_threads
@@ -33,7 +37,9 @@ MAX_REQUEST_BYTES = 1 << 20
 READ_TIMEOUT = 10.0
 
 
-def _handle(engine: Engine, conn: socket.socket, listener: socket.socket) -> bool:
+def _handle(
+    engine: Engine, conn: socket.socket, listener: socket.socket, index: search.Index | None
+) -> bool:
     """Answer one connection. Returns False when asked to stop."""
     conn.settimeout(READ_TIMEOUT)
     if not same_user(conn):
@@ -56,13 +62,24 @@ def _handle(engine: Engine, conn: socket.socket, listener: socket.socket) -> boo
                 if type(idle) not in (int, float) or not 0 < idle <= MAX_IDLE_MINUTES:
                     raise ValueError("invalid idle timeout")
                 listener.settimeout(idle * 60)
+            extra: dict[str, Any] = {}
+            if index is None:
+                prompt_text = str(request["prompt"])
+            else:
+                asked, lines = request["request"], request["context"]
+                if not isinstance(lines, list) or not all(
+                    isinstance(x, str) for x in (asked, *lines)
+                ):
+                    raise TypeError("request isn't a string or context isn't a list of strings")
+                prompt_text, listed, tools = search.build(index, asked, lines)
+                extra = {"listed": listed, "tools": tools}
             text, truncated = engine.complete(
-                str(request["prompt"]),
+                prompt_text,
                 int(request.get("max_tokens", 200)),
                 [str(s) for s in request.get("stop", [])],
             )
-            reply = {"text": text, "truncated": truncated}
-    except (ValueError, KeyError, TypeError, AttributeError) as e:
+            reply = {"text": text, "truncated": truncated, **extra}
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
         reply = {"error": f"bad request: {e}"}
     except ModelError as e:
         reply = {"error": str(e)}
@@ -78,12 +95,15 @@ def _temporary_socket_path(path: Path) -> Path:
     return tmp
 
 
-def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
+def serve(
+    engine: Engine, path: Path, idle_seconds: float, index: search.Index | None = None
+) -> None:
     """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
 
     The socket is bound under a temporary name and published by renaming it
     under the sibling ``.lock``. Cleanup takes the same lock and removes the
-    path only if it still names this listener's socket.
+    path only if it still names this listener's socket. With an ``index``, requests
+    are in the structured format.
     """
     tmp = _temporary_socket_path(path)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
@@ -117,7 +137,7 @@ def serve(engine: Engine, path: Path, idle_seconds: float) -> None:
                 except TimeoutError:
                     break
                 with conn:
-                    if not _handle(engine, conn, sock):
+                    if not _handle(engine, conn, sock, index):
                         break
         finally:
             # Keep the socket open through the check so Linux keeps its inode pinned.
@@ -146,14 +166,15 @@ def main(argv: list[str] | None = None) -> int:
         _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
+        index = search.load() if prompt.STRUCTURED else None
         # xllamacpp binds this listener, but completions run in-process.
         http_socket.unlink(missing_ok=True)
         try:
             engine = LlamaEngine(str(args.model), max(threads, 1), str(http_socket))
-            serve(engine, args.socket, args.idle * 60)
+            serve(engine, args.socket, args.idle * 60, index)
         finally:
             http_socket.unlink(missing_ok=True)
-    except (ModelError, ServerError, OSError) as e:
+    except (ModelError, ServerError, search.SearchError, OSError) as e:
         print(f"dex server: {e}", file=sys.stderr)
         return 1
     return 0
