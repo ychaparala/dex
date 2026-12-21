@@ -3,7 +3,7 @@
 LoRA fine-tuning, adapter merge and GGUF export for the dex model: LoRA on Qwen2.5-Coder-0.5B-Instruct with
 `../data/train.jsonl`, loss on the answer only, 512-token context. `finetune.py` builds every prompt with dex's own
 `dex.prompt.render`, so training sees the bytes dex sends, and rejects a record whose system prompt isn't dex's.
-The records' system prompt picks the answer format: `--data` takes the structured rows from `nl2sh.py table --train` as
+The records' system prompt picks the answer format: `--data` takes the structured rows from `nl2sh.py lists` as
 they are ([docs/training.md](../../docs/training.md#train-and-convert)).
 
 Run from the repo root. llama.cpp isn't vendored: `LLAMA_CPP` is your own checkout, built, with its convert

@@ -261,9 +261,12 @@ def test_right_ids_are_the_templates_that_can_write_the_command() -> None:
     """Another template counts if the row's values make it the same command and fit its slots."""
     table = {**TABLE, "duckdb.word": ([{**VAR, "name": "W"}], 'duckdb -c "from t limit $W!"')}
     rows = [row("duckdb.head", "first 5 rows", N="5"), row("kcat.list", "metadata")]
-    assert nl2sh.right_ids(rows, table) == [{"duckdb.head", "duckdb.sample"}, {"kcat.list"}]
+    assert nl2sh.right_ids(rows, table) == [
+        {"duckdb.head": '@duckdb.head ["5"]', "duckdb.sample": '@duckdb.sample ["5"]'},
+        {"kcat.list": "@kcat.list []"},
+    ]
     odd = row("duckdb.head", "first few rows", N="few")  # its slot takes only a number
-    assert nl2sh.right_ids([odd], table) == [set()]
+    assert nl2sh.right_ids([odd], table) == [{}]
 
 
 def test_a_list_with_only_another_right_id_is_no_miss(

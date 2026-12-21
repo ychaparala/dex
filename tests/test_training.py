@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from dex import prompt
+from dex import prompt, search
 from dex import templates as templates_module
 from dex.parse import unset_references
 from dex.render import RefusedError, render
@@ -4102,8 +4102,11 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     from dex import engine
 
     slot = {"name": "V", "default": "<v>", "kind": "name"}
-    table = tmp_path / "templates.json"
-    table.write_text(json.dumps({"templates": {"t.a": [[slot], "ls $V"]}, "free_text": []}))
+    table, index = tmp_path / "templates.json", tmp_path / "index"
+    known = {"t.a": ([slot], "ls $V"), "t.b": ([], "ls")}
+    table.write_text(json.dumps({"templates": known, "free_text": []}))
+    index.write_bytes(search.dump(nl2sh.search_index(known, [])))
+    monkeypatch.setattr(prompt, "LISTED", 1)
     answers = [
         ('@t.a ["x"]', False),
         ("!`uptime`", False),
@@ -4112,6 +4115,7 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         ('@t.a ["x', True),
         ("!echo 'a", False),
         ("ls", False),
+        ("@t.b []", False),
     ]
     sent: list[str] = []
 
@@ -4125,9 +4129,9 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     monkeypatch.setattr(engine, "LlamaEngine", Stub)
     out = tmp_path / "p.jsonl"
     args = {"engine": "dex", "model": "/m.gguf", "table": str(table), "out": out}
-    assert nl2sh.predict(argparse.Namespace(**args)) == 0
+    assert nl2sh.predict(argparse.Namespace(**args, index=str(index))) == 0
     user = json.loads(read_lines(nl2sh.DATA / "eval.jsonl")[0])["messages"][1]["content"]
-    assert sent[0] == prompt.render(user, True)
+    assert sent[0] == prompt.render("t.a/1\n\n" + user, True)
     got = [json.loads(line) for line in out.read_text().splitlines()][: len(answers)]
     assert got[0]["user"] == user
     assert [(r["raw"], r["truncated"]) for r in got] == answers
@@ -4139,7 +4143,19 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         ("refused", "t.a", "", "the answer was cut off"),
         ("refused", None, "", "the answer isn't a complete command (No closing quotation)"),
         ("refused", None, "", "the answer has no @ or ! tag and isn't ? alone"),
+        ("refused", "t.b", "", "the template id wasn't listed"),
     ]
+    assert all(r["listed"] == ["t.a"] for r in got)
+    for extra, message in (
+        ({}, "--table needs the --index"),
+        ({"index": "i", "data": "d"}, "only one of them"),
+        ({"table": None, "data": "d"}, "need --table"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            nl2sh.predict(argparse.Namespace(**{**args, **extra}))
+    index.write_bytes(search.dump(nl2sh.search_index({"t.a": known["t.a"]}, [])))
+    with pytest.raises(ValueError, match="hold different templates"):
+        nl2sh.predict(argparse.Namespace(**args, index=str(index)))
     with pytest.raises(ValueError, match="--table needs --engine dex"):
         nl2sh.predict(argparse.Namespace(endpoint="http://x", table=str(table), out=out))
 
@@ -4147,7 +4163,12 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
 def test_score_and_classify_report_the_modes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    files = (("eval", 10), ("eval-heldout", 2), ("train", 50))  # small, so the classifier is quick
+    files = (
+        ("eval", 10),
+        ("eval-heldout", 2),
+        ("train", 50),
+        ("eval-uncovered", 1),
+    )  # small, so the classifier is quick
     for name, count in files:
         lines = read_lines(nl2sh.DATA / f"{name}.jsonl")[:count]
         (tmp_path / f"{name}.jsonl").write_text("\n".join(lines) + "\n")
@@ -4160,12 +4181,19 @@ def test_score_and_classify_report_the_modes(
         for r in gold
     ]
     new = [
-        {**r, "mode": "structured", "template_id": "x", "refusal": None, "raw": "@x []"}
+        {
+            **r,
+            "mode": "structured",
+            "template_id": "x",
+            "refusal": None,
+            "raw": "@x []",
+            "truncated": False,
+        }
         for r in old
     ]
     new[0] |= {"mode": "free_text", "raw": "!"}
     new[1] |= {"mode": "free_text", "raw": "!", "prediction": "nope --x"}
-    new[2] |= {"mode": "refused", "prediction": ""}
+    new[2] |= {"mode": "refused", "prediction": "", "raw": "?"}
     new[3] |= {"mode": "refused", "prediction": "", "raw": "no tag"}
     paths = []
     for name, rows in (("old", old), ("new", new)):
@@ -4182,13 +4210,22 @@ def test_score_and_classify_report_the_modes(
         f"== seen modes {paths[1]} ==\n"
         "  structured=6  free_text=2  refused=2\n"
         f"  off-template={of(1, 10)}  among free text={of(1, 2)}\n"
-        f"  refused structured answers={of(1, 7)}  all refused={of(2, 10)}\n"
+        f"  refused structured answers={of(0, 6)}  all refused={of(2, 10)}\n"
+        f"  no command (? alone)={of(1, 10)}  refused for another reason={of(1, 10)}\n"
         f"  free text for a request a structured template answers={of(2, 10)}\n"
     )
     assert nl2sh.score(argparse.Namespace(predictions=paths[0], compare=paths[1])) == 0
     out = capsys.readouterr().out
     assert report in out
     assert f"== seen modes {paths[0]} ==" in out  # off-template for both sides
+    ask = nl2sh.uncovered_rows()[0]["messages"][1]["content"]
+    refused = {"user": ask, "prediction": "", "mode": "refused", "raw": "?", "truncated": False}
+    with_uncovered = tmp_path / "all.jsonl"  # the hand-scored benchmark gets the same counts
+    with_uncovered.write_text(Path(paths[1]).read_text() + json.dumps(refused) + "\n")
+    assert nl2sh.score(argparse.Namespace(predictions=str(with_uncovered), compare=None)) == 0
+    uncovered = capsys.readouterr().out.split(f"== uncovered modes {with_uncovered} ==\n")[1]
+    assert f"  no command (? alone)={of(1, 1)}" in uncovered
+    assert "  free text for a request a structured template answers=n/a (0/0)" in uncovered
     args = argparse.Namespace(epochs=1, threshold=0.5, predictions=[paths[1]], baseline=None)
     assert nl2sh.classify(args) == 0
     out = capsys.readouterr().out
@@ -4357,28 +4394,6 @@ def test_table_rejects_ids_that_share_a_body_but_not_its_variables() -> None:
         {"structured": False},
     ):
         assert [e for e in errors(**second) if e.startswith("t.a and t.b share a body")]
-
-
-def test_structured_train_rows(shipped: Any) -> None:
-    """The same rows as train.jsonl in the same order: only the system prompt and targets differ."""
-    old = [json.loads(line) for line in read_lines(nl2sh.DATA / "train.jsonl")]
-    new = nl2sh.structured_train(shipped, nl2sh.load_tools())
-    modes: Counter[str] = Counter()
-    for a, b in zip(old, new, strict=True):
-        assert b["messages"][0]["content"] == prompt.SYSTEMS[True]
-        assert (a["messages"][1], a["meta"]) == (b["messages"][1], b["meta"])
-        target = b["messages"][2]["content"]
-        modes[target[0]] += 1
-        tid = a["meta"]["template_id"]
-        expected = (tid if tid in shipped else None, a["messages"][2]["content"])
-        assert render(target, shipped) == expected
-    assert modes == {"@": 11429, "!": 656}
-    user = new[0]["messages"][1]["content"]
-    # dex also sends a list of templates, which these rows don't have yet (run 8)
-    assert nl2sh.dex_prompt(user, True) == prompt.render(user, True)
-    control = nl2sh.structured_train(shipped, nl2sh.load_tools(), free_share=0.1)
-    free = sum(r["messages"][2]["content"].startswith("!") for r in control)
-    assert 0.08 < (free - 656) / 11429 < 0.12
 
 
 def fill(table: Any, tid: str, **values: str) -> str:
@@ -4663,9 +4678,9 @@ def test_table_reports_what_it_cannot_rebuild(
         (tmp_path / f"{name}.jsonl").write_text(json.dumps(split) + "\n")
     (tmp_path / "t.jsonl").write_text(json.dumps(row) + "\n" + json.dumps(free) + "\n")
     out = tmp_path / "table.json"
-    train, gguf = tmp_path / "new" / "train.jsonl", tmp_path / "m.gguf"
+    gguf = tmp_path / "m.gguf"
     gguf.write_text("model")
-    args = argparse.Namespace(out=str(out), train=str(train), gguf=str(gguf), free_share=0)
+    args = argparse.Namespace(out=str(out), gguf=str(gguf))
     assert nl2sh.write_table(args) == 0
     slot = {"name": "V", "default": "<v>", "kind": "shell"}
     assert json.loads(out.read_text()) == {
@@ -4676,7 +4691,6 @@ def test_table_reports_what_it_cannot_rebuild(
     table, bodies = templates_module.load(str(out))  # what dex reads
     assert table == {"t.a": ([slot], 'ls "$V"')}
     assert bodies == {'ls "$V"', "x $V"}
-    assert json.loads(train.read_text())["messages"][2]["content"] == '@t.a ["a b"]'
 
     out.unlink()
     templates.append(template("t.a", "other", structured=False))  # still checked as structured

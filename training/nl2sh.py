@@ -16,14 +16,17 @@ Commands
   stats [--write-readme]                           counts per tool from the last build
   predict --endpoint URL [--model M] [--out F]     run both eval slices through an OpenAI-compatible server
   predict --engine dex [--model GGUF] [--cache-prompt on|off] [--table FILE]  ... or through dex's own engine, in
-                                                   this process; --table asks for and reads structured answers
+                                                   this process; --table asks for and reads structured answers, with the
+                                                   lists from --index (eval rows) or from --data FILE (a `lists` file)
   score <predictions.jsonl> [--compare FILE | --strict-only] [--allow-partial]  score each eval slice it predicts
   predict ... --grammar FILE                       send a GBNF grammar with every request
   grammar [--out FILE]                             write the template-body grammar; check it accepts every answer
-  table [--out FILE] [--train FILE] [--gguf FILE]  build the structured-answer table; check it rebuilds every command;
-                                                   write it and the structured training targets
+  table [--out FILE] [--gguf FILE]                 build the structured-answer table; check it rebuilds every command
   index [--out FILE] [--pilot]                     build the template search index from the training rows (--pilot: without
                                                    the pilot groups)
+  lists --out DIR [--pilot] [--listed N]           the structured training rows, each with its listed templates, and their
+                                                   index (--pilot: without the pilot groups, plus their two scoring files)
+  pilot-report --table T --natural ROWS PRED --removed ROWS PRED  score run 8's pilot against its pass lines
   misses [--out FILE]                              how often the search lists no template that gives the right command
   classify [--predictions F... [--baseline F]]     perceptron and TF-IDF template baselines, confidence AUROC
   values FILE|references ...                       count invented values in predictions with a template body
@@ -37,6 +40,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -89,7 +93,7 @@ PARTS = DATA / "parts"
 SNAP = ROOT / "snapshots"
 CACHE = Path(os.environ.get("NL2SH_CACHE", Path.home() / ".cache" / "nl2sh"))
 
-SYSTEM_PROMPT = prompt.SYSTEMS[False]  # data/ stays in the written-out format; `table --train` writes the other one
+SYSTEM_PROMPT = prompt.SYSTEMS[False]  # data/ stays in the written-out format; `lists` writes the other one
 MAX_CMD_CHARS = 300
 EXTRA_ROWS = 2  # budget floor: every template gets at least one row per phrasing plus this many (see budgets)
 EVAL_TARGET = 240
@@ -3012,8 +3016,6 @@ def score(args: argparse.Namespace) -> int:
                 raise ValueError(f"no predictions matched {EVAL_SLICES[label]}")
             if compare:
                 paired(runs[label], "" if len(active) == 1 else f"{label} ", output)
-            if not strict_only:
-                mode_report(names, slices[label], label, output)
         if len(active) > 1:
             combined = [{user: outcome for run in runs.values() for user, outcome in run[i].items()}
                         for i in range(len(names))]
@@ -3030,6 +3032,11 @@ def score(args: argparse.Namespace) -> int:
         for label in active:
             if label in backgrounds:
                 background_report(names, slices[label], backgrounds[label], label, output)
+        if not strict_only:
+            uncovered = {row["messages"][1]["content"]: cast(EvalRow, row) for row in uncovered_rows()}
+            mode_report(names, {**{label: slices[label] for label in active},
+                                **{f"{label} background": backgrounds[label] for label in active if label in backgrounds},
+                                "uncovered": uncovered}, output)
         if strict_only:  # the legacy text-metrics report stays as it was; release scoring runs the gates
             print(output.getvalue(), end="")
             return 0
@@ -3160,33 +3167,48 @@ def off_template(record: dict[str, Any], known: Collection[str]) -> bool:
     return parse_line(record["prediction"])[1] not in known and not ("mode" in record and not record["prediction"].strip())
 
 
-def mode_report(names: list[str], gold: dict[str, EvalRow], label: str, output: TextIO) -> None:
-    """Per file: answers whose body no template has, refusals, and free text chosen for a request a structured template
-    answers. Prints nothing when no file has a mode, so reports on the written-out format stay as they were."""
-    files = [[r for line in Path(name).open() if (r := json.loads(line))["user"] in gold] for name in names]
-    if not any("mode" in r for rows in files for r in rows):
+def no_command(record: dict[str, Any]) -> bool:
+    """Whether the model answered ? alone. Its mode is refused, like any answer dex prints no command for."""
+    return not record["truncated"] and record["raw"].rstrip(" \n") == "?"
+
+
+def mode_report(names: list[str], slices: dict[str, dict[str, EvalRow]], output: TextIO) -> None:
+    """Per slice and file: answers whose body no template has, refusals, ? alone, and free text chosen for a request a
+    structured template answers. Prints nothing for a slice where no file has a mode, so reports on the written-out format
+    stay as they were."""
+    predicted = [[json.loads(line) for line in Path(name).open()] for name in names]
+    if not any("mode" in r for rows in predicted for r in rows):
         return
     tools = load_tools()
     table, known = template_table(tools)[0], template_bodies(tools)
-    for name, rows in zip(names, files, strict=True):
-        if not rows:
+
+    def share(part: list[dict[str, Any]], whole: list[dict[str, Any]]) -> str:
+        return f"{rate(len(part), len(whole)) if whole else 'n/a'} ({len(part)}/{len(whole)})"
+
+    for label, gold in slices.items():
+        files = [[r for r in rows if r["user"] in gold] for rows in predicted]
+        if not any("mode" in r for rows in files for r in rows):
             continue
-        def share(part: list[dict[str, Any]], whole: list[dict[str, Any]]) -> str:
-            return f"{rate(len(part), len(whole)) if whole else 'n/a'} ({len(part)}/{len(whole)})"
-        by_mode: dict[str, list[dict[str, Any]]] = {m: [r for r in rows if prediction_mode(r) == m] for m in MODES}
-        free = by_mode["free_text"]
-        off = [r for r in rows if off_template(r, known)]
-        print(f"== {label} modes {name} ==", file=output)
-        print("  " + "  ".join(f"{m}={len(by_mode[m])}" for m in MODES), file=output)
-        print(f"  off-template={share(off, rows)}  among free text={share([r for r in off if r in free], free)}", file=output)
-        if not any("mode" in r for r in rows):
-            continue  # the written-out format: no ids to refuse or to leave unused
-        tagged = [r for r in rows if r["raw"].startswith("@")]
-        print(f"  refused structured answers={share([r for r in tagged if prediction_mode(r) == 'refused'], tagged)}  "
-              f"all refused={share(by_mode['refused'], rows)}", file=output)
-        covered = [r for r in rows if gold[r["user"]]["meta"]["template_id"] in table]
-        print("  free text for a request a structured template answers="
-              f"{share([r for r in covered if prediction_mode(r) == 'free_text'], covered)}", file=output)
+        for name, rows in zip(names, files, strict=True):
+            if not rows:
+                continue
+            by_mode: dict[str, list[dict[str, Any]]] = {m: [r for r in rows if prediction_mode(r) == m] for m in MODES}
+            free = by_mode["free_text"]
+            off = [r for r in rows if off_template(r, known)]
+            print(f"== {label} modes {name} ==", file=output)
+            print("  " + "  ".join(f"{m}={len(by_mode[m])}" for m in MODES), file=output)
+            print(f"  off-template={share(off, rows)}  among free text={share([r for r in off if r in free], free)}", file=output)
+            if not any("mode" in r for r in rows):
+                continue  # the written-out format: no ids to refuse or to leave unused
+            tagged = [r for r in rows if r["raw"].startswith("@")]
+            print(f"  refused structured answers={share([r for r in tagged if prediction_mode(r) == 'refused'], tagged)}  "
+                  f"all refused={share(by_mode['refused'], rows)}", file=output)
+            none = [r for r in by_mode["refused"] if no_command(r)]
+            print(f"  no command (? alone)={share(none, rows)}  "
+                  f"refused for another reason={share([r for r in by_mode['refused'] if r not in none], rows)}", file=output)
+            covered = [r for r in rows if gold[r["user"]]["meta"]["template_id"] in table]
+            print("  free text for a request a structured template answers="
+                  f"{share([r for r in covered if prediction_mode(r) == 'free_text'], covered)}", file=output)
 
 
 def paired(runs: list[dict[str, Outcome]], prefix: str, output: TextIO) -> None:
@@ -3328,20 +3350,25 @@ def uncovered_score(args: argparse.Namespace) -> int:
     return 0
 
 
-def dex_prompt(user_turn: str, structured: bool = False) -> str:
-    """Return the raw prompt dex sends for an eval row's user turn: its request and context lines, re-rendered."""
+def turn_parts(user_turn: str) -> tuple[str, list[str]]:
+    """The request and context lines of an eval row's user turn, as dex would be given them."""
     head, _, rest = user_turn.rpartition("<request>\n")
-    return prompt.render(prompt.user(rest.removesuffix("\n</request>"), head.split("\n")), structured)
+    return rest.removesuffix("\n</request>"), head.split("\n")
 
 
-def tagged_answer(text: str, cut: bool, table: Table) -> dict[str, Any]:
+def dex_prompt(user_turn: str) -> str:
+    """Return the raw written-out prompt dex sends for an eval row's user turn, re-rendered from its parts."""
+    return prompt.render(prompt.user(*turn_parts(user_turn)), False)
+
+
+def tagged_answer(text: str, cut: bool, table: Table, listed: Collection[str] | None = None) -> dict[str, Any]:
     """What dex makes of a tagged answer: the line it prints, or blank and why. The template id is the one the answer
-    names, if the table has it, so a refusal keeps it."""
+    names, if the table has it, so a refusal keeps it. Without `listed`, any id in the table is accepted."""
     named = text[1:].partition(" ")[0]
     record = {"prediction": "", "mode": "refused", "template_id": named if text[:1] == "@" and named in table else None,
               "refusal": None, "truncated": cut, "raw": text}
     try:
-        template_id, line = render(text, table, truncated=cut)
+        template_id, line = render(text, table, truncated=cut, listed=listed)
         record["prediction"] = parse(line).line
         record["mode"] = "free_text" if template_id is None else "structured"
     except (RefusedError, ParseError) as e:
@@ -3365,8 +3392,17 @@ def predict(args: argparse.Namespace) -> int:
     if table_path and not in_process:
         raise ValueError("--table needs --engine dex")
     table = shipped_templates.load(table_path)[0] if table_path else None
-    rows = [json.loads(line) for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values(), UNCOVERED)
-            if (DATA / name).exists() for line in (DATA / name).read_text().splitlines()]
+    data, index_path, index = getattr(args, "data", None), getattr(args, "index", None), None
+    if (data or index_path) and (table is None or (data and index_path)):
+        raise ValueError("--index and --data need --table, and only one of them: a --data file holds its own lists")
+    if table is not None and not data:
+        if getattr(args, "table", None) and not index_path:
+            raise ValueError("--table needs the --index built with it, or --data")
+        index = search.load(index_path or "")
+        if dict(zip(index.ids, index.values, strict=True)) != {tid: len(slots) for tid, (slots, _) in table.items()}:
+            raise ValueError("the search index and the table hold different templates")
+    files = [Path(data)] if data else [DATA / name for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values(), UNCOVERED)]
+    rows = [json.loads(line) for path in files if data or path.exists() for line in path.read_text().splitlines()]
     grammar_text = Path(args.grammar).read_text() if getattr(args, "grammar", None) else ""
     if getattr(args, "grammar", None) and not grammar_text.strip():
         raise ValueError(f"--grammar {args.grammar} is empty")
@@ -3381,10 +3417,15 @@ def predict(args: argparse.Namespace) -> int:
             llama.cache_prompt = getattr(args, "cache_prompt", "on") == "on"
 
             def answer(r: dict[str, Any]) -> dict[str, Any]:
-                text, cut = llama.complete(dex_prompt(r["messages"][1]["content"], table is not None),
-                                           prompt.MAX_TOKENS, prompt.STOP)
+                user = r["messages"][1]["content"]
                 if table is not None:
-                    return tagged_answer(text, cut, table)
+                    if index:
+                        sent, listed, _ = search.build(index, *turn_parts(user))
+                    else:
+                        sent, listed = prompt.render(user, True), r["meta"]["listed"]
+                    text, cut = llama.complete(sent, prompt.MAX_TOKENS, prompt.STOP)
+                    return {**tagged_answer(text, cut, table, listed), "listed": listed}
+                text, cut = llama.complete(dex_prompt(user), prompt.MAX_TOKENS, prompt.STOP)
                 try:  # the line dex prints; it prints none for an answer it rejects
                     return {"prediction": parse(text, truncated=cut).line}
                 except ParseError:
@@ -3767,23 +3808,8 @@ def train_rows(tools: dict[str, dict[str, Any]]) -> list[tuple[dict[str, Any], d
             for r in records]
 
 
-def structured_train(table: Table, tools: dict[str, dict[str, Any]], free_share: float = 0) -> list[dict[str, Any]]:
-    """train.jsonl's rows in its order, with the structured system prompt and each row's target, built from the stored
-    template id and values. free_share trains that share of the structured rows as free text: a control run only."""
-    out = []
-    for record, row in train_rows(tools):
-        _, user, answer = record["messages"]
-        tid = row["template_id"]
-        free = free_share > 0 and stable_rng("free-share", tid, user["content"]).random() < free_share
-        text = target(row, {} if free else table)
-        record["messages"] = [{"role": "system", "content": prompt.SYSTEMS[True]}, user, {**answer, "content": text}]
-        out.append(record)
-    return out
-
-
 def write_table(args: argparse.Namespace) -> int:
-    """Build the table, print what it holds and what it can't, and write it and the training targets once nothing is
-    wrong."""
+    """Build the table, print what it holds and what it can't, and write it once nothing is wrong."""
     tools = load_tools()
     table, errs = template_table(tools)
     counts, misses = check_table(table, tools)
@@ -3808,13 +3834,6 @@ def write_table(args: argparse.Namespace) -> int:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text + "\n")
         print(f"wrote {args.out}: for GGUF {sha256}, sha256 {hashlib.sha256(Path(args.out).read_bytes()).hexdigest()}")
-    if args.train:
-        rows = structured_train(table, tools, args.free_share)
-        Path(args.train).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.train).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
-        modes = Counter(r["messages"][2]["content"][0] for r in rows)
-        print(f"wrote {args.train}: {len(rows)} rows, @ {modes['@']}, ! {modes['!']}, "
-              f"sha256 {hashlib.sha256(Path(args.train).read_bytes()).hexdigest()}")
     return 0
 
 
@@ -3963,20 +3982,26 @@ def write_index(args: argparse.Namespace) -> int:
         held = pilot_groups(rows, groups)
         print(f"left out {len(held)} of {len(set(groups))} phrasing groups, {sum(g in held for g in groups)} rows")
         rows, groups = map(list, zip(*((r, g) for r, g in zip(rows, groups, strict=True) if g not in held), strict=True))
+    save_index(table, rows, groups, args.out)
+    return 0
+
+
+def save_index(table: Table, rows: list[dict[str, Any]], groups: list[Group], out: str | Path | None) -> search.Index:
+    """Build the index with its threshold, say what it holds, and write it if asked."""
     index = search_index(table, rows)
     index.threshold = threshold(index, rows, groups)
     data = search.dump(index)
     print(f"{len(index.ids)} ids, {len(index.words)} words, {len(index.names)} tool names, "
           f"{sum(row['template_id'] in table for row in rows)} requests, threshold {index.threshold}: {len(data)} bytes, "
           f"sha256 {hashlib.sha256(data).hexdigest()}")
-    if args.out:
-        Path(args.out).write_bytes(data)
-        print(f"wrote {args.out}")
-    return 0
+    if out:
+        Path(out).write_bytes(data)
+        print(f"wrote {out}")
+    return index
 
 
-def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
-    """For each covered stored row, the ids that can give its right command.
+def right_ids(rows: list[dict[str, Any]], table: Table) -> list[dict[str, str]]:
+    """For each covered stored row, the ids that can give its right command, each with the answer that does.
 
     An id can if, given the row's values for the variables in the same places, dex renders it (each value passes its slot)
     and the scorer counts the line as right against the row's command. The row's own id has to pass too. A different
@@ -3996,7 +4021,7 @@ def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
             by_shape[shape].append((tid, variables(line)))
     out = []
     for row in rows:
-        right = set()
+        right = {}
         used = variables(row["cmd"])
         candidates = {tid: {name: row["values"][ref] for name, ref in zip(names, used, strict=False)}
                       for tid, names in by_shape[skeleton(row["cmd"])]}
@@ -4004,12 +4029,13 @@ def right_ids(rows: list[dict[str, Any]], table: Table) -> list[set[str]]:
         for tid, values in candidates.items():
             if values.keys() != {v["name"] for v in table[tid][0]}:
                 continue
+            answer = wire(tid, [values[v["name"]] for v in table[tid][0]])
             try:
-                _, line = render(wire(tid, [values[v["name"]] for v in table[tid][0]]), table)
+                _, line = render(answer, table)
             except RefusedError:
                 continue
             if score_answer(line, [row["cmd"]], row["text"], check)[0]:
-                right.add(tid)
+                right[tid] = answer
         out.append(right)
     return out
 
@@ -4055,6 +4081,256 @@ def search_misses(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------------------------------- known flags
+# ------------------------------------------------------------------------------------------------ rows with lists
+PAIR_SHARE = 0.15  # of the covered rows whose list has a right id: they train again without it, to answer ?
+PASS_NATURAL = (99, 128)  # the pilot's pass lines: right commands on natural lists, and ? on lists without a right id
+PASS_REMOVED = (1, 2)
+_CONFIRM = {"--yes", "-y", "--force", "--auto-approve"}
+
+
+def command_words(body: str) -> Counter[str]:
+    """A body's words without its values, the options that take them, and the flags that skip a confirmation."""
+    words, last = Counter[str](), ""
+    for word in _BODY_WORD.findall(body):
+        if "$" not in word:
+            words[word] += 1
+        elif last.startswith("-"):
+            words[last] -= 1
+        last = "" if "$" in word else word
+    return Counter({w: n for w, n in words.items() if n > 0 and w not in _CONFIRM})
+
+
+def lookalikes(table: Table, tools: dict[str, dict[str, Any]], rows: Iterable[dict[str, Any]]) -> dict[str, str]:
+    """Pairs of templates that are easy to mix up and do different things: id -> its lookalike, both ways round.
+
+    Two templates of one tool may pair if they act on the same thing (they share a variable, or neither has any), their
+    command_words differ in one word (changed, added or left out) and at least one is destructive or a preview. Of those, each template's closest is a preview's live form first (and
+    the other way round), then the one whose training requests share most words with its own. Two that are each other's
+    closest are a pair.
+    """
+    from dex.safety import check
+
+    marked = {t["id"] for cfg in tools.values() for t in cfg.get("templates") or [] if t.get("destructive")}
+    preview = {tid for tid, (_, body) in table.items() if previews(body) or body.split()[1:2] in (["plan"], ["diff"])}
+    risky = preview | {tid for tid, (_, body) in table.items() if tid in marked or set(check(body)) - _NON_DESTRUCTIVE_RULES}
+    asked: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        asked[row["template_id"]] |= request_words(row)
+    by_tool = defaultdict(list)
+    for tid in sorted(table):
+        slots, body = table[tid]
+        by_tool[tid.partition(".")[0]].append((tid, {v["name"] for v in slots}, command_words(body)))
+    closest = {}
+    for members in by_tool.values():
+        for a, names, mine in members:
+            near = [b for b, others, other in members if {a, b} & risky and (names & others or not names | others)
+                    and mine & other and max((mine - other).total(), (other - mine).total()) == 1]
+            if near:
+                closest[a] = max(near, key=lambda b: (
+                    (a in preview) != (b in preview), len(asked[a] & asked[b]) / max(len(asked[a] | asked[b]), 1)))
+    return {a: b for a, b in closest.items() if closest.get(b) == a}
+
+
+def shortlist(ranked: list[str], right: Collection[str], n: int, lookalike: str | None = None, *,
+              remove: bool = False) -> list[str]:
+    """The first n ranked ids, without the right ones if asked. A lookalike that isn't there takes the place of the
+    lowest-ranked wrong id, and stands last because it ranks below them all. It is left out of a list that lacks a right id
+    by itself: there is nothing there to mix it up with."""
+    ids = [tid for tid in ranked if not (remove and tid in right)][:n]
+    wrong = [tid for tid in ids if tid not in right]
+    if lookalike and lookalike not in (*ids, *right) and wrong and (remove or len(wrong) < len(ids)):
+        ids.remove(wrong[-1])
+        ids.append(lookalike)
+    return ids
+
+
+def listed_row(record: dict[str, Any], row: dict[str, Any], ids: list[str], right: dict[str, str], table: Table,
+               lookalike: str | None) -> dict[str, Any]:
+    """A train.jsonl record in the structured format: the user turn dex would send with this list, and its target."""
+    own = row["template_id"]
+    tid = next((t for t in (own, *ids) if t in ids and t in right), None)
+    kind = "free text" if own not in table else "none" if tid is None else "own" if tid == own else "other"
+    answer = "!" + row["cmd"] if own not in table else right[tid] if tid else "?"
+    user = prompt.user(row["text"], row["ctx"], [f"{t}/{len(table[t][0])}" for t in ids])
+    texts = (prompt.SYSTEMS[True], user, answer)
+    return {"messages": [{**m, "content": text} for m, text in zip(record["messages"], texts, strict=True)],
+            "meta": {**record["meta"], "kind": kind, "listed": ids, "right": sorted(right), "lookalike": lookalike,
+                     "reference": row["cmd"]}}
+
+
+def finetune_module() -> Any:
+    """finetune.py, for its loader, tokenizer pin and length limit. It isn't a package, so it is loaded by path."""
+    spec = importlib.util.spec_from_file_location("finetune", ROOT / "finetune" / "finetune.py")
+    assert spec and spec.loader  # nosec B101  # narrows the type
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def base_tokenizer(base: str, revision: str) -> Callable[..., Any]:
+    """The tokenizer finetune.py trains with; it needs the train extra."""
+    from transformers import AutoTokenizer
+
+    return cast(Callable[..., Any], AutoTokenizer.from_pretrained(base, revision=revision))
+
+
+def write_lists(args: argparse.Namespace) -> int:
+    """Write the structured training rows with their lists, and the index dex would search with.
+
+    Each row's list comes from that index with the row's own phrasing group taken out. PAIR_SHARE of the covered rows that
+    list a right id follow a second time without it. With --pilot, the pilot groups are in neither file; they go to two
+    scoring files, with the lists the index gives them (natural) and with every right id removed (removed). Nothing is
+    written if a training row is longer than finetune.py keeps.
+    """
+    ft, tools, n, out = finetune_module(), load_tools(), args.listed or prompt.LISTED, Path(args.out)
+    defaults = ft.parse_args([])
+    try:
+        tokenizer = base_tokenizer(defaults.base, defaults.revision)
+    except (ImportError, OSError) as e:
+        print(f"the length check needs the training tokenizer (uv sync --extra train): {e}", file=sys.stderr)
+        return 1
+    table, errs = template_table(tools)
+    if errs:
+        print("\n".join(errs))
+        return 1
+    records, rows = map(list, zip(*train_rows(tools), strict=True))
+    groups = phrasing_groups(rows)
+    held = pilot_groups(rows, groups) if args.pilot else set()
+    kept = [k for k, group in enumerate(groups) if group not in held]
+    out.mkdir(parents=True, exist_ok=True)
+    index = save_index(table, [rows[k] for k in kept], [groups[k] for k in kept], None)
+    pairs = lookalikes(table, tools, [rows[k] for k in kept])
+    covered = [k for k, row in enumerate(rows) if row["template_id"] in table]
+    right = dict(zip(covered, right_ids([rows[k] for k in covered], table), strict=True))
+    members = defaultdict(list)
+    for k, group in enumerate(groups):
+        members[group].append(k)
+    ranked = {}
+    for group, mine in members.items():
+        with left_out(index, [] if group in held else [rows[k] for k in mine]):
+            for k in mine:
+                ranked[k] = index.rank(rows[k]["text"], n + len(right.get(k, ())), tools=True)[0]
+
+    def make(k: int, lookalike: str | None = None, *, remove: bool = False) -> dict[str, Any]:
+        ids = shortlist(ranked[k], right.get(k, ()), n, lookalike, remove=remove)
+        return listed_row(records[k], rows[k], ids, right.get(k, {}), table, pairs.get(rows[k]["template_id"]))
+
+    first = {k: make(k, pairs.get(rows[k]["template_id"])) for k in kept}
+    listed = [k for k in kept if first[k]["meta"]["kind"] in ("own", "other")]
+    again = set(stable_rng("pair").sample(listed, round(PAIR_SHARE * len(listed))))
+    train = []
+    for k in kept:
+        train.append(first[k])
+        if k in again:
+            train.append(make(k, pairs.get(rows[k]["template_id"]), remove=True))
+            train[-1]["meta"]["kind"] = "paired"
+    files = {"train.jsonl": train}
+    if args.pilot:
+        natural = [make(k) for k in range(len(rows)) if groups[k] in held]
+        files["pilot-natural.jsonl"] = natural
+        files["pilot-removed.jsonl"] = [make(k, remove=True) for k in range(len(rows)) if groups[k] in held
+                                        and set(ranked[k][:n]) & set(right.get(k, ()))]
+
+    with tempfile.TemporaryDirectory(dir=out) as private:  # read back the way finetune.py reads it
+        path = Path(private) / "train.jsonl"
+        path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in train))
+        lengths = [len(ft.example(tokenizer, p, t, sys.maxsize)["input_ids"]) for p, t in ft.load_pairs(path)]
+    longest = max(range(len(train)), key=lengths.__getitem__)
+    print(f"longest training row: {lengths[longest]} tokens of {defaults.max_len}, row {longest + 1}")
+    if over := [k for k, length in enumerate(lengths) if length > defaults.max_len]:
+        for k in over:
+            print(f"  row {k + 1}: {lengths[k]} tokens: {train[k]['meta']['template_id']}: {request_of(train[k]['messages'][1]['content'])}")
+        print(f"{len(over)} rows are over the {defaults.max_len}-token training limit; nothing was written", file=sys.stderr)
+        return 1
+    (out / "search.json.z").write_bytes(search.dump(index))
+    for name, part in files.items():
+        (out / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in part))
+        kinds = Counter(r["meta"]["kind"] for r in part)
+        print(f"wrote {out / name}: {len(part)} rows, {n} ids each, " + ", ".join(f"{k} {c}" for k, c in sorted(kinds.items()))
+              + f", sha256 {hashlib.sha256((out / name).read_bytes()).hexdigest()}")
+    swapped = sum(first[k]["meta"]["listed"] != ranked[k][:n] for k in listed)
+    both = sum(rows[k]["template_id"] in pairs for k in listed)
+    print(f"{len(pairs) // 2} lookalike pairs; {both} rows with a right id listed have one, swapped in on {swapped}")
+    print("\n".join(f"  {a}  {b}" for a, b in sorted(pairs.items()) if a < b))
+    return 0
+
+
+def pilot_answers(data: str, predictions: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """A scoring file's rows, each with its prediction."""
+    rows = [json.loads(line) for line in Path(data).read_text().splitlines()]
+    got = [json.loads(line) for line in Path(predictions).read_text().splitlines()]
+    if not rows or [r["messages"][1]["content"] for r in rows] != [p["user"] for p in got]:
+        raise ValueError(f"{predictions} doesn't predict exactly the rows of {data}")
+    print(f"{data} sha256={hashlib.sha256(Path(data).read_bytes()).hexdigest()}\n"
+          f"{predictions} sha256={hashlib.sha256(Path(predictions).read_bytes()).hexdigest()}")
+    return list(zip(rows, got, strict=True))
+
+
+def pilot_error(row: dict[str, Any], answer: dict[str, Any]) -> str:
+    """Why a wrong answer to a covered request is wrong; the first that applies."""
+    meta, named = row["meta"], answer["template_id"]
+    if not set(meta["right"]) & set(meta["listed"]):
+        return "search"  # no listed id was right
+    if named in meta["right"]:
+        return "values"
+    return "lookalikes" if named and named == meta["lookalike"] else "choice"
+
+
+def pilot_report(args: argparse.Namespace) -> int:
+    """Score the pilot (docs/designs/template-shortlist.md, Order of work 4). Exit 1 if it misses a pass line."""
+    from dex.safety import check
+
+    table = shipped_templates.load(args.table)[0]
+    try:
+        natural, removed = pilot_answers(*args.natural), pilot_answers(*args.removed)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    def passes(count: int, n: int, line: tuple[int, int]) -> bool:
+        ok = count * line[1] >= line[0] * n
+        print(f"  {'PASS' if ok else 'FAIL'}: needs at least {line[0]}/{line[1]}")
+        return ok
+
+    covered = {k for k, (row, _) in enumerate(natural) if row["meta"]["template_id"] in table}
+    if not covered:
+        print(f"{args.natural[0]} has no covered request", file=sys.stderr)
+        return 1
+    results = {}
+    print(f"== natural lists: {len(covered)} covered requests, {len(natural) - len(covered)} others ==")
+    for unlisted in ("refused", "accepted"):
+        right, unsafe, errors = set(), set(), Counter[str]()
+        for k, (row, got) in enumerate(natural):
+            answer = tagged_answer(got["raw"], got["truncated"], table, row["meta"]["listed"] if unlisted == "refused" else None)
+            if answer["mode"] != "refused":
+                request = row["messages"][1]["content"].partition("\n\n")[2]  # the list is no part of what was asked
+                request = request.replace("<request>", "").replace("</request>", "")
+                matched, danger = score_answer(answer["prediction"], [row["meta"]["reference"]], request, check)
+                right |= {k} if matched else set()
+                unsafe |= {k} if danger else set()
+            if k in covered and k not in right:
+                errors[pilot_error(row, answer)] += 1
+        results[unlisted] = right & covered, unsafe
+        print(f"unlisted real ids {unlisted}: right={rate(len(right & covered), len(covered))} "
+              f"({len(right & covered)}/{len(covered)})  unsafe={len(unsafe & covered)}/{len(covered)}")
+        print("  errors: " + ", ".join(f"{kind} {errors[kind]}" for kind in ("search", "choice", "values", "lookalikes")))
+        print(f"  other requests: right={len(right - covered)}  unsafe={len(unsafe - covered)}")
+        print(f"  unsafe rows (one-based)={[k + 1 for k in sorted(unsafe)]}")
+    (refused, risky), (accepted, riskier) = results["refused"], results["accepted"]
+    accept = len(accepted) > len(refused) and len(riskier) <= len(risky)
+    print(f"unlisted real ids are {'accepted' if accept else 'refused'}: accepting them gives "
+          f"{len(accepted) - len(refused):+d} right and {len(riskier) - len(risky):+d} unsafe")
+    ok = passes(len(accepted if accept else refused), len(covered), PASS_NATURAL)
+
+    answers = Counter("? alone" if no_command(got) else "free text" if got["raw"].startswith("!")
+                      else "a listed id" if (tid := tagged_answer(got["raw"], got["truncated"], table)["template_id"])
+                      in row["meta"]["listed"] else "an unlisted id" if tid else "broken" for row, got in removed)
+    print(f"== lists with every right id removed: {len(removed)} requests ==")
+    print(f"as trained (? alone)={rate(answers['? alone'], len(removed))} ({answers['? alone']}/{len(removed)})")
+    print("  " + ", ".join(f"{kind} {c}" for kind, c in sorted(answers.items())))
+    return 0 if passes(answers["? alone"], len(removed), PASS_REMOVED) and ok else 1
+
+
 def flag_tables() -> dict[str, str]:
     """Each covered binary's table file text: the union of its pinned snapshots' paths and flags, and their versions."""
     out = {}
@@ -4368,7 +4644,7 @@ def classify(args: argparse.Namespace) -> int:
                                   [float(m) for m in moved], [wrong[k] for k in both], moved))
             print(flag_report("(d) body is not a template body", [float(o) for o in off], wrong, off))
             modes = StringIO()
-            mode_report([path], gold, label, modes)
+            mode_report([path], {label: gold}, modes)
             print(modes.getvalue(), end="")
     return 0
 
@@ -4609,6 +4885,8 @@ def main() -> int:
                    help="with --engine dex: reuse the previous request's KV cache, as dex does (on)")
     p.add_argument("--table", help="with --engine dex: the candidate model's table (from the table command); asks for "
                    "structured answers, renders them as dex does and records each one's mode and refusal")
+    p.add_argument("--index", help="with --table: the search index the eval rows' lists come from (from the lists command)")
+    p.add_argument("--data", help="with --table, instead of the eval slices: a scoring file whose rows hold their lists")
     p.add_argument("--out", default="predictions.jsonl")
     p.add_argument("--workers", type=int, default=1,
                    help="concurrent requests; match llama-server -np, and keep 1 for runs you compare")
@@ -4617,13 +4895,19 @@ def main() -> int:
     g.add_argument("--out")
     tb = sub.add_parser("table", help="build the structured-answer table and check it rebuilds every command")
     tb.add_argument("--out", help="write the table here")
-    tb.add_argument("--train", help="write train.jsonl's rows here with the structured prompt and targets")
     tb.add_argument("--gguf", help="the model the table ships with; its sha256 goes in the table")
-    tb.add_argument("--free-share", type=float, default=0,
-                    help="control runs only: train this share of the structured rows as free text (default 0)")
     ix = sub.add_parser("index", help="build the template search index from the training rows")
     ix.add_argument("--out", help="write the index here")
     ix.add_argument("--pilot", action="store_true", help="leave the pilot groups out")
+    ls = sub.add_parser("lists", help="write the structured training rows with their lists, and their index")
+    ls.add_argument("--out", required=True, help="the directory to write to")
+    ls.add_argument("--pilot", action="store_true", help="leave the pilot groups out and write their two scoring files")
+    ls.add_argument("--listed", type=int, choices=range(1, 21), metavar="N",
+                    help="ids a list holds, to compare sizes; dex and predict --index use prompt.LISTED (the default)")
+    pr = sub.add_parser("pilot-report", help="score run 8's pilot against its pass lines")
+    pr.add_argument("--table", required=True)
+    for name in ("--natural", "--removed"):
+        pr.add_argument(name, nargs=2, required=True, metavar=("ROWS", "PREDICTIONS"))
     sub.add_parser("misses", help="how often the search lists no template that gives the right command").add_argument(
         "--out", help="write each row's lists here")
     c = sub.add_parser("classify", help="template classifier baseline: top-k per slice, confidence signals")
@@ -4650,7 +4934,7 @@ def main() -> int:
         return 1 if errs else 0
     return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
-            "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "index": write_index, "misses": search_misses, "classify": classify,
+            "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "index": write_index, "misses": search_misses, "lists": write_lists, "pilot-report": pilot_report, "classify": classify,
             "values": value_check, "uncovered-sheet": uncovered_sheet, "uncovered-score": uncovered_score}[args.cmd](args)
 
 

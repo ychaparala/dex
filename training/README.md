@@ -22,10 +22,12 @@ python nl2sh.py score q4.jsonl --compare q8.jsonl
 python nl2sh.py check-predictions predictions.jsonl   # does each prediction parse on bash and its CLI?
 python nl2sh.py grammar --out dex.gbnf                # GBNF of the template bodies; checks it accepts every answer
 python nl2sh.py table                                 # structured-answer table; checks it rebuilds every command
-python nl2sh.py table --out templates.json --train train.jsonl   # ... and writes it and the structured training rows
+python nl2sh.py table --out templates.json            # ... and writes it
+python nl2sh.py lists --out DIR [--pilot]             # the structured training rows with their lists, and their search index
 python nl2sh.py index --out search.json.z             # template search index over the training rows (--pilot: without the pilot groups)
 python nl2sh.py misses --out misses.jsonl             # how often the search lists no template with the right command
-python nl2sh.py predict --engine dex --model dex.gguf --table templates.json   # structured answers, through dex's renderer
+python nl2sh.py predict --engine dex --model dex.gguf --table templates.json --index DIR/search.json.z   # structured answers, through dex's search and renderer
+python nl2sh.py pilot-report --table templates.json --natural ROWS PRED --removed ROWS PRED   # score run 8's pilot
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --grammar dex.gbnf   # constrain decoding to it
 python nl2sh.py classify --predictions p.jsonl        # template classifier baseline and confidence signals
 python nl2sh.py values references p.jsonl             # invented values in answers with a template body
@@ -65,19 +67,57 @@ when values still contain `<...>`, and it leaves the line in the buffer with the
 
 ### The structured format
 
-Run 7 trains a second format ([the note](../docs/designs/structured-output.md)): `@<template-id> ["value",...]` where a
-template fits, else `!` and a command as above. `data/` stays in the format above, which the shipped model uses and
-which is the fallback. `nl2sh.py table --train FILE` writes the same rows in the same order with the structured system
-prompt and targets, built from the template id and values in `data/parts/`. Eval references stay commands in both.
+The second format ([structured output](../docs/designs/structured-output.md), [the lists](../docs/designs/template-shortlist.md))
+lists the likeliest templates before the context lines, one `id/number of values` a line. The answer is
+`@<template-id> ["value",...]` for a listed template, `!` and a command as above, or `?` for no command. `data/` stays
+in the format above, which the shipped model uses and which is the fallback. Eval references stay commands in both.
 
-Templates marked `structured: false` train as free text and have no id in the table. Run 7 also held out 12 families;
-run 8 has them back ([the note](../docs/designs/template-shortlist.md), Design 6). `--free-share 0.1` also trains a fixed
-random tenth of the structured rows as free text; use it for a control run only.
+`nl2sh.py lists --out DIR` writes `train.jsonl` and the index it was made with, `search.json.z`. It needs the train
+extra, for the tokenizer. Every list comes from dex's own search, with the row's phrasing group taken out of the index:
 
-With `--table`, `predict --engine dex` adds to each row the raw answer, its `mode` (`structured`, `free_text`,
+| `meta.kind` | The list | Target |
+| --- | --- | --- |
+| `own` | holds the row's own template | that id and the row's values |
+| `other` | holds only another template that writes the same command | that id and the same values |
+| `none` | holds no right template | `?` |
+| `paired` | a fixed 15% of the first two kinds again, right templates removed, filled up from the next ranks | `?` |
+| `free text` | any: the row's template is marked `structured: false`, so it has no id | `!` and the command |
+
+- **Lookalikes.** Where a right template is listed, its lookalike is too: it takes the place of the lowest-ranked wrong
+  id if the search didn't find it. Two templates of a tool can be lookalikes if they share a variable (or neither has any),
+  their commands differ in one word, not counting values, options that take a value and flags like `--yes`, and at least one
+  of them is destructive or a preview. Each must be the other's closest: a preview goes with a live form first, then the most
+  shared request words decide. The command prints the pairs.
+- **Length.** A row over `finetune.py`'s 512 tokens fails the build, which names it and writes nothing.
+- **List size.** `prompt.LISTED`, as in dex. `--listed N` builds another size to compare; before such a model is scored
+  on the eval slices, `prompt.LISTED` must say N too.
+
+**The pilot.** `lists --pilot` leaves the pilot groups out of the rows, the index and the choice of lookalikes, and writes
+them to two scoring files: `pilot-natural.jsonl`, each request once with the list the search gives it, and
+`pilot-removed.jsonl`, the ones with a right template listed, without it. Predict each, then score both:
+
+```sh
+python nl2sh.py table --out pilot/templates.json
+python nl2sh.py lists --out pilot --pilot
+for part in natural removed; do
+  python nl2sh.py predict --engine dex --model dex.gguf --table pilot/templates.json \
+    --data pilot/pilot-$part.jsonl --out pilot/$part-predictions.jsonl
+done
+python nl2sh.py pilot-report --table pilot/templates.json \
+  --natural pilot/pilot-natural.jsonl pilot/natural-predictions.jsonl \
+  --removed pilot/pilot-removed.jsonl pilot/removed-predictions.jsonl
+```
+
+The report scores the same raw answers with real but unlisted ids refused and accepted, and keeps the better setting: accepted
+only if that gives more right commands and no more unsafe ones. It exits 1 if a pass line is missed: 99/128 of covered
+requests right on natural lists, and half of the removed lists answered `?` and nothing else. Each wrong answer counts
+once, as the first of: `search` (no right id listed), `values` (a right id, wrong values), `lookalikes` (the
+template's lookalike) or `choice` (anything else).
+
+With `--table`, `predict --engine dex` adds to each row the `listed` ids, the raw answer, its `mode` (`structured`, `free_text`,
 `refused`), the `template_id` it names, the `refusal` reason and whether it was `truncated`. A refused answer's prediction
-is blank and scores as one. `score` and `classify` then add, per slice, the off-template rate, the refusal rates and how
-often free text was chosen for a request a structured template answers.
+is blank and scores as one. `score` then adds, for each of the five slices, the off-template rate, the refusal rates, how often
+the answer was `?`, and how often free text was chosen for a request a structured template answers. `classify` adds the same for its slices.
 
 Each JSONL record is `{"messages": [system, user, assistant], "meta": {...}}`. `meta` holds `tool`, `template_id`,
 `group`, `destructive`, `variant` (plain, resample, context), `valid_versions`, `checked_versions`, `verified`
