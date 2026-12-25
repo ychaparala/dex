@@ -160,9 +160,9 @@ def _prompt(request: str, lines: list[str]) -> tuple[str, list[str], list[str]]:
 
     if not prompt.STRUCTURED:
         return prompt.render(prompt.user(request, lines)), [], []
-    from dex import search
+    from dex import search, templates
 
-    return search.build(search.load(), request, lines)
+    return search.build(search.load(), templates.load()[0], request, lines)
 
 
 def _strings(value: object) -> list[str]:

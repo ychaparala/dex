@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from dex import cli, context, prompt, search
+from dex import cli, context, prompt, search, templates
 from tests.test_finetune import ft
 from tests.test_training import nl2sh
 
@@ -309,7 +309,10 @@ def test_training_sees_the_bytes_dex_sends(
     pairs = nl2sh.train_rows(tools)
     index = nl2sh.search_index(table, [r for _, r in pairs])
     (tmp_path / "index").write_bytes(search.dump(index))
+    shipped = tmp_path / "table.json"
+    shipped.write_text(json.dumps({"templates": table, "free_text": []}))
     monkeypatch.setattr(prompt, "INDEX", str(tmp_path / "index"))
+    monkeypatch.setattr(templates, "TABLE", str(shipped))
     monkeypatch.setattr(prompt, "STRUCTURED", True)
     monkeypatch.setattr(prompt, "LISTED", size)
     some = pairs[:15] + [p for p in pairs if p[1]["ctx"]][:15]
@@ -329,7 +332,8 @@ def test_training_sees_the_bytes_dex_sends(
         capsys.readouterr()
         assert cli.main(["--show-prompt", "--", r["text"]]) == 0
         assert capsys.readouterr().out == text
-        assert text.count("/") >= size
+        for tid in index.rank(r["text"], size, tools=True)[0]:
+            assert f"\n{tid}/{len(table[tid][0])} {table[tid][1][:5]}" in text
 
     sent: list[str] = []
 
@@ -341,8 +345,6 @@ def test_training_sees_the_bytes_dex_sends(
             return "?", False
 
     monkeypatch.setattr(engine, "LlamaEngine", Stub)
-    shipped = tmp_path / "table.json"
-    shipped.write_text(json.dumps({"templates": table, "free_text": []}))
     # the same requests, once as eval rows that predict searches for and once as rows with lists
     (tmp_path / "eval.jsonl").write_text("".join(json.dumps(old) + "\n" for old, _ in some))
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
@@ -377,7 +379,7 @@ def test_pilot_report(build: Build, tmp_path: Path, capsys: pytest.CaptureFixtur
         rows: list[dict[str, Any]] = []
         answers: list[dict[str, Any]] = []
         for k, (listed, raw, cut) in cases:
-            shown = [f"{tid}/{len(TABLE[tid][0])}" for tid in listed]
+            shown = search.lines(listed, TABLE)
             user = prompt.user(f"first 5 rows {k}", (), shown)
             messages = [{"role": "system", "content": ""}, {"role": "user", "content": user}]
             rows.append({"messages": messages, "meta": {**head, "listed": listed, **meta}})

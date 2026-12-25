@@ -3423,7 +3423,7 @@ def predict(args: argparse.Namespace) -> int:
                 user = r["messages"][1]["content"]
                 if table is not None:
                     if index:
-                        sent, listed, _ = search.build(index, *turn_parts(user))
+                        sent, listed, _ = search.build(index, table, *turn_parts(user))
                     else:
                         sent, listed = prompt.render(user, True), r["meta"]["listed"]
                     text, cut = llama.complete(sent, prompt.MAX_TOKENS, prompt.STOP)
@@ -4303,7 +4303,7 @@ def listed_row(record: dict[str, Any], row: dict[str, Any], ids: list[str], righ
     kind = ("free text" if own not in table else "own" if tid == own else "other" if tid
             else "reviewed" if set(reviewed) & set(ids) else "none")
     answer = "!" + row["cmd"] if own not in table else right[tid] if tid else "?"
-    user = prompt.user(row["text"], row["ctx"], [f"{t}/{len(table[t][0])}" for t in ids])
+    user = prompt.user(row["text"], row["ctx"], search.lines(ids, table))
     texts = (prompt.SYSTEMS[True], user, answer)
     return {"messages": [{**m, "content": text} for m, text in zip(record["messages"], texts, strict=True)],
             "meta": {**record["meta"], "kind": kind, "listed": ids, "right": sorted(right), "reviewed": sorted(reviewed),

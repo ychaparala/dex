@@ -7,8 +7,8 @@ and ``subprocess`` is imported only when the process has to be started.
 
 One process serves one install and one model: the socket name is a checksum of the
 dex version, ``sys.prefix``, the model file, the thread setting and, with the structured
-format, the search index, so two installs never restart each other and an old process after
-an upgrade just idles out.
+format, the search index and the template table, so two installs never restart each other and
+an old process after an upgrade just idles out.
 """
 
 from __future__ import annotations
@@ -114,8 +114,13 @@ def socket_path(model: str, threads: str) -> str:
     """Return the socket for this install, model and thread setting."""
     stats: list[str] = []
     # every part of a split model: replacing a later part in place must restart the process
-    # and the search index, which the process loads once
-    for path in [*model_files(model), *([prompt.INDEX] if prompt.STRUCTURED else [])]:
+    # and the search index and template table, which the process loads once
+    files = model_files(model)
+    if prompt.STRUCTURED:
+        from dex import templates
+
+        files = [*files, prompt.INDEX, templates.TABLE]
+    for path in files:
         try:
             st = os.stat(path)
             stats += [str(st.st_size), str(st.st_mtime_ns), str(st.st_ino)]

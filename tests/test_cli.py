@@ -736,6 +736,8 @@ def structured(
             "t.copy": [[slot("SRC"), slot("DEST")], 't cp "$SRC" "$DEST"'],
             "t.jq": [[slot("FIELD", "field")], 'jq ".$FIELD" a.json'],
             "gcs.rm": [[slot("GCS_PATH")], 'gcloud storage rm -r -q "$GCS_PATH"'],
+            "u.other": [[], "u other"],
+            "v.other": [[], "v other"],
         },
         "free_text": ["uptime"],
     }
@@ -843,7 +845,7 @@ def test_an_unlisted_id(
     monkeypatch.setattr(prompt, "LISTED", 1)
     prompts = answer(monkeypatch, '@t.copy ["a","b"]')
     assert cli.main(["-q", "delete", "it"]) == (0 if accept else 1)
-    assert "gcs.rm/1\n\n<request>" in prompts[0]
+    assert '\ngcs.rm/1 gcloud storage rm -r -q "$GCS_PATH"\n\n<request>' in prompts[0]
     assert "t.copy" not in prompts[0]
     out, err = capsys.readouterr()
     assert (out, err == "") == ((LINE, True) if accept else ("", False))
@@ -867,11 +869,14 @@ def test_every_path_sends_the_same_prompt(
     assert cli.main(["--show-prompt", *request]) == 0
     shown = capsys.readouterr().out
     assert shown == prompt.render(
-        "t.jq/1\nt.copy/2\ngcs.rm/1\nu.other/0\nv.other/0\n\nAWS profile in use is etl\n\n"
+        't.jq/1 jq ".$FIELD" a.json\nt.copy/2 t cp "$SRC" "$DEST"\n'
+        'gcs.rm/1 gcloud storage rm -r -q "$GCS_PATH"\nu.other/0 u other\nv.other/0 v other\n\n'
+        "AWS profile in use is etl\n\n"
         "<request>\ncopy my s3 field\n</request>"
     )
     warm = threading.Thread(
-        target=lambda: server.serve(fake, Path(path), 30.0, search.load()), daemon=True
+        target=lambda: server.serve(fake, Path(path), 30.0, (search.load(), templates.load()[0])),
+        daemon=True,
     )
     path = client.socket_path(str(structured.parent / "m.gguf"), "auto")
 
@@ -1001,19 +1006,20 @@ BAD: tuple[object, ...] = (None, 1, [])
 def test_structured_without_a_table(
     structured: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, content: str | None
 ) -> None:
-    """Only an answer that names a template needs the table."""
+    """The prompt shows the listed templates' commands, so no answer is asked for without them."""
     if content is None:
         structured.unlink()
     else:
         structured.write_bytes(content.encode("latin-1"))
-    answer(monkeypatch, '@t.copy ["a","b"]')
+    prompts = answer(monkeypatch, "!uptime -p")
     assert cli.main(["do", "it"]) == 1
     out, err = capsys.readouterr()
     assert out == ""
     assert "template table can't be read" in err
-    answer(monkeypatch, "!uptime -p")
-    assert cli.main(["do", "it"]) == 0
-    assert capsys.readouterr() == ("uptime -p\n", "")
+    assert prompts == []
+    args = ["--socket", str(structured.parent / "s"), "--model", "m", "--threads", "1"]
+    assert server.main([*args, "--idle", "1"]) == 1  # the warm process doesn't start either
+    assert "dex server: dex's template table can't be read" in capsys.readouterr().err
 
 
 def test_structured_with_a_custom_model(

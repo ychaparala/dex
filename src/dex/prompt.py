@@ -23,6 +23,8 @@ STRUCTURED = False
 # How many templates the prompt lists, in dex and in training. The M1 timing decides it: 10, 5 or
 # no list at all.
 LISTED = 10
+# The most characters a list takes. It keeps every training row within its 512 tokens.
+LIST_CHARS = 900
 # The search index the list comes from. Its path is here because dex.client needs it and mustn't
 # import dex.search.
 INDEX = os.path.join(os.path.dirname(__file__), "search.json.z")
@@ -33,7 +35,7 @@ SYSTEMS = {
     ),
     True: (
         "Turn the request into one bash command. "
-        "The templates are listed as id/number of values. "
+        "The templates are listed as id/number of values and command (... marks a cut). "
         "If one fits, answer @id and a JSON array of its values. "
         "For basic shell or git, answer ! then editable values as VAR=value, && and the command. "
         "If nothing fits, answer ?"
@@ -50,7 +52,8 @@ def user(request: str, context_lines: Sequence[str] = (), listed: Sequence[str] 
     Args:
         request: The request as the user typed it.
         context_lines: Plain-prose facts about the local environment.
-        listed: The likeliest templates, best first, each as ``id/number of values``.
+        listed: The likeliest templates, best first, each as
+            ``id/number of values command``.
 
     Returns:
         The listed templates and the context lines, each followed by a blank line if there are

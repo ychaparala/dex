@@ -1,4 +1,4 @@
-"""The warm process: keeps the model and the search index loaded and generates on request.
+"""The warm process: keeps the model and what the prompt lists loaded, and generates on request.
 
 Started by :mod:`dex.client` as ``python -P -m dex.server``. It binds its Unix socket
 only once the model has loaded, so a socket that answers is a process that is ready.
@@ -32,13 +32,16 @@ from dex.engine import LlamaEngine, ModelError, default_threads
 
 if TYPE_CHECKING:
     from dex.engine import Engine
+    from dex.render import Table
+
+    Lists = tuple[search.Index, Table]  # what search.build makes a list from
 
 MAX_REQUEST_BYTES = 1 << 20
 READ_TIMEOUT = 10.0
 
 
 def _handle(
-    engine: Engine, conn: socket.socket, listener: socket.socket, index: search.Index | None
+    engine: Engine, conn: socket.socket, listener: socket.socket, lists: Lists | None
 ) -> bool:
     """Answer one connection. Returns False when asked to stop."""
     conn.settimeout(READ_TIMEOUT)
@@ -63,7 +66,7 @@ def _handle(
                     raise ValueError("invalid idle timeout")
                 listener.settimeout(idle * 60)
             extra: dict[str, Any] = {}
-            if index is None:
+            if lists is None:
                 prompt_text = str(request["prompt"])
             else:
                 asked, lines = request["request"], request["context"]
@@ -71,7 +74,7 @@ def _handle(
                     isinstance(x, str) for x in (asked, *lines)
                 ):
                     raise TypeError("request isn't a string or context isn't a list of strings")
-                prompt_text, listed, tools = search.build(index, asked, lines)
+                prompt_text, listed, tools = search.build(*lists, asked, lines)
                 extra = {"listed": listed, "tools": tools}
             text, truncated = engine.complete(
                 prompt_text,
@@ -95,14 +98,12 @@ def _temporary_socket_path(path: Path) -> Path:
     return tmp
 
 
-def serve(
-    engine: Engine, path: Path, idle_seconds: float, index: search.Index | None = None
-) -> None:
+def serve(engine: Engine, path: Path, idle_seconds: float, lists: Lists | None = None) -> None:
     """Serve requests on ``path`` until idle for ``idle_seconds``, a stop request or SIGTERM.
 
     The socket is bound under a temporary name and published by renaming it
     under the sibling ``.lock``. Cleanup takes the same lock and removes the
-    path only if it still names this listener's socket. With an ``index``, requests
+    path only if it still names this listener's socket. With ``lists``, requests
     are in the structured format.
     """
     tmp = _temporary_socket_path(path)
@@ -137,7 +138,7 @@ def serve(
                 except TimeoutError:
                     break
                 with conn:
-                    if not _handle(engine, conn, sock, index):
+                    if not _handle(engine, conn, sock, lists):
                         break
         finally:
             # Keep the socket open through the check so Linux keeps its inode pinned.
@@ -166,12 +167,19 @@ def main(argv: list[str] | None = None) -> int:
         _temporary_socket_path(args.socket)
         threads = int(args.threads) if args.threads.isdigit() else 0
         threads = threads or default_threads()
-        index = search.load() if prompt.STRUCTURED else None
+        lists = None
+        if prompt.STRUCTURED:
+            from dex import templates
+
+            try:
+                lists = search.load(), templates.load()[0]
+            except templates.TableError as e:
+                raise ServerError(str(e)) from None
         # xllamacpp binds this listener, but completions run in-process.
         http_socket.unlink(missing_ok=True)
         try:
             engine = LlamaEngine(str(args.model), max(threads, 1), str(http_socket))
-            serve(engine, args.socket, args.idle * 60, index)
+            serve(engine, args.socket, args.idle * 60, lists)
         finally:
             http_socket.unlink(missing_ok=True)
     except (ModelError, ServerError, search.SearchError, OSError) as e:

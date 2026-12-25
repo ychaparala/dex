@@ -14,8 +14,9 @@ from typing import Any, Self
 
 import pytest
 
-from dex import client, prompt, search, server
+from dex import client, prompt, search, server, templates
 from dex.engine import ModelError
+from dex.render import Table
 from tests.conftest import LIBGOMP, FakeEngine
 
 
@@ -28,10 +29,10 @@ def short_dir() -> Iterator[Path]:
 
 
 class Running:
-    def __init__(self, engine: Any, path: Path, index: search.Index | None = None) -> None:
+    def __init__(self, engine: Any, path: Path, lists: server.Lists | None = None) -> None:
         self.path = path
         self.thread = threading.Thread(
-            target=server.serve, args=(engine, path, 30.0, index), daemon=True
+            target=server.serve, args=(engine, path, 30.0, lists), daemon=True
         )
         self.thread.start()
         for _ in range(500):
@@ -67,33 +68,37 @@ def test_liveness_check_and_bad_requests(running: Running) -> None:
 
 
 INDEX = search.Index(["a.x", "b.y"], [2, 0], {"copy": {0: 1}}, {"a": {"a": 0.5}})
+VAR = {"name": "V", "default": "<v>", "kind": "shell"}
+TABLE: Table = {"a.x": ([VAR, VAR], "a cp"), "b.y": ([], "b ls")}
+LISTS = (INDEX, TABLE)
 
 
 def test_structured_round_trip(short_dir: Path) -> None:
     """The request goes over, and the listed ids and the tools come back."""
     fake = FakeEngine("?")
-    r = Running(fake, short_dir / "s.sock", INDEX)
+    r = Running(fake, short_dir / "s.sock", LISTS)
     try:
         reply = client.call(str(r.path), {"request": "copy it", "context": ["A is b"]}, None)
         assert reply == {
             "text": "?", "truncated": False, "listed": ["a.x", "b.y"], "tools": ["a", "b"],
         }  # fmt: skip
-        assert fake.prompts == [search.build(INDEX, "copy it", ["A is b"])[0]]
+        assert fake.prompts == [search.build(*LISTS, "copy it", ["A is b"])[0]]
+        assert "\na.x/2 a cp\nb.y/0 b ls\n\nA is b\n" in fake.prompts[0]
     finally:
         client.call(str(r.path), {"op": "stop"}, None)
         r.thread.join(5)
 
 
 @pytest.mark.parametrize(
-    ("index", "payload"),
-    [(None, {"request": "copy it", "context": []}), (INDEX, {"prompt": "P"})],
+    ("lists", "payload"),
+    [(None, {"request": "copy it", "context": []}), (LISTS, {"prompt": "P"})],
 )
 def test_the_other_formats_request_is_refused(
-    short_dir: Path, index: search.Index | None, payload: dict[str, object]
+    short_dir: Path, lists: server.Lists | None, payload: dict[str, object]
 ) -> None:
     """A new client with an old process, and the reverse: an error, and nothing generated."""
     fake = FakeEngine()
-    r = Running(fake, short_dir / "s.sock", index)
+    r = Running(fake, short_dir / "s.sock", lists)
     try:
         with pytest.raises(client.ServerError, match="bad request"):
             client.call(str(r.path), payload, None)
@@ -115,7 +120,7 @@ def test_the_other_formats_request_is_refused(
 )
 def test_wrong_field_types_are_a_bad_request(short_dir: Path, fields: str) -> None:
     fake = FakeEngine()
-    r = Running(fake, short_dir / "s.sock", INDEX)
+    r = Running(fake, short_dir / "s.sock", LISTS)
     try:
         with socket.socket(socket.AF_UNIX) as s:
             s.settimeout(5)
@@ -519,12 +524,13 @@ def test_socket_path(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.socket_path(str(short_dir / "missing"), "auto").endswith(".sock")
 
 
-def test_socket_path_covers_the_format_and_the_index(
+def test_socket_path_covers_the_format_the_index_and_the_table(
     short_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """So neither format's client meets the other's process, or one with a replaced index."""
+    """So neither format's client meets the other's process, or one with a replaced file."""
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(short_dir))
     monkeypatch.setattr(prompt, "INDEX", str(short_dir / "index"))
+    monkeypatch.setattr(templates, "TABLE", str(short_dir / "table"))
     monkeypatch.setattr(prompt, "STRUCTURED", False)
     off = client.socket_path("m", "auto")
     (short_dir / "index").write_text("a")
@@ -532,7 +538,9 @@ def test_socket_path_covers_the_format_and_the_index(
     monkeypatch.setattr(prompt, "STRUCTURED", True)
     on = client.socket_path("m", "auto")
     (short_dir / "index").write_text("ab")
-    assert len({off, on, client.socket_path("m", "auto")}) == 3
+    new_index = client.socket_path("m", "auto")
+    (short_dir / "table").write_text("a")
+    assert len({off, on, new_index, client.socket_path("m", "auto")}) == 4
 
 
 def test_socket_path_covers_every_part(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -575,7 +583,7 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         return FakeEngine()
 
     monkeypatch.setattr(server, "LlamaEngine", make)
-    monkeypatch.setattr(server, "serve", lambda e, p, idle, index: served.append((p, idle, index)))
+    monkeypatch.setattr(server, "serve", lambda e, p, idle, lists: served.append((p, idle, lists)))
     loaded: list[bool] = []
 
     def load() -> search.Index:
@@ -583,6 +591,7 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         return INDEX
 
     monkeypatch.setattr(search, "load", load)
+    monkeypatch.setattr(templates, "load", lambda: (TABLE, frozenset()))
     monkeypatch.setattr(prompt, "STRUCTURED", False)
     sock = short_dir / "m.sock"
     with socket.socket(socket.AF_UNIX) as stale:
@@ -594,7 +603,7 @@ def test_server_main(short_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert not loaded  # the written-out format never reads the index
     monkeypatch.setattr(prompt, "STRUCTURED", True)
     assert server.main(args) == 0
-    assert served[1:] == [(sock, 30.0, INDEX)]
+    assert served[1:] == [(sock, 30.0, LISTS)]
     assert loaded == [True]
 
 
@@ -705,7 +714,7 @@ def test_update_idle(short_dir: Path, monkeypatch: pytest.MonkeyPatch, structure
     from dex import cli, engine
 
     monkeypatch.setattr(prompt, "STRUCTURED", structured)
-    running = Running(FakeEngine("echo hi"), short_dir / "s.sock", INDEX if structured else None)
+    running = Running(FakeEngine("echo hi"), short_dir / "s.sock", LISTS if structured else None)
     monkeypatch.setattr(engine, "model_path", lambda: "model")
     monkeypatch.setattr(client, "socket_path", lambda model, threads: str(running.path))
     monkeypatch.setenv("DEX_IDLE", "0.002")

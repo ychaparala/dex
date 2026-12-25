@@ -3,9 +3,9 @@
 ``templates.txt`` holds their bodies, for the unknown-template warning. It is written by
 ``python training/nl2sh.py bodies`` at the commit the model was trained on (see
 docs/releasing-the-model.md). A model that answers with template ids ships with ``templates.json``
-from ``nl2sh.py table`` instead, which also holds what :mod:`dex.render` needs to write the line.
-cli imports this module only after the model has answered, so reading either costs nothing
-before generation.
+from ``nl2sh.py table`` instead, which also holds what :mod:`dex.render` needs to write the line,
+and the commands the prompt lists. In the written-out format cli imports this module only after the
+model has answered, so reading the list costs nothing before generation.
 """
 
 from __future__ import annotations

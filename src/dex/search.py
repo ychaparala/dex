@@ -22,6 +22,8 @@ TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Iterable, Mapping, Sequence
 
+    from dex.render import Table
+
 _WORD = re.compile(r"[a-z0-9]+")
 # Settings picked on training rows only.
 _K1, _B = 2.0, 0.75
@@ -140,8 +142,33 @@ class Index:
         return [a + _NAME * b + _TOOL_TEXT * c for a, b, c in zip(top, shares, text, strict=True)]
 
 
+def lines(ids: Sequence[str], table: Table) -> list[str]:
+    """Write the list the prompt shows, in training and in dex: ``id/number of values command``.
+
+    A list over ``prompt.LIST_CHARS`` has its longest commands cut to one length, the longest that
+    fits. The middle goes, because similar commands often differ only at the end.
+
+    Raises:
+        SearchError: The table lacks an id, so it and the index aren't from the same build.
+    """
+    try:
+        heads = [f"{tid}/{len(table[tid][0])} " for tid in ids]
+        bodies = [table[tid][1] for tid in ids]
+    except KeyError as e:
+        raise SearchError(
+            f"dex's search index and template table don't match ({e}); reinstall dex-cli"
+        ) from None
+    room = prompt.LIST_CHARS - sum(map(len, heads))
+    most = max(map(len, bodies))
+    while most > 5 and sum(min(len(body), most) for body in bodies) > room:  # 5: a...b
+        most -= 1
+    start = (most - 2) // 2
+    cut = [b if len(b) <= most else f"{b[:start]}...{b[start + 3 - most :]}" for b in bodies]
+    return [head + body for head, body in zip(heads, cut, strict=True)]
+
+
 def build(
-    index: Index, request: str, context_lines: Sequence[str]
+    index: Index, table: Table, request: str, context_lines: Sequence[str]
 ) -> tuple[str, list[str], list[str]]:
     """Rank the templates for a request and build the prompt that lists them.
 
@@ -152,10 +179,8 @@ def build(
         command (none when the search found no good match).
     """
     ids, best = index.rank(request, prompt.LISTED, tools=True)
-    values = dict(zip(index.ids, index.values, strict=True))
-    listed = [f"{tid}/{values[tid]}" for tid in ids]
     tools = list(dict.fromkeys(tid.partition(".")[0] for tid in ids[:2]))
-    text = prompt.render(prompt.user(request, context_lines, listed), True)
+    text = prompt.render(prompt.user(request, context_lines, lines(ids, table)), True)
     return text, ids, tools if best >= index.threshold else []
 
 

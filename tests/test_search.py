@@ -15,11 +15,12 @@ from typing import Any
 
 import pytest
 
-from dex import search
+from dex import prompt, search
+from dex.render import Table
 from tests.test_training import nl2sh
 
 VAR = {"name": "N", "default": "5", "kind": "number"}
-TABLE = {
+TABLE: Table = {
     "kafka.topics.list": ([], "kafka-topics.sh --list"),
     "kafka.topics.delete": ([], "kafka-topics.sh --delete"),
     "kcat.list": ([], "kcat -L"),
@@ -350,3 +351,27 @@ def test_index_and_misses_commands(
     assert nl2sh.write_index(argparse.Namespace(out=None, pilot=False)) == 1
     assert nl2sh.search_misses(argparse.Namespace(out=None)) == 1
     assert capsys.readouterr().out.endswith("a bad table\na bad table\n")
+
+
+def test_the_list_shows_each_command_and_cuts_only_the_longest() -> None:
+    bodies = {"a.b": "short", "a.c": "x" * 500 + " --dry-run", "a.d": "y" * 700, "a.e": "z" * 100}
+    table: Table = {tid: ([VAR], body) for tid, body in bodies.items()}
+    assert search.lines(["a.e", "a.b"], table) == ["a.e/1 " + "z" * 100, "a.b/1 short"]  # as ranked
+    shown = search.lines(list(table), table)
+    assert [shown[0], shown[3]] == ["a.b/1 short", "a.e/1 " + "z" * 100]
+    assert len(shown[1]) == len(shown[2])
+    assert prompt.LIST_CHARS - 1 <= sum(map(len, shown)) <= prompt.LIST_CHARS
+    assert re.fullmatch(r"a\.c/1 x+\.\.\.x+ --dry-run", shown[1])
+    with pytest.raises(search.SearchError, match="don't match"):
+        search.lines(["a.gone"], table)
+
+
+def test_every_shipped_template_can_be_listed() -> None:
+    """One line each with nothing in it that reads as a cut, and the longest ones still fit."""
+    table, _ = nl2sh.template_table(nl2sh.load_tools())
+    for tid, (slots, body) in table.items():
+        assert search.lines([tid], table) == [f"{tid}/{len(slots)} {body}"]
+        assert "\n" not in body
+        assert "..." not in body
+    longest = sorted(table, key=lambda tid: len(tid) + len(table[tid][1]))[-prompt.LISTED :]
+    assert sum(map(len, search.lines(longest, table))) <= prompt.LIST_CHARS
