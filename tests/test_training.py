@@ -4131,7 +4131,7 @@ def test_predict_structured_answers(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     args = {"engine": "dex", "model": "/m.gguf", "table": str(table), "out": out}
     assert nl2sh.predict(argparse.Namespace(**args, index=str(index))) == 0
     user = json.loads(read_lines(nl2sh.DATA / "eval.jsonl")[0])["messages"][1]["content"]
-    assert sent[0] == prompt.render("t.a/1\n\n" + user, True)
+    assert sent[0] == prompt.render("t.a/1 ls $V\n\n" + user, True)
     got = [json.loads(line) for line in out.read_text().splitlines()][: len(answers)]
     assert got[0]["user"] == user
     assert [(r["raw"], r["truncated"]) for r in got] == answers
