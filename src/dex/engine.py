@@ -262,6 +262,7 @@ class LlamaEngine:
         params = xllamacpp.CommonParams()
         params.model.path = path
         params.n_ctx = CONTEXT_TOKENS
+        params.cache_ram_mib = 0  # by default it keeps up to 8 GiB of old prompts in memory
         params.n_batch = CONTEXT_TOKENS
         params.n_parallel = 1
         params.cpuparams.n_threads = threads
