@@ -34,6 +34,7 @@ python nl2sh.py classify --predictions p.jsonl        # template classifier base
 python nl2sh.py values references p.jsonl             # invented values in answers with a template body
 python nl2sh.py uncovered-sheet run6.jsonl run7.jsonl # blind sheet for the uncovered benchmark, scored by hand
 python nl2sh.py uncovered-score uncovered-sheet.csv   # its rates, paired McNemar and unsafe answers
+python onboard.py read rpk | check rpk                # a CLI's help as data, and the command table drafted from it (COMMANDS.md)
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them

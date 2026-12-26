@@ -1,0 +1,191 @@
+tool: rpk
+version: "26.2.2"
+entries:
+- action: list
+  object: topic
+  base: rpk topic list
+  parts:
+  - {detail: brokers, add: -X brokers="$BOOTSTRAP"}
+  - {detail: json, add: --format json}
+  together:
+  - [brokers, json]
+  values: {BOOTSTRAP: localhost:9092}
+- action: describe
+  object: topic
+  base: rpk topic describe "$TOPIC"
+  parts:
+  - {detail: partitions, add: --print-partitions}
+  - {detail: configs, add: --print-configs}
+  - {detail: json, add: --format json}
+  together:
+  - [partitions, configs]
+  values: {TOPIC: <topic>}
+- action: describe
+  object: topic-storage
+  base: rpk topic describe-storage "$TOPIC"
+  parts:
+  - {detail: human-readable, add: --human-readable}
+  values: {TOPIC: <topic>}
+- action: analyze
+  object: topic
+  base: rpk topic analyze "$TOPIC"
+  parts:
+  - {detail: time-range, add: --time-range "$TIME_RANGE"}
+  values: {TOPIC: <topic>, TIME_RANGE: <time-range>}
+- action: create
+  object: topic
+  base: rpk topic create "$TOPIC"
+  parts:
+  - {detail: partitions, add: -p "$PARTITIONS"}
+  - {detail: replicas, add: -r "$REPLICAS"}
+  - {detail: compacted, add: -c cleanup.policy=compact}
+  - {detail: retention, add: -c retention.ms="$RETENTION_MS"}
+  - {detail: if-not-exists, add: --if-not-exists}
+  - {detail: dry-run, add: --dry}
+  together:
+  - [partitions, replicas, compacted, if-not-exists, dry-run]
+  - [partitions, replicas, retention, if-not-exists, dry-run]
+  values: {TOPIC: <topic>, PARTITIONS: "6", REPLICAS: "3", RETENTION_MS: "604800000"}
+- action: change
+  object: retention
+  base: rpk topic alter-config "$TOPIC" --set retention.ms="$RETENTION_MS"
+  parts:
+  - {detail: dry-run, add: --dry}
+  destructive: true  # a shorter retention deletes records
+  values: {TOPIC: <topic>, RETENTION_MS: <retention-ms>}
+- action: change
+  object: config
+  base: rpk topic alter-config "$TOPIC" --set "$CONFIG_NAME=$CONFIG_VALUE"
+  parts:
+  - {detail: dry-run, add: --dry}
+  values: {TOPIC: <topic>, CONFIG_NAME: <config-name>, CONFIG_VALUE: <config-value>}
+- action: reset
+  object: config
+  base: rpk topic alter-config "$TOPIC" --delete "$CONFIG_NAME"
+  parts:
+  - {detail: dry-run, add: --dry}
+  destructive: true
+  values: {TOPIC: <topic>, CONFIG_NAME: <config-name>}
+- action: add
+  object: partition
+  base: rpk topic add-partitions "$TOPIC" --num "$NUM"
+  values: {TOPIC: <topic>, NUM: "3"}
+- action: delete
+  object: topic
+  base: rpk topic delete "$TOPIC"
+  destructive: true
+  values: {TOPIC: <topic>}
+- action: delete
+  object: record
+  base: rpk topic trim-prefix "$TOPIC" --offset "$OFFSET"
+  parts:
+  - {detail: partitions, add: --partitions "$PARTITION_IDS"}
+  destructive: true
+  values: {TOPIC: <topic>, OFFSET: <offset>, PARTITION_IDS: <partition-ids>}
+- action: read
+  object: topic
+  base: rpk topic consume "$TOPIC"
+  parts:
+  - {detail: start, add: -o start}
+  - {detail: end, add: -o end}
+  - {detail: limit, add: -n "$N"}
+  - {detail: key-value, add: -f '%k\t%v\n'}
+  - {detail: group, add: -g "$GROUP"}
+  - {detail: partitions, add: -p "$PARTITION_IDS"}
+  together:
+  - [start, limit, key-value, partitions]
+  - [end, limit, key-value, partitions]
+  - [group, limit, key-value]
+  values: {TOPIC: <topic>, N: "10", GROUP: <group>, PARTITION_IDS: <partition-ids>}
+- action: write
+  object: topic
+  base: rpk topic produce "$TOPIC"
+  parts:
+  - {detail: key, add: -k "$KEY"}
+  - {detail: header, add: -H "$HEADER"}
+  - {detail: partition, add: -p "$PARTITION_ID"}
+  together:
+  - [key, header]
+  - [header, partition]
+  values: {TOPIC: <topic>, KEY: <key>, HEADER: <header>, PARTITION_ID: <partition-id>}
+- action: list
+  object: group
+  base: rpk group list
+  parts:
+  - {detail: json, add: --format json}
+  values: {}
+- action: describe
+  object: group
+  base: rpk group describe "$GROUP"
+  parts:
+  - {detail: summary, add: --print-summary}
+  - {detail: lag-per-topic, add: --print-lag-per-topic}
+  - {detail: json, add: --format json}
+  values: {GROUP: <group>}
+# POSITION is start, end or a timestamp. Without the topic part, this moves the group on every topic it has committed.
+- action: change
+  object: offset
+  base: rpk group seek "$GROUP" --to "$POSITION"
+  parts:
+  - {detail: topic, add: --topics "$TOPIC"}
+  destructive: true
+  values: {GROUP: <group>, POSITION: <position>, TOPIC: <topic>}
+- action: delete
+  object: offset
+  base: rpk group offset-delete "$GROUP" --topic "$TOPIC:$PARTITION_IDS"
+  destructive: true
+  values: {GROUP: <group>, TOPIC: <topic>, PARTITION_IDS: <partition-ids>}
+- action: delete
+  object: group
+  base: rpk group delete "$GROUP"
+  destructive: true
+  values: {GROUP: <group>}
+- action: describe
+  object: cluster
+  base: rpk cluster info
+  values: {}
+- action: check
+  object: cluster
+  base: rpk cluster health
+  parts:
+  - {detail: watch, add: --watch}
+  values: {}
+- action: create
+  object: profile
+  base: rpk profile create "$NAME" --set kafka_api.brokers="$BOOTSTRAP"
+  values: {NAME: <name>, BOOTSTRAP: localhost:9092}
+- action: start
+  object: local-cluster
+  base: rpk container start -n 1
+  values: {}
+- action: delete
+  object: local-cluster
+  base: rpk container purge
+  destructive: true
+  values: {}
+- action: describe
+  object: version
+  base: rpk --version
+  values: {}
+left_out:
+  rpk ai: installs a separate plugin
+  rpk check: installs a separate plugin
+  rpk connect: installs a separate plugin
+  rpk k8s: installs a separate plugin
+  rpk plugin: installs separate plugins
+  rpk cloud: needs a Redpanda Cloud login; outside the first set
+  rpk cluster: administers brokers, not data; only info and health are in the first set
+  rpk container: stop and status can wait; start and purge are what the templates need
+  rpk debug: collects support bundles from the brokers
+  rpk generate: writes starter files, not a daily command
+  rpk help: prints help
+  rpk iotune: tunes a broker's own machine
+  rpk oxla: not released yet
+  rpk profile: switching and editing profiles is outside the first set
+  rpk redpanda: runs a broker on its own machine
+  rpk registry: the schema registry needs its own set
+  rpk security: users, roles and secrets need their own set and a review of their own
+  rpk shadow: disaster recovery links, an administrator's task
+  rpk sql: collects a support bundle
+  rpk transform: data transforms need their own set
+  rpk version: rpk --version prints the same version

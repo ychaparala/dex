@@ -1,0 +1,50 @@
+# The words every table in commands/ shares. Reuse one before adding one: the same request for two tools should
+# get the same action and object.
+actions:
+  add: give an existing thing more of something
+  analyze: measure how a thing is used
+  build: make output from sources
+  change: set a new value on an existing thing
+  check: say whether a thing is healthy, valid or up to date
+  compile: turn sources into runnable code without running it
+  create: make a new thing
+  delete: remove a thing or its contents
+  describe: show the details of one thing
+  install: fetch what a project declares it needs
+  list: name the things of one kind
+  read: print the records or rows a thing holds
+  reset: put a thing back to its starting state
+  retry: run again what failed last time
+  run: execute a thing
+  start: bring up something that keeps running
+  write: send records or data to a thing
+objects:
+  artifact: files a build leaves behind
+  cluster: the servers a tool talks to
+  config: a named setting
+  connection: a login to a server or warehouse
+  docs: a documentation site
+  file: a file on this machine or at a URL
+  form: fields and files sent as one upload
+  group: a consumer group
+  local-cluster: a cluster in containers on this machine
+  macro: a reusable piece of code
+  manifest: a file describing a whole project
+  model: a table or view built from a query
+  offset: a consumer group's position
+  package: a dependency
+  partition: one shard of a topic
+  profile: saved connection settings
+  project: everything in one working directory
+  query: ad hoc SQL
+  record: one message or row
+  resource: a thing of any kind in a project
+  retention: how long data is kept
+  seed: a data file loaded into a table
+  snapshot: a table that keeps a row's history
+  source: a table the project reads but doesn't build
+  test: a check on data
+  topic: a named stream of records
+  topic-storage: where a topic's data is stored
+  url: whatever an HTTP address serves
+  version: the version of the CLI itself
