@@ -1,5 +1,6 @@
 tool: curl
 version: "8.14.1"
+help: --help all  # plain --help shows a dozen of its flags
 entries:
 - action: read
   object: url

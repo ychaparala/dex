@@ -51,7 +51,9 @@ def read_page(text: str) -> dict[str, Any]:
     flags: list[dict[str, Any]] = []
     commands: dict[str, dict[str, Any]] = {}
     unparsed: list[str] = []
-    section, column = "", 0
+    # `curl --help all` is a bare list of flags, with no heading over it.
+    section = "" if any(map(FLAG_HEADING.match, text.splitlines())) else "flags"
+    column = 0
     last: dict[str, Any] | None = None  # the entry a wrapped help line continues
     for line in text.splitlines():
         if not line.strip():
@@ -108,7 +110,9 @@ def add_command(
     """Put a command and its help page in the tree; return its subcommands and their help."""
     usage = re.search(r"Usage:\s*(\S[^\n]*)", text)
     tree[name] = {"help": summary, "usage": usage[1] if usage else "", "flags": []}
-    if not usage or usage[1].split()[: len(name.split())] != name.split():
+    words = name.split()
+    # A wrong subcommand can print its parent's page. The CLI's own page can't be another's.
+    if len(words) > 1 and (not usage or usage[1].split()[: len(words)] != words):
         tree[name]["unparsed"] = ["--help printed no usage line for this command"]
         return {}
     page = read_page(text)
@@ -116,17 +120,18 @@ def add_command(
     return {f"{name} {sub}": line for sub, line in page["commands"].items()}
 
 
-def read_cli(exe: str, val: nl2sh.Validators, hidden: list[str]) -> dict[str, dict[str, Any]]:
-    """Every command the CLI's help leads to, plus `hidden` ones it runs but doesn't list."""
+def read_cli(exe: str, val: nl2sh.Validators, table: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every command the CLI's help leads to, plus the table's `hidden` ones it doesn't list."""
+    full_help = table.get("help", "--help").split()
 
     def page_text(name: str) -> str:
         try:
-            return val._help(exe, [*name.split()[1:], "--help"])[1]
+            return val._help(exe, [*name.split()[1:], *full_help])[1]
         except subprocess.TimeoutExpired:
             return ""
 
     out: dict[str, dict[str, Any]] = {}
-    level = {Path(exe).name: "", **dict.fromkeys(hidden, "")}
+    level = {Path(exe).name: "", **dict.fromkeys(table.get("hidden", []), "")}
     while level:
         with ThreadPoolExecutor(4) as pool:
             texts = dict(zip(level, pool.map(page_text, level), strict=True))
@@ -200,7 +205,7 @@ def shape_errors(table: dict[str, Any], vocabulary: dict[str, dict[str, str]]) -
     """Missing or misspelt fields, words outside the vocabulary, and values that don't add up."""
     if missing := {"tool", "version", "entries", "left_out"} - table.keys():
         return [f"the table has no {', '.join(sorted(missing))}"]
-    errors = []
+    errors: list[str] = []
     needed, optional = {"action", "object", "base", "values"}, {"parts", "together", "destructive"}
     for number, entry in enumerate(table["entries"], 1):
         where = f"entry {number} ({entry.get('base', '?')})"
@@ -220,13 +225,15 @@ def shape_errors(table: dict[str, Any], vocabulary: dict[str, dict[str, str]]) -
         named = {d for group in entry.get("together") or [] for d in group}
         if unknown := named - {part["detail"] for part in parts}:
             errors.append(f"{where}: together names no part: {', '.join(sorted(unknown))}")
-        used = set()
+        used: set[str] = set()
+        unset: set[str] = set()
         for text in (entry["base"], *(part["add"] for part in parts)):
             used |= set(nl2sh.VAR_REF.findall(text))
+            # a token may come from the environment, by the same rule as for templates
+            unset |= set(nl2sh.unset_values(text, entry["values"].keys() | nl2sh.ENV_NAMES))
             if nl2sh.split_first_command(text) != text or "\n" in text:
                 errors.append(f"{where}: more than one command: {text}")
-        if used != entry["values"].keys():
-            odd = ", ".join(sorted(used ^ entry["values"].keys()))
+        if odd := ", ".join(sorted(unset | (entry["values"].keys() - used))):
             errors.append(f"{where}: used without a value, or a value never used: {odd}")
         for name, default in entry["values"].items():
             if nl2sh.reserved_name(name):
@@ -344,6 +351,8 @@ def parse_error(v: Variant, exe: str, val: nl2sh.Validators) -> str | None:
 
 def parser_errors(table: dict[str, Any], exe: str, val: nl2sh.Validators) -> list[str]:
     """The commands the CLI's own parser rejects."""
+    # Some parsers open the file an option names (curl -d @FILE); <file> is an empty one.
+    (val.tmp / nl2sh.dummy_for("<file>")).touch()
     every = [v for e in table["entries"] for v in variants(e)]
     bogus = every[0]._replace(command=f"{every[0].command} --dex-no-such-flag")
     if not parse_error(bogus, exe, val):
@@ -354,12 +363,18 @@ def parser_errors(table: dict[str, Any], exe: str, val: nl2sh.Validators) -> lis
 
 
 def not_rebuilt(table: dict[str, Any], templates: list[dict[str, Any]]) -> list[str]:
-    """The training templates whose command and default values no variant gives."""
-    built = [(v.command, v.values) for e in table["entries"] for v in variants(e)]
+    """The training templates whose words, in any order, and default values no variant gives."""
+    built = [
+        (sorted(shlex.split(v.command)), v.values) for e in table["entries"] for v in variants(e)
+    ]
     return [
         t["id"]
         for t in templates
-        if (t["body"], {x["name"]: str(x["default"]) for x in t.get("vars") or []}) not in built
+        if (
+            sorted(shlex.split(t["body"])),
+            {x["name"]: str(x["default"]) for x in t.get("vars") or []},
+        )
+        not in built
     ]
 
 
@@ -374,14 +389,17 @@ def read(tool: str) -> int:
     val = nl2sh.Validators(None, True)
     exe, version = locate(tool, load(nl2sh.TOOLS / f"{tool}.yaml"), val)
     table = COMMANDS / f"{tool}.yaml"
-    tree = read_cli(exe, val, load(table).get("hidden", []) if table.exists() else [])
+    tree = read_cli(exe, val, load(table) if table.exists() else {})
     path = help_file(tool)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"version": version, "commands": tree}, indent=1))
     unparsed = [f"{name}: {line}" for name, c in tree.items() for line in c["unparsed"]]
     print(f"{tool} {version}: {len(leaves(tree))} commands, {len(unparsed)} unparsed -> {path}")
     print("".join(f"  unparsed: {line}\n" for line in unparsed), end="")
-    return 0 if any(c["flags"] for c in tree.values()) else 1
+    if not any(c["flags"] for c in tree.values()):
+        print(f"{tool}: no flag found; the reader doesn't know this help style", file=sys.stderr)
+        return 1
+    return 0
 
 
 def check(tool: str) -> int:
@@ -399,7 +417,9 @@ def check(tool: str) -> int:
                 errors.append(f"the table is for {table['version']}, but {source} is {other}")
         tree = saved["commands"]
         every = [v for e in table["entries"] for v in variants(e)]
-        unknown = [f"{v.command}: {e}" for v in every if (e := unknown_word(v.command, tree))]
+        # each unknown word once, with the first command that has it
+        found = {e: v.command for v in reversed(every) if (e := unknown_word(v.command, tree))}
+        unknown = [f"{e}: {command}" for e, command in found.items()]
         unmarked, unflagged = destructive_marks(table)
         uncovered, lines = coverage(table, tree)
         errors += duplicate_errors(table) + unknown + unmarked + uncovered

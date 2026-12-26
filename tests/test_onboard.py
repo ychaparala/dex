@@ -79,6 +79,35 @@ def test_reads_click_flags_wrapped_help_and_commands() -> None:
     assert page["unparsed"] == ["?? no name"]
 
 
+CURL = """ -#, --progress-bar       Display transfer progress as a bar
+     --json <data>        HTTP POST JSON
+ -0, --http1.0            Use HTTP/1.0
+"""
+
+
+def test_reads_flags_that_no_heading_introduces() -> None:
+    page = onboard.read_page(CURL)
+    assert [(f["names"], f["value"]) for f in page["flags"]] == [
+        (["-#", "--progress-bar"], None),
+        (["--json"], "<data>"),
+        (["-0", "--http1.0"], None),
+    ]
+    assert page["unparsed"] == []
+
+
+def test_a_secret_may_come_from_the_environment() -> None:
+    secret = table()
+    secret["entries"][0]["base"] += ' --token "$API_TOKEN"'
+    assert onboard.shape_errors(secret, VOCABULARY) == []
+
+
+def test_templates_are_rebuilt_whatever_the_word_order() -> None:
+    names = [{"name": "TOPIC", "default": "<topic>"}, {"name": "N", "default": 10}]
+    same = {"id": "same", "body": 'box topic read -n "$N" "$TOPIC"', "vars": names}
+    other = {"id": "other", "body": 'box topic read -n "$N" "$TOPIC" --pretty', "vars": names}
+    assert onboard.not_rebuilt(table(), [same, other]) == ["other"]
+
+
 TREE = {
     "box": {"flags": [], "unparsed": []},
     "box topic": {"flags": [], "unparsed": []},

@@ -25,13 +25,15 @@ all its parts.
 1. Run `python onboard.py read <tool>`. It writes the CLI's commands, flags, value types and one-line help to
    `$NL2SH_CACHE/help/<tool>.json`, and prints every help line it could not read. Look at those before you go on. The
    file is not committed: the help text belongs to the vendor.
+   If plain `--help` shows only some flags, start the table with `help:` and what shows them all (`help: --help all`).
 2. Read that file and the templates in `tools/<tool>.yaml`. The templates show what people ask for.
 3. Write one entry for each thing a user would ask for. Templates that differ only by a flag are one entry with parts.
 4. Pick the action and object from `vocabulary.yaml`. Look at how the other tables name the same thing, and add a word
    only when none fits. Two entries can't share an action and object: when they would, they are one entry with parts,
    or they act on different things. Reuse the detail labels of other tables too (`limit`, `target`, `json`).
 5. Keep to common flags and one spelling of each. Name the variables as the templates do. Use a `<placeholder>` unless
-   the value is a conventional one (TOOL_SPEC.md, "vars").
+   the value is a conventional one (TOOL_SPEC.md, "vars"). A secret comes from the environment (`$API_TOKEN`) and has
+   no entry under `values`.
 6. Put a pair in `together` only when the two parts make sense at once. `--select a` and `--select b` don't.
 7. Mark what is destructive by what the command does, not by what the check says. When dex.safety flags a command that
    you think is harmless, mark it anyway and say so in the pull request.
