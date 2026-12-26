@@ -109,7 +109,10 @@ def read_page(text: str) -> dict[str, Any]:
             else:
                 unread.append(words)
                 last = []
-        elif last and (words[0] != "-" or indent >= text_column):
+        # A flag with a description of its own is not part of the one above it.
+        elif last and (
+            words[0] != "-" or (indent >= text_column and not re.match(r"--?\w.*?\s{2,}\S", words))
+        ):
             for entry in last:
                 entry["help"] = f"{entry['help']} {words}".strip()
         elif section in ("flags", "commands") or (
@@ -260,8 +263,11 @@ def help_errors(table: Any) -> list[str]:
     fields = {"help": str, "hidden": list}
     if errors := misfits({k: v for k, v in table.items() if k in fields}, {}, fields):
         return errors
+    hidden = table.get("hidden", [])
+    if not all(isinstance(name, str) and name for name in hidden):
+        return [f"hidden must list command names as text: {hidden}"]
     words = [("help", w) for w in table.get("help", "").split()]
-    words += [("hidden", w) for name in table.get("hidden", []) for w in str(name).split(" ")]
+    words += [("hidden", w) for name in hidden for w in name.split(" ")]
     return [f"{k} takes simple words, not {w!r}" for k, w in words if not SIMPLE_WORD.fullmatch(w)]
 
 
@@ -501,13 +507,15 @@ def check(tool: str) -> int:
         unmarked, unflagged = destructive_marks(table)
         uncovered, lines = coverage(table, tree)
         errors += unmarked + uncovered
-        parsed = Path(exe).name in nl2sh.OFFLINE_PARSERS
-        # Only commands that agree with the help may reach the parser, which runs parts of the CLI.
-        if parsed and not errors:
-            errors += parser_errors(every, exe, val)
+        how = "the CLI's help only, not a parser"
+        if Path(exe).name in nl2sh.OFFLINE_PARSERS:
+            # The parser runs parts of the CLI, so only commands that agree with the help reach it.
+            how = "the CLI's help; its own parser did not run, because earlier checks failed"
+            if not errors:
+                how = "the CLI's help and its own parser"
+                errors += parser_errors(every, exe, val)
         lost = not_rebuilt(table, cfg["templates"])
         print(f"{tool} {version}: {len(table['entries'])} entries, {len(every)} commands")
-        how = "the CLI's help and its own parser" if parsed else "the CLI's help only, not a parser"
         print(f"  checked against: {how}")
         print("\n".join(lines))
         print(f"  commands whose help failed: {sum('failed' in c for c in tree.values())}")

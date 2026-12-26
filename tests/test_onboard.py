@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -124,6 +125,12 @@ def test_reads_past_a_description_wrapped_to_the_first_column() -> None:
     assert [f["names"] for f in page["flags"]] == [["-r", "--requirement"], ["--valid"]]
     assert page["flags"][0]["help"] == "Install from the file. See --constraint too."
     assert page["unparsed"] == []
+
+
+def test_reports_a_flag_indented_past_the_descriptions() -> None:
+    page = onboard.read_page("Flags:\n  -x  hi\n        --valid  another\n")
+    assert page["flags"] == [{"names": ["-x"], "value": None, "help": "hi"}]
+    assert page["unparsed"] == ["--valid  another"]
 
 
 def test_reads_argparse_flags_and_subcommands() -> None:
@@ -308,6 +315,8 @@ def test_entry_errors(change: dict[str, Any], problem: str) -> None:
         ({**table(), "left_out": {"box lost": None}}, "left_out gives no reason for box lost"),
         ({**table(), "help": "-c run"}, "help takes simple words, not '-c'"),
         ({**table(), "help": ["all"]}, "help must be text"),
+        ({**table(), "hidden": [123]}, "hidden must list command names as text"),
+        ({**table(), "hidden": [""]}, "hidden must list command names as text"),
         ({**table(), "hidden": ["box topic --run"]}, "hidden takes simple words, not '--run'"),
         ({**table(), "hidden": ["box $(id)"]}, "hidden takes simple words, not '$(id)'"),
     ],
@@ -412,6 +421,38 @@ def test_a_draft_cannot_steer_read(
         assert not (box / "box.log").exists()
     else:
         assert "x --help" not in (box / "box.log").read_text()
+
+
+def test_check_says_whether_the_parser_ran(
+    box: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(onboard.nl2sh, "OFFLINE_PARSERS", {"box"})
+    monkeypatch.setattr(onboard, "parser_errors", lambda *_: [])
+    drafted = box / "commands" / "box.yaml"
+    drafted.write_text(json.dumps(table()))
+    assert onboard.read("box") == 0
+    assert onboard.check("box") == 1  # box lost is not left out
+    assert "its own parser did not run, because earlier checks failed" in capsys.readouterr().out
+    drafted.write_text(json.dumps({**table(), "left_out": {"box lost": "its help fails"}}))
+    assert onboard.check("box") == 0
+    assert "checked against: the CLI's help and its own parser\n" in capsys.readouterr().out
+
+
+def test_parsers_do_not_inherit_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MY_TOKEN", "secret")
+    given = []
+
+    def run(*_: Any, env: dict[str, str], **__: Any) -> Any:
+        given.append(env)
+        return subprocess.CompletedProcess([], 0, "OK\n", "")
+
+    monkeypatch.setattr(onboard.nl2sh.subprocess, "run", run)
+    val = onboard.nl2sh.Validators(None, True)
+    assert val.bash_syntax("true") is None
+    assert val.airflow("/env/bin/airflow", ["airflow", "version"]) == ("ok", None)
+    assert val.click_like("dbt", "/env/bin/dbt", ["dbt", "run"]) == ("ok", None)
+    assert len(given) == 3
+    assert not any("MY_TOKEN" in env for env in given)
 
 
 def test_a_draft_never_reaches_bash(box: Path, monkeypatch: pytest.MonkeyPatch) -> None:

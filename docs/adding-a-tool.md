@@ -21,8 +21,8 @@ needed only when the tool has local context worth reading or destructive verbs t
    ```
 
    The table lists each command once, with its optional parts. The check fails on a command or flag the CLI doesn't
-   have, two entries for the same thing, an unmarked destructive command, or a command that is neither in the table
-   nor left out with a reason. dex doesn't read these tables yet: requests still come from the templates below.
+   have, two entries for the same thing, a command that dex.safety flags or a `delete` or `reset` that isn't marked
+   destructive, or a command that is neither in the table nor left out with a reason. dex doesn't read these tables yet: requests still come from the templates below.
 
 3. **Write the templates.** Each template is one line of bash with values as `$VAR`, four to six request
    phrasings, the doc page or source file it follows, and `destructive: true` where it deletes, drops, stops or
