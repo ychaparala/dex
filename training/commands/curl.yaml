@@ -15,14 +15,12 @@ entries:
   - {detail: verbose, add: -v}
   - {detail: timeout, add: --connect-timeout 5 --max-time "$MAX_SECONDS"}
   - {detail: retry, add: --fail --retry "$RETRIES" --retry-delay 2 --retry-all-errors}
-  - {detail: output, add: -o "$OUT_FILE"}
+  - {detail: output, add: -o "$OUT_FILE", destructive: true}  # overwrites the file
   together:
   - [bearer, json, query, follow-redirects, timeout, retry, output]
   - [basic-auth, json, query, follow-redirects, timeout, retry, output]
   - [bearer, include-headers]
-  - [bearer, verbose]
   - [basic-auth, include-headers]
-  - [basic-auth, verbose]
   values: {URL: <url>, USER_NAME: <user-name>, QUERY: <query>, MAX_SECONDS: "30", RETRIES: "5", OUT_FILE: <out-file>}
 - action: describe
   object: url
@@ -87,6 +85,7 @@ entries:
   - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
   together:
   - [resume, bearer]
+  destructive: true  # -O overwrites a file of that name
   values: {URL: <url>}
 - action: write
   object: file

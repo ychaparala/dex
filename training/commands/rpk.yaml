@@ -51,7 +51,8 @@ entries:
   base: rpk topic alter-config "$TOPIC" --set retention.ms="$RETENTION_MS"
   parts:
   - {detail: dry-run, add: --dry}
-  values: {TOPIC: <topic>, RETENTION_MS: "604800000"}
+  destructive: true  # a shorter retention deletes records
+  values: {TOPIC: <topic>, RETENTION_MS: <retention-ms>}
 - action: change
   object: config
   base: rpk topic alter-config "$TOPIC" --set "$CONFIG_NAME=$CONFIG_VALUE"
@@ -121,13 +122,7 @@ entries:
   - {detail: lag-per-topic, add: --print-lag-per-topic}
   - {detail: json, add: --format json}
   values: {GROUP: <group>}
-- action: reset
-  object: offset
-  base: rpk group seek "$GROUP" --to start
-  parts:
-  - {detail: topic, add: --topics "$TOPIC"}
-  destructive: true
-  values: {GROUP: <group>, TOPIC: <topic>}
+# POSITION is start, end or a timestamp. Without the topic part, this moves the group on every topic it has committed.
 - action: change
   object: offset
   base: rpk group seek "$GROUP" --to "$POSITION"

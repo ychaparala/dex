@@ -36,15 +36,17 @@ entries:
   parts:
   - {detail: select, add: --select "$MODEL"}
   - {detail: downstream, add: --select "$MODEL+"}
-  - {detail: modified, add: '--select "state:modified+" --defer --state "$STATE_DIR"'}
+  - {detail: modified, add: '--select "state:modified+" --state "$STATE_DIR"'}
+  - {detail: defer, add: --defer --defer-state "$STATE_DIR"}
   - {detail: target, add: --target "$TARGET"}
   - {detail: full-refresh, add: --full-refresh, destructive: true}
-  - {detail: empty, add: --empty}
+  - {detail: empty, add: --empty, destructive: true}  # rebuilds the models with no rows
   - {detail: fail-fast, add: --fail-fast}
   together:
   - [select, target, full-refresh, fail-fast]
   - [downstream, target, full-refresh, fail-fast]
-  - [modified, target]
+  - [modified, defer, target]
+  - [select, defer]
   - [target, empty]
   values: {MODEL: <model>, STATE_DIR: <state-dir>, TARGET: <target>}
 - action: run
@@ -86,6 +88,7 @@ entries:
   - {detail: target, add: --target "$TARGET"}
   together:
   - [args, target]
+  destructive: true  # a macro can run any SQL
   values: {MACRO: <macro>, ARGS: <args>, TARGET: <target>}
 - action: retry
   object: project
