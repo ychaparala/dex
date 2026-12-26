@@ -1,0 +1,184 @@
+tool: dbt
+version: "1.12.7"
+hidden: [dbt ls]  # dbt runs it, but its help lists only dbt list
+entries:
+- action: run
+  object: model
+  base: dbt run
+  parts:
+  - {detail: select, add: --select "$MODEL"}
+  - {detail: downstream, add: --select "$MODEL+"}
+  - {detail: upstream, add: --select "+$MODEL"}
+  - {detail: lineage, add: --select "+$MODEL+"}
+  - {detail: tag, add: '--select "tag:$TAG"'}
+  - {detail: path, add: '--select "path:$MODEL_PATH"'}
+  - {detail: exclude, add: --exclude "$MODEL"}
+  - {detail: target, add: --target "$TARGET"}
+  - {detail: vars, add: --vars "$VARS"}
+  - {detail: full-refresh, add: --full-refresh, destructive: true}
+  - {detail: threads, add: --threads "$THREADS"}
+  - {detail: fail-fast, add: --fail-fast}
+  - {detail: profiles-dir, add: --profiles-dir "$PROFILES_DIR"}
+  together:
+  - [select, target, vars, full-refresh, threads, fail-fast, profiles-dir]
+  - [downstream, target]
+  - [downstream, full-refresh]
+  - [upstream, target]
+  - [upstream, full-refresh]
+  - [lineage, target]
+  - [tag, target]
+  - [tag, exclude]
+  - [path, target]
+  values: {MODEL: <model>, TAG: <tag>, MODEL_PATH: <model-path>, TARGET: <target>, VARS: <vars>, THREADS: "8", PROFILES_DIR: <profiles-dir>}
+- action: build
+  object: project
+  base: dbt build
+  parts:
+  - {detail: select, add: --select "$MODEL"}
+  - {detail: downstream, add: --select "$MODEL+"}
+  - {detail: modified, add: '--select "state:modified+" --defer --state "$STATE_DIR"'}
+  - {detail: target, add: --target "$TARGET"}
+  - {detail: full-refresh, add: --full-refresh, destructive: true}
+  - {detail: empty, add: --empty}
+  - {detail: fail-fast, add: --fail-fast}
+  together:
+  - [select, target, full-refresh, fail-fast]
+  - [downstream, target, full-refresh, fail-fast]
+  - [modified, target]
+  - [target, empty]
+  values: {MODEL: <model>, STATE_DIR: <state-dir>, TARGET: <target>}
+- action: run
+  object: test
+  base: dbt test
+  parts:
+  - {detail: select, add: --select "$MODEL"}
+  - {detail: source, add: '--select "source:$SOURCE"'}
+  - {detail: target, add: --target "$TARGET"}
+  - {detail: store-failures, add: --store-failures}
+  together:
+  - [select, target, store-failures]
+  - [source, target]
+  values: {MODEL: <model>, SOURCE: <source>, TARGET: <target>}
+- action: run
+  object: seed
+  base: dbt seed
+  parts:
+  - {detail: select, add: --select "$SEED"}
+  - {detail: target, add: --target "$TARGET"}
+  - {detail: full-refresh, add: --full-refresh, destructive: true}
+  together:
+  - [select, target, full-refresh]
+  values: {SEED: <seed>, TARGET: <target>}
+- action: run
+  object: snapshot
+  base: dbt snapshot
+  parts:
+  - {detail: select, add: --select "$SNAPSHOT"}
+  - {detail: target, add: --target "$TARGET"}
+  together:
+  - [select, target]
+  values: {SNAPSHOT: <snapshot>, TARGET: <target>}
+- action: run
+  object: macro
+  base: dbt run-operation "$MACRO"
+  parts:
+  - {detail: args, add: --args "$ARGS"}
+  - {detail: target, add: --target "$TARGET"}
+  together:
+  - [args, target]
+  values: {MACRO: <macro>, ARGS: <args>, TARGET: <target>}
+- action: retry
+  object: project
+  base: dbt retry
+  values: {}
+- action: compile
+  object: model
+  base: dbt compile
+  parts:
+  - {detail: select, add: --select "$MODEL"}
+  - {detail: target, add: --target "$TARGET"}
+  together:
+  - [select, target]
+  values: {MODEL: <model>, TARGET: <target>}
+- action: build
+  object: manifest
+  base: dbt parse
+  values: {}
+- action: read
+  object: model
+  base: dbt show --select "$MODEL"
+  parts:
+  - {detail: limit, add: --limit "$LIMIT"}
+  values: {MODEL: <model>, LIMIT: "10"}
+- action: read
+  object: query
+  base: dbt show --inline "$SQL"
+  parts:
+  - {detail: limit, add: --limit "$LIMIT"}
+  values: {SQL: <sql>, LIMIT: "10"}
+- action: list
+  object: resource
+  base: dbt ls
+  parts:
+  - {detail: select, add: --select "$SELECTOR"}
+  values: {SELECTOR: <selector>}
+- action: list
+  object: model
+  base: dbt ls --resource-type model --output name
+  parts:
+  - {detail: tag, add: '--select "tag:$TAG"'}
+  values: {TAG: <tag>}
+- action: check
+  object: project
+  base: dbt debug
+  parts:
+  - {detail: profiles-dir, add: --profiles-dir "$PROFILES_DIR"}
+  - {detail: target, add: --target "$TARGET"}
+  values: {PROFILES_DIR: <profiles-dir>, TARGET: <target>}
+- action: check
+  object: connection
+  base: dbt debug --connection
+  parts:
+  - {detail: target, add: --target "$TARGET"}
+  values: {TARGET: <target>}
+- action: check
+  object: source
+  base: dbt source freshness
+  parts:
+  - {detail: select, add: '--select "source:$SOURCE"'}
+  values: {SOURCE: <source>}
+- action: install
+  object: package
+  base: dbt deps
+  parts:
+  - {detail: upgrade, add: --upgrade}
+  values: {}
+- action: delete
+  object: artifact
+  base: dbt clean
+  destructive: true
+  values: {}
+- action: build
+  object: docs
+  base: dbt docs generate
+  values: {}
+- action: start
+  object: docs
+  base: dbt docs serve
+  parts:
+  - {detail: port, add: --port "$PORT"}
+  - {detail: no-browser, add: --no-browser}
+  together:
+  - [port, no-browser]
+  values: {PORT: "8080"}
+- action: create
+  object: project
+  base: dbt init "$PROJECT"
+  values: {PROJECT: <project>}
+- action: describe
+  object: version
+  base: dbt --version
+  values: {}
+left_out:
+  dbt clone: needs saved state and a warehouse that can clone; no template asks for it yet
+  dbt list: the same command as dbt ls

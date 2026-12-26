@@ -258,6 +258,7 @@ DUMMY = {
     **dict.fromkeys(("start-date", "end-date", "logical-date", "exec-date", "from-date", "to-date", "run-date",
                      "since", "timestamp"), "2025-01-01"),
     "repo": "example_repo", "stage": "@example_stage",  # Snowflake names take no dashes
+    "partition-id": "0", "partition-ids": "0,1",
     "query": "select 1", "sql": "select 1", "where": "id = 1", "table": "t", "vars": "{}", "args": "{}",
     **dict.fromkeys(("field", "column", "key", "output-name"), "id"),
 }
