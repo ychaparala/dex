@@ -214,8 +214,8 @@ def xllamacpp(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
 def test_llama_engine(xllamacpp: types.ModuleType) -> None:
     e = engine.LlamaEngine("/m.gguf", 4, "/run/x.http.sock")
     p = e._server.params
-    assert (p.model.path, p.n_ctx, p.cpuparams.n_threads, p.hostnames) == (
-        "/m.gguf", 1024, 4, ["/run/x.http.sock"],
+    assert (p.model.path, p.n_ctx, p.cache_ram_mib, p.cpuparams.n_threads, p.hostnames) == (
+        "/m.gguf", 1024, 0, 4, ["/run/x.http.sock"],
     )  # fmt: skip
     assert e.complete("PROMPT", 200, ("\n\n",)) == ("ls", False)
     assert e._server.requests[0] == {
