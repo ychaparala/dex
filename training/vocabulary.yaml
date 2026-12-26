@@ -24,6 +24,8 @@ objects:
   config: a named setting
   connection: a login to a server or warehouse
   docs: a documentation site
+  file: a file on this machine or at a URL
+  form: fields and files sent as one upload
   group: a consumer group
   local-cluster: a cluster in containers on this machine
   macro: a reusable piece of code
@@ -44,4 +46,5 @@ objects:
   test: a check on data
   topic: a named stream of records
   topic-storage: where a topic's data is stored
+  url: whatever an HTTP address serves
   version: the version of the CLI itself
