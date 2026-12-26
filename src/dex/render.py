@@ -35,8 +35,8 @@ SAFE = re.compile(r"^[A-Za-z0-9_./:@%+,=-]+$")
 # Control characters, line breaks, lone surrogates (they can't be printed) and characters that are
 # invisible or turn the text around, so the line would read differently from what runs.
 _UNREADABLE = re.compile(
-    "[\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff"
-    "\ud800-\udfff\U000e0000-\U000e007f]"
+    r"[\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff"
+    r"\ud800-\udfff\U000e0000-\U000e007f]"
 )
 _PLACEHOLDER = "<[a-z0-9]+(?:-[a-z0-9]+)*>"
 # An argument that starts this way is an option, or has curl or the AWS CLI use a local file.
