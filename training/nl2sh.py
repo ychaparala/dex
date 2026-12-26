@@ -258,6 +258,7 @@ DUMMY = {
     **dict.fromkeys(("start-date", "end-date", "logical-date", "exec-date", "from-date", "to-date", "run-date",
                      "since", "timestamp"), "2025-01-01"),
     "repo": "example_repo", "stage": "@example_stage",  # Snowflake names take no dashes
+    "partition-id": "0", "partition-ids": "0,1",
     "query": "select 1", "sql": "select 1", "where": "id = 1", "table": "t", "vars": "{}", "args": "{}",
     **dict.fromkeys(("field", "column", "key", "output-name"), "id"),
 }
@@ -756,7 +757,8 @@ def prediction_words(text: str, vals: dict[str, str]) -> list[str] | None:
 
 def bash_syntax_error(cmd: str) -> str | None:
     """Bash's complaint about a line's syntax, or None. `bash -n` parses without running anything (rule 10)."""
-    r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True)  # nosec B603 B607  # PATH-selected Bash parses syntax only
+    r = subprocess.run(["bash", "-n", "-c", cmd], capture_output=True, text=True,  # nosec B603 B607  # PATH-selected Bash parses syntax only
+                       env={"PATH": os.environ.get("PATH", os.defpath)})
     return None if r.returncode == 0 else r.stderr.strip()[:200]
 
 
@@ -838,6 +840,10 @@ class Validators:
             return "fail", bad.group(0)[:200]
         return "ok", None
 
+    def parser_env(self, **settings: str) -> dict[str, str]:
+        """What an in-process parser gets instead of the caller's environment: a scratch HOME and its own settings."""
+        return {"PATH": "", "HOME": str(self.tmp / "home"), "DO_NOT_TRACK": "1", **settings}
+
     def click_like(self, tool: str, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
         code = {"dbt": "from dbt.cli.main import cli as c",
@@ -857,7 +863,8 @@ class Validators:
         try:
             r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
                                timeout=90, cwd=self.tmp,
-                               env={**os.environ, "DBT_PROFILES_DIR": str(self.tmp), "SNOWFLAKE_HOME": str(self.tmp)})
+                               env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false",
+                                                   DBT_PROFILES_DIR=str(self.tmp), SNOWFLAKE_HOME=str(self.tmp)))
         except subprocess.TimeoutExpired:
             return "skipped", None
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
@@ -879,8 +886,8 @@ class Validators:
         try:
             r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
                                timeout=180, cwd=self.tmp,
-                               env={**os.environ, "AIRFLOW_HOME": str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
-                                    "AIRFLOW__CORE__LOAD_EXAMPLES": "False"})
+                               env=self.parser_env(AIRFLOW_HOME=str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
+                                                   AIRFLOW__CORE__LOAD_EXAMPLES="False"))
         except subprocess.TimeoutExpired:
             return "skipped", None
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
@@ -1052,6 +1059,8 @@ PARSER_BINARIES = {"aws-parse": "aws", "dbt-click": "dbt", "snow-click": "snow",
                    **{f"{b}-help-parse": b for b in HELP_PARSE_BINS}}
 
 
+# The parsers above that never run the command. aws-parse does, against a closed local port.
+OFFLINE_PARSERS = set(PARSER_BINARIES.values()) - {"aws"}
 UNPINNED_PARSER_BINARIES = {"aws-parse": "aws", "duckdb-sql-parse": "duckdb"}
 
 

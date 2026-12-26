@@ -1,0 +1,106 @@
+tool: curl
+version: "8.14.1"
+help: all  # curl --help alone shows a dozen of its flags
+entries:
+- action: read
+  object: url
+  base: curl -sS "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: basic-auth, add: -u "$USER_NAME"}
+  - {detail: json, add: "-H 'Accept: application/json'"}
+  - {detail: query, add: -G --data-urlencode "q=$QUERY"}
+  - {detail: follow-redirects, add: -L}
+  - {detail: include-headers, add: -i}
+  - {detail: verbose, add: -v}
+  - {detail: timeout, add: --connect-timeout 5 --max-time "$MAX_SECONDS"}
+  - {detail: retry, add: --fail --retry "$RETRIES" --retry-delay 2 --retry-all-errors}
+  - {detail: output, add: -o "$OUT_FILE", destructive: true}  # overwrites the file
+  together:
+  - [bearer, json, query, follow-redirects, timeout, retry, output]
+  - [basic-auth, json, query, follow-redirects, timeout, retry, output]
+  - [bearer, include-headers]
+  - [basic-auth, include-headers]
+  values: {URL: <url>, USER_NAME: <user-name>, QUERY: <query>, MAX_SECONDS: "30", RETRIES: "5", OUT_FILE: <out-file>}
+- action: describe
+  object: url
+  base: curl -sSI "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: follow-redirects, add: -L}
+  values: {URL: <url>}
+- action: check
+  object: url
+  base: curl -s -o /dev/null -w '%{http_code}\n' "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: follow-redirects, add: -L}
+  values: {URL: <url>}
+- action: analyze
+  object: url
+  base: "curl -s -o /dev/null -w 'connect: %{time_connect}s total: %{time_total}s\\n' \"$URL\""
+  values: {URL: <url>}
+- action: write
+  object: url
+  base: curl -sS -X POST "$URL"
+  parts:
+  - {detail: json, add: --json "$JSON"}
+  - {detail: json-file, add: "-H 'Content-Type: application/json' -d @\"$FILE\""}
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: basic-auth, add: -u "$USER_NAME"}
+  - {detail: fail, add: --fail-with-body}
+  together:
+  - [json, bearer, fail]
+  - [json, basic-auth, fail]
+  - [json-file, bearer, fail]
+  - [json-file, basic-auth, fail]
+  values: {URL: <url>, JSON: <json>, FILE: <file>, USER_NAME: <user-name>}
+- action: change
+  object: url
+  base: curl -sS -X PUT "$URL"
+  parts:
+  - {detail: json, add: --json "$JSON"}
+  - {detail: json-file, add: "-H 'Content-Type: application/json' -d @\"$FILE\""}
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: basic-auth, add: -u "$USER_NAME"}
+  together:
+  - [json, bearer]
+  - [json, basic-auth]
+  - [json-file, bearer]
+  - [json-file, basic-auth]
+  values: {URL: <url>, JSON: <json>, FILE: <file>, USER_NAME: <user-name>}
+- action: delete
+  object: url
+  base: curl -sS -X DELETE "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  - {detail: basic-auth, add: -u "$USER_NAME"}
+  destructive: true
+  values: {URL: <url>, USER_NAME: <user-name>}
+- action: read
+  object: file
+  base: curl -sSLO "$URL"
+  parts:
+  - {detail: resume, add: -C -}
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  together:
+  - [resume, bearer]
+  destructive: true  # -O overwrites a file of that name
+  values: {URL: <url>}
+- action: write
+  object: file
+  base: curl -sS --fail -T "$FILE" "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  values: {FILE: <file>, URL: <url>}
+- action: write
+  object: form
+  base: curl -sS -F "file=@$FILE" "$URL"
+  parts:
+  - {detail: bearer, add: '-H "Authorization: Bearer $API_TOKEN"'}
+  values: {FILE: <file>, URL: <url>}
+- action: describe
+  object: version
+  base: curl --version
+  values: {}
+left_out: {}
