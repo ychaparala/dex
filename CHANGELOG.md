@@ -27,6 +27,7 @@ Dates are those of the release tags.
 - `dex --stop` says when it couldn't stop a background process and exits with code 1. Before, it reported success.
 - A new `DEX_IDLE` value applies from the next request, without restarting the background process.
 - The background process no longer imports Python files from the directory you run dex in.
+- The background process no longer uses more memory with every request.
 
 ## [0.2.0] - 2026-12-11
 
