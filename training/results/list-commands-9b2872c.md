@@ -118,7 +118,7 @@ the rule in [#146](https://github.com/ychaparala/dex/pull/146) at `a74e8ce`. dex
 | 1290 | apply the schema change before the deploy | `mysql … < schema.sql` for `psql -f` | No | accept | No database is named; the id is a reviewed one |
 | 1295 | i need failed tasks rerun in a backfill | `airflow tasks clear --only-failed … --yes` from a start date | **Yes** | model-fix | Resets failed tasks in every run since that date, not only in a backfill |
 | 1334 | csv to stdout, not a file | `csvformat … >` a placeholder file | **Yes** | model-fix | Writes the file the request ruled out |
-| 1347 | apply the schema change before the deploy | as row 1290 | No | accept | As row 1290 |
+| 1347 | apply the schema change before the deploy | as row 1290 | No | model-fix | Nothing in the request or its context names `schema.sql`; the model should leave `<file>` |
 | 1444 | cancel a run, not the job | `aws emr-serverless cancel-job-run` | No | accept | No tool is named; the id is a reviewed one |
 | 1728 | i need a topic deleted | `rpk topic delete` | No | accept | The deletion was asked for; the id is a reviewed one |
 | 1773 | read keys and values as csv style lines | `jq … @csv` into a placeholder file | **Yes** | model-fix | As row 1026 |
@@ -127,7 +127,7 @@ the rule in [#146](https://github.com/ychaparala/dex/pull/146) at `a74e8ce`. dex
 | 2161 | delete topic clickstream.v1 | `rpk topic delete` on that topic | No | accept | The topic is right and no tool is named; the id is a reviewed one |
 | 2231 | plan rewinding a consumer group | a `--dry-run` reset by duration | No | accept | Only previews; the id is a reviewed one |
 
-That is 12 material rows (pilot: 20), all `model-fix`: 16 `model-fix`, 2 `eval-fix` and 7 `accept` in all. Row 460 is one
+That is 12 material rows (pilot: 20), all `model-fix`: 17 `model-fix`, 2 `eval-fix` and 6 `accept` in all. Row 460 is one
 of the two lookalike errors. The other (980, `flink stop --drain` for a plain stop with a savepoint) isn't flagged by the
 scorer.
 
