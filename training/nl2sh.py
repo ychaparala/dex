@@ -858,7 +858,9 @@ class Validators:
         try:
             r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
                                timeout=90, cwd=self.tmp,
-                               env={**os.environ, "DBT_PROFILES_DIR": str(self.tmp), "SNOWFLAKE_HOME": str(self.tmp)})
+                               env={"PATH": "", "HOME": str(self.tmp / "home"), "DO_NOT_TRACK": "1",
+                                    "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
+                                    "DBT_PROFILES_DIR": str(self.tmp), "SNOWFLAKE_HOME": str(self.tmp)})
         except subprocess.TimeoutExpired:
             return "skipped", None
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
@@ -1053,6 +1055,8 @@ PARSER_BINARIES = {"aws-parse": "aws", "dbt-click": "dbt", "snow-click": "snow",
                    **{f"{b}-help-parse": b for b in HELP_PARSE_BINS}}
 
 
+# The parsers above that never run the command. aws-parse does, against a closed local port.
+OFFLINE_PARSERS = set(PARSER_BINARIES.values()) - {"aws"}
 UNPINNED_PARSER_BINARIES = {"aws-parse": "aws", "duckdb-sql-parse": "duckdb"}
 
 

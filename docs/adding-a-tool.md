@@ -17,7 +17,7 @@ needed only when the tool has local context worth reading or destructive verbs t
    ```sh
    uv run --with pyyaml python onboard.py read flyte    # commands, flags and one-line help, as data
    # draft training/commands/flyte.yaml: training/COMMANDS.md says how
-   uv run --with pyyaml python onboard.py check flyte   # against the help and the CLI's own parser
+   uv run --with pyyaml python onboard.py check flyte   # against the help, and the CLI's own parser where there is one
    ```
 
    The table lists each command once, with its optional parts. The check fails on a command or flag the CLI doesn't
