@@ -36,6 +36,9 @@ def run(args: argparse.Namespace, rows: list[Row], tables: Row) -> None:
             text, cut = model.complete(
                 question(row["request"], args.structured), prompt.MAX_TOKENS, prompt.STOP
             )
+            if not cut and text.strip() == "?":
+                print(json.dumps("?"), file=out, flush=True)
+                continue
             try:
                 answer = (
                     pilot.read_answer(text, tables)
@@ -112,6 +115,8 @@ def compare(expected: Row, line: str, table: Row) -> str:
 
 def classify(row: Row, answer: Any, tables: Row) -> str:
     """Compare both formats as commands without executing them."""
+    if row["command"] is None:
+        return EXACT if answer == "?" else REFUSED if answer is None else COMMAND
     tool = row["command"].split()[0]
     table = tables[tool]
     try:
@@ -181,7 +186,7 @@ def main() -> None:
         mode.add_argument("--tools", nargs="+", help="tools to include, in dataset order")
     args = parser.parse_args()
     rows = read(Path(__file__).with_suffix(".jsonl"))
-    labels = [r["command"].split()[0] for r in rows]
+    labels = [r.get("tool") or r["command"].split()[0] for r in rows]
     tools = args.tools or list(dict.fromkeys(labels))
     if unknown := set(tools) - set(labels):
         parser.error(f"unknown tools: {sorted(unknown)}")
@@ -189,9 +194,8 @@ def main() -> None:
     args.indices = [i for i, tool in enumerate(labels) if tool in tools]
     rows = [rows[i] for i in args.indices]
     root = Path(os.environ.get("QUICK_TABLES", "."))
-    tables = {tool: json.loads((root / f"{tool}.json").read_text()) for tool in tools}
-    for tool, table in tables.items():
-        table.update(json.loads((root / "help" / f"{tool}.json").read_text()))
+    built, pages = pilot.by_program(root), pilot.by_program(root / "help", "commands")
+    tables = {name: table | pages[name] for name, table in built.items() if name in pages}
     if args.mode == "run":
         run(args, rows, tables)
     score(rows, tables, args)

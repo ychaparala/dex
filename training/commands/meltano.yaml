@@ -1,0 +1,14 @@
+options:
+  safe: {help: Hide the values of sensitive settings}
+  unsafe: {help: Show the values of sensitive settings}
+commands: # some purposes replace help that a log line got into
+  meltano cloud auth status: {purpose: Show the Meltano Cloud login status.}
+  meltano config unset: {purpose: Remove one setting from a plugin's configuration.}
+  meltano hub ping: {purpose: Check that Meltano Hub answers.}
+  meltano logs show: {purpose: Show the log of one run.}
+  meltano plugin list: {purpose: List the plugins in your project.}
+  meltano schema create: {purpose: "Create the system database's schema, if it doesn't exist."}
+  meltano upgrade package: {purpose: Upgrade the Meltano package only.}
+  meltano schedule add: {apart: [[JOB, EXTRACTOR], [JOB, LOADER]]}
+  meltano state set: {destructive: true} # replaces the state that is there
+  meltano state copy: {destructive: true} # replaces the state of the target job

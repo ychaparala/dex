@@ -1,0 +1,18 @@
+left_out:
+  terraform stacks: its help needs a plugin that it downloads
+commands:
+  terraform apply:
+    takes: {terraform plan: [TARGET, refresh-only, minimal-refresh, no-refresh]} # its help says so in words only
+    apart: # a saved plan is applied as it is
+      - [PLAN, destroy]
+      - [PLAN, refresh-only]
+      - [PLAN, minimal-refresh]
+      - [PLAN, no-refresh]
+      - [PLAN, REPLACE]
+      - [PLAN, TARGET]
+  terraform destroy:
+    takes:
+      terraform apply:
+        [auto-approve, TARGET, VAR, VAR_FILE, no-refresh, no-lock, LOCK_TIMEOUT, PARALLELISM, input, no-input, no-color]
+    apart: [[input, no-input]]
+  terraform untaint: {destructive: false}

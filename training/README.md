@@ -51,17 +51,19 @@ tables ([COMMANDS.md](COMMANDS.md)), its values and its switches, on one line, a
 rpk topic consume TOPIC=orders TOPIC=payments NUM=10 print-control-records
 ```
 
-An unclear request gets `?`, and a value the request needs but doesn't give is a placeholder, `TOPIC=<topic>`. The
-prompt is one system line, `COMPACT` in `finetune.py`, and dex's own user turn, with no list of commands.
+`?` means unclear, or not possible with one command of the tool, such as two actions in a row or a feature it lacks. A
+value the request needs but doesn't give is a placeholder, `TOPIC=<topic>`. The prompt is one system line, `COMPACT` in
+`finetune.py`, and dex's own user turn, with no list of commands.
 
-`train.jsonl` and `dev.jsonl` (held back to watch training: 100 rows of rpk and dbt, 50 each of helm, airflow and
-curl) have one `{"request", "command", "values", "switches"}` a line; `command` is null for `?`. `python pilot.py
-TABLES out.jsonl` checks both and writes the training rows as `finetune.py` reads them. TABLES is the folder
+The rows to train on are in `train*.jsonl`, and those held back to watch training in `dev*.jsonl`. Each has one
+`{"request", "command", "values", "switches"}` a line; `command` is null for `?`. `python pilot.py TABLES out.jsonl`
+checks them all together and writes the training rows as `finetune.py` reads them. TABLES is the folder
 `onboard.py generate` writes to, with a table for every tool in the rows. A row is refused if its answer doesn't read
 back or build, if its request is there twice, or if a word of a value isn't in the request. `SAID` and `SYNTAX` list
-the only other wordings allowed; dbt's `+` and the like aren't checked. A request that names no tool and implies none,
-such as `list everything`, gets `?`. The rows were written by hand and never copied from an eval file or
-`quick.jsonl`.
+the only other wordings allowed, and `SQL` the words of a query that needn't be asked for; its tables, columns and
+numbers must be. dbt's `+` and the like aren't checked. A
+request that names no tool and implies none, such as `list everything`, gets `?`. The rows were written by hand and
+never copied from an eval file or `quick.jsonl`.
 
 ## Format
 

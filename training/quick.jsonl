@@ -448,3 +448,403 @@
 {"request": "How do I create a named stage with the Snowflake CLI?", "command": "snow stage create", "values": {"STAGE_NAME": "<stage-name>"}, "switches": []}
 {"request": "How do I get the URL of a particular Streamlit app with snow?", "command": "snow streamlit get-url", "values": {"NAME": "<name>"}, "switches": []}
 {"request": "How can I list branches for a Git repository with snow?", "command": "snow git list-branches", "values": {"REPOSITORY_NAME": "<repository-name>"}, "switches": []}
+{"request": "What's changed in my git working tree and index?", "tool": "git", "kind": "clear", "command": "git status", "values": {}, "switches": []}
+{"request": "Give me the short git status", "tool": "git", "kind": "clear", "command": "git status", "values": {}, "switches": ["short"]}
+{"request": "Show unstaged changes with git", "tool": "git", "kind": "clear", "command": "git diff", "values": {}, "switches": []}
+{"request": "What have I staged in git?", "tool": "git", "kind": "clear", "command": "git diff", "values": {}, "switches": ["cached"]}
+{"request": "Show the git commit history", "tool": "git", "kind": "clear", "command": "git log", "values": {}, "switches": []}
+{"request": "List my local git branches", "tool": "git", "kind": "clear", "command": "git branch", "values": {}, "switches": [], "accepted": [{"command": "git branch", "values": {}, "switches": ["list"]}]}
+{"request": "List remote tracking branches in git", "tool": "git", "kind": "clear", "command": "git branch", "values": {}, "switches": ["remotes"]}
+{"request": "Show git remotes with their URLs", "tool": "git", "kind": "clear", "command": "git remote", "values": {}, "switches": ["verbose"]}
+{"request": "Stage notes.md in git", "tool": "git", "kind": "clear", "command": "git add", "values": {"PATHSPEC": "notes.md"}, "switches": []}
+{"request": "Create a git branch named garden without switching", "tool": "git", "kind": "clear", "command": "git branch", "values": {"BRANCH_NAME": "garden"}, "switches": []}
+{"request": "Switch to the existing git branch spring", "tool": "git", "kind": "clear", "command": "git switch", "values": {"BRANCH": "spring"}, "switches": [], "accepted": [{"command": "git checkout", "values": {"BRANCH": "spring"}, "switches": []}]}
+{"request": "Fetch from origin with git", "tool": "git", "kind": "clear", "command": "git fetch", "values": {"REPOSITORY": "origin"}, "switches": []}
+{"request": "Push branch blue to origin with git", "tool": "git", "kind": "clear", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "blue"}, "switches": []}
+{"request": "Initialize a git repository here", "tool": "git", "kind": "clear", "command": "git init", "values": {}, "switches": []}
+{"request": "Show git commit abc1234", "tool": "git", "kind": "clear", "command": "git show", "values": {"OBJECT": "abc1234"}, "switches": []}
+{"request": "Rename old.txt to new.txt with git", "tool": "git", "kind": "clear", "command": "git mv", "values": {"SOURCE": "old.txt", "DESTINATION": "new.txt"}, "switches": []}
+{"request": "Make a lightweight git tag v3", "tool": "git", "kind": "clear", "command": "git tag", "values": {"TAGNAME": "v3"}, "switches": []}
+{"request": "Commit staged changes with the git message Fix spelling", "tool": "git", "kind": "clear", "command": "git commit", "values": {"MESSAGE": "Fix spelling"}, "switches": []}
+{"request": "How do I clone a repository with git?", "tool": "git", "kind": "missing", "command": "git clone", "values": {"REPO": "<repo>"}, "switches": []}
+{"request": "How do I stage one file with git?", "tool": "git", "kind": "missing", "command": "git add", "values": {"PATHSPEC": "<pathspec>"}, "switches": []}
+{"request": "How do I switch to an existing branch in git?", "tool": "git", "kind": "missing", "command": "git switch", "values": {"BRANCH": "<branch>"}, "switches": [], "accepted": [{"command": "git checkout", "values": {"BRANCH": "<branch>"}, "switches": []}]}
+{"request": "Fix my git history", "tool": "git", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Sort out the changes in my repo", "tool": "git", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Commit my staged work in git and push it to origin", "tool": "git", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Show git status then run the unit tests", "tool": "git", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List my buckets using AWS CLI", "tool": "aws", "kind": "clear", "command": "aws s3 ls", "values": {}, "switches": [], "accepted": [{"command": "aws s3api list-buckets", "values": {}, "switches": []}]}
+{"request": "Which identity is the AWS CLI using?", "tool": "aws", "kind": "clear", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "Show EC2 instances with AWS CLI", "tool": "aws", "kind": "clear", "command": "aws ec2 describe-instances", "values": {}, "switches": []}
+{"request": "List IAM users in AWS", "tool": "aws", "kind": "clear", "command": "aws iam list-users", "values": {}, "switches": []}
+{"request": "Show my AWS Lambda functions", "tool": "aws", "kind": "clear", "command": "aws lambda list-functions", "values": {}, "switches": []}
+{"request": "List DynamoDB tables with AWS CLI", "tool": "aws", "kind": "clear", "command": "aws dynamodb list-tables", "values": {}, "switches": []}
+{"request": "Show CloudWatch log groups with AWS", "tool": "aws", "kind": "clear", "command": "aws logs describe-log-groups", "values": {}, "switches": []}
+{"request": "List objects at the top of s3://orchard/ using AWS", "tool": "aws", "kind": "clear", "command": "aws s3 ls", "values": {"PATHS": "s3://orchard/"}, "switches": []}
+{"request": "Create s3://winter-garden using AWS CLI", "tool": "aws", "kind": "clear", "command": "aws s3 mb", "values": {"S3URI": "s3://winter-garden"}, "switches": []}
+{"request": "Delete s3://winter-garden/old.csv using AWS CLI", "tool": "aws", "kind": "clear", "command": "aws s3 rm", "values": {"S3URI": "s3://winter-garden/old.csv"}, "switches": []}
+{"request": "Use AWS to start EC2 instance i-0123456789abcdef0", "tool": "aws", "kind": "clear", "command": "aws ec2 start-instances", "values": {"INSTANCE_IDS": "i-0123456789abcdef0"}, "switches": []}
+{"request": "Stop EC2 instance i-0abcdef1234567890 with AWS", "tool": "aws", "kind": "clear", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0abcdef1234567890"}, "switches": []}
+{"request": "List AWS Lambda functions in us-west-2", "tool": "aws", "kind": "clear", "command": "aws lambda list-functions", "values": {"REGION": "us-west-2"}, "switches": []}
+{"request": "Get my AWS caller identity as JSON", "tool": "aws", "kind": "clear", "command": "aws sts get-caller-identity", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "List AWS IAM users with the audit profile", "tool": "aws", "kind": "clear", "command": "aws iam list-users", "values": {"PROFILE": "audit"}, "switches": []}
+{"request": "Show AWS EC2 instances in eu-west-1 as a table", "tool": "aws", "kind": "clear", "command": "aws ec2 describe-instances", "values": {"REGION": "eu-west-1", "OUTPUT": "table"}, "switches": []}
+{"request": "List AWS DynamoDB tables using profile shop", "tool": "aws", "kind": "clear", "command": "aws dynamodb list-tables", "values": {"PROFILE": "shop"}, "switches": []}
+{"request": "Get the AWS bucket list as JSON using s3api", "tool": "aws", "kind": "clear", "command": "aws s3api list-buckets", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "How do I make an S3 bucket with AWS CLI?", "tool": "aws", "kind": "missing", "command": "aws s3 mb", "values": {"S3URI": "<s3uri>"}, "switches": []}
+{"request": "How do I stop one EC2 instance with AWS?", "tool": "aws", "kind": "missing", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "<instance-ids>"}, "switches": []}
+{"request": "How can I check AWS identity for a particular profile?", "tool": "aws", "kind": "missing", "command": "aws sts get-caller-identity", "values": {"PROFILE": "<profile>"}, "switches": []}
+{"request": "List the buckets", "tool": "aws", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Fix my AWS permissions", "tool": "aws", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Create an AWS bucket and email me its name", "tool": "aws", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List AWS IAM users then start an EC2 instance", "tool": "aws", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "What projects can I see in gcloud?", "tool": "gcloud", "kind": "clear", "command": "gcloud projects list", "values": {}, "switches": []}
+{"request": "Show the active gcloud configuration settings", "tool": "gcloud", "kind": "clear", "command": "gcloud config list", "values": {}, "switches": []}
+{"request": "Which accounts are logged into gcloud?", "tool": "gcloud", "kind": "clear", "command": "gcloud auth list", "values": {}, "switches": []}
+{"request": "Get my current gcloud project ID", "tool": "gcloud", "kind": "clear", "command": "gcloud config get", "values": {"SECTION_PROPERTY": "project"}, "switches": []}
+{"request": "Set my gcloud project to blue-lake", "tool": "gcloud", "kind": "clear", "command": "gcloud config set", "values": {"SECTION_PROPERTY": "project", "VALUE": "blue-lake"}, "switches": []}
+{"request": "List gcloud configurations", "tool": "gcloud", "kind": "clear", "command": "gcloud config configurations list", "values": {}, "switches": []}
+{"request": "Activate the work configuration in gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud config configurations activate", "values": {"CONFIGURATION_NAME": "work"}, "switches": []}
+{"request": "Describe gcloud configuration home", "tool": "gcloud", "kind": "clear", "command": "gcloud config configurations describe", "values": {"CONFIGURATION_NAME": "home"}, "switches": []}
+{"request": "Show project details for red-boat with gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud projects describe", "values": {"PROJECT_ID_OR_NUMBER": "red-boat"}, "switches": []}
+{"request": "Get the IAM policy for project red-boat in gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud projects get-iam-policy", "values": {"PROJECT_ID_OR_NUMBER": "red-boat"}, "switches": []}
+{"request": "List buckets using gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud storage buckets list", "values": {}, "switches": [], "accepted": [{"command": "gcloud storage ls", "values": {}, "switches": []}]}
+{"request": "List what's in gs://daily-mail/ with gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud storage ls", "values": {"PATH_VALUE": "gs://daily-mail/"}, "switches": []}
+{"request": "Inspect bucket gs://daily-mail using gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud storage buckets describe", "values": {"URL": "gs://daily-mail"}, "switches": []}
+{"request": "Create bucket gs://green-forest with gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud storage buckets create", "values": {"URL": "gs://green-forest"}, "switches": []}
+{"request": "Delete gs://green-forest/a.txt using gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud storage rm", "values": {"URL": "gs://green-forest/a.txt"}, "switches": []}
+{"request": "Show my gcloud projects as JSON", "tool": "gcloud", "kind": "clear", "command": "gcloud projects list", "values": {"FORMAT": "json"}, "switches": []}
+{"request": "Set the default compute zone to us-central1-a with gcloud", "tool": "gcloud", "kind": "clear", "command": "gcloud config set", "values": {"SECTION_PROPERTY": "compute/zone", "VALUE": "us-central1-a"}, "switches": []}
+{"request": "Remove my gcloud default project setting", "tool": "gcloud", "kind": "clear", "command": "gcloud config unset", "values": {"SECTION_PROPERTY": "project"}, "switches": []}
+{"request": "How do I describe a project with gcloud?", "tool": "gcloud", "kind": "missing", "command": "gcloud projects describe", "values": {"PROJECT_ID_OR_NUMBER": "<project-id-or-number>"}, "switches": []}
+{"request": "How can I activate another gcloud configuration?", "tool": "gcloud", "kind": "missing", "command": "gcloud config configurations activate", "values": {"CONFIGURATION_NAME": "<configuration-name>"}, "switches": []}
+{"request": "How do I create a bucket using gcloud?", "tool": "gcloud", "kind": "missing", "command": "gcloud storage buckets create", "values": {"URL": "<url>"}, "switches": []}
+{"request": "Which buckets do I have access to?", "tool": "gcloud", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Clean up my gcloud settings", "tool": "gcloud", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "List my gcloud projects and compress the output into a zip archive", "tool": "gcloud", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Create a gcloud project then set it as my default", "tool": "gcloud", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List my BigQuery datasets with bq", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {}, "switches": [], "accepted": [{"command": "bq ls", "values": {}, "switches": ["datasets"]}]}
+{"request": "Show tables in dataset sales with bq", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {"IDENTIFIER": "sales"}, "switches": []}
+{"request": "Inspect BigQuery table sales.orders using bq", "tool": "bq", "kind": "clear", "command": "bq show", "values": {"IDENTIFIER": "sales.orders"}, "switches": []}
+{"request": "Show dataset details for garden in bq", "tool": "bq", "kind": "clear", "command": "bq show", "values": {"IDENTIFIER": "garden"}, "switches": [], "accepted": [{"command": "bq show", "values": {"IDENTIFIER": "garden"}, "switches": ["dataset"]}]}
+{"request": "Preview the first 5 rows of sales.orders with bq", "tool": "bq", "kind": "clear", "command": "bq head", "values": {"TABLE": "sales.orders", "MAX_ROWS": "5"}, "switches": []}
+{"request": "List my BigQuery jobs using bq", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {}, "switches": ["jobs"]}
+{"request": "Create a BigQuery dataset named tickets with bq", "tool": "bq", "kind": "clear", "command": "bq mk", "values": {"IDENTIFIER": "tickets"}, "switches": ["dataset"], "accepted": [{"command": "bq mk", "values": {"IDENTIFIER": "tickets"}, "switches": []}]}
+{"request": "Copy BigQuery table sales.orders to sales.backup with bq", "tool": "bq", "kind": "clear", "command": "bq cp", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_TABLE": "sales.backup"}, "switches": []}
+{"request": "Delete the BigQuery table sales.old using bq", "tool": "bq", "kind": "clear", "command": "bq rm", "values": {"IDENTIFIER": "sales.old"}, "switches": ["table"], "accepted": [{"command": "bq rm", "values": {"IDENTIFIER": "sales.old"}, "switches": []}]}
+{"request": "List up to 12 tables in garden using bq", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {"IDENTIFIER": "garden", "MAX_RESULTS": "12"}, "switches": []}
+{"request": "Show metadata for BigQuery job job_123 using bq", "tool": "bq", "kind": "clear", "command": "bq show", "values": {"IDENTIFIER": "job_123"}, "switches": ["job"]}
+{"request": "Which bq version do I have?", "tool": "bq", "kind": "clear", "command": "bq version", "values": {}, "switches": []}
+{"request": "Show the schema of sales.orders with bq", "tool": "bq", "kind": "clear", "command": "bq show", "values": {"IDENTIFIER": "sales.orders"}, "switches": ["schema"]}
+{"request": "List BigQuery datasets for project blue-sky using bq", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {"PROJECT_ID": "blue-sky"}, "switches": [], "accepted": [{"command": "bq ls", "values": {"PROJECT_ID": "blue-sky"}, "switches": ["datasets"]}]}
+{"request": "Use bq to preview just the city column from sales.clients", "tool": "bq", "kind": "clear", "command": "bq head", "values": {"TABLE": "sales.clients", "SELECTED_FIELDS": "city"}, "switches": []}
+{"request": "Run SELECT 42 with bq", "tool": "bq", "kind": "clear", "command": "bq query", "values": {"SQL_QUERY": "SELECT 42"}, "switches": [], "accepted": [{"command": "bq query", "values": {"SQL_QUERY": "SELECT 42;"}, "switches": []}]}
+{"request": "Remove the empty BigQuery dataset attic with bq", "tool": "bq", "kind": "clear", "command": "bq rm", "values": {"IDENTIFIER": "attic"}, "switches": ["dataset"]}
+{"request": "Use bq to list tables in the archive dataset", "tool": "bq", "kind": "clear", "command": "bq ls", "values": {"IDENTIFIER": "archive"}, "switches": []}
+{"request": "How do I preview a BigQuery table with bq?", "tool": "bq", "kind": "missing", "command": "bq head", "values": {"TABLE": "<table>"}, "switches": []}
+{"request": "How can I list tables in a particular dataset with bq?", "tool": "bq", "kind": "missing", "command": "bq ls", "values": {"IDENTIFIER": "<identifier>"}, "switches": []}
+{"request": "How do I look up a job by ID using bq?", "tool": "bq", "kind": "missing", "command": "bq show", "values": {"IDENTIFIER": "<identifier>"}, "switches": ["job"]}
+{"request": "Which tables are in the database?", "tool": "bq", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Make my BigQuery dataset better", "tool": "bq", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "List datasets using bq and email the list to me", "tool": "bq", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Copy a BigQuery table and then delete its source with bq", "tool": "bq", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List Kafka topics on lake:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "lake:9092"}, "switches": ["list"]}
+{"request": "Describe Kafka topic orders on lake:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"TOPIC": "orders", "BOOTSTRAP_SERVER": "lake:9092"}, "switches": ["describe"]}
+{"request": "Show Kafka consumer groups on east:9092", "tool": "kafka", "kind": "clear", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "east:9092"}, "switches": ["list"]}
+{"request": "Check lag for Kafka group shop on east:9092", "tool": "kafka", "kind": "clear", "command": "kafka-consumer-groups.sh", "values": {"GROUP": "shop", "BOOTSTRAP_SERVER": "east:9092"}, "switches": ["describe"], "accepted": [{"command": "kafka-consumer-groups.sh", "values": {"GROUP": "shop", "BOOTSTRAP_SERVER": "east:9092"}, "switches": ["describe", "offsets"]}]}
+{"request": "Read Kafka topic mail on desk:9092 from the beginning", "tool": "kafka", "kind": "clear", "command": "kafka-console-consumer.sh", "values": {"TOPIC": "mail", "BOOTSTRAP_SERVER": "desk:9092"}, "switches": ["from-beginning"]}
+{"request": "Produce to Kafka topic alerts on desk:9092 from the console", "tool": "kafka", "kind": "clear", "command": "kafka-console-producer.sh", "values": {"TOPIC": "alerts", "BOOTSTRAP_SERVER": "desk:9092"}, "switches": []}
+{"request": "Create Kafka topic rain on sky:9092 with 3 partitions and replication factor 2", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"TOPIC": "rain", "PARTITIONS": "3", "REPLICATION_FACTOR": "2", "BOOTSTRAP_SERVER": "sky:9092"}, "switches": ["create"]}
+{"request": "Delete Kafka topic winter on sky:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"TOPIC": "winter", "BOOTSTRAP_SERVER": "sky:9092"}, "switches": ["delete"]}
+{"request": "List noninternal Kafka topics at red:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "red:9092"}, "switches": ["list", "exclude-internal"]}
+{"request": "Show under-replicated Kafka partitions on red:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "red:9092"}, "switches": ["describe", "under-replicated-partitions"]}
+{"request": "Read 5 new messages from Kafka topic bus at west:9092", "tool": "kafka", "kind": "clear", "command": "kafka-console-consumer.sh", "values": {"TOPIC": "bus", "MAX_MESSAGES": "5", "BOOTSTRAP_SERVER": "west:9092"}, "switches": []}
+{"request": "Consume Kafka topic news as group radio on west:9092", "tool": "kafka", "kind": "clear", "command": "kafka-console-consumer.sh", "values": {"GROUP": "radio", "TOPIC": "news", "BOOTSTRAP_SERVER": "west:9092"}, "switches": []}
+{"request": "Show members of Kafka group radio at west:9092", "tool": "kafka", "kind": "clear", "command": "kafka-consumer-groups.sh", "values": {"GROUP": "radio", "BOOTSTRAP_SERVER": "west:9092"}, "switches": ["describe", "members"]}
+{"request": "Delete Kafka consumer group old on blue:9092", "tool": "kafka", "kind": "clear", "command": "kafka-consumer-groups.sh", "values": {"GROUP": "old", "BOOTSTRAP_SERVER": "blue:9092"}, "switches": ["delete"]}
+{"request": "Increase Kafka topic park to 8 partitions on blue:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"TOPIC": "park", "PARTITIONS": "8", "BOOTSTRAP_SERVER": "blue:9092"}, "switches": ["alter"]}
+{"request": "List Kafka topics at cloud:9092 using client.properties for authentication", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"COMMAND_CONFIG": "client.properties", "BOOTSTRAP_SERVER": "cloud:9092"}, "switches": ["list"]}
+{"request": "Show earliest offsets for Kafka topic bell on cloud:9092", "tool": "kafka", "kind": "clear", "command": "kafka-get-offsets.sh", "values": {"TOPIC": "bell", "TIME": "earliest", "BOOTSTRAP_SERVER": "cloud:9092"}, "switches": [], "accepted": [{"command": "kafka-get-offsets.sh", "values": {"TOPIC": "bell", "TIME": "-2", "BOOTSTRAP_SERVER": "cloud:9092"}, "switches": []}]}
+{"request": "Describe all topics on Kafka broker local:9092", "tool": "kafka", "kind": "clear", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "local:9092"}, "switches": ["describe"]}
+{"request": "How do I list Kafka topics?", "tool": "kafka", "kind": "missing", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": ["list"]}
+{"request": "Describe Kafka consumer group sales", "tool": "kafka", "kind": "missing", "command": "kafka-consumer-groups.sh", "values": {"GROUP": "sales", "BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": ["describe"]}
+{"request": "How can I produce to Kafka topic logs?", "tool": "kafka", "kind": "missing", "command": "kafka-console-producer.sh", "values": {"TOPIC": "logs", "BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": []}
+{"request": "Fix Kafka on my machine", "tool": "kafka", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Do something about my Kafka consumer group", "tool": "kafka", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "List Kafka topics and start a console producer", "tool": "kafka", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Delete a Kafka topic then recreate it with the same name", "tool": "kafka", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Submit report.py to Spark", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "report.py"}, "switches": []}
+{"request": "Use spark-submit to run jobs.jar with main class org.demo.Main", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "jobs.jar", "CLASS": "org.demo.Main"}, "switches": []}
+{"request": "Run clean.py on Spark with all local cores", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "clean.py", "MASTER": "local[*]"}, "switches": []}
+{"request": "Submit sales.py to Spark on YARN", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "sales.py", "MASTER": "yarn"}, "switches": []}
+{"request": "Check my spark-submit version", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "Give the Spark driver 4g of memory for train.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "train.py", "DRIVER_MEMORY": "4g"}, "switches": []}
+{"request": "Submit parse.py with 2g per Spark executor", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "parse.py", "EXECUTOR_MEMORY": "2g"}, "switches": []}
+{"request": "Run count.py on Spark using two local threads", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "count.py", "MASTER": "local[2]"}, "switches": []}
+{"request": "Name my Spark job morning when submitting daily.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "daily.py", "NAME": "morning"}, "switches": []}
+{"request": "Ship utils.zip as Python dependencies for Spark job load.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "load.py", "PY_FILES": "utils.zip"}, "switches": []}
+{"request": "Add jdbc.jar to the classpath for Spark job read.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "read.py", "JARS": "jdbc.jar"}, "switches": []}
+{"request": "Distribute rates.csv with my Spark job fees.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "fees.py", "FILES": "rates.csv"}, "switches": []}
+{"request": "Use spark-submit with settings.conf as the properties file for audit.py", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "audit.py", "PROPERTIES_FILE": "settings.conf"}, "switches": []}
+{"request": "Submit ingest.py to Spark on YARN in cluster mode", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "ingest.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "Run forest.py on Spark with spark.sql.shuffle.partitions set to 12", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "forest.py", "CONF": "spark.sql.shuffle.partitions=12"}, "switches": []}
+{"request": "Submit stream.py to Spark master spark://head:7077", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "stream.py", "MASTER": "spark://head:7077"}, "switches": []}
+{"request": "Use verbose output when submitting debug.py to Spark", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "debug.py"}, "switches": ["verbose"]}
+{"request": "Submit jobs.py on YARN using the Spark queue batch", "tool": "spark", "kind": "clear", "command": "spark-submit", "values": {"APPLICATION": "jobs.py", "MASTER": "yarn", "QUEUE": "batch"}, "switches": []}
+{"request": "How can I submit a Python application to Spark?", "tool": "spark", "kind": "missing", "command": "spark-submit", "values": {"APPLICATION": "<application>"}, "switches": []}
+{"request": "How do I specify a main class for Spark application app.jar?", "tool": "spark", "kind": "missing", "command": "spark-submit", "values": {"APPLICATION": "app.jar", "CLASS": "<class>"}, "switches": []}
+{"request": "Submit daily.py with a custom Spark driver memory size", "tool": "spark", "kind": "missing", "command": "spark-submit", "values": {"APPLICATION": "daily.py", "DRIVER_MEMORY": "<driver-memory>"}, "switches": []}
+{"request": "Sort out Spark", "tool": "spark", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Make my Spark jobs cheaper", "tool": "spark", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Compile my Scala project then submit the jar to Spark", "tool": "spark", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Submit a Spark job and email its logs to me", "tool": "spark", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List my Argo workflows", "tool": "argo", "kind": "clear", "command": "argo list", "values": {}, "switches": []}
+{"request": "Which Argo workflows are running?", "tool": "argo", "kind": "clear", "command": "argo list", "values": {}, "switches": ["running"], "accepted": [{"command": "argo list", "values": {"STATUS": "Running"}, "switches": []}]}
+{"request": "Show Argo workflow garden", "tool": "argo", "kind": "clear", "command": "argo get", "values": {"WORKFLOW": "garden"}, "switches": []}
+{"request": "Submit flow.yaml to Argo Workflows", "tool": "argo", "kind": "clear", "command": "argo submit", "values": {"FILE": "flow.yaml"}, "switches": []}
+{"request": "Get the logs for Argo workflow harvest", "tool": "argo", "kind": "clear", "command": "argo logs", "values": {"WORKFLOW": "harvest"}, "switches": []}
+{"request": "Follow Argo workflow harvest logs", "tool": "argo", "kind": "clear", "command": "argo logs", "values": {"WORKFLOW": "harvest"}, "switches": ["follow"]}
+{"request": "Watch Argo workflow sunrise", "tool": "argo", "kind": "clear", "command": "argo watch", "values": {"WORKFLOW": "sunrise"}, "switches": []}
+{"request": "Retry Argo workflow report", "tool": "argo", "kind": "clear", "command": "argo retry", "values": {"WORKFLOW": "report"}, "switches": []}
+{"request": "Resubmit the Argo workflow report as a new run", "tool": "argo", "kind": "clear", "command": "argo resubmit", "values": {"WORKFLOW": "report"}, "switches": []}
+{"request": "Suspend Argo workflow lake", "tool": "argo", "kind": "clear", "command": "argo suspend", "values": {"WORKFLOW": "lake"}, "switches": []}
+{"request": "Resume the suspended Argo workflow lake", "tool": "argo", "kind": "clear", "command": "argo resume", "values": {"WORKFLOW": "lake"}, "switches": []}
+{"request": "Gracefully stop Argo workflow train", "tool": "argo", "kind": "clear", "command": "argo stop", "values": {"WORKFLOW": "train"}, "switches": []}
+{"request": "Immediately terminate Argo workflow train without exit handlers", "tool": "argo", "kind": "clear", "command": "argo terminate", "values": {"WORKFLOW": "train"}, "switches": []}
+{"request": "Delete Argo workflow stale", "tool": "argo", "kind": "clear", "command": "argo delete", "values": {"WORKFLOW": "stale"}, "switches": []}
+{"request": "Show workflows across all namespaces with Argo", "tool": "argo", "kind": "clear", "command": "argo list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "List Argo workflow templates in namespace lab", "tool": "argo", "kind": "clear", "command": "argo template list", "values": {"NAMESPACE": "lab"}, "switches": []}
+{"request": "Show Argo cron workflows", "tool": "argo", "kind": "clear", "command": "argo cron list", "values": {}, "switches": []}
+{"request": "Submit demo.yaml to Argo and wait until it finishes", "tool": "argo", "kind": "clear", "command": "argo submit", "values": {"FILE": "demo.yaml"}, "switches": ["wait"]}
+{"request": "How do I inspect a particular Argo workflow?", "tool": "argo", "kind": "missing", "command": "argo get", "values": {"WORKFLOW": "<workflow>"}, "switches": []}
+{"request": "How do I follow the logs for an Argo workflow?", "tool": "argo", "kind": "missing", "command": "argo logs", "values": {"WORKFLOW": "<workflow>"}, "switches": ["follow"]}
+{"request": "How can I suspend an Argo cron workflow?", "tool": "argo", "kind": "missing", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "<cron-workflow>"}, "switches": []}
+{"request": "Take care of my Argo workflows", "tool": "argo", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Change the Argo schedule", "tool": "argo", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Delete an Argo workflow and submit a different manifest", "tool": "argo", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List Argo workflows then restart the Kubernetes controller", "tool": "argo", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Connect to the shop database with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"DBNAME": "shop"}, "switches": [], "accepted": [{"command": "psql", "values": {"DBNAME_VALUE": "shop"}, "switches": []}]}
+{"request": "List PostgreSQL databases with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {}, "switches": ["list"], "accepted": [{"command": "psql", "values": {"COMMAND": "\\l"}, "switches": []}, {"command": "psql", "values": {"COMMAND": "\\list"}, "switches": []}]}
+{"request": "Run setup.sql through psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"FILE": "setup.sql"}, "switches": []}
+{"request": "Use psql to list tables in the current search path", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\dt"}, "switches": []}
+{"request": "Describe the orders table with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\d orders"}, "switches": []}
+{"request": "Show schemas in psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\dn"}, "switches": []}
+{"request": "Display roles using psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\du"}, "switches": [], "accepted": [{"command": "psql", "values": {"COMMAND": "\\dg"}, "switches": []}]}
+{"request": "Which psql version is installed?", "tool": "psql", "kind": "clear", "command": "psql", "values": {}, "switches": ["version"]}
+{"request": "Connect with psql to inventory as reader", "tool": "psql", "kind": "clear", "command": "psql", "values": {"DBNAME": "inventory", "USERNAME": "reader"}, "switches": [], "accepted": [{"command": "psql", "values": {"DBNAME_VALUE": "inventory", "USERNAME_VALUE": "reader"}, "switches": []}, {"command": "psql", "values": {"DBNAME": "inventory", "USERNAME_VALUE": "reader"}, "switches": []}]}
+{"request": "Run patch.sql against garden with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"FILE": "patch.sql", "DBNAME": "garden"}, "switches": [], "accepted": [{"command": "psql", "values": {"FILE": "patch.sql", "DBNAME_VALUE": "garden"}, "switches": []}]}
+{"request": "Open psql without loading startup files", "tool": "psql", "kind": "clear", "command": "psql", "values": {}, "switches": ["no-psqlrc"]}
+{"request": "Use psql to connect to host db.local on port 5433", "tool": "psql", "kind": "clear", "command": "psql", "values": {"HOST_VALUE": "db.local", "PORT": "5433"}, "switches": []}
+{"request": "Execute SELECT 1 with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "SELECT 1"}, "switches": [], "accepted": [{"command": "psql", "values": {"COMMAND": "SELECT 1;"}, "switches": []}]}
+{"request": "Use psql to count all rows in tickets", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "SELECT COUNT(*) FROM tickets;"}, "switches": [], "accepted": [{"command": "psql", "values": {"COMMAND": "SELECT COUNT(*) FROM tickets"}, "switches": []}, {"command": "psql", "values": {"COMMAND": "select count(*) from tickets;"}, "switches": []}, {"command": "psql", "values": {"COMMAND": "SELECT count(*) FROM tickets;"}, "switches": []}]}
+{"request": "Run audit.sql as one transaction with psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"FILE": "audit.sql"}, "switches": ["single-transaction"]}
+{"request": "List views via psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\dv"}, "switches": []}
+{"request": "Show psql connection info", "tool": "psql", "kind": "clear", "command": "psql", "values": {"COMMAND": "\\conninfo"}, "switches": []}
+{"request": "Run export.sql with CSV output using psql", "tool": "psql", "kind": "clear", "command": "psql", "values": {"FILE": "export.sql"}, "switches": ["csv"]}
+{"request": "How can I run a SQL file using psql?", "tool": "psql", "kind": "missing", "command": "psql", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "How do I specify a server host in psql?", "tool": "psql", "kind": "missing", "command": "psql", "values": {"HOST_VALUE": "<host>"}, "switches": []}
+{"request": "How do I connect to a particular database with psql?", "tool": "psql", "kind": "missing", "command": "psql", "values": {"DBNAME": "<dbname>"}, "switches": [], "accepted": [{"command": "psql", "values": {"DBNAME_VALUE": "<dbname>"}, "switches": []}]}
+{"request": "Show the tables in my database", "tool": "psql", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Fix my psql connection", "tool": "psql", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Run a file with psql and commit that file to git", "tool": "psql", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List databases in psql then compress the listing with gzip", "tool": "psql", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Open the orders database with mysql", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"DATABASE": "orders"}, "switches": [], "accepted": [{"command": "mysql", "values": {"DATABASE_VALUE": "orders"}, "switches": []}]}
+{"request": "Show databases using mysql", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"EXECUTE": "SHOW DATABASES;"}, "switches": [], "accepted": [{"command": "mysql", "values": {"EXECUTE": "SHOW DATABASES"}, "switches": []}, {"command": "mysql", "values": {"EXECUTE": "show databases;"}, "switches": []}]}
+{"request": "List tables in shop using mysql", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "SHOW TABLES;"}, "switches": [], "accepted": [{"command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "SHOW TABLES"}, "switches": []}, {"command": "mysql", "values": {"DATABASE_VALUE": "shop", "EXECUTE": "SHOW TABLES;"}, "switches": []}, {"command": "mysql", "values": {"EXECUTE": "SHOW TABLES FROM shop;"}, "switches": []}]}
+{"request": "Connect to mysql as guest", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"USER_VALUE": "guest"}, "switches": []}
+{"request": "Connect to mysql on db.example.org port 3307", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"HOST_VALUE": "db.example.org", "PORT": "3307"}, "switches": []}
+{"request": "Show the mysql client version", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {}, "switches": ["version"]}
+{"request": "Open mysql as admin and prompt for a password", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"USER_VALUE": "admin"}, "switches": ["password"]}
+{"request": "Use mysql to run SELECT 42", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"EXECUTE": "SELECT 42"}, "switches": [], "accepted": [{"command": "mysql", "values": {"EXECUTE": "SELECT 42;"}, "switches": []}]}
+{"request": "Describe table books with mysql", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"EXECUTE": "DESCRIBE books;"}, "switches": [], "accepted": [{"command": "mysql", "values": {"EXECUTE": "DESC books;"}, "switches": []}, {"command": "mysql", "values": {"EXECUTE": "DESCRIBE books"}, "switches": []}, {"command": "mysql", "values": {"EXECUTE": "SHOW COLUMNS FROM books;"}, "switches": []}]}
+{"request": "Dump the entire garden database with mysqldump", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {"DATABASE": "garden"}, "switches": []}
+{"request": "Back up just the orders table from shop with mysqldump", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders"}, "switches": []}
+{"request": "Dump only the schema of payroll with mysqldump", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {"DATABASE": "payroll"}, "switches": ["no-data"]}
+{"request": "Dump all databases with mysqldump", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {}, "switches": ["all-databases"]}
+{"request": "Save a mysqldump of school to school.sql", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {"DATABASE": "school", "RESULT_FILE": "school.sql"}, "switches": []}
+{"request": "Use a single transaction for a mysqldump of store", "tool": "mysql", "kind": "clear", "command": "mysqldump", "values": {"DATABASE": "store"}, "switches": ["single-transaction"]}
+{"request": "Connect to mysql using socket /tmp/mysql.sock", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {"SOCKET": "/tmp/mysql.sock"}, "switches": []}
+{"request": "Open the mysql client with safe updates enabled", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {}, "switches": ["safe-updates"], "accepted": [{"command": "mysql", "values": {}, "switches": ["i-am-a-dummy"]}]}
+{"request": "Open mysql in batch mode", "tool": "mysql", "kind": "clear", "command": "mysql", "values": {}, "switches": ["batch"]}
+{"request": "How do I dump one database with mysqldump?", "tool": "mysql", "kind": "missing", "command": "mysqldump", "values": {"DATABASE": "<database>"}, "switches": []}
+{"request": "How do I connect to a remote host with mysql?", "tool": "mysql", "kind": "missing", "command": "mysql", "values": {"HOST_VALUE": "<host>"}, "switches": []}
+{"request": "How do I run one SQL statement through mysql?", "tool": "mysql", "kind": "missing", "command": "mysql", "values": {"EXECUTE": "<execute>"}, "switches": []}
+{"request": "Back up my database", "tool": "mysql", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Tidy up mysql", "tool": "mysql", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Dump the shop database and upload the dump to S3", "tool": "mysql", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Create a mysql database and add its name to my shell profile", "tool": "mysql", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Open notes.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "notes.db"}, "switches": []}
+{"request": "List the tables in shop.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".tables"}, "switches": []}
+{"request": "Show the full schema of school.db using sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "school.db", "SQL": ".schema"}, "switches": []}
+{"request": "Show the schema for students in school.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "school.db", "SQL": ".schema students"}, "switches": []}
+{"request": "Open archive.db read only in sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "archive.db"}, "switches": ["readonly"]}
+{"request": "What version of sqlite3 do I have?", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {}, "switches": ["version"]}
+{"request": "Create an in-memory sqlite3 session", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": ":memory:"}, "switches": [], "accepted": [{"command": "sqlite3", "values": {}, "switches": []}]}
+{"request": "Use sqlite3 to run SELECT 1 on test.db", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "test.db", "SQL": "SELECT 1"}, "switches": [], "accepted": [{"command": "sqlite3", "values": {"FILENAME": "test.db", "SQL": "SELECT 1;"}, "switches": []}]}
+{"request": "Dump shop.db as SQL to stdout with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".dump"}, "switches": []}
+{"request": "Back up notes.db to copy.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "notes.db", "SQL": ".backup copy.db"}, "switches": []}
+{"request": "Run the SQLite integrity check on mail.db using sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "mail.db", "SQL": "PRAGMA integrity_check;"}, "switches": [], "accepted": [{"command": "sqlite3", "values": {"FILENAME": "mail.db", "SQL": "PRAGMA integrity_check"}, "switches": []}, {"command": "sqlite3", "values": {"FILENAME": "mail.db", "SQL": "pragma integrity_check;"}, "switches": []}]}
+{"request": "Show indexes on sales in shop.db using sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".indexes sales"}, "switches": []}
+{"request": "Open people.db with CSV output in sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "people.db"}, "switches": ["csv"]}
+{"request": "Use sqlite3 with column output and headers on ledger.db", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "ledger.db"}, "switches": ["column", "header"]}
+{"request": "Read fixes.sql into local.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "local.db", "SQL": ".read fixes.sql"}, "switches": []}
+{"request": "Use sqlite3 to vacuum cache.db", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "cache.db", "SQL": "VACUUM;"}, "switches": [], "accepted": [{"command": "sqlite3", "values": {"FILENAME": "cache.db", "SQL": "VACUUM"}, "switches": []}, {"command": "sqlite3", "values": {"FILENAME": "cache.db", "SQL": "vacuum;"}, "switches": []}]}
+{"request": "Dump only table fruit from farm.db with sqlite3", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "farm.db", "SQL": ".dump fruit"}, "switches": []}
+{"request": "Open city.db in sqlite3 with JSON output", "tool": "sqlite3", "kind": "clear", "command": "sqlite3", "values": {"FILENAME": "city.db"}, "switches": ["json"]}
+{"request": "How do I open a file read only in sqlite3?", "tool": "sqlite3", "kind": "missing", "command": "sqlite3", "values": {"FILENAME": "<filename>"}, "switches": ["readonly"]}
+{"request": "How do I list tables in a sqlite3 database file?", "tool": "sqlite3", "kind": "missing", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": ".tables"}, "switches": []}
+{"request": "How do I open a specific database file with sqlite3?", "tool": "sqlite3", "kind": "missing", "command": "sqlite3", "values": {"FILENAME": "<filename>"}, "switches": []}
+{"request": "Show my database schema", "tool": "sqlite3", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Fix the issue in sqlite3", "tool": "sqlite3", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Dump a sqlite3 database then upload it with curl", "tool": "sqlite3", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Back up my sqlite3 file and zip the backup", "tool": "sqlite3", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Open warehouse.duckdb with DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "warehouse.duckdb"}, "switches": []}
+{"request": "Start DuckDB in memory", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": [], "accepted": [{"command": "duckdb", "values": {"FILENAME": ":memory:"}, "switches": []}]}
+{"request": "Open sales.db read only using DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "sales.db"}, "switches": ["readonly"]}
+{"request": "What DuckDB version is installed?", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": ["version"]}
+{"request": "List the tables in lake.db with DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "lake.db", "SQL": ".tables"}, "switches": [], "accepted": [{"command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": ".tables"}, "switches": []}, {"command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "SHOW TABLES;"}, "switches": []}, {"command": "duckdb", "values": {"FILENAME": "lake.db", "SQL": "SHOW TABLES;"}, "switches": []}]}
+{"request": "Show DuckDB's schema for table rain in sky.db", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "sky.db", "SQL": ".schema rain"}, "switches": [], "accepted": [{"command": "duckdb", "values": {"FILENAME": "sky.db", "COMMAND": ".schema rain"}, "switches": []}, {"command": "duckdb", "values": {"FILENAME": "sky.db", "COMMAND": "DESCRIBE rain;"}, "switches": []}, {"command": "duckdb", "values": {"FILENAME": "sky.db", "SQL": "DESCRIBE rain;"}, "switches": []}]}
+{"request": "Run SELECT 7 in DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"COMMAND": "SELECT 7"}, "switches": [], "accepted": [{"command": "duckdb", "values": {"COMMAND": "SELECT 7;"}, "switches": []}, {"command": "duckdb", "values": {"FILENAME": ":memory:", "SQL": "SELECT 7;"}, "switches": []}]}
+{"request": "Run SELECT 1 in DuckDB with JSON output", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"COMMAND": "SELECT 1"}, "switches": ["json"], "accepted": [{"command": "duckdb", "values": {"COMMAND": "SELECT 1;"}, "switches": ["json"]}]}
+{"request": "Read build.sql into store.db using DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "store.db", "SQL": ".read build.sql"}, "switches": [], "accepted": [{"command": "duckdb", "values": {"FILENAME": "store.db", "COMMAND": ".read build.sql"}, "switches": []}]}
+{"request": "Launch DuckDB with CSV output and headers", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": ["csv", "header"]}
+{"request": "Start DuckDB with markdown output", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": ["markdown"]}
+{"request": "Use DuckDB in batch mode on sales.db", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "sales.db"}, "switches": ["batch"]}
+{"request": "Dump garden.db to standard output as SQL with DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "garden.db", "SQL": ".dump"}, "switches": [], "accepted": [{"command": "duckdb", "values": {"FILENAME": "garden.db", "COMMAND": ".dump"}, "switches": []}]}
+{"request": "Start DuckDB with config.sql as its init file", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"INIT": "config.sql"}, "switches": []}
+{"request": "Open DuckDB in safe mode", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": ["safe"]}
+{"request": "Start DuckDB with the UI", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {}, "switches": ["ui"]}
+{"request": "Open demo.db with DuckDB in line mode", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"FILENAME": "demo.db"}, "switches": ["line"]}
+{"request": "Display nulls as missing in DuckDB", "tool": "duckdb", "kind": "clear", "command": "duckdb", "values": {"NULLVALUE": "missing"}, "switches": []}
+{"request": "How do I open a persistent database in DuckDB?", "tool": "duckdb", "kind": "missing", "command": "duckdb", "values": {"FILENAME": "<filename>"}, "switches": []}
+{"request": "How do I supply a startup file to DuckDB?", "tool": "duckdb", "kind": "missing", "command": "duckdb", "values": {"INIT": "<init>"}, "switches": []}
+{"request": "How do I pass a SQL statement to DuckDB and exit?", "tool": "duckdb", "kind": "missing", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
+{"request": "Open my database", "tool": "duckdb", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Make DuckDB faster", "tool": "duckdb", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Download a dataset with curl then open it in DuckDB", "tool": "duckdb", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List DuckDB tables and email the output", "tool": "duckdb", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Connect to Trino at https://sql.example.org:8443", "tool": "trino", "kind": "clear", "command": "trino", "values": {"SERVER": "https://sql.example.org:8443"}, "switches": []}
+{"request": "Show Trino catalogs", "tool": "trino", "kind": "clear", "command": "trino", "values": {"EXECUTE": "SHOW CATALOGS"}, "switches": [], "accepted": [{"command": "trino", "values": {"EXECUTE": "SHOW CATALOGS;"}, "switches": []}, {"command": "trino", "values": {"EXECUTE": "show catalogs;"}, "switches": []}]}
+{"request": "List schemas in the Trino catalog hive", "tool": "trino", "kind": "clear", "command": "trino", "values": {"EXECUTE": "SHOW SCHEMAS FROM hive;"}, "switches": [], "accepted": [{"command": "trino", "values": {"EXECUTE": "SHOW SCHEMAS FROM hive"}, "switches": []}, {"command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "SHOW SCHEMAS;"}, "switches": []}, {"command": "trino", "values": {"EXECUTE": "SHOW SCHEMAS IN hive;"}, "switches": []}]}
+{"request": "Start Trino in catalog lake and schema public", "tool": "trino", "kind": "clear", "command": "trino", "values": {"CATALOG": "lake", "SCHEMA": "public"}, "switches": []}
+{"request": "Run report.sql with Trino", "tool": "trino", "kind": "clear", "command": "trino", "values": {"FILE": "report.sql"}, "switches": []}
+{"request": "Run SELECT 1 through Trino", "tool": "trino", "kind": "clear", "command": "trino", "values": {"EXECUTE": "SELECT 1"}, "switches": [], "accepted": [{"command": "trino", "values": {"EXECUTE": "SELECT 1;"}, "switches": []}]}
+{"request": "Connect to Trino as alice", "tool": "trino", "kind": "clear", "command": "trino", "values": {"USER_VALUE": "alice"}, "switches": []}
+{"request": "Show the Trino CLI version", "tool": "trino", "kind": "clear", "command": "trino", "values": {}, "switches": ["version"]}
+{"request": "Run export.sql in Trino with CSV output including headers", "tool": "trino", "kind": "clear", "command": "trino", "values": {"FILE": "export.sql", "OUTPUT_FORMAT": "CSV_HEADER"}, "switches": []}
+{"request": "Launch Trino using catalog iceberg", "tool": "trino", "kind": "clear", "command": "trino", "values": {"CATALOG": "iceberg"}, "switches": []}
+{"request": "Use the Trino schema finance for totals.sql", "tool": "trino", "kind": "clear", "command": "trino", "values": {"SCHEMA": "finance", "FILE": "totals.sql"}, "switches": []}
+{"request": "Run SELECT current_date with Trino", "tool": "trino", "kind": "clear", "command": "trino", "values": {"EXECUTE": "SELECT current_date"}, "switches": [], "accepted": [{"command": "trino", "values": {"EXECUTE": "SELECT current_date;"}, "switches": []}]}
+{"request": "Run check.sql on Trino server localhost:8080", "tool": "trino", "kind": "clear", "command": "trino", "values": {"SERVER": "localhost:8080", "FILE": "check.sql"}, "switches": []}
+{"request": "Start Trino with debug logging", "tool": "trino", "kind": "clear", "command": "trino", "values": {}, "switches": ["debug"]}
+{"request": "Prompt for a password when connecting to Trino as sam", "tool": "trino", "kind": "clear", "command": "trino", "values": {"USER_VALUE": "sam"}, "switches": ["password"]}
+{"request": "Run queries.sql through Trino and continue after errors", "tool": "trino", "kind": "clear", "command": "trino", "values": {"FILE": "queries.sql"}, "switches": ["ignore-errors"]}
+{"request": "Set the Trino session time zone to UTC", "tool": "trino", "kind": "clear", "command": "trino", "values": {"TIMEZONE": "UTC"}, "switches": []}
+{"request": "Run daily.sql with Trino catalog hive and schema raw", "tool": "trino", "kind": "clear", "command": "trino", "values": {"FILE": "daily.sql", "CATALOG": "hive", "SCHEMA": "raw"}, "switches": []}
+{"request": "How do I run a file with Trino?", "tool": "trino", "kind": "missing", "command": "trino", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "How do I specify the server in Trino?", "tool": "trino", "kind": "missing", "command": "trino", "values": {"SERVER": "<server>"}, "switches": []}
+{"request": "How can I set my Trino catalog?", "tool": "trino", "kind": "missing", "command": "trino", "values": {"CATALOG": "<catalog>"}, "switches": []}
+{"request": "What catalogs are in my database?", "tool": "trino", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Fix my Trino sessions", "tool": "trino", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Run a Trino query then post its results to Slack", "tool": "trino", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Install Trino and run my SQL file with it", "tool": "trino", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Show broker and topic metadata with kcat on lake:9092", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"BROKERS": "lake:9092"}, "switches": ["L"]}
+{"request": "Read from topic orders on east:9092 with kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "east:9092"}, "switches": ["C"]}
+{"request": "Produce to topic news from stdin with kcat on east:9092", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "news", "BROKERS": "east:9092"}, "switches": ["P"]}
+{"request": "Consume 5 messages from garden on sky:9092 with kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "garden", "BROKERS": "sky:9092", "CNT": "5"}, "switches": ["C"]}
+{"request": "Use kcat to read mail from the beginning on desk:9092", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "mail", "BROKERS": "desk:9092", "OFFSET": "beginning"}, "switches": ["C"]}
+{"request": "Get JSON metadata from red:9092 with kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"BROKERS": "red:9092"}, "switches": ["L", "J"]}
+{"request": "Show metadata just for topic bus on red:9092 using kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "bus", "BROKERS": "red:9092"}, "switches": ["L"]}
+{"request": "Read partition 2 of weather at sky:9092 using kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "sky:9092", "PARTITION": "2"}, "switches": ["C"]}
+{"request": "Produce to partition 0 of bell on hill:9092 using kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "bell", "BROKERS": "hill:9092", "PARTITION": "0"}, "switches": ["P"]}
+{"request": "Get the kcat version", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {}, "switches": ["V"]}
+{"request": "Read events on west:9092 in JSON envelopes with kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "events", "BROKERS": "west:9092"}, "switches": ["C", "J"]}
+{"request": "Use kcat to consume logs on cloud:9092 and exit at the end", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "logs", "BROKERS": "cloud:9092"}, "switches": ["C", "e"]}
+{"request": "Send messages with key blue to color on west:9092 using kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"K": "blue", "TOPIC": "color", "BROKERS": "west:9092"}, "switches": ["P"]}
+{"request": "Read only new messages from rain on wind:9092 with kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "rain", "OFFSET": "end", "BROKERS": "wind:9092"}, "switches": ["C"]}
+{"request": "Use kcat to read partition 1 of dogs from offset 40 at pets:9092", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "dogs", "PARTITION": "1", "OFFSET": "40", "BROKERS": "pets:9092"}, "switches": ["C"]}
+{"request": "Fetch kcat metadata for hub:9092 with settings from client.conf", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"BROKERS": "hub:9092", "CONFIG_FILE": "client.conf"}, "switches": ["L"]}
+{"request": "Produce to audit on day:9092 with kcat using gzip compression", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "audit", "BROKERS": "day:9092", "SNAPPY_GZIP_LZ4": "gzip"}, "switches": ["P"]}
+{"request": "Read one message from topic queue at local:9092 using kcat", "tool": "kcat", "kind": "clear", "command": "kcat", "values": {"TOPIC": "queue", "BROKERS": "local:9092", "CNT": "1"}, "switches": ["C"]}
+{"request": "How can I get cluster metadata with kcat?", "tool": "kcat", "kind": "missing", "command": "kcat", "values": {"BROKERS": "<brokers>"}, "switches": ["L"]}
+{"request": "How can I consume from topic shop with kcat?", "tool": "kcat", "kind": "missing", "command": "kcat", "values": {"TOPIC": "shop", "BROKERS": "<brokers>"}, "switches": ["C"]}
+{"request": "How do I produce to a topic on red:9092 with kcat?", "tool": "kcat", "kind": "missing", "command": "kcat", "values": {"TOPIC": "<topic>", "BROKERS": "red:9092"}, "switches": ["P"]}
+{"request": "Fix my kcat setup", "tool": "kcat", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Handle the messages with kcat", "tool": "kcat", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Consume records with kcat and insert them into PostgreSQL", "tool": "kcat", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Read a message with kcat and email it", "tool": "kcat", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List column names and numbers in orders.csv with csvcut", "tool": "csvkit", "kind": "clear", "command": "csvcut", "values": {"FILE": "orders.csv"}, "switches": ["names"]}
+{"request": "Keep just city and price in sales.csv using csvkit", "tool": "csvkit", "kind": "clear", "command": "csvcut", "values": {"FILE": "sales.csv", "COLUMNS_VALUE": "city,price"}, "switches": []}
+{"request": "Remove the notes column from shop.csv with csvcut", "tool": "csvkit", "kind": "clear", "command": "csvcut", "values": {"FILE": "shop.csv", "NOT_COLUMNS": "notes"}, "switches": []}
+{"request": "Display teams.csv as a readable table using csvkit", "tool": "csvkit", "kind": "clear", "command": "csvlook", "values": {"FILE": "teams.csv"}, "switches": []}
+{"request": "Show column statistics for rain.csv with csvkit", "tool": "csvkit", "kind": "clear", "command": "csvstat", "values": {"FILE": "rain.csv"}, "switches": []}
+{"request": "Sort cities.csv by population using csvsort", "tool": "csvkit", "kind": "clear", "command": "csvsort", "values": {"FILE": "cities.csv", "COLUMNS_VALUE": "population"}, "switches": []}
+{"request": "Sort scores.csv by points highest first with csvkit", "tool": "csvkit", "kind": "clear", "command": "csvsort", "values": {"FILE": "scores.csv", "COLUMNS_VALUE": "points"}, "switches": ["reverse"]}
+{"request": "Convert people.csv to JSON using csvkit", "tool": "csvkit", "kind": "clear", "command": "csvjson", "values": {"FILE": "people.csv"}, "switches": []}
+{"request": "Turn book.xlsx into CSV using csvkit", "tool": "csvkit", "kind": "clear", "command": "in2csv", "values": {"FILE": "book.xlsx"}, "switches": []}
+{"request": "Extract the March sheet of year.xlsx with in2csv", "tool": "csvkit", "kind": "clear", "command": "in2csv", "values": {"FILE": "year.xlsx", "SHEET": "March"}, "switches": []}
+{"request": "List sheet names in year.xlsx with in2csv", "tool": "csvkit", "kind": "clear", "command": "in2csv", "values": {"FILE": "year.xlsx"}, "switches": ["names"]}
+{"request": "Use csvgrep to keep rows where name contains Ann in guest.csv", "tool": "csvkit", "kind": "clear", "command": "csvgrep", "values": {"FILE": "guest.csv", "COLUMNS_VALUE": "name", "MATCH": "Ann"}, "switches": []}
+{"request": "Use csvgrep on log.csv to find codes starting with A in column code", "tool": "csvkit", "kind": "clear", "command": "csvgrep", "values": {"FILE": "log.csv", "COLUMNS_VALUE": "code", "REGEX": "^A"}, "switches": []}
+{"request": "Format input.csv with tab separators using csvkit", "tool": "csvkit", "kind": "clear", "command": "csvformat", "values": {"FILE": "input.csv"}, "switches": ["out-tabs"]}
+{"request": "Convert data.tsv from tabs to commas with csvformat", "tool": "csvkit", "kind": "clear", "command": "csvformat", "values": {"FILE": "data.tsv"}, "switches": ["tabs"]}
+{"request": "Preview at most 8 rows of sales.csv with csvlook", "tool": "csvkit", "kind": "clear", "command": "csvlook", "values": {"FILE": "sales.csv", "MAX_ROWS": "8"}, "switches": []}
+{"request": "Convert pets.csv to JSON indented by 2 spaces with csvjson", "tool": "csvkit", "kind": "clear", "command": "csvjson", "values": {"FILE": "pets.csv", "INDENT": "2"}, "switches": []}
+{"request": "Use csvcut to select the first column of names.csv", "tool": "csvkit", "kind": "clear", "command": "csvcut", "values": {"FILE": "names.csv", "COLUMNS_VALUE": "1"}, "switches": []}
+{"request": "How can I inspect a CSV file using csvlook?", "tool": "csvkit", "kind": "missing", "command": "csvlook", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "How do I convert a CSV file to JSON using csvkit?", "tool": "csvkit", "kind": "missing", "command": "csvjson", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "How do I sort orders.csv by a chosen column using csvsort?", "tool": "csvkit", "kind": "missing", "command": "csvsort", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "<columns>"}, "switches": []}
+{"request": "Fix my csvkit data", "tool": "csvkit", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Process the spreadsheet with csvkit", "tool": "csvkit", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Convert a CSV to JSON with csvkit then upload it to S3", "tool": "csvkit", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Sort a CSV with csvkit and gzip the result", "tool": "csvkit", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "List Meltano environments", "tool": "meltano", "kind": "clear", "command": "meltano environment list", "values": {}, "switches": []}
+{"request": "Show the jobs in my Meltano project", "tool": "meltano", "kind": "clear", "command": "meltano job list", "values": {}, "switches": []}
+{"request": "List my Meltano schedules", "tool": "meltano", "kind": "clear", "command": "meltano schedule list", "values": {}, "switches": []}
+{"request": "Install all plugins in my Meltano project", "tool": "meltano", "kind": "clear", "command": "meltano install", "values": {}, "switches": []}
+{"request": "Test the Meltano configuration for tap-gitlab", "tool": "meltano", "kind": "clear", "command": "meltano config test", "values": {"PLUGIN_NAME": "tap-gitlab"}, "switches": []}
+{"request": "List available settings for tap-github in Meltano", "tool": "meltano", "kind": "clear", "command": "meltano config list", "values": {"PLUGIN_NAME": "tap-github"}, "switches": []}
+{"request": "Print the configuration for target-jsonl with Meltano", "tool": "meltano", "kind": "clear", "command": "meltano config print", "values": {"PLUGIN_NAME": "target-jsonl"}, "switches": []}
+{"request": "Create a Meltano environment called garden", "tool": "meltano", "kind": "clear", "command": "meltano environment add", "values": {"NAME": "garden"}, "switches": []}
+{"request": "Remove the Meltano environment sandbox", "tool": "meltano", "kind": "clear", "command": "meltano environment remove", "values": {"NAME": "sandbox"}, "switches": []}
+{"request": "Run the Meltano schedule nightly now", "tool": "meltano", "kind": "clear", "command": "meltano schedule run", "values": {"NAME": "nightly"}, "switches": []}
+{"request": "Delete the Meltano schedule weekend", "tool": "meltano", "kind": "clear", "command": "meltano schedule remove", "values": {"NAME": "weekend"}, "switches": []}
+{"request": "Remove job sunset from Meltano", "tool": "meltano", "kind": "clear", "command": "meltano job remove", "values": {"JOB_NAME": "sunset"}, "switches": []}
+{"request": "List Meltano state IDs", "tool": "meltano", "kind": "clear", "command": "meltano state list", "values": {}, "switches": []}
+{"request": "Get Meltano state for the ID sync", "tool": "meltano", "kind": "clear", "command": "meltano state get", "values": {"STATE_ID": "sync"}, "switches": []}
+{"request": "Copy Meltano state from east to west", "tool": "meltano", "kind": "clear", "command": "meltano state copy", "values": {"SRC_STATE_ID": "east", "DST_STATE_ID": "west"}, "switches": []}
+{"request": "Run my Meltano job morning", "tool": "meltano", "kind": "clear", "command": "meltano run", "values": {"BLOCKS": "morning"}, "switches": []}
+{"request": "Dry run the Meltano job daily", "tool": "meltano", "kind": "clear", "command": "meltano run", "values": {"BLOCKS": "daily"}, "switches": ["dry-run"]}
+{"request": "List Meltano schedules in the production environment", "tool": "meltano", "kind": "clear", "command": "meltano schedule list", "values": {"ENVIRONMENT": "production"}, "switches": []}
+{"request": "How can I create a named Meltano environment?", "tool": "meltano", "kind": "missing", "command": "meltano environment add", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "How do I run a particular Meltano schedule?", "tool": "meltano", "kind": "missing", "command": "meltano schedule run", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "How do I test a plugin's configuration with Meltano?", "tool": "meltano", "kind": "missing", "command": "meltano config test", "values": {"PLUGIN_NAME": "<plugin-name>"}, "switches": []}
+{"request": "Sort out my Meltano state", "tool": "meltano", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Change my Meltano schedule", "tool": "meltano", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "List Meltano jobs then push my project to git", "tool": "meltano", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Run a Meltano schedule and email its logs", "tool": "meltano", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Start the Dagster development server", "tool": "dagster", "kind": "clear", "command": "dagster dev", "values": {}, "switches": []}
+{"request": "List Dagster jobs", "tool": "dagster", "kind": "clear", "command": "dagster job list", "values": {}, "switches": []}
+{"request": "Show recent Dagster runs", "tool": "dagster", "kind": "clear", "command": "dagster run list", "values": {}, "switches": []}
+{"request": "List assets using Dagster", "tool": "dagster", "kind": "clear", "command": "dagster asset list", "values": {}, "switches": []}
+{"request": "Validate Dagster definitions", "tool": "dagster", "kind": "clear", "command": "dagster definitions validate", "values": {}, "switches": []}
+{"request": "Show my Dagster instance information", "tool": "dagster", "kind": "clear", "command": "dagster instance info", "values": {}, "switches": []}
+{"request": "What version of Dagster is installed?", "tool": "dagster", "kind": "clear", "command": "dagster", "values": {}, "switches": ["version"]}
+{"request": "Start Dagster dev on port 4000", "tool": "dagster", "kind": "clear", "command": "dagster dev", "values": {"PORT": "4000"}, "switches": []}
+{"request": "Show the last 5 Dagster runs", "tool": "dagster", "kind": "clear", "command": "dagster run list", "values": {"LIMIT": "5"}, "switches": []}
+{"request": "List running Dagster schedules", "tool": "dagster", "kind": "clear", "command": "dagster schedule list", "values": {}, "switches": ["running"]}
+{"request": "Show stopped sensors in Dagster", "tool": "dagster", "kind": "clear", "command": "dagster sensor list", "values": {}, "switches": ["stopped"]}
+{"request": "Start the Dagster schedule morning", "tool": "dagster", "kind": "clear", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "morning"}, "switches": []}
+{"request": "Stop the Dagster schedule weekly", "tool": "dagster", "kind": "clear", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "weekly"}, "switches": []}
+{"request": "Materialize the orders asset in Dagster", "tool": "dagster", "kind": "clear", "command": "dagster asset materialize", "values": {"SELECT": "orders"}, "switches": []}
+{"request": "Execute the Dagster job harvest locally", "tool": "dagster", "kind": "clear", "command": "dagster job execute", "values": {"JOB": "harvest"}, "switches": []}
+{"request": "Create a project in orchard with create-dagster", "tool": "dagster", "kind": "clear", "command": "create-dagster project", "values": {"PATH_VALUE": "orchard"}, "switches": []}
+{"request": "Make a workspace at team using create-dagster", "tool": "dagster", "kind": "clear", "command": "create-dagster workspace", "values": {"PATH_VALUE": "team"}, "switches": []}
+{"request": "Show available Dagster example projects", "tool": "dagster", "kind": "clear", "command": "dagster project list-examples", "values": {}, "switches": []}
+{"request": "How can I delete one Dagster run by ID?", "tool": "dagster", "kind": "missing", "command": "dagster run delete", "values": {"RUN_ID": "<run-id>"}, "switches": []}
+{"request": "How do I stop a specific Dagster schedule?", "tool": "dagster", "kind": "missing", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "<schedule-name>"}, "switches": []}
+{"request": "How can I create a project at a path with create-dagster?", "tool": "dagster", "kind": "missing", "command": "create-dagster project", "values": {"PATH_VALUE": "<path>"}, "switches": []}
+{"request": "Fix my Dagster assets", "tool": "dagster", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "Do something about Dagster runs", "tool": "dagster", "kind": "unclear", "command": null, "values": {}, "switches": []}
+{"request": "List Dagster jobs and send them to Slack", "tool": "dagster", "kind": "impossible", "command": null, "values": {}, "switches": []}
+{"request": "Create a Dagster project then commit it to git", "tool": "dagster", "kind": "impossible", "command": null, "values": {}, "switches": []}

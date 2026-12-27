@@ -1,0 +1,48 @@
+binaries: [aws]
+help: "{} help"
+only:
+  [aws athena, aws configure, aws dynamodb, aws emr, aws emr-serverless, aws glue, aws kafka, aws kinesis, aws lambda,
+   aws logs, aws mwaa, aws redshift-data, aws s3, aws s3api, aws secretsmanager, aws sso, aws stepfunctions, aws sts,
+   # of these two only what a data engineer looks up
+   aws ec2 describe-instances, aws ec2 describe-instance-status, aws ec2 describe-security-groups,
+   aws ec2 describe-subnets, aws ec2 describe-vpcs, aws ec2 start-instances, aws ec2 stop-instances,
+   aws ec2 reboot-instances, aws ec2 terminate-instances, aws iam get-policy, aws iam get-role, aws iam get-user,
+   aws iam list-attached-role-policies, aws iam list-policies, aws iam list-roles, aws iam list-users]
+options: # both can be given several times
+  INCLUDE: {repeats: true}
+  EXCLUDE: {repeats: true}
+commands: # its completion data calls every argument optional
+  aws s3 cp: &copy
+    options: {PATHS: {needed: true, help: "The source and then the destination, a local path or s3://bucket/key"}}
+  aws s3 mv: *copy
+  aws s3 sync:
+    options: {PATHS: {needed: true, help: "The source and then the destination, a local folder or s3://bucket/prefix"}}
+  aws s3 ls:
+    options: {PATHS: {needed: false, help: "The s3://bucket/prefix to list; without it, all buckets"}}
+  aws s3 rm:
+    options: {S3URI: {needed: true, help: "What to delete, s3://bucket/key"}}
+  aws s3 mb:
+    options: {S3URI: {needed: true, help: "The bucket to create, s3://bucket"}}
+  aws s3 rb:
+    options: {S3URI: {needed: true, help: "The bucket to delete, s3://bucket"}}
+  aws s3 presign:
+    options: {S3URI: {needed: true, help: "The object, s3://bucket/key"}}
+  aws configure get:
+    options: {VARNAME: {needed: true, help: "The setting, such as region"}}
+  aws configure set:
+    options: {VARNAME: {needed: true, help: "The setting, such as region"}, VALUE: {needed: true, help: Its value}}
+  aws s3 website:
+    options: {S3URI: {needed: true, help: "The bucket, s3://bucket"}}
+  aws logs tail:
+    options: {GROUP_NAME: {needed: true, help: The log group}}
+  aws lambda invoke:
+    options: {OUTFILE: {help: The file to write the response to}}
+  aws s3api get-object:
+    options: {OUTFILE: {help: The file to write the object to}}
+  aws s3api select-object-content:
+    options: {OUTFILE: {needed: true, help: The file to write the result to}}
+  # only their help mentions something deleted
+  aws glue list-registries: {destructive: false}
+  aws glue list-schemas: {destructive: false}
+  aws lambda list-functions-by-code-signing-config: {destructive: false}
+  aws secretsmanager list-secrets: {destructive: false}

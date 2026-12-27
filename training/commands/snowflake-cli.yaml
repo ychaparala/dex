@@ -1,0 +1,7 @@
+left_out:
+  snow ws version: its subcommands are hidden
+commands:
+  snow object create:
+    apart: [[if-not-exists, replace]]
+  snow spcs image-repository create:
+    apart: [[if-not-exists, replace]]

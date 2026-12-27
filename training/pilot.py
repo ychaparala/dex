@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The pilot's answer format, and its examples as a training file.
 
-    python pilot.py TABLES train.jsonl  # check pilot/*.jsonl, write what finetune.py reads
+    python pilot.py TABLES train.jsonl  # check pilot/*.jsonl, write train*.jsonl for finetune.py
 
 An answer is one line: ``rpk topic consume TOPIC=orders NUM=10 print-control-records``, or ``?``
-for an unclear request. TABLES is the folder with the command tables onboard.py generates.
+for a request that is unclear or that no single command can do. TABLES is the folder with
+the command tables onboard.py generates.
 """
 
 from __future__ import annotations
@@ -36,7 +37,33 @@ SAID = {
     "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
     "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|now|last",
 }  # fmt: skip
+# SQL's own words, which a request needn't have when an argument holds a query.
+QUERY = re.compile(r"(?:.*_)?(?:SQL|QUERY|QUERY_STRING|QUERIES|EXECUTE|COMMAND|INLINE)")
+STATEMENT = re.compile(
+    r"\s*(?:select|with|insert|update|delete|create|drop|alter|show|describe|explain|copy|merge"
+    r"|truncate|call|msck)\s",
+    re.I,
+)
+SQL = set(
+    re.findall(
+        r"\w+",
+        """
+        select from where group by order limit offset having as on in is not null and or like ilike
+        between distinct join left right inner outer full cross using union all case when then else
+        end with asc desc insert into values update set delete create replace drop alter add table
+        view schema database column if exists show tables schemas databases columns describe explain
+        analyze copy to truncate merge matched call msck repair partitions partition over count sum
+        avg min max round coalesce cast date interval current_date current_timestamp now true false
+        """,
+    )
+)
 SYNTAX = {"source", "config.materialized"}  # dbt's selection methods, which nobody needs to name
+
+
+def by_program(folder: Path, key: str = "entries") -> Row:
+    """Each file of a folder, under the first words of its commands: some hold several programs."""
+    files = [json.loads(p.read_text("utf-8")) for p in sorted(folder.glob("*.json"))]
+    return {command.split()[0]: file for file in files for command in file[key]}
 
 
 def write_answer(row: Row, tables: Row) -> str:
@@ -77,23 +104,24 @@ def read_answer(text: str, tables: Row) -> Row | None:
     return {"command": command, "values": single, "switches": switches}
 
 
-def unsaid(value: str, request: str) -> list[str]:
-    """The words of a value that the request doesn't have."""
+def unsaid(value: str, request: str, name: str = "") -> list[str]:
+    """The words of a value that the request doesn't have, besides SQL's own in a query."""
+    known = SYNTAX | (SQL if QUERY.fullmatch(name) and STATEMENT.match(value) else set())
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
     for word in re.findall(r"\w[\w.-]*", value):
         whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]
-        if word not in SYNTAX and not re.search("|".join(forms), text, re.I):
+        if word.lower() not in known and not re.search("|".join(forms), text, re.I):
             missing.append(word)
     return missing
 
 
-def problems(rows: list[Row], tables: Row) -> Iterator[str]:
+def problems(examples: list[Row], tables: Row) -> Iterator[str]:
     """What is wrong with each row that can't be trained on."""
     seen = set()
-    for row in rows:
+    for row in examples:
         request = row["request"]
         key = " ".join(re.findall(r"\w+|[^\w\s.,!?]", request.lower()))
         if key in seen:
@@ -107,9 +135,9 @@ def problems(rows: list[Row], tables: Row) -> Iterator[str]:
                 yield f"doesn't read back the same: {request}"
         except (KeyError, ValueError) as e:
             yield f"{e}: {request}"
-        for value in row["values"].values():
+        for name, value in row["values"].items():
             for v in [value] if isinstance(value, str) else value:
-                if not PLACEHOLDER.fullmatch(v) and (words := unsaid(v, request)):
+                if not PLACEHOLDER.fullmatch(v) and (words := unsaid(v, request, name)):
                     yield f"not in the request: {', '.join(words)}: {request}"
 
 
@@ -124,18 +152,22 @@ def chat(row: Row, tables: Row) -> Row:
     }
 
 
+def rows(part: str) -> list[Row]:
+    """The rows of one part, train or dev, from all its files."""
+    texts = [p.read_text("utf-8") for p in sorted(ROWS.glob(f"{part}*.jsonl"))]
+    return [json.loads(line) for text in texts for line in text.splitlines()]
+
+
 def main() -> None:
-    """Check both files together, then write the training rows."""
+    """Check both parts together, then write the training rows."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tables", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
-    tables = {p.stem: json.loads(p.read_text("utf-8")) for p in args.tables.glob("*.json")}
-    files = [(ROWS / f"{name}.jsonl").read_text("utf-8") for name in ("train", "dev")]
-    parts = [[json.loads(line) for line in text.splitlines()] for text in files]
-    if errors := [*problems([row for part in parts for row in part], tables)]:
+    tables, train = by_program(args.tables), rows("train")
+    if errors := [*problems(train + rows("dev"), tables)]:
         sys.exit("\n".join(errors))
-    lines = [json.dumps(chat(row, tables), ensure_ascii=False) + "\n" for row in parts[0]]
+    lines = [json.dumps(chat(row, tables), ensure_ascii=False) + "\n" for row in train]
     args.out.write_text("".join(lines), encoding="utf-8")
     print(f"{len(lines)} rows -> {args.out}")
 

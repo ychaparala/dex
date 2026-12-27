@@ -23,6 +23,10 @@ def test_score(
     ]
     tables["dbt"].update(commands={"dbt run": {"flags": flags}}, parser={})
     row = {"request": "run models", "command": "dbt run", "values": {}, "switches": []}
+    unclear = {"command": None}
+    assert quick.classify(unclear, "?", tables) == quick.EXACT
+    assert quick.classify(unclear, None, tables) == quick.REFUSED
+    assert quick.classify(unclear, "dbt run", tables) == quick.COMMAND
     answers = [
         row,
         "rpk topic list",

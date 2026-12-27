@@ -32,6 +32,7 @@ Every positional argument, flag with a value and switch is the same record (`rpk
 | `order` | the place of a positional |
 | `help`, `default` | the CLI's own words |
 | `destructive`, `early` | see below |
+| `raw`, `together` | it may start with a dash; its values follow one another after one flag or `--` |
 
 `null` means unknown. The table never turns a guess into a fact, and `generate`, `check` and `list` count what is
 unknown or assumed. The name of an argument is not evidence of its type. **Brackets are not evidence that an argument is optional**: rpk and helm put them around arguments they need.
@@ -39,10 +40,16 @@ They count only in argparse's usage line, which lists every flag.
 
 - The key of an entry is the CLI's own command path. `options` holds the flags that every command takes; a command that
   gives one of them another meaning has its own record. `early` ones go before the command word
-  (`docker --context x ps`).
+  (`docker --context x ps`), and a group's own flags after the group: `early: 2` in `docker compose --file x up`.
+- `flags_first` marks a command whose usage line shows its flags before its arguments. They are written there, because
+  `docker run nginx -d` would hand `-d` to the container. So are those of a CLI read from its help whose flags all have one
+  dash (terraform): Go's own flag parser stops at the first argument. What another program gets goes last, after `--`.
+- `same_as` marks an alias with a page of its own and names the command it stands for (`docker build`).
 - A value's name is in capitals and says what it is: a flag's long name (`NUM`, not `INT`), or the word in the usage
   line. `TOPICS` becomes `TOPIC` if another command calls it that. A name the shell uses, or that is taken, gets
   `_VALUE`. A switch is in lower case. A flag that works with and without a value gives one of each.
+- A switch that a usage line shows without brackets is `needed`, and `build_line` always writes it
+  (`terraform providers schema -json`).
 - `apart` lists what doesn't go together: `x` and `no-x`, and what the usage line or a flag's help says.
 - A command with subcommands has an entry only when it has a flag of its own.
 
@@ -51,9 +58,17 @@ They count only in argparse's usage line, which lists every flag.
 1. **The CLI's own parser**, asked without running a command. A Click or argparse CLI that `PARSERS` in `nl2sh.py` can
    load gives commands, types, choices, needed and repeats; a type without a name is learned from what its conversion
    returns. A Cobra CLI gives commands, flags, their types and which are needed, through its hidden completion command.
-   It says nothing about positionals.
+   It says nothing about positionals. For the AWS CLI and gcloud, `read` takes the file that they ship for their own
+   completion (`ac.index`, `gcloud_completions.py`) from a folder `completion/<name>` beside the CLI's `bin`. The first
+   has types, needs and positionals; the second only which flags take a value, and choices. No line can be tried on either.
 2. **The help**, for everything else: the usage line, the flag's value syntax, then explicit words such as
-   "(repeatable)" or "[required]".
+   "(repeatable)" or "[required]". Without a parser, a flag that a page only names, in its usage line or in a sentence
+   such as "-state and -backup are legacy options", has the facts of a page that lists it, and a `-plugin-dir` that shows
+   no value takes one.
+   Four other layouts are first rewritten to the usual one, by how they look and not by the tool's name: a manual page
+   (aws, gcloud), columns of options and descriptions (Kafka's scripts), `--[no]flag: text` (bq), and flags that show their
+   default (kubectl). A subcommand that only a usage line shows (`git stash push`) gets its flags from that line. What the
+   CLI prints on stderr is left out of a page, unless the help is there.
 3. **The corrections**, which win.
 
 Where the parser and the help disagree, the parser counts, and `check` prints what the help reader got wrong.
@@ -76,7 +91,8 @@ TOPIC=orders TOPIC_2=payments GROUP=etl NUM=10 && rpk topic consume "$TOPIC" "$T
 ```
 
 It sets the order, the quoting (dex's own `render.py`) and one variable for each repeated value. A needed value that is
-missing, or a positional before one that is given, becomes a `<placeholder>`. A name the command doesn't have, a value
+missing, or a positional before one that is given, becomes a `<placeholder>`; not before one that goes after `--`, nor
+when a part it is kept `apart` from is given. A name the command doesn't have, a value
 outside the choices or of the wrong type, two values where one is known to fit, and parts kept `apart` raise a
 `ValueError` that says so. When `needed` is unknown and no value is given, the line leaves it out without a word, so
 settle those that matter in the corrections. `check` builds its lines with the same function.
@@ -87,7 +103,13 @@ settle those that matter in the corrections. `check` builds its lines with the s
 optional:
 
 ```yaml
-help: all                    # words after --help that show all flags (curl)
+binaries: [box.sh, box-x.sh] # programs that make up one tool, when tools/<tool>.yaml doesn't say it
+help: "{} help"              # how to ask for a command's help; {} is its path. The default is "{} --help"
+list: help -a                # what lists the subcommands, when the main help shows only some (git)
+version: version --client    # what prints the version, when --version doesn't (kubectl)
+only: [box topic, box acl list] # the commands to read, with those below them, of a very large CLI (aws)
+values: [--packages]         # flags that take a value, though the help doesn't show it (spark-submit)
+switches: [--password]       # flags that can take a value, but shouldn't: it would stay in the shell's history
 left_out:
   rpk oxla: not released yet # a command or a group, and why
 options:                     # a record, on every command that has it
@@ -97,11 +119,13 @@ commands:
     purpose: ...             # when two commands sound alike
     destructive: false
     apart: [[GROUP, OFFSET]]
-    options:                 # of this command: help, destructive, needed, repeats
+    options:                 # of this command: help, type, destructive, needed, repeats, raw
       TOPIC: {repeats: true}
-  rpk topic list:
-    arguments:               # one the CLI takes but doesn't show: its place and help, and needed and repeats
-      TOPIC: {order: 1, help: Topics to list, repeats: true, needed: false}
+  rpk topic list:            # a usage line in place of its own, which can add arguments and flags it doesn't show
+    usage: "[TOPIC...] [flags]"
+    options: {TOPIC: {help: Topics to list, needed: false}}
+  terraform apply:
+    takes: {terraform plan: [TARGET]} # options its help only mentions, as another command has them
 ```
 
 `generate` fails on a correction that names something the CLI no longer has.
@@ -126,13 +150,19 @@ or `false` in the corrections settles one. A destructive command covers its part
   together. "Made-up value refused" is printed when its message names the value the check invented; any other refusal
   or timeout fails the check.
 - What dex.safety flags is marked.
-- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check says
-  that there is no independent source.
+- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check never
+  says "ok", but that only the CLI's own help was checked.
+- Without a parser, a flag that a page lists, or names in its usage line or in a line `read` couldn't parse, has to be in
+  the table, and every usage line has to be read in full. This finds what the reader lost. It can't find what the help
+  words badly (a switch that takes a value), or options it only refers to ("all options of plan"): read those yourself.
 
 For a Cobra CLI, every probe is `<cli> __completeNoDesc <line> --not-a-flag --`. Cobra parses the flags and complains
 about the made-up one, and never runs the command. The same line without `__completeNoDesc` is **not** safe: a flag can
 take the made-up one as its value, and some commands (`rpk container start`) accept unknown flags. Subcommands are
 listed through `help`, because a command's own completion can call a server.
+
+Docker finds its plugins (compose, buildx) in HOME. A folder `home` beside the CLI's `bin` is copied into the empty HOME
+that every CLI runs with. A group's own flags aren't tried before a subcommand, as in `docker compose --file x up`.
 
 The check can't see how many positionals a Cobra CLI needs or their types, what a flag that repeats does with several
 values, a needed flag that the CLI only checks when it runs, a flag that its author hid, or what a flag means. The lines

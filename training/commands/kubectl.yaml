@@ -1,0 +1,20 @@
+version: version --client
+left_out:
+  kubectl help: only prints help
+  kubectl options: only prints the options every command takes
+commands:
+  kubectl annotate: {options: {TYPE: {needed: true}, NAME: {repeats: true}}}
+  kubectl attach: {options: {CONTAINER: {needed: false}}}
+  kubectl create job: {apart: [[IMAGE, FROM]]}
+  kubectl delete: {options: {NAME: {repeats: true}}}
+  kubectl get:
+    apart: [[TYPE, FILENAME, KUSTOMIZE]] # a file says which, and the usage line doesn't show it
+    options: {NAME: {repeats: true}}
+  kubectl label: {options: {TYPE: {needed: true}, NAME: {repeats: true}}}
+  kubectl logs: {apart: [[POD, SELECTOR]]}
+  kubectl port-forward:
+    options: {LOCAL_PORT_REMOTE_PORT: {help: "The local port and the remote one, 8080:80, or one port for both"}}
+  kubectl wait:
+    options:
+      FOR: {needed: true, destructive: false}
+      RESOURCE_GROUP_RESOURCE_NAME: {help: "What to wait for, as TYPE/NAME"}
