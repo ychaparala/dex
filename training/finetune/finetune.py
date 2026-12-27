@@ -30,7 +30,7 @@ LORA: dict[str, Any] = {
 # training/pilot.py's format: no list, and the answer names a command table's entry and its parts.
 COMPACT = (
     "Turn the request into one command: its path, NAME=value for each value, then switches. "
-    "If it's unclear, answer ?"
+    "If it's unclear or one command can't do it, answer ?"
 )
 SYSTEMS = (*prompt.SYSTEMS.values(), COMPACT)
 SINGLE = (
