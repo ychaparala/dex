@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pilot's answer format, and its examples as a training file.
 
-    python pilot.py TABLES train.jsonl  # check pilot/*.jsonl, write its train*.jsonl for finetune.py
+    python pilot.py TABLES train.jsonl  # check pilot/*.jsonl, write train*.jsonl for finetune.py
 
 An answer is one line: ``rpk topic consume TOPIC=orders NUM=10 print-control-records``, or ``?``
 for a request that is unclear or that no single command can do. TABLES is the folder with
