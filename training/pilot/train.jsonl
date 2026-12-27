@@ -223,7 +223,7 @@
 {"request": "rpk what is User:alice allowed to do", "command": "rpk security acl list", "values": {"ALLOW_PRINCIPAL": "User:alice"}, "switches": []}
 {"request": "remove the redpanda kubernetes plugin and shadowed copies", "command": "rpk k8s uninstall", "values": {}, "switches": ["include-shadowed"]}
 {"request": "delete the etl-loader group w/ rpk", "command": "rpk group delete", "values": {"GROUP": "etl-loader"}, "switches": []}
-{"request": "list kafka topics incl. internal ones", "command": "rpk topic list", "values": {}, "switches": ["internal"]}
+{"request": "list kafka topics incl. internal ones", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": ["list"]}
 {"request": "set up a redpanda topic named gps-pings", "command": "rpk topic create", "values": {"TOPIC": "gps-pings"}, "switches": []}
 {"request": "rpk logdirs aggregated into topic", "command": "rpk cluster logdirs describe", "values": {"AGGREGATE_INTO": "topic"}, "switches": []}
 {"request": "is our redpanda deployment ready for production? run the checks", "command": "rpk check", "values": {}, "switches": []}
@@ -398,7 +398,6 @@
 {"request": "rpk undo a broker decommission", "command": "rpk cluster brokers recommission", "values": {"BROKER_ID": "<broker-id>"}, "switches": []}
 {"request": "i edited tariff_rates.csv, load it again with dbt, seed tariff_rates", "command": "dbt seed", "values": {"SELECT": "tariff_rates"}, "switches": []}
 {"request": "rpk check that this host meets redpanda's requirements", "command": "rpk redpanda check", "values": {}, "switches": []}
-{"request": "transfer kafka partition leadership", "command": "rpk cluster partitions transfer-leadership", "values": {"PARTITION": "<partition>"}, "switches": []}
 {"request": "dbt test dim_vendors after i built it", "command": "dbt test", "values": {"SELECT": "dim_vendors"}, "switches": []}
 {"request": "rpk users in json", "command": "rpk security user list", "values": {"FORMAT": "json"}, "switches": []}
 {"request": "rpk upgrade the check plugin", "command": "rpk check upgrade", "values": {}, "switches": []}
@@ -971,7 +970,7 @@
 {"request": "rpk cancel ongoing partition moves on node 3 without a prompt", "command": "rpk cluster partitions move-cancel", "values": {"NODE": "3"}, "switches": ["no-confirm"]}
 {"request": "dbt run", "command": "dbt run", "values": {}, "switches": []}
 {"request": "rpk move partition orders/0:1,2,3", "command": "rpk cluster partitions move", "values": {"PARTITION": "orders/0:1,2,3"}, "switches": []}
-{"request": "list kafka acls", "command": "rpk security acl list", "values": {}, "switches": []}
+{"request": "list kafka acls", "command": "kafka-acls.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": ["list"]}
 {"request": "rpk create sasl user with password Tr0ub4dor", "command": "rpk security user create", "values": {"USER_VALUE": "<user-value>", "PASSWORD": "Tr0ub4dor"}, "switches": []}
 {"request": "same as yesterday", "command": null, "values": {}, "switches": []}
 {"request": "rpk trim records older than @1700000000 from audit-log", "command": "rpk topic trim-prefix", "values": {"TOPIC": "audit-log", "OFFSET": "@1700000000"}, "switches": []}

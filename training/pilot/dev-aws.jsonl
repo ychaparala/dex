@@ -1,0 +1,44 @@
+{"request": "aws set the timeout of lambda loader to 60", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "loader", "TIMEOUT": "60"}, "switches": []}
+{"request": "aws list vpcs", "command": "aws ec2 describe-vpcs", "values": {}, "switches": []}
+{"request": "make ./conf the same as s3://conf and remove what isn't in the bucket", "command": "aws s3 sync", "values": {"PATHS": ["s3://conf", "./conf"]}, "switches": ["delete"]}
+{"request": "aws show the lambda function loader", "command": "aws lambda get-function", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "make a new bucket s3://demo", "command": "aws s3 mb", "values": {"S3URI": "s3://demo"}, "switches": []}
+{"request": "s3 sync s3://conf to conf and delete local files that aren't in the bucket", "command": "aws s3 sync", "values": {"PATHS": ["s3://conf", "conf"]}, "switches": ["delete"]}
+{"request": "which roles exist in iam", "command": "aws iam list-roles", "values": {}, "switches": []}
+{"request": "aws download version v7 of model.bin from the bucket ml to model.bin", "command": "aws s3api get-object", "values": {"OUTFILE": "model.bin", "BUCKET": "ml", "KEY": "model.bin", "VERSION_ID": "v7"}, "switches": []}
+{"request": "list s3://open-data without signing", "command": "aws s3 ls", "values": {"PATHS": "s3://open-data"}, "switches": ["no-sign-request"]}
+{"request": "aws which lambdas do i have", "command": "aws lambda list-functions", "values": {}, "switches": []}
+{"request": "aws make table the default output", "command": "aws configure set", "values": {"VARNAME": "output", "VALUE": "table"}, "switches": []}
+{"request": "aws emr serverless stop application app1", "command": "aws emr-serverless stop-application", "values": {"APPLICATION_ID": "app1"}, "switches": []}
+{"request": "glue crawl the raw zone with the crawler zone-raw", "command": "aws glue start-crawler", "values": {"NAME": "zone-raw"}, "switches": []}
+{"request": "aws what triggers lambda loader, event source mappings", "command": "aws lambda list-event-source-mappings", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "aws delete the secret old/key", "command": "aws secretsmanager delete-secret", "values": {"SECRET_ID": "old/key"}, "switches": []}
+{"request": "aws update lambda loader's code from bucket code key loader.zip", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "loader", "S3_BUCKET": "code", "S3_KEY": "loader.zip"}, "switches": []}
+{"request": "download s3://reports/june.csv here", "command": "aws s3 cp", "values": {"PATHS": ["s3://reports/june.csv", "."]}, "switches": []}
+{"request": "aws log in with sso", "command": "aws sso login", "values": {}, "switches": []}
+{"request": "aws s3 sync logs to s3://logs with storage class GLACIER", "command": "aws s3 sync", "values": {"PATHS": ["logs", "s3://logs"], "STORAGE_CLASS": "GLACIER"}, "switches": []}
+{"request": "upload summary.txt to s3://reports/ without printing anything", "command": "aws s3 cp", "values": {"PATHS": ["summary.txt", "s3://reports/"]}, "switches": ["quiet"]}
+{"request": "remove the item whose key is in key.json from orders in dynamodb", "command": "aws dynamodb delete-item", "values": {"TABLE_NAME": "orders", "KEY": "file://key.json"}, "switches": []}
+{"request": "aws s3 download everything in s3://lake/daily/ to ./daily", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/daily/", "./daily"]}, "switches": ["recursive"]}
+{"request": "aws log groups starting with /aws/lambda", "command": "aws logs describe-log-groups", "values": {"LOG_GROUP_NAME_PREFIX": "/aws/lambda"}, "switches": []}
+{"request": "aws s3 ls at the endpoint http://localhost:9000", "command": "aws s3 ls", "values": {"ENDPOINT_URL": "http://localhost:9000"}, "switches": []}
+{"request": "start clean-users with a timeout of 30 in glue", "command": "aws glue start-job-run", "values": {"JOB_NAME": "clean-users", "TIMEOUT": "30"}, "switches": []}
+{"request": "emr clusters", "command": "aws emr list-clusters", "values": {}, "switches": []}
+{"request": "redshift-data result of statement st-1", "command": "aws redshift-data get-statement-result", "values": {"ID": "st-1"}, "switches": []}
+{"request": "aws glue run job orders-etl", "command": "aws glue start-job-run", "values": {"JOB_NAME": "orders-etl"}, "switches": []}
+{"request": "aws delete the lambda old-loader", "command": "aws lambda delete-function", "values": {"FUNCTION_NAME": "old-loader"}, "switches": []}
+{"request": "lambda layers", "command": "aws lambda list-layers", "values": {}, "switches": []}
+{"request": "is there anything in s3://inbox/", "command": "aws s3 ls", "values": {"PATHS": "s3://inbox/"}, "switches": []}
+{"request": "aws run an athena query and show me the results", "command": null, "values": {}, "switches": []}
+{"request": "aws encryption settings of bucket vault", "command": "aws s3api get-bucket-encryption", "values": {"BUCKET": "vault"}, "switches": []}
+{"request": "aws delete the ec2 instance i-0def456 for good", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0def456"}, "switches": []}
+{"request": "files in the s3 bucket called public", "command": "aws s3 ls", "values": {"PATHS": "s3://public"}, "switches": []}
+{"request": "move the whole folder s3://in/may/ to s3://done/may/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/may/", "s3://done/may/"]}, "switches": ["recursive"]}
+{"request": "aws redshift-data cancel statement st-1", "command": "aws redshift-data cancel-statement", "values": {"ID": "st-1"}, "switches": []}
+{"request": "aws start instance i-0abc123 and ssh into it", "command": null, "values": {}, "switches": []}
+{"request": "delete everything under s3://lake/tmp/", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/tmp/"}, "switches": ["recursive"]}
+{"request": "which ec2 machines are running", "command": "aws ec2 describe-instances", "values": {"FILTERS": "Name=instance-state-name,Values=running"}, "switches": []}
+{"request": "aws sso login for the sso session corp", "command": "aws sso login", "values": {"SSO_SESSION": "corp"}, "switches": []}
+{"request": "aws glue tables in database sales", "command": "aws glue get-tables", "values": {"DATABASE_NAME": "sales"}, "switches": []}
+{"request": "upload model.pkl to s3://ml/models/", "command": "aws s3 cp", "values": {"PATHS": ["model.pkl", "s3://ml/models/"]}, "switches": []}
+{"request": "list my s3 buckets", "command": "aws s3 ls", "values": {}, "switches": []}

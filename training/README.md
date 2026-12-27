@@ -60,7 +60,7 @@ The rows to train on are in `train*.jsonl`, and those held back to watch trainin
 checks them all together and writes the training rows as `finetune.py` reads them. TABLES is the folder
 `onboard.py generate` writes to, with a table for every tool in the rows. A row is refused if its answer doesn't read
 back or build, if its request is there twice, or if a word of a value isn't in the request. `SAID` and `SYNTAX` list
-the only other wordings allowed, and `SQL` the words of a query that needn't be asked for; its tables, columns and
+the only other wordings allowed, and `SQL` the words of a query, and psql's and sqlite3's own commands, that needn't be asked for; its tables, columns and
 numbers must be. dbt's `+` and the like aren't checked. A
 request that names no tool and implies none, such as `list everything`, gets `?`. The rows were written by hand and
 never copied from an eval file or `quick.jsonl`.

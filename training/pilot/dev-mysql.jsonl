@@ -1,0 +1,20 @@
+{"request": "mysql bakery: select flavor, price from cakes where price < 20", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "select flavor, price from cakes where price < 20"}, "switches": []}
+{"request": "mysql show table status on bakery", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "show table status"}, "switches": []}
+{"request": "mysql host m2 user ops, select count(*) from trucks, db fleet", "command": "mysql", "values": {"DATABASE": "fleet", "EXECUTE": "select count(*) from trucks", "HOST_VALUE": "m2", "USER_VALUE": "ops"}, "switches": []}
+{"request": "mysql drop table stale_cakes on bakery", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "drop table stale_cakes"}, "switches": []}
+{"request": "mysql 8 rows of rivers from geo", "command": "mysql", "values": {"DATABASE": "geo", "EXECUTE": "select * from rivers limit 8"}, "switches": []}
+{"request": "mysql tables in geo", "command": "mysql", "values": {"DATABASE": "geo", "EXECUTE": "show tables"}, "switches": []}
+{"request": "mysql describe rivers in the db geo", "command": "mysql", "values": {"DATABASE": "geo", "EXECUTE": "describe rivers"}, "switches": []}
+{"request": "mysql songs where artist is Bowie, music database", "command": "mysql", "values": {"DATABASE": "music", "EXECUTE": "select * from songs where artist = 'Bowie'"}, "switches": []}
+{"request": "mysql run setup.sql on bakery", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "source setup.sql"}, "switches": []}
+{"request": "mysql as baker on oven.example.com, ask me the password", "command": "mysql", "values": {"HOST_VALUE": "oven.example.com", "USER_VALUE": "baker"}, "switches": ["password"]}
+{"request": "mysqldump bakery to bakery.sql", "command": "mysqldump", "values": {"DATABASE": "bakery", "RESULT_FILE": "bakery.sql"}, "switches": []}
+{"request": "mysqldump cakes and pies tables from bakery", "command": "mysqldump", "values": {"DATABASE": "bakery", "TABLES": ["cakes", "pies"]}, "switches": []}
+{"request": "mysqldump schema only for geo", "command": "mysqldump", "values": {"DATABASE": "geo"}, "switches": ["no-data"]}
+{"request": "mysqldump every database on m2", "command": "mysqldump", "values": {"HOST_VALUE": "m2"}, "switches": ["all-databases"]}
+{"request": "mysqldump geo without geo.tiles", "command": "mysqldump", "values": {"DATABASE": "geo", "IGNORE_TABLE": "geo.tiles"}, "switches": []}
+{"request": "mysqldump rivers of geo where length > 1000", "command": "mysqldump", "values": {"DATABASE": "geo", "TABLES": "rivers", "WHERE": "length > 1000"}, "switches": []}
+{"request": "mysqldump fleet, single transaction, triggers, to fleet.sql", "command": "mysqldump", "values": {"DATABASE": "fleet", "RESULT_FILE": "fleet.sql"}, "switches": ["single-transaction", "triggers"]}
+{"request": "mysql most popular cake at bakery", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "mysqldump bakery each hour", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump bakery and mail it", "command": null, "values": {}, "switches": []}

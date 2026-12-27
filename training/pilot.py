@@ -32,16 +32,26 @@ ft = nl2sh.finetune_module()
 
 # Words of a value that a request may say in another way.
 SAID = {
-    "1": "one|single", "2": "two|both", "10": "ten", "20": "twenty", "modified": "changed",
+    "1": "one|single|last|latest|most recent", "2": "two|both", "3": "three", "10": "ten",
+    "20": "twenty", "modified": "changed",
     "http_code": "code|status", "dev": "code|status", "null": "code|status",
     "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
+    "active": "still going", "HEAD": "last|latest|commits", "ago": "last|past",
+    "print.key=true": "keys?", "print.timestamp=true": "timestamps?",
+    "print.headers=true": "headers?",
+    "NEWLINE_DELIMITED_JSON": "newline delimited json",
+    "workflowtemplate": "workflow template", "cronwf": "cron workflow",
+    "committerdate": "commit date", "creatordate": "creator date",
     "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|now|last",
 }  # fmt: skip
-# SQL's own words, which a request needn't have when an argument holds a query.
-QUERY = re.compile(r"(?:.*_)?(?:SQL|QUERY|QUERY_STRING|QUERIES|EXECUTE|COMMAND|INLINE)")
+# SQL's own words and psql's and sqlite3's commands, which a request needn't have when an argument
+# holds a query.
+QUERY = re.compile(
+    r"(?:.*_)?(?:SQL|QUERY|QUERY_STRING|QUERIES|EXECUTE|COMMAND|INLINE|CMD|WHERE|(?:AFTER|BEFORE)_INSERT)"
+)
 STATEMENT = re.compile(
     r"\s*(?:select|with|insert|update|delete|create|drop|alter|show|describe|explain|copy|merge"
-    r"|truncate|call|msck)\s",
+    r"|truncate|call|msck|source|summarize|from|\\\w+|\.\w+)(?:\s|$)",
     re.I,
 )
 SQL = set(
@@ -54,10 +64,18 @@ SQL = set(
         view schema database column if exists show tables schemas databases columns describe explain
         analyze copy to truncate merge matched call msck repair partitions partition over count sum
         avg min max round coalesce cast date interval current_date current_timestamp now true false
+        catalogs summarize source read dump main users index indexes import backup functions explain
+        format triggers processlist d dt dn du l dv di df
         """,
     )
 )
-SYNTAX = {"source", "config.materialized"}  # dbt's selection methods, which nobody needs to name
+# Words a value's own notation needs, which nobody has to say: dbt's selection methods, then aws's
+# filters, files and structures, and the schemes of buckets.
+SYNTAX = {
+    "source", "config.materialized",
+    "Name", "Values", "instance-state-name", "vpc-id", "file", "fileb", "Database",
+    "OutputLocation", "s3", "gs",
+}  # fmt: skip
 
 
 def by_program(folder: Path, key: str = "entries") -> Row:
@@ -110,10 +128,10 @@ def unsaid(value: str, request: str, name: str = "") -> list[str]:
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
-    for word in re.findall(r"\w[\w.-]*", value):
+    for word in [value] if value in SAID else re.findall(r"\w[\w.-]*", value):
         whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]
-        if word.lower() not in known and not re.search("|".join(forms), text, re.I):
+        if not {word, word.lower()} & known and not re.search("|".join(forms), text, re.I):
             missing.append(word)
     return missing
 

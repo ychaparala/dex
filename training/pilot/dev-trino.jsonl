@@ -1,0 +1,13 @@
+{"request": "trino select flavor from hive.food.cakes where price < 20", "command": "trino", "values": {"EXECUTE": "select flavor from hive.food.cakes where price < 20"}, "switches": []}
+{"request": "trino select plate from trucks limit 4, catalog hive schema fleet", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "select plate from trucks limit 4", "SCHEMA": "fleet"}, "switches": []}
+{"request": "trino drop view hive.food.stale", "command": "trino", "values": {"EXECUTE": "drop view hive.food.stale"}, "switches": []}
+{"request": "trino 8 rows of hive.geo.rivers", "command": "trino", "values": {"EXECUTE": "select * from hive.geo.rivers limit 8"}, "switches": []}
+{"request": "trino list tables from hive.geo", "command": "trino", "values": {"EXECUTE": "show tables from hive.geo"}, "switches": []}
+{"request": "trino schemas in the catalog delta", "command": "trino", "values": {"EXECUTE": "show schemas from delta"}, "switches": []}
+{"request": "trino how many rows does hive.food.cakes have", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.food.cakes"}, "switches": []}
+{"request": "trino run setup.sql on oven:8080", "command": "trino", "values": {"FILE": "setup.sql", "SERVER": "oven:8080"}, "switches": []}
+{"request": "trino connect to oven:8443 as baker, password prompt", "command": "trino", "values": {"SERVER": "oven:8443", "USER_VALUE": "baker"}, "switches": ["password"]}
+{"request": "trino run cakes.sql, tsv output", "command": "trino", "values": {"FILE": "cakes.sql", "OUTPUT_FORMAT": "TSV"}, "switches": []}
+{"request": "trino open catalog delta, schema bronze", "command": "trino", "values": {"CATALOG": "delta", "SCHEMA": "bronze"}, "switches": []}
+{"request": "trino run cakes.sql with session query_priority=5", "command": "trino", "values": {"FILE": "cakes.sql", "SESSION": "query_priority=5"}, "switches": []}
+{"request": "trino install the postgres connector", "command": null, "values": {}, "switches": []}

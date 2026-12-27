@@ -1,0 +1,15 @@
+{"request": "sqlite3 bakery.db select flavor from cakes where price < 20", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "select flavor from cakes where price < 20"}, "switches": []}
+{"request": "sqlite3 pragma page_count for bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "pragma page_count"}, "switches": []}
+{"request": "sqlite3 fleet.db \"select plate, km from trucks\" as markdown", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select plate, km from trucks"}, "switches": ["markdown"]}
+{"request": "sqlite3 drop table stale_cakes from bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "drop table stale_cakes"}, "switches": []}
+{"request": "sqlite3 8 rows of rivers in geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "select * from rivers limit 8"}, "switches": []}
+{"request": "sqlite3 tables of geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 schema for rivers from geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".schema rivers"}, "switches": []}
+{"request": "sqlite3 how many trucks in fleet.db", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select count(*) from trucks"}, "switches": []}
+{"request": "sqlite3 songs where artist is Bowie, from tunes.db", "command": "sqlite3", "values": {"FILENAME": "tunes.db", "SQL": "select * from songs where artist = 'Bowie'"}, "switches": []}
+{"request": "sqlite3 run setup.sql on bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": ".read setup.sql"}, "switches": []}
+{"request": "sqlite3 open geo.db readonly in box mode", "command": "sqlite3", "values": {"FILENAME": "geo.db"}, "switches": ["box", "readonly"]}
+{"request": "sqlite3 import rivers.csv into rivers in geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".import --csv rivers.csv rivers"}, "switches": []}
+{"request": "sqlite3 open geo.db with headers", "command": "sqlite3", "values": {"FILENAME": "geo.db"}, "switches": ["header"]}
+{"request": "sqlite3 which river is the longest per country, geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "<sql>"}, "switches": []}
+{"request": "sqlite3 copy bakery.db to the server backup1", "command": null, "values": {}, "switches": []}

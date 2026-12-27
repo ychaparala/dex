@@ -1,0 +1,17 @@
+{"request": "psql bakery: select flavor, price from cakes where price < 20", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select flavor, price from cakes where price < 20"}, "switches": []}
+{"request": "use psql on db fleet to run select count(*) from trucks", "command": "psql", "values": {"DBNAME": "fleet", "COMMAND": "select count(*) from trucks"}, "switches": []}
+{"request": "psql insert into colors (name) values ('teal') in db paint", "command": "psql", "values": {"DBNAME": "paint", "COMMAND": "insert into colors (name) values ('teal')"}, "switches": []}
+{"request": "psql host pg2 db ledger, select * from entries where year = 2022", "command": "psql", "values": {"DBNAME": "ledger", "COMMAND": "select * from entries where year = 2022", "HOST_VALUE": "pg2"}, "switches": []}
+{"request": "psql drop view stale_view on db mart", "command": "psql", "values": {"DBNAME": "mart", "COMMAND": "drop view stale_view"}, "switches": []}
+{"request": "psql 8 rows from the table rivers in geo", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "select * from rivers limit 8"}, "switches": []}
+{"request": "psql what tables are there in geo", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql describe rivers, database geo", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "\\d rivers"}, "switches": []}
+{"request": "psql how many rows in tickets, support db", "command": "psql", "values": {"DBNAME": "support", "COMMAND": "select count(*) from tickets"}, "switches": []}
+{"request": "psql songs where artist is Bowie in music", "command": "psql", "values": {"DBNAME": "music", "COMMAND": "select * from songs where artist = 'Bowie'"}, "switches": []}
+{"request": "psql run setup/init.sql on bakery", "command": "psql", "values": {"DBNAME": "bakery", "FILE": "setup/init.sql"}, "switches": []}
+{"request": "psql list databases on 192.168.1.20", "command": "psql", "values": {"HOST_VALUE": "192.168.1.20"}, "switches": ["list"]}
+{"request": "psql run stock.sql on bakery, csv, into stock.csv", "command": "psql", "values": {"DBNAME": "bakery", "FILE": "stock.sql", "OUTPUT": "stock.csv"}, "switches": ["csv"]}
+{"request": "open psql as user baker on bakery", "command": "psql", "values": {"DBNAME": "bakery", "USERNAME_VALUE": "baker"}, "switches": []}
+{"request": "psql run undo.sql on bakery in a single transaction", "command": "psql", "values": {"DBNAME": "bakery", "FILE": "undo.sql"}, "switches": ["single-transaction"]}
+{"request": "psql best selling cake in bakery", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "<command>"}, "switches": []}
+{"request": "psql bakery and mysql bakery, sync them", "command": null, "values": {}, "switches": []}

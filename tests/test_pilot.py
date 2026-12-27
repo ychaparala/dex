@@ -97,6 +97,9 @@ def test_values_come_from_the_request() -> None:
     assert pilot.unsaid("30s", "wait 30 seconds") == []
     assert pilot.unsaid("1", "first 10") == ["1"]
     assert pilot.unsaid("orders", "read payments") == ["orders"]
+    assert pilot.unsaid("HEAD", "undo the last commit") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
 
 
 def test_bad_rows_are_named() -> None:
@@ -142,6 +145,7 @@ def test_sql_keywords_need_no_request() -> None:
     assert pilot.unsaid(query, asked, "QUERY") == ["day", "5"]
     assert "select" in pilot.unsaid(query, asked, "TOPIC")
     assert pilot.unsaid("tables", "drop it", "COMMAND") == ["tables"]
+    assert pilot.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
 
 
 def test_training_and_the_quick_check_ask_alike() -> None:
