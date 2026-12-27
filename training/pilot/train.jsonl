@@ -1655,7 +1655,6 @@
 {"request": "airflow api-server with ssl cert.pem and key.pem", "command": "airflow api-server", "values": {"SSL_CERT": "cert.pem", "SSL_KEY": "key.pem"}, "switches": []}
 {"request": "helm what settings does release grafana use, yaml", "command": "helm get values", "values": {"RELEASE_NAME": "grafana", "OUTPUT": "yaml"}, "switches": []}
 {"request": "airflow what auth managers are available", "command": "airflow providers auth-managers", "values": {}, "switches": []}
-{"request": "what dags do i have in airflow", "command": "airflow dags list", "values": {}, "switches": []}
 {"request": "curl http://localhost:9200/_cluster/health", "command": "curl", "values": {"URL": "http://localhost:9200/_cluster/health"}, "switches": []}
 {"request": "airflow scheduler daemon with pid file /run/sched.pid", "command": "airflow scheduler", "values": {"PID": "/run/sched.pid"}, "switches": ["daemon"]}
 {"request": "create a ticket: post json {\"title\":\"leak\",\"floor\":3} to https://desk.example.com/tickets", "command": "curl", "values": {"URL": "https://desk.example.com/tickets", "JSON": "{\"title\":\"leak\",\"floor\":3}"}, "switches": []}
@@ -1723,7 +1722,6 @@
 {"request": "airflow test task extract in daily_sales", "command": "airflow tasks test", "values": {"DAG_ID": "daily_sales", "TASK_ID": "extract"}, "switches": []}
 {"request": "curl only the status code of https://example.com", "command": "curl", "values": {"URL": "https://example.com", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"]}
 {"request": "which dags have import errors", "command": "airflow dags list-import-errors", "values": {}, "switches": []}
-{"request": "airflow export variables to vars.json", "command": "airflow variables export", "values": {"FILE": "vars.json"}, "switches": []}
 {"request": "rpk iotune for 90s on /data", "command": "rpk iotune", "values": {"DIRECTORIES": "/data", "DURATION": "90s"}, "switches": []}
 {"request": "rpk restore group sorters from offsets file saved.txt", "command": "rpk group seek", "values": {"GROUP": "sorters", "TO_FILE": "saved.txt"}, "switches": []}
 {"request": "helm upgrade kafka bitnami/kafka, wait, 10m timeout", "command": "helm upgrade", "values": {"RELEASE": "kafka", "CHART": "bitnami/kafka", "TIMEOUT": "10m"}, "switches": ["wait"]}
@@ -2205,7 +2203,6 @@
 {"request": "connect to it", "command": null, "values": {}, "switches": []}
 {"request": "curl post user=demo&pass=dummy to http://localhost:9000/login", "command": "curl", "values": {"URL": "http://localhost:9000/login", "DATA": "user=demo&pass=dummy"}, "switches": []}
 {"request": "which tasks are in the solar_forecast dag", "command": "airflow tasks list", "values": {"DAG_ID": "solar_forecast"}, "switches": []}
-{"request": "airflow dags list as json", "command": "airflow dags list", "values": {"OUTPUT": "json"}, "switches": []}
 {"request": "airflow next run of exchange_rates", "command": "airflow dags next-execution", "values": {"DAG_ID": "exchange_rates"}, "switches": []}
 {"request": "airflow tasks in exchange_rates", "command": "airflow tasks list", "values": {"DAG_ID": "exchange_rates"}, "switches": []}
 {"request": "helm package ./rides and update its dependencies", "command": "helm package", "values": {"CHART_PATH": "./rides"}, "switches": ["dependency-update"]}
