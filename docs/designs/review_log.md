@@ -22,6 +22,7 @@ First review, 2026-12-27, by a reviewer with fresh context. Verdict: not yet. De
 | Install hints missing for some programs | Declined: as today, a missing hint prints nothing |
 | Quoting of a value with both `'` and `!` in interactive zsh | Declined here: an existing flaw, for its own bug fix |
 | Fill Kafka's broker from the environment | Declined for 0.3: can be added later without training |
+| Review of the runtime code by another vendor | Skipped by the maintainer's decision, 2026-12-27 |
 
 Change after approval, 2026-12-27, decided by the maintainer: the note said rule 3 was already kept, but a query came out
 as one value, without `FILE` and `LIMIT`. Fixed: code takes them out of the model's answer. The model, the prompt and the
