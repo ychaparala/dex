@@ -94,7 +94,7 @@ def compare(expected: Row, line: str, table: Row) -> str:
     end = len(cmd.split())
     actual = " ".join(args[:end])
     if actual != cmd:
-        parser = table["parser"]
+        parser = table["parser"] or {}
         alias = parser.get(actual, {})
         if not alias.get("hidden") or any(alias[k] != parser[cmd][k] for k in ("params", "help")):
             return COMMAND
@@ -133,10 +133,18 @@ def read(path: Path) -> list[Any]:
 def score(rows: list[Row], tables: Row, args: argparse.Namespace) -> None:
     """Print a Wilson 95% interval and paired changes by row."""
 
+    def selected(path: Path) -> list[Any]:
+        saved = read(path)
+        if len(saved) == len(rows):
+            return saved
+        if len(saved) == args.total:
+            return [saved[i] for i in args.indices]
+        raise ValueError(f"{path}: expected {len(rows)} or {args.total} answers, got {len(saved)}")
+
     def grade(answers: list[Any]) -> list[str]:
         return [classify(r, a, tables) for r, a in zip(rows, answers, strict=True)]
 
-    answers = read(args.answers)
+    answers = selected(args.answers)
     results = grade(answers)
     counts = Counter(results)
     n, z = len(rows), 1.96
@@ -147,12 +155,12 @@ def score(rows: list[Row], tables: Row, args: argparse.Namespace) -> None:
     for label in LABELS[1:]:
         print(label, counts[label])
     if args.before:
-        old = grade(read(args.before))
+        old = grade(selected(args.before))
         fixed = sum(a != EXACT and b == EXACT for a, b in zip(old, results, strict=True))
         print("fixed", fixed, "broken", old.count(EXACT) + fixed - k)
     for i, result in enumerate(results):
         if result != EXACT:
-            print(i + 1, result, rows[i]["request"], "=>", ascii(answers[i])[:140])
+            print(args.indices[i] + 1, result, rows[i]["request"], "=>", ascii(answers[i])[:140])
 
 
 def main() -> None:
@@ -165,10 +173,18 @@ def main() -> None:
     for mode in (predict, modes.add_parser("score")):
         mode.add_argument("answers", type=Path)
         mode.add_argument("--before", type=Path)
+        mode.add_argument("--tools", nargs="+", help="tools to include, in dataset order")
     args = parser.parse_args()
     rows = read(Path(__file__).with_suffix(".jsonl"))
+    labels = [r["command"].split()[0] for r in rows]
+    tools = args.tools or list(dict.fromkeys(labels))
+    if unknown := set(tools) - set(labels):
+        parser.error(f"unknown tools: {sorted(unknown)}")
+    args.total = len(rows)
+    args.indices = [i for i, tool in enumerate(labels) if tool in tools]
+    rows = [rows[i] for i in args.indices]
     root = Path(os.environ.get("QUICK_TABLES", "."))
-    tables = {tool: json.loads((root / f"{tool}.json").read_text()) for tool in ("rpk", "dbt")}
+    tables = {tool: json.loads((root / f"{tool}.json").read_text()) for tool in tools}
     for tool, table in tables.items():
         table.update(json.loads((root / "help" / f"{tool}.json").read_text()))
     if args.mode == "run":
