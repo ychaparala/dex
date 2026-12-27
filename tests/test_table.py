@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import json
+import random
 import re
 import shlex
-import shutil
-import subprocess
 import zlib
 from pathlib import Path
 from typing import Any
@@ -179,31 +178,71 @@ def test_shipping_tables_drops_everything_else(
 
 
 PILOT = Path(ship_tables.__file__).parent / "pilot"
-SHELLS = [shell for shell in ("bash", "zsh") if shutil.which(shell)]
 DOLLAR_LIMIT = "select '$1', `a`, \"b\\c\" from t where a !~ 'x!y' and b != 1 limit 3;"
 
 
-def expanded(shell: str, lines: list[str]) -> list[str]:
-    """What a shell passes to each line's program, with printf put in the program's place.
+TOKEN = re.compile(
+    r"""(?P<single>'[^']*')|(?P<double>"(?:[^"\\]|\\.)*")|(?P<hole>(?<==)<[a-z0-9][a-z0-9-]*>(?=\s))"""
+    r"|(?P<home>(?<==)~(?=[/\s]))|(?P<and> && )|(?P<space> )|(?P<plain>[A-Za-z0-9_./:@%+,=-]+)"
+)
+INSIDE = re.compile(r"""\\(["\\$`])|\$([A-Z][A-Z0-9_]*)|(!(?=[ =])|[^"\\$`!])""")
 
-    The shell is interactive, because only then does it act on ``!``. It has no PATH, so it can't
-    start any program.
+
+def shell_words(line: str) -> list[str]:
+    """The words a line gives its program, read without a shell. HOME stays ``~``.
+
+    Fails on everything else a shell would act on, also the ``!`` that recalls a command at a
+    prompt.
     """
-    show = "show() { printf '[%s]' \"$@\"; printf '\\n'; }"
-    shown = [f"({line.replace(' && box ', ' && show ', 1)})" for line in lines]
-    flags = ["--norc", "--noprofile"] if shell == "bash" else ["-f", "-o", "no_zle"]
-    done = subprocess.run(
-        [str(shutil.which(shell)), *flags, "-i"],
-        input="\n".join([show, "echo earlier", *shown, ""]),
-        capture_output=True,
-        text=True,
-        timeout=100,
-        check=False,
-        env={"PATH": "/nowhere", "HOME": "/nowhere", "LC_ALL": "C.UTF-8"},
-    )
-    found = re.findall(r"\[--SQL=.*\]$", done.stdout, re.M)
-    assert len(found) == len(lines), done.stderr[-2000:]
-    return found
+    values = {"HOME": "~"}
+    words, at = [""], 0
+    while at < len(line):
+        token = TOKEN.match(line, at)
+        assert token, f"a shell would act on {line[at : at + 20]!r} in {line!r}"
+        at, kind, text = token.end(), token.lastgroup, token[0]
+        if kind == "and":
+            values |= dict(word.split("=", 1) for word in words)
+            words = [""]
+        elif kind == "space":
+            words.append("")
+        elif kind == "double":
+            end = 1
+            while end < len(text) - 1:
+                piece = INSIDE.match(text, end)
+                assert piece, f"a shell would act on {text[end:]!r} in {line!r}"
+                words[-1] += values[piece[2]] if piece[2] else piece[1] or piece[3]
+                end = piece.end()
+        else:
+            words[-1] += text[1:-1] if kind == "single" else text
+    return words
+
+
+def meant(line: table.Line) -> list[str]:
+    """The words the program should get: each ``"$NAME"`` of the body is its value."""
+    return [
+        re.sub(r'"\$(\w+)"', lambda name: line.values[name[1]], w) for w in line.body.split(" ")
+    ]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "a $(b)",
+        "a `b`",
+        "a > b",
+        "a; b",
+        "a | b",
+        "a *",
+        'a "`b`"',
+        'a "$(b)"',
+        'a "!b"',
+        "a !b",
+        "A='b",
+    ],
+)
+def test_the_parser_refuses_what_a_shell_would_act_on(line: str) -> None:
+    with pytest.raises(AssertionError, match="a shell would act on"):
+        shell_words(line)
 
 
 def sql_line(query: str, **others: str) -> table.Line:
@@ -294,17 +333,42 @@ def training_queries() -> list[str]:
     return [*dict.fromkeys([*found, *hard])]
 
 
-@pytest.mark.parametrize("shell", SHELLS)
-def test_the_shell_makes_the_same_query_of_both_forms(shell: str) -> None:
-    split = [
-        q for q in training_queries() if table.values_first(sql_line(q)).values.keys() != {"SQL"}
-    ]
-    assert len(split) > 100
-    given = [f"[--SQL={query}]" for query in split]
-    assert expanded(shell, [table.values_first(sql_line(q)).text for q in split]) == given
-    # quote() puts a value with both ' and ! in double quotes, a known flaw of the old form.
-    plain = [q for q in split if not ("'" in q and "!" in q)]
-    assert expanded(shell, [sql_line(q).text for q in plain]) == [f"[--SQL={q}]" for q in plain]
+def test_both_forms_give_the_program_the_same_query() -> None:
+    lines = [sql_line(query) for query in training_queries()]
+    assert sum(table.values_first(line).text != line.text for line in lines) > 100
+    for line in lines:
+        assert shell_words(line.text) == meant(line)
+        assert shell_words(table.values_first(line).text) == meant(line)
+
+
+HOSTILE = [
+    "$(id)", "`id`", "${HOME}", "$HOME", '"', "'", "\\", "!!", "!x", "!", "; id", "&& id", "| id",
+    ">f", " ", "~/a", "~", "=ls", "'a.csv'", "'s3://b/$x'", " limit 5", "select * from ", "*",
+    "{a,b}", "#", "<t>", "é", "%s",
+]  # fmt: skip
+
+
+def test_no_value_can_leave_its_quotes() -> None:
+    pick = random.Random(1)
+    built = 0
+    for data in shipped().values():
+        for command in pick.sample(sorted(data["entries"]), min(60, len(data["entries"]))):
+            parts = table.parts_of(data, command)
+            names = [n for n, p in parts.items() if p["kind"] != "switch"]
+            names = pick.sample(names, min(3, len(names)))
+            queries = [n for n in parts if table.QUERY.fullmatch(n)]
+            values = {n: "".join(pick.choices(HOSTILE, k=4)) for n in names}
+            values |= {n: "select 'a.csv'" + "".join(pick.choices(HOSTILE, k=4)) for n in queries}
+            try:
+                line = table.build_line(data, command, values)
+            except ValueError:
+                continue
+            built += 1
+            for form in (line, table.values_first(line)):
+                assert shell_words(form.text) == meant(line)
+                assert parse.parse(form.text).line == form.text
+            assert safety.check(line.text) == safety.check(table.values_first(line).text)
+    assert built > 200
 
 
 def test_both_forms_get_the_same_warnings() -> None:

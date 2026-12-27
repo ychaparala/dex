@@ -17,6 +17,14 @@ UNREADABLE = re.compile(
 )
 
 
+def inside(text: str) -> str:
+    """Write text for the inside of double quotes, in bash and zsh, at a prompt or in a script."""
+    text = re.sub(r'(["\\$`])', r"\\\1", text)
+    # At a prompt ! recalls an older command, except before a space or =. A backslash would stay in
+    # the text, so it goes into single quotes.
+    return re.sub(r"!(?![ =])", """"'!'\"""", text)
+
+
 def quote(v: str) -> str:
     """Shell-quote a var value.
 
@@ -34,10 +42,10 @@ def quote(v: str) -> str:
         rest = v[1:]
         if not rest or SAFE.match(rest):
             return v
-        return '"$HOME' + re.sub(r'(["\\$`])', r"\\\1", rest) + '"'
+        return f'"$HOME{inside(rest)}"'
     if "'" not in v:
         return f"'{v}'"
-    return '"' + re.sub(r'(["\\$`])', r"\\\1", v) + '"'
+    return f'"{inside(v)}"'
 
 
 def assemble(vars_: list[dict[str, str]], values: dict[str, str], body: str) -> str:

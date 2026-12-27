@@ -30,6 +30,8 @@ Dates are those of the release tags.
 
 ### Fixed
 
+- A value with both a `'` and a `!`, or a `!` in a path under `~`, no longer recalls an older command at a bash or zsh
+  prompt.
 - Destructive commands that got no warning when a subcommand was quoted, a `$(...)` came before the subcommand, a value
   held a quoted `&&`, or a value held a `<placeholder>`.
 - Pressing Ctrl-C while the model loads, or a load that takes over 30 seconds, now stops the background process. Before,

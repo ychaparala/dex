@@ -20,7 +20,7 @@ First review, 2026-12-27, by a reviewer with fresh context. Verdict: not yet. De
 | More release rules change than the note says | Fixed: names both parts |
 | NOTICE, tests, prompt and docs also change | Fixed: in the steps |
 | Install hints missing for some programs | Declined: as today, a missing hint prints nothing |
-| Quoting of a value with both `'` and `!` in interactive zsh | Declined here: an existing flaw, for its own bug fix |
+| Quoting of a value with both `'` and `!` in interactive zsh | Declined at first; fixed with the runtime after a test line ran into it, 2026-12-27 |
 | Fill Kafka's broker from the environment | Declined for 0.3: can be added later without training |
 | Review of the runtime code by another vendor | Skipped by the maintainer's decision, 2026-12-27 |
 

@@ -15,7 +15,7 @@ import re
 import shlex
 import zlib
 
-from dex.render import PLACEHOLDER, UNREADABLE, assemble
+from dex.render import PLACEHOLDER, UNREADABLE, assemble, inside
 
 TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
@@ -314,17 +314,9 @@ def split_query(query: str) -> tuple[dict[str, str], str]:
         number = f"_{len(names) + 1}" if names else ""
         name = names.setdefault(value, "LIMIT" if limit else f"FILE{number}")
         start, after = piece.span(2 if limit else 1)
-        rest += f"{_inside(query[end:start])}${name}"
+        rest += f"{inside(query[end:start])}${name}"
         end = after
-    return {name: value for value, name in names.items()}, rest + _inside(query[end:])
-
-
-def _inside(text: str) -> str:
-    """Write text for the inside of double quotes, in bash and zsh, at a prompt or in a script."""
-    text = re.sub(r'(["\\$`])', r"\\\1", text)
-    # Before a space or = it is only a character. Elsewhere it recalls an older command, and a
-    # backslash would stay in the text, so it goes into single quotes.
-    return re.sub(r"!(?![ =])", """"'!'\"""", text)
+    return {name: value for value, name in names.items()}, rest + inside(query[end:])
 
 
 def values_first(line: Line) -> Line:

@@ -57,6 +57,9 @@ nl2sh = _nl2sh()
         ("~/.config/kcat.conf", "~/.config/kcat.conf"),
         ("~/my dir/x", '"$HOME/my dir/x"'),
         ("~/a$b", '"$HOME/a\\$b"'),
+        ("it's!", '"it\'s"\'!\'""'),  # ! recalls a command at a prompt, also in double quotes
+        ("it's != 1", '"it\'s != 1"'),
+        ("~/a b!c", '"$HOME/a b"\'!\'"c"'),
         ("~user/x", "'~user/x'"),  # another user's home: left alone
     ],
 )
