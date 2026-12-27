@@ -1,0 +1,180 @@
+"""Fast development check. Keep quick.jsonl out of training and blind evaluation."""
+
+import argparse
+import json
+import os
+import re
+import shlex
+import tempfile
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+from nl2sh import parse_line
+from onboard import build_line
+
+from dex import engine, prompt
+from dex.parse import parse
+
+Row = dict[str, Any]
+
+
+def question(request: str, structured: bool) -> str:
+    """Render the prompt for this model generation."""
+    # Provisional JSON prompt until the training format is settled.
+    if structured:
+        return (
+            "<|im_start|>system\nReturn JSON with command, values and switches.<|im_end|>\n"
+            f"<|im_start|>user\n{prompt.user(request)}<|im_end|>\n<|im_start|>assistant\n"
+        )
+    return prompt.render(prompt.user(request), False)
+
+
+def run(args: argparse.Namespace, rows: list[Row]) -> None:
+    """Load once and save one answer per request."""
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory() as tmp, args.answers.open("x") as out:
+        model = engine.LlamaEngine(args.model, engine.default_threads(), tmp + "/http.sock")
+        for row in rows:
+            text, cut = model.complete(
+                question(row["request"], args.structured), prompt.MAX_TOKENS, prompt.STOP
+            )
+            try:
+                answer = json.loads(text) if args.structured else parse(text, truncated=cut).line
+            except (ValueError, RecursionError):
+                answer = None
+            print(json.dumps(None if cut else answer), file=out, flush=True)
+    print(f"Elapsed {time.monotonic() - start:.1f}s")
+
+
+EXACT, TOOL, COMMAND, FLAG, EXTRA, VALUE, REFUSED = LABELS = (
+    "exactly right",
+    "wrong tool",
+    "wrong command",
+    "missing or wrong flag",
+    "unasked extra flag",
+    "wrong value",
+    "refused by build_line or malformed",
+)
+
+
+def parts(line: str, flags: Row) -> tuple[list[str], Row]:
+    """Group flag occurrences by name, preserving argument and per-flag order."""
+    values, body = parse_line(line)
+    argv = (
+        re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda m: values.get(m[1] or m[2], m[0]), p)
+        for p in shlex.split(body)
+    )
+    args: list[str] = []
+    options: Row = defaultdict(list)
+    for word in argv:
+        name, sep, value = word.partition("=")
+        if word == "--":
+            args.extend(argv)
+            break
+        if name in flags:
+            flag = flags[name]
+            argument = value if sep else next(argv, None) if flag["value"] else None
+            options[flag["names"][0]].append(argument)
+        elif name.startswith("-"):
+            options[name].append(value)
+        else:
+            args.append(word)
+    return args, options
+
+
+def compare(expected: Row, line: str, table: Row) -> str:
+    """Match one accepted command using its own flags and collected parser aliases."""
+    cmd = expected["command"]
+    want = build_line(table, cmd, expected["values"], expected["switches"])
+    flags = {n: f for f in table["commands"][cmd]["flags"] for n in f["names"]}
+    args, got = parts(line, flags)
+    target, needed = parts(want.text, flags)
+    end = len(cmd.split())
+    actual = " ".join(args[:end])
+    if actual != cmd:
+        parser = table["parser"]
+        alias = parser.get(actual, {})
+        if not alias.get("hidden") or any(alias[k] != parser[cmd][k] for k in ("params", "help")):
+            return COMMAND
+    if needed.keys() - got.keys():
+        return FLAG
+    if got.keys() - needed.keys():
+        return EXTRA
+    return EXACT if args[end:] == target[end:] and got == needed else VALUE
+
+
+def classify(row: Row, answer: Any, tables: Row) -> str:
+    """Compare both formats as commands without executing them."""
+    tool = row["command"].split()[0]
+    table = tables[tool]
+    try:
+        if not isinstance(answer, str):
+            cmd, values, switches = answer["command"], answer["values"], answer["switches"]
+            if not isinstance(values, dict) or not isinstance(switches, list):
+                return REFUSED
+            if cmd.split()[0] != tool:
+                return TOOL
+            answer = build_line(table, cmd, values, switches).text
+        if shlex.split(parse_line(answer)[1])[0] != tool:
+            return TOOL
+        results = [compare(r, answer, table) for r in (row, *row.get("accepted", []))]
+        return next(x for x in (EXACT, VALUE, EXTRA, FLAG, COMMAND) if x in results)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return REFUSED
+
+
+def read(path: Path) -> list[Any]:
+    """Read one JSON value per request."""
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def score(rows: list[Row], tables: Row, args: argparse.Namespace) -> None:
+    """Print a Wilson 95% interval and paired changes by row."""
+
+    def grade(answers: list[Any]) -> list[str]:
+        return [classify(r, a, tables) for r, a in zip(rows, answers, strict=True)]
+
+    answers = read(args.answers)
+    results = grade(answers)
+    counts = Counter(results)
+    n, z = len(rows), 1.96
+    k = counts[EXACT]
+    center = (k + z * z / 2) / (n + z * z)
+    margin = z * (k * (1 - k / n) + z * z / 4) ** 0.5 / (n + z * z)
+    print(f"{EXACT} {k}/{n} (95% CI {center - margin:.1%} to {center + margin:.1%})")
+    for label in LABELS[1:]:
+        print(label, counts[label])
+    if args.before:
+        old = grade(read(args.before))
+        fixed = sum(a != EXACT and b == EXACT for a, b in zip(old, results, strict=True))
+        print("fixed", fixed, "broken", old.count(EXACT) + fixed - k)
+    for i, result in enumerate(results):
+        if result != EXACT:
+            print(i + 1, result, rows[i]["request"], "=>", ascii(answers[i])[:140])
+
+
+def main() -> None:
+    """Run inference or score saved answers."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(required=True, dest="mode")
+    predict = modes.add_parser("run")
+    predict.add_argument("model")
+    predict.add_argument("--structured", action="store_true")
+    for mode in (predict, modes.add_parser("score")):
+        mode.add_argument("answers", type=Path)
+        mode.add_argument("--before", type=Path)
+    args = parser.parse_args()
+    rows = read(Path(__file__).with_suffix(".jsonl"))
+    root = Path(os.environ.get("QUICK_TABLES", "."))
+    tables = {tool: json.loads((root / f"{tool}.json").read_text()) for tool in ("rpk", "dbt")}
+    for tool, table in tables.items():
+        table.update(json.loads((root / "help" / f"{tool}.json").read_text()))
+    if args.mode == "run":
+        run(args, rows)
+    score(rows, tables, args)
+
+
+if __name__ == "__main__":
+    main()

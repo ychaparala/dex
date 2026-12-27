@@ -1,0 +1,100 @@
+{"request": "What topics do I have in Redpanda?", "command": "rpk topic list", "values": {}, "switches": [], "accepted": [{"command": "rpk cluster info", "values": {}, "switches": ["print-topics"]}]}
+{"request": "Read messages from orders with rpk", "command": "rpk topic consume", "values": {"TOPIC": "orders"}, "switches": []}
+{"request": "Show me the details of the orders topic in rpk", "command": "rpk topic describe", "values": {"TOPIC": "orders"}, "switches": []}
+{"request": "Make a Redpanda topic called events", "command": "rpk topic create", "values": {"TOPIC": "events"}, "switches": []}
+{"request": "Send messages to events using rpk", "command": "rpk topic produce", "values": {"TOPIC": "events"}, "switches": []}
+{"request": "List Redpanda consumer groups", "command": "rpk group list", "values": {}, "switches": []}
+{"request": "How is the billing consumer group doing in rpk?", "command": "rpk group describe", "values": {"GROUP": "billing"}, "switches": []}
+{"request": "Is my Redpanda cluster healthy?", "command": "rpk cluster health", "values": {}, "switches": []}
+{"request": "Get Redpanda cluster info", "command": "rpk cluster info", "values": {}, "switches": []}
+{"request": "Read five messages from the logs topic with rpk", "command": "rpk topic consume", "values": {"TOPIC": "logs", "NUM": "5"}, "switches": []}
+{"request": "Give me a detailed topic listing with rpk", "command": "rpk topic list", "values": {}, "switches": ["detailed"], "accepted": [{"command": "rpk cluster info", "values": {}, "switches": ["print-detailed-topics"]}]}
+{"request": "Show just the config for Redpanda topic logs", "command": "rpk topic describe", "values": {"TOPIC": "logs"}, "switches": ["print-configs"]}
+{"request": "Create clicks with six partitions in rpk", "command": "rpk topic create", "values": {"TOPIC": "clicks", "PARTITIONS": "6"}, "switches": []}
+{"request": "Stream clicks from the beginning with rpk", "command": "rpk topic consume", "values": {"TOPIC": "clicks", "OFFSET": "start"}, "switches": [], "accepted": [{"command": "rpk topic consume", "values": {"TOPIC": "clicks"}, "switches": []}]}
+{"request": "Include internal topics in my rpk topic list", "command": "rpk topic list", "values": {}, "switches": ["internal"], "accepted": [{"command": "rpk cluster info", "values": {}, "switches": ["print-internal-topics"]}]}
+{"request": "Remove the stale topic from Redpanda", "command": "rpk topic delete", "values": {"TOPIC": "stale"}, "switches": []}
+{"request": "Consume orders as group shipping with rpk", "command": "rpk topic consume", "values": {"TOPIC": "orders", "GROUP": "shipping"}, "switches": []}
+{"request": "Show the partitions of events with rpk", "command": "rpk topic describe", "values": {"TOPIC": "events"}, "switches": ["print-partitions"], "accepted": [{"command": "rpk cluster partitions list", "values": {"TOPIC": "events"}, "switches": []}, {"command": "rpk topic list", "values": {"TOPIC": "events"}, "switches": ["detailed"]}]}
+{"request": "List Redpanda topics as JSON", "command": "rpk topic list", "values": {"FORMAT": "json"}, "switches": [], "accepted": [{"command": "rpk cluster info", "values": {"FORMAT": "json"}, "switches": ["print-topics"]}]}
+{"request": "Keep watching Redpanda cluster health", "command": "rpk cluster health", "values": {}, "switches": ["watch"]}
+{"request": "Which rpk profiles are available?", "command": "rpk profile list", "values": {}, "switches": []}
+{"request": "Which rpk profile am I using?", "command": "rpk profile current", "values": {}, "switches": []}
+{"request": "Switch rpk to staging", "command": "rpk profile use", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Show topics on my prod rpk profile", "command": "rpk topic list", "values": {"PROFILE": "prod"}, "switches": [], "accepted": [{"command": "rpk cluster info", "values": {"PROFILE": "prod"}, "switches": ["print-topics"]}]}
+{"request": "Summarize the workers group with rpk", "command": "rpk group describe", "values": {"GROUP": "workers"}, "switches": ["print-summary"]}
+{"request": "Get Redpanda consumer groups in JSON", "command": "rpk group list", "values": {"FORMAT": "json"}, "switches": []}
+{"request": "Make an alerts topic with replication factor 3 using rpk", "command": "rpk topic create", "values": {"TOPIC": "alerts", "REPLICAS": "3"}, "switches": []}
+{"request": "Read only message metadata from alerts with rpk", "command": "rpk topic consume", "values": {"TOPIC": "alerts"}, "switches": ["meta-only"]}
+{"request": "Write to alerts with key urgent using rpk", "command": "rpk topic produce", "values": {"TOPIC": "alerts", "KEY": "urgent"}, "switches": []}
+{"request": "How do I describe a topic with rpk?", "command": "rpk topic describe", "values": {"TOPIC": "<topic>"}, "switches": []}
+{"request": "How can I read a Redpanda topic?", "command": "rpk topic consume", "values": {"TOPIC": "<topic>"}, "switches": []}
+{"request": "How do I create a Redpanda topic?", "command": "rpk topic create", "values": {"TOPIC": "<topic>"}, "switches": []}
+{"request": "How do I inspect a consumer group in rpk?", "command": "rpk group describe", "values": {"GROUP": "<group>"}, "switches": []}
+{"request": "Look up log_segment_size in the Redpanda cluster config", "command": "rpk cluster config get", "values": {"KEY": "log_segment_size"}, "switches": []}
+{"request": "List Redpanda cluster settings", "command": "rpk cluster config list", "values": {}, "switches": []}
+{"request": "Check cluster config status with rpk", "command": "rpk cluster config status", "values": {}, "switches": []}
+{"request": "Show the brokers in my Redpanda cluster", "command": "rpk cluster info", "values": {}, "switches": ["print-brokers"], "accepted": [{"command": "rpk cluster info", "values": {}, "switches": []}]}
+{"request": "Get Redpanda health as JSON", "command": "rpk cluster health", "values": {"FORMAT": "json"}, "switches": []}
+{"request": "List ten client connections with rpk", "command": "rpk cluster connections list", "values": {"LIMIT": "10"}, "switches": []}
+{"request": "Check Redpanda maintenance mode status", "command": "rpk cluster maintenance status", "values": {}, "switches": []}
+{"request": "Show my Redpanda license details", "command": "rpk cluster license info", "values": {}, "switches": []}
+{"request": "How's the Redpanda partition balancer doing?", "command": "rpk cluster partitions balancer-status", "values": {}, "switches": []}
+{"request": "List Redpanda transactions", "command": "rpk cluster txn list", "values": {}, "switches": []}
+{"request": "Check Redpanda upgrade progress", "command": "rpk cluster upgrade status", "values": {}, "switches": []}
+{"request": "Delete my old rpk profile named old", "command": "rpk profile delete", "values": {"NAME": "old"}, "switches": []}
+{"request": "How do I switch rpk profiles?", "command": "rpk profile use", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "Delete consumer group retired using rpk", "command": "rpk group delete", "values": {"GROUP": "retired"}, "switches": []}
+{"request": "Create metrics only if the topic doesn't already exist in Redpanda", "command": "rpk topic create", "values": {"TOPIC": "metrics"}, "switches": ["if-not-exists"]}
+{"request": "Read committed records from metrics with rpk", "command": "rpk topic consume", "values": {"TOPIC": "metrics"}, "switches": ["read-committed"]}
+{"request": "Show storage details for the metrics topic in rpk", "command": "rpk topic describe-storage", "values": {"TOPIC": "metrics"}, "switches": []}
+{"request": "Run my dbt models", "command": "dbt run", "values": {}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model"}, "switches": []}]}
+{"request": "Build the whole dbt project", "command": "dbt build", "values": {}, "switches": []}
+{"request": "Run all dbt tests", "command": "dbt test", "values": {}, "switches": []}
+{"request": "Run just the orders model in dbt", "command": "dbt run", "values": {"SELECT": "orders"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "SELECT": "orders"}, "switches": []}]}
+{"request": "Build orders with dbt", "command": "dbt build", "values": {"SELECT": "orders"}, "switches": []}
+{"request": "Test orders in dbt", "command": "dbt test", "values": {"SELECT": "orders"}, "switches": []}
+{"request": "Compile the dbt orders model", "command": "dbt compile", "values": {"SELECT": "orders"}, "switches": []}
+{"request": "List the resources in my dbt project", "command": "dbt list", "values": {}, "switches": []}
+{"request": "Load my dbt seeds", "command": "dbt seed", "values": {}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "seed"}, "switches": []}]}
+{"request": "Run dbt snapshots", "command": "dbt snapshot", "values": {}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "snapshot"}, "switches": []}]}
+{"request": "Install my dbt packages", "command": "dbt deps", "values": {}, "switches": []}
+{"request": "Check my dbt setup", "command": "dbt debug", "values": {}, "switches": []}
+{"request": "Generate the dbt docs", "command": "dbt docs generate", "values": {}, "switches": []}
+{"request": "Serve dbt docs locally", "command": "dbt docs serve", "values": {}, "switches": []}
+{"request": "Check source freshness with dbt", "command": "dbt source freshness", "values": {}, "switches": []}
+{"request": "Run dbt models with a full refresh", "command": "dbt run", "values": {}, "switches": ["full-refresh"], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model"}, "switches": ["full-refresh"]}]}
+{"request": "Run customers and everything downstream in dbt", "command": "dbt run", "values": {"SELECT": "customers+"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "SELECT": "customers+"}, "switches": []}]}
+{"request": "Build sales and its upstream dependencies with dbt", "command": "dbt build", "values": {"SELECT": "+sales"}, "switches": []}
+{"request": "Run dbt tests and save the failing rows", "command": "dbt test", "values": {}, "switches": ["store-failures"]}
+{"request": "Run dbt models against prod", "command": "dbt run", "values": {"TARGET": "prod"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "TARGET": "prod"}, "switches": []}]}
+{"request": "Use four threads to run my dbt models", "command": "dbt run", "values": {"THREADS": "4"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "THREADS": "4"}, "switches": []}]}
+{"request": "Stop the dbt build on the first error", "command": "dbt build", "values": {}, "switches": ["fail-fast"]}
+{"request": "Which models are in this dbt project?", "command": "dbt list", "values": {"RESOURCE_TYPES": "model"}, "switches": []}
+{"request": "List dbt resources as JSON", "command": "dbt list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Compile my dbt project", "command": "dbt compile", "values": {}, "switches": []}
+{"request": "Preview customers in dbt", "command": "dbt show", "values": {"SELECT": "customers"}, "switches": []}
+{"request": "Show eight rows of orders using dbt", "command": "dbt show", "values": {"SELECT": "orders", "LIMIT": "8"}, "switches": []}
+{"request": "Parse my dbt project", "command": "dbt parse", "values": {}, "switches": []}
+{"request": "Retry the last dbt invocation", "command": "dbt retry", "values": {}, "switches": []}
+{"request": "Clean my dbt project", "command": "dbt clean", "values": {}, "switches": []}
+{"request": "Start a new dbt project called warehouse", "command": "dbt init", "values": {"PROJECT_NAME": "warehouse"}, "switches": []}
+{"request": "Call the grant_access macro with dbt", "command": "dbt run-operation", "values": {"MACRO": "grant_access"}, "switches": []}
+{"request": "Run dbt models tagged nightly", "command": "dbt run", "values": {"SELECT": "tag:nightly"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "SELECT": "tag:nightly"}, "switches": []}]}
+{"request": "Run all dbt models except legacy", "command": "dbt run", "values": {"EXCLUDE": "legacy"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "EXCLUDE": "legacy"}, "switches": []}]}
+{"request": "Reload my dbt seeds with a full refresh", "command": "dbt seed", "values": {}, "switches": ["full-refresh"], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "seed"}, "switches": ["full-refresh"]}]}
+{"request": "Load just the countries seed with dbt", "command": "dbt seed", "values": {"SELECT": "countries"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "seed", "SELECT": "countries"}, "switches": []}]}
+{"request": "Run the users_history snapshot in dbt", "command": "dbt snapshot", "values": {"SELECT": "users_history"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "snapshot", "SELECT": "users_history"}, "switches": []}]}
+{"request": "Check only the database connection in dbt", "command": "dbt debug", "values": {}, "switches": ["connection"]}
+{"request": "Serve dbt docs on port 8081", "command": "dbt docs serve", "values": {"PORT": "8081"}, "switches": []}
+{"request": "Start the dbt docs server without opening a browser", "command": "dbt docs serve", "values": {}, "switches": ["no-browser"]}
+{"request": "Generate dbt documentation without compiling", "command": "dbt docs generate", "values": {}, "switches": ["no-compile"]}
+{"request": "Upgrade my dbt packages", "command": "dbt deps", "values": {}, "switches": ["upgrade"]}
+{"request": "Build the daily tag in dbt using six threads", "command": "dbt build", "values": {"SELECT": "tag:daily", "THREADS": "6"}, "switches": []}
+{"request": "Run dbt tests tagged smoke", "command": "dbt test", "values": {"SELECT": "tag:smoke"}, "switches": []}
+{"request": "How do I run one specific dbt model?", "command": "dbt run", "values": {"SELECT": "<model>"}, "switches": [], "accepted": [{"command": "dbt build", "values": {"RESOURCE_TYPES": "model", "SELECT": "<model>"}, "switches": []}]}
+{"request": "How can I test just one model with dbt?", "command": "dbt test", "values": {"SELECT": "<model>"}, "switches": []}
+{"request": "How do I invoke a macro in dbt?", "command": "dbt run-operation", "values": {"MACRO": "<macro>"}, "switches": []}
+{"request": "How can I serve dbt docs on a custom port?", "command": "dbt docs serve", "values": {"PORT": "<port>"}, "switches": []}
+{"request": "Build my dbt project for a specific target", "command": "dbt build", "values": {"TARGET": "<target>"}, "switches": []}
+{"request": "Fully refresh just orders with dbt run", "command": "dbt run", "values": {"SELECT": "orders"}, "switches": ["full-refresh"]}
