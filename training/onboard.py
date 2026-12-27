@@ -145,8 +145,7 @@ def read_page(text: str) -> dict[str, Any]:
             not section and re.match(r" {2}[a-z][\w-]* {2,}\S", line)
         ):
             unread.append(words)
-    known = {name for flag in flags for name in flag["names"]}
-    # An example that shows a flag the page also lists is not a loss.
+    known = {name for flag in flags for name in flag["names"]}  # an example with one is no loss
     lost = [w for w in unread if not (f := nl2sh.read_flags(w)) or not known & {*f[0]["names"]}]
     listed = {name: entry["help"] for name, entry in commands.items()}
     return {"flags": flags, "commands": listed, "unparsed": lost}
@@ -223,8 +222,7 @@ def read_cli(exes: dict[str, str], val: nl2sh.Validators, fixes: dict[str, Any])
         except subprocess.TimeoutExpired:
             entry["failed"] = "--help timed out"
             return {}
-        # git show's page has the usage line of git log too
-        forms = [form for form in forms if within(form, [name])] or forms
+        forms = [f for f in forms if within(f, [name])] or forms  # git show has git log's too
         entry["usage"] = forms
         # A wrong subcommand can print its parent's page. Some CLIs always exit with an error.
         if (code or len(words) > 1) and not any(within(form, [name]) for form in forms):
@@ -380,8 +378,9 @@ def flag_facts(flag: dict[str, Any], usage: dict[str, Any]) -> dict[str, Any]:
     facts["needed"] = True if must else False if optional else None
     facts["default"] = default[1] if default and default[1][:1] != "[" else None
     facts["repeats"] = bool(REPEATS.search(text)) or facts["repeats"]
-    listed = r"(?i)(?:allowed values|one of):? ((?:[\w-]+(?:, (?:or )?|\|))+(?:or )?[\w-]+)"
-    if (m := re.search(listed, text)) and not facts["choices"]:
+    listed = r"(?i)(?:allowed values|one of):? ((?:[\w:-]+(?:, (?:or )?|\|))+(?:or )?[\w:-]+)"
+    fields = " -> " in text  # `Status -> (string) One of: on, off` is about a part of the value
+    if (m := re.search(listed, text)) and not facts["choices"] and not fields:
         facts["choices"] = re.split(r", (?:or )?| or |\|", m[1])
     return facts
 
@@ -414,7 +413,7 @@ class Parts(dict[str, dict[str, Any]]):
         elif not facts["type"]:
             facts |= {"type": "text", "assumed": True}
         part = {"kind": kind, "write": form, **facts, **more}
-        always = {} if kind == "switch" else {k: part[k] for k in ("needed", "repeats")}
+        always = {} if kind == "switch" else {k: part.get(k) for k in ("needed", "repeats")}
         self[name] = {k: v for k, v in part.items() if v not in (None, "", [], False)} | always
         return name
 
@@ -1007,8 +1006,10 @@ def examine(
         alone = generate(root, {**saved, "parser": None}, {}).table
         missed = compare(source, alone, "the help reader alone with the CLI's parser")
         notes += [f"  the reader: {what}" for what in missed or ["no difference"]]
-        kept = {n: f for n, f in source.items() if n not in saved["left_out"]}
-        errors += compare(kept, table, "the table with that parser, which it is made from")
+        kept = {n: f for n, f in source.items() if not within(n, saved["left_out"])}
+        wrong = compare(kept, table, "the table with that parser, which it is made from")
+        partial = parser[root].get("partial")  # aws's index lacks `s3 sync --delete`
+        errors += [w for w in wrong if not (partial and w[:5] == "extra" and w in missed)]
         count, refused, excused = refusals(table, skipped, exe, val)
         tried = f"{count} lines, {sum(map(len, refused.values()))} rejected"
         notes.append(f"its own parser: {tried if count else 'no way to ask it about a line'}")
@@ -1142,8 +1143,7 @@ def check(tool: str) -> int:
         exes, version = locate(tool, val)
         if table["version"] != version:
             errors.append(f"the saved help is for {table['version']}, but the CLI is {version}")
-        left_out = fixes_for(tool).get("left_out", {})
-        saved["left_out"] = [n for n in saved["parser"] or () if within(n, left_out)]
+        saved["left_out"] = fixes_for(tool).get("left_out", {})
         found, notes = examine(table, saved, next(iter(exes.values())), val)
         errors += found
         fine = "nothing found, but only its own help was checked" if NO_SOURCE in notes else "ok"

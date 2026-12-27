@@ -942,7 +942,7 @@ def from_manual(text: str, path: str) -> str:
         if title == "NAME":
             about = first.partition(" - ")[2]
         elif title == "DESCRIPTION":
-            about = about or first
+            about = about or first.rstrip(":")  # before a list
         elif title == "SYNOPSIS":
             usage = re.sub(r"\[\w+_WIDE_FLAG \.\.\.\]", "[flags]", first.removeprefix(path).removeprefix(path.split()[-1]))
             usage = re.sub(r"([(\[])([A-Z_]+) : --[^()]*?([)\]])(?= |$)", r"\1\2\3", usage)  # (CLUSTER : --region=REGION)
@@ -1021,17 +1021,20 @@ def completion_index(path: Path) -> dict[str, Any]:
                 for name, parent in db.execute("select command, parent from command_table")}
         for name, kind, command, parent, count, place, needed in db.execute(
                 "select argname, type_name, command, parent, nargs, positional_arg, required from param_table"):
+            place = "1" if name == "outfile" else place  # the index says it is a flag, but `lambda invoke` takes none
             tree[f"{parent}.{command}".strip(".").replace(".", " ")].append(
                 {"names": [] if place == "1" else [f"--{name}"], "dest": name, "type": types.get(kind, value_type(kind)),
-                 "switch": kind == "boolean", "choices": None, "needed": bool(needed), "default": None, "hidden": False,
-                 "help": "", "repeats": count in ("*", "+", "2") or (None if place == "0" else False),
+                 "switch": kind == "boolean", "choices": None, "default": None, "hidden": False, "help": "",
+                 "needed": bool(needed) or (None if place == "1" else False),  # it calls every `aws s3` argument optional
+                 # without a count the last one given wins; with 1 it may add up, as `aws s3 cp --exclude` does
+                 "repeats": count in ("*", "+", "2") or (None if count == "1" else False),
                  "together": place == "0" and count in ("*", "+", "2")})
-    everywhere = tree["aws"]
+    everywhere, groups = tree["aws"], {name.rpartition(" ")[0] for name in tree}
     for name, rows in tree.items():
         mine = {row["dest"] for row in rows}
         rows += [row for row in everywhere if row["dest"] not in mine]
-    return {name: {"help": "", "hidden": False, "loose": True, "params": rows,
-                   "group": any(other.startswith(f"{name} ") for other in tree)} for name, rows in tree.items()}
+    return {name: {"help": "", "hidden": False, "loose": True, "partial": True, "params": rows,
+                   "group": name in groups} for name, rows in tree.items()}
 
 
 def completion_tree(path: Path) -> dict[str, Any]:

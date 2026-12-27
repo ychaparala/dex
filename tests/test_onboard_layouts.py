@@ -48,7 +48,9 @@ AWS = """NAME
        copy -
 
 DESCRIPTION
-       Copies a file.
+       Copies a file, one of these:
+
+       o one
 
 SYNOPSIS
             copy
@@ -137,6 +139,7 @@ def test_reads_a_manual_page_with_types_in_brackets() -> None:
     assert flags["--acl"] == ("string", "Who can read it. One of: private, public-read")
     assert flags["--follow"] == flags["--no-follow"] == (None, "Follow links.")
     assert commands == {"now": ""}
+    assert nl2sh.about(nl2sh.usual_layout(AWS, "aws s3 copy")) == "Copies a file, one of these"
 
 
 def test_reads_columns_of_options_and_descriptions() -> None:
@@ -244,14 +247,16 @@ def test_reads_the_index_that_aws_completes_from(tmp_path: Path) -> None:
             ("region", "string", "aws", "", None, "0", 0),
             ("paths", "string", "cp", "aws.s3", "2", "1", 1),
             ("size", "long", "cp", "aws.s3", None, "0", 1),
+            ("outfile", "string", "cp", "aws.s3", None, "0", 1),
         ]
         db.executemany("insert into param_table values (?, ?, ?, ?, ?, ?, ?)", params)
     facts = nl2sh.Validators(None, True).parameters(exe)
     assert facts and [facts[n]["group"] for n in ("aws", "aws s3", "aws s3 cp")] == [1, 1, 0]
-    paths, size, region = facts["aws s3 cp"]["params"]
+    paths, size, outfile, region = facts["aws s3 cp"]["params"]
     assert (paths["names"], paths["repeats"], paths["needed"]) == ([], True, True)
     assert (size["names"], size["type"], size["needed"]) == (["--size"], "int", True)
-    assert region["names"] == ["--region"]
+    assert (outfile["names"], region["names"]) == ([], ["--region"])
+    assert (region["repeats"], region["needed"]) == (False, False)
 
 
 def test_reads_the_tree_that_gcloud_completes_from(tmp_path: Path) -> None:
@@ -340,3 +345,11 @@ def test_asks_each_programs_own_parser(monkeypatch: pytest.MonkeyPatch) -> None:
     argvs = [["cut", "1"], ["sort", "2"], ["cut", "3"], ["look", "4"]]
     found = val.parse_all("/bin/cut", argvs)
     assert found == [("cut", "1"), ("sort", "2"), ("cut", "3"), ("look", "4")]
+
+
+def test_choices_of_a_field_are_not_those_of_the_whole_value() -> None:
+    usage = onboard.read_usage("", {})
+    flag = {"names": ["--steps"], "value": "list", "help": "Steps. Type -> (string) One of: A, B"}
+    assert not onboard.flag_facts(flag, usage)["choices"]
+    flag["help"] = "The key. One of: AES256, aws:kms"
+    assert onboard.flag_facts(flag, usage)["choices"] == ["AES256", "aws:kms"]
