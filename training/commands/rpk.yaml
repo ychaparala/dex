@@ -4,9 +4,11 @@ left_out:
 options:
   CONFIG_OPT: {help: "key=value; Override an rpk setting, such as brokers=localhost:9092 for the cluster's address"}
 commands:
+  rpk topic list:
+    arguments: {TOPIC: {order: 1, repeats: true, needed: false, help: "Topics to list, or expressions with regex"}}
   rpk topic describe:
     purpose: How topics are set up, a summary and their settings. FORMAT json or yaml always prints every section.
-    options: {TOPICS: {repeats: true}}
+    options: {TOPIC: {repeats: true}}
   rpk topic describe-storage:
     purpose: How much of a topic is on local disk and in cloud storage, and whether the upload keeps up.
   rpk topic analyze:
@@ -26,6 +28,8 @@ commands:
   rpk group describe:
     purpose: One consumer group's state, its members and its lag (how far behind it is), partition by partition.
     apart: [[print-summary, print-lag-per-topic]]  # rpk obeys only one
+  rpk transform deploy:
+    options: {VAR: {repeats: true}}
   rpk group seek:
     purpose: Move a consumer group's saved position, on every topic it has committed unless TOPICS names some.
   rpk group offset-delete:

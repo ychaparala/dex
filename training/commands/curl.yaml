@@ -1,17 +1,16 @@
 help: all  # curl --help alone shows a dozen of its flags
 options:
-  OUTPUT: {destructive: true}  # overwrites the file
+  OUTPUT: {destructive: true, repeats: true}  # overwrites the file; one for each address
   remote-name: {destructive: true}
   remote-name-all: {destructive: true}
   REQUEST: {destructive: true}  # it may be DELETE
-  no-clobber: {destructive: false}
+  # curl's manual says so, its help doesn't
   HEADER: {repeats: true}
   DATA: {repeats: true}
+  DATA_URLENCODE: {repeats: true}
   FORM: {repeats: true}
+  URL_QUERY: {repeats: true}
 commands:
   curl:
     purpose: Request an address and print the response, or send data or a file to it.
-    apart:
-    - [OAUTH2_BEARER, USER_VALUE]
-    - [show-headers, OUTPUT]  # the headers would go into the file
-    - [JSON, DATA]
+    apart: [[OAUTH2_BEARER, USER_VALUE], [JSON, DATA]]

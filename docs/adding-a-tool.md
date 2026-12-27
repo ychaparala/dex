@@ -20,7 +20,7 @@ needed only when the tool has local context worth reading or destructive verbs t
    uv run --with pyyaml python onboard.py check flyte     # against the help, dex.safety and the CLI's own parser
    ```
 
-   The table has every command and every flag the help shows. What the help can't say, such as a command that destroys
+   The table has every command and every flag the help shows, and the check fails if it missed subcommands. What the help can't say, such as a command that destroys
    something without saying so, goes in a short `training/commands/flyte.yaml`;
    [training/COMMANDS.md](../training/COMMANDS.md) says how. Many tools need none. dex doesn't read these tables yet:
    requests still come from the templates below.

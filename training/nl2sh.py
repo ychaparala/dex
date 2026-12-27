@@ -866,13 +866,33 @@ class Validators:
                                env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false",
                                                    DBT_PROFILES_DIR=str(self.tmp), SNOWFLAKE_HOME=str(self.tmp)))
         except subprocess.TimeoutExpired:
-            return "skipped", None
+            return "skipped", "timed out"
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
         if line.startswith("FAIL"):
             if re.search(r"does not exist|No such file|is not a valid project|Path '", line):
                 return "ok", None  # a missing local file/dir is not a syntax problem
             return "fail", line[5:200]
-        return ("ok", None) if line == "OK" else ("skipped", None)
+        return ("ok", None) if line == "OK" else ("skipped", " ".join((r.stdout or r.stderr).split())[:300])
+
+    def parameters(self, exe: str) -> dict[str, Any] | None:
+        """What the CLI's own parser object states about its commands, or None when there is none to load. It is built in
+        the same isolated process as a parse; no command runs."""
+        kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] in ("click", "airflow")), None)
+        if not kind:
+            return None
+        root = Path(exe).name
+        walk = f"of_click(c, [{root!r}])" if kind[0] == "click" else f"of_argparse(get_parser(), [{root!r}])"
+        imp = kind[1] or "from airflow.cli.cli_parser import get_parser"
+        r = subprocess.run([str(Path(exe).parent / "python"), "-c", PARAMETER_SCRIPT.format(imp=imp, walk=walk)],  # nosec B603  # fixed script in the pinned tool environment
+                           capture_output=True, text=True, timeout=300, cwd=self.tmp,
+                           env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false", DBT_PROFILES_DIR=str(self.tmp),
+                                               SNOWFLAKE_HOME=str(self.tmp), AIRFLOW_HOME=str(self.tmp / "af-params"),
+                                               AIRFLOW__CORE__LOAD_EXAMPLES="False"))
+        if r.returncode:
+            raise RuntimeError(f"{exe}: its parser did not load: {r.stderr.strip()[-300:]}")
+        found: dict[str, Any] = json.loads(
+            r.stdout.strip().splitlines()[-1].replace(str(self.tmp / "home"), "$HOME").replace(str(self.tmp), "$TMP"))
+        return found
 
     def airflow(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         py = Path(exe).parent / "python"
@@ -889,11 +909,11 @@ class Validators:
                                env=self.parser_env(AIRFLOW_HOME=str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
                                                    AIRFLOW__CORE__LOAD_EXAMPLES="False"))
         except subprocess.TimeoutExpired:
-            return "skipped", None
+            return "skipped", "timed out"
         line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
         if line.startswith("FAIL"):
             return "fail", line[5:200]
-        return ("ok", None) if line == "OK" else ("skipped", None)
+        return ("ok", None) if line == "OK" else ("skipped", " ".join((r.stdout or r.stderr).split())[:300])
 
     def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:
@@ -941,7 +961,7 @@ class Validators:
                 return "fail", f"unknown command {rest[0]!r} under {' '.join([Path(exe).name] + path)}"
             code, out = self._help(exe, path + ["--help"] + rest)
         except subprocess.TimeoutExpired:
-            return "skipped", None
+            return "skipped", "timed out"
         bad = re.search(r"(unknown (shorthand )?flag:.*|unknown command .*|Error: unknown.*|"
                         r"flag provided but not defined.*|invalid argument .* for .*flag.*|"
                         r"Error: accepts .* arg\(s\).*|flag needs an argument.*)", out)
@@ -1724,6 +1744,56 @@ PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
                                       "c = typer.main.get_command(F().create_or_get_app())", "snow"),
            "airflow": ("airflow", "", "airflow"),
            "spark": ("spark", "", "spark-submit")}
+# Prints what a parser object states about every command: {path: {help, group, hidden, params}}. click's and argparse's
+# parameters come out as the same fields; a type is the name the parser gives it, "" when that name says nothing.
+PARAMETER_SCRIPT = """
+import json, sys, argparse
+{imp}
+out = {{}}
+def put(path, text, group, hidden):
+    out[' '.join(path)] = {{'help': ' '.join((text or '').split()), 'group': group, 'hidden': hidden, 'params': []}}
+    return out[' '.join(path)]['params']
+def plain(value):
+    return value if isinstance(value, (str, int, float)) and not isinstance(value, bool) else None
+def of_click(cmd, path):
+    import click
+    group = isinstance(cmd, click.Group)
+    params = put(path, cmd.help, group, cmd.hidden)
+    for p in cmd.params:
+        flag = isinstance(p, click.Option)
+        row = {{'type': p.type.name, 'choices': [str(c) for c in getattr(p.type, 'choices', None) or ()],
+               'needed': p.required, 'repeats': bool(getattr(p, 'multiple', False)) or p.nargs == -1,
+               'default': plain(p.default), 'switch': flag and (p.is_flag or p.count), 'words': p.nargs,
+               'help': getattr(p, 'help', None) or '', 'hidden': getattr(p, 'hidden', False), 'dest': p.name}}
+        params.append({{**row, 'names': list(p.opts) if flag else []}})
+        if flag and p.secondary_opts:
+            params.append({{**row, 'names': list(p.secondary_opts)}})
+    for name, sub in cmd.commands.items() if group else ():
+        of_click(sub, [*path, name])
+def of_argparse(parser, path, hidden=False):
+    params = put(path, parser.description, False, hidden)
+    for a in parser._actions:
+        if isinstance(a, argparse._SubParsersAction):
+            out[' '.join(path)]['group'] = True
+            shown, seen = {{c.dest for c in a._choices_actions}}, set()
+            for name, sub in a.choices.items():  # an alias is the same parser under another name
+                if id(sub) not in seen:
+                    of_argparse(sub, [*path, name], name not in shown)
+                seen.add(id(sub))
+            continue
+        kind = 'text' if a.type in (None, str) else a.type.__name__ if a.type in (int, float) else ''
+        choices = sorted(map(str, a.choices)) if isinstance(a.choices, (set, frozenset)) else map(str, a.choices or ())
+        params.append({{'names': list(a.option_strings), 'type': kind, 'choices': list(choices), 'needed': a.required,
+                       'repeats': a.nargs in ('*', '+') or isinstance(a, argparse._AppendAction),
+                       'together': a.nargs in ('*', '+') and bool(a.option_strings), 'default': plain(a.default),
+                       'switch': a.nargs == 0, 'optional': a.nargs == '?' and bool(a.option_strings),
+                       'words': a.nargs if isinstance(a.nargs, int) else 1, 'dest': a.dest,
+                       'help': '' if a.help in (None, argparse.SUPPRESS) else
+                       ' '.join(parser._get_formatter()._expand_help(a).split()),
+                       'hidden': a.help == argparse.SUPPRESS}})
+{walk}
+print(json.dumps(out))
+"""
 COBRA_TOOLS = {"databricks": "databricks", "confluent": "confluent", "astro": "astro", "argo": "argo", "rpk": "rpk"}
 # Cobra CLIs whose help text may be reused as training material, with the license that allows it. The others are
 # left out: the Databricks License limits use to Databricks services, the confluent CLI is under the Confluent
