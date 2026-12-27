@@ -248,3 +248,203 @@
 {"request": "curl https://otters.example.org/facts, 2 retries, save to facts.json", "command": "curl", "values": {"URL": "https://otters.example.org/facts", "OUTPUT": "facts.json", "RETRY": "2"}, "switches": []}
 {"request": "curl patch https://otters.example.org/9 with name=ollie", "command": "curl", "values": {"URL": "https://otters.example.org/9", "DATA": "name=ollie", "REQUEST": "PATCH"}, "switches": []}
 {"request": "curl https://otters.example.org/facts but quiet, and print errors if any, show error", "command": "curl", "values": {"URL": "https://otters.example.org/facts"}, "switches": ["show-error", "silent"]}
+{"request": "docker which containers are running", "command": "docker ps", "values": {}, "switches": []}
+{"request": "docker ps everything, also exited", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "docker ps filter ancestor=nginx", "command": "docker ps", "values": {"FILTER": "ancestor=nginx"}, "switches": []}
+{"request": "docker run rabbitmq:3 detached with port 5672:5672", "command": "docker run", "values": {"IMAGE": "rabbitmq:3", "PUBLISH": "5672:5672"}, "switches": ["detach"]}
+{"request": "docker run busybox with sh, interactive tty and rm", "command": "docker run", "values": {"IMAGE": "busybox", "COMMAND": "sh"}, "switches": ["interactive", "rm", "tty"]}
+{"request": "docker run minio/minio named store with volume blobs:/data", "command": "docker run", "values": {"IMAGE": "minio/minio", "NAME": "store", "VOLUME": "blobs:/data"}, "switches": []}
+{"request": "docker run cms:4 env LANG=fr", "command": "docker run", "values": {"IMAGE": "cms:4", "ENV_VALUE": "LANG=fr"}, "switches": []}
+{"request": "docker exec bash in the container brave, interactive with tty", "command": "docker exec", "values": {"CONTAINER": "brave", "COMMAND": "bash"}, "switches": ["interactive", "tty"]}
+{"request": "docker exec df -h in store", "command": "docker exec", "values": {"CONTAINER": "store", "COMMAND": "df", "ARG": "-h"}, "switches": []}
+{"request": "docker logs of store, follow", "command": "docker logs", "values": {"CONTAINER": "store"}, "switches": ["follow"]}
+{"request": "docker logs of the container noisy, last 30 lines", "command": "docker logs", "values": {"CONTAINER": "noisy", "TAIL": "30"}, "switches": []}
+{"request": "docker build . tag cms:5", "command": "docker build", "values": {"PATH_VALUE": ".", "TAG": "cms:5"}, "switches": []}
+{"request": "docker build ./worker without the cache", "command": "docker build", "values": {"PATH_VALUE": "./worker"}, "switches": ["no-cache"]}
+{"request": "docker build . using docker/Dockerfile.ci", "command": "docker build", "values": {"PATH_VALUE": ".", "FILE": "docker/Dockerfile.ci"}, "switches": []}
+{"request": "docker list my images", "command": "docker images", "values": {}, "switches": []}
+{"request": "docker pull mariadb:11", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "mariadb:11"}, "switches": []}
+{"request": "docker push acme/cms:5", "command": "docker push", "values": {"NAME_TAG": "acme/cms:5"}, "switches": []}
+{"request": "docker stop store", "command": "docker stop", "values": {"CONTAINER": "store"}, "switches": []}
+{"request": "docker stop the container brave", "command": "docker stop", "values": {"CONTAINER": "brave"}, "switches": []}
+{"request": "docker start brave", "command": "docker start", "values": {"CONTAINER": "brave"}, "switches": []}
+{"request": "docker restart the container noisy", "command": "docker restart", "values": {"CONTAINER": "noisy"}, "switches": []}
+{"request": "docker remove the container brave by force", "command": "docker rm", "values": {"CONTAINER": "brave"}, "switches": ["force"]}
+{"request": "docker delete image cms:4", "command": "docker rmi", "values": {"IMAGE": "cms:4"}, "switches": []}
+{"request": "docker tag cms:5 cms:latest", "command": "docker tag", "values": {"SOURCE_IMAGE_TAG": "cms:5", "TARGET_IMAGE_TAG": "cms:latest"}, "switches": []}
+{"request": "docker cp store:/data/list.csv ./list.csv", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "store:/data/list.csv", "DEST_PATH": "./list.csv"}, "switches": []}
+{"request": "docker inspect the container tiny", "command": "docker inspect", "values": {"NAME_ID": "tiny"}, "switches": []}
+{"request": "docker stats of store, no stream", "command": "docker stats", "values": {"CONTAINER": "store"}, "switches": ["no-stream"]}
+{"request": "docker compose up in the background with a build, detach", "command": "docker compose up", "values": {}, "switches": ["build", "detach"]}
+{"request": "docker compose up queue only", "command": "docker compose up", "values": {"SERVICE": "queue"}, "switches": []}
+{"request": "docker compose up with infra.yml", "command": "docker compose up", "values": {"FILE": "infra.yml"}, "switches": []}
+{"request": "docker compose down and drop the volumes, project lab", "command": "docker compose down", "values": {"PROJECT_NAME": "lab"}, "switches": ["volumes"]}
+{"request": "docker compose logs of queue, follow", "command": "docker compose logs", "values": {"SERVICE": "queue"}, "switches": ["follow"]}
+{"request": "docker compose ps, also the stopped ones, all", "command": "docker compose ps", "values": {}, "switches": ["all"]}
+{"request": "docker compose exec python manage.py check in cms", "command": "docker compose exec", "values": {"SERVICE": "cms", "COMMAND": "python", "ARG": ["manage.py", "check"]}, "switches": []}
+{"request": "docker compose build cms", "command": "docker compose build", "values": {"SERVICE": "cms"}, "switches": []}
+{"request": "docker compose run cms make seed with rm", "command": "docker compose run", "values": {"SERVICE": "cms", "COMMAND": "make", "ARG": "seed"}, "switches": ["rm"]}
+{"request": "docker compose restart queue", "command": "docker compose restart", "values": {"SERVICE": "queue"}, "switches": []}
+{"request": "docker compose stop the service noisy", "command": "docker compose stop", "values": {"SERVICE": "noisy"}, "switches": []}
+{"request": "docker compose show the config", "command": "docker compose config", "values": {}, "switches": []}
+{"request": "docker network create quality", "command": "docker network create", "values": {"NETWORK": "quality"}, "switches": []}
+{"request": "docker network connect store to quality", "command": "docker network connect", "values": {"NETWORK": "quality", "CONTAINER": "store"}, "switches": []}
+{"request": "docker network ls", "command": "docker network ls", "values": {}, "switches": []}
+{"request": "docker volume create blobs", "command": "docker volume create", "values": {"VOLUME": "blobs"}, "switches": []}
+{"request": "docker delete volume blobs", "command": "docker volume rm", "values": {"VOLUME": "blobs"}, "switches": []}
+{"request": "docker system prune everything unused, all, no prompt, force", "command": "docker system prune", "values": {}, "switches": ["all", "force"]}
+{"request": "docker how much disk does it take", "command": "docker system df", "values": {}, "switches": []}
+{"request": "docker rename store to vault", "command": "docker rename", "values": {"CONTAINER": "store", "NEW_NAME": "vault"}, "switches": []}
+{"request": "docker save cms:5 into cms5.tar", "command": "docker save", "values": {"IMAGE": "cms:5", "OUTPUT": "cms5.tar"}, "switches": []}
+{"request": "docker context use lab2", "command": "docker context use", "values": {"CONTEXT": "lab2"}, "switches": []}
+{"request": "docker top noisy", "command": "docker top", "values": {"CONTAINER": "noisy"}, "switches": []}
+{"request": "kubectl show pods in namespace orders", "command": "kubectl get", "values": {"TYPE": "pods", "NAMESPACE": "orders"}, "switches": []}
+{"request": "kubectl get services as yaml", "command": "kubectl get", "values": {"TYPE": "services", "OUTPUT": "yaml"}, "switches": []}
+{"request": "which pods run in all namespaces, k8s", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["all-namespaces"]}
+{"request": "kubectl get the deployment lucky", "command": "kubectl get", "values": {"TYPE": "deployment", "NAME": "lucky"}, "switches": []}
+{"request": "kubectl nodes, wide", "command": "kubectl get", "values": {"TYPE": "nodes", "OUTPUT": "wide"}, "switches": []}
+{"request": "kubectl get pods where role=db", "command": "kubectl get", "values": {"TYPE": "pods", "SELECTOR": "role=db"}, "switches": []}
+{"request": "kubectl describe pod storage-3", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "storage-3"}, "switches": []}
+{"request": "kubectl describe the service tiny", "command": "kubectl describe", "values": {"TYPE": "service", "NAME_PREFIX": "tiny"}, "switches": []}
+{"request": "kubectl describe node gpu-1", "command": "kubectl describe", "values": {"TYPE": "node", "NAME_PREFIX": "gpu-1"}, "switches": []}
+{"request": "kubectl logs of pod catalog-2, follow", "command": "kubectl logs", "values": {"POD": "catalog-2"}, "switches": ["follow"]}
+{"request": "kubectl last 20 log lines of the pod grumpy", "command": "kubectl logs", "values": {"POD": "grumpy", "TAIL": "20"}, "switches": []}
+{"request": "kubectl previous logs of pod cron-88", "command": "kubectl logs", "values": {"POD": "cron-88"}, "switches": ["previous"]}
+{"request": "kubectl logs of pods with app=geo since 10m", "command": "kubectl logs", "values": {"SELECTOR": "app=geo", "SINCE": "10m"}, "switches": []}
+{"request": "kubectl apply redis.yaml in namespace cache", "command": "kubectl apply", "values": {"FILENAME": "redis.yaml", "NAMESPACE": "cache"}, "switches": []}
+{"request": "kubectl apply the kustomize overlay envs/live", "command": "kubectl apply", "values": {"KUSTOMIZE": "envs/live"}, "switches": []}
+{"request": "kubectl diff gateway.yaml", "command": "kubectl diff", "values": {"FILENAME": "gateway.yaml"}, "switches": []}
+{"request": "kubectl delete the pod noisy", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "noisy"}, "switches": []}
+{"request": "kubectl delete what volume.yaml defines", "command": "kubectl delete", "values": {"FILENAME": "volume.yaml"}, "switches": []}
+{"request": "kubectl delete service mirror in namespace qa", "command": "kubectl delete", "values": {"TYPE": "service", "NAME": "mirror", "NAMESPACE": "qa"}, "switches": []}
+{"request": "kubectl delete all jobs", "command": "kubectl delete", "values": {"TYPE": "jobs"}, "switches": ["all"]}
+{"request": "kubectl exec into pod lab-0 with sh, stdin and tty", "command": "kubectl exec", "values": {"POD": "lab-0", "COMMAND": "sh"}, "switches": ["stdin", "tty"]}
+{"request": "kubectl run whoami in pod front-9", "command": "kubectl exec", "values": {"POD": "front-9", "COMMAND": "whoami"}, "switches": []}
+{"request": "kubectl did deployment mailer finish rolling out", "command": "kubectl rollout status", "values": {"TYPE": "deployment", "NAME": "mailer"}, "switches": []}
+{"request": "kubectl restart the deployment brave", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment/brave"}, "switches": []}
+{"request": "kubectl rollback deployment chat", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "chat"}, "switches": []}
+{"request": "kubectl rollout history deployment chat", "command": "kubectl rollout history", "values": {"TYPE": "deployment", "NAME": "chat"}, "switches": []}
+{"request": "kubectl pause deployment/chat rollout", "command": "kubectl rollout pause", "values": {"RESOURCE": "deployment/chat"}, "switches": []}
+{"request": "kubectl scale the deployment eager to 7", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "eager", "REPLICAS": "7"}, "switches": []}
+{"request": "kubectl autoscale deployment chat max 6", "command": "kubectl autoscale", "values": {"TYPE": "deployment", "NAME": "chat", "MAX": "6"}, "switches": []}
+{"request": "kubectl port-forward svc/kibana 5601:5601", "command": "kubectl port-forward", "values": {"TYPE_NAME": "svc/kibana", "LOCAL_PORT_REMOTE_PORT": "5601:5601"}, "switches": []}
+{"request": "kubectl create deployment blog, image ghost:5", "command": "kubectl create deployment", "values": {"NAME": "blog", "IMAGE": "ghost:5"}, "switches": []}
+{"request": "kubectl create namespace quality", "command": "kubectl create namespace", "values": {"NAME": "quality"}, "switches": []}
+{"request": "kubectl generic secret keys from file keys.json", "command": "kubectl create secret generic", "values": {"NAME": "keys", "FROM_FILE": "keys.json"}, "switches": []}
+{"request": "kubectl configmap theme with literal COLOR=blue", "command": "kubectl create configmap", "values": {"NAME": "theme", "FROM_LITERAL": "COLOR=blue"}, "switches": []}
+{"request": "kubectl run cronjob/digest right now as job digest-1", "command": "kubectl create job", "values": {"NAME": "digest-1", "FROM": "cronjob/digest"}, "switches": []}
+{"request": "kubectl use context east-2", "command": "kubectl config use-context", "values": {"CONTEXT_NAME": "east-2"}, "switches": []}
+{"request": "kubectl show all contexts", "command": "kubectl config get-contexts", "values": {}, "switches": []}
+{"request": "kubectl default namespace of the current context should be tools", "command": "kubectl config set-context", "values": {"NAMESPACE": "tools"}, "switches": ["current"]}
+{"request": "kubectl pod usage sorted by cpu", "command": "kubectl top pod", "values": {"SORT_BY": "cpu"}, "switches": []}
+{"request": "kubectl run pod quick with image alpine:3", "command": "kubectl run", "values": {"NAME": "quick", "IMAGE": "alpine:3"}, "switches": []}
+{"request": "kubectl expose deployment blog on port 2368", "command": "kubectl expose", "values": {"TYPE": "deployment", "NAME": "blog", "PORT": "2368"}, "switches": []}
+{"request": "kubectl label namespace live tier=1", "command": "kubectl label", "values": {"TYPE": "namespace", "NAME": "live", "KEY_VAL": "tier=1"}, "switches": []}
+{"request": "kubectl edit the deployment tidy", "command": "kubectl edit", "values": {"RESOURCE_NAME": "deployment/tidy"}, "switches": []}
+{"request": "kubectl cp notes.txt lab-0:/tmp/notes.txt", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "notes.txt", "FILE_SPEC_DEST": "lab-0:/tmp/notes.txt"}, "switches": []}
+{"request": "kubectl drain node gpu-1, ignore daemonsets", "command": "kubectl drain", "values": {"NODE": "gpu-1"}, "switches": ["ignore-daemonsets"]}
+{"request": "kubectl uncordon gpu-1", "command": "kubectl uncordon", "values": {"NODE": "gpu-1"}, "switches": []}
+{"request": "kubectl set image deployment blog blog=ghost:6", "command": "kubectl set image", "values": {"TYPE": "deployment", "NAME": "blog", "CONTAINER_NAME_CONTAINER_IMAGE": "blog=ghost:6"}, "switches": []}
+{"request": "kubectl explain service.spec.ports", "command": "kubectl explain", "values": {"TYPE": "service.spec.ports"}, "switches": []}
+{"request": "kubectl can i get secrets", "command": "kubectl auth can-i", "values": {"VERB": "get", "TYPE": "secrets"}, "switches": []}
+{"request": "kubectl wait for pod/seed condition=Ready", "command": "kubectl wait", "values": {"RESOURCE_GROUP_RESOURCE_NAME": "pod/seed", "FOR": "condition=Ready"}, "switches": []}
+{"request": "snow sql select max(id) from events", "command": "snow sql", "values": {"QUERY": "select max(id) from events"}, "switches": []}
+{"request": "snow run cleanup.sql", "command": "snow sql", "values": {"FILENAME": "cleanup.sql"}, "switches": []}
+{"request": "snow sql \"show roles\" on connection qa", "command": "snow sql", "values": {"QUERY": "show roles", "CONNECTION": "qa"}, "switches": []}
+{"request": "snow run usage.sql with warehouse tiny_wh in json", "command": "snow sql", "values": {"FILENAME": "usage.sql", "WAREHOUSE": "tiny_wh", "FORMAT": "JSON"}, "switches": []}
+{"request": "snow sql backfill.sql with variable day=5", "command": "snow sql", "values": {"FILENAME": "backfill.sql", "VARIABLE": "day=5"}, "switches": []}
+{"request": "snow what connections do i have", "command": "snow connection list", "values": {}, "switches": []}
+{"request": "snow test my qa connection", "command": "snow connection test", "values": {"CONNECTION": "qa"}, "switches": []}
+{"request": "snow add connection qa for account acme-qa", "command": "snow connection add", "values": {"CONNECTION_NAME": "qa", "ACCOUNT": "acme-qa"}, "switches": []}
+{"request": "snow make qa the default connection", "command": "snow connection set-default", "values": {"NAME": "qa"}, "switches": []}
+{"request": "snow show all stages", "command": "snow stage list", "values": {}, "switches": []}
+{"request": "snow list files in @landing", "command": "snow stage list-files", "values": {"STAGE_NAME": "@landing"}, "switches": []}
+{"request": "snow create the stage pretty", "command": "snow stage create", "values": {"STAGE_NAME": "pretty"}, "switches": []}
+{"request": "snow copy prices.csv to @landing", "command": "snow stage copy", "values": {"SOURCE_PATH": "prices.csv", "DESTINATION_PATH": "@landing"}, "switches": []}
+{"request": "snow download @landing/prices.csv to ./tmp", "command": "snow stage copy", "values": {"SOURCE_PATH": "@landing/prices.csv", "DESTINATION_PATH": "./tmp"}, "switches": []}
+{"request": "snow remove prices.csv from the stage landing", "command": "snow stage remove", "values": {"STAGE_NAME": "landing", "FILE_NAME": "prices.csv"}, "switches": []}
+{"request": "snow drop the stage pretty", "command": "snow stage drop", "values": {"NAME": "pretty"}, "switches": []}
+{"request": "snow describe stage landing", "command": "snow stage describe", "values": {"NAME": "landing"}, "switches": []}
+{"request": "snow execute @landing/ddl.sql", "command": "snow stage execute", "values": {"STAGE_PATH": "@landing/ddl.sql"}, "switches": []}
+{"request": "snow list tables, objects", "command": "snow object list", "values": {"OBJECT_TYPE": "table"}, "switches": []}
+{"request": "snow object list pipe like in_%", "command": "snow object list", "values": {"OBJECT_TYPE": "pipe", "LIKE": "in_%"}, "switches": []}
+{"request": "snow describe the table prices", "command": "snow object describe", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "prices"}, "switches": []}
+{"request": "snow object drop table prices_old", "command": "snow object drop", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "prices_old"}, "switches": []}
+{"request": "snow object create database name=lab", "command": "snow object create", "values": {"OBJECT_TYPE": "database", "OBJECT_ATTRIBUTES": "name=lab"}, "switches": []}
+{"request": "snow list streamlit apps", "command": "snow streamlit list", "values": {}, "switches": []}
+{"request": "snow deploy streamlit pricing with replace", "command": "snow streamlit deploy", "values": {"ENTITY_ID": "pricing"}, "switches": ["replace"]}
+{"request": "snow streamlit get url of pricing", "command": "snow streamlit get-url", "values": {"NAME": "pricing"}, "switches": []}
+{"request": "snow drop the streamlit app funny", "command": "snow streamlit drop", "values": {"NAME": "funny"}, "switches": []}
+{"request": "snow streamlit share pricing with role sales", "command": "snow streamlit share", "values": {"NAME": "pricing", "TO_ROLE": "sales"}, "switches": []}
+{"request": "snow snowpark build, please", "command": "snow snowpark build", "values": {}, "switches": []}
+{"request": "snow snowpark deploy with replace", "command": "snow snowpark deploy", "values": {}, "switches": ["replace"]}
+{"request": "snow snowpark list procedure", "command": "snow snowpark list", "values": {"OBJECT_TYPE": "procedure"}, "switches": []}
+{"request": "snow snowpark execute function area(2, 3)", "command": "snow snowpark execute", "values": {"OBJECT_TYPE": "function", "EXECUTION_IDENTIFIER": "area(2, 3)"}, "switches": []}
+{"request": "snow snowpark package lookup scipy", "command": "snow snowpark package lookup", "values": {"PACKAGE_NAME": "scipy"}, "switches": []}
+{"request": "snow show the compute pools", "command": "snow spcs compute-pool list", "values": {}, "switches": []}
+{"request": "snow suspend the compute pool lazy", "command": "snow spcs compute-pool suspend", "values": {"NAME": "lazy"}, "switches": []}
+{"request": "snow create compute pool batch with family CPU_X64_M", "command": "snow spcs compute-pool create", "values": {"NAME": "batch", "FAMILY": "CPU_X64_M"}, "switches": []}
+{"request": "snow spcs services", "command": "snow spcs service list", "values": {}, "switches": []}
+{"request": "snow resume the service funny", "command": "snow spcs service resume", "values": {"NAME": "funny"}, "switches": []}
+{"request": "snow logs of spcs service pay, container app, instance 2", "command": "snow spcs service logs", "values": {"NAME": "pay", "CONTAINER_NAME": "app", "INSTANCE_ID": "2"}, "switches": []}
+{"request": "snow login to the image registry on connection qa", "command": "snow spcs image-registry login", "values": {"CONNECTION": "qa"}, "switches": []}
+{"request": "snow app run with version v9", "command": "snow app run", "values": {"VERSION": "v9"}, "switches": []}
+{"request": "snow app deploy without validating", "command": "snow app deploy", "values": {}, "switches": ["no-validate"]}
+{"request": "snow tear down the native app", "command": "snow app teardown", "values": {}, "switches": []}
+{"request": "snow app version create v9", "command": "snow app version create", "values": {"VERSION": "v9"}, "switches": []}
+{"request": "snow cortex complete \"name three rivers\"", "command": "snow cortex complete", "values": {"TEXT": "name three rivers"}, "switches": []}
+{"request": "snow cortex translate \"thank you\" to it", "command": "snow cortex translate", "values": {"TEXT": "thank you", "TO": "it"}, "switches": []}
+{"request": "snow git fetch the repo tools", "command": "snow git fetch", "values": {"REPOSITORY_NAME": "tools"}, "switches": []}
+{"request": "snow git branches of tools", "command": "snow git list-branches", "values": {"REPOSITORY_NAME": "tools"}, "switches": []}
+{"request": "snow execute the notebook pricing", "command": "snow notebook execute", "values": {"IDENTIFIER": "pricing"}, "switches": []}
+{"request": "snow init shop_app", "command": "snow init", "values": {"PATH_VALUE": "shop_app"}, "switches": []}
+{"request": "terraform plan using eu.tfvars", "command": "terraform plan", "values": {"VAR_FILE": "eu.tfvars"}, "switches": []}
+{"request": "terraform plan, store it in week12.plan", "command": "terraform plan", "values": {"OUT": "week12.plan"}, "switches": []}
+{"request": "what would terraform do right now", "command": "terraform plan", "values": {}, "switches": []}
+{"request": "terraform plan for module.cdn only", "command": "terraform plan", "values": {"TARGET": "module.cdn"}, "switches": []}
+{"request": "terraform plan with tier=gold", "command": "terraform plan", "values": {"VAR": "tier=gold"}, "switches": []}
+{"request": "terraform plan skip refresh", "command": "terraform plan", "values": {}, "switches": ["no-refresh"]}
+{"request": "terraform plan of a full destroy with eu.tfvars", "command": "terraform plan", "values": {"VAR_FILE": "eu.tfvars"}, "switches": ["destroy"]}
+{"request": "terraform plan in infra/edge, chdir", "command": "terraform plan", "values": {"CHDIR": "infra/edge"}, "switches": []}
+{"request": "terraform apply week12.plan", "command": "terraform apply", "values": {"PLAN": "week12.plan"}, "switches": []}
+{"request": "terraform apply eu.tfvars without the approval question", "command": "terraform apply", "values": {"VAR_FILE": "eu.tfvars"}, "switches": ["auto-approve"]}
+{"request": "terraform apply only aws_route53_record.www", "command": "terraform apply", "values": {"TARGET": "aws_route53_record.www"}, "switches": []}
+{"request": "terraform apply, replacing aws_instance.db", "command": "terraform apply", "values": {"REPLACE": "aws_instance.db"}, "switches": []}
+{"request": "terraform apply color=green", "command": "terraform apply", "values": {"VAR": "color=green"}, "switches": []}
+{"request": "terraform apply parallelism 3", "command": "terraform apply", "values": {"PARALLELISM": "3"}, "switches": []}
+{"request": "terraform destroy module.trial", "command": "terraform destroy", "values": {"TARGET": "module.trial"}, "switches": []}
+{"request": "terraform destroy everything, auto-approve", "command": "terraform destroy", "values": {}, "switches": ["auto-approve"]}
+{"request": "terraform destroy using eu.tfvars", "command": "terraform destroy", "values": {"VAR_FILE": "eu.tfvars"}, "switches": []}
+{"request": "terraform init, upgrade modules and plugins", "command": "terraform init", "values": {}, "switches": ["upgrade"]}
+{"request": "terraform init with eu.backend.hcl as backend config", "command": "terraform init", "values": {"BACKEND_CONFIG": "eu.backend.hcl"}, "switches": []}
+{"request": "terraform init skipping the backend", "command": "terraform init", "values": {}, "switches": ["no-backend"]}
+{"request": "terraform init and move the existing state over, migrate", "command": "terraform init", "values": {}, "switches": ["migrate-state"]}
+{"request": "terraform fmt this whole tree recursively", "command": "terraform fmt", "values": {}, "switches": ["recursive"]}
+{"request": "terraform fmt network.tf", "command": "terraform fmt", "values": {"TARGET": "network.tf"}, "switches": []}
+{"request": "terraform are my files formatted? fmt check", "command": "terraform fmt", "values": {}, "switches": ["check"]}
+{"request": "terraform validate this", "command": "terraform validate", "values": {}, "switches": []}
+{"request": "terraform output cluster_name", "command": "terraform output", "values": {"NAME": "cluster_name"}, "switches": []}
+{"request": "terraform all outputs in json", "command": "terraform output", "values": {}, "switches": ["json"]}
+{"request": "terraform output token raw", "command": "terraform output", "values": {"NAME": "token"}, "switches": ["raw"]}
+{"request": "terraform what's in the state", "command": "terraform state list", "values": {}, "switches": []}
+{"request": "terraform state list module.cdn", "command": "terraform state list", "values": {"ADDRESS": "module.cdn"}, "switches": []}
+{"request": "terraform state show aws_vpc.core", "command": "terraform state show", "values": {"ADDRESS": "aws_vpc.core"}, "switches": []}
+{"request": "terraform state rm aws_vpc.core", "command": "terraform state rm", "values": {"ADDRESS": "aws_vpc.core"}, "switches": []}
+{"request": "terraform state mv module.a to module.b", "command": "terraform state mv", "values": {"SOURCE": "module.a", "DESTINATION": "module.b"}, "switches": []}
+{"request": "terraform pull the state", "command": "terraform state pull", "values": {}, "switches": []}
+{"request": "terraform import aws_vpc.core vpc-77", "command": "terraform import", "values": {"ADDR": "aws_vpc.core", "ID": "vpc-77"}, "switches": []}
+{"request": "terraform import the zone Z99 as aws_route53_zone.main", "command": "terraform import", "values": {"ADDR": "aws_route53_zone.main", "ID": "Z99"}, "switches": []}
+{"request": "list terraform workspaces", "command": "terraform workspace list", "values": {}, "switches": []}
+{"request": "terraform create workspace light", "command": "terraform workspace new", "values": {"NAME": "light"}, "switches": []}
+{"request": "terraform select the light workspace", "command": "terraform workspace select", "values": {"NAME": "light"}, "switches": []}
+{"request": "terraform delete workspace trial-4", "command": "terraform workspace delete", "values": {"NAME": "trial-4"}, "switches": []}
+{"request": "terraform name of the active workspace", "command": "terraform workspace show", "values": {}, "switches": []}
+{"request": "terraform show week12.plan", "command": "terraform show", "values": {"PATH_VALUE": "week12.plan"}, "switches": []}
+{"request": "terraform taint aws_instance.db", "command": "terraform taint", "values": {"ADDRESS": "aws_instance.db"}, "switches": []}
+{"request": "terraform untaint aws_instance.db", "command": "terraform untaint", "values": {"NAME": "aws_instance.db"}, "switches": []}
+{"request": "terraform force-unlock 31ab-cd", "command": "terraform force-unlock", "values": {"LOCK_ID": "31ab-cd"}, "switches": []}
+{"request": "terraform list the required providers", "command": "terraform providers", "values": {}, "switches": []}
+{"request": "terraform provider mirror into /opt/mirror", "command": "terraform providers mirror", "values": {"TARGET_DIR": "/opt/mirror"}, "switches": []}
+{"request": "terraform draw the dependency graph", "command": "terraform graph", "values": {}, "switches": []}
+{"request": "terraform console with eu.tfvars", "command": "terraform console", "values": {"VAR_FILE": "eu.tfvars"}, "switches": []}
+{"request": "terraform test tests/cdn.tftest.hcl only", "command": "terraform test", "values": {"FILTER": "tests/cdn.tftest.hcl"}, "switches": []}
