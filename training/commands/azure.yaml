@@ -1,0 +1,29 @@
+only: # what a data team types; az has more than 6,000 commands
+  [az login, az logout, az version, az account, az group, az storage, az synapse, az databricks, az datafactory, az extension,
+   az configure, az config, az resource, az keyvault secret, az monitor log-analytics workspace,
+   az aks list, az aks show, az aks start, az aks stop, az aks create, az aks delete, az aks scale, az aks get-credentials,
+   az acr list, az acr show, az acr login, az acr build, az acr create, az acr delete, az acr repository,
+   az vm list, az vm show, az vm start, az vm stop, az vm deallocate, az vm restart, az vm create, az vm delete]
+options: # their help says "clear", "delete" or "trimmed", but these don't take anything away
+  TAG: {destructive: false}
+  tag: {destructive: false}
+  TAGS: {destructive: false}
+  PERMISSIONS: {destructive: false}
+  disallow-trailing-dot: {destructive: false}
+  DISALLOW_TRAILING_DOT: {destructive: false}
+left_out:
+  az synapse kusto: a preview that Azure has given up
+commands:
+  az vm deallocate: {destructive: true} # it stops the machine
+  az acr repository untag: {destructive: true}
+  az storage account keys renew: {destructive: true}
+  az storage account failover: {destructive: true}
+  az monitor log-analytics workspace failover: {destructive: true}
+  az storage account revoke-delegation-keys: {destructive: true}
+  az synapse workspace managed-identity revoke-sql-access: {destructive: true}
+  az storage account local-user regenerate-password: {destructive: true}
+  az datafactory integration-runtime regenerate-auth-key: {destructive: true}
+  az synapse integration-runtime regenerate-auth-key: {destructive: true}
+  az storage blob restore: {destructive: true}
+  az storage entity replace: {destructive: true}
+  az synapse sql pool pause: {destructive: true}

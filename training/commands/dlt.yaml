@@ -1,0 +1,10 @@
+binaries: [dlt]
+commands:
+  dlt: {purpose: Load data with Python pipelines}
+  dlt pipeline load-package: {options: {ACTION: {destructive: true}}} # abort and fail-job
+  dlt init:
+    options:
+      SOURCE: {help: "Where the data comes from: a verified source or a new name"}
+      DESTINATION: {help: "Where it goes, such as duckdb, bigquery or snowflake"}
+      LOCATION: {destructive: false}
+      BRANCH: {destructive: false}

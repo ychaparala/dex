@@ -840,7 +840,7 @@ def read_flags(line: str) -> list[dict[str, Any]]:
     spec = re.sub(r' \("\w+"\)(?=,)|,$|^-,, ', "", spec)  # psql's `-1 ("one"), --single-transaction`, mysql's `-,, --x`
     flags = []
     for side in re.split(r" / (?=-)", spec):  # `--defer / --no-defer` is two flags
-        names = [FLAG_NAME.fullmatch(name) for name in re.split(r", (?=-)", side)]
+        names = [FLAG_NAME.fullmatch(name) for name in re.split(r", ?(?=-)", side)]  # commons-cli writes -c,--class
         value = next((m[2] for m in names if m and m[2]), None)
         # Loose words are a description one space after the flag, not a value.
         loose = BRACKETED.sub("", value or "").split()
@@ -915,13 +915,35 @@ def usual_layout(text: str, path: str) -> str:
     """The help page of the command `path`, written as most CLIs write theirs, when it is a manual page (aws, gcloud),
     columns under "Option" and "Description" (Java's jopt-simple), or absl's `--[no]flag: text` (bq)."""
     text = re.sub(r"\x1b\[[\d;]*m|\x08", "", text)  # a manual's bullet is a + under an o
+    text = text.replace("[=true|false]", " " * 13)  # yq shows it on every switch
+    if re.search(rf"(?m)^SYNOPSIS\n+  {re.escape(path)}\b", text):  # gsutil: a manual with its options in two columns
+        parts = dict(re.findall(r"(?ms)^(NAME|SYNOPSIS|OPTIONS)\n+(.*?)(?=^[A-Z]|\Z)", text))
+        about = parts["NAME"].partition(" - ")[2]
+        return f"{about}\n\nUsage:\n{parts['SYNOPSIS']}\n\nOptions:\n{parts.get('OPTIONS', '')}"
     if re.search(r"(?m)^NAME\n", text):
         return from_manual(text, path)
     if columns := re.search(r"(?m)^Option +(?=Description *\n-+ +-+ *\n)", text):
         return from_columns(text, path, len(columns[0]))
     if re.search(r"(?m)^USAGE: .*\[--global_flags\]", text):
         return from_absl(text, path)
+    if re.search(r"(?m)^  (?:-\w \[ --[\w-]+ \]|--[\w-]+) arg\b", text):
+        return from_boost(text)
+    if re.search(r"(?m)^ +Syntax: ", text):  # flink's `Syntax: run [OPTIONS]` and `"run" action options:`
+        text = re.sub(rf"(?m)^ +Syntax: (?:\[?{re.escape(path.split()[-1])}\]?(?= ))?", f"Usage: {path}", text)
+        return re.sub(r'(?m)^  "(\w+)" (.*options:)', r"\n\1 \2", text)
     return DEFAULT_SHOWN.sub(usual_style, text)
+
+
+def from_boost(text: str) -> str:
+    """Boost's options, `-q [ --query ] arg (=1)  text`, whose text can start on the next line (clickhouse)."""
+    def line(m: re.Match[str]) -> str:
+        short, long, value, default, said = m.groups()
+        names = f"{short}, {long}" if short else long
+        value = {None: "", "arg": " VALUE"}.get(value, "[=VALUE]")
+        return f"  {names}{value}  {said.strip()}" + (f" (default {default})" if default else "")
+
+    value = r"(?: (\[=arg(?:\(=[^)]*\))?\]|arg))?(?: \(=([^)]*)\))?"
+    return re.sub(rf"(?m)^  (?:(-\w) \[ )?(--?[\w-]+)(?: \])?{value}(?:[ ]*$| +)(.*)$", line, text)
 
 
 def page_of(path: str, about: str, usage: str, flags: Iterable[tuple[str, str]], commands: Iterable[tuple[str, str]]) -> str:
@@ -1170,12 +1192,15 @@ class Validators:
             if (data := Path(exe).parent.parent / "completion" / Path(exe).name / name).exists():
                 return load(data)
         if COBRA.search(self._help(exe, ["--help"])[1]):
-            return self.cobra_flags(exe, groups)
-        kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] in ("click", "airflow")), None)
+            flags = self.cobra_flags(exe, groups)
+            if any(command["params"] for command in flags.values()):  # Kong's help ends like Cobra's (abctl)
+                return flags
+        kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] != "spark"), None)
         if not kind:
             return None
         root = Path(exe).name
-        walk = f"of_click(c, [{root!r}])" if kind[0] == "click" else f"of_argparse(get_parser(), [{root!r}])"
+        made = {"click": "of_click(c", "cyclopts": "of_cyclopts(c", "airflow": "of_argparse(get_parser()"}[kind[0]]
+        walk = f"{made}, [{root!r}])"
         r = subprocess.run([str(Path(exe).parent / "python"), "-c", PARAMETER_SCRIPT.format(imp=kind[1], walk=walk)],  # nosec B603  # fixed script in the pinned tool environment
                            capture_output=True, text=True, timeout=300, cwd=self.tmp,
                            env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false", DBT_PROFILES_DIR=str(self.tmp),
@@ -1241,10 +1266,11 @@ class Validators:
 
         def typed(words: list[str], name: str) -> dict[str, Any]:
             why = self.cobra_complete(exe, [*words, f"{name}=~", MADE_UP, "--"])[1]
-            parse = re.search(r"Parse(?:Bool|Float)|Parse|Atoi|invalid duration|key=value|" + MADE_UP, why)
-            known = {"ParseBool": "bool", "ParseFloat": "float", "Parse": "int", "Atoi": "int", "key=value": "key=value",
+            parse = re.search(r"Parse(?:Bool|Float)|must be true or false|Parse|Atoi|invalid duration|key=value|" + MADE_UP, why)
+            known = {"ParseBool": "bool", "must be true or false": "bool", "ParseFloat": "float", "Parse": "int", "Atoi": "int", "key=value": "key=value",
                      "invalid duration": "duration", MADE_UP: "text"}
-            return {"type": known[parse[0]] if parse else None, "switch": "ParseBool" in why if why else None}
+            kind = known[parse[0]] if parse else None
+            return {"type": kind, "switch": kind == "bool" if why else None}
 
         shared: dict[str, dict[str, Any]] = {}
         with ThreadPoolExecutor(6) as pool:
@@ -2105,6 +2131,35 @@ PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
                                         "get_parser = lambda: C([]).argparser", name.lower())
               for name in ("CSVCut", "CSVLook", "CSVStat", "CSVSQL", "In2CSV", "CSVGrep", "CSVJSON", "CSVSort", "CSVStack",
                            "CSVFormat", "CSVClean", "CSVJoin", "SQL2CSV")},
+           "dlt": ("airflow", "from dlt._workspace.cli._dlt import _create_parser; get_parser = lambda: _create_parser()[0]", "dlt"),
+           "prefect": ("cyclopts", "from prefect.cli._app import _app as c", "prefect"),
+           # az finds a command's options when it runs; here those of the commands that the corrections name
+           "azure": ("airflow", f"""
+import yaml
+from azure.cli.core import get_default_cli
+from knack.help_files import helps
+def get_parser():
+    cli = get_default_cli()
+    cli.invocation = run = cli.invocation_cls(cli_ctx=cli, parser_cls=cli.parser_cls, help_cls=cli.help_cls,
+                                              commands_loader_cls=cli.commands_loader_cls)
+    with open({str(ROOT / "commands/azure.yaml")!r}) as f:
+        only = tuple(f"{{name}} " for name in yaml.safe_load(f)["only"])
+    loader = run.commands_loader
+    table = loader.load_command_table(None)
+    for name in [*table]:
+        if f"az {{name}} ".startswith(only):
+            run.data["command_string"] = name  # only this command's own arguments are looked up
+            loader.load_arguments(name)
+            text = yaml.safe_load(helps.get(name) or "{{}}")
+            table[name].description = text.get("short-summary") or table[name].description
+            for said in text.get("parameters") or ():
+                for part in table[name].arguments.values():
+                    if {{*said["name"].split()}} & {{*map(str, part.options_list or ())}}:
+                        part.type.settings["help"] = said.get("short-summary") or part.type.settings.get("help")
+        else:
+            del table[name]
+    run.parser.load_command_table(loader)
+    return run.parser""", "az"),
            "spark": ("spark", "", "spark-submit")}
 # Reads a JSON list of argument lists and prints a JSON list: OK, or what the parser says about each.
 PARSE_SCRIPTS = {
@@ -2137,6 +2192,18 @@ said = json.dumps([parse(args) for args in json.load(sys.stdin)])
 print()  # after what a flag such as --info prints
 print(said)
 """,
+    "cyclopts": """
+import sys, json
+{imp}
+def parse(args):
+    try:
+        own = c.meta.parse_args(args, exit_on_error=False, print_error=False)[1]
+        c.parse_args(list(own.args), exit_on_error=False, print_error=False)
+    except Exception as e:
+        return 'FAIL ' + ' '.join(str(e).split())
+    return 'OK'
+print(json.dumps([parse(args) for args in json.load(sys.stdin)]))
+""",
     "airflow": """
 import sys, json, io, contextlib
 {imp}
@@ -2155,11 +2222,11 @@ print(json.dumps([parse(args) for args in json.load(sys.stdin)]))
 # Prints what a parser object states about every command: {path: {help, group, hidden, params}}. click's and argparse's
 # parameters come out as the same fields; a type is the name the parser gives it, "" when that name says nothing.
 PARAMETER_SCRIPT = """
-import json, sys, argparse, datetime
+import json, sys, argparse, datetime, enum, pathlib
 {imp}
 out = {{}}
 def put(path, text, group, hidden):
-    out[' '.join(path)] = {{'help': ' '.join((text or '').split()), 'group': group, 'hidden': hidden, 'params': []}}
+    out[' '.join(path)] = {{'help': ' '.join(str(text or '').split()), 'group': group, 'hidden': hidden, 'params': []}}
     return out[' '.join(path)]['params']
 def plain(value):
     return value if isinstance(value, (str, int, float)) and not isinstance(value, bool) else None
@@ -2178,7 +2245,9 @@ def learned(convert):  # the type of what it returns, when that settles it
 def of_click(cmd, path):
     import click
     group = isinstance(cmd, click.Group)
-    if group and not cmd.commands:
+    ctx = click.Context(cmd)
+    ctx.params = {{p.name: False if getattr(p, 'is_flag', False) else () if getattr(p, 'multiple', False) else None for p in cmd.params}}
+    if group and not cmd.list_commands(ctx):  # dg finds its commands when it is asked for them
         cmd.make_context(path[-1], ['x'])  # snow adds its commands when its parser first runs
     params = put(path, cmd.help, group, cmd.hidden)
     for p in cmd.params:
@@ -2190,17 +2259,41 @@ def of_click(cmd, path):
         params.append({{**row, 'names': list(p.opts) if flag else []}})
         if flag and p.secondary_opts:
             params.append({{**row, 'names': list(p.secondary_opts)}})
-    for name, sub in cmd.commands.items() if group else ():
-        of_click(sub, [*path, name])
-def of_argparse(parser, path, hidden=False):
+    for name in cmd.list_commands(ctx) if group else ():
+        of_click(cmd.get_command(ctx, name), [*path, name])
+def of_cyclopts(app, path, above=()):
+    import typing
+    if not above:  # its own flags work on every command
+        above = [a for a in app.meta.assemble_argument_collection() if a.show]
+    subs = {{id(app[name]): (name, app[name]) for name in reversed([*app]) if name[:1] != '-'}}  # an alias is the same app
+    params = put(path, app.help, bool(subs), not app.show)
+    for a in [*(app.assemble_argument_collection() if app.default_command else ()), *above]:
+        kinds = [a.hint, *typing.get_args(a.hint)]
+        kinds += [k for hint in kinds for k in typing.get_args(hint)]
+        named = {{bool: 'bool', int: 'int', float: 'float', str: 'text', datetime.datetime: 'datetime', pathlib.Path: 'path'}}
+        choices = [str(getattr(c, 'value', c)) for k in kinds for c in
+                   (typing.get_args(k) if typing.get_origin(k) is typing.Literal else k if isinstance(k, enum.EnumMeta) else ())]
+        off = list(a.negatives)
+        row = {{'type': next((named[k] for k in kinds if k in named), ''), 'learned': '', 'choices': choices, 'needed': a.required,
+               'repeats': any(typing.get_origin(k) in (list, tuple, set) for k in kinds), 'default': None, 'switch': bool in kinds,
+               'help': a.parameter.help or '', 'hidden': not a.show, 'dest': a.name.lstrip('-').replace('-', '_')}}
+        params.append({{**row, 'names': [] if a.index is not None else [n for n in a.names if n not in off]}})
+        if off and row['switch']:
+            params.append({{**row, 'names': off}})
+    for name, sub in reversed([*subs.values()]):
+        of_cyclopts(sub, [*path, name], above)
+def of_argparse(parser, path, hidden=False, above=()):
     params = put(path, parser.description, False, hidden)
+    params += above
     for a in parser._actions:
         if isinstance(a, argparse._SubParsersAction):
             out[' '.join(path)]['group'] = True
             shown, seen = {{c.dest for c in a._choices_actions}}, set()
+            # a group's own argument goes before the subcommand: dlt pipeline NAME info
+            own = [{{'early': len(path), **row}} for row in params if not row['names']]
             for name, sub in a.choices.items():  # an alias is the same parser under another name
                 if id(sub) not in seen:
-                    of_argparse(sub, [*path, name], name not in shown)
+                    of_argparse(sub, [*path, name], bool(shown) and name not in shown, own)
                 seen.add(id(sub))
             continue
         choices = sorted(map(str, a.choices)) if isinstance(a.choices, (set, frozenset)) else map(str, a.choices or ())

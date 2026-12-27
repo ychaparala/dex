@@ -1,0 +1,64 @@
+binaries: [flink, sql-client.sh]
+only: [flink run, flink info, flink list, flink stop, flink cancel, flink savepoint, flink checkpoint]
+plain: # they take no arguments, and even --help starts or stops one
+  start-cluster.sh: Start a local Flink cluster
+  stop-cluster.sh: Stop the local Flink cluster
+options:
+  PARALLELISM: {type: int}
+  PROPERTY_VALUE: {type: key=value, repeats: true, help: "A setting, such as execution.checkpointing.interval=60s"}
+  JOBMANAGER: {help: "Address of the JobManager, host:port"}
+commands:
+  flink: {keep: []} # it only lists what its commands take
+  flink run:
+    purpose: Run a program on Flink
+    usage: "[OPTIONS] [<jar-file>] [<arguments>...]" # no jar with --python or --pyModule
+    keep: [CLASS, CLASSPATH, CLAIMMODE, detached, allowNonRestoredState, PARALLELISM, PYTHON, PYARCHIVES, PYCLIENTEXECUTABLE,
+      PYEXECUTABLE, PYFILES, PYMODULE, PYPYTHONPATH, PYREQUIREMENTS, FROMSAVEPOINT, shutdownOnAttachedExit,
+      PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER, YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]
+    apart: [[JAR_FILE, PYTHON, PYMODULE]]
+    options:
+      JAR_FILE: {type: path, help: The jar to run}
+      ARGUMENTS: {raw: true, repeats: true, help: What the program gets}
+      CLASS: {before: JAR_FILE}
+      PYTHON: {type: path}
+      PYREQUIREMENTS: {type: path}
+      CLAIMMODE: {type: choice, choices: [claim, no_claim, legacy], destructive: false}
+      PYPYTHONPATH: {repeats: false}
+  flink info:
+    purpose: Show the plan of a program without running it
+    options: {JAR_FILE: {type: path, help: The jar}, ARGUMENTS: {needed: false, raw: true, repeats: true, help: What the program gets}}
+  flink list: {purpose: Show the running and scheduled jobs, keep: [all, running, scheduled, PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER,
+      YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]}
+  flink stop:
+    purpose: Stop a job after a savepoint
+    keep: [drain, detached, SAVEPOINTPATH, TYPE, PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER, YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]
+    options: {JOB_ID: {help: The job}, TYPE: {type: choice, choices: [canonical, native]}}
+  flink cancel:
+    purpose: Cancel a job
+    keep: [WITHSAVEPOINT, PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER, YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]
+    options: {JOB_ID: {help: The job}, WITHSAVEPOINT: {help: Folder for a savepoint before it stops (old; flink stop does this)}}
+  flink savepoint:
+    purpose: Make a savepoint of a running job or delete one
+    usage: "[OPTIONS] [<job-id>] [<target-directory>]" # neither with --dispose
+    keep: [DISPOSE, detached, JARFILE, TYPE, PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER, YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]
+    apart: [[JOB_ID, DISPOSE]]
+    options:
+      JOB_ID: {help: The job}
+      TARGET_DIRECTORY: {help: Folder for the savepoint}
+      DISPOSE: {help: Delete the savepoint at this path}
+      JARFILE: {type: path}
+      TYPE: {type: choice, choices: [canonical, native]}
+  flink checkpoint:
+    purpose: Make a checkpoint of a running job now
+    keep: [full, PROPERTY_VALUE, EXECUTOR, TARGET, JOBMANAGER, YARNAPPLICATIONID, ZOOKEEPERNAMESPACE]
+    options: {JOB_ID: {help: The job}}
+  sql-client.sh:
+    purpose: Run Flink SQL from a file or open its SQL shell
+    keep: [FILE, HISTORY, INIT, JAR, LIBRARY, PYARCHIVES, PYEXECUTABLE, PYFILES, PYREQUIREMENTS, SESSION, SESSION_DYNAMIC_CONFIG_KEY_VAL]
+    options:
+      SESSION_DYNAMIC_CONFIG_KEY_VAL: {type: key=value, repeats: true}
+      FILE: {type: path}
+      INIT: {type: path}
+      HISTORY: {type: path}
+      JAR: {type: path}
+      LIBRARY: {type: path}
