@@ -353,3 +353,12 @@ def test_choices_of_a_field_are_not_those_of_the_whole_value() -> None:
     assert not onboard.flag_facts(flag, usage)["choices"]
     flag["help"] = "The key. One of: AES256, aws:kms"
     assert onboard.flag_facts(flag, usage)["choices"] == ["AES256", "aws:kms"]
+
+
+@pytest.mark.parametrize("repeated", ["!, ", "A, ", "A ", ",, "])
+def test_manual_flags_resist_redos(repeated: str) -> None:
+    # CodeQL py/redos: this used to backtrack exponentially; it must finish, with no flag, at once.
+    text = "NAME\n    box - a box\n\nFLAGS\n -0, " + repeated * 20000 + "!  x\n     Text.\n"
+    assert "Options:" not in nl2sh.usual_layout(text, "box")
+    text = "NAME\n    box - a box\n\nFLAGS\n     --a=A, B, -c [D, ...]; default=1\n        Text.\n"
+    assert "--a=A, B, -c [D, ...]  Text. (default 1)" in nl2sh.usual_layout(text, "box")

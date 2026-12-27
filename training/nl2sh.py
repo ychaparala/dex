@@ -935,8 +935,10 @@ def page_of(path: str, about: str, usage: str, flags: Iterable[tuple[str, str]],
 def from_manual(text: str, path: str) -> str:
     parts = re.split(r"(?m)^([A-Z][A-Z -]+)\n", text)
     about, usage, flags, commands = "", "", list[tuple[str, str]](), list[tuple[str, str]]()
+    word = r"\S(?:[^\s,]|,(?! ))*"  # stops at ", ", so a line of commas matches one way only (no ReDoS backtracking)
     item = re.compile(  # `--all | --none (boolean) text`, or `--region=REGION, -r REGION` alone on its line
-        r"(?m)^( +)(?:(--[\w-]+(?:\s+\|\s+--[\w-]+)*) +\((\w+)\)|(--?[\w\[][\w\[\]-]*(?:=\S+)?(?:(?:, | (?=[A-Z[]))\S+)*)(?:; (default=.*))?$)")
+        r"(?m)^( +)(?:(--[\w-]+(?:\s+\|\s+--[\w-]+)*) +\((\w+)\)"
+        rf"|(--?[\w\[][\w\[\]-]*(?:={word})?(?:(?:, | (?=[A-Z[])){word})*)(?:; (default=.*))?$)")
     for title, body in zip(parts[1::2], parts[2::2]):
         first = " ".join(body.strip().split("\n\n")[0].split())
         if title == "NAME":
@@ -2414,7 +2416,7 @@ def parse_line(cmd: str) -> tuple[dict[str, str], str]:
     m = re.match(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$", cmd.strip())
     if not m:
         return {}, cmd.strip()
-    return ({k: v.strip("'\"") for k, v in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})",
+    return ({k: v[1:-1] if v[0] in "'\"" else v for k, v in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})",
                                                        m.group(1))}, m.group(2).strip())
 
 
