@@ -598,7 +598,9 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
                 continue
         parts = Parts()
         parts.of = {}
-        found = {} if page["group"] else page["read"]["arguments"]
+        found = page["read"]["arguments"]
+        if page["group"] and any(COMMANDISH.search(argument) for argument in found):
+            found = {}  # the name of a subcommand, not an argument of the group's own
         if not page["group"] and "arguments" in page:
             stated = page["arguments"]
             names = [*found]

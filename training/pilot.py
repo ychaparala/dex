@@ -32,6 +32,8 @@ ft = nl2sh.finetune_module()
 # Words of a value that a request may say in another way.
 SAID = {
     "1": "one|single", "2": "two|both", "10": "ten", "20": "twenty", "modified": "changed",
+    "http_code": "code|status", "dev": "code|status", "null": "code|status",
+    "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
     "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|now|last",
 }  # fmt: skip
 SYNTAX = {"source", "config.materialized"}  # dbt's selection methods, which nobody needs to name
@@ -128,7 +130,7 @@ def main() -> None:
     parser.add_argument("tables", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
-    tables = {t: json.loads((args.tables / f"{t}.json").read_text()) for t in ("rpk", "dbt")}
+    tables = {p.stem: json.loads(p.read_text("utf-8")) for p in args.tables.glob("*.json")}
     files = [(ROWS / f"{name}.jsonl").read_text("utf-8") for name in ("train", "dev")]
     parts = [[json.loads(line) for line in text.splitlines()] for text in files]
     if errors := [*problems([row for part in parts for row in part], tables)]:

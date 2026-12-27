@@ -34,5 +34,7 @@ commands:
     purpose: Move a consumer group's saved position, on every topic it has committed unless TOPICS names some.
   rpk group offset-delete:
     purpose: Forget a consumer group's saved position on some partitions of a topic. The group itself stays.
+  rpk redpanda tune:
+    options: {LIST_OF_ELEMENTS_TO_TUNE: {needed: true, repeats: false, help: "Tuners to run, separated by commas, or all"}}
   rpk cluster info:
     purpose: What the cluster is made of, its brokers and topics. Not whether it is well (rpk cluster health).

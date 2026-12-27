@@ -367,6 +367,19 @@ def test_generates_one_entry_for_each_command_with_its_flags_as_parts() -> None:
     assert notes["no entry, only subcommands and no flag of its own"] == ["box topic"]
 
 
+def test_a_group_keeps_its_own_arguments_but_not_the_name_of_a_subcommand() -> None:
+    help_ = saved()
+    page = help_["commands"]["box topic"]
+    page["flags"].append(flag("--fast", "Hurry"))
+    page["usage"] = ["box topic [list of parts] [flags]", "box topic [command]"]
+    assert [*generated(help_=help_).table["entries"]["box topic"]["parts"]] == [
+        "LIST_OF_PARTS",
+        "fast",
+    ]
+    page["usage"] = ["box topic [flags] COMMAND [ARGS]..."]
+    assert [*generated(help_=help_).table["entries"]["box topic"]["parts"]] == ["fast"]
+
+
 def test_builds_a_line_from_a_command_values_and_switches() -> None:
     values = {"NUM": "10", "GROUP": "my group", "TOPIC": ["orders", "it's"]}
     line = onboard.build_line(generated().table, "box topic read", values, ["cache", "verbose"])
