@@ -35,8 +35,8 @@ usage: dex [OPTIONS] REQUEST...
 Turn a plain-English request into one ready-to-edit shell command. The values you
 are likely to change come first, then the command:
 
-  $ dex first 10 rows of sales.parquet
-  FILE=sales.parquet LIMIT=10 && duckdb -c "select * from '$FILE' limit $LIMIT"
+  $ dex read the first 5 messages of the orders topic
+  TOPIC=orders NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"
 
 dex never runs the command. With the zsh integration it lands on your next prompt.
 If a CLI the command uses isn't installed, dex says how to install it. With the zsh
@@ -299,7 +299,7 @@ def run(opts: Options) -> int:
         return _stop()
     request = " ".join(opts.words).strip()
     if not request:
-        raise UsageError("say what you want to do, for example: dex peek at sales.parquet")
+        raise UsageError("say what you want to do, for example: dex list my s3 buckets")
 
     from dex import prompt
 
