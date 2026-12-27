@@ -12,7 +12,7 @@ python nl2sh.py add-tool flyte --binary pyflyte --category orchestration
 python nl2sh.py lint | stats
 python nl2sh.py setup-envs [--only dbt]          # create the pinned CLI versions used for validation
 python nl2sh.py snapshot [--only dbt]            # record each pinned version's command and flag tree
-python nl2sh.py flags                            # reduce complete snapshots to src/dex/flags/ for dex's known-flags line
+python nl2sh.py flags                            # reduce complete snapshots to v02/flags/, for `prefs`
 python nl2sh.py prefs                            # rule-made (chosen, rejected) pairs from train.jsonl for finetune.py --prefs
 python nl2sh.py refresh dbt --version 1.13.0 --install "pip:dbt-core==1.13.0"
 python nl2sh.py predict --endpoint http://127.0.0.1:8080/v1   # run data/eval.jsonl through a llama.cpp server
@@ -36,38 +36,41 @@ python nl2sh.py uncovered-sheet run6.jsonl run7.jsonl # blind sheet for the unco
 python nl2sh.py uncovered-score uncovered-sheet.csv   # its rates, paired McNemar and unsafe answers
 python onboard.py read|generate|check|list rpk         # a CLI's help as data, and the command table made from it (COMMANDS.md)
 python pilot.py TABLES train.jsonl                    # check pilot/ and write it as finetune.py reads it
+python ship_tables.py TABLES                          # write the tables dex ships to ../src/dex/
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them
 the build still checks bash syntax. `NL2SH_CACHE` (default `~/.cache/nl2sh`) holds the per-version
 environments.
 
-## The pilot from command tables
+## The rows for command tables
 
-`pilot/` holds examples for a test of dex's next design, where the model answers with a command from the generated
-tables ([COMMANDS.md](COMMANDS.md)), its values and its switches, on one line, and `build_line` makes the command:
+`pilot/` holds the examples dex's model is trained on. It answers with a command from the generated
+tables ([COMMANDS.md](COMMANDS.md)), its values and its switches, on one line, and `build_line` in `src/dex/table.py`
+makes the command:
 
 ```
 rpk topic consume TOPIC=orders TOPIC=payments NUM=10 print-control-records
 ```
 
 `?` means unclear, or not possible with one command of the tool, such as two actions in a row or a feature it lacks. A
-value the request needs but doesn't give is a placeholder, `TOPIC=<topic>`. The prompt is one system line, `COMPACT` in
-`finetune.py`, and dex's own user turn, with no list of commands.
+value the request needs but doesn't give is a placeholder, `TOPIC=<topic>`. The prompt is dex's own,
+from `src/dex/prompt.py`: one system line and the request.
 
 The rows to train on are in `train*.jsonl`, and those held back to watch training in `dev*.jsonl`. Each has one
 `{"request", "command", "values", "switches"}` a line; `command` is null for `?`. `python pilot.py TABLES out.jsonl`
 checks them all together and writes the training rows as `finetune.py` reads them. TABLES is the folder
 `onboard.py generate` writes to, with a table for every tool in the rows. A row is refused if its answer doesn't read
-back or build, if its request is there twice, or if a word of a value isn't in the request. `SAID` and `SYNTAX` list
-the only other wordings allowed, and `SQL` the words of a query, and psql's and sqlite3's own commands, that needn't be asked for; its tables, columns and
+back or build, if its request is there twice, or if a word of a value isn't in the request. `SAID` and `SYNTAX` in
+`src/dex/table.py` list the only other wordings allowed, and `SQL` the words of a query, and psql's and sqlite3's own commands, that needn't be asked for; its tables, columns and
 numbers must be. dbt's `+` and the like aren't checked. A
 request that names no tool and implies none, such as `list everything`, gets `?`. The rows were written by hand and
 never copied from an eval file or `quick.jsonl`.
 
-## Format
+## The older format
 
-One rigid shape, so a small model has one thing to learn.
+What follows is about `tools/`, `data/` and `nl2sh.py`, which trained dex-model 0.2.0. What only that model's dex read is in
+`v02/`. One rigid shape, so a small model has one thing to learn.
 
 - System prompt (short on purpose): `Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.`
 - User message: optional context lines, a blank line, then the request:
@@ -93,10 +96,10 @@ when values still contain `<...>`, and it leaves the line in the buffer with the
 
 ### The structured format
 
-The second format, which [run 8](../docs/releasing-the-model.md#run-8) trains,
+The second format, which [run 8](https://github.com/ychaparala/dex/blob/9b2872c/docs/releasing-the-model.md#run-8) trains,
 lists the likeliest templates before the context lines, one `id/number of values` a line. The answer is
 `@<template-id> ["value",...]` for a listed template, `!` and a command as above, or `?` for no command. `data/` stays
-in the format above, which the shipped model uses and which is the fallback. Eval references stay commands in both.
+in the format above. Eval references stay commands in both.
 
 `nl2sh.py lists --out DIR` writes `train.jsonl` and the index it was made with, `search.json.z`. It needs the train
 extra, for the tokenizer. Every list comes from dex's own search, with the row's phrasing group taken out of the index:
@@ -296,7 +299,7 @@ CLIs change flags between releases, so the data is version aware.
    (`snapshots/<tool>/diff-A-to-B.json`: commands and flags added and removed), lists templates that use a removed
    flag, re-hashes the doc pages in `sources:` and reports which changed, then rebuilds only that tool. Templates are
    only rewritten by hand; the diff says where to look. For a tool in `FLAG_TOOLS`, run `flags` afterwards so
-   dex's known-flags tables (`src/dex/flags/`) match the snapshots; a test fails until they do.
+   `v02/flags/` matches the snapshots; a test fails until they do.
 
 Tools without `versions:` use the available validator without recording a pinned version. Their `version_note` says
 which major version the syntax targets.
@@ -443,10 +446,8 @@ legacy strict block for the first slice the file covers (the seen slice when pre
 
 ## How this fits into dex
 
-This folder is the training half of dex. The prompt contract above is shared with `src/dex/prompt.py` (the system
-prompt and the user turn) and `src/dex/context.py` (the wording of each context line); `tests/test_prompt.py` checks
-dex's user turn against records in `data/eval.jsonl`, so a change on one side fails the tests until the other side
-follows.
+This folder is the training half of dex. It builds its prompts with `src/dex/prompt.py` and its lines with
+`src/dex/table.py`, and `tests/test_prompt.py` compares the bytes of the prompts.
 
 - `data/` is committed, so fine-tuning needs neither the validators nor the per-version CLI environments. Rebuild it
   with `python nl2sh.py build` after changing `tools/`, and commit the result with the change.
@@ -458,7 +459,7 @@ follows.
 - The generator is excluded from ruff and bandit in `pyproject.toml`: it shells out to the real CLIs on purpose, and
   it keeps its own style.
 
-Context examples use dex's request keywords and context sources with synthetic local inputs. A sampled value
+Context examples use the request keywords and context sources of dex 0.2 (`v02/context.py`) with synthetic local inputs. A sampled value
 appears in an answer only when the request names it or the rendered context supplies it. The merge keeps one
 command per prompt, using the first eligible part row in tool and part order.
 

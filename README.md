@@ -10,8 +10,8 @@ use every day. A tiny fine-tuned model ships with dex and runs on your machine: 
 to set up.
 
 ```console
-$ dex show the first 20 rows of sales.parquet
-FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
+$ dex read the first 5 messages of the orders topic
+TOPIC=orders NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"
 ```
 
 The values you're likely to change come first, so you edit them and press Enter. Values dex can't know stay as
@@ -46,26 +46,23 @@ ln -s "$PWD/shell/zsh" "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/dex"   # 
 Now make a first request, with a Parquet file of your own in place of `sales.parquet`:
 
 ```sh
-dex show the first 20 rows of sales.parquet
+dex show the first 20 rows of sales.parquet with duckdb
 ```
 
-The command lands on your next prompt. Change `FILE` or `LIMIT` and press Enter to run it, or press Ctrl-C to drop it.
+The command lands on your next prompt. Change the query and press Enter to run it, or press Ctrl-C to drop it.
 The first request is slower than the next ones, because it loads the model.
 
 Without the zsh integration, in bash for example, dex prints the command and you copy it.
 
 ## Accuracy and limits
 
-The model in dex-cli 0.2.0 gave a correct command for **85 of 128 test requests (66.41%, 95% confidence interval 57.85%
-to 74.00%)**, so about one answer in three was wrong. The test used familiar kinds of commands with new values; it
-doesn't measure other kinds.
+dex can only print commands and options that the CLI really has, but it can still pick the wrong one, and it says
+"I've got nothing for that one" when a request is unclear or needs more than one command. So there are no pipes,
+redirects or combined commands. **Read every command before you run it.** A wrong command can look convincing, and dex's
+warnings can miss a dangerous one.
 
-Three answers in that test, and five in a second set of 228, were flagged unsafe. The release report proposed four of the
-eight as materially dangerous, and the maintainer accepted those for this release only.
-
-**Read every command before you run it.** A wrong command can look convincing, and dex's warnings can miss a dangerous
-one. The [release report](https://github.com/ychaparala/dex/blob/main/training/results/release-c8f7c42.md) lists every
-score and each unsafe answer.
+The next model hasn't had its release test yet. The one in dex-cli 0.2.0 works differently; its scores are in its
+[release report](https://github.com/ychaparala/dex/blob/main/training/results/release-c8f7c42.md).
 
 ## Use
 
@@ -76,17 +73,13 @@ score and each unsafe answer.
 - Requests with `> | ; ' " #` need quotes on the command line, or the key binding. `*` and `?` are fine.
 - If a command looks destructive (deletes, drops, terminates, overwrites, resets offsets), dex prints it anyway,
   warns on stderr and exits with code 3. Read it before you press Enter.
-- If the command after the variable assignments doesn't match one the bundled model was trained on, dex prints it anyway
-  and warns on stderr. The warning doesn't check the values, and it's off when you use your own model.
-- Coming in the next release: if a destructive command differs from one dex was trained on only by a stray `$VALUE`
-  after a flag that takes none, and only that one fits, dex prints the trained form and says on stderr what it removed.
-- Coming in the next release: if the command expands a `$NAME` that it doesn't set and that isn't exported, dex says
-  so in its "before you run it" hint on stderr.
+- A value that your request doesn't mention becomes a `<placeholder>`, and dex tells you to fill it in.
+- When dex can't help, it says so on stderr, prints no command and exits with code 1.
 
 ```
 dex [OPTIONS] REQUEST...
 
-  --no-context    send no facts about the local environment (profiles, files)
+  --no-context    does nothing; kept for older scripts
   --show-prompt   print the prompt instead of generating
   -q, --quiet     no warnings on stderr
   --stop          stop the background model process
@@ -102,7 +95,7 @@ dex [OPTIONS] REQUEST...
 | `DEX_KEY` | `^X^D` | the zsh key binding |
 | `DEX_ASK` | set to `1` by the zsh `dex` function | lets dex ask to install a missing CLI |
 
-To use another GGUF model, point dex at it:
+To use another GGUF model, point dex at it. It must be made for this version: a model for dex-cli 0.2.0 doesn't work.
 
 ```sh
 export DEX_MODEL=~/models/dex.gguf
@@ -114,8 +107,8 @@ If the command needs a CLI you don't have, dex suggests an install command for y
 command as is:
 
 ```console
-$ dex show the first 20 rows of sales.parquet
-FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
+$ dex show the first 20 rows of sales.parquet with duckdb
+COMMAND="select * from 'sales.parquet' limit 20" && duckdb -c "$COMMAND"
 dex: duckdb not found, install with: brew install duckdb
 ```
 
@@ -123,35 +116,31 @@ With the zsh integration, when the install needs no sudo (uv, pipx or Homebrew),
 it. On y it runs that install, then the command lands on your prompt. Enter, n or Ctrl-C skips it:
 
 ```console
-$ dex show the first 20 rows of sales.parquet
+$ dex show the first 20 rows of sales.parquet with duckdb
 dex: duckdb isn't installed. Install it with: brew install duckdb (Homebrew may update other packages)? [y/N]
 ```
 
 ## What it covers
 
-Airflow and Astronomer, Databricks, Snowflake (`snow` and SnowSQL), Confluent, Kafka and Redpanda, AWS (S3, EMR,
-Glue, Athena and more), Spark, DuckDB, dbt, curl, and about 25 more everyday data tools: kubectl, helm, gcloud, jq,
-yq, psql, Trino and others. The full list, with counts, is in
-[training/README.md](https://github.com/ychaparala/dex/blob/main/training/README.md). That list follows the main
-branch, so it can name tools the published model doesn't know yet.
-
-Coming in the next release that ships a new model: everyday file housekeeping in the working directory (find, du,
-df).
+AWS (S3, EMR, Glue, Athena and more), Spark, Airflow, Snowflake (`snow`), Kafka and Redpanda, DuckDB, dbt, curl, kubectl,
+helm, gcloud, psql, Trino and other everyday data tools. The exact list is the file names in
+[src/dex/tables](https://github.com/ychaparala/dex/tree/main/src/dex/tables). Very large CLIs such as `aws` and `gcloud`
+are covered for their most used services only, and Airflow commands follow version 3.
 
 ## How it works
 
 ```
 dex (standard library only, about 30 ms)              warm process (keeps the model loaded)
-  gather local context: AWS profile, Snowflake
-  connection, kubectl context, files here ...
   build the prompt ─────────── Unix socket ─────────►  generate with llama.cpp (xllamacpp)
-  check the answer, run the denylist ◄────────────────
+  look up the answer in the       ◄──────────────────  name a command, its values and switches
+  CLI's command table, write
+  the line, run the denylist
   print one line
 ```
 
-dex reads a few facts about your environment (only for the tools your request mentions, from env vars and config
-files, never by running programs) so the model fills in real values. The model runs in a background process that
-starts on the first request and exits after 15 idle minutes, so later requests skip loading it. Details are in
+The model names a command, its values and its switches. dex looks each of them up in a table made from that CLI's own
+help, refuses what isn't there, and writes the line. The model runs in a background process that starts on the first
+request and exits after 15 idle minutes, so later requests skip loading it. Details are in
 [docs/architecture.md](https://github.com/ychaparala/dex/blob/main/docs/architecture.md).
 
 ## Develop
@@ -171,6 +160,6 @@ release are in [CHANGELOG.md](https://github.com/ychaparala/dex/blob/main/CHANGE
 ## License
 
 MIT, see [LICENSE](https://github.com/ychaparala/dex/blob/main/LICENSE). The model's weights are Apache-2.0, modified from
-Qwen2.5-Coder-0.5B-Instruct (see [NOTICE](https://github.com/ychaparala/dex/blob/main/training/package/NOTICE)). The training
-templates follow each CLI's own docs or source; the licenses of those sources are listed in
+Qwen2.5-Coder-0.5B-Instruct (see [NOTICE](https://github.com/ychaparala/dex/blob/main/training/package/NOTICE)). The command
+tables follow each CLI's own help or source; the licenses of those sources are listed in
 [training/README.md](https://github.com/ychaparala/dex/blob/main/training/README.md).

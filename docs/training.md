@@ -1,33 +1,27 @@
 # Training
 
-The model learns one job: turn a request (plus optional context lines) into one values-first command line.
+The model learns one job: turn a request into a command, its values and its switches, on one line.
 Everything for it lives in [training/](../training/); its [README](../training/README.md) is the full reference.
 
 ## The data
 
-`training/tools/*.yaml` holds 1,127 templates for 39 CLIs, written from each CLI's docs or source. `nl2sh.py build`
-expands them into 8,332 training, 228 seen eval and 128 held-out eval pairs in `training/data/`, checking every
-command with `bash -n` and, where the CLI can run offline, with the CLI's own parser on each pinned version.
-`data/` is committed, so fine-tuning needs neither the validators nor the per-version CLI installs.
+- **Command tables** say what each CLI can do. `onboard.py` generates them from the CLI's own parser and help; see
+  [COMMANDS.md](../training/COMMANDS.md).
+- **Requests** are in `training/pilot/`, written by hand: `train*.jsonl` to train on and `dev*.jsonl` to watch the training.
+  `python training/pilot.py TABLES out.jsonl` refuses a row whose answer the table can't build, or with a value that isn't
+  in the request.
 
-Eval has two slices. The seen slice (`data/eval.jsonl`) holds out request phrasings, but most of its reference
-commands also appear in train, so it mostly measures recall. The held-out slice (`data/eval-heldout.jsonl`)
-holds out template instances with values the request names, and the merge fails if any train answer equals or
-would score as one of its references. It measures new values in known command shapes. Release gates use the
-held-out slice; see [Eval slices](../training/README.md#eval-slices).
+`training/data/` and `training/tools/` hold the older data, in which the model wrote whole command lines. dex-model 0.2.0
+was trained on it.
 
 ## The contract with dex
 
-- System prompt: `Turn the request into one bash command. Put editable values first as VAR=value, then && and the command.`
-- User turn: context lines, a blank line, then the request between `<request>` and `</request>` lines.
-- Answer: one line, values first, joined with `&&`.
+- System prompt: `SYSTEM` in `src/dex/prompt.py`, the only copy.
+- User turn: the request between `<request>` and `</request>` lines.
+- Answer: `rpk topic consume TOPIC=orders NUM=5`, the command, then `NAME=value` for each value, then switches; or `?`.
 
-`src/dex/prompt.py` and `src/dex/context.py` produce exactly this. `tests/test_prompt.py` rebuilds every eval
-user turn with dex's own code and fails on any byte of difference, and checks that each context line dex can write
-also appears in the training data.
-
-That is the shipped model's format. The structured format run 7 trains is the other entry in `prompt.SYSTEMS`, off
-until `prompt.STRUCTURED` is set; see [The structured format](../training/README.md#the-structured-format).
+`pilot.py` and `finetune.py` build their prompts with `src/dex/prompt.py` and check answers with `src/dex/table.py`, so
+training and dex can't drift apart. `tests/test_prompt.py` compares the bytes. A new prompt or table needs a new model.
 
 ## Fine-tuning
 
@@ -57,33 +51,20 @@ For offline training, cache the pinned base model snapshot first and set `HF_HUB
 ### Train and convert
 
 ```sh
-.venv/bin/python training/finetune/finetune.py          # train and merge into training/outputs/merged
+uv run python training/pilot.py TABLES training/outputs/train.jsonl       # the rows, as finetune.py reads them
+.venv/bin/python training/finetune/finetune.py --data training/outputs/train.jsonl   # train and merge into training/outputs/merged
 .venv-convert/bin/python "$LLAMA_CPP/convert_hf_to_gguf.py" training/outputs/merged --outtype f16 --outfile training/outputs/dex-f16.gguf
 $LLAMA_CPP/build/bin/llama-quantize training/outputs/dex-f16.gguf training/outputs/dex.gguf Q4_K_M   # or Q8_0; release builds: docs/releasing-the-model.md
-$LLAMA_CPP/build/bin/llama-server -m training/outputs/dex.gguf --host 127.0.0.1 --port 8080 &
-until curl -sf http://127.0.0.1:8080/health >/dev/null; do sleep 1; done
-uv run python training/nl2sh.py predict --endpoint http://127.0.0.1:8080/v1 --out training/outputs/predictions.jsonl
-uv run python training/nl2sh.py score training/outputs/predictions.jsonl
-kill %1
-uv run dex --stop                                    # so the warm process loads the new model
+QUICK_TABLES=TABLES uv run python training/quick.py run --structured training/outputs/dex.gguf training/outputs/answers.jsonl
 DEX_MODEL="$PWD/training/outputs/dex.gguf" uv run dex "list my s3 buckets"
 ```
 
-To train the structured format, write its table, rows and index first, train on those rows, and give `predict` that table
-and index:
-
-```sh
-uv run python training/nl2sh.py table --out training/outputs/templates.json
-.venv/bin/python training/nl2sh.py lists --out training/outputs   # needs the train extra, for the tokenizer
-.venv/bin/python training/finetune/finetune.py --data training/outputs/train.jsonl
-uv run python training/nl2sh.py predict --engine dex --model training/outputs/dex.gguf \
-    --table training/outputs/templates.json --index training/outputs/search.json.z --out training/outputs/predictions.jsonl
-```
-
-`predict` stops at any newline, while dex stops at a blank line or `</request>`, so eval can hide trailing text that
-dex would show. [training/finetune/README.md](../training/finetune/README.md) explains each step.
+TABLES is the folder with every tool's generated table. `quick.py` runs its own requests through dex's engine and scores the
+answers. [training/finetune/README.md](../training/finetune/README.md) explains each step.
 
 ### Comparable eval runs
+
+This section is about the older data and `nl2sh.py`.
 
 `score` is deterministic: the same predictions give identical reports whatever the row order or `PYTHONHASHSEED`,
 apart from the predictions file's path and SHA-256, which change with its bytes. Run-to-run differences come from the

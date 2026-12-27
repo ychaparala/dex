@@ -9,7 +9,7 @@
 
 ## Product rules
 
-- [ ] `prompt.py` and the context lines change only together with the training data, or not at all.
+- [ ] `prompt.py` changes only together with the training data, or not at all.
 - [ ] Nothing new on the request path imports the slow modules CONTRIBUTING.md names.
 
 ## Not verified
