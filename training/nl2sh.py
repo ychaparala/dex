@@ -828,7 +828,7 @@ def read_value(shown: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------- the lines of a help page
-FLAG_NAME = re.compile(r"(-(?:-\[no-\])?[^\s,=\[]+)(?:=|(?:[ =]|(?=\[))(\S+:|.*[^:]))?")
+FLAG_NAME = re.compile(r"(-(?!-?(?:\s|$))(?:-?\[no-?\])?[^\s,=\[]+)(?:=|(?:[ =]|(?=\[))(\S+:|.*[^:]))?")
 BRACKETED = re.compile(r"<[^>]*>|\[[^\]]*\]+|\{[^}]*\}|\([^)]*\)")
 # between a flag and its description: two spaces, a tab, or a note such as [EXPERIMENTAL]
 GAP = re.compile(r"\s{2,}|\t|\s(?=[\[(](?i:experimental|deprecated|beta|preview|legacy)[\])])")
@@ -837,7 +837,7 @@ GAP = re.compile(r"\s{2,}|\t|\s(?=[\[(](?i:experimental|deprecated|beta|preview|
 def read_flags(line: str) -> list[dict[str, Any]]:
     """The flags a help line introduces, or [] when it isn't a flag line this reader knows."""
     spec, _, text = GAP.sub("\0", line.strip(), count=1).partition("\0")
-    spec = re.sub(r' \("\w+"\)(?=,)|,$', "", spec)  # psql's `-1 ("one"), --single-transaction`
+    spec = re.sub(r' \("\w+"\)(?=,)|,$|^-,, ', "", spec)  # psql's `-1 ("one"), --single-transaction`, mysql's `-,, --x`
     flags = []
     for side in re.split(r" / (?=-)", spec):  # `--defer / --no-defer` is two flags
         names = [FLAG_NAME.fullmatch(name) for name in re.split(r", (?=-)", side)]
@@ -850,14 +850,14 @@ def read_flags(line: str) -> list[dict[str, Any]]:
             return []
         spelled = [m[1] for m in names if m]
         # `--[no-]color`, or argparse's `--color, --no-color`, is two flags that undo each other
-        plain = [n.replace("[no-]", "") for n in spelled]
-        off = [n.replace("[no-]", "no-") for n in spelled if "[no-]" in n]
+        plain = [re.sub(r"\[no-?\]", "", n) for n in spelled]
+        off = [re.sub(r"\[(no-?)\]", r"\1", n) for n in spelled if "[no" in n]
         off += [n for n in plain if n.startswith("--no-") and f"--{n[5:]}" in plain]
         rest = {"value": value, "help": text}
         rest |= {"equals": True} if any(f"{n}=" in side for n in spelled) else {}
         groups = ([n for n in plain if n not in off], off)
         flags += [{"names": group, **rest} for group in groups if group]
-        if "[no-]" in side and value:
+        if off and "[no" in side and value:
             flags[-1]["value"] = None  # --[no-]author <author>: --no-author takes none
     return flags
 
@@ -963,7 +963,7 @@ def from_manual(text: str, path: str) -> str:
                 for flag in re.split(r"\s+\|\s+", m[2]) if m[2] else [m[4]]:
                     flags.append((flag if m[4] or m[3] == "boolean" else f"{flag} {m[3]}", said))
         elif title.endswith(("COMMANDS", "GROUPS", "SERVICES")):
-            commands += re.findall(r"(?m)^ +(?:\+o )?([a-z][\w-]*)$((?:\n {8}.*)*)", body)
+            commands += re.findall(r"(?m)^ +(?:\+o )?(?!help$)([a-z][\w-]*)$((?:\n {8}.*)*)", body)
     return page_of(path, about, usage, flags, commands)
 
 
@@ -1124,6 +1124,12 @@ class Validators:
     def parse_all(self, exe: str, argvs: list[list[str]]) -> list[tuple[str, str | None]]:
         """What the CLI's own parser says about each command line. Importing a Click or argparse one takes seconds and a
         parse milliseconds, so one isolated process takes them all. No command runs."""
+        if others := {argv[0] for argv in argvs if argv} - {Path(exe).name}:  # csvkit is ten programs
+            mine = [not argv or argv[0] not in others for argv in argvs]
+            each = {name: iter(self.parse_all(str(Path(exe).with_name(name)), [a for a in argvs if a and a[0] == name]))
+                    for name in others}
+            rest = iter(self.parse_all(exe, [argv for argv, ok in zip(argvs, mine) if ok]))
+            return [next(rest if ok else each[argv[0]]) for argv, ok in zip(argvs, mine)]
         kind, imp, _ = next((k for k in PARSERS.values() if k[2] == Path(exe).name), ("cobra", "", ""))
         if kind == "cobra":
             return self.cobra_parse(exe, argvs)
@@ -1167,8 +1173,7 @@ class Validators:
             return None
         root = Path(exe).name
         walk = f"of_click(c, [{root!r}])" if kind[0] == "click" else f"of_argparse(get_parser(), [{root!r}])"
-        imp = kind[1] or "from airflow.cli.cli_parser import get_parser"
-        r = subprocess.run([str(Path(exe).parent / "python"), "-c", PARAMETER_SCRIPT.format(imp=imp, walk=walk)],  # nosec B603  # fixed script in the pinned tool environment
+        r = subprocess.run([str(Path(exe).parent / "python"), "-c", PARAMETER_SCRIPT.format(imp=kind[1], walk=walk)],  # nosec B603  # fixed script in the pinned tool environment
                            capture_output=True, text=True, timeout=300, cwd=self.tmp,
                            env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false", DBT_PROFILES_DIR=str(self.tmp),
                                                SNOWFLAKE_HOME=str(self.tmp), AIRFLOW_HOME=str(self.tmp / "af-params"),
@@ -2088,7 +2093,15 @@ SNAPSHOT_SCRIPTS = {
 PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
            "snowflake-cli": ("click", "from snowflake.cli._app.cli_app import CliAppFactory as F; import typer; "
                                       "c = typer.main.get_command(F().create_or_get_app())", "snow"),
-           "airflow": ("airflow", "", "airflow"),
+           "airflow": ("airflow", "from airflow.cli.cli_parser import get_parser", "airflow"),
+           "dagster": ("click", "from dagster._cli import cli as c", "dagster"),
+           "dg": ("click", "from dagster_dg_cli.cli import cli as c", "dg"),
+           "create-dagster": ("click", "from create_dagster.cli import cli as c", "create-dagster"),
+           "meltano": ("click", "from meltano.cli import cli as c", "meltano"),
+           **{name.lower(): ("airflow", f"from csvkit.utilities.{name.lower()} import {name} as C; "
+                                        "get_parser = lambda: C([]).argparser", name.lower())
+              for name in ("CSVCut", "CSVLook", "CSVStat", "CSVSQL", "In2CSV", "CSVGrep", "CSVJSON", "CSVSort", "CSVStack",
+                           "CSVFormat", "CSVClean", "CSVJoin", "SQL2CSV")},
            "spark": ("spark", "", "spark-submit")}
 # Reads a JSON list of argument lists and prints a JSON list: OK, or what the parser says about each.
 PARSE_SCRIPTS = {
@@ -2123,7 +2136,7 @@ print(said)
 """,
     "airflow": """
 import sys, json, io, contextlib
-from airflow.cli.cli_parser import get_parser
+{imp}
 p = get_parser()
 def parse(args):
     err = io.StringIO()

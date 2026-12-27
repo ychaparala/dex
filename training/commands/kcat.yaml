@@ -1,0 +1,35 @@
+help: "{} -h"
+options:
+  CNT: {type: int}
+  CNT_VALUE: {type: int}
+  CNT_VALUE_VALUE: {type: int}
+  PROP_VAL: {type: key=value, repeats: true, help: "Set a librdkafka property, such as security.protocol=SASL_SSL"}
+  LIST: {help: "Always the word list, to list the librdkafka properties"}
+  DUMP: {help: "Always the word dump, to print the configuration and exit"}
+  K: {help: Use one fixed key for all messages}
+commands:
+  kcat:
+    purpose: Read, write or list Kafka topics
+    usage: "[-C | -P | -L | -Q | -G <group-id>] [options] [FILE_OR_TOPIC...]"
+    options:
+      C: {help: Consume messages}
+      P: {help: Produce messages}
+      L: {help: "List brokers, topics and partitions"}
+      Q: {help: Look up offsets by timestamp}
+      GROUP_ID: {help: Consume the topics given as arguments as a member of this consumer group}
+      FILE_OR_TOPIC: {help: "Files to send with P, or topics to read with GROUP_ID"}
+      DELIM_VALUE: {help: Key delimiter}
+      DELIM_VALUE_VALUE: {help: "With P, what separates messages in the input"}
+      DELIM_VALUE_VALUE_VALUE: {help: "With P, what separates the key from the message in the input"}
+      DELIM_VALUE_VALUE_VALUE_VALUE: {help: "With C, what to print between messages"}
+      DELIM_VALUE_VALUE_VALUE_VALUE_VALUE: {help: "With C, print each key, then this, then the message"}
+      OPT_1: {help: "Always minus 1, for a random partition"}
+      KEY_SERDES: {help: "How to decode keys, written key=<serdes>, such as key=avro"}
+      VALUE_SERDES: {help: "How to decode values, written value=<serdes>, such as value=avro"}
+    apart: # one flag that means something else in each mode
+      - [DELIM, DELIM_VALUE_VALUE, DELIM_VALUE_VALUE_VALUE_VALUE]
+      - [DELIM_VALUE, DELIM_VALUE_VALUE_VALUE, DELIM_VALUE_VALUE_VALUE_VALUE_VALUE]
+      - [CNT, CNT_VALUE, CNT_VALUE_VALUE]
+      - [TOPIC, TOPIC_VALUE, T_P_TS]
+      - [PARTITION, OPT_1]
+      - [Z, Z-flag]

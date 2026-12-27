@@ -109,6 +109,7 @@ list: help -a                # what lists the subcommands, when the main help sh
 version: version --client    # what prints the version, when --version doesn't (kubectl)
 only: [box topic, box acl list] # the commands to read, with those below them, of a very large CLI (aws)
 values: [--packages]         # flags that take a value, though the help doesn't show it (spark-submit)
+switches: [--password]       # flags that can take a value, but shouldn't: it would stay in the shell's history
 left_out:
   rpk oxla: not released yet # a command or a group, and why
 options:                     # a record, on every command that has it
@@ -118,7 +119,7 @@ commands:
     purpose: ...             # when two commands sound alike
     destructive: false
     apart: [[GROUP, OFFSET]]
-    options:                 # of this command: help, destructive, needed, repeats, raw
+    options:                 # of this command: help, type, destructive, needed, repeats, raw
       TOPIC: {repeats: true}
   rpk topic list:            # a usage line in place of its own, which can add arguments and flags it doesn't show
     usage: "[TOPIC...] [flags]"

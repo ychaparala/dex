@@ -90,12 +90,13 @@ def read_page(text: str) -> dict[str, Any]:
     section = "flags" if bare else ""
     column, text_column = 0, 1000  # where this list's entries and their descriptions start
     last: list[dict[str, Any]] = []  # the entries a wrapped description continues
+    starts = [m.end() - m.start() for m in re.finditer(r"(?m)^ *-\S.*?\S {2,}(?=\S)", text)]
+    usual = max({*starts}, key=starts.count, default=0)
 
     def flags_of(line: str) -> list[dict[str, Any]]:  # one space can be all before a description
-        left, text = line[:text_column], line[text_column:]
-        return nl2sh.read_flags(line) or (
-            nl2sh.read_flags(f"{left} {text}") if left[-1:] == " " else []
-        )
+        at = text_column if text_column < 1000 else usual
+        split = f"{line[:at]} {line[at:]}" if line[at - 1 : at] == " " else ""
+        return nl2sh.read_flags(line) or nl2sh.read_flags(split)
 
     for line, after in zip(lines, [*lines[1:], ""], strict=True):
         words = line.strip()
@@ -213,8 +214,7 @@ def read_cli(exes: dict[str, str], val: nl2sh.Validators, fixes: dict[str, Any])
                 entry |= {"same_as": real} if real != name else {}
                 forms = [form.replace(real, name, 1) for form in forms]
             # terraform [global options] plan
-            early = r"^(\S+)(?: \[[^]]*\]| \([^)]*\))+(?= [a-z])"
-            forms = [re.sub(early, r"\1", form) for form in forms]
+            forms = [re.sub(r"^(\S+)(?: \[[^]]*\]| \([^)]*\))+(?= [a-z])", r"\1", f) for f in forms]
             if "help" in fixes and not forms:  # curl shows its usage line only in the short help
                 short, brief = page_text(name, "{} --help")
                 forms = nl2sh.usage_forms(brief)
@@ -543,8 +543,9 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
     for name in tree.keys() & rewritten:
         tree[name]["usage"] = [f"{name} {fixes['commands'][name]['usage']}"]
     for flag in (f for page in tree.values() for f in page["flags"]):
-        if {*flag["names"]} & {*fixes.get("values", ())}:
-            flag["value"] = flag["value"] or "VALUE"  # its help doesn't show that it takes one
+        if {*flag["names"]} & {*fixes.get("values", ()), *(bare := fixes.get("switches", ()))}:
+            # its help doesn't show that it takes one; or it can, but shouldn't: --password[=name]
+            flag["value"] = None if {*flag["names"]} & {*bare} else flag["value"] or "VALUE"
     root = min(pages, key=len)
     if root not in tree:
         return Generated({}, [f"{root}: {pages[root]['failed']}"], [], {})
@@ -833,15 +834,14 @@ def compatible(names: Iterable[str], table: dict[str, Any], command: str) -> lis
 
 NO_SOURCE = "no independent source for this CLI: it has no parser or manual to compare with"
 KINDS = {str: "one line of text", list: "a list", bool: "true or false"}
-OPTION: dict[str, type] = {"help": str, "type": str}
-OPTION |= dict.fromkeys(("destructive", "needed", "repeats", "raw"), bool)
+OPTION = dict(help=str, type=str, destructive=bool, needed=bool, repeats=bool, raw=bool)
 COMMAND = {
     "purpose": str, "destructive": bool, "usage": str, "apart": list, "takes": {"*": list},
     "options": {"*": OPTION},
 }  # fmt: skip
 FIXES = {
     "help": str, "version": str, "list": str, "binaries": list, "only": list, "values": list,
-    "left_out": {"*": str}, "options": {"*": OPTION}, "commands": {"*": COMMAND},
+    "switches": list, "left_out": {"*": str}, "options": {"*": OPTION}, "commands": {"*": COMMAND},
 }  # fmt: skip
 
 
@@ -931,8 +931,7 @@ def differences(source: Facts, table: dict[str, Any]) -> dict[str, list[str]]:
             elif numbered:
                 mine[f"argument {part['order']}"] = {"positional": part}
         # what a group hands down to all its commands is in theirs, and the version is the CLI's
-        skip = {f for f in flags if children and all(f in child for child in children)}
-        skip |= {"-h", "--version"}
+        skip = {"-h", "--version", *(f for f in flags if all(f in c for c in children or [{}]))}
         for flag in flags.keys() - mine.keys() - skip:
             found[f"missing flag {flag}"].append(name)
         # a completion can name only one of --x and --no-x
@@ -1073,7 +1072,8 @@ def read(tool: str) -> int:
     val, fixes = nl2sh.Validators(None, True), fixes_for(tool)
     exes, version = locate(tool, val)
     tree, exe = read_cli(exes, val, fixes), next(iter(exes.values()))
-    parser = val.parameters(exe, [name for name, page in tree.items() if page.get("group")])
+    up = [name for name, page in tree.items() if page.get("group")]
+    parser = {n: c for x in exes.values() for n, c in (val.parameters(x, up) or {}).items()} or None
     if parser:
         parser = {n: c for n, c in parser.items() if wanted(n, fixes.get("only", []))}
         for page, command in ((tree.get(n, {}), c) for n, c in parser.items() if c.get("loose")):

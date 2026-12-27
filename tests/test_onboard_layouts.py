@@ -289,3 +289,54 @@ def test_a_flag_that_shares_a_short_name_keeps_its_own_facts() -> None:
     saved = {"version": "1", "commands": {"box": page}, "parser": parser}
     parts = onboard.generate("box", saved, {}).table["entries"]["box"]["parts"]
     assert {n: p["type"] for n, p in parts.items()} == {"FROM": "datetime", "FILE": "path"}
+
+
+def test_reads_sqlite_and_mysql_flags() -> None:
+    page = """Usage: box [OPTIONS] [FILE]
+OPTIONS include:
+  -A, --all-the-boxes Open all of them.
+  -[no]header         turn headers on or off
+  -,, --second[=name] Password of the second factor.
+  --                  no options after this
+"""
+    read = onboard.read_page(page)
+    assert [f["names"] for f in read["flags"]] == [
+        ["-A", "--all-the-boxes"],
+        ["-header"],
+        ["-noheader"],
+        ["--second"],
+    ]
+    assert read["unparsed"] == ["--                  no options after this"]
+
+
+def saved(flags: list[dict[str, Any]]) -> dict[str, Any]:
+    box = {"help": "Boxes", "usage": ["box [OPTIONS]"], "flags": flags, "unparsed": []}
+    return {"version": "1", "parser": None, "commands": {"box": box | {"group": False}}}
+
+
+def test_corrections_give_a_type_and_keep_a_password_out() -> None:
+    flags = nl2sh.read_flags("--port=#  Port number") + nl2sh.read_flags("--password[=name]  Ask")
+    fixes: dict[str, Any] = {"switches": ["--password"], "options": {"PORT": {"type": "int"}}}
+    table, errors, _, _ = onboard.generate("box", saved(flags), fixes)
+    parts = table["entries"]["box"]["parts"]
+    assert not errors and {n: p["type"] for n, p in parts.items()} == {
+        "PORT": "int",
+        "password": "bool",
+    }
+    assert "assumed" not in parts["PORT"]
+    fixes["options"]["PORT"]["type"] = "integer"
+    assert onboard.generate("box", saved(flags), fixes).errors == [
+        "PORT: no type is called integer"
+    ]
+
+
+def test_asks_each_programs_own_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        nl2sh.Validators,
+        "cobra_parse",
+        lambda self, exe, argvs: [(Path(exe).name, argv[1]) for argv in argvs],
+    )
+    val = nl2sh.Validators(None, True)
+    argvs = [["cut", "1"], ["sort", "2"], ["cut", "3"], ["look", "4"]]
+    found = val.parse_all("/bin/cut", argvs)
+    assert found == [("cut", "1"), ("sort", "2"), ("cut", "3"), ("look", "4")]
