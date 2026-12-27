@@ -33,7 +33,9 @@
 {"request": "the branch poc never got merged, delete it anyway", "command": "git branch", "values": {"BRANCH_NAME": "poc"}, "switches": ["D"]}
 {"request": "git switch to main", "command": "git switch", "values": {"BRANCH": "main"}, "switches": []}
 {"request": "git bisect mark this commit good", "command": "git bisect good", "values": {}, "switches": []}
-{"request": "git add everything", "command": "git add", "values": {"PATHSPEC": "."}, "switches": []}
+{"request": "git add everything", "command": "git add", "values": {}, "switches": ["all"]}
 {"request": "git push without running hooks", "command": "git push", "values": {}, "switches": ["no-verify"]}
 {"request": "git log last 10 commits on one line each", "command": "git log", "values": {"MAX_COUNT": "10"}, "switches": ["oneline"]}
 {"request": "git fetch tags", "command": "git fetch", "values": {}, "switches": ["tags"]}
+{"request": "stage all new, changed and deleted files of the repo", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "this cherry-pick is a mess, back to where i was before it", "command": "git cherry-pick", "values": {}, "switches": ["abort"]}

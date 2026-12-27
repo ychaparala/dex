@@ -397,3 +397,16 @@
 {"request": "git bisect this one is bad", "command": "git bisect bad", "values": {}, "switches": []}
 {"request": "git grep main in tag v1.0", "command": "git grep", "values": {"PATTERN": "main", "REV": "v1.0"}, "switches": []}
 {"request": "git revert merge commit 4d5e6f7, mainline parent 1", "command": "git revert", "values": {"COMMIT": "4d5e6f7", "MAINLINE": "1"}, "switches": []}
+{"request": "stage all my changes", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "git add every change in the repo, new and deleted files too", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "everything i changed anywhere in this repo should be in the next commit, stage it, git", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "git add --all", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "stage what changed in the files git already tracks, in the whole repo, no new files", "command": "git add", "values": {}, "switches": ["update"]}
+{"request": "let me go through all my changes hunk by hunk and pick what to stage, git", "command": "git add", "values": {}, "switches": ["patch"]}
+{"request": "cancel the cherry-pick", "command": "git cherry-pick", "values": {}, "switches": ["abort"]}
+{"request": "i solved the conflicts, go on with the cherry-pick", "command": "git cherry-pick", "values": {}, "switches": ["continue"]}
+{"request": "leave this commit out and go on with the cherry-pick", "command": "git cherry-pick", "values": {}, "switches": ["skip"]}
+{"request": "git forget the cherry-pick in progress but leave my files as they are", "command": "git cherry-pick", "values": {}, "switches": ["quit"]}
+{"request": "git revert abort", "command": "git revert", "values": {}, "switches": ["abort"]}
+{"request": "get me out of this revert, back to how it was before, git", "command": "git revert", "values": {}, "switches": ["abort"]}
+{"request": "conflicts are fixed, finish the revert", "command": "git revert", "values": {}, "switches": ["continue"]}

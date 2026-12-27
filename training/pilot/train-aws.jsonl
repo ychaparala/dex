@@ -437,3 +437,10 @@
 {"request": "aws describe the secret db/main without its value", "command": "aws secretsmanager describe-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
 {"request": "move everything in s3://in/today/ to s3://done/today/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/today/", "s3://done/today/"]}, "switches": ["recursive"]}
 {"request": "s3 sync build/ to s3://web without deleting anything", "command": "aws s3 sync", "values": {"PATHS": ["build/", "s3://web"]}, "switches": []}
+{"request": "upload only the *.gz files of the folder logs/ to s3://logs/", "command": "aws s3 cp", "values": {"PATHS": ["logs/", "s3://logs/"], "EXCLUDE": "*", "INCLUDE": "*.gz"}, "switches": ["recursive"]}
+{"request": "download just the *.csv files under s3://lake/raw/ to ./raw", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/raw/", "./raw"], "EXCLUDE": "*", "INCLUDE": "*.csv"}, "switches": ["recursive"]}
+{"request": "aws s3 sync data to s3://lake/data, only *.parquet", "command": "aws s3 sync", "values": {"PATHS": ["data", "s3://lake/data"], "EXCLUDE": "*", "INCLUDE": "*.parquet"}, "switches": []}
+{"request": "sync photos to s3://media/photos, nothing but *.jpg and *.png", "command": "aws s3 sync", "values": {"PATHS": ["photos", "s3://media/photos"], "EXCLUDE": "*", "INCLUDE": ["*.jpg", "*.png"]}, "switches": []}
+{"request": "delete only the *.tmp files under s3://lake/stage/", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/stage/", "EXCLUDE": "*", "INCLUDE": "*.tmp"}, "switches": ["recursive"]}
+{"request": "move the *.json files, and no others, from s3://in/ to s3://done/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/", "s3://done/"], "EXCLUDE": "*", "INCLUDE": "*.json"}, "switches": ["recursive"]}
+{"request": "aws switch the lambda loader to the runtime python3.13", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "loader", "RUNTIME": "python3.13"}, "switches": []}

@@ -42,3 +42,4 @@
 {"request": "aws glue tables in database sales", "command": "aws glue get-tables", "values": {"DATABASE_NAME": "sales"}, "switches": []}
 {"request": "upload model.pkl to s3://ml/models/", "command": "aws s3 cp", "values": {"PATHS": ["model.pkl", "s3://ml/models/"]}, "switches": []}
 {"request": "list my s3 buckets", "command": "aws s3 ls", "values": {}, "switches": []}
+{"request": "which *.log files under s3://logs/old/ would be deleted if i removed only those, dry run", "command": "aws s3 rm", "values": {"S3URI": "s3://logs/old/", "EXCLUDE": "*", "INCLUDE": "*.log"}, "switches": ["dryrun", "recursive"]}

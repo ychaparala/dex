@@ -239,3 +239,4 @@
 {"request": "argo list workflows in namespace data", "command": "argo list", "values": {"NAMESPACE": "data"}, "switches": []}
 {"request": "argo resume only the node displayName=approve of train-9", "command": "argo resume", "values": {"WORKFLOW": "train-9", "NODE_FIELD_SELECTOR": "displayName=approve"}, "switches": []}
 {"request": "argo retry workflows labelled batch=7", "command": "argo retry", "values": {"SELECTOR": "batch=7"}, "switches": []}
+{"request": "argo show the database sync limit nightly-db", "command": "argo sync get", "values": {"KEY": "nightly-db", "TYPE": "database"}, "switches": []}

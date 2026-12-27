@@ -1,0 +1,1 @@
+{"request": "put the label team=data on all pods in my namespace", "command": "kubectl label", "values": {"TYPE": "pods", "KEY_VAL": "team=data"}, "switches": ["all"]}
