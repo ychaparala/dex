@@ -1,0 +1,25 @@
+{"request": "List the Azure resources with the type Microsoft.Storage/storageAccounts.", "command": "az resource list", "values": {"RESOURCE_TYPE": "Microsoft.Storage/storageAccounts"}, "switches": []}
+{"request": "Start the hourly trigger of the Data Factory adf-prod in rg-data; it is called hourly.", "command": "az datafactory trigger start", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "hourly"}, "switches": []}
+{"request": "the file orders.parquet in azure data lake file system silver, acmedl: show its properties", "command": "az storage fs file show", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "silver", "PATH_VALUE": "orders.parquet"}, "switches": []}
+{"request": "Make a container named exports in the Azure storage account acmeraw.", "command": "az storage container create", "values": {"ACCOUNT_NAME": "acmeraw", "NAME": "exports"}, "switches": []}
+{"request": "which subscriptions can azure see, the disabled ones too", "command": "az account list", "values": {}, "switches": ["all"]}
+{"request": "download sales.csv from the azure container raw in acmelake", "command": "az storage blob download", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "sales.csv", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "create the azure data factory adf-dev in rg-data, westeurope", "command": "az datafactory create", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "adf-dev", "LOCATION": "westeurope"}, "switches": []}
+{"request": "url of the blob logo.png in azure container public, account acmelake", "command": "az storage blob url", "values": {"ACCOUNT_NAME": "acmelake", "CONTAINER_NAME": "public", "NAME": "logo.png"}, "switches": []}
+{"request": "Stop the Azure VM etl-1 in rg-data and release its hardware so that it costs nothing.", "command": "az vm deallocate", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-1"}, "switches": []}
+{"request": "create the azure container raw and upload sales.csv to it", "command": null, "values": {}, "switches": []}
+{"request": "Which tags does the repository etl have in the Azure registry acmecr?", "command": "az acr repository show-tags", "values": {"NAME": "acmecr", "REPOSITORY": "etl"}, "switches": []}
+{"request": "everything in the azure resource group rg-data", "command": "az resource list", "values": {"RESOURCE_GROUP": "rg-data"}, "switches": []}
+{"request": "keys of the azure storage account acmelake", "command": "az storage account keys list", "values": {"ACCOUNT_NAME": "acmelake"}, "switches": []}
+{"request": "log out of azure", "command": "az logout", "values": {}, "switches": []}
+{"request": "az login to the tenant contoso.onmicrosoft.com", "command": "az login", "values": {"TENANT": "contoso.onmicrosoft.com"}, "switches": []}
+{"request": "delete the aks cluster k8s-old in rg-test", "command": "az aks delete", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "k8s-old"}, "switches": []}
+{"request": "spark pools in synapse workspace syn-prod, rg-data", "command": "az synapse spark pool list", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod"}, "switches": []}
+{"request": "build the image etl:v3 from . in the azure container registry acmecr", "command": "az acr build", "values": {"SOURCE_LOCATION": ".", "REGISTRY": "acmecr", "IMAGE": "etl:v3"}, "switches": []}
+{"request": "only the value of secret db-password in azure key vault kv-data, as tsv, query value", "command": "az keyvault secret show", "values": {"OUTPUT": "tsv", "QUERY": "value", "NAME": "db-password", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "does the azure resource group rg-data exist", "command": "az group exists", "values": {"NAME": "rg-data"}, "switches": []}
+{"request": "resume the synapse sql pool dw1 in syn-prod, rg-data", "command": "az synapse sql pool resume", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1"}, "switches": []}
+{"request": "az: delete the databricks workspace dbw-test in rg-test", "command": "az databricks workspace delete", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "dbw-test"}, "switches": []}
+{"request": "Show the Synapse workspace syn-prod in rg-data.", "command": "az synapse workspace show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "syn-prod"}, "switches": []}
+{"request": "Delete the SQL pool dw-old from the Synapse workspace syn-prod in rg-data.", "command": "az synapse sql pool delete", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw-old"}, "switches": []}
+{"request": "Which of our Azure storage accounts is public, and close it.", "command": null, "values": {}, "switches": []}

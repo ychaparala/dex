@@ -361,3 +361,42 @@ def test_choices_of_a_field_are_not_those_of_the_whole_value() -> None:
     assert not onboard.flag_facts(flag, usage)["choices"]
     flag["help"] = "The key. One of: AES256, aws:kms"
     assert onboard.flag_facts(flag, usage)["choices"] == ["AES256", "aws:kms"]
+
+
+GSUTIL = """NAME
+  box cp - Copy files
+
+SYNOPSIS
+  box cp [-n] src dst
+
+DESCRIPTION
+  Copies.
+
+OPTIONS
+  -n    Keep what is there
+"""
+
+BOOST = """Main options:
+  -q [ --query ] arg (=1)  What to run
+  --port arg               The port
+  --echo                   Print it
+"""
+
+FLINK = """  Syntax: run [OPTIONS] <jar>
+  "run" action options:
+     -c,--class <name>   The class
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "path", "flags"),
+    [
+        (GSUTIL, "box cp", [(["-n"], None)]),
+        (BOOST, "box", [(["-q", "--query"], "VALUE"), (["--port"], "VALUE"), (["--echo"], None)]),
+        (FLINK, "box run", [(["-c", "--class"], "<name>")]),
+        ("Flags:\n  -r, --raw[=true|false]   No quotes\n", "box", [(["-r", "--raw"], None)]),
+    ],
+)
+def test_reads_a_two_column_manual_boost_and_commons_cli(text: str, path: str, flags: Any) -> None:
+    page = onboard.read_page(nl2sh.usual_layout(text, path))
+    assert [(f["names"], f["value"]) for f in page["flags"]] == flags

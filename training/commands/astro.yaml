@@ -1,0 +1,25 @@
+options: # they change what is printed, or lift a pause
+  clean-output: {destructive: false}
+  remove-override: {destructive: false}
+commands:
+  astro deployment token rotate: {destructive: true}
+  astro organization token rotate: {destructive: true}
+  astro workspace token rotate: {destructive: true}
+  astro api airflow describe: {options: {METHOD: {destructive: false}}}
+  astro api cloud describe: {options: {METHOD: {destructive: false}}}
+  astro deployment worker-queue create: {options: {DEPLOYMENT_NAME: {destructive: false}, DEPLOYMENT_ID: {destructive: false}}}
+  # their help pages leave out arguments that the CLI's documentation has
+  astro deploy: {usage: "[<deployment-id>] [flags]"}
+  astro dbt deploy: {usage: "[<deployment-id>] [flags]"}
+  astro dbt delete: {usage: "[<deployment-id>] [flags]"}
+  astro deployment delete: {usage: "[<deployment-id>] [flags]"}
+  astro deployment inspect: {usage: "[<deployment-id>] [flags]"}
+  astro deployment user remove: {usage: "<email> [flags]"}
+  astro deployment team remove: {usage: "<id> [flags]"}
+  astro workspace user remove: {usage: "<email> [flags]"}
+  astro workspace team remove: {usage: "<id> [flags]"}
+  astro config set: {usage: "<setting-name> <value> [flags]"}
+  astro config get: {usage: "<setting-name> [flags]"}
+  astro dev run: {usage: "<argument>... [flags]", options: {ARGUMENT: {raw: true, help: "An Airflow command and its arguments, such as dags list"}}}
+  astro deployment variable create: {usage: "[<key=value>...] [flags]", options: {KEY_VALUE: {type: key=value, help: The variable and its value}}}
+  astro deployment variable update: {usage: "[<key=value>...] [flags]", options: {KEY_VALUE: {type: key=value, help: The variable and its value}}}

@@ -444,3 +444,120 @@
 {"request": "delete only the *.tmp files under s3://lake/stage/", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/stage/", "EXCLUDE": "*", "INCLUDE": "*.tmp"}, "switches": ["recursive"]}
 {"request": "move the *.json files, and no others, from s3://in/ to s3://done/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/", "s3://done/"], "EXCLUDE": "*", "INCLUDE": "*.json"}, "switches": ["recursive"]}
 {"request": "aws switch the lambda loader to the runtime python3.13", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "loader", "RUNTIME": "python3.13"}, "switches": []}
+{"request": "Which S3 buckets do I have?", "command": "aws s3 ls", "values": {}, "switches": []}
+{"request": "What's in s3://photos/2024/?", "command": "aws s3 ls", "values": {"PATHS": "s3://photos/2024/"}, "switches": []}
+{"request": "Please upload invoice.pdf to s3://finance/in/.", "command": "aws s3 cp", "values": {"PATHS": ["invoice.pdf", "s3://finance/in/"]}, "switches": []}
+{"request": "Give me a link to s3://finance/in/invoice.pdf that works for 600 seconds.", "command": "aws s3 presign", "values": {"S3URI": "s3://finance/in/invoice.pdf", "EXPIRES_IN": "600"}, "switches": []}
+{"request": "Whose AWS credentials are active in this shell, and for which account?", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "Which EC2 instances are running in eu-west-1? Filter by instance-state-name running.", "command": "aws ec2 describe-instances", "values": {"FILTERS": "Name=instance-state-name,Values=running", "REGION": "eu-west-1"}, "switches": []}
+{"request": "Show me the last 2h of the /ecs/api log group.", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/api", "SINCE": "2h"}, "switches": []}
+{"request": "Invoke the Lambda function resize and save the answer in out.json.", "command": "aws lambda invoke", "values": {"OUTFILE": "out.json", "FUNCTION_NAME": "resize"}, "switches": []}
+{"request": "Start the nightly_load Glue job.", "command": "aws glue start-job-run", "values": {"JOB_NAME": "nightly_load"}, "switches": []}
+{"request": "Run \"select count(*) from sales.orders\" in Athena in the work group etl.", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select count(*) from sales.orders", "WORK_GROUP": "etl"}, "switches": []}
+{"request": "Look up the DynamoDB item in users with the key {\"id\":{\"S\":\"u7\"}}.", "command": "aws dynamodb get-item", "values": {"TABLE_NAME": "users", "KEY": "{\"id\":{\"S\":\"u7\"}}"}, "switches": []}
+{"request": "Give me an overview of the roles in IAM.", "command": "aws iam list-roles", "values": {}, "switches": []}
+{"request": "Keep the logs of /ecs/api for 30 days.", "command": "aws logs put-retention-policy", "values": {"LOG_GROUP_NAME": "/ecs/api", "RETENTION_IN_DAYS": "30"}, "switches": []}
+{"request": "Make an S3 bucket called acme-drafts in us-west-2.", "command": "aws s3 mb", "values": {"S3URI": "s3://acme-drafts", "REGION": "us-west-2"}, "switches": []}
+{"request": "Read the db/main secret from Secrets Manager.", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "Tell me about the db/main secret in AWS, its rotation and tags but not its content.", "command": "aws secretsmanager describe-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "List what Secrets Manager holds, names only matter to me.", "command": "aws secretsmanager list-secrets", "values": {}, "switches": []}
+{"request": "It's time for a new password in the db/main secret, have AWS rotate it.", "command": "aws secretsmanager rotate-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "Bring the deleted db/main secret back in AWS.", "command": "aws secretsmanager restore-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "Show the settings of the thumbs Lambda function.", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "thumbs"}, "switches": []}
+{"request": "Get me the download link for the code of the thumbs Lambda function.", "command": "aws lambda get-function", "values": {"FUNCTION_NAME": "thumbs"}, "switches": []}
+{"request": "Update the code of the thumbs Lambda function with fileb://thumbs.zip.", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "thumbs", "ZIP_FILE": "fileb://thumbs.zip"}, "switches": []}
+{"request": "Set the timeout of the thumbs Lambda function to 60 seconds.", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "thumbs", "TIMEOUT": "60"}, "switches": []}
+{"request": "Remove the thumbs Lambda function.", "command": "aws lambda delete-function", "values": {"FUNCTION_NAME": "thumbs"}, "switches": []}
+{"request": "List all Lambda functions we have.", "command": "aws lambda list-functions", "values": {}, "switches": []}
+{"request": "Read the definition of the clean_up Glue job.", "command": "aws glue get-job", "values": {"JOB_NAME": "clean_up"}, "switches": []}
+{"request": "How did the past runs of the clean_up Glue job go?", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "clean_up"}, "switches": []}
+{"request": "Check the run jr_41 of the clean_up Glue job.", "command": "aws glue get-job-run", "values": {"JOB_NAME": "clean_up", "RUN_ID": "jr_41"}, "switches": []}
+{"request": "Run jr_41 of the clean_up Glue job hangs. Make it stop.", "command": "aws glue batch-stop-job-run", "values": {"JOB_NAME": "clean_up", "JOB_RUN_IDS": "jr_41"}, "switches": []}
+{"request": "Let the clean_up Glue job forget its bookmark.", "command": "aws glue reset-job-bookmark", "values": {"JOB_NAME": "clean_up"}, "switches": []}
+{"request": "Start the web_logs Glue crawler.", "command": "aws glue start-crawler", "values": {"NAME": "web_logs"}, "switches": []}
+{"request": "Stop the web_logs Glue crawler. It's costing us money.", "command": "aws glue stop-crawler", "values": {"NAME": "web_logs"}, "switches": []}
+{"request": "Is the web_logs Glue crawler ready? Show it.", "command": "aws glue get-crawler", "values": {"NAME": "web_logs"}, "switches": []}
+{"request": "We won't need the web_logs Glue crawler ever again. Remove it.", "command": "aws glue delete-crawler", "values": {"NAME": "web_logs"}, "switches": []}
+{"request": "Read me the tables that Glue knows in the database lake.", "command": "aws glue get-tables", "values": {"DATABASE_NAME": "lake"}, "switches": []}
+{"request": "Show me the columns of the table trips in the Glue database lake.", "command": "aws glue get-table", "values": {"DATABASE_NAME": "lake", "NAME": "trips"}, "switches": []}
+{"request": "Which partitions does the table trips in the Glue database lake have?", "command": "aws glue get-partitions", "values": {"DATABASE_NAME": "lake", "TABLE_NAME": "trips"}, "switches": []}
+{"request": "Which databases does Glue have?", "command": "aws glue get-databases", "values": {}, "switches": []}
+{"request": "Start the EC2 instance i-0aa11.", "command": "aws ec2 start-instances", "values": {"INSTANCE_IDS": "i-0aa11"}, "switches": []}
+{"request": "Shut down i-0aa11 on EC2, I'll need it again tomorrow. Just stop it.", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0aa11"}, "switches": []}
+{"request": "Restart i-0aa11 on EC2 with a reboot.", "command": "aws ec2 reboot-instances", "values": {"INSTANCE_IDS": "i-0aa11"}, "switches": []}
+{"request": "Get rid of the EC2 instance i-0aa11 forever, terminate it.", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0aa11"}, "switches": []}
+{"request": "Is the Athena query 9f-77 done yet?", "command": "aws athena get-query-execution", "values": {"QUERY_EXECUTION_ID": "9f-77"}, "switches": []}
+{"request": "Fetch the rows that the Athena query 9f-77 returned.", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "9f-77"}, "switches": []}
+{"request": "Cancel the Athena query 9f-77.", "command": "aws athena stop-query-execution", "values": {"QUERY_EXECUTION_ID": "9f-77"}, "switches": []}
+{"request": "Which queries ran lately in the Athena work group etl?", "command": "aws athena list-query-executions", "values": {"WORK_GROUP": "etl"}, "switches": []}
+{"request": "Nobody needs the j-3K EMR cluster anymore. Shut it down for good.", "command": "aws emr terminate-clusters", "values": {"CLUSTER_IDS": "j-3K"}, "switches": []}
+{"request": "Which steps does the EMR cluster j-3K have?", "command": "aws emr list-steps", "values": {"CLUSTER_ID": "j-3K"}, "switches": []}
+{"request": "Check the EMR cluster j-3K, all its details.", "command": "aws emr describe-cluster", "values": {"CLUSTER_ID": "j-3K"}, "switches": []}
+{"request": "Which machines are in the EMR cluster j-3K?", "command": "aws emr list-instances", "values": {"CLUSTER_ID": "j-3K"}, "switches": []}
+{"request": "Show the EMR clusters that are active right now.", "command": "aws emr list-clusters", "values": {}, "switches": ["active"]}
+{"request": "Switch on versioning for the acme-drafts bucket, Status=Enabled.", "command": "aws s3api put-bucket-versioning", "values": {"BUCKET": "acme-drafts", "VERSIONING_CONFIGURATION": "Status=Enabled"}, "switches": []}
+{"request": "Is versioning on for the acme-drafts bucket?", "command": "aws s3api get-bucket-versioning", "values": {"BUCKET": "acme-drafts"}, "switches": []}
+{"request": "In which region is the acme-drafts bucket?", "command": "aws s3api get-bucket-location", "values": {"BUCKET": "acme-drafts"}, "switches": []}
+{"request": "Show the policy of the acme-drafts bucket.", "command": "aws s3api get-bucket-policy", "values": {"BUCKET": "acme-drafts"}, "switches": []}
+{"request": "Log me in with the west profile, AWS SSO.", "command": "aws sso login", "values": {"PROFILE": "west"}, "switches": []}
+{"request": "Log me out of AWS SSO.", "command": "aws sso logout", "values": {}, "switches": []}
+{"request": "Which AWS profiles are on this computer?", "command": "aws configure list-profiles", "values": {}, "switches": []}
+{"request": "Set the region to eu-west-3 in the west profile, no login needed.", "command": "aws configure set", "values": {"VARNAME": "region", "VALUE": "eu-west-3", "PROFILE": "west"}, "switches": []}
+{"request": "What region does the west profile use? Read it from the AWS config.", "command": "aws configure get", "values": {"VARNAME": "region", "PROFILE": "west"}, "switches": []}
+{"request": "Start the Step Functions state machine arn:aws:states:eu-west-1:111122223333:stateMachine:orders.", "command": "aws stepfunctions start-execution", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:111122223333:stateMachine:orders"}, "switches": []}
+{"request": "Which executions of arn:aws:states:eu-west-1:111122223333:stateMachine:orders have the status FAILED?", "command": "aws stepfunctions list-executions", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:111122223333:stateMachine:orders", "STATUS_FILTER": "FAILED"}, "switches": []}
+{"request": "Which state machines do we have in Step Functions?", "command": "aws stepfunctions list-state-machines", "values": {}, "switches": []}
+{"request": "How many shards and consumers does the clicks Kinesis stream have? Give me a summary.", "command": "aws kinesis describe-stream-summary", "values": {"STREAM_NAME": "clicks"}, "switches": []}
+{"request": "Make a Kinesis stream named clicks with 2 shards.", "command": "aws kinesis create-stream", "values": {"STREAM_NAME": "clicks", "SHARD_COUNT": "2"}, "switches": []}
+{"request": "Delete the clicks Kinesis stream.", "command": "aws kinesis delete-stream", "values": {"STREAM_NAME": "clicks"}, "switches": []}
+{"request": "Which Kinesis streams exist?", "command": "aws kinesis list-streams", "values": {}, "switches": []}
+{"request": "Describe the DynamoDB table carts.", "command": "aws dynamodb describe-table", "values": {"TABLE_NAME": "carts"}, "switches": []}
+{"request": "Read all the items of the DynamoDB table carts.", "command": "aws dynamodb scan", "values": {"TABLE_NAME": "carts"}, "switches": []}
+{"request": "Delete the item {\"id\":{\"S\":\"c9\"}} from the DynamoDB table carts.", "command": "aws dynamodb delete-item", "values": {"TABLE_NAME": "carts", "KEY": "{\"id\":{\"S\":\"c9\"}}"}, "switches": []}
+{"request": "Delete the whole DynamoDB table carts.", "command": "aws dynamodb delete-table", "values": {"TABLE_NAME": "carts"}, "switches": []}
+{"request": "Put {\"id\":{\"S\":\"c9\"},\"qty\":{\"N\":\"2\"}} into the DynamoDB table carts.", "command": "aws dynamodb put-item", "values": {"TABLE_NAME": "carts", "ITEM": "{\"id\":{\"S\":\"c9\"},\"qty\":{\"N\":\"2\"}}"}, "switches": []}
+{"request": "What would syncing ./dist to s3://site copy? Do nothing yet, dryrun.", "command": "aws s3 sync", "values": {"PATHS": ["./dist", "s3://site"]}, "switches": ["dryrun"]}
+{"request": "Go on and sync ./dist to s3://site, for real this time.", "command": "aws s3 sync", "values": {"PATHS": ["./dist", "s3://site"]}, "switches": []}
+{"request": "Sync ./dist to s3://site and delete what isn't in ./dist any longer.", "command": "aws s3 sync", "values": {"PATHS": ["./dist", "s3://site"]}, "switches": ["delete"]}
+{"request": "Preview which objects would go if I emptied s3://tmp-data/old/, everything below it.", "command": "aws s3 rm", "values": {"S3URI": "s3://tmp-data/old/"}, "switches": ["dryrun", "recursive"]}
+{"request": "Which objects are in s3://tmp-data/old/, with everything below it?", "command": "aws s3 ls", "values": {"PATHS": "s3://tmp-data/old/"}, "switches": ["recursive"]}
+{"request": "Delete all objects below s3://tmp-data/old/.", "command": "aws s3 rm", "values": {"S3URI": "s3://tmp-data/old/"}, "switches": ["recursive"]}
+{"request": "Delete only the object s3://tmp-data/old/a.log.", "command": "aws s3 rm", "values": {"S3URI": "s3://tmp-data/old/a.log"}, "switches": []}
+{"request": "Am I allowed to terminate i-0bb22 on EC2? Try it as a dry run.", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0bb22"}, "switches": ["dry-run"]}
+{"request": "What state is i-0bb22 in on EC2?", "command": "aws ec2 describe-instances", "values": {"INSTANCE_IDS": "i-0bb22"}, "switches": []}
+{"request": "Copy the folder ./maps with all it contains to s3://geo/maps.", "command": "aws s3 cp", "values": {"PATHS": ["./maps", "s3://geo/maps"]}, "switches": ["recursive"]}
+{"request": "Copy only the *.png files of the folder ./maps to s3://geo/maps, leave out everything else (*).", "command": "aws s3 cp", "values": {"PATHS": ["./maps", "s3://geo/maps"], "EXCLUDE": "*", "INCLUDE": "*.png"}, "switches": ["recursive"]}
+{"request": "Copy world.svg to s3://geo/maps/ in the storage class STANDARD_IA.", "command": "aws s3 cp", "values": {"PATHS": ["world.svg", "s3://geo/maps/"], "STORAGE_CLASS": "STANDARD_IA"}, "switches": []}
+{"request": "Remove the empty bucket s3://acme-lab.", "command": "aws s3 rb", "values": {"S3URI": "s3://acme-lab"}, "switches": []}
+{"request": "Remove the bucket s3://acme-lab with everything that's still in it, by force.", "command": "aws s3 rb", "values": {"S3URI": "s3://acme-lab"}, "switches": ["force"]}
+{"request": "Delete the AWS secret tmp/key, it can be recovered for 7 days.", "command": "aws secretsmanager delete-secret", "values": {"SECRET_ID": "tmp/key", "RECOVERY_WINDOW_IN_DAYS": "7"}, "switches": []}
+{"request": "Delete the AWS secret tmp/key at once, with no recovery and by force.", "command": "aws secretsmanager delete-secret", "values": {"SECRET_ID": "tmp/key"}, "switches": ["force-delete-without-recovery"]}
+{"request": "Keep showing the logs of /aws/lambda/thumbs as they come in.", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/thumbs"}, "switches": ["follow"]}
+{"request": "Show only the lines with ERROR from the logs of /aws/lambda/thumbs.", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/thumbs", "FILTER_PATTERN": "ERROR"}, "switches": []}
+{"request": "Fetch s3://geo/maps/world.svg into the folder ./in.", "command": "aws s3 cp", "values": {"PATHS": ["s3://geo/maps/world.svg", "./in"]}, "switches": []}
+{"request": "Send ./in/world.svg to s3://geo/maps/.", "command": "aws s3 cp", "values": {"PATHS": ["./in/world.svg", "s3://geo/maps/"]}, "switches": []}
+{"request": "Move s3://geo/maps/world.svg to s3://geo-archive/world.svg.", "command": "aws s3 mv", "values": {"PATHS": ["s3://geo/maps/world.svg", "s3://geo-archive/world.svg"]}, "switches": []}
+{"request": "Stop the EC2 instance i-0cc33 and take a snapshot of its disk.", "command": null, "values": {}, "switches": []}
+{"request": "Stop the EC2 instance i-0cc33, by force since it hangs.", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0cc33"}, "switches": ["force"]}
+{"request": "Zip ./fn and update the Lambda function mailer with it.", "command": null, "values": {}, "switches": []}
+{"request": "Take the code for the Lambda function mailer from the key mailer.zip in the bucket builds.", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "mailer", "S3_BUCKET": "builds", "S3_KEY": "mailer.zip"}, "switches": []}
+{"request": "Create the bucket s3://acme-new and copy ./web into it.", "command": null, "values": {}, "switches": []}
+{"request": "Create the bucket s3://acme-new.", "command": "aws s3 mb", "values": {"S3URI": "s3://acme-new"}, "switches": []}
+{"request": "Why is our AWS bill so high?", "command": null, "values": {}, "switches": []}
+{"request": "Rename the bucket s3://acme-new to s3://acme-prod.", "command": null, "values": {}, "switches": []}
+{"request": "Check AWS for me.", "command": null, "values": {}, "switches": []}
+{"request": "Show me everybody who has a user in IAM.", "command": "aws iam list-users", "values": {}, "switches": []}
+{"request": "What does the IAM role etl-runner look like?", "command": "aws iam get-role", "values": {"ROLE_NAME": "etl-runner"}, "switches": []}
+{"request": "Which policies are attached to the IAM role etl-runner?", "command": "aws iam list-attached-role-policies", "values": {"ROLE_NAME": "etl-runner"}, "switches": []}
+{"request": "Let me assume the role arn:aws:iam::111122223333:role/audit, session name check.", "command": "aws sts assume-role", "values": {"ROLE_ARN": "arn:aws:iam::111122223333:role/audit", "ROLE_SESSION_NAME": "check"}, "switches": []}
+{"request": "Create the alias live for version 12 of the Lambda function mailer.", "command": "aws lambda create-alias", "values": {"FUNCTION_NAME": "mailer", "NAME": "live", "FUNCTION_VERSION": "12"}, "switches": []}
+{"request": "Which managed Airflow environments do we run on AWS?", "command": "aws mwaa list-environments", "values": {}, "switches": []}
+{"request": "Show me the details of the planning MWAA environment.", "command": "aws mwaa get-environment", "values": {"NAME": "planning"}, "switches": []}
+{"request": "Run \"select 1\" on Redshift, database dev, workgroup bi.", "command": "aws redshift-data execute-statement", "values": {"SQL": "select 1", "DATABASE": "dev", "WORKGROUP_NAME": "bi"}, "switches": []}
+{"request": "Which log groups start with /aws/glue?", "command": "aws logs describe-log-groups", "values": {"LOG_GROUP_NAME_PREFIX": "/aws/glue"}, "switches": []}
+{"request": "Tell me about the receipts bucket: in which AWS region is it, its location?", "command": "aws s3api get-bucket-location", "values": {"BUCKET": "receipts"}, "switches": []}
+{"request": "List what's in the receipts bucket, AWS S3, s3://receipts.", "command": "aws s3 ls", "values": {"PATHS": "s3://receipts"}, "switches": []}
+{"request": "We don't need the receipts bucket now that it's empty. Take s3://receipts away, AWS.", "command": "aws s3 rb", "values": {"S3URI": "s3://receipts"}, "switches": []}
+{"request": "Read the settings of the invoice-mailer function, AWS Lambda, configuration only.", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "invoice-mailer"}, "switches": []}
+{"request": "Give the invoice-mailer function 512 MB of memory, AWS Lambda.", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "invoice-mailer", "MEMORY_SIZE": "512"}, "switches": []}
+{"request": "Call the invoice-mailer function and save its answer in mail.json, AWS Lambda.", "command": "aws lambda invoke", "values": {"OUTFILE": "mail.json", "FUNCTION_NAME": "invoice-mailer"}, "switches": []}

@@ -1,0 +1,4 @@
+binaries: [dg]
+commands:
+  dg scaffold defs dagster.job: {destructive: false}
+  dg list component-tree: {purpose: Show the components of the project as a tree}

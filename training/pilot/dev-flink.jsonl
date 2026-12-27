@@ -1,0 +1,17 @@
+{"request": "Run daily.jar on Flink with parallelism.default=6 and pipeline.name=daily.", "command": "flink run", "values": {"JAR_FILE": "daily.jar", "PROPERTY_VALUE": ["parallelism.default=6", "pipeline.name=daily"]}, "switches": []}
+{"request": "start the pyflink job agg.py with the files a.py and b.zip: a.py,b.zip", "command": "flink run", "values": {"PYTHON": "agg.py", "PYFILES": "a.py,b.zip"}, "switches": []}
+{"request": "Explain wordcount.jar with Flink, the execution plan only.", "command": "flink info", "values": {"JAR_FILE": "wordcount.jar"}, "switches": []}
+{"request": "run a flink job", "command": "flink run", "values": {"JAR_FILE": "<jar-file>"}, "switches": []}
+{"request": "run the flink job sessions.jar from the savepoint s3://acme/sp/sp-1", "command": "flink run", "values": {"JAR_FILE": "sessions.jar", "FROMSAVEPOINT": "s3://acme/sp/sp-1"}, "switches": []}
+{"request": "Start the Python Flink job score.py detached.", "command": "flink run", "values": {"PYTHON": "score.py"}, "switches": ["detached"]}
+{"request": "open the flink sql client", "command": "sql-client.sh", "values": {}, "switches": []}
+{"request": "flink run a.jar, no claim on the savepoint s3://x/sp-1: no_claim", "command": "flink run", "values": {"JAR_FILE": "a.jar", "CLAIMMODE": "no_claim", "FROMSAVEPOINT": "s3://x/sp-1"}, "switches": []}
+{"request": "submit /opt/jobs/geo.jar to flink on localhost:8081", "command": "flink run", "values": {"JAR_FILE": "/opt/jobs/geo.jar", "JOBMANAGER": "localhost:8081"}, "switches": []}
+{"request": "stop the flink job c0ffee without waiting for it, detached", "command": "flink stop", "values": {"JOB_ID": "c0ffee"}, "switches": ["detached"]}
+{"request": "flink python script windows.py with the main module window.job and files libs.zip", "command": null, "values": {}, "switches": []}
+{"request": "flink list", "command": "flink list", "values": {}, "switches": []}
+{"request": "Cancel all running Flink jobs.", "command": null, "values": {}, "switches": []}
+{"request": "List the jobs of the Flink cluster at localhost:8082.", "command": "flink list", "values": {"JOBMANAGER": "localhost:8082"}, "switches": []}
+{"request": "Run clicks.jar on Flink with a parallelism of 8.", "command": "flink run", "values": {"JAR_FILE": "clicks.jar", "PARALLELISM": "8"}, "switches": []}
+{"request": "flink run metrics.jar, 16 parallel, detached, class com.acme.Metrics", "command": "flink run", "values": {"CLASS": "com.acme.Metrics", "JAR_FILE": "metrics.jar", "PARALLELISM": "16"}, "switches": ["detached"]}
+{"request": "Run the jar streaming/lag.jar on Flink with restart-strategy.type=fixed-delay.", "command": "flink run", "values": {"JAR_FILE": "streaming/lag.jar", "PROPERTY_VALUE": "restart-strategy.type=fixed-delay"}, "switches": []}

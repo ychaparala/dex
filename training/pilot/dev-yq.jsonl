@@ -1,0 +1,10 @@
+{"request": "yq please", "command": null, "values": {}, "switches": []}
+{"request": "yq read pom.xml and give me json", "command": "yq", "values": {"FILTER": ".", "FILE": "pom.xml", "INPUT_FORMAT": "xml", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "Sort the keys of values.yaml in the file itself with yq: sort_keys(..).", "command": "yq", "values": {"FILTER": "sort_keys(..)", "FILE": "values.yaml"}, "switches": ["inplace"]}
+{"request": "Show the last two items of steps.yaml with yq: .[-2:].", "command": "yq", "values": {"FILTER": ".[-2:]", "FILE": "steps.yaml"}, "switches": []}
+{"request": "pretty print config.yml with yq", "command": "yq", "values": {"FILTER": ".", "FILE": "config.yml"}, "switches": []}
+{"request": "Set .default_target = \"prod\" with yq in cfg.yml and print the result.", "command": "yq", "values": {"FILTER": ".default_target = \"prod\"", "FILE": "cfg.yml"}, "switches": []}
+{"request": "Build a yaml with yq from nothing: .a.b = 1.", "command": "yq", "values": {"FILTER": ".a.b = 1"}, "switches": ["null-input"]}
+{"request": "yq unique tags in posts.yaml: .[].tags", "command": "yq", "values": {"FILTER": "[.[].tags[]] | unique", "FILE": "posts.yaml"}, "switches": []}
+{"request": "yq filter on a yaml file", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "<file>"}, "switches": []}
+{"request": "Sort jobs.yaml by .name with yq: sort_by(.name).", "command": "yq", "values": {"FILTER": "sort_by(.name)", "FILE": "jobs.yaml"}, "switches": []}

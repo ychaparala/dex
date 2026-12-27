@@ -1,0 +1,14 @@
+commands:
+  jq:
+    purpose: Read or change JSON with a filter
+    usage: "[options] [--arg <name>] [--argjson <name>] [--slurpfile <name>] [--rawfile <name>] [<filter>] [<file>...]"
+    apart: [[tab, INDENT, compact-output], [FILTER, FROM_FILE]]
+    options:
+      FILTER: {help: "The filter, such as .name, .[] or length; . prints everything"}
+      FILE: {type: path, help: The JSON files}
+      ARG: {repeats: true, together: true, help: "A name and its text, which the filter knows by that name"}
+      ARGJSON: {repeats: true, together: true, help: "A name and its JSON value, which the filter knows by that name"}
+      SLURPFILE: {repeats: true, together: true, help: "A name and a file of JSON values, which the filter knows by that name"}
+      RAWFILE: {repeats: true, together: true, help: "A name and a file, whose text the filter knows by that name"}
+      INDENT: {type: int}
+      FROM_FILE: {help: Read the filter from this file}

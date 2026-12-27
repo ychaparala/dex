@@ -281,3 +281,87 @@
 {"request": "the partition status of the asset events looks wrong, empty that cache in dagster without a question", "command": "dagster asset wipe-partitions-status-cache", "values": {"KEY": "events"}, "switches": ["noprompt"]}
 {"request": "dagster: what will fire by itself? list the schedules that are on", "command": "dagster schedule list", "values": {}, "switches": ["running"]}
 {"request": "dagster, erase asset stale_a and stale_b, i don't want to confirm", "command": "dagster asset wipe", "values": {"KEY": ["stale_a", "stale_b"]}, "switches": ["noprompt"]}
+{"request": "Start the Dagster web interface for etl.py on my machine.", "command": "dagster dev", "values": {"PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Which assets does etl.py define? Dagster.", "command": "dagster asset list", "values": {"PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Materialize the daily_sales asset in etl.py with Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "daily_sales", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Which jobs are there in etl.py? Dagster.", "command": "dagster job list", "values": {"PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Which runs did Dagster do recently? List them.", "command": "dagster run list", "values": {}, "switches": []}
+{"request": "Is my Dagster up to date? Its version, please.", "command": "dagster", "values": {}, "switches": ["version"]}
+{"request": "Create a new Dagster project called orchard.", "command": "dagster project scaffold", "values": {"NAME": "orchard"}, "switches": []}
+{"request": "Run the refresh job of etl.py here in this process with Dagster, execute it.", "command": "dagster job execute", "values": {"JOB": "refresh", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Launch a run of the refresh job of etl.py on the Dagster instance.", "command": "dagster job launch", "values": {"JOB": "refresh", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Print what the refresh job of etl.py consists of, Dagster.", "command": "dagster job print", "values": {"JOB": "refresh", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Backfill the partitions of the refresh job in etl.py, Dagster.", "command": "dagster job backfill", "values": {"JOB": "refresh", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Give me an example config for the refresh job in etl.py, scaffold it, Dagster.", "command": "dagster job scaffold_config", "values": {"JOB": "refresh", "PYTHON_FILE": "etl.py"}, "switches": []}
+{"request": "Turn on the every_night schedule in Dagster.", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "every_night"}, "switches": []}
+{"request": "I'm on holiday, so stop the every_night schedule, Dagster.", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "every_night"}, "switches": []}
+{"request": "Restart the every_night schedule in Dagster.", "command": "dagster schedule restart", "values": {"SCHEDULE_NAME": "every_night"}, "switches": []}
+{"request": "What did the every_night schedule log in Dagster?", "command": "dagster schedule logs", "values": {"SCHEDULE_NAME": "every_night"}, "switches": []}
+{"request": "Show all Dagster schedules.", "command": "dagster schedule list", "values": {}, "switches": []}
+{"request": "Which changes to the schedules would Dagster make? Preview them.", "command": "dagster schedule preview", "values": {}, "switches": []}
+{"request": "Start the new_file sensor in Dagster.", "command": "dagster sensor start", "values": {"SENSOR_NAME": "new_file"}, "switches": []}
+{"request": "Enough events, turn the new_file sensor off, Dagster.", "command": "dagster sensor stop", "values": {"SENSOR_NAME": "new_file"}, "switches": []}
+{"request": "What would the new_file sensor do now? Preview it in Dagster.", "command": "dagster sensor preview", "values": {"SENSOR_NAME": "new_file"}, "switches": []}
+{"request": "Set the cursor of the new_file sensor to 500 in Dagster.", "command": "dagster sensor cursor", "values": {"SENSOR_NAME": "new_file", "SET": "500"}, "switches": []}
+{"request": "Delete the cursor of the new_file sensor in Dagster.", "command": "dagster sensor cursor", "values": {"SENSOR_NAME": "new_file"}, "switches": ["delete"]}
+{"request": "Show all Dagster sensors.", "command": "dagster sensor list", "values": {}, "switches": []}
+{"request": "Can Dagster load the definitions in farm.py? Validate them, run nothing.", "command": "dagster definitions validate", "values": {"PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Build all assets in farm.py for real with Dagster, select *.", "command": "dagster asset materialize", "values": {"SELECT": "*", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Just list the assets in farm.py that the selection tag:raw matches, Dagster.", "command": "dagster asset list", "values": {"SELECT": "tag:raw", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Remove the Dagster run 5c1e7a02.", "command": "dagster run delete", "values": {"RUN_ID": "5c1e7a02"}, "switches": []}
+{"request": "Wipe the whole run history of Dagster.", "command": "dagster run wipe", "values": {}, "switches": []}
+{"request": "Wipe the materializations of the raw_eggs asset in Dagster.", "command": "dagster asset wipe", "values": {"KEY": "raw_eggs"}, "switches": []}
+{"request": "The partition colors of the raw_eggs asset look stale. Wipe that partitions status cache, Dagster.", "command": "dagster asset wipe-partitions-status-cache", "values": {"KEY": "raw_eggs"}, "switches": []}
+{"request": "Wipe the state of the schedules in Dagster.", "command": "dagster schedule wipe", "values": {}, "switches": []}
+{"request": "Remove the Dagster run 5c1e7a03 by force, with no question.", "command": "dagster run delete", "values": {"RUN_ID": "5c1e7a03"}, "switches": ["force"]}
+{"request": "Wipe all assets in Dagster.", "command": "dagster asset wipe", "values": {}, "switches": ["all"]}
+{"request": "Wipe all assets in Dagster and don't prompt me.", "command": "dagster asset wipe", "values": {}, "switches": ["all", "noprompt"]}
+{"request": "Build clean_eggs and what is upstream of it in farm.py, +clean_eggs, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "+clean_eggs", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "clean_eggs changed, so rebuild it with everything that depends on it, clean_eggs+, farm.py, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "clean_eggs+", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Build clean_eggs and nothing else in farm.py, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "clean_eggs", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Backfill the job hens from 2024-01-01 to 2024-01-31, farm.py, Dagster.", "command": "dagster job backfill", "values": {"FROM": "2024-01-01", "TO": "2024-01-31", "JOB": "hens", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Backfill just the partitions 2024-01-01,2024-01-31 of the job hens, farm.py, Dagster.", "command": "dagster job backfill", "values": {"PARTITIONS": "2024-01-01,2024-01-31", "JOB": "hens", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Save the debug information of the Dagster run 77aa to 77aa.gz, export it.", "command": "dagster debug export", "values": {"RUN_ID": "77aa", "OUTPUT_FILE": "77aa.gz"}, "switches": []}
+{"request": "Load the debug file 77aa.gz into my Dagster instance, import it.", "command": "dagster debug import", "values": {"INPUT_FILES": "77aa.gz"}, "switches": []}
+{"request": "Materialize prices in farm.py for the partition 2024-06-01, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "prices", "PARTITION": "2024-06-01", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "A whole week of prices is missing. Build the range 2024-06-01...2024-06-07 from farm.py with Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "prices", "PARTITION_RANGE": "2024-06-01...2024-06-07", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Materialize prices from the module farm.defs, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "prices", "MODULE_NAME": "farm.defs"}, "switches": []}
+{"request": "Materialize prices from the package farm_pkg, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "prices", "PACKAGE_NAME": "farm_pkg"}, "switches": []}
+{"request": "Run Dagster dev with farm.py on port 3400.", "command": "dagster dev", "values": {"PORT": "3400", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Run Dagster dev with farm.py so that others can reach it on 0.0.0.0.", "command": "dagster dev", "values": {"HOST_VALUE": "0.0.0.0", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Run Dagster dev with farm.py and log at the level debug.", "command": "dagster dev", "values": {"LOG_LEVEL": "debug", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Run Dagster dev with the workspace file farm.yaml.", "command": "dagster dev", "values": {"WORKSPACE": "farm.yaml"}, "switches": []}
+{"request": "Show just the Dagster schedules that are running.", "command": "dagster schedule list", "values": {}, "switches": ["running"]}
+{"request": "Which schedules are turned off, so stopped, in Dagster?", "command": "dagster schedule list", "values": {}, "switches": ["stopped"]}
+{"request": "Start all Dagster schedules at once.", "command": "dagster schedule start", "values": {}, "switches": ["start-all"]}
+{"request": "Which sensors are running in Dagster right now?", "command": "dagster sensor list", "values": {}, "switches": ["running"]}
+{"request": "None of my sensors is on. Start them all, Dagster.", "command": "dagster sensor start", "values": {}, "switches": ["start-all"]}
+{"request": "Execute the job hens in farm.py with the config hens.yaml, Dagster.", "command": "dagster job execute", "values": {"JOB": "hens", "CONFIG": "hens.yaml", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Execute the job hens in farm.py but only the op feed, Dagster, as the op selection.", "command": "dagster job execute", "values": {"OP_SELECTION": "feed", "JOB": "hens", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Show only the last 5 Dagster runs, limit 5.", "command": "dagster run list", "values": {"LIMIT": "5"}, "switches": []}
+{"request": "Tell me about the Dagster instance, its info.", "command": "dagster instance info", "values": {}, "switches": []}
+{"request": "Bring the storage of the Dagster instance to the new schema, migrate it.", "command": "dagster instance migrate", "values": {}, "switches": []}
+{"request": "Rebuild the index of the Dagster instance, reindex it.", "command": "dagster instance reindex", "values": {}, "switches": []}
+{"request": "Read the concurrency limit of the key db_pool, Dagster.", "command": "dagster instance concurrency get", "values": {"KEY": "db_pool"}, "switches": []}
+{"request": "Limit the concurrency key db_pool to 4 in Dagster.", "command": "dagster instance concurrency set", "values": {"KEY": "db_pool", "LIMIT": "4"}, "switches": []}
+{"request": "Which example projects does Dagster offer?", "command": "dagster project list-examples", "values": {}, "switches": []}
+{"request": "I'd like to learn Dagster with quickstart_etl, make a project from that example.", "command": "dagster project from-example", "values": {"EXAMPLE": "quickstart_etl"}, "switches": []}
+{"request": "Validate farm.py with Dagster and then start the web interface.", "command": null, "values": {}, "switches": []}
+{"request": "Validate the definitions in farm.py with Dagster and be verbose.", "command": "dagster definitions validate", "values": {"PYTHON_FILE": "farm.py"}, "switches": ["verbose"]}
+{"request": "Stop the Dagster schedule milk_run and delete its runs.", "command": null, "values": {}, "switches": []}
+{"request": "The milk_run schedule shouldn't fire any more, so stop it in Dagster.", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "milk_run"}, "switches": []}
+{"request": "Scaffold the Dagster project barn and install its packages.", "command": null, "values": {}, "switches": []}
+{"request": "Scaffold the Dagster project barn although its name collides with a package, ignore the conflict.", "command": "dagster project scaffold", "values": {"NAME": "barn"}, "switches": ["ignore-package-conflict"]}
+{"request": "Fix the broken Dagster asset.", "command": null, "values": {}, "switches": []}
+{"request": "Move the Dagster schedule milk_run to 7 o'clock.", "command": null, "values": {}, "switches": []}
+{"request": "Tell me by mail when a Dagster run fails.", "command": null, "values": {}, "switches": []}
+{"request": "Stop the start sensor in Dagster, it's called start.", "command": "dagster sensor stop", "values": {"SENSOR_NAME": "start"}, "switches": []}
+{"request": "Materialize the list asset in farm.py, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "list", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Start a Dagster code server for farm.py on port 4266.", "command": "dagster code-server start", "values": {"PORT": "4266", "PYTHON_FILE": "farm.py"}, "switches": []}
+{"request": "Give me the ops of the payout job, bank.py, Dagster, print it.", "command": "dagster job print", "values": {"JOB": "payout", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "Send the payout job to the instance, bank.py, Dagster, launch it.", "command": "dagster job launch", "values": {"JOB": "payout", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "Do the payout job right here, bank.py, Dagster, execute it.", "command": "dagster job execute", "values": {"JOB": "payout", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "Refresh the balances asset with all its parents, *balances, bank.py, Dagster, materialize it.", "command": "dagster asset materialize", "values": {"SELECT": "*balances", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "The balances asset was wrong. Build it and everything after it, balances*, from bank.py with Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "balances*", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "Look at what the schedules in bank.py would change, only a preview, Dagster.", "command": "dagster schedule preview", "values": {"PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "Get the payday schedule going, bank.py, Dagster, start it.", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "payday", "PYTHON_FILE": "bank.py"}, "switches": []}

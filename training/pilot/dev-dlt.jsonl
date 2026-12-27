@@ -1,0 +1,13 @@
+{"request": "normalize step in the trace of the dlt pipeline shop", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "shop", "STEPS": "normalize"}, "switches": []}
+{"request": "What does dlt know about the crm pipeline?", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "crm"}, "switches": []}
+{"request": "deploy chess_pipeline.py with github actions, cron '*/30 * * * *', with dlt", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "chess_pipeline.py", "SCHEDULE": "*/30 * * * *"}, "switches": []}
+{"request": "sync dlt pipeline crm from bigquery, dataset crm_raw", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "crm", "DESTINATION": "bigquery", "DATASET_NAME": "crm_raw"}, "switches": []}
+{"request": "failed jobs of the dlt pipeline chess", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "dlt dashboard that I can edit", "command": "dlt dashboard", "values": {}, "switches": ["edit"]}
+{"request": "Write a dlt source for our REST API.", "command": null, "values": {}, "switches": []}
+{"request": "dlt pipeline shop: drop the resource carts", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "shop", "RESOURCES": "carts"}, "switches": []}
+{"request": "info about the dlt pipeline chess", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "Keep my local edits when dlt updates the source github for bigquery: on conflict, skip.", "command": "dlt init", "values": {"SOURCE": "github", "DESTINATION": "bigquery", "ON_CONFLICT": "skip"}, "switches": ["update"]}
+{"request": "export the shop pipeline's dlt schema as a dot graph", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "shop", "FORMAT": "dot"}, "switches": []}
+{"request": "dlt schema crm.schema.yaml as a dot graph", "command": "dlt schema", "values": {"FILE": "crm.schema.yaml", "FORMAT": "dot"}, "switches": []}
+{"request": "drop pending packages, dlt pipeline web, pipelines folder /srv/dlt", "command": "dlt pipeline drop-pending-packages", "values": {"PIPELINE_NAME": "web", "PIPELINES_DIR": "/srv/dlt"}, "switches": []}

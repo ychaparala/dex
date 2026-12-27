@@ -23,3 +23,13 @@
 {"request": "one broken table shouldn't end the backup of the mysql db kitchen", "command": "mysqldump", "values": {"DATABASE": "kitchen"}, "switches": ["force"]}
 {"request": "mysql db kitchen, i want the tables but nothing that's in them, to kitchen.sql", "command": "mysqldump", "values": {"DATABASE": "kitchen", "RESULT_FILE": "kitchen.sql"}, "switches": ["no-data"]}
 {"request": "back up the mysql db kitchen including its procedures", "command": "mysqldump", "values": {"DATABASE": "kitchen"}, "switches": ["routines"]}
+{"request": "What tables does the MySQL database bakes hold?", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "show tables"}, "switches": []}
+{"request": "Which columns are in the flour table of the MySQL database bakes?", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "describe flour"}, "switches": []}
+{"request": "Dump the MySQL database bakes, the table definitions and no data.", "command": "mysqldump", "values": {"DATABASE": "bakes"}, "switches": ["no-data"]}
+{"request": "Dump the data of the MySQL database bakes and leave the table definitions out, no create info.", "command": "mysqldump", "values": {"DATABASE": "bakes"}, "switches": ["no-create-info"]}
+{"request": "On the MySQL database bakes run SELECT Name FROM Cakes WHERE Price < 9", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "SELECT Name FROM Cakes WHERE Price < 9"}, "switches": []}
+{"request": "Delete the cakes whose price is 0 from the MySQL database bakes.", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "delete from cakes where price = 0"}, "switches": []}
+{"request": "Copy the MySQL database bakes to bakes2.", "command": null, "values": {}, "switches": []}
+{"request": "Save a dump of the MySQL database bakes in bakes.sql.", "command": "mysqldump", "values": {"DATABASE": "bakes", "RESULT_FILE": "bakes.sql"}, "switches": []}
+{"request": "How many rows are in the ovens table of the bakes database, MySQL?", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "select count(*) from ovens"}, "switches": []}
+{"request": "Drop the ovens table of the bakes database, MySQL.", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "drop table ovens"}, "switches": []}

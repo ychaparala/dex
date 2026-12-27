@@ -328,3 +328,88 @@
 {"request": "meltano, what's on a schedule?", "command": "meltano schedule list", "values": {}, "switches": []}
 {"request": "meltano, practice only: tap-asana target-postgres", "command": "meltano run", "values": {"BLOCKS": ["tap-asana", "target-postgres"]}, "switches": ["dry-run"]}
 {"request": "meltano, load tap-toast target-redshift again from the very beginning", "command": "meltano run", "values": {"BLOCKS": ["tap-toast", "target-redshift"]}, "switches": ["full-refresh"]}
+{"request": "Start a new Meltano project in the directory lake.", "command": "meltano init", "values": {"PROJECT_DIRECTORY": "lake"}, "switches": []}
+{"request": "Add the extractor tap-github to my Meltano project.", "command": "meltano add", "values": {"PLUGIN": "tap-github", "PLUGIN_TYPE": "extractor"}, "switches": []}
+{"request": "I just cloned a Meltano project. Install everything it needs.", "command": "meltano install", "values": {}, "switches": []}
+{"request": "Load data from tap-github into target-jsonl with Meltano.", "command": "meltano run", "values": {"BLOCKS": ["tap-github", "target-jsonl"]}, "switches": []}
+{"request": "Which plugins does the Meltano project have?", "command": "meltano plugin list", "values": {}, "switches": []}
+{"request": "Is my Meltano up to date? Show me its version.", "command": "meltano", "values": {}, "switches": ["version"]}
+{"request": "Get rid of the tap-stripe plugin in Meltano.", "command": "meltano remove", "values": {"PLUGIN": "tap-stripe"}, "switches": []}
+{"request": "Get rid of the stripe-daily schedule in Meltano.", "command": "meltano schedule remove", "values": {"NAME": "stripe-daily"}, "switches": []}
+{"request": "Get rid of the stripe-load job in Meltano.", "command": "meltano job remove", "values": {"JOB_NAME": "stripe-load"}, "switches": []}
+{"request": "Get rid of the staging environment in Meltano.", "command": "meltano environment remove", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Get rid of the stored state of stripe-state in Meltano, clear it.", "command": "meltano state clear", "values": {"STATE_ID": "stripe-state"}, "switches": []}
+{"request": "Make a Meltano job called crm-load out of \"tap-hubspot target-postgres\".", "command": "meltano job add", "values": {"JOB_NAME": "crm-load", "TASKS": "tap-hubspot target-postgres"}, "switches": []}
+{"request": "Change the tasks of the Meltano job crm-load to \"tap-hubspot target-snowflake\".", "command": "meltano job set", "values": {"JOB_NAME": "crm-load", "TASKS": "tap-hubspot target-snowflake"}, "switches": []}
+{"request": "Run the crm-load job with Meltano.", "command": "meltano run", "values": {"BLOCKS": "crm-load"}, "switches": []}
+{"request": "Which jobs are defined in Meltano?", "command": "meltano job list", "values": {}, "switches": []}
+{"request": "Run the Meltano job crm-load @daily, as the schedule crm-daily.", "command": "meltano schedule add", "values": {"NAME": "crm-daily", "INTERVAL": "@daily", "JOB": "crm-load"}, "switches": []}
+{"request": "Change the Meltano schedule crm-daily to the interval @hourly.", "command": "meltano schedule set", "values": {"NAME": "crm-daily", "INTERVAL": "@hourly"}, "switches": []}
+{"request": "Start the Meltano schedule crm-daily by hand now.", "command": "meltano schedule run", "values": {"NAME": "crm-daily"}, "switches": []}
+{"request": "Which schedules does Meltano have?", "command": "meltano schedule list", "values": {}, "switches": []}
+{"request": "Show me the whole configuration of the tap-hubspot plugin in Meltano.", "command": "meltano config print", "values": {"PLUGIN_NAME": "tap-hubspot"}, "switches": []}
+{"request": "Which settings could I give the tap-hubspot plugin? List them, Meltano.", "command": "meltano config list", "values": {"PLUGIN_NAME": "tap-hubspot"}, "switches": []}
+{"request": "Change start_date of tap-hubspot to 2023-01-01 in Meltano.", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-hubspot", "SETTING_NAME": "start_date", "VALUE": "2023-01-01"}, "switches": []}
+{"request": "Take away my value for start_date of tap-hubspot, unset it in Meltano.", "command": "meltano config unset", "values": {"PLUGIN_NAME": "tap-hubspot", "SETTING_NAME": "start_date"}, "switches": []}
+{"request": "Reset everything I configured for the tap-hubspot plugin, Meltano.", "command": "meltano config reset", "values": {"PLUGIN_NAME": "tap-hubspot"}, "switches": []}
+{"request": "Can the tap-hubspot plugin connect with its settings? Test the config, Meltano.", "command": "meltano config test", "values": {"PLUGIN_NAME": "tap-hubspot"}, "switches": []}
+{"request": "Read the state of dev:tap-a-to-target-b in Meltano.", "command": "meltano state get", "values": {"STATE_ID": "dev:tap-a-to-target-b"}, "switches": []}
+{"request": "Which state IDs has Meltano stored?", "command": "meltano state list", "values": {}, "switches": []}
+{"request": "Open the state dev:tap-a-to-target-b in my editor with Meltano.", "command": "meltano state edit", "values": {"STATE_ID": "dev:tap-a-to-target-b"}, "switches": []}
+{"request": "Replace the state of dev:tap-a-to-target-b in Meltano with the file state.json, set it.", "command": "meltano state set", "values": {"STATE_ID": "dev:tap-a-to-target-b", "INPUT_FILE": "state.json"}, "switches": []}
+{"request": "Merge the file state.json into the state of dev:tap-a-to-target-b in Meltano.", "command": "meltano state merge", "values": {"STATE_ID": "dev:tap-a-to-target-b", "INPUT_FILE": "state.json"}, "switches": []}
+{"request": "Copy the Meltano state dev-orders to prod-orders.", "command": "meltano state copy", "values": {"SRC_STATE_ID": "dev-orders", "DST_STATE_ID": "prod-orders"}, "switches": []}
+{"request": "prod-orders is the source this time: put a copy of its Meltano state in dev-orders.", "command": "meltano state copy", "values": {"SRC_STATE_ID": "prod-orders", "DST_STATE_ID": "dev-orders"}, "switches": []}
+{"request": "Move the Meltano state old-orders so that it's called new-orders and the old one is gone.", "command": "meltano state move", "values": {"SRC_STATE_ID": "old-orders", "DST_STATE_ID": "new-orders"}, "switches": []}
+{"request": "What would Meltano do with tap-csv and target-duckdb? Dry run, no data moved.", "command": "meltano run", "values": {"BLOCKS": ["tap-csv", "target-duckdb"]}, "switches": ["dry-run"]}
+{"request": "Run tap-csv into target-duckdb with Meltano.", "command": "meltano run", "values": {"BLOCKS": ["tap-csv", "target-duckdb"]}, "switches": []}
+{"request": "Run tap-csv into target-duckdb with Meltano and ignore the saved state, a full refresh.", "command": "meltano run", "values": {"BLOCKS": ["tap-csv", "target-duckdb"]}, "switches": ["full-refresh"]}
+{"request": "Pretend to load tap-zendesk into target-csv with Meltano el, dry.", "command": "meltano el", "values": {"EXTRACTOR": "tap-zendesk", "LOADER": "target-csv"}, "switches": ["dry"]}
+{"request": "Use Meltano el to load tap-zendesk into target-csv, state ID zen-1.", "command": "meltano el", "values": {"EXTRACTOR": "tap-zendesk", "LOADER": "target-csv", "STATE_ID": "zen-1"}, "switches": []}
+{"request": "Which streams and columns of tap-zendesk are picked? List them, Meltano.", "command": "meltano select", "values": {"EXTRACTOR": "tap-zendesk"}, "switches": ["list"]}
+{"request": "Pick the stream tickets with the columns subject for tap-zendesk, Meltano.", "command": "meltano select", "values": {"EXTRACTOR": "tap-zendesk", "STREAMS_FILTER": "tickets", "PROPERTIES_FILTER": "subject"}, "switches": []}
+{"request": "Leave the column phone of the stream users out of tap-zendesk, exclude it, Meltano.", "command": "meltano select", "values": {"EXTRACTOR": "tap-zendesk", "STREAMS_FILTER": "users", "PROPERTIES_FILTER": "phone"}, "switches": ["exclude"]}
+{"request": "Take back the selection tickets subject for tap-zendesk, rm it, Meltano.", "command": "meltano select", "values": {"EXTRACTOR": "tap-zendesk", "STREAMS_FILTER": "tickets", "PROPERTIES_FILTER": "subject"}, "switches": ["rm"]}
+{"request": "Search the hub for plugins like postgres, Meltano.", "command": "meltano hub list", "values": {"PATTERN": "postgres"}, "switches": []}
+{"request": "Can Meltano reach the hub? Ping it.", "command": "meltano hub ping", "values": {}, "switches": []}
+{"request": "Where can I read more about Meltano? Open the docs.", "command": "meltano docs", "values": {}, "switches": []}
+{"request": "Freeze the plugin definitions in lock files, Meltano.", "command": "meltano lock", "values": {}, "switches": []}
+{"request": "Run the command build of dbt-postgres through Meltano, dbt-postgres:build.", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "dbt-postgres:build"}, "switches": []}
+{"request": "Which commands does dbt-postgres offer? List the commands through Meltano invoke.", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "dbt-postgres"}, "switches": ["list-commands"]}
+{"request": "Just run tap-zendesk alone through Meltano, invoke it.", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "tap-zendesk"}, "switches": []}
+{"request": "List the latest run logs of Meltano.", "command": "meltano logs list", "values": {}, "switches": []}
+{"request": "Show the Meltano log 3f9a-22.", "command": "meltano logs show", "values": {"LOG_ID": "3f9a-22"}, "switches": []}
+{"request": "In which directory does Meltano keep its logs?", "command": "meltano logs dir", "values": {}, "switches": []}
+{"request": "Add tap-shopify to Meltano as an extractor but don't install it.", "command": "meltano add", "values": {"PLUGIN": "tap-shopify", "PLUGIN_TYPE": "extractor"}, "switches": ["no-install"]}
+{"request": "Add tap-shopify to Meltano as an extractor, the variant matatika.", "command": "meltano add", "values": {"PLUGIN": "tap-shopify", "PLUGIN_TYPE": "extractor", "VARIANT": "matatika"}, "switches": []}
+{"request": "Add my own custom extractor tap-farm to Meltano.", "command": "meltano add", "values": {"PLUGIN": "tap-farm", "PLUGIN_TYPE": "extractor"}, "switches": ["custom"]}
+{"request": "Add tap-shop-eu to Meltano as an extractor that inherits from tap-shopify.", "command": "meltano add", "values": {"PLUGIN": "tap-shop-eu", "PLUGIN_TYPE": "extractor", "INHERIT_FROM": "tap-shopify"}, "switches": []}
+{"request": "Install only the plugin target-csv, Meltano.", "command": "meltano install", "values": {"PLUGIN": "target-csv"}, "switches": []}
+{"request": "Install target-csv again from scratch, a clean install, Meltano.", "command": "meltano install", "values": {"PLUGIN": "target-csv"}, "switches": ["clean"]}
+{"request": "Run the block crm-load with Meltano in the environment prod.", "command": "meltano run", "values": {"BLOCKS": "crm-load", "ENVIRONMENT": "prod"}, "switches": []}
+{"request": "Run the block crm-load with Meltano although another run holds the state, force it.", "command": "meltano run", "values": {"BLOCKS": "crm-load"}, "switches": ["force"]}
+{"request": "Run the block crm-load with Meltano without updating the state.", "command": "meltano run", "values": {"BLOCKS": "crm-load"}, "switches": ["no-state-update"]}
+{"request": "Add tap-gitlab to Meltano and set its private token.", "command": null, "values": {}, "switches": []}
+{"request": "tap-gitlab should talk to our own server: api_url is https://git.example.com, change that in Meltano.", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-gitlab", "SETTING_NAME": "api_url", "VALUE": "https://git.example.com"}, "switches": []}
+{"request": "Clear the Meltano state gl-1 and run the job gl-load again.", "command": null, "values": {}, "switches": []}
+{"request": "Clear the Meltano state gl-1.", "command": "meltano state clear", "values": {"STATE_ID": "gl-1"}, "switches": []}
+{"request": "Upgrade Meltano and commit the changes.", "command": null, "values": {}, "switches": []}
+{"request": "Upgrade only the Meltano package and leave the database and files alone.", "command": "meltano upgrade package", "values": {}, "switches": []}
+{"request": "Why did my Meltano run fail?", "command": null, "values": {}, "switches": []}
+{"request": "Get all our data with Meltano.", "command": null, "values": {}, "switches": []}
+{"request": "Rename the Meltano job gl-load to git-load.", "command": null, "values": {}, "switches": []}
+{"request": "Which environments are there in Meltano?", "command": "meltano environment list", "values": {}, "switches": []}
+{"request": "Create the environment qa in Meltano.", "command": "meltano environment add", "values": {"NAME": "qa"}, "switches": []}
+{"request": "Run the list job with Meltano, list is its name.", "command": "meltano run", "values": {"BLOCKS": "list"}, "switches": []}
+{"request": "Start the run schedule in Meltano, the schedule is called run.", "command": "meltano schedule run", "values": {"NAME": "run"}, "switches": []}
+{"request": "Run all tests of the Meltano plugins.", "command": "meltano test", "values": {}, "switches": ["all"]}
+{"request": "Write the compiled project files of Meltano, compile.", "command": "meltano compile", "values": {}, "switches": []}
+{"request": "Read the job definition of the shop-sync job, Meltano, list just that one.", "command": "meltano job list", "values": {"JOB_NAME": "shop-sync"}, "switches": []}
+{"request": "Change the shop-sync job to run \"tap-shopify target-bigquery\", Meltano.", "command": "meltano job set", "values": {"JOB_NAME": "shop-sync", "TASKS": "tap-shopify target-bigquery"}, "switches": []}
+{"request": "Fire the shop-sync job, Meltano, but refresh the catalog first.", "command": "meltano run", "values": {"BLOCKS": "shop-sync"}, "switches": ["refresh-catalog"]}
+{"request": "Test run of the shop-sync job, Meltano, dry run.", "command": "meltano run", "values": {"BLOCKS": "shop-sync"}, "switches": ["dry-run"]}
+{"request": "Real run of the shop-sync job, Meltano.", "command": "meltano run", "values": {"BLOCKS": "shop-sync"}, "switches": []}
+{"request": "Print the configuration of the target-bigquery loader as env variables, format env, Meltano.", "command": "meltano config print", "values": {"PLUGIN_NAME": "target-bigquery", "FORMAT": "env"}, "switches": []}
+{"request": "Print the configuration of the target-bigquery loader in the prod environment, Meltano.", "command": "meltano config print", "values": {"PLUGIN_NAME": "target-bigquery", "ENVIRONMENT": "prod"}, "switches": []}
+{"request": "Fix the version of the target-bigquery plugin again, update its lock file, Meltano.", "command": "meltano lock", "values": {"PLUGIN_NAME": "target-bigquery"}, "switches": ["update"]}
+{"request": "Which states belong to the prod environment, Meltano? List them.", "command": "meltano state list", "values": {"ENVIRONMENT": "prod"}, "switches": []}

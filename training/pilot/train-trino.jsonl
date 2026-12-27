@@ -174,3 +174,87 @@
 {"request": "trino, run many.sql, a failing statement must not end it", "command": "trino", "values": {"FILE": "many.sql"}, "switches": ["ignore-errors"]}
 {"request": "trino on https://t1.lan, skip the certificate check", "command": "trino", "values": {"SERVER": "https://t1.lan"}, "switches": ["insecure"]}
 {"request": "trino export.sql on coord:8080, i'd like to watch how far it got", "command": "trino", "values": {"FILE": "export.sql", "SERVER": "coord:8080"}, "switches": ["progress"]}
+{"request": "Open Trino on https://trino.example.com as the user lea.", "command": "trino", "values": {"SERVER": "https://trino.example.com", "USER_VALUE": "lea"}, "switches": []}
+{"request": "Run rollup.sql with Trino.", "command": "trino", "values": {"FILE": "rollup.sql"}, "switches": []}
+{"request": "How many rows does hive.web.clicks have? Ask Trino.", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.web.clicks"}, "switches": []}
+{"request": "Get 20 rows of hive.web.clicks from Trino.", "command": "trino", "values": {"EXECUTE": "select * from hive.web.clicks limit 20"}, "switches": []}
+{"request": "Which version of the Trino client is this?", "command": "trino", "values": {}, "switches": ["version"]}
+{"request": "Start the Trino shell in the catalog hive and the schema web.", "command": "trino", "values": {"CATALOG": "hive", "SCHEMA": "web"}, "switches": []}
+{"request": "What catalogs does Trino know?", "command": "trino", "values": {"EXECUTE": "show catalogs"}, "switches": []}
+{"request": "What schemas are in the Trino catalog hive?", "command": "trino", "values": {"EXECUTE": "show schemas from hive"}, "switches": []}
+{"request": "What tables are in the Trino schema hive.farm?", "command": "trino", "values": {"EXECUTE": "show tables from hive.farm"}, "switches": []}
+{"request": "What columns does the Trino table hive.farm.cows have? Describe it.", "command": "trino", "values": {"EXECUTE": "describe hive.farm.cows"}, "switches": []}
+{"request": "What's in the Trino table hive.farm.cows? Give me 5 rows.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.cows limit 5"}, "switches": []}
+{"request": "What statement creates the Trino table hive.farm.cows? Show create table.", "command": "trino", "values": {"EXECUTE": "show create table hive.farm.cows"}, "switches": []}
+{"request": "Run SELECT Name FROM hive.farm.cows WHERE Milk > 20 on Trino.", "command": "trino", "values": {"EXECUTE": "SELECT Name FROM hive.farm.cows WHERE Milk > 20"}, "switches": []}
+{"request": "Trino should execute this as I typed it: SELECT COUNT(DISTINCT Farm) FROM hive.farm.cows", "command": "trino", "values": {"EXECUTE": "SELECT COUNT(DISTINCT Farm) FROM hive.farm.cows"}, "switches": []}
+{"request": "Send SHOW FUNCTIONS to Trino.", "command": "trino", "values": {"EXECUTE": "SHOW FUNCTIONS"}, "switches": []}
+{"request": "Please run SHOW STATS FOR hive.farm.cows on Trino.", "command": "trino", "values": {"EXECUTE": "SHOW STATS FOR hive.farm.cows"}, "switches": []}
+{"request": "Let Trino do INSERT INTO hive.farm.barns VALUES (3, 'South')", "command": "trino", "values": {"EXECUTE": "INSERT INTO hive.farm.barns VALUES (3, 'South')"}, "switches": []}
+{"request": "I need SHOW SESSION LIKE 'query%' from Trino.", "command": "trino", "values": {"EXECUTE": "SHOW SESSION LIKE 'query%'"}, "switches": []}
+{"request": "Only show how Trino would run it: EXPLAIN SELECT * FROM hive.farm.milk WHERE Day = 7", "command": "trino", "values": {"EXECUTE": "EXPLAIN SELECT * FROM hive.farm.milk WHERE Day = 7"}, "switches": []}
+{"request": "Get the rows from Trino: SELECT * FROM hive.farm.milk WHERE Day = 7", "command": "trino", "values": {"EXECUTE": "SELECT * FROM hive.farm.milk WHERE Day = 7"}, "switches": []}
+{"request": "How many rows of hive.farm.milk have liters = 0? Trino, count only.", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.farm.milk where liters = 0"}, "switches": []}
+{"request": "Delete the rows of hive.farm.milk that have liters = 0, Trino.", "command": "trino", "values": {"EXECUTE": "delete from hive.farm.milk where liters = 0"}, "switches": []}
+{"request": "Drop the table hive.farm.milk_old in Trino.", "command": "trino", "values": {"EXECUTE": "drop table hive.farm.milk_old"}, "switches": []}
+{"request": "Truncate hive.farm.milk_old in Trino but leave the table there.", "command": "trino", "values": {"EXECUTE": "truncate table hive.farm.milk_old"}, "switches": []}
+{"request": "Drop the view hive.farm.milk_daily in Trino.", "command": "trino", "values": {"EXECUTE": "drop view hive.farm.milk_daily"}, "switches": []}
+{"request": "Create the schema hive.dairy in Trino.", "command": "trino", "values": {"EXECUTE": "create schema hive.dairy"}, "switches": []}
+{"request": "Save the rows of hive.farm.barns as CSV from Trino, the format CSV.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "CSV"}, "switches": []}
+{"request": "I want the rows of hive.farm.barns from Trino with a header line, format CSV_HEADER.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "CSV_HEADER"}, "switches": []}
+{"request": "Give me hive.farm.barns from Trino as TSV.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "TSV"}, "switches": []}
+{"request": "Trino, hive.farm.barns, one JSON object per row please.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "JSON"}, "switches": []}
+{"request": "Print hive.farm.barns with Trino, each field on a line, VERTICAL.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "VERTICAL"}, "switches": []}
+{"request": "Let me see hive.farm.barns in Trino.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns"}, "switches": []}
+{"request": "Trino should draw hive.farm.barns as an ALIGNED table.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.barns", "OUTPUT_FORMAT": "ALIGNED"}, "switches": []}
+{"request": "Run load.sql with Trino and carry on when a statement fails, ignore errors.", "command": "trino", "values": {"FILE": "load.sql"}, "switches": ["ignore-errors"]}
+{"request": "Run load.sql with Trino and show the progress.", "command": "trino", "values": {"FILE": "load.sql"}, "switches": ["progress"]}
+{"request": "Run load.sql with Trino without the progress line.", "command": "trino", "values": {"FILE": "load.sql"}, "switches": ["no-progress"]}
+{"request": "Trino should run load.sql with the session setting query_max_run_time=2h.", "command": "trino", "values": {"FILE": "load.sql", "SESSION": "query_max_run_time=2h"}, "switches": []}
+{"request": "Trino should run load.sql in the time zone Europe/Oslo.", "command": "trino", "values": {"FILE": "load.sql", "TIMEZONE": "Europe/Oslo"}, "switches": []}
+{"request": "Trino should run load.sql under the source name nightly-etl.", "command": "trino", "values": {"FILE": "load.sql", "SOURCE": "nightly-etl"}, "switches": []}
+{"request": "Tag load.sql with the client tags etl,night in Trino.", "command": "trino", "values": {"CLIENT_TAGS": "etl,night", "FILE": "load.sql"}, "switches": []}
+{"request": "Print debug information while Trino runs load.sql.", "command": "trino", "values": {"FILE": "load.sql"}, "switches": ["debug"]}
+{"request": "Trino may take 10m per request to the server when it runs load.sql, a client request timeout.", "command": "trino", "values": {"CLIENT_REQUEST_TIMEOUT": "10m", "FILE": "load.sql"}, "switches": []}
+{"request": "Connect to Trino at https://t1.example.com and prompt me for my password.", "command": "trino", "values": {"SERVER": "https://t1.example.com"}, "switches": ["password"]}
+{"request": "Connect to Trino at https://t1.example.com and log in through the browser, external authentication.", "command": "trino", "values": {"SERVER": "https://t1.example.com"}, "switches": ["external-authentication"]}
+{"request": "Connect to Trino at https://t1.example.com without checking its certificate.", "command": "trino", "values": {"SERVER": "https://t1.example.com"}, "switches": ["insecure"]}
+{"request": "Rename the Trino table hive.farm.pens to stalls.", "command": "trino", "values": {"EXECUTE": "alter table hive.farm.pens rename to stalls"}, "switches": []}
+{"request": "Rename hive.farm.stalls back to pens in Trino, an alter table.", "command": "trino", "values": {"EXECUTE": "alter table hive.farm.stalls rename to pens"}, "switches": []}
+{"request": "Log in to Trino as the user root, but run the session as the user omar.", "command": "trino", "values": {"SESSION_USER": "omar", "USER_VALUE": "root"}, "switches": []}
+{"request": "Now omar is the user who logs in to Trino and root is the session user.", "command": "trino", "values": {"SESSION_USER": "root", "USER_VALUE": "omar"}, "switches": []}
+{"request": "Use the Trino catalog sales with the schema web for q1.sql.", "command": "trino", "values": {"CATALOG": "sales", "FILE": "q1.sql", "SCHEMA": "web"}, "switches": []}
+{"request": "Other way round: q1.sql on Trino, where web is the catalog, sales the schema.", "command": "trino", "values": {"CATALOG": "web", "FILE": "q1.sql", "SCHEMA": "sales"}, "switches": []}
+{"request": "Copy hive.farm.milk into a new table iceberg.farm.milk with Trino.", "command": "trino", "values": {"EXECUTE": "create table iceberg.farm.milk as select * from hive.farm.milk"}, "switches": []}
+{"request": "Add the rows of hive.farm.milk to iceberg.farm.milk, which is there already, with Trino.", "command": "trino", "values": {"EXECUTE": "insert into iceberg.farm.milk select * from hive.farm.milk"}, "switches": []}
+{"request": "Run load.sql on Trino and then drop hive.farm.tmp.", "command": null, "values": {}, "switches": []}
+{"request": "Run drop table hive.farm.tmp on Trino.", "command": "trino", "values": {"EXECUTE": "drop table hive.farm.tmp"}, "switches": []}
+{"request": "Get hive.farm.vets from Trino and put it in a Google sheet.", "command": null, "values": {}, "switches": []}
+{"request": "Which vets in hive.farm.vets have the city Lund? Trino, column city.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.vets where city = 'Lund'"}, "switches": []}
+{"request": "Load milk.csv from my laptop into Trino.", "command": null, "values": {}, "switches": []}
+{"request": "Get the total of liters in hive.farm.milk from Trino.", "command": "trino", "values": {"EXECUTE": "select sum(liters) from hive.farm.milk"}, "switches": []}
+{"request": "Trino is so slow, do something.", "command": null, "values": {}, "switches": []}
+{"request": "Our Trino coordinator hangs, please reboot that machine.", "command": null, "values": {}, "switches": []}
+{"request": "Ask Trino each hour for the number of cows.", "command": null, "values": {}, "switches": []}
+{"request": "Which cow gave the most? The 1 row of hive.farm.milk with the highest liters, Trino.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.milk order by liters desc limit 1"}, "switches": []}
+{"request": "Count the cows of hive.farm.cows per farm with Trino, the column is farm.", "command": "trino", "values": {"EXECUTE": "select farm, count(*) from hive.farm.cows group by farm"}, "switches": []}
+{"request": "Which different breeds are in hive.farm.cows, Trino? The column is breed.", "command": "trino", "values": {"EXECUTE": "select distinct breed from hive.farm.cows"}, "switches": []}
+{"request": "What is the average of weight in hive.farm.cows, Trino?", "command": "trino", "values": {"EXECUTE": "select avg(weight) from hive.farm.cows"}, "switches": []}
+{"request": "Find the cows without a name, so name is null, in hive.farm.cows with Trino.", "command": "trino", "values": {"EXECUTE": "select * from hive.farm.cows where name is null"}, "switches": []}
+{"request": "Open Trino on port 8443 of the server trino.lan, trino.lan:8443.", "command": "trino", "values": {"SERVER": "trino.lan:8443"}, "switches": []}
+{"request": "I work in a catalog named show. Get me a Trino shell there.", "command": "trino", "values": {"CATALOG": "show"}, "switches": []}
+{"request": "Run tables.sql on the Trino server select:8080.", "command": "trino", "values": {"FILE": "tables.sql", "SERVER": "select:8080"}, "switches": []}
+{"request": "What tables does the schema hive.schemas have, Trino?", "command": "trino", "values": {"EXECUTE": "show tables from hive.schemas"}, "switches": []}
+{"request": "Which queries are running on Trino at the moment? They are in system.runtime.queries with the state 'RUNNING'.", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.queries where state = 'RUNNING'"}, "switches": []}
+{"request": "Which schemas does the postgresql catalog offer, Trino?", "command": "trino", "values": {"EXECUTE": "show schemas from postgresql"}, "switches": []}
+{"request": "Which tables does the postgresql.hr schema offer, Trino?", "command": "trino", "values": {"EXECUTE": "show tables from postgresql.hr"}, "switches": []}
+{"request": "Describe the postgresql.hr.people table for me, Trino.", "command": "trino", "values": {"EXECUTE": "describe postgresql.hr.people"}, "switches": []}
+{"request": "Read the postgresql.hr.people table, 9 rows, Trino.", "command": "trino", "values": {"EXECUTE": "select * from postgresql.hr.people limit 9"}, "switches": []}
+{"request": "Work in the hive catalog, Trino.", "command": "trino", "values": {"CATALOG": "hive"}, "switches": []}
+{"request": "Work in the hive catalog and there in the hr schema, Trino.", "command": "trino", "values": {"CATALOG": "hive", "SCHEMA": "hr"}, "switches": []}
+{"request": "Work in the hive catalog as the user hr, Trino.", "command": "trino", "values": {"CATALOG": "hive", "USER_VALUE": "hr"}, "switches": []}
+{"request": "Run the people.sql script and give me TSV_HEADER, Trino.", "command": "trino", "values": {"FILE": "people.sql", "OUTPUT_FORMAT": "TSV_HEADER"}, "switches": []}
+{"request": "Run the people.sql script, results to nowhere, format NULL, Trino.", "command": "trino", "values": {"FILE": "people.sql", "OUTPUT_FORMAT": "NULL"}, "switches": []}
+{"request": "Run the people.sql script, Trino.", "command": "trino", "values": {"FILE": "people.sql"}, "switches": []}
+{"request": "Trino, check the statement, don't run it: EXPLAIN (TYPE VALIDATE) SELECT Id FROM hive.hr.people", "command": "trino", "values": {"EXECUTE": "EXPLAIN (TYPE VALIDATE) SELECT Id FROM hive.hr.people"}, "switches": []}
+{"request": "Trino, run it: SELECT Id FROM hive.hr.people", "command": "trino", "values": {"EXECUTE": "SELECT Id FROM hive.hr.people"}, "switches": []}

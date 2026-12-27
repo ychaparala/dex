@@ -26,3 +26,13 @@
 {"request": "config overrides of orders in kafka", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": ["describe"]}
 {"request": "lag of kafka groups a1 and b2", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": ["a1", "b2"]}, "switches": ["describe"]}
 {"request": "kafka read only committed messages of ledger, read_committed", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "ISOLATION_LEVEL": "read_committed", "TOPIC": "ledger"}, "switches": []}
+{"request": "Only show what a reset of the billing-2 group to the earliest offset of bills would do, Kafka k4:9092, dry run.", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "GROUP": "billing-2", "TOPIC": "bills"}, "switches": ["dry-run", "reset-offsets", "to-earliest"]}
+{"request": "Execute a reset: the billing-2 group starts bills again at the earliest offset, Kafka k4:9092.", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "GROUP": "billing-2", "TOPIC": "bills"}, "switches": ["execute", "reset-offsets", "to-earliest"]}
+{"request": "Which settings does the bills topic have in Kafka, k4:9092?", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "TOPIC": "bills"}, "switches": ["describe"]}
+{"request": "How many partitions does the bills topic have in Kafka, k4:9092?", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "TOPIC": "bills"}, "switches": ["describe"]}
+{"request": "Does User:omar have any ACLs in Kafka at k4:9092?", "command": "kafka-acls.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "PRINCIPAL": "User:omar"}, "switches": ["list"]}
+{"request": "Make the Kafka topic bills at k4:9092 and send bills.txt to it.", "command": null, "values": {}, "switches": []}
+{"request": "Watch the Kafka topic bills at k4:9092 from its beginning.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "TOPIC": "bills"}, "switches": ["from-beginning"]}
+{"request": "Create the Kafka topic drafts at k4:9092 with 4 partitions.", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "PARTITIONS": "4", "TOPIC": "drafts"}, "switches": ["create"]}
+{"request": "Read 6 messages of the drafts topic, Kafka, k4:9092.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "MAX_MESSAGES": "6", "TOPIC": "drafts"}, "switches": []}
+{"request": "Read the drafts topic as the group editors, Kafka, k4:9092.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "GROUP": "editors", "TOPIC": "drafts"}, "switches": []}

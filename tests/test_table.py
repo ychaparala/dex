@@ -81,6 +81,30 @@ def test_repeated_values_share_one_placeholder() -> None:
     assert table.ground(values, PARTS, "read orders") == {"TOPIC": ["<topic>", "orders"]}
 
 
+@pytest.mark.parametrize("value", ["", " "])
+def test_an_empty_value_is_only_kept_for_an_option_that_isnt_needed(value: str) -> None:
+    parts = {**PARTS, "SUFFIX": {**FORMAT, "choices": []}, "GROUP": {**FORMAT, "needed": True}}
+    values = {"TOPIC": value, "SUFFIX": value, "GROUP": value}
+    want = {"TOPIC": "<topic>", "SUFFIX": value, "GROUP": "<group>"}
+    assert table.ground(values, parts, "delete the topic") == want
+    assert table.ground({"TOPIC": ["orders", value]}, parts, "delete orders") == {
+        "TOPIC": ["orders", "<topic>"]
+    }
+
+
+def test_an_empty_value_of_every_destructive_command_becomes_a_placeholder() -> None:
+    seen = 0
+    for data in shipped().values():
+        for command, entry in data["entries"].items():
+            for name, part in table.parts_of(data, command).items():
+                held = part["kind"] == "positional" or part.get("needed")
+                if entry.get("destructive") and held and part["kind"] != "switch":
+                    answer = table.answer_line(f"{command} {name}=", "delete it")
+                    assert answer and answer[1].values[name] == table.placeholder(name), command
+                    seen += 1
+    assert seen > 50
+
+
 def test_a_program_no_table_has() -> None:
     assert table.load("../programs") is None
     with pytest.raises(ValueError, match="no known tool"):

@@ -1,0 +1,130 @@
+{"request": "which of my dlt pipelines is the slowest", "command": null, "values": {}, "switches": []}
+{"request": "The sales pipeline of dlt, what is its schema?", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "sales"}, "switches": []}
+{"request": "Show the metrics in the trace of the dlt pipeline sales.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "sales", "ACTION": "metrics"}, "switches": []}
+{"request": "Open the dlt dashboard for ./pipes.", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "./pipes"}, "switches": []}
+{"request": "Turn dlt's anonymous telemetry off.", "command": "dlt", "values": {}, "switches": ["disable-telemetry"]}
+{"request": "Drop all dlt pipelines on this machine.", "command": null, "values": {}, "switches": []}
+{"request": "I want dlt to load mongodb into duckdb, create the files.", "command": "dlt init", "values": {"SOURCE": "mongodb", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "Drop a resource from a dlt pipeline.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "<pipeline>", "RESOURCES": "<resource>"}, "switches": []}
+{"request": "Show the most recent load package of the dlt pipeline sales.", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "sales"}, "switches": []}
+{"request": "dlt source workable with destination postgres", "command": "dlt init", "values": {"SOURCE": "workable", "DESTINATION": "postgres"}, "switches": []}
+{"request": "schedule orders.py on github actions every day at '15 3 * * *' with dlt", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "orders.py", "SCHEDULE": "15 3 * * *"}, "switches": []}
+{"request": "Take the new version of every file when dlt updates the source stripe_analytics for duckdb, keep-incoming.", "command": "dlt init", "values": {"SOURCE": "stripe_analytics", "DESTINATION": "duckdb", "ON_CONFLICT": "keep-incoming"}, "switches": ["update"]}
+{"request": "Show the dlt pipelines under ./pipes.", "command": "dlt pipeline", "values": {"PIPELINES_DIR": "./pipes"}, "switches": ["list-pipelines"]}
+{"request": "The chess pipeline lost its local state; restore it from the dlt destination.", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "Start with the dlt source pipedrive and load to databricks.", "command": "dlt init", "values": {"SOURCE": "pipedrive", "DESTINATION": "databricks"}, "switches": []}
+{"request": "open the dlt pipeline sales in the browser", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "sales"}, "switches": []}
+{"request": "Set up the kafka source of dlt with the destination filesystem.", "command": "dlt init", "values": {"SOURCE": "kafka", "DESTINATION": "filesystem"}, "switches": []}
+{"request": "draw the dlt schema of pipeline sales as mermaid", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "sales", "FORMAT": "mermaid"}, "switches": []}
+{"request": "details of a dlt pipeline", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "<pipeline>"}, "switches": []}
+{"request": "Reset only the state of the resource orders in the dlt pipeline sales, keep its tables.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "sales", "RESOURCES": "orders"}, "switches": ["state-only"]}
+{"request": "Open the dashboard of dlt.", "command": "dlt dashboard", "values": {}, "switches": []}
+{"request": "dlt state sync for pipeline orders with its destination, no questions", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "orders"}, "switches": ["yes"]}
+{"request": "print the dlt schema shop.schema.yaml as mermaid", "command": "dlt schema", "values": {"FILE": "shop.schema.yaml", "FORMAT": "mermaid"}, "switches": []}
+{"request": "The nightly dlt pipeline inventory failed, list its failed jobs.", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "inventory"}, "switches": []}
+{"request": "dlt: drop only the resource users of the pipeline crm", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "crm", "RESOURCES": "users"}, "switches": []}
+{"request": "personio into bigquery with dlt", "command": "dlt init", "values": {"SOURCE": "personio", "DESTINATION": "bigquery"}, "switches": []}
+{"request": "row-counts of the load package 1716900000.12 in the dlt pipeline chess", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "chess", "LOAD_ID": "1716900000.12", "ACTION": "row-counts"}, "switches": []}
+{"request": "Show dlt's version.", "command": "dlt", "values": {}, "switches": ["version"]}
+{"request": "update the dlt source github I already have, destination bigquery", "command": "dlt init", "values": {"SOURCE": "github", "DESTINATION": "bigquery"}, "switches": ["update"]}
+{"request": "which version of dlt is installed", "command": "dlt", "values": {}, "switches": ["version"]}
+{"request": "dlt telemetry status", "command": "dlt telemetry", "values": {}, "switches": []}
+{"request": "Create a dlt project for matomo and clickhouse.", "command": "dlt init", "values": {"SOURCE": "matomo", "DESTINATION": "clickhouse"}, "switches": []}
+{"request": "dlt init for sql_database to snowflake", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "snowflake"}, "switches": []}
+{"request": "new dlt pipeline hubspot -> redshift", "command": "dlt init", "values": {"SOURCE": "hubspot", "DESTINATION": "redshift"}, "switches": []}
+{"request": "dlt: jira into postgres, set up the project", "command": "dlt init", "values": {"SOURCE": "jira", "DESTINATION": "postgres"}, "switches": []}
+{"request": "Prepare a dlt project for airtable; the data goes to snowflake.", "command": "dlt init", "values": {"SOURCE": "airtable", "DESTINATION": "snowflake"}, "switches": []}
+{"request": "init a dlt project", "command": "dlt init", "values": {"SOURCE": "<source>", "DESTINATION": "<destination>"}, "switches": []}
+{"request": "Reset everything in the dlt pipeline crm: drop all.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "crm"}, "switches": ["drop-all"]}
+{"request": "dlt github action for load.py, daily at 6: \"0 6 * * *\"", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "load.py", "SCHEDULE": "0 6 * * *"}, "switches": []}
+{"request": "Convert the dlt schema in sales.schema.json to yaml.", "command": "dlt schema", "values": {"FILE": "sales.schema.json", "FORMAT": "yaml"}, "switches": []}
+{"request": "Which failed jobs does the dlt pipeline ads have in /srv/dlt?", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "ads", "PIPELINES_DIR": "/srv/dlt"}, "switches": []}
+{"request": "Give me the scaffold for a dlt pipeline from pokemon to duckdb.", "command": "dlt init", "values": {"SOURCE": "pokemon", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "destinations that dlt supports", "command": "dlt init", "values": {}, "switches": ["list-destinations"]}
+{"request": "Print the schema of the dlt pipeline crm as json.", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "crm", "FORMAT": "json"}, "switches": []}
+{"request": "What can dlt load into? List the destinations.", "command": "dlt init", "values": {}, "switches": ["list-destinations"]}
+{"request": "drop the resource games from the dlt pipeline chess", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "chess", "RESOURCES": "games"}, "switches": []}
+{"request": "dlt pipeline info for sales, working folder /srv/dlt", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "sales", "PIPELINES_DIR": "/srv/dlt"}, "switches": []}
+{"request": "dlt init filesystem to databricks and answer yes to everything", "command": "dlt init", "values": {"SOURCE": "filesystem", "DESTINATION": "databricks"}, "switches": ["yes"]}
+{"request": "grep the dlt trace of chess for errors", "command": null, "values": {}, "switches": []}
+{"request": "load package 1716900000.12 of dlt pipeline chess", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "chess", "LOAD_ID": "1716900000.12"}, "switches": []}
+{"request": "dlt show the pipelines in ./state", "command": "dlt pipeline", "values": {"PIPELINES_DIR": "./state"}, "switches": ["list-pipelines"]}
+{"request": "trace of the last dlt run of chess", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "Show me all verified sources of dlt.", "command": "dlt init", "values": {}, "switches": ["list-sources"]}
+{"request": "Set up dlt with the source rest_api and the destination postgres.", "command": "dlt init", "values": {"SOURCE": "rest_api", "DESTINATION": "postgres"}, "switches": []}
+{"request": "Abort the packages that are being loaded in the dlt pipeline sales.", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "sales"}, "switches": []}
+{"request": "dlt github action for sales.py at '0 0 * * *', also on every push", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "sales.py", "SCHEDULE": "0 0 * * *"}, "switches": ["run-on-push"]}
+{"request": "enable telemetry in dlt again", "command": "dlt", "values": {}, "switches": ["enable-telemetry"]}
+{"request": "Deploy crm.py to Airflow Composer with dlt.", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "crm.py"}, "switches": []}
+{"request": "airflow deployment files for shop.py from dlt", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "shop.py"}, "switches": []}
+{"request": "dlt with the source slack and the destination duckdb, please", "command": "dlt init", "values": {"SOURCE": "slack", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "list my dlt pipelines", "command": "dlt pipeline", "values": {}, "switches": ["list-pipelines"]}
+{"request": "Use dlt to make a GitHub Action that runs load.py at '0 4 * * *'.", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "load.py", "SCHEDULE": "0 4 * * *"}, "switches": []}
+{"request": "Begin a dlt pipeline that brings google_analytics into bigquery.", "command": "dlt init", "values": {"SOURCE": "google_analytics", "DESTINATION": "bigquery"}, "switches": []}
+{"request": "Which dlt pipelines are there on this machine?", "command": "dlt pipeline", "values": {}, "switches": ["list-pipelines"]}
+{"request": "Which load jobs failed in the dlt pipeline crm, and why?", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "crm"}, "switches": []}
+{"request": "Create the GitHub workflow for inventory.py with dlt, cron '0 */6 * * *'.", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "inventory.py", "SCHEDULE": "0 */6 * * *"}, "switches": []}
+{"request": "Install dlt with the duckdb extra.", "command": null, "values": {}, "switches": []}
+{"request": "dlt or airbyte", "command": null, "values": {}, "switches": []}
+{"request": "start over with resource users of the dlt pipeline ads", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "ads", "RESOURCES": "users"}, "switches": []}
+{"request": "Show load package 1720000000.5 in the dlt pipeline inventory.", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "inventory", "LOAD_ID": "1720000000.5"}, "switches": []}
+{"request": "Replace the local state of the dlt pipeline sales with what is in duckdb.", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "sales", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "Create the dlt project notion to motherduck from the branch devel.", "command": "dlt init", "values": {"SOURCE": "notion", "DESTINATION": "motherduck", "BRANCH": "devel"}, "switches": []}
+{"request": "Add the verified source stripe_analytics to this dlt project, destination duckdb.", "command": "dlt init", "values": {"SOURCE": "stripe_analytics", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "Print the schema of the dlt pipeline web as yaml without the default hints.", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "web", "FORMAT": "yaml"}, "switches": ["remove-defaults"]}
+{"request": "abort the load package 1720000000.5 of dlt pipeline inventory", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "inventory", "LOAD_ID": "1720000000.5", "ACTION": "abort"}, "switches": []}
+{"request": "Give me the dbml of the dlt pipeline github_events.", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "github_events", "FORMAT": "dbml"}, "switches": []}
+{"request": "dlt airflow composer deployment of events.py, secrets as env", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "events.py", "SECRETS_FORMAT": "env"}, "switches": []}
+{"request": "The jobs of the load package 1720000000.5 in dlt's shop pipeline, only its info.", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "shop", "LOAD_ID": "1720000000.5", "ACTION": "info"}, "switches": []}
+{"request": "dlt templates I can start from", "command": "dlt init", "values": {}, "switches": ["list-init-templates"]}
+{"request": "Drop the resource visits of the dlt pipeline web from the destination postgres, dataset web_raw.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "web", "RESOURCES": "visits", "DESTINATION": "postgres", "DATASET_NAME": "web_raw"}, "switches": []}
+{"request": "look at the loaded data of the dlt pipeline inventory", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "inventory"}, "switches": []}
+{"request": "dlt: load chess into duckdb and then query it", "command": null, "values": {}, "switches": []}
+{"request": "Show the trace of the last run of the dlt pipeline orders, only the load step.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "orders", "STEPS": "load"}, "switches": []}
+{"request": "dlt pipeline sales, retry the failed jobs", "command": null, "values": {}, "switches": []}
+{"request": "Trace of dlt pipeline web, extract and load only.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "web", "STEPS": ["extract", "load"]}, "switches": []}
+{"request": "Set up dlt for shopify_dlt to redshift.", "command": "dlt init", "values": {"SOURCE": "shopify_dlt", "DESTINATION": "redshift"}, "switches": []}
+{"request": "schema of the dlt pipeline chess", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "only the load step in the trace of dlt pipeline crm", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "crm", "STEPS": "load"}, "switches": []}
+{"request": "Delete the players resource from the dlt pipeline chess, tables included.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "chess", "RESOURCES": "players"}, "switches": []}
+{"request": "Which dlt schema is in web.schema.json? Show it as dbml.", "command": "dlt schema", "values": {"FILE": "web.schema.json", "FORMAT": "dbml"}, "switches": []}
+{"request": "drop all resources of dlt pipeline crm", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "crm"}, "switches": ["drop-all"]}
+{"request": "dlt init asana athena", "command": "dlt init", "values": {"SOURCE": "asana", "DESTINATION": "athena"}, "switches": []}
+{"request": "Drop the pending packages of the dlt pipeline chess.", "command": "dlt pipeline drop-pending-packages", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "dlt pipelines in the folder /srv/dlt", "command": "dlt pipeline", "values": {"PIPELINES_DIR": "/srv/dlt"}, "switches": ["list-pipelines"]}
+{"request": "The nightly pipeline is called inventory; show its dlt trace.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "inventory"}, "switches": []}
+{"request": "run my dlt pipeline chess_pipeline.py", "command": null, "values": {}, "switches": []}
+{"request": "dlt pipeline info inventory in ./pipes", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "inventory", "PIPELINES_DIR": "./pipes"}, "switches": []}
+{"request": "throw away what dlt extracted but hasn't loaded yet in the pipeline crm: its pending packages", "command": "dlt pipeline drop-pending-packages", "values": {"PIPELINE_NAME": "crm"}, "switches": []}
+{"request": "The dlt schema file events.schema.json as yaml, please.", "command": "dlt schema", "values": {"FILE": "events.schema.json", "FORMAT": "yaml"}, "switches": []}
+{"request": "Show the state of the dlt pipeline github_events.", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "github_events"}, "switches": []}
+{"request": "which tables and columns does the dlt pipeline shop have? the schema please", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "shop"}, "switches": []}
+{"request": "is the last dlt load of orders finished? show pipeline orders", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "orders"}, "switches": []}
+{"request": "Create a dlt pipeline from github to bigquery.", "command": "dlt init", "values": {"SOURCE": "github", "DESTINATION": "bigquery"}, "switches": []}
+{"request": "open the dlt dashboard", "command": "dlt dashboard", "values": {}, "switches": []}
+{"request": "show the dlt schema file chess.schema.yaml", "command": "dlt schema", "values": {"FILE": "chess.schema.yaml"}, "switches": []}
+{"request": "Start dlt's workspace dashboard for the pipelines in /srv/dlt.", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "/srv/dlt"}, "switches": []}
+{"request": "Print import/ads.schema.yaml as json with dlt.", "command": "dlt schema", "values": {"FILE": "import/ads.schema.yaml", "FORMAT": "json"}, "switches": []}
+{"request": "Pull the state of the dlt pipeline inventory from the destination again.", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "inventory"}, "switches": []}
+{"request": "Prepare hubspot.py for Cloud Composer with dlt, the secrets in toml format.", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "hubspot.py", "SECRETS_FORMAT": "toml"}, "switches": []}
+{"request": "How did the last run of the dlt pipeline github_events go? Show its trace.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "github_events"}, "switches": []}
+{"request": "count the rows dlt loaded today", "command": null, "values": {}, "switches": []}
+{"request": "sync the dlt pipeline chess with its destination", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "dlt pipeline orders schema as mermaid", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "orders", "FORMAT": "mermaid"}, "switches": []}
+{"request": "start a new dlt project that loads chess into duckdb", "command": "dlt init", "values": {"SOURCE": "chess", "DESTINATION": "duckdb"}, "switches": []}
+{"request": "schema of dlt pipeline ads in yaml", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "ads", "FORMAT": "yaml"}, "switches": []}
+{"request": "Prepare load.py for Airflow Composer with dlt.", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "load.py"}, "switches": []}
+{"request": "Remove everything the dlt pipeline demo loaded, all its resources, no questions.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "demo"}, "switches": ["drop-all", "yes"]}
+{"request": "Save the dlt schema of the pipeline sales to schema.yaml.", "command": null, "values": {}, "switches": []}
+{"request": "new dlt project: salesforce to snowflake", "command": "dlt init", "values": {"SOURCE": "salesforce", "DESTINATION": "snowflake"}, "switches": []}
+{"request": "Which destinations does dlt know?", "command": "dlt init", "values": {}, "switches": ["list-destinations"]}
+{"request": "dlt pipeline demo, drop everything", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "demo"}, "switches": ["drop-all"]}
+{"request": "Drop the tables and the state of the resources issues and pulls in the dlt pipeline github_events.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "github_events", "RESOURCES": ["issues", "pulls"]}, "switches": []}
+{"request": "Copy the core source sql_database into my dlt project so I can edit it, destination mssql.", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "mssql"}, "switches": ["eject"]}
+{"request": "forget the state of all resources in dlt pipeline web but leave the tables", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "web"}, "switches": ["drop-all", "state-only"]}
+{"request": "Generate the dlt scaffolding for freshdesk to synapse.", "command": "dlt init", "values": {"SOURCE": "freshdesk", "DESTINATION": "synapse"}, "switches": []}
+{"request": "json schema dump of dlt pipeline web", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "web", "FORMAT": "json"}, "switches": []}
+{"request": "Browse the data that the dlt pipeline chess loaded.", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "chess"}, "switches": []}
+{"request": "make a dlt pipeline out of inbox and send it to snowflake", "command": "dlt init", "values": {"SOURCE": "inbox", "DESTINATION": "snowflake"}, "switches": []}
+{"request": "dlt init zendesk clickhouse, sources from https://github.com/acme/dlt-sources", "command": "dlt init", "values": {"SOURCE": "zendesk", "DESTINATION": "clickhouse", "LOCATION": "https://github.com/acme/dlt-sources"}, "switches": []}
+{"request": "which sources does dlt offer", "command": "dlt init", "values": {}, "switches": ["list-sources"]}

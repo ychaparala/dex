@@ -1,0 +1,134 @@
+{"request": "Which buckets does the rclone remote s3: have?", "command": "rclone lsd", "values": {"REMOTE_PATH": "s3:"}, "switches": []}
+{"request": "Make /backup an exact copy of sftp:home with rclone.", "command": "rclone sync", "values": {"SOURCE_PATH": "sftp:home", "DEST_PATH": "/backup"}, "switches": []}
+{"request": "rclone, remove all empty folders under s3:data", "command": "rclone rmdirs", "values": {"REMOTE_PATH": "s3:data"}, "switches": []}
+{"request": "Serve s3:public over http with rclone.", "command": "rclone serve http", "values": {"REMOTE_PATH": "s3:public"}, "switches": []}
+{"request": "Install rclone.", "command": null, "values": {}, "switches": []}
+{"request": "rclone sync src to gdrive:src without *.tmp files", "command": "rclone sync", "values": {"SOURCE_PATH": "src", "DEST_PATH": "gdrive:src", "EXCLUDE": "*.tmp"}, "switches": []}
+{"request": "Into s3:acme-lake/in, copy the local folder exports with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "exports", "DEST_PATH": "s3:acme-lake/in"}, "switches": []}
+{"request": "which rclone version is this", "command": "rclone version", "values": {}, "switches": []}
+{"request": "Draw the folder tree of gdrive:projects with rclone.", "command": "rclone tree", "values": {"REMOTE_PATH": "gdrive:projects"}, "switches": []}
+{"request": "rclone remotes", "command": "rclone listremotes", "values": {}, "switches": []}
+{"request": "Copy something with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "<source>", "DEST_PATH": "<destination>"}, "switches": []}
+{"request": "rclone: get everything from gdrive:reports into ./reports", "command": "rclone copy", "values": {"SOURCE_PATH": "gdrive:reports", "DEST_PATH": "./reports"}, "switches": []}
+{"request": "With rclone, sync s3:lake/gold down to /mnt/gold.", "command": "rclone sync", "values": {"SOURCE_PATH": "s3:lake/gold", "DEST_PATH": "/mnt/gold"}, "switches": []}
+{"request": "rclone ls s3:logs piped to sort by size", "command": null, "values": {}, "switches": []}
+{"request": "Pull the nightly folder s3:nightly into /restore with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:nightly", "DEST_PATH": "/restore"}, "switches": []}
+{"request": "copy ./photos to gdrive:photos with rclone", "command": "rclone copy", "values": {"SOURCE_PATH": "./photos", "DEST_PATH": "gdrive:photos"}, "switches": []}
+{"request": "rename s3:raw/a.csv to s3:raw/b.csv with rclone", "command": "rclone moveto", "values": {"SOURCE_PATH": "s3:raw/a.csv", "DEST_PATH": "s3:raw/b.csv"}, "switches": []}
+{"request": "print s3:conf/app.yml with rclone", "command": "rclone cat", "values": {"REMOTE_PATH": "s3:conf/app.yml"}, "switches": []}
+{"request": "Sync ./docs to dropbox:docs with rclone but ask me before every change.", "command": "rclone sync", "values": {"SOURCE_PATH": "./docs", "DEST_PATH": "dropbox:docs"}, "switches": ["interactive"]}
+{"request": "rclone copy /data to s3:lake/data with 16 transfers at once", "command": "rclone copy", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:lake/data", "TRANSFERS": "16"}, "switches": []}
+{"request": "copy s3:raw/a.json to gcs:raw/b.json with rclone", "command": "rclone copyto", "values": {"SOURCE_PATH": "s3:raw/a.json", "DEST_PATH": "gcs:raw/b.json"}, "switches": []}
+{"request": "copy out to minio:results with rclone and show the progress", "command": "rclone copy", "values": {"SOURCE_PATH": "out", "DEST_PATH": "minio:results"}, "switches": ["progress"]}
+{"request": "public link to gdrive:report.pdf with rclone", "command": "rclone link", "values": {"REMOTE_PATH": "gdrive:report.pdf"}, "switches": []}
+{"request": "folders in gdrive: with rclone", "command": "rclone lsd", "values": {"REMOTE_PATH": "gdrive:"}, "switches": []}
+{"request": "Remove gdrive:old with all of its contents using rclone.", "command": "rclone purge", "values": {"REMOTE_PATH": "gdrive:old"}, "switches": []}
+{"request": "copy a single file, report.pdf, into gdrive:shared with rclone", "command": "rclone copy", "values": {"SOURCE_PATH": "report.pdf", "DEST_PATH": "gdrive:shared"}, "switches": []}
+{"request": "Copy ./a to s3:b/a with rclone, but skip files that are already there, even if they differ.", "command": "rclone copy", "values": {"SOURCE_PATH": "./a", "DEST_PATH": "s3:b/a"}, "switches": ["ignore-existing"]}
+{"request": "create the folder gdrive:new with rclone", "command": "rclone mkdir", "values": {"REMOTE_PATH": "gdrive:new"}, "switches": []}
+{"request": "clean mirror of /home/ana/docs on b2:docs, rclone, extra files on b2 get deleted", "command": "rclone sync", "values": {"SOURCE_PATH": "/home/ana/docs", "DEST_PATH": "b2:docs"}, "switches": []}
+{"request": "rclone listing of b2:data as json, with subfolders", "command": "rclone lsjson", "values": {"REMOTE_PATH": "b2:data"}, "switches": ["recursive"]}
+{"request": "Delete all *.bak files in gdrive:work with rclone.", "command": "rclone delete", "values": {"REMOTE_PATH": "gdrive:work", "INCLUDE": "*.bak"}, "switches": []}
+{"request": "How many files and bytes are in gdrive:photos, by rclone? As JSON.", "command": "rclone size", "values": {"REMOTE_PATH": "gdrive:photos"}, "switches": ["json"]}
+{"request": "Copy only the *.csv files from sftp:exports to ./csv with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "sftp:exports", "DEST_PATH": "./csv", "INCLUDE": "*.csv"}, "switches": []}
+{"request": "From dropbox:notes to onedrive:notes, copy all files using rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "dropbox:notes", "DEST_PATH": "onedrive:notes"}, "switches": []}
+{"request": "delete everything in s3:tmp/run1 with rclone, the folder itself too", "command": "rclone purge", "values": {"REMOTE_PATH": "s3:tmp/run1"}, "switches": []}
+{"request": "Is ./photos the same as gdrive:photos? Check with rclone.", "command": "rclone check", "values": {"SOURCE_PATH": "./photos", "DEST_PATH": "gdrive:photos"}, "switches": []}
+{"request": "Move the files of sftp:outbox into /srv/inbox with rclone; they should be gone from the server.", "command": "rclone move", "values": {"SOURCE_PATH": "sftp:outbox", "DEST_PATH": "/srv/inbox"}, "switches": []}
+{"request": "rclone sync gdrive:cfg to ./cfg but keep local files that differ in ./cfg-old", "command": "rclone sync", "values": {"SOURCE_PATH": "gdrive:cfg", "DEST_PATH": "./cfg", "BACKUP_DIR": "./cfg-old"}, "switches": []}
+{"request": "rclone copy models to s3:acme-ml/models, skip files that are newer there", "command": "rclone copy", "values": {"SOURCE_PATH": "models", "DEST_PATH": "s3:acme-ml/models"}, "switches": ["update"]}
+{"request": "rclone moveto s3:in/x.csv s3:done/x-1.csv, dry run first", "command": "rclone moveto", "values": {"SOURCE_PATH": "s3:in/x.csv", "DEST_PATH": "s3:done/x-1.csv"}, "switches": ["dry-run"]}
+{"request": "how big is s3:acme-raw? use rclone", "command": "rclone size", "values": {"REMOTE_PATH": "s3:acme-raw"}, "switches": []}
+{"request": "take the files out of dropbox:outgoing and put them in /srv/in, rclone, none should stay behind", "command": "rclone move", "values": {"SOURCE_PATH": "dropbox:outgoing", "DEST_PATH": "/srv/in"}, "switches": []}
+{"request": "what would change if rclone moved gdrive:old into s3:old?", "command": "rclone move", "values": {"SOURCE_PATH": "gdrive:old", "DEST_PATH": "s3:old"}, "switches": ["dry-run"]}
+{"request": "Back up /srv/data to b2:acme-backup/data with rclone, and never delete anything there.", "command": "rclone copy", "values": {"SOURCE_PATH": "/srv/data", "DEST_PATH": "b2:acme-backup/data"}, "switches": []}
+{"request": "move ./done to s3:archive/done with rclone", "command": "rclone move", "values": {"SOURCE_PATH": "./done", "DEST_PATH": "s3:archive/done"}, "switches": []}
+{"request": "Copy the paths listed in list.txt from s3:raw to ./picked with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:raw", "DEST_PATH": "./picked", "FILES_FROM": "list.txt"}, "switches": []}
+{"request": "rclone: delete the files below s3:tmp but leave the directories", "command": "rclone delete", "values": {"REMOTE_PATH": "s3:tmp"}, "switches": []}
+{"request": "move out.csv to s3:in/final.csv with rclone, the local file goes away", "command": "rclone moveto", "values": {"SOURCE_PATH": "out.csv", "DEST_PATH": "s3:in/final.csv"}, "switches": []}
+{"request": "Write the rclone file list of gdrive: to files.txt.", "command": null, "values": {}, "switches": []}
+{"request": "Files in s3:raw larger than 1G, listed by rclone.", "command": "rclone ls", "values": {"REMOTE_PATH": "s3:raw", "MIN_SIZE": "1G"}, "switches": []}
+{"request": "md5 sums of the files in s3:raw, rclone", "command": "rclone md5sum", "values": {"REMOTE_PATH": "s3:raw"}, "switches": []}
+{"request": "Show the files in gdrive:reports with their dates, using rclone.", "command": "rclone lsl", "values": {"REMOTE_PATH": "gdrive:reports"}, "switches": []}
+{"request": "copy /videos to gdrive:videos with rclone, at most 10M per second", "command": "rclone copy", "values": {"SOURCE_PATH": "/videos", "DEST_PATH": "gdrive:videos", "BWLIMIT": "10M"}, "switches": []}
+{"request": "Empty the trash of gdrive: with rclone.", "command": "rclone cleanup", "values": {"REMOTE_PATH": "gdrive:"}, "switches": []}
+{"request": "rclone mirror /restore from s3:nightly, exactly", "command": "rclone sync", "values": {"SOURCE_PATH": "s3:nightly", "DEST_PATH": "/restore"}, "switches": []}
+{"request": "Would rclone purge gdrive:old really delete all that? Do a dry run.", "command": "rclone purge", "values": {"REMOTE_PATH": "gdrive:old"}, "switches": ["dry-run"]}
+{"request": "List the *.parquet files of s3:lake with rclone.", "command": "rclone ls", "values": {"REMOTE_PATH": "s3:lake", "INCLUDE": "*.parquet"}, "switches": []}
+{"request": "rclone copy from s3:old-bucket to gcs:new-bucket", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:old-bucket", "DEST_PATH": "gcs:new-bucket"}, "switches": []}
+{"request": "Mirror gdrive:team into /srv/team with rclone and delete local files that are gone there.", "command": "rclone sync", "values": {"SOURCE_PATH": "gdrive:team", "DEST_PATH": "/srv/team"}, "switches": []}
+{"request": "Why is rclone so slow for me?", "command": null, "values": {}, "switches": []}
+{"request": "Copy s3:in/2026/data.parquet with rclone to ./may.parquet.", "command": "rclone copyto", "values": {"SOURCE_PATH": "s3:in/2026/data.parquet", "DEST_PATH": "./may.parquet"}, "switches": []}
+{"request": "Sync the local folder site to s3:www with rclone.", "command": "rclone sync", "values": {"SOURCE_PATH": "site", "DEST_PATH": "s3:www"}, "switches": []}
+{"request": "Which folders use the most space in gdrive:? Let me browse with rclone.", "command": "rclone ncdu", "values": {"REMOTE_PATH": "gdrive:"}, "switches": []}
+{"request": "Send the folder build to sftp:releases with rclone, keep the older files there.", "command": "rclone copy", "values": {"SOURCE_PATH": "build", "DEST_PATH": "sftp:releases"}, "switches": []}
+{"request": "Which remotes have I configured in rclone?", "command": "rclone listremotes", "values": {}, "switches": []}
+{"request": "Remove the empty directory gdrive:empty with rclone.", "command": "rclone rmdir", "values": {"REMOTE_PATH": "gdrive:empty"}, "switches": []}
+{"request": "what would rclone do to copy out.csv to s3:x/in.csv? only preview", "command": "rclone copyto", "values": {"SOURCE_PATH": "out.csv", "DEST_PATH": "s3:x/in.csv"}, "switches": ["dry-run"]}
+{"request": "check with rclone that everything of /data is in s3:lake/data, extra files there don't matter", "command": "rclone check", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:lake/data"}, "switches": ["one-way"]}
+{"request": "only the file names in s3:acme-raw/in, rclone", "command": "rclone lsf", "values": {"REMOTE_PATH": "s3:acme-raw/in"}, "switches": []}
+{"request": "Rename dropbox:draft.md to dropbox:final.md with rclone.", "command": "rclone moveto", "values": {"SOURCE_PATH": "dropbox:draft.md", "DEST_PATH": "dropbox:final.md"}, "switches": []}
+{"request": "Copy /srv/db from this server to s3:dr/db with rclone and compare sizes only.", "command": "rclone copy", "values": {"SOURCE_PATH": "/srv/db", "DEST_PATH": "s3:dr/db"}, "switches": ["size-only"]}
+{"request": "keep gdrive:notes and ./notes the same in both directions with rclone", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "gdrive:notes", "REMOTE2_PATH2": "./notes"}, "switches": []}
+{"request": "Put the folder build on sftp:releases with rclone and remove it here.", "command": "rclone move", "values": {"SOURCE_PATH": "build", "DEST_PATH": "sftp:releases"}, "switches": []}
+{"request": "Copy what is newer than 7d from s3:logs to ./logs with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:logs", "DEST_PATH": "./logs", "MAX_AGE": "7d"}, "switches": []}
+{"request": "zip the folder photos and upload it with rclone", "command": null, "values": {}, "switches": []}
+{"request": "Refresh the login of the rclone remote gdrive:.", "command": "rclone config reconnect", "values": {"REMOTE": "gdrive:"}, "switches": []}
+{"request": "Free up space here: move videos to gdrive:videos with rclone and show the progress.", "command": "rclone move", "values": {"SOURCE_PATH": "videos", "DEST_PATH": "gdrive:videos"}, "switches": ["progress"]}
+{"request": "compare by checksum, not by date, when rclone copies /data to s3:lake/data", "command": "rclone copy", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:lake/data"}, "switches": ["checksum"]}
+{"request": "Download s3:acme/latest.csv as today.csv with rclone.", "command": "rclone copyto", "values": {"SOURCE_PATH": "s3:acme/latest.csv", "DEST_PATH": "today.csv"}, "switches": []}
+{"request": "Copy the sales folder from azure:lake/sales to s3:lake/sales with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "azure:lake/sales", "DEST_PATH": "s3:lake/sales"}, "switches": []}
+{"request": "Remove duplicate files in gdrive:photos with rclone and keep the newest.", "command": "rclone dedupe", "values": {"MODE": "newest", "REMOTE_PATH": "gdrive:photos"}, "switches": []}
+{"request": "Where is rclone's configuration file?", "command": "rclone config file", "values": {}, "switches": []}
+{"request": "Copy the last 24h of s3:events to /data/events with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:events", "DEST_PATH": "/data/events", "MAX_AGE": "24h"}, "switches": []}
+{"request": "rclone: mirror s3:prod-data to s3:dr-data", "command": "rclone sync", "values": {"SOURCE_PATH": "s3:prod-data", "DEST_PATH": "s3:dr-data"}, "switches": []}
+{"request": "Move only files older than 30d from /data to s3:cold with rclone.", "command": "rclone move", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:cold", "MIN_AGE": "30d"}, "switches": []}
+{"request": "serve /srv/files by webdav on :8080 with rclone", "command": "rclone serve webdav", "values": {"REMOTE_PATH": "/srv/files", "ADDR": ":8080"}, "switches": []}
+{"request": "Fetch gdrive:plan.docx with rclone and call it plan-old.docx here.", "command": "rclone copyto", "values": {"SOURCE_PATH": "gdrive:plan.docx", "DEST_PATH": "plan-old.docx"}, "switches": []}
+{"request": "sftp:releases should look exactly like the folder build, rclone", "command": "rclone sync", "values": {"SOURCE_PATH": "build", "DEST_PATH": "sftp:releases"}, "switches": []}
+{"request": "Make the bucket s3:acme-new using rclone.", "command": "rclone mkdir", "values": {"REMOTE_PATH": "s3:acme-new"}, "switches": []}
+{"request": "rclone: copy src to gdrive:src but leave out node_modules/**", "command": "rclone copy", "values": {"SOURCE_PATH": "src", "DEST_PATH": "gdrive:src", "EXCLUDE": "node_modules/**"}, "switches": []}
+{"request": "list s3:raw with rclone and count the lines", "command": null, "values": {}, "switches": []}
+{"request": "try a two-way rclone sync between /a and s3:a without changing anything", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "/a", "REMOTE2_PATH2": "s3:a"}, "switches": ["dry-run"]}
+{"request": "Run rclone every night at 2.", "command": null, "values": {}, "switches": []}
+{"request": "Is there a newer rclone? Only check.", "command": "rclone version", "values": {}, "switches": ["check"]}
+{"request": "which files would rclone delete from b2:logs that are older than 90d", "command": "rclone delete", "values": {"REMOTE_PATH": "b2:logs", "MIN_AGE": "90d"}, "switches": ["dry-run"]}
+{"request": "remove the rclone remote old-s3", "command": "rclone config delete", "values": {"NAME": "old-s3"}, "switches": []}
+{"request": "Move s3:tmp to gcs:tmp with rclone and remove the empty folders that are left.", "command": "rclone move", "values": {"SOURCE_PATH": "s3:tmp", "DEST_PATH": "gcs:tmp"}, "switches": ["delete-empty-src-dirs"]}
+{"request": "rclone copy files under 100M from box:media to /mnt/media", "command": "rclone copy", "values": {"SOURCE_PATH": "box:media", "DEST_PATH": "/mnt/media", "MAX_SIZE": "100M"}, "switches": []}
+{"request": "download only *.pdf from onedrive:contracts to ./contracts with rclone, show progress", "command": "rclone copy", "values": {"SOURCE_PATH": "onedrive:contracts", "DEST_PATH": "./contracts", "INCLUDE": "*.pdf"}, "switches": ["progress"]}
+{"request": "The local folder /work/out goes to s3:shared/out with rclone, copy only.", "command": "rclone copy", "values": {"SOURCE_PATH": "/work/out", "DEST_PATH": "s3:shared/out"}, "switches": []}
+{"request": "make gdrive:photos identical to ./photos with rclone", "command": "rclone sync", "values": {"SOURCE_PATH": "./photos", "DEST_PATH": "gdrive:photos"}, "switches": []}
+{"request": "list the files in s3:acme-raw with rclone", "command": "rclone ls", "values": {"REMOTE_PATH": "s3:acme-raw"}, "switches": []}
+{"request": "Which files would rclone copy from ./out to s3:acme/out? Don't copy yet.", "command": "rclone copy", "values": {"SOURCE_PATH": "./out", "DEST_PATH": "s3:acme/out"}, "switches": ["dry-run"]}
+{"request": "What would rclone delete or copy if I synced ./site to s3:www? Just show it.", "command": "rclone sync", "values": {"SOURCE_PATH": "./site", "DEST_PATH": "s3:www"}, "switches": ["dry-run"]}
+{"request": "download gdrive:invoices/2026 with rclone into /home/ana/invoices", "command": "rclone copy", "values": {"SOURCE_PATH": "gdrive:invoices/2026", "DEST_PATH": "/home/ana/invoices"}, "switches": []}
+{"request": "set up a new rclone remote", "command": null, "values": {}, "switches": []}
+{"request": "rclone from s3:shared/in to /work/in, copy", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:shared/in", "DEST_PATH": "/work/in"}, "switches": []}
+{"request": "Save gdrive:sheet.xlsx on my disk as old/sheet-1.xlsx, by rclone.", "command": "rclone copyto", "values": {"SOURCE_PATH": "gdrive:sheet.xlsx", "DEST_PATH": "old/sheet-1.xlsx"}, "switches": []}
+{"request": "rclone copy ./etl to s3:code/etl and write a log to rclone.log", "command": "rclone copy", "values": {"SOURCE_PATH": "./etl", "DEST_PATH": "s3:code/etl", "LOG_FILE": "rclone.log"}, "switches": []}
+{"request": "preview an rclone sync of b2:backup to /restore", "command": "rclone sync", "values": {"SOURCE_PATH": "b2:backup", "DEST_PATH": "/restore"}, "switches": ["dry-run"]}
+{"request": "show what rclone would move from ./spool to s3:spool", "command": "rclone move", "values": {"SOURCE_PATH": "./spool", "DEST_PATH": "s3:spool"}, "switches": ["dry-run"]}
+{"request": "Update s3:site with the newer files from ./site using rclone, but delete nothing there.", "command": "rclone copy", "values": {"SOURCE_PATH": "./site", "DEST_PATH": "s3:site"}, "switches": ["update"]}
+{"request": "rclone move /tmp/export to sftp:incoming, 2 files at a time", "command": "rclone move", "values": {"SOURCE_PATH": "/tmp/export", "DEST_PATH": "sftp:incoming", "TRANSFERS": "2"}, "switches": []}
+{"request": "Show the last 500 bytes of s3:logs/app.log with rclone.", "command": "rclone cat", "values": {"REMOTE_PATH": "s3:logs/app.log", "TAIL": "500"}, "switches": []}
+{"request": "rclone: save dump.sql as b2:backups/2026-05-01.sql", "command": "rclone copyto", "values": {"SOURCE_PATH": "dump.sql", "DEST_PATH": "b2:backups/2026-05-01.sql"}, "switches": []}
+{"request": "mount s3:lake read-only on /mnt/lake with rclone", "command": "rclone mount", "values": {"REMOTE_PATH": "s3:lake", "PATH_TO_MOUNTPOINT": "/mnt/lake"}, "switches": ["read-only"]}
+{"request": "rclone move *.log from /var/app to s3:applogs", "command": "rclone move", "values": {"SOURCE_PATH": "/var/app", "DEST_PATH": "s3:applogs", "INCLUDE": "*.log"}, "switches": []}
+{"request": "Upload the folder site to s3:www.acme.example with rclone, nothing should be removed there.", "command": "rclone copy", "values": {"SOURCE_PATH": "site", "DEST_PATH": "s3:www.acme.example"}, "switches": []}
+{"request": "Delete the files older than 90d from b2:logs with rclone.", "command": "rclone delete", "values": {"REMOTE_PATH": "b2:logs", "MIN_AGE": "90d"}, "switches": []}
+{"request": "rclone sync /data to s3:lake with 8 transfers and the progress shown", "command": "rclone sync", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:lake", "TRANSFERS": "8"}, "switches": ["progress"]}
+{"request": "rclone tree of s3:lake, 2 levels", "command": "rclone tree", "values": {"REMOTE_PATH": "s3:lake", "LEVEL": "2"}, "switches": []}
+{"request": "compare rclone and aws s3 sync", "command": null, "values": {}, "switches": []}
+{"request": "Put config.prod.yml into s3:conf under the name config.yml, with rclone: s3:conf/config.yml.", "command": "rclone copyto", "values": {"SOURCE_PATH": "config.prod.yml", "DEST_PATH": "s3:conf/config.yml"}, "switches": []}
+{"request": "Restore b2:acme-backup/data to /srv/data with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "b2:acme-backup/data", "DEST_PATH": "/srv/data"}, "switches": []}
+{"request": "First two-way sync of ./work and dropbox:work with rclone: resync.", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "./work", "REMOTE2_PATH2": "dropbox:work"}, "switches": ["resync"]}
+{"request": "the bucket gcs:mirror should hold exactly what is in s3:main, use rclone", "command": "rclone sync", "values": {"SOURCE_PATH": "s3:main", "DEST_PATH": "gcs:mirror"}, "switches": []}
+{"request": "two-way sync gdrive:plans with ./plans in rclone", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "gdrive:plans", "REMOTE2_PATH2": "./plans"}, "switches": []}
+{"request": "delete the one file s3:raw/bad.csv with rclone", "command": "rclone deletefile", "values": {"REMOTE_PATH": "s3:raw/bad.csv"}, "switches": []}
+{"request": "Copy my files to the cloud with the cheapest provider using rclone.", "command": null, "values": {}, "switches": []}
+{"request": "rclone copy, retry 5 times, /data to s3:lake/data", "command": "rclone copy", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "s3:lake/data", "RETRIES": "5"}, "switches": []}
+{"request": "Update the mirror /mnt/mirror from s3:main with rclone, files deleted in the bucket should vanish here too.", "command": "rclone sync", "values": {"SOURCE_PATH": "s3:main", "DEST_PATH": "/mnt/mirror"}, "switches": []}
+{"request": "move s3:lake/old.parquet to the tier GLACIER with rclone", "command": "rclone settier", "values": {"TIER": "GLACIER", "REMOTE_PATH": "s3:lake/old.parquet"}, "switches": []}
+{"request": "rclone sync ./db to s3:db, move what gets deleted or overwritten to s3:db-old", "command": "rclone sync", "values": {"SOURCE_PATH": "./db", "DEST_PATH": "s3:db", "BACKUP_DIR": "s3:db-old"}, "switches": []}
+{"request": "Use rclone to bring s3:acme-raw/2026 down into the folder raw.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:acme-raw/2026", "DEST_PATH": "raw"}, "switches": []}

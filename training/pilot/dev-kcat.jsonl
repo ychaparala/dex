@@ -20,3 +20,13 @@
 {"request": "topics on z1:9092? kcat", "command": "kcat", "values": {"BROKERS": "z1:9092"}, "switches": ["L"]}
 {"request": "show the topic zoo with metadata as objects for jq, kcat, z1:9092", "command": "kcat", "values": {"TOPIC": "zoo", "BROKERS": "z1:9092"}, "switches": ["J", "C"]}
 {"request": "from now on, what arrives in feeding, kcat, z1:9092", "command": "kcat", "values": {"TOPIC": "feeding", "BROKERS": "z1:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "Look into the weather topic with kcat, k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["C"]}
+{"request": "Look up which partitions the weather topic has with kcat, k4:9092, list its metadata.", "command": "kcat", "values": {"BROKERS": "k4:9092", "TOPIC_VALUE": "weather"}, "switches": ["L"]}
+{"request": "Feed the weather topic with kcat, send what I type to k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["P"]}
+{"request": "Fetch weather with kcat from k4:9092 and quit at the last message.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["e", "C"]}
+{"request": "Fetch weather with kcat from k4:9092, 15 messages.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092", "CNT": "15"}, "switches": ["C"]}
+{"request": "Send storm.log to weather with kcat, every line a message, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": "storm.log", "TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["l", "P"]}
+{"request": "Send storm.log to weather with kcat, whole, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": "storm.log", "TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["P"]}
+{"request": "Consume weather and rain in the group radar, kcat, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": ["weather", "rain"], "GROUP_ID": "radar", "BROKERS": "k4:9092"}, "switches": []}
+{"request": "Copy weather to another cluster with kcat and check the count.", "command": null, "values": {}, "switches": []}
+{"request": "Print weather from offset 300 as JSON, kcat, k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092", "OFFSET": "300"}, "switches": ["J", "C"]}

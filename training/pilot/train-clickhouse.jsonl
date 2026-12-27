@@ -1,0 +1,131 @@
+{"request": "Stop the merges of the ClickHouse table hits: system stop merges hits.", "command": "clickhouse client", "values": {"QUERY": "system stop merges hits"}, "switches": []}
+{"request": "exists table hits in clickhouse", "command": "clickhouse client", "values": {"QUERY": "exists table hits"}, "switches": []}
+{"request": "clickhouse-local: json of select * from 'a.csv' limit 2, format JSON", "command": "clickhouse local", "values": {"QUERY": "select * from 'a.csv' limit 2", "FORMAT": "JSON"}, "switches": []}
+{"request": "Count the rows of the ClickHouse table events.", "command": "clickhouse client", "values": {"QUERY": "select count(*) from events"}, "switches": []}
+{"request": "Print users.csv as JSONEachRow with clickhouse local.", "command": "clickhouse local", "values": {"QUERY": "select * from 'users.csv'", "FORMAT": "JSONEachRow"}, "switches": []}
+{"request": "Connect to the ClickHouse server ch.prod as the user etl and ask me for the password.", "command": "clickhouse client", "values": {"USER_VALUE": "etl", "HOST_VALUE": "ch.prod"}, "switches": ["ask-password"]}
+{"request": "Copy the table hits from ClickHouse to Postgres.", "command": null, "values": {}, "switches": []}
+{"request": "Explain 'select * from hits' in ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "explain select * from hits"}, "switches": []}
+{"request": "Pipe data.csv into the ClickHouse table events.", "command": null, "values": {}, "switches": []}
+{"request": "rows in clickhouse events where status = 'error'", "command": "clickhouse client", "values": {"QUERY": "select * from events where status = 'error'"}, "switches": []}
+{"request": "Connect to ClickHouse with the saved connection prod.", "command": "clickhouse client", "values": {"CONNECTION": "prod"}, "switches": []}
+{"request": "drop the column note from the clickhouse table users", "command": "clickhouse client", "values": {"QUERY": "alter table users drop column note"}, "switches": []}
+{"request": "clickhouse version of the client", "command": "clickhouse client", "values": {}, "switches": ["version"]}
+{"request": "Connect to ClickHouse at ch3 on port 9001.", "command": "clickhouse client", "values": {"HOST_VALUE": "ch3", "PORT": "9001"}, "switches": []}
+{"request": "system flush logs in clickhouse", "command": "clickhouse client", "values": {"QUERY": "system flush logs"}, "switches": []}
+{"request": "Reload the ClickHouse dictionaries: system reload dictionaries.", "command": "clickhouse client", "values": {"QUERY": "system reload dictionaries"}, "switches": []}
+{"request": "clickhouse, indexes of the table hits: show indexes from hits", "command": "clickhouse client", "values": {"QUERY": "show indexes from hits"}, "switches": []}
+{"request": "Log in to ClickHouse as reader, database sales, on ch2.", "command": "clickhouse client", "values": {"DATABASE": "sales", "USER_VALUE": "reader", "HOST_VALUE": "ch2"}, "switches": []}
+{"request": "clickhouse create table t (id UInt64) engine = Memory", "command": "clickhouse client", "values": {"QUERY": "create table t (id UInt64) engine = Memory"}, "switches": []}
+{"request": "Get 'select id, name from users' from ClickHouse in the format CSVWithNames.", "command": "clickhouse client", "values": {"QUERY": "select id, name from users", "FORMAT": "CSVWithNames"}, "switches": []}
+{"request": "size of the clickhouse tables: select table, sum(bytes) from system.parts group by table", "command": "clickhouse client", "values": {"QUERY": "select table, sum(bytes) from system.parts group by table"}, "switches": []}
+{"request": "start the merges again on the clickhouse table hits: system start merges hits", "command": "clickhouse client", "values": {"QUERY": "system start merges hits"}, "switches": []}
+{"request": "the events table in clickhouse, rows where user_id = 42", "command": "clickhouse client", "values": {"QUERY": "select * from events where user_id = 42"}, "switches": []}
+{"request": "Count the orders per country in orders.parquet with clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select country, count(*) from 'orders.parquet' group by country"}, "switches": []}
+{"request": "clickhouse local: join a.csv and b.csv using (id)", "command": "clickhouse local", "values": {"QUERY": "select * from 'a.csv' join 'b.csv' using (id)"}, "switches": []}
+{"request": "Newest 100 rows by created_at from the ClickHouse table orders, created_at desc.", "command": "clickhouse client", "values": {"QUERY": "select * from orders order by created_at desc limit 100"}, "switches": []}
+{"request": "Insert 1 into the ClickHouse table t: insert into t values (1).", "command": "clickhouse client", "values": {"QUERY": "insert into t values (1)"}, "switches": []}
+{"request": "clickhouse: optimize table events", "command": "clickhouse client", "values": {"QUERY": "optimize table events"}, "switches": []}
+{"request": "output of 'select 1' in clickhouse as TabSeparated", "command": "clickhouse client", "values": {"QUERY": "select 1", "FORMAT": "TabSeparated"}, "switches": []}
+{"request": "clickhouse: dump the table users to users.csv", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse local select 1 + 1", "command": "clickhouse local", "values": {"QUERY": "select 1 + 1"}, "switches": []}
+{"request": "Create the ClickHouse database metrics.", "command": "clickhouse client", "values": {"QUERY": "create database metrics"}, "switches": []}
+{"request": "The production ClickHouse is ch.prod; list its databases.", "command": "clickhouse client", "values": {"QUERY": "show databases", "HOST_VALUE": "ch.prod"}, "switches": []}
+{"request": "First 10 rows of the ClickHouse table users, please.", "command": "clickhouse client", "values": {"QUERY": "select * from users limit 10"}, "switches": []}
+{"request": "Show the ClickHouse merges: select * from system.merges.", "command": "clickhouse client", "values": {"QUERY": "select * from system.merges"}, "switches": []}
+{"request": "Show the progress while ClickHouse runs 'select sum(x) from big'.", "command": "clickhouse client", "values": {"QUERY": "select sum(x) from big"}, "switches": ["progress"]}
+{"request": "drop the clickhouse table tmp_hits", "command": "clickhouse client", "values": {"QUERY": "drop table tmp_hits"}, "switches": []}
+{"request": "Drop the ClickHouse dictionary geo.", "command": "clickhouse client", "values": {"QUERY": "drop dictionary geo"}, "switches": []}
+{"request": "use the clickhouse config /etc/ch/client.xml", "command": "clickhouse client", "values": {"CONFIG_FILE": "/etc/ch/client.xml"}, "switches": []}
+{"request": "clickhouse local over access.log.csv: count by status, group by status", "command": "clickhouse local", "values": {"QUERY": "select status, count(*) from 'access.log.csv' group by status"}, "switches": []}
+{"request": "Truncate the ClickHouse table tmp on ch2.", "command": "clickhouse client", "values": {"QUERY": "truncate table tmp", "HOST_VALUE": "ch2"}, "switches": []}
+{"request": "how long does select count() from hits take in clickhouse? show the time", "command": "clickhouse client", "values": {"QUERY": "select count() from hits"}, "switches": ["time"]}
+{"request": "drop view v_daily in clickhouse", "command": "clickhouse client", "values": {"QUERY": "drop view v_daily"}, "switches": []}
+{"request": "Sum the amount of the ClickHouse table payments.", "command": "clickhouse client", "values": {"QUERY": "select sum(amount) from payments"}, "switches": []}
+{"request": "Open ClickHouse on localhost with the port 19000.", "command": "clickhouse client", "values": {"HOST_VALUE": "localhost", "PORT": "19000"}, "switches": []}
+{"request": "Run etl.sql in the ClickHouse database stage.", "command": "clickhouse client", "values": {"QUERIES_FILE": "etl.sql", "DATABASE": "stage"}, "switches": []}
+{"request": "kill the clickhouse query abc-1: kill query where query_id = 'abc-1'", "command": "clickhouse client", "values": {"QUERY": "kill query where query_id = 'abc-1'"}, "switches": []}
+{"request": "clickhouse local on hits.tsv: rows where status = 500", "command": "clickhouse local", "values": {"QUERY": "select * from 'hits.tsv' where status = 500"}, "switches": []}
+{"request": "Rename the ClickHouse table a to b: rename table a to b.", "command": "clickhouse client", "values": {"QUERY": "rename table a to b"}, "switches": []}
+{"request": "Show the ClickHouse users table without the server's warnings.", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse tables in the database logs", "command": "clickhouse client", "values": {"QUERY": "show tables", "DATABASE": "logs"}, "switches": []}
+{"request": "clickhouse shell in the database sales", "command": "clickhouse client", "values": {"DATABASE": "sales"}, "switches": []}
+{"request": "clickhouse: select * from trips limit 5 as JSONEachRow", "command": "clickhouse client", "values": {"QUERY": "select * from trips limit 5", "FORMAT": "JSONEachRow"}, "switches": []}
+{"request": "one clickhouse row per screen: select * from users limit 1, vertical", "command": "clickhouse client", "values": {"QUERY": "select * from users limit 1"}, "switches": ["vertical"]}
+{"request": "Show the last 20 rows of the ClickHouse table logs ordered by ts: select * from logs order by ts desc limit 20.", "command": "clickhouse client", "values": {"QUERY": "select * from logs order by ts desc limit 20"}, "switches": []}
+{"request": "clickhouse client on ch1 port 9440 with tls", "command": "clickhouse client", "values": {"HOST_VALUE": "ch1", "PORT": "9440"}, "switches": ["secure"]}
+{"request": "Which cities are in stores.csv? Distinct city, with clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select distinct city from 'stores.csv'"}, "switches": []}
+{"request": "what grants do I have in clickhouse? show grants", "command": "clickhouse client", "values": {"QUERY": "show grants"}, "switches": []}
+{"request": "Show the tables of system in ClickHouse: show tables from system.", "command": "clickhouse client", "values": {"QUERY": "show tables from system"}, "switches": []}
+{"request": "Read deals.parquet with clickhouse-local and show 5 rows as Markdown.", "command": "clickhouse local", "values": {"QUERY": "select * from 'deals.parquet' limit 5", "FORMAT": "Markdown"}, "switches": []}
+{"request": "Delete the ClickHouse user bob.", "command": "clickhouse client", "values": {"QUERY": "drop user bob"}, "switches": []}
+{"request": "run report.sql with clickhouse-local", "command": "clickhouse local", "values": {"QUERIES_FILE": "report.sql"}, "switches": []}
+{"request": "clickhouse: count events by type, group by type", "command": "clickhouse client", "values": {"QUERY": "select type, count(*) from events group by type"}, "switches": []}
+{"request": "The staging ClickHouse, ch.stage, runs schema.sql please.", "command": "clickhouse client", "values": {"QUERIES_FILE": "schema.sql", "HOST_VALUE": "ch.stage"}, "switches": []}
+{"request": "clickhouse local: all rows of a.parquet as CSV", "command": "clickhouse local", "values": {"QUERY": "select * from 'a.parquet'", "FORMAT": "CSV"}, "switches": []}
+{"request": "Empty the ClickHouse table staging_orders.", "command": "clickhouse client", "values": {"QUERY": "truncate table staging_orders"}, "switches": []}
+{"request": "How many events with status = 'error' does ClickHouse have?", "command": "clickhouse client", "values": {"QUERY": "select count(*) from events where status = 'error'"}, "switches": []}
+{"request": "clickhouse or duckdb, which is faster", "command": null, "values": {}, "switches": []}
+{"request": "backup clickhouse every night", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse, memory use of select * from big limit 100", "command": "clickhouse client", "values": {"QUERY": "select * from big limit 100"}, "switches": ["memory-usage"]}
+{"request": "start the clickhouse server", "command": null, "values": {}, "switches": []}
+{"request": "run 'select count() from hits' in clickhouse", "command": "clickhouse client", "values": {"QUERY": "select count() from hits"}, "switches": []}
+{"request": "show the clickhouse tables", "command": "clickhouse client", "values": {"QUERY": "show tables"}, "switches": []}
+{"request": "Run cleanup.sql in ClickHouse and print each query before it runs.", "command": "clickhouse client", "values": {"QUERIES_FILE": "cleanup.sql"}, "switches": ["echo"]}
+{"request": "clickhouse local, sum of amount in orders.csv", "command": "clickhouse local", "values": {"QUERY": "select sum(amount) from 'orders.csv'"}, "switches": []}
+{"request": "Unique ids in ids.csv with clickhouse-local: uniq(id).", "command": "clickhouse local", "values": {"QUERY": "select uniq(id) from 'ids.csv'"}, "switches": []}
+{"request": "clickhouse, execute migrations/004.sql on ch.prod", "command": "clickhouse client", "values": {"QUERIES_FILE": "migrations/004.sql", "HOST_VALUE": "ch.prod"}, "switches": []}
+{"request": "distinct country values in the clickhouse table users", "command": "clickhouse client", "values": {"QUERY": "select distinct country from users"}, "switches": []}
+{"request": "Open an interactive clickhouse-local session.", "command": "clickhouse local", "values": {}, "switches": []}
+{"request": "How many lines with level = 'ERROR' has app.jsonl? Ask clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select count(*) from 'app.jsonl' where level = 'ERROR'"}, "switches": []}
+{"request": "Every *.csv file here together: count the rows with clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select count(*) from '*.csv'"}, "switches": []}
+{"request": "clickhouse local, time for count over big.parquet", "command": "clickhouse local", "values": {"QUERY": "select count(*) from 'big.parquet'"}, "switches": ["time"]}
+{"request": "connect to clickhouse", "command": "clickhouse client", "values": {}, "switches": []}
+{"request": "clickhouse events of the last day", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse with my ssh key ~/.ssh/ch_key as the user ana", "command": "clickhouse client", "values": {"USER_VALUE": "ana", "SSH_KEY_FILE": "~/.ssh/ch_key"}, "switches": []}
+{"request": "Which ClickHouse tables have more than a million rows?", "command": null, "values": {}, "switches": []}
+{"request": "attach the clickhouse table old_hits again: attach table old_hits", "command": "clickhouse client", "values": {"QUERY": "attach table old_hits"}, "switches": []}
+{"request": "clickhouse local, rows of users.csv where email = ''", "command": "clickhouse local", "values": {"QUERY": "select * from 'users.csv' where email = ''"}, "switches": []}
+{"request": "clickhouse multi-line prompt", "command": "clickhouse client", "values": {}, "switches": ["multiline"]}
+{"request": "Run select 1 on ClickHouse at ch.cloud over TLS as the user default.", "command": "clickhouse client", "values": {"QUERY": "select 1", "USER_VALUE": "default", "HOST_VALUE": "ch.cloud"}, "switches": ["secure"]}
+{"request": "optimize table hits final in clickhouse", "command": "clickhouse client", "values": {"QUERY": "optimize table hits final"}, "switches": []}
+{"request": "Drop the ClickHouse table old_events in the database logs.", "command": "clickhouse client", "values": {"QUERY": "drop table old_events", "DATABASE": "logs"}, "switches": []}
+{"request": "clickhouse query with the id q-77: select 1", "command": "clickhouse client", "values": {"QUERY": "select 1", "QUERY_ID": "q-77"}, "switches": []}
+{"request": "Highest amount per country in the ClickHouse table orders: select country, max(amount) from orders group by country.", "command": "clickhouse client", "values": {"QUERY": "select country, max(amount) from orders group by country"}, "switches": []}
+{"request": "Describe the ClickHouse table orders.", "command": "clickhouse client", "values": {"QUERY": "describe orders"}, "switches": []}
+{"request": "Max and min of price in the ClickHouse table trips: max(price), min(price).", "command": "clickhouse client", "values": {"QUERY": "select max(price), min(price) from trips"}, "switches": []}
+{"request": "delete the clickhouse database scratch", "command": "clickhouse client", "values": {"QUERY": "drop database scratch"}, "switches": []}
+{"request": "Make this ClickHouse query faster.", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse local: union of jan.csv and feb.csv, union all", "command": "clickhouse local", "values": {"QUERY": "select * from 'jan.csv' union all select * from 'feb.csv'"}, "switches": []}
+{"request": "The hits table in ClickHouse, how many rows are in it?", "command": "clickhouse client", "values": {"QUERY": "select count(*) from hits"}, "switches": []}
+{"request": "Show the smallest and largest ts in clicks.parquet by clickhouse-local: min(ts), max(ts).", "command": "clickhouse local", "values": {"QUERY": "select min(ts), max(ts) from 'clicks.parquet'"}, "switches": []}
+{"request": "Average fare in trips.parquet, with clickhouse-local: select avg(fare).", "command": "clickhouse local", "values": {"QUERY": "select avg(fare) from 'trips.parquet'"}, "switches": []}
+{"request": "clickhouse: avg price from trips", "command": "clickhouse client", "values": {"QUERY": "select avg(price) from trips"}, "switches": []}
+{"request": "Show the databases on the ClickHouse server ch1.", "command": "clickhouse client", "values": {"QUERY": "show databases", "HOST_VALUE": "ch1"}, "switches": []}
+{"request": "Use clickhouse-local to show 10 rows of events.parquet.", "command": "clickhouse local", "values": {"QUERY": "select * from 'events.parquet' limit 10"}, "switches": []}
+{"request": "Which columns has logs.jsonl? Describe it with clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "describe 'logs.jsonl'"}, "switches": []}
+{"request": "schema of trips.parquet by clickhouse local", "command": "clickhouse local", "values": {"QUERY": "describe 'trips.parquet'"}, "switches": []}
+{"request": "Sort scores.csv by points desc with clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select * from 'scores.csv' order by points desc"}, "switches": []}
+{"request": "clickhouse on ch.prod, database sales: count the orders", "command": "clickhouse client", "values": {"QUERY": "select count(*) from orders", "DATABASE": "sales", "HOST_VALUE": "ch.prod"}, "switches": []}
+{"request": "Run daily.sql on the ClickHouse host ch1 as the user report.", "command": "clickhouse client", "values": {"QUERIES_FILE": "daily.sql", "USER_VALUE": "report", "HOST_VALUE": "ch1"}, "switches": []}
+{"request": "detach the clickhouse table old_hits: detach table old_hits", "command": "clickhouse client", "values": {"QUERY": "detach table old_hits"}, "switches": []}
+{"request": "Check the ClickHouse table hits: check table hits.", "command": "clickhouse client", "values": {"QUERY": "check table hits"}, "switches": []}
+{"request": "clickhouse client: show tables, then count each one", "command": null, "values": {}, "switches": []}
+{"request": "Only 1 row of big.parquet, vertical, clickhouse-local.", "command": "clickhouse local", "values": {"QUERY": "select * from 'big.parquet' limit 1"}, "switches": ["vertical"]}
+{"request": "clickhouse replication queue, select * from system.replication_queue limit 50", "command": "clickhouse client", "values": {"QUERY": "select * from system.replication_queue limit 50"}, "switches": []}
+{"request": "Show 3 rows of the events table in ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "select * from events limit 3"}, "switches": []}
+{"request": "clickhouse sql script load.sql, go on after errors", "command": "clickhouse client", "values": {"QUERIES_FILE": "load.sql"}, "switches": ["ignore-error"]}
+{"request": "clickhouse disks: select * from system.disks", "command": "clickhouse client", "values": {"QUERY": "select * from system.disks"}, "switches": []}
+{"request": "which processes run in clickhouse: show processlist", "command": "clickhouse client", "values": {"QUERY": "show processlist"}, "switches": []}
+{"request": "Delete a table in ClickHouse.", "command": null, "values": {}, "switches": []}
+{"request": "Grant select on db.* to bob in ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "grant select on db.* to bob"}, "switches": []}
+{"request": "drop partition '2024-01' of clickhouse table events: alter table events drop partition '2024-01'", "command": "clickhouse client", "values": {"QUERY": "alter table events drop partition '2024-01'"}, "switches": []}
+{"request": "Convert sales.csv to Parquet with clickhouse-local: select * from 'sales.csv' into outfile 'sales.parquet'.", "command": "clickhouse local", "values": {"QUERY": "select * from 'sales.csv' into outfile 'sales.parquet'"}, "switches": []}
+{"request": "show create table hits in clickhouse", "command": "clickhouse client", "values": {"QUERY": "show create table hits"}, "switches": []}
+{"request": "Which users does ClickHouse know? show users", "command": "clickhouse client", "values": {"QUERY": "show users"}, "switches": []}
+{"request": "Install ClickHouse.", "command": null, "values": {}, "switches": []}
+{"request": "Open a ClickHouse prompt on ch1.acme.example.", "command": "clickhouse client", "values": {"HOST_VALUE": "ch1.acme.example"}, "switches": []}
+{"request": "query sales.csv with clickhouse local: how many rows", "command": "clickhouse local", "values": {"QUERY": "select count(*) from 'sales.csv'"}, "switches": []}
+{"request": "make a copy named hits_2 of the structure of the clickhouse table hits: create table hits_2 as hits", "command": "clickhouse client", "values": {"QUERY": "create table hits_2 as hits"}, "switches": []}
+{"request": "Run a query in ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "<query>"}, "switches": []}
+{"request": "Run 'select version()' on ClickHouse ch2 as the user admin.", "command": "clickhouse client", "values": {"QUERY": "select version()", "USER_VALUE": "admin", "HOST_VALUE": "ch2"}, "switches": []}

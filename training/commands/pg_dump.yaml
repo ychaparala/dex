@@ -1,0 +1,36 @@
+binaries: [pg_dump, pg_restore, pg_dumpall]
+options:
+  FILE: {type: path}
+commands:
+  pg_dump:
+    purpose: Save a PostgreSQL database to a file
+    apart: [[DBNAME, DBNAME_VALUE]]
+    options:
+      DBNAME: {help: Database to save}
+      FORMAT: {type: choice, choices: [plain, custom, directory, tar]}
+      COMPRESS: {help: "Compression, such as 9, gzip:9, lz4, zstd or none"}
+      TABLE: {repeats: true, help: "Save only this table; a pattern such as sales.* works too"}
+      SCHEMA: {repeats: true}
+      EXCLUDE_TABLE: {repeats: true}
+      EXCLUDE_SCHEMA: {repeats: true}
+      EXCLUDE_TABLE_DATA: {repeats: true, help: Save the table but not its rows}
+      EXTENSION: {repeats: true}
+      SECTION: {repeats: true, type: choice, choices: [pre-data, data, post-data]}
+      ROWS_PER_INSERT: {type: int}
+  pg_dumpall:
+    purpose: Save every database of a PostgreSQL server to an SQL file
+    options: {ROWS_PER_INSERT: {type: int}, EXCLUDE_DATABASE: {repeats: true}}
+  pg_restore:
+    purpose: Load a PostgreSQL database from a file that pg_dump made
+    apart: [[data-only, schema-only], [DBNAME, FILE_VALUE]]
+    options:
+      FILE: {help: The dump}
+      FILE_VALUE: {type: path}
+      FORMAT: {type: choice, choices: [custom, directory, tar]}
+      TABLE: {repeats: true}
+      SCHEMA: {repeats: true}
+      EXCLUDE_SCHEMA: {repeats: true}
+      INDEX: {repeats: true}
+      FUNCTION: {repeats: true}
+      TRIGGER: {repeats: true}
+      SECTION: {repeats: true, type: choice, choices: [pre-data, data, post-data]}

@@ -1,0 +1,9 @@
+{"request": "Pause the geo-tagger transform, Redpanda.", "command": "rpk transform pause", "values": {"NAME": "geo-tagger"}, "switches": []}
+{"request": "Let the Redpanda transform geo-tagger carry on and resume its work.", "command": "rpk transform resume", "values": {"NAME": "geo-tagger"}, "switches": []}
+{"request": "Switch rpk over to the harbour profile.", "command": "rpk profile use", "values": {"NAME": "harbour"}, "switches": []}
+{"request": "How many partitions does the default topic have? Describe it with rpk.", "command": "rpk topic describe", "values": {"TOPIC": "default"}, "switches": []}
+{"request": "What is retention_bytes set to on our Redpanda cluster?", "command": "rpk cluster config get", "values": {"KEY": "retention_bytes"}, "switches": []}
+{"request": "Let the latest group in Redpanda read everything again from the start.", "command": "rpk group seek", "values": {"GROUP": "latest", "TO": "start"}, "switches": []}
+{"request": "Please print the newest 5 messages of temperature from Redpanda.", "command": "rpk topic consume", "values": {"TOPIC": "temperature", "NUM": "5", "OFFSET": "-5"}, "switches": []}
+{"request": "What would Redpanda say to cleanup.policy=compact on the topic seats? Dry run only.", "command": "rpk topic alter-config", "values": {"TOPIC": "seats", "SET": "cleanup.policy=compact"}, "switches": ["dry"]}
+{"request": "Give the topic seats the setting cleanup.policy=compact in Redpanda.", "command": "rpk topic alter-config", "values": {"TOPIC": "seats", "SET": "cleanup.policy=compact"}, "switches": []}

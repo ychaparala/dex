@@ -1,0 +1,18 @@
+binaries: [prefect]
+commands:
+  prefect deployment schedule create: {options: {replace: {destructive: true}}}
+  prefect variable unset: {destructive: true}
+  prefect server database downgrade: {destructive: true}
+  prefect cloud webhook rotate: {destructive: true}
+  prefect config unset: {destructive: false}
+  prefect cloud logout: {destructive: false}
+  prefect work-pool create: {destructive: false}
+  prefect variable set: {destructive: false}
+  prefect config view:
+    apart: [[show-defaults, hide-defaults], [show-sources, hide-sources], [show-secrets, hide-secrets]]
+  prefect server start: {apart: [[analytics-on, analytics-off]]}
+  prefect deploy: # its help hides the argument
+    usage: "[FLOW] [OPTIONS]"
+    options:
+      FLOW: {type: text, needed: false, help: "The flow to deploy, as FILE:FUNCTION"}
+      SLA: {destructive: false}
