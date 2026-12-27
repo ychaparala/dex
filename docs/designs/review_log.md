@@ -14,7 +14,7 @@ First review, 2026-12-27, by a reviewer with fresh context. Verdict: not yet. De
 | The check for unreadable characters is lost | Fixed: moves into `check_values` |
 | The deletion list is wrong | Fixed: names what stays and goes |
 | The table fields are misdescribed, and the wheel needs the tables in git | Fixed: an allowed list with a test |
-| Two checks left undecided | Partly: a rule is set, the measurement decides before approval |
+| Two checks left undecided | Fixed: measured. Blanking invented values goes in, repairing value names does not |
 | Release test: harm undefined, one judge, no overlap check | Fixed |
 | A separate slice of unclear requests | Declined: each tool's 30 already include unclear and impossible ones |
 | More release rules change than the note says | Fixed: names both parts |
