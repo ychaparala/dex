@@ -10,8 +10,8 @@ use every day. A tiny fine-tuned model ships with dex and runs on your machine: 
 to set up.
 
 ```console
-$ dex read the first 5 messages of the orders topic
-TOPIC=orders NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"
+$ dex show the first 20 rows of sales.parquet
+FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
 ```
 
 The values you're likely to change come first, so you edit them and press Enter. Values dex can't know stay as
@@ -46,10 +46,10 @@ ln -s "$PWD/shell/zsh" "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/dex"   # 
 Now make a first request, with a Parquet file of your own in place of `sales.parquet`:
 
 ```sh
-dex show the first 20 rows of sales.parquet with duckdb
+dex show the first 20 rows of sales.parquet
 ```
 
-The command lands on your next prompt. Change the query and press Enter to run it, or press Ctrl-C to drop it.
+The command lands on your next prompt. Change `FILE` or `LIMIT` and press Enter to run it, or press Ctrl-C to drop it.
 The first request is slower than the next ones, because it loads the model.
 
 Without the zsh integration, in bash for example, dex prints the command and you copy it.
@@ -107,8 +107,8 @@ If the command needs a CLI you don't have, dex suggests an install command for y
 command as is:
 
 ```console
-$ dex show the first 20 rows of sales.parquet with duckdb
-COMMAND="select * from 'sales.parquet' limit 20" && duckdb -c "$COMMAND"
+$ dex show the first 20 rows of sales.parquet
+FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
 dex: duckdb not found, install with: brew install duckdb
 ```
 
@@ -116,7 +116,7 @@ With the zsh integration, when the install needs no sudo (uv, pipx or Homebrew),
 it. On y it runs that install, then the command lands on your prompt. Enter, n or Ctrl-C skips it:
 
 ```console
-$ dex show the first 20 rows of sales.parquet with duckdb
+$ dex show the first 20 rows of sales.parquet
 dex: duckdb isn't installed. Install it with: brew install duckdb (Homebrew may update other packages)? [y/N]
 ```
 

@@ -93,6 +93,16 @@ NUMBERS = [
 ORDINALS = {"first": "1", "second": "2", "third": "3", "fourth": "4", "fifth": "5"}
 CLIENT = re.compile(r"^\s*(?:[\\.]\w+|pragma\b)", re.I)  # a database client's own command
 
+# A query's quoted parts and comments, which are read whole, and the number after a final limit.
+PIECES = re.compile(
+    r"""'((?:[^']|'')*)'|"[^"]*"|`[^`]*`|--.*|/\*.*?\*/|\blimit\s+(\d+)(?=\s*;?\s*$)""", re.I
+)
+FILE = re.compile(  # a URL, a bucket path, or a data or database file, but no pattern like '%.csv'
+    r"[a-z][a-z0-9+.-]*://\S+|[^%]*[^%/]\.(?:[ctp]sv|txt|(?:nd|geo)?json|jsonl|parquet|pq|arrow|feather"
+    r"|avro|orc|xlsx?|db3?|duckdb|ddb|sqlite3?)(?:\.(?:gz|zst|bz2|xz|lz4|snappy))?",
+    re.I,
+)
+
 
 class TableError(Exception):
     """A shipped table is missing or unreadable."""
@@ -286,6 +296,53 @@ def ground(
     return out
 
 
+def split_query(query: str) -> tuple[dict[str, str], str]:
+    """Take the file names and the final limit out of a query: their variables, and the rest.
+
+    The rest is written for the inside of double quotes, so that bash and zsh make the same query of
+    it. There are no variables if nothing can be taken out.
+    """
+    names: dict[str, str] = {}  # value -> variable
+    rest, end = "", 0
+    for piece in PIECES.finditer(query):
+        file, limit = piece.groups()
+        if not limit and not (file and FILE.fullmatch(file)):
+            continue
+        value = limit or file
+        if "'" in value or value[0] in "~=":  # the shell expands these two after NAME=
+            return {}, ""
+        number = f"_{len(names) + 1}" if names else ""
+        name = names.setdefault(value, "LIMIT" if limit else f"FILE{number}")
+        start, after = piece.span(2 if limit else 1)
+        rest += f"{_inside(query[end:start])}${name}"
+        end = after
+    return {name: value for value, name in names.items()}, rest + _inside(query[end:])
+
+
+def _inside(text: str) -> str:
+    """Write text for the inside of double quotes, in bash and zsh, at a prompt or in a script."""
+    text = re.sub(r'(["\\$`])', r"\\\1", text)
+    # Before a space or = it is only a character. Elsewhere it recalls an older command, and a
+    # backslash would stay in the text, so it goes into single quotes.
+    return re.sub(r"!(?![ =])", """"'!'\"""", text)
+
+
+def values_first(line: Line) -> Line:
+    """Give the likely-to-change values within a query their own variables (rule 3)."""
+    values, body = line.values, line.body
+    for name, query in line.values.items():
+        if not (QUERY.fullmatch(re.sub(r"_\d+$", "", name)) and STATEMENT.match(query)):
+            continue
+        taken, rest = split_query(query)
+        if taken and not taken.keys() & values.keys():
+            before = values
+            values = {}
+            for other, value in before.items():
+                values |= taken if other == name else {other: value}
+            body = body.replace(f'"${name}"', f'"{rest}"')
+    return Line(values, body, line.destructive)
+
+
 def answer_line(text: str, request: str) -> tuple[str, Line] | None:
     """Return the command an answer names and its line, from the shipped tables; None for ``?``.
 
@@ -298,4 +355,4 @@ def answer_line(text: str, request: str) -> tuple[str, Line] | None:
         return None
     table, command, values, switches = answer
     values = ground(values, parts_of(table, command), request)
-    return command, build_line(table, command, values, switches)
+    return command, values_first(build_line(table, command, values, switches))

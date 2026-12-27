@@ -4,7 +4,7 @@
 # or, with oh-my-zsh, use the plugin in shell/zsh of the dex repo.
 #
 # Two ways to use it:
-#   dex first 10 rows of sales.parquet   the command lands on your next prompt
+#   dex list my s3 buckets               the command lands on your next prompt
 #   type a request, then press Ctrl-X Ctrl-D: the request is replaced by the command
 #
 # Setting (before this file loads):  DEX_KEY=''  no key binding;  DEX_KEY='^[^M'  Alt-Enter

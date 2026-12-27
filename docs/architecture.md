@@ -42,6 +42,9 @@ dex       TOPIC=orders NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"
   invisible characters and those that turn text around. `render.py` quotes the values.
 - A value with a word that the request doesn't have becomes a `<placeholder>`, because the model made it up. `table.py`
   lists the few words that a request can say in another way, and SQL's own words.
+- A query is one value for the model. `values_first` takes quoted file names, URLs and bucket paths out of it as `FILE`,
+  `FILE_2` and so on, and the number after a final `limit` as `LIMIT`. The shell puts the same query together again: a
+  test compares both forms in bash and zsh.
 - A model for dex-cli 0.2.0 in `DEX_MODEL` wrote whole command lines. dex recognizes such an answer by its `&&`, `|`,
   leading `NAME=` or dashes, and says which version that model needs.
 

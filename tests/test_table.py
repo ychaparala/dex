@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
+import shutil
+import subprocess
 import zlib
 from pathlib import Path
 from typing import Any
@@ -11,7 +14,7 @@ from typing import Any
 import pytest
 import ship_tables
 
-from dex import parse, table
+from dex import parse, safety, table
 
 TOPIC: dict[str, Any] = {
     "kind": "positional",
@@ -173,3 +176,164 @@ def test_shipping_tables_drops_everything_else(
     monkeypatch.setattr("sys.argv", ["ship_tables.py", str(tmp_path / "none")])
     with pytest.raises(SystemExit, match="usage"):
         ship_tables.main()
+
+
+PILOT = Path(ship_tables.__file__).parent / "pilot"
+SHELLS = [shell for shell in ("bash", "zsh") if shutil.which(shell)]
+DOLLAR_LIMIT = "select '$1', `a`, \"b\\c\" from t where a !~ 'x!y' and b != 1 limit 3;"
+
+
+def expanded(shell: str, lines: list[str]) -> list[str]:
+    """What a shell passes to each line's program, with printf put in the program's place.
+
+    The shell is interactive, because only then does it act on ``!``. It has no PATH, so it can't
+    start any program.
+    """
+    show = "show() { printf '[%s]' \"$@\"; printf '\\n'; }"
+    shown = [f"({line.replace(' && box ', ' && show ', 1)})" for line in lines]
+    flags = ["--norc", "--noprofile"] if shell == "bash" else ["-f", "-o", "no_zle"]
+    done = subprocess.run(
+        [str(shutil.which(shell)), *flags, "-i"],
+        input="\n".join([show, "echo earlier", *shown, ""]),
+        capture_output=True,
+        text=True,
+        timeout=100,
+        check=False,
+        env={"PATH": "/nowhere", "HOME": "/nowhere", "LC_ALL": "C.UTF-8"},
+    )
+    found = re.findall(r"\[--SQL=.*\]$", done.stdout, re.M)
+    assert len(found) == len(lines), done.stderr[-2000:]
+    return found
+
+
+def sql_line(query: str, **others: str) -> table.Line:
+    """A line as build_line writes it for a command that takes a query."""
+    values = {**others, "SQL": query}
+    return table.Line(values, " ".join(["box", *(f'--{n}="${n}"' for n in values)]), False)
+
+
+@pytest.mark.parametrize(
+    ("query", "line"),
+    [
+        (
+            "select * from 'sales.parquet' limit 20",
+            "FILE=sales.parquet LIMIT=20 && box --SQL=\"select * from '$FILE' limit $LIMIT\"",
+        ),
+        (
+            "copy (select * from 'a.csv') to 's3://b/<day>/c' (format parquet)",
+            "FILE=a.csv FILE_2='s3://b/<day>/c' && "
+            "box --SQL=\"copy (select * from '$FILE') to '$FILE_2' (format parquet)\"",
+        ),
+        (
+            "select * from 'my a.csv' x join 'my a.csv' y using (id)",
+            "FILE='my a.csv' && box --SQL=\"select * from '$FILE' x join '$FILE' y using (id)\"",
+        ),
+        (
+            DOLLAR_LIMIT,
+            'LIMIT=3 && box --SQL="select \'\\$1\', \\`a\\`, \\"b\\\\c\\" from t where a '
+            """\"'!'\"~ 'x\"'!'\"y' and b != 1 limit $LIMIT;\"""",
+        ),
+    ],
+)
+def test_files_and_the_final_limit_of_a_query_come_first(query: str, line: str) -> None:
+    assert table.values_first(sql_line(query)).text == line
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "select id from users where total > 5",  # nothing to take out
+        "select * from t where name like '%.csv' or tag = 'v1.0' or mail = 'a@example.com'",
+        "select * from t limit <n>",
+        "select * from t limit 5 offset 10",
+        "select * from (select * from t limit 5) x",
+        "select 1 -- from 'a.csv' limit 5",
+        """select "x 'a.csv' limit 5""" + '"',
+        "select * from 'it''s.csv' limit 5",  # a single quote in the value
+        "select * from '~/a.csv' limit 5",  # FILE=~/a.csv would expand
+        "the 'a.csv' file limit 5",  # not a query
+    ],
+)
+def test_a_query_that_stays_whole(query: str) -> None:
+    line = sql_line(query)
+    assert table.values_first(line).text == line.text
+
+
+def test_a_name_that_is_taken_leaves_the_query_whole() -> None:
+    line = sql_line("select * from 'a.csv' limit 5", LIMIT="9")
+    assert table.values_first(line).text == line.text
+    two = sql_line("select * from 'a.csv'", SQL_2="select * from 'b.csv'")
+    assert table.values_first(two).values == {"FILE": "b.csv", "SQL": "select * from 'a.csv'"}
+
+
+def test_only_a_part_that_holds_a_query_is_split() -> None:
+    line = table.Line({"NOTE": "select * from 'a.csv'"}, 'box "$NOTE"', False)
+    assert table.values_first(line).text == line.text
+
+
+def training_queries() -> list[str]:
+    """Every query in the training rows, and some that are hard to quote."""
+    rows = [
+        json.loads(text)
+        for file in sorted(PILOT.glob("*.jsonl"))
+        for text in file.read_text("utf-8").splitlines()
+    ]
+    found = [
+        query
+        for row in rows
+        for name, value in (row.get("values") or {}).items()
+        if table.QUERY.fullmatch(name)
+        for query in ([value] if isinstance(value, str) else value)
+    ]
+    hard = [
+        DOLLAR_LIMIT,
+        "select '$(id)', '${HOME}', '\\\\', '\\!', '!!', '!e', '!\"' from 'a b.csv' limit 2",
+        "select '`id`' from 's3://b/$x/!!/`y`.csv' where a!=1 or !b limit 2",
+        "\\copy t to 'out.csv' csv",
+    ]
+    return [*dict.fromkeys([*found, *hard])]
+
+
+@pytest.mark.parametrize("shell", SHELLS)
+def test_the_shell_makes_the_same_query_of_both_forms(shell: str) -> None:
+    split = [
+        q for q in training_queries() if table.values_first(sql_line(q)).values.keys() != {"SQL"}
+    ]
+    assert len(split) > 100
+    given = [f"[--SQL={query}]" for query in split]
+    assert expanded(shell, [table.values_first(sql_line(q)).text for q in split]) == given
+    # quote() puts a value with both ' and ! in double quotes, a known flaw of the old form.
+    plain = [q for q in split if not ("'" in q and "!" in q)]
+    assert expanded(shell, [sql_line(q).text for q in plain]) == [f"[--SQL={q}]" for q in plain]
+
+
+def test_both_forms_get_the_same_warnings() -> None:
+    more = [
+        "drop table a; select 1 limit 5",
+        "copy (select 1) to 'a.csv'",
+        "delete from 'a.db' limit 1",
+    ]
+    for query in [*training_queries(), *more]:
+        old = sql_line(query)
+        new = table.values_first(old)
+        assert safety.check(new.text, new.values) == safety.check(old.text, old.values), query
+        assert parse.parse(new.text).line == new.text
+        assert re.findall("<[a-z-]+>", new.text) == re.findall("<[a-z-]+>", old.text)
+        assert shlex.split(new.text)
+
+
+def test_an_answer_with_a_query_puts_its_values_first() -> None:
+    programs = table._read(table.PROGRAMS)
+    program = next(p for p in programs if "COMMAND" in parts_with_no_group(p))
+    query = "select * from 'sales.parquet' limit 20"
+    answer = table.answer_line(
+        f"{program} COMMAND={shlex.quote(query)}", "first 20 rows of sales.parquet"
+    )
+    assert answer
+    assert answer[1].values == {"FILE": "sales.parquet", "LIMIT": "20"}
+
+
+def parts_with_no_group(program: str) -> dict[str, Any]:
+    """The parts of a program that is a command itself."""
+    data = table.load(program)
+    return table.parts_of(data, program) if data and program in data["entries"] else {}
