@@ -3,168 +3,186 @@ version: "26.2.2"
 entries:
 - action: list
   object: topic
+  purpose: Names of all topics, with their partition and replica counts.
   base: rpk topic list
-  parts:
-  - {detail: brokers, add: -X brokers="$BOOTSTRAP"}
-  - {detail: json, add: --format json}
-  together:
-  - [brokers, json]
   values: {BOOTSTRAP: localhost:9092}
+  parts:
+    BOOTSTRAP: {add: -X brokers="$BOOTSTRAP"}
+    json: {add: --format json}
 - action: describe
   object: topic
+  purpose: >-
+    How one topic is set up, a summary and its settings. The option configs shows only the settings, partitions only
+    the partitions, json everything. For the records in it, use read topic.
   base: rpk topic describe "$TOPIC"
-  parts:
-  - {detail: partitions, add: --print-partitions}
-  - {detail: configs, add: --print-configs}
-  - {detail: json, add: --format json}
-  together:
-  - [partitions, configs]
   values: {TOPIC: <topic>}
+  parts:
+    partitions: {add: --print-partitions}
+    configs: {add: --print-configs}
+    json: {add: --format json}
 - action: describe
   object: topic-storage
+  purpose: How much of a topic is on local disk and in cloud storage, and whether the upload keeps up.
   base: rpk topic describe-storage "$TOPIC"
-  parts:
-  - {detail: human-readable, add: --human-readable}
   values: {TOPIC: <topic>}
+  parts:
+    human-readable: {add: --human-readable}
 - action: analyze
   object: topic
+  purpose: Measure a topic's traffic, such as batch rate and batch size, by sampling a period of it.
   base: rpk topic analyze "$TOPIC"
-  parts:
-  - {detail: time-range, add: --time-range "$TIME_RANGE"}
   values: {TOPIC: <topic>, TIME_RANGE: <time-range>}
+  parts:
+    TIME_RANGE: {add: --time-range "$TIME_RANGE"}
 - action: create
   object: topic
+  purpose: Make a new topic. A partition or replica count that isn't given is the cluster's default.
   base: rpk topic create "$TOPIC"
-  parts:
-  - {detail: partitions, add: -p "$PARTITIONS"}
-  - {detail: replicas, add: -r "$REPLICAS"}
-  - {detail: compacted, add: -c cleanup.policy=compact}
-  - {detail: retention, add: -c retention.ms="$RETENTION_MS"}
-  - {detail: if-not-exists, add: --if-not-exists}
-  - {detail: dry-run, add: --dry}
-  together:
-  - [partitions, replicas, compacted, if-not-exists, dry-run]
-  - [partitions, replicas, retention, if-not-exists, dry-run]
   values: {TOPIC: <topic>, PARTITIONS: "6", REPLICAS: "3", RETENTION_MS: "604800000"}
-- action: change
-  object: retention
-  base: rpk topic alter-config "$TOPIC" --set retention.ms="$RETENTION_MS"
   parts:
-  - {detail: dry-run, add: --dry}
-  destructive: true  # a shorter retention deletes records
-  values: {TOPIC: <topic>, RETENTION_MS: <retention-ms>}
+    PARTITIONS: {add: -p "$PARTITIONS"}
+    REPLICAS: {add: -r "$REPLICAS"}
+    compacted: {add: -c cleanup.policy=compact}
+    RETENTION_MS: {add: -c retention.ms="$RETENTION_MS"}
+    if-not-exists: {add: --if-not-exists}
+    dry-run: {add: --dry}
+  apart:
+  - [compacted, RETENTION_MS]
 - action: change
   object: config
+  purpose: Set one setting of an existing topic, such as retention.ms for how long it keeps records.
   base: rpk topic alter-config "$TOPIC" --set "$CONFIG_NAME=$CONFIG_VALUE"
-  parts:
-  - {detail: dry-run, add: --dry}
+  destructive: true  # a shorter retention.ms, among others, deletes records
   values: {TOPIC: <topic>, CONFIG_NAME: <config-name>, CONFIG_VALUE: <config-value>}
+  parts:
+    dry-run: {add: --dry}
 - action: reset
   object: config
+  purpose: Remove a topic's own value for one setting, so that the cluster's default applies again.
   base: rpk topic alter-config "$TOPIC" --delete "$CONFIG_NAME"
-  parts:
-  - {detail: dry-run, add: --dry}
   destructive: true
   values: {TOPIC: <topic>, CONFIG_NAME: <config-name>}
+  parts:
+    dry-run: {add: --dry}
 - action: add
   object: partition
+  purpose: Give an existing topic more partitions. NUM is how many to add, not the new total.
   base: rpk topic add-partitions "$TOPIC" --num "$NUM"
   values: {TOPIC: <topic>, NUM: "3"}
 - action: delete
   object: topic
+  purpose: Remove a topic and everything in it.
   base: rpk topic delete "$TOPIC"
   destructive: true
   values: {TOPIC: <topic>}
 - action: delete
   object: record
+  purpose: Delete a topic's oldest records, those before OFFSET, and keep the topic and newer records.
   base: rpk topic trim-prefix "$TOPIC" --offset "$OFFSET"
-  parts:
-  - {detail: partitions, add: --partitions "$PARTITION_IDS"}
   destructive: true
   values: {TOPIC: <topic>, OFFSET: <offset>, PARTITION_IDS: <partition-ids>}
+  parts:
+    PARTITION_IDS: {add: --partitions "$PARTITION_IDS"}
+# POSITION is start, end, an offset, -5 (five before the end of each partition) or @ and a time.
 - action: read
   object: topic
-  base: rpk topic consume "$TOPIC"
+  purpose: >-
+    Print a topic's records and stop after N (0 never stops). It begins at the oldest unless POSITION says start, end,
+    an offset or a time. With GROUP it reads as that consumer group, from the group's saved position if it has one, and
+    saves the new position as it reads (it commits offsets).
+  base: rpk topic consume "$TOPIC" -n "$N"
+  values: {TOPIC: <topic>, N: "10", POSITION: <position>, GROUP: <group>, PARTITION_IDS: <partition-ids>}
   parts:
-  - {detail: start, add: -o start}
-  - {detail: end, add: -o end}
-  - {detail: limit, add: -n "$N"}
-  - {detail: key-value, add: -f '%k\t%v\n'}
-  - {detail: group, add: -g "$GROUP"}
-  - {detail: partitions, add: -p "$PARTITION_IDS"}
-  together:
-  - [start, limit, key-value, partitions]
-  - [end, limit, key-value, partitions]
-  - [group, limit, key-value]
-  values: {TOPIC: <topic>, N: "10", GROUP: <group>, PARTITION_IDS: <partition-ids>}
+    POSITION: {add: -o "$POSITION"}
+    key-value: {add: -f '%k\t%v\n'}
+    GROUP: {add: -g "$GROUP"}
+    PARTITION_IDS: {add: -p "$PARTITION_IDS"}
+  apart:
+  - [GROUP, PARTITION_IDS]
+  - [GROUP, POSITION]  # a group goes on from its saved position
 - action: write
   object: topic
+  purpose: Send records to a topic, one for each line typed or piped in.
   base: rpk topic produce "$TOPIC"
-  parts:
-  - {detail: key, add: -k "$KEY"}
-  - {detail: header, add: -H "$HEADER"}
-  - {detail: partition, add: -p "$PARTITION_ID"}
-  together:
-  - [key, header]
-  - [header, partition]
   values: {TOPIC: <topic>, KEY: <key>, HEADER: <header>, PARTITION_ID: <partition-id>}
+  parts:
+    KEY: {add: -k "$KEY"}
+    HEADER: {add: -H "$HEADER"}
+    PARTITION_ID: {add: -p "$PARTITION_ID"}
 - action: list
   object: group
+  purpose: Names of all consumer groups, with the state of each.
   base: rpk group list
-  parts:
-  - {detail: json, add: --format json}
   values: {}
+  parts:
+    json: {add: --format json}
 - action: describe
   object: group
+  purpose: >-
+    One consumer group's state, its members and its lag (how far behind it is), partition by partition. Lag is always
+    shown. The option lag-per-topic is only for lag added up by topic, and summary only for the totals.
   base: rpk group describe "$GROUP"
-  parts:
-  - {detail: summary, add: --print-summary}
-  - {detail: lag-per-topic, add: --print-lag-per-topic}
-  - {detail: json, add: --format json}
   values: {GROUP: <group>}
-# POSITION is start, end or a timestamp. Without the topic part, this moves the group on every topic it has committed.
+  parts:
+    summary: {add: --print-summary}
+    lag-per-topic: {add: --print-lag-per-topic}
+    json: {add: --format json}
+# POSITION is start, end or a timestamp. Without TOPIC, this moves the group on every topic it has committed.
 - action: change
   object: offset
+  purpose: >-
+    Move a consumer group's saved position back or forward, to the start, the end or a time, so that it later reads
+    from there. It prints no records; to read some as a group, use read topic.
   base: rpk group seek "$GROUP" --to "$POSITION"
-  parts:
-  - {detail: topic, add: --topics "$TOPIC"}
   destructive: true
   values: {GROUP: <group>, POSITION: <position>, TOPIC: <topic>}
+  parts:
+    TOPIC: {add: --topics "$TOPIC"}
 - action: delete
   object: offset
+  purpose: Forget a consumer group's saved position on some partitions of a topic. The group itself stays.
   base: rpk group offset-delete "$GROUP" --topic "$TOPIC:$PARTITION_IDS"
   destructive: true
   values: {GROUP: <group>, TOPIC: <topic>, PARTITION_IDS: <partition-ids>}
 - action: delete
   object: group
+  purpose: Remove a consumer group with all its saved positions. The topics it read stay.
   base: rpk group delete "$GROUP"
   destructive: true
   values: {GROUP: <group>}
 - action: describe
   object: cluster
+  purpose: What the cluster is made of, its brokers and topics. Not whether it is well (check cluster).
   base: rpk cluster info
   values: {}
 - action: check
   object: cluster
+  purpose: Whether the cluster is healthy, with all brokers up and every partition led.
   base: rpk cluster health
-  parts:
-  - {detail: watch, add: --watch}
   values: {}
+  parts:
+    watch: {add: --watch}
 - action: create
   object: profile
+  purpose: Save a cluster's broker address under a name and switch to it, so later commands use that cluster.
   base: rpk profile create "$NAME" --set kafka_api.brokers="$BOOTSTRAP"
   values: {NAME: <name>, BOOTSTRAP: localhost:9092}
 - action: start
   object: local-cluster
-  base: rpk container start -n 1
-  values: {}
+  purpose: Start a Redpanda cluster in containers on this machine, with one broker unless NODES says more.
+  base: rpk container start
+  values: {NODES: "3"}
+  parts:
+    NODES: {add: -n "$NODES"}
 - action: delete
   object: local-cluster
+  purpose: Stop the container cluster on this machine and delete its data.
   base: rpk container purge
   destructive: true
   values: {}
 - action: describe
   object: version
+  purpose: Which version of rpk is installed.
   base: rpk --version
   values: {}
 left_out:

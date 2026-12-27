@@ -4,182 +4,203 @@ hidden: [dbt ls]  # dbt runs it, but its help lists only dbt list
 entries:
 - action: run
   object: model
+  purpose: Build models, and only models, as tables and views. To add tests, seeds and snapshots, use build project.
   base: dbt run
+  values:
+    MODEL: <model>
+    MODEL_AND_DOWNSTREAM: <model>
+    MODEL_AND_UPSTREAM: <model>
+    MODEL_AND_BOTH_SIDES: <model>
+    TAG: <tag>
+    MODEL_PATH: <model-path>
+    EXCLUDED_MODEL: <model>
+    TARGET: <target>
+    VARS: <vars>
+    THREADS: "8"
+    PROFILES_DIR: <profiles-dir>
   parts:
-  - {detail: select, add: --select "$MODEL"}
-  - {detail: downstream, add: --select "$MODEL+"}
-  - {detail: upstream, add: --select "+$MODEL"}
-  - {detail: lineage, add: --select "+$MODEL+"}
-  - {detail: tag, add: '--select "tag:$TAG"'}
-  - {detail: path, add: '--select "path:$MODEL_PATH"'}
-  - {detail: exclude, add: --exclude "$MODEL"}
-  - {detail: target, add: --target "$TARGET"}
-  - {detail: vars, add: --vars "$VARS"}
-  - {detail: full-refresh, add: --full-refresh, destructive: true}
-  - {detail: threads, add: --threads "$THREADS"}
-  - {detail: fail-fast, add: --fail-fast}
-  - {detail: profiles-dir, add: --profiles-dir "$PROFILES_DIR"}
-  together:
-  - [select, target, vars, full-refresh, threads, fail-fast, profiles-dir]
-  - [downstream, target]
-  - [downstream, full-refresh]
-  - [upstream, target]
-  - [upstream, full-refresh]
-  - [lineage, target]
-  - [tag, target]
-  - [tag, exclude]
-  - [path, target]
-  values: {MODEL: <model>, TAG: <tag>, MODEL_PATH: <model-path>, TARGET: <target>, VARS: <vars>, THREADS: "8", PROFILES_DIR: <profiles-dir>}
+    MODEL: {add: --select "$MODEL"}
+    MODEL_AND_DOWNSTREAM: {add: --select "$MODEL_AND_DOWNSTREAM+"}
+    MODEL_AND_UPSTREAM: {add: --select "+$MODEL_AND_UPSTREAM"}
+    MODEL_AND_BOTH_SIDES: {add: --select "+$MODEL_AND_BOTH_SIDES+"}
+    TAG: {add: '--select "tag:$TAG"'}
+    MODEL_PATH: {add: '--select "path:$MODEL_PATH"'}
+    EXCLUDED_MODEL: {add: --exclude "$EXCLUDED_MODEL"}
+    TARGET: {add: --target "$TARGET"}
+    VARS: {add: --vars "$VARS"}
+    full-refresh: {add: --full-refresh, destructive: true}
+    THREADS: {add: --threads "$THREADS"}
+    fail-fast: {add: --fail-fast}
+    PROFILES_DIR: {add: --profiles-dir "$PROFILES_DIR"}
+  apart:
+  - [MODEL, MODEL_AND_DOWNSTREAM, MODEL_AND_UPSTREAM, MODEL_AND_BOTH_SIDES, TAG, MODEL_PATH]
 - action: build
   object: project
+  purpose: >-
+    Run everything in order, seeds, models, snapshots and tests, for the whole project or a part of it. For models
+    alone, use run model.
   base: dbt build
+  values:
+    MODEL: <model>
+    MODEL_AND_DOWNSTREAM: <model>
+    MODIFIED_SINCE_STATE_DIR: <state-dir>
+    DEFER_TO_STATE_DIR: <state-dir>
+    TARGET: <target>
   parts:
-  - {detail: select, add: --select "$MODEL"}
-  - {detail: downstream, add: --select "$MODEL+"}
-  - {detail: modified, add: '--select "state:modified+" --state "$STATE_DIR"'}
-  - {detail: defer, add: --defer --defer-state "$STATE_DIR"}
-  - {detail: target, add: --target "$TARGET"}
-  - {detail: full-refresh, add: --full-refresh, destructive: true}
-  - {detail: empty, add: --empty, destructive: true}  # rebuilds the models with no rows
-  - {detail: fail-fast, add: --fail-fast}
-  together:
-  - [select, target, full-refresh, fail-fast]
-  - [downstream, target, full-refresh, fail-fast]
-  - [modified, defer, target]
-  - [select, defer]
-  - [target, empty]
-  values: {MODEL: <model>, STATE_DIR: <state-dir>, TARGET: <target>}
+    MODEL: {add: --select "$MODEL"}
+    MODEL_AND_DOWNSTREAM: {add: --select "$MODEL_AND_DOWNSTREAM+"}
+    MODIFIED_SINCE_STATE_DIR: {add: '--select "state:modified+" --state "$MODIFIED_SINCE_STATE_DIR"'}
+    DEFER_TO_STATE_DIR: {add: --defer --defer-state "$DEFER_TO_STATE_DIR"}
+    TARGET: {add: --target "$TARGET"}
+    full-refresh: {add: --full-refresh, destructive: true}
+    empty: {add: --empty, destructive: true}  # rebuilds the models with no rows
+    fail-fast: {add: --fail-fast}
+  apart:
+  - [MODEL, MODEL_AND_DOWNSTREAM, MODIFIED_SINCE_STATE_DIR]
 - action: run
   object: test
+  purpose: Run the data tests on tables that are already built, without building anything.
   base: dbt test
-  parts:
-  - {detail: select, add: --select "$MODEL"}
-  - {detail: source, add: '--select "source:$SOURCE"'}
-  - {detail: target, add: --target "$TARGET"}
-  - {detail: store-failures, add: --store-failures}
-  together:
-  - [select, target, store-failures]
-  - [source, target]
   values: {MODEL: <model>, SOURCE: <source>, TARGET: <target>}
+  parts:
+    MODEL: {add: --select "$MODEL"}
+    SOURCE: {add: '--select "source:$SOURCE"'}
+    TARGET: {add: --target "$TARGET"}
+    store-failures: {add: --store-failures}
+  apart:
+  - [MODEL, SOURCE]
 - action: run
   object: seed
+  purpose: Load the project's CSV files into the warehouse.
   base: dbt seed
-  parts:
-  - {detail: select, add: --select "$SEED"}
-  - {detail: target, add: --target "$TARGET"}
-  - {detail: full-refresh, add: --full-refresh, destructive: true}
-  together:
-  - [select, target, full-refresh]
   values: {SEED: <seed>, TARGET: <target>}
+  parts:
+    SEED: {add: --select "$SEED"}
+    TARGET: {add: --target "$TARGET"}
+    full-refresh: {add: --full-refresh, destructive: true}
 - action: run
   object: snapshot
+  purpose: Record the current rows in the project's snapshot tables, which keep the history of changes.
   base: dbt snapshot
-  parts:
-  - {detail: select, add: --select "$SNAPSHOT"}
-  - {detail: target, add: --target "$TARGET"}
-  together:
-  - [select, target]
   values: {SNAPSHOT: <snapshot>, TARGET: <target>}
+  parts:
+    SNAPSHOT: {add: --select "$SNAPSHOT"}
+    TARGET: {add: --target "$TARGET"}
 - action: run
   object: macro
+  purpose: Call one macro by name, with arguments if it takes any.
   base: dbt run-operation "$MACRO"
-  parts:
-  - {detail: args, add: --args "$ARGS"}
-  - {detail: target, add: --target "$TARGET"}
-  together:
-  - [args, target]
   destructive: true  # a macro can run any SQL
   values: {MACRO: <macro>, ARGS: <args>, TARGET: <target>}
+  parts:
+    ARGS: {add: --args "$ARGS"}
+    TARGET: {add: --target "$TARGET"}
 - action: retry
   object: project
+  purpose: Continue the last dbt command from where it failed, without repeating what succeeded.
   base: dbt retry
   values: {}
 - action: compile
   object: model
+  purpose: Turn models into the plain SQL that would run, to look at it, without building them.
   base: dbt compile
-  parts:
-  - {detail: select, add: --select "$MODEL"}
-  - {detail: target, add: --target "$TARGET"}
-  together:
-  - [select, target]
   values: {MODEL: <model>, TARGET: <target>}
+  parts:
+    MODEL: {add: --select "$MODEL"}
+    TARGET: {add: --target "$TARGET"}
 - action: build
   object: manifest
+  purpose: >-
+    Read the project's files and write manifest.json, with no warehouse connection. It fails on a Jinja or YAML
+    mistake in them. To check the setup and the login instead, use check project.
   base: dbt parse
   values: {}
 - action: read
   object: model
+  purpose: Preview the rows a model gives, 5 unless LIMIT says otherwise, without building it.
   base: dbt show --select "$MODEL"
-  parts:
-  - {detail: limit, add: --limit "$LIMIT"}
   values: {MODEL: <model>, LIMIT: "10"}
+  parts:
+    LIMIT: {add: --limit "$LIMIT"}
 - action: read
   object: query
+  purpose: Preview the rows of SQL you write yourself, 5 unless LIMIT says otherwise. For a model, use read model.
   base: dbt show --inline "$SQL"
-  parts:
-  - {detail: limit, add: --limit "$LIMIT"}
   values: {SQL: <sql>, LIMIT: "10"}
+  parts:
+    LIMIT: {add: --limit "$LIMIT"}
 - action: list
   object: resource
+  purpose: List everything in the project, tests, seeds and sources included, or what a dbt selector picks.
   base: dbt ls
-  parts:
-  - {detail: select, add: --select "$SELECTOR"}
   values: {SELECTOR: <selector>}
+  parts:
+    SELECTOR: {add: --select "$SELECTOR"}
 - action: list
   object: model
+  purpose: List only the models, by name, all of them or those with a tag.
   base: dbt ls --resource-type model --output name
-  parts:
-  - {detail: tag, add: '--select "tag:$TAG"'}
   values: {TAG: <tag>}
+  parts:
+    TAG: {add: '--select "tag:$TAG"'}
 - action: check
   object: project
+  purpose: >-
+    Check that dbt is set up right, its version, the profile, the project file, git and the warehouse login. It does
+    not look for mistakes in the models (build manifest).
   base: dbt debug
-  parts:
-  - {detail: profiles-dir, add: --profiles-dir "$PROFILES_DIR"}
-  - {detail: target, add: --target "$TARGET"}
   values: {PROFILES_DIR: <profiles-dir>, TARGET: <target>}
+  parts:
+    PROFILES_DIR: {add: --profiles-dir "$PROFILES_DIR"}
+    TARGET: {add: --target "$TARGET"}
 - action: check
   object: connection
+  purpose: Test only that dbt can log in to the warehouse, and skip the other setup checks of check project.
   base: dbt debug --connection
-  parts:
-  - {detail: target, add: --target "$TARGET"}
   values: {TARGET: <target>}
+  parts:
+    TARGET: {add: --target "$TARGET"}
 - action: check
   object: source
+  purpose: Whether the source tables were loaded recently enough. For tests on their contents, use run test.
   base: dbt source freshness
-  parts:
-  - {detail: select, add: '--select "source:$SOURCE"'}
   values: {SOURCE: <source>}
+  parts:
+    SOURCE: {add: '--select "source:$SOURCE"'}
 - action: install
   object: package
+  purpose: Download the dbt packages the project lists, at the locked versions unless upgrade is asked for.
   base: dbt deps
-  parts:
-  - {detail: upgrade, add: --upgrade}
   values: {}
+  parts:
+    upgrade: {add: --upgrade}
 - action: delete
   object: artifact
+  purpose: Delete the folders dbt generated, usually the target folder and the installed packages.
   base: dbt clean
   destructive: true
   values: {}
 - action: build
   object: docs
+  purpose: Generate the project's documentation site, without opening it.
   base: dbt docs generate
   values: {}
 - action: start
   object: docs
+  purpose: Serve the documentation site on this machine and open it in a browser. Generate it first (build docs).
   base: dbt docs serve
-  parts:
-  - {detail: port, add: --port "$PORT"}
-  - {detail: no-browser, add: --no-browser}
-  together:
-  - [port, no-browser]
   values: {PORT: "8080"}
+  parts:
+    PORT: {add: --port "$PORT"}
+    no-browser: {add: --no-browser}
 - action: create
   object: project
+  purpose: Start a new dbt project in a new folder.
   base: dbt init "$PROJECT"
   values: {PROJECT: <project>}
 - action: describe
   object: version
+  purpose: Which versions of dbt and its adapters are installed.
   base: dbt --version
   values: {}
 left_out:

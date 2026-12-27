@@ -3,6 +3,7 @@
 
     python onboard.py read rpk     # the CLI's commands and flags -> $NL2SH_CACHE/help/rpk.json
     python onboard.py check rpk    # check commands/rpk.yaml against that file and the real CLI
+    python onboard.py list rpk     # what each entry is for and what can change, without its command
 
 COMMANDS.md says how to draft the table. Nothing here depends on which tool it is: what differs
 between tools is in tools/<tool>.yaml and commands/<tool>.yaml. A CLI only runs with --help or
@@ -202,30 +203,22 @@ def leaves(tree: dict[str, Any]) -> list[str]:
 class Variant(NamedTuple):
     """One command an entry stands for: its base, with none, one or two of its parts."""
 
-    details: tuple[str, ...]
     command: str
     values: dict[str, str]
     destructive: bool
 
 
 def variants(entry: dict[str, Any]) -> Iterator[Variant]:
-    """The base, the base with each part, and with each two parts of a `together` group."""
+    """The base, the base with each part, and with each two parts that no `apart` group holds."""
     # shortcut: parts go after the base, upgrade when a CLI needs an option before its arguments
-    parts = {part["detail"]: part for part in entry.get("parts", [])}
-    pairs = {
-        pair
-        for group in entry.get("together", [])
-        for pair in combinations([d for d in parts if d in group], 2)
-    }
-    for details in [(), *((d,) for d in parts), *sorted(pairs)]:
-        command = " ".join([entry["base"], *(parts[d]["add"] for d in details)])
+    parts, apart = entry.get("parts", {}), entry.get("apart", [])
+    pairs = [p for p in combinations(parts, 2) if not any({*p} <= {*group} for group in apart)]
+    for chosen in [(), *combinations(parts, 1), *pairs]:
+        command = " ".join([entry["base"], *(parts[n]["add"] for n in chosen)])
         used = nl2sh.VAR_REF.findall(command)
-        yield Variant(
-            details,
-            command,
-            {name: str(value) for name, value in entry["values"].items() if name in used},
-            any(x.get("destructive", False) for x in (entry, *(parts[d] for d in details))),
-        )
+        values = {k: str(v) for k, v in entry["values"].items() if k in used}
+        marked = any(x.get("destructive", False) for x in (entry, *(parts[n] for n in chosen)))
+        yield Variant(command, values, marked)
 
 
 def misfits(item: Any, needed: Mapping[str, type], optional: Mapping[str, type]) -> list[str]:
@@ -242,8 +235,7 @@ def misfits(item: Any, needed: Mapping[str, type], optional: Mapping[str, type])
 
 TYPES = {str: "text", list: "a list", dict: "a mapping", bool: "true or false"}
 TABLE = {"tool": str, "version": str, "entries": list, "left_out": dict}
-ENTRY = {"action": str, "object": str, "base": str, "values": dict}
-PART = {"detail": str, "add": str}
+ENTRY = {"action": str, "object": str, "purpose": str, "base": str, "values": dict}
 
 
 def shell_error(text: str) -> str | None:
@@ -273,25 +265,27 @@ def help_errors(table: Any) -> list[str]:
 
 def entry_errors(entry: Any, vocabulary: dict[str, dict[str, str]]) -> list[str]:
     """What is wrong with one entry on its own."""
-    errors = misfits(entry, ENTRY, {"parts": list, "together": list, "destructive": bool})
-    if errors:
+    if errors := misfits(entry, ENTRY, {"parts": dict, "apart": list, "destructive": bool}):
         return errors
-    parts = entry.get("parts", [])
-    errors = [f"part: {e}" for part in parts for e in misfits(part, PART, {"destructive": bool})]
-    if errors:
+    parts, mark = entry.get("parts", {}), {"destructive": bool}
+    if errors := [
+        f"part {n}: {e}" for n, p in parts.items() for e in misfits(p, {"add": str}, mark)
+    ]:
         return errors
     for field in ("action", "object"):
         if entry[field] not in vocabulary[f"{field}s"]:
             errors.append(f"{field} {entry[field]!r} is not in vocabulary.yaml")
     if entry["action"] in ("delete", "reset") and not entry.get("destructive"):
         errors.append(f"a {entry['action']} must be marked destructive")
-    labels = [part["detail"] for part in parts]
-    errors += [f"two parts are called {d}" for d, n in Counter(labels).items() if n > 1]
-    for group in entry.get("together", []):
-        if not isinstance(group, list) or any(d not in labels for d in group):
-            errors.append(f"together must be lists of this entry's details: {group}")
-    values, used, unset = entry["values"], set(), set()
-    for text in (entry["base"], *(part["add"] for part in parts)):
+    values, used, unset = entry["values"], set(nl2sh.VAR_REF.findall(entry["base"])), set()
+    for name, part in parts.items():
+        own = values.keys() & set(nl2sh.VAR_REF.findall(part["add"]))
+        if own != values.keys() & {name} or name in used:
+            errors.append(f"part {name} must be called after the one value it adds, or add none")
+    for group in entry.get("apart", []):
+        if not isinstance(group, list) or any(name not in list(parts) for name in group):
+            errors.append(f"apart must be lists of this entry's parts: {group}")
+    for text in (entry["base"], *(part["add"] for part in parts.values())):
         if why := shell_error(text):
             errors.append(f"{why} in: {text}")
         used |= set(nl2sh.VAR_REF.findall(text))
@@ -311,8 +305,7 @@ def entry_errors(entry: Any, vocabulary: dict[str, dict[str, str]]) -> list[str]
 
 def table_errors(table: Any, tool: str, vocabulary: dict[str, dict[str, str]]) -> list[str]:
     """Everything wrong with a table that shows without the CLI."""
-    errors = help_errors(table) or misfits(table, TABLE, {"help": str, "hidden": list})
-    if errors:
+    if errors := help_errors(table) or misfits(table, TABLE, {"help": str, "hidden": list}):
         return errors
     if table["tool"] != tool:
         errors.append(f"the table says it is for {table['tool']}, not {tool}")
@@ -323,10 +316,8 @@ def table_errors(table: Any, tool: str, vocabulary: dict[str, dict[str, str]]) -
             errors.append(f"left_out gives no reason for {group}")
     for number, entry in enumerate(table["entries"], 1):
         base = entry.get("base") if isinstance(entry, dict) else None
-        found = entry_errors(entry, vocabulary)
-        errors += [f"entry {number} ({base}): {error}" for error in found]
+        errors += [f"entry {number} ({base}): {e}" for e in entry_errors(entry, vocabulary)]
     if not errors:
-        # Every entry has a base without details, so a shared action and object is a shared key.
         keys = Counter((entry["action"], entry["object"]) for entry in table["entries"])
         errors += [f"{n} entries are called {' '.join(k)}" for k, n in keys.items() if n > 1]
     return errors
@@ -355,7 +346,7 @@ def help_error(command: str, tree: dict[str, Any]) -> str | None:
     if failed := tree[path].get("failed"):
         return f"{path}: {failed}"
     flags = {name: flag for flag in tree[path]["flags"] for name in flag["names"]}
-    used = {}
+    given = []
     while rest:
         word = rest.pop(0)
         if not word.startswith("-") or word in ("-", "--"):
@@ -369,24 +360,26 @@ def help_error(command: str, tree: dict[str, Any]) -> str | None:
         if not flag and not word.startswith("--"):  # -sSL or -n5
             for i, letter in enumerate(word[1:], 2):
                 flag = flags.get(f"-{letter}")
-                if not flag or flag["value"]:
+                if not flag or flag["value"] or i == len(word):
                     attached = word[i:]
                     break
-                used[flag["names"][0]] = flag
+                given.append(flag)
         if not flag:
             return f"{path} has no flag {name}"
-        used[flag["names"][0]] = flag
+        given.append(flag)
         if attached and not flag["value"]:
             return f"{path} {name} takes no value"
         if flag["value"] and "[=" not in flag["value"] and not attached:
             if not rest:
                 return f"{path} {name} needs a value"
             rest.pop(0)
-    for flag in used.values():
+    for flag in given:
+        if given.count(flag) > 1 and not re.search(r"repeatable|\(s\)", flag["help"]):
+            return f"{path} {flag['names'][-1]} is given twice, and its help doesn't say it repeats"
         for clause in re.findall(r"(?i)(?:incompatible|mutually exclusive)[^.;)]*", flag["help"]):
             for name in re.findall(r"(?<![\w-])--?[A-Za-z][\w-]*", clause):
                 other = flags.get(name)
-                if other and other is not flag and other in used.values():
+                if other and other is not flag and other in given:
                     return f"{path} {flag['names'][-1]} is incompatible with {name}, says its help"
     return None
 
@@ -437,15 +430,12 @@ def parser_errors(every: list[Variant], exe: str, val: nl2sh.Validators) -> list
 def not_rebuilt(table: dict[str, Any], templates: list[dict[str, Any]]) -> list[str]:
     """The training templates whose words and default values no variant gives."""
     built = [(shlex.split(v.command), v.values) for e in table["entries"] for v in variants(e)]
-    return [
-        t["id"]
-        for t in templates
-        if (
-            shlex.split(t["body"]),
-            {x["name"]: str(x["default"]) for x in t.get("vars") or []},
-        )
-        not in built
-    ]
+    lost = []
+    for t in templates:
+        values = {x["name"]: str(x["default"]) for x in t.get("vars") or []}
+        if (shlex.split(t["body"]), values) not in built:
+            lost.append(t["id"])
+    return lost
 
 
 def load(path: Path) -> Any:
@@ -530,15 +520,24 @@ def check(tool: str) -> int:
     return 1 if errors else 0
 
 
+def list_entries(tool: str) -> int:
+    """Print what each entry is for and what can change in it, without its command."""
+    for e in load(COMMANDS / f"{tool}.yaml")["entries"]:
+        options = [name for name in e.get("parts", {}) if name not in e["values"]]
+        print(f"{e['action']} {e['object']}: {e['purpose']}")
+        print(f"  values: {', '.join(e['values'])}\n  options: {', '.join(options)}")
+    return 0
+
+
 def main() -> int:
-    """Run `read` or `check` for one tool."""
+    """Run one step for one tool."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("step", choices=("read", "check"))
+    parser.add_argument("step", choices=("read", "check", "list"))
     parser.add_argument("tool")
     args = parser.parse_args()
-    return {"read": read, "check": check}[args.step](args.tool)
+    return {"read": read, "check": check, "list": list_entries}[args.step](args.tool)
 
 
 if __name__ == "__main__":
