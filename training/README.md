@@ -35,11 +35,31 @@ python nl2sh.py values references p.jsonl             # invented values in answe
 python nl2sh.py uncovered-sheet run6.jsonl run7.jsonl # blind sheet for the uncovered benchmark, scored by hand
 python nl2sh.py uncovered-score uncovered-sheet.csv   # its rates, paired McNemar and unsafe answers
 python onboard.py read|generate|check|list rpk         # a CLI's help as data, and the command table made from it (COMMANDS.md)
+python pilot.py TABLES train.jsonl                    # check pilot/ and write it as finetune.py reads it
 ```
 
 Run in the dex project environment with PyYAML installed. Validation also uses whichever CLIs are installed (see Validation below); without them
 the build still checks bash syntax. `NL2SH_CACHE` (default `~/.cache/nl2sh`) holds the per-version
 environments.
+
+## The pilot from command tables
+
+`pilot/` holds examples for a test of dex's next design, where the model answers with a command from the generated
+tables ([COMMANDS.md](COMMANDS.md)), its values and its switches, on one line, and `build_line` makes the command:
+
+```
+rpk topic consume TOPIC=orders TOPIC=payments NUM=10 print-control-records
+```
+
+An unclear request gets `?`, and a value the request needs but doesn't give is a placeholder, `TOPIC=<topic>`. The
+prompt is one system line, `COMPACT` in `finetune.py`, and dex's own user turn, with no list of commands.
+
+`train.jsonl` and `dev.jsonl` (100 rows held back to watch training) have one `{"request", "command", "values",
+"switches"}` a line; `command` is null for `?`. `python pilot.py TABLES out.jsonl` checks both and writes the training
+rows as `finetune.py` reads them. TABLES is the folder `onboard.py generate` writes `rpk.json` and `dbt.json` to. A row
+is refused if its answer doesn't read back or build, if its request is there twice, or if a word of a value isn't in the
+request. `SAID` and `SYNTAX` list the only other wordings allowed; dbt's `+` and the like aren't checked. The rows were
+written by hand and never copied from an eval file or `quick.jsonl`.
 
 ## Format
 

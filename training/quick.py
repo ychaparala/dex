@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+import pilot
 from nl2sh import parse_line
 from onboard import build_line
 
@@ -22,16 +23,11 @@ Row = dict[str, Any]
 
 def question(request: str, structured: bool) -> str:
     """Render the prompt for this model generation."""
-    # Provisional JSON prompt until the training format is settled.
-    if structured:
-        return (
-            "<|im_start|>system\nReturn JSON with command, values and switches.<|im_end|>\n"
-            f"<|im_start|>user\n{prompt.user(request)}<|im_end|>\n<|im_start|>assistant\n"
-        )
-    return prompt.render(prompt.user(request), False)
+    system = pilot.ft.COMPACT if structured else prompt.SYSTEMS[False]
+    return str(pilot.ft.render(system, prompt.user(request)))
 
 
-def run(args: argparse.Namespace, rows: list[Row]) -> None:
+def run(args: argparse.Namespace, rows: list[Row], tables: Row) -> None:
     """Load once and save one answer per request."""
     start = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp, args.answers.open("x") as out:
@@ -41,9 +37,13 @@ def run(args: argparse.Namespace, rows: list[Row]) -> None:
                 question(row["request"], args.structured), prompt.MAX_TOKENS, prompt.STOP
             )
             try:
-                answer = json.loads(text) if args.structured else parse(text, truncated=cut).line
-            except (ValueError, RecursionError):
-                answer = None
+                answer = (
+                    pilot.read_answer(text, tables)
+                    if args.structured
+                    else parse(text, truncated=cut).line
+                )
+            except ValueError:
+                answer = {"refused": text} if args.structured else None
             print(json.dumps(None if cut else answer), file=out, flush=True)
     print(f"Elapsed {time.monotonic() - start:.1f}s")
 
@@ -172,7 +172,7 @@ def main() -> None:
     for tool, table in tables.items():
         table.update(json.loads((root / "help" / f"{tool}.json").read_text()))
     if args.mode == "run":
-        run(args, rows)
+        run(args, rows, tables)
     score(rows, tables, args)
 
 

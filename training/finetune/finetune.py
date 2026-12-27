@@ -27,6 +27,12 @@ LORA: dict[str, Any] = {
     "lora_dropout": 0.05,
     "target_modules": "all-linear",
 }  # besides rank and alpha
+# training/pilot.py's format: no list, and the answer names a command table's entry and its parts.
+COMPACT = (
+    "Turn the request into one command: its path, NAME=value for each value, then switches. "
+    "If it's unclear, answer ?"
+)
+SYSTEMS = (*prompt.SYSTEMS.values(), COMPACT)
 SINGLE = (
     "finetune.py trains in one process on one GPU: run it without torchrun or accelerate launch,"
     " and with one GPU visible (CUDA_VISIBLE_DEVICES=0)"
@@ -137,6 +143,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
+def render(system: str, user_turn: str) -> str:
+    """Wrap a turn as ``prompt.render`` does, with any of ``SYSTEMS``."""
+    return prompt.render(user_turn, False).replace(prompt.SYSTEMS[False], system, 1)
+
+
 def load_pairs(path: Path) -> list[tuple[str, str]]:
     """Read training records as (prompt, target) pairs.
 
@@ -150,8 +161,8 @@ def load_pairs(path: Path) -> list[tuple[str, str]]:
         One (prompt, answer plus ``<|im_end|>``) pair per record.
 
     Raises:
-        ValueError: A record isn't system, user, assistant, or its system prompt isn't dex's or
-            isn't the first record's.
+        ValueError: A record isn't system, user, assistant, or its system prompt isn't one of
+            ``SYSTEMS`` or isn't the first record's.
     """
     pairs = []
     first = ""
@@ -165,11 +176,9 @@ def load_pairs(path: Path) -> list[tuple[str, str]]:
             if roles != ["system", "user", "assistant"]:
                 raise ValueError(f"{path}:{n}: expected system, user, assistant, got {roles}")
             system = messages[0]["content"]
-            if system not in prompt.SYSTEMS.values() or system != (first := first or system):
-                raise ValueError(
-                    f"{path}:{n}: system prompt differs from dex.prompt.SYSTEMS or from line 1's"
-                )
-            text = prompt.render(messages[1]["content"], system == prompt.SYSTEMS[True])
+            if system not in SYSTEMS or system != (first := first or system):
+                raise ValueError(f"{path}:{n}: system prompt differs from SYSTEMS or from line 1's")
+            text = render(system, messages[1]["content"])
             pairs.append((text, messages[2]["content"] + END))
     return pairs
 
