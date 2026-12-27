@@ -2692,7 +2692,6 @@
 {"request": "docker images of the nginx repository", "command": "docker images", "values": {"REPOSITORY_TAG": "nginx"}, "switches": []}
 {"request": "docker images with digests", "command": "docker images", "values": {}, "switches": ["digests"]}
 {"request": "docker images as json", "command": "docker images", "values": {"FORMAT": "json"}, "switches": []}
-{"request": "docker pull redis:7", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "redis:7"}, "switches": []}
 {"request": "docker download the image debian:bookworm", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "debian:bookworm"}, "switches": []}
 {"request": "docker pull alpine for linux/arm64", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "alpine", "PLATFORM": "linux/arm64"}, "switches": []}
 {"request": "docker pull every tag of acme/tools, all tags", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "acme/tools"}, "switches": ["all-tags"]}
@@ -2921,7 +2920,6 @@
 {"request": "docker prune networks", "command": "docker network prune", "values": {}, "switches": []}
 {"request": "docker delete unused networks without asking, force", "command": "docker network prune", "values": {}, "switches": ["force"]}
 {"request": "docker volumes", "command": "docker volume ls", "values": {}, "switches": []}
-{"request": "docker list volumes", "command": "docker volume ls", "values": {}, "switches": []}
 {"request": "docker dangling volumes, dangling=true", "command": "docker volume ls", "values": {"FILTER": "dangling=true"}, "switches": []}
 {"request": "docker volume names only, quiet", "command": "docker volume ls", "values": {}, "switches": ["quiet"]}
 {"request": "docker create volume pgdata", "command": "docker volume create", "values": {"VOLUME": "pgdata"}, "switches": []}
@@ -4117,7 +4115,6 @@
 {"request": "terraform apply", "command": "terraform apply", "values": {}, "switches": []}
 {"request": "apply my terraform changes", "command": "terraform apply", "values": {}, "switches": []}
 {"request": "terraform apply without asking for approval, auto-approve", "command": "terraform apply", "values": {}, "switches": ["auto-approve"]}
-{"request": "terraform apply the saved plan tfplan", "command": "terraform apply", "values": {"PLAN": "tfplan"}, "switches": []}
 {"request": "terraform apply release.plan", "command": "terraform apply", "values": {"PLAN": "release.plan"}, "switches": []}
 {"request": "terraform apply with staging.tfvars", "command": "terraform apply", "values": {"VAR_FILE": "staging.tfvars"}, "switches": []}
 {"request": "terraform apply var image_tag=v42 and auto approve", "command": "terraform apply", "values": {"VAR": "image_tag=v42"}, "switches": ["auto-approve"]}
@@ -4199,7 +4196,6 @@
 {"request": "what are the terraform outputs in envs/prod, chdir", "command": "terraform output", "values": {"CHDIR": "envs/prod"}, "switches": []}
 {"request": "terraform output subnet_ids json", "command": "terraform output", "values": {"NAME": "subnet_ids"}, "switches": ["json"]}
 {"request": "terraform output plain", "command": "terraform output", "values": {"NAME": "plain"}, "switches": []}
-{"request": "terraform print the value of the output address, raw", "command": "terraform output", "values": {"NAME": "address"}, "switches": ["raw"]}
 {"request": "terraform output from the state file old.tfstate", "command": "terraform output", "values": {"STATE": "old.tfstate"}, "switches": []}
 {"request": "terraform state list", "command": "terraform state list", "values": {}, "switches": []}
 {"request": "which resources are in the terraform state", "command": "terraform state list", "values": {}, "switches": []}
@@ -4245,7 +4241,6 @@
 {"request": "terraform workspace list", "command": "terraform workspace list", "values": {}, "switches": []}
 {"request": "what terraform workspaces are there", "command": "terraform workspace list", "values": {}, "switches": []}
 {"request": "terraform workspaces as json", "command": "terraform workspace list", "values": {}, "switches": ["json"]}
-{"request": "which terraform workspace am i in", "command": "terraform workspace show", "values": {}, "switches": []}
 {"request": "terraform current workspace", "command": "terraform workspace show", "values": {}, "switches": []}
 {"request": "terraform workspace show", "command": "terraform workspace show", "values": {}, "switches": []}
 {"request": "terraform workspace new staging", "command": "terraform workspace new", "values": {"NAME": "staging"}, "switches": []}
@@ -4289,8 +4284,6 @@
 {"request": "terraform mirror the providers into ./mirror", "command": "terraform providers mirror", "values": {"TARGET_DIR": "./mirror"}, "switches": []}
 {"request": "terraform providers mirror to /srv/tf for linux_arm64", "command": "terraform providers mirror", "values": {"TARGET_DIR": "/srv/tf", "PLATFORM": "linux_arm64"}, "switches": []}
 {"request": "terraform providers mirror for windows_amd64 and linux_amd64 into vendor", "command": "terraform providers mirror", "values": {"TARGET_DIR": "vendor", "PLATFORM": ["windows_amd64", "linux_amd64"]}, "switches": []}
-{"request": "terraform providers schema", "command": "terraform providers schema", "values": {}, "switches": []}
-{"request": "terraform dump the schema of the providers", "command": "terraform providers schema", "values": {}, "switches": []}
 {"request": "terraform force-unlock 9f1c-77aa", "command": "terraform force-unlock", "values": {"LOCK_ID": "9f1c-77aa"}, "switches": []}
 {"request": "terraform release the stuck lock b12e-0042 without confirming, force", "command": "terraform force-unlock", "values": {"LOCK_ID": "b12e-0042"}, "switches": ["force"]}
 {"request": "terraform the state is locked, unlock it", "command": "terraform force-unlock", "values": {"LOCK_ID": "<lock-id>"}, "switches": []}
@@ -4325,7 +4318,6 @@
 {"request": "terraform logout from tf.example.com", "command": "terraform logout", "values": {"HOSTNAME_VALUE": "tf.example.com"}, "switches": []}
 {"request": "terraform modules", "command": "terraform modules", "values": {}, "switches": []}
 {"request": "terraform list the modules declared here as json", "command": "terraform modules", "values": {}, "switches": ["json"]}
-{"request": "terraform what functions are available, metadata", "command": "terraform metadata functions", "values": {}, "switches": []}
 {"request": "terraform plan then nothing else, chdir stacks/quiet", "command": "terraform plan", "values": {"CHDIR": "stacks/quiet"}, "switches": []}
 {"request": "terraform plan replace random_password.db", "command": "terraform plan", "values": {"REPLACE": "random_password.db"}, "switches": []}
 {"request": "terraform plan target the module called early, module.early", "command": "terraform plan", "values": {"TARGET": "module.early"}, "switches": []}
