@@ -663,10 +663,20 @@ def correct(table: dict[str, Any], fixes: dict[str, Any]) -> list[str]:
                 errors.append(f"{name} has no option {', '.join(lost)}")
         for option, more in change.get("options", {}).items():
             parts.get(option, {}).update(more)
+            if (after := more.get("before")) and after not in parts:
+                errors.append(f"{name} has no option {after}")
         if "apart" in change:
             entry["apart"] = [*entry.get("apart", []), *change["apart"]]
         entry.update({k: v for k, v in change.items() if k in ("purpose", "destructive")})
+    for parts in everywhere:
+        for name in [n for n, p in parts.items() if p.get("before") in parts]:
+            moved, order = parts.pop(name), [*parts.items()]
+            order.insert([*parts].index(moved.pop("before")), (name, moved))
+            parts.clear()
+            parts.update(order)
     for name, part in (each for parts in everywhere for each in parts.items()):
+        if part["type"] != "choice":
+            part.pop("choices", None)
         if part["type"] not in ("choice", *nl2sh.TYPES):
             errors.append(f"{name}: no type is called {part['type']}")
         part.pop("assumed" if part["type"] != "text" else "", None)
@@ -752,7 +762,8 @@ def build_line(
     last = max((parts[n].get("order", 0) for n in values if parts[n]["write"] == "{}"), default=0)
     for name, part in rows:
         instead = any(name in group and {*group} & {*values, *switches} for group in kept_apart)
-        held = part.get("needed") or part.get("order", last + 1) < last
+        before = part.get("order", last + 1) < last and not part.get("omit")
+        held = part.get("needed") or before
         if name not in values and name not in switches and (instead or not held):
             continue
         destructive |= part.get("destructive", False)
@@ -833,7 +844,9 @@ def compatible(names: Iterable[str], table: dict[str, Any], command: str) -> lis
 
 NO_SOURCE = "no independent source for this CLI: it has no parser or manual to compare with"
 KINDS = {str: "one line of text", list: "a list", bool: "true or false"}
-OPTION = dict(help=str, type=str, destructive=bool, needed=bool, repeats=bool, raw=bool)
+OPTION = dict(
+    help=str, type=str, before=str, destructive=bool, needed=bool, repeats=bool, raw=bool, omit=bool
+)  # fmt: skip
 COMMAND = {
     "purpose": str, "destructive": bool, "usage": str, "apart": list, "takes": {"*": list},
     "options": {"*": OPTION},

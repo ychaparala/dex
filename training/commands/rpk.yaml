@@ -26,6 +26,8 @@ commands:
     options: {SET: {help: "key=value; Setting to change, such as retention.ms for how long records are kept"}}
   rpk topic trim-prefix:
     purpose: Delete a topic's oldest records, those before OFFSET, and keep the topic and newer records.
+    apart: [[TOPIC, FROM_FILE], [OFFSET, FROM_FILE]]  # the file has both
+    options: {TOPIC: {needed: true}, OFFSET: {needed: true}}
   rpk group describe:
     purpose: One consumer group's state, its members and its lag (how far behind it is), partition by partition.
     apart: [[print-summary, print-lag-per-topic]]  # rpk obeys only one

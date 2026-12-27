@@ -4,6 +4,10 @@ commands: # their usage lines hide the arguments or name others
   argo cp: {usage: "WORKFLOW OUTPUT_DIRECTORY [flags]"}
   argo delete: {usage: "[WORKFLOW...] [flags]", apart: [[WORKFLOW, all]]}
   argo submit: {apart: [[FILE, FROM]]}
+  argo sync create: &key {usage: "KEY [flags]"}
+  argo sync delete: *key
+  argo sync get: *key
+  argo sync update: *key
   argo template lint: {usage: "FILE... [flags]"}
 options:
   NODE_FIELD_SELECTOR: {destructive: false}

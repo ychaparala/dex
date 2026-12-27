@@ -755,6 +755,31 @@ def test_corrections_override_what_is_generated() -> None:
     assert not [note for note in notes if "marked" in note]
 
 
+def test_a_correction_moves_a_part_and_makes_a_choice_plain_text() -> None:
+    pages = saved()
+    page = pages["commands"]["box topic read"]
+    page["usage"] = ["box topic read [NAME] [TOPIC] [flags]"]
+    page["flags"] += [
+        flag("--include", "Keep these", "string"),
+        flag("--exclude", "Skip these", "string"),
+        flag("--runtime", "One of: a1, a2", "string"),
+    ]
+    options = {
+        "EXCLUDE": {"before": "INCLUDE"},
+        "RUNTIME": {"type": "text"},
+        "NAME": {"omit": True},
+    }
+    fixes = {"commands": {"box topic read": {"options": options}}}
+    table, errors, _, _ = generated(fixes, pages)
+    assert errors == []
+    values = {"TOPIC": "t", "INCLUDE": "*.gz", "EXCLUDE": "*", "RUNTIME": "b3"}
+    line = onboard.build_line(table, "box topic read", values).body
+    assert line.startswith('box topic read "$TOPIC" ')
+    assert '--exclude "$EXCLUDE" --include "$INCLUDE"' in line
+    options["EXCLUDE"] = {"before": "GONE"}
+    assert generated(fixes, pages).errors == ["box topic read has no option GONE"]
+
+
 def test_a_correction_that_names_nothing_is_an_error() -> None:
     fixes = {
         "options": {"GONE": {"repeats": True}},

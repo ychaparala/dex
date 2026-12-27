@@ -119,8 +119,10 @@ commands:
     purpose: ...             # when two commands sound alike
     destructive: false
     apart: [[GROUP, OFFSET]]
-    options:                 # of this command: help, type, destructive, needed, repeats, raw
+    options:                 # of this command: help, type, destructive, needed, repeats, raw, before, omit
       TOPIC: {repeats: true}
+      EXCLUDE: {before: INCLUDE} # when the order of two options matters
+      NAME: {omit: true}       # an argument that can be left out though others follow it
   rpk topic list:            # a usage line in place of its own, which can add arguments and flags it doesn't show
     usage: "[TOPIC...] [flags]"
     options: {TOPIC: {help: Topics to list, needed: false}}
