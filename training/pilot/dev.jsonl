@@ -100,7 +100,6 @@
 {"request": "delete consumer group harvest", "command": "rpk group delete", "values": {"GROUP": "harvest"}, "switches": []}
 {"request": "helm install payroll ./payroll, set config from a file, config=app.toml", "command": "helm install", "values": {"NAME": "payroll", "CHART": "./payroll", "SET_FILE": "config=app.toml"}, "switches": []}
 {"request": "helm install or upgrade argo from argo/argo-cd into argocd, create namespace if needed", "command": "helm upgrade", "values": {"RELEASE": "argo", "CHART": "argo/argo-cd", "NAMESPACE": "argocd"}, "switches": ["create-namespace", "install"]}
-{"request": "helm list newest first, sort by date reversed", "command": "helm list", "values": {}, "switches": ["date", "reverse"]}
 {"request": "did the grafana helm release deploy ok", "command": "helm status", "values": {"RELEASE_NAME": "grafana"}, "switches": []}
 {"request": "when was the orders helm release upgraded, list its revisions", "command": "helm history", "values": {"RELEASE_NAME": "orders"}, "switches": []}
 {"request": "helm put clinic back on revision 2", "command": "helm rollback", "values": {"RELEASE": "clinic", "REVISION": "2"}, "switches": []}
@@ -225,7 +224,7 @@
 {"request": "curl https://billing.example.com/api with login svc:<password>", "command": "curl", "values": {"URL": "https://billing.example.com/api", "USER_VALUE": "svc:<password>"}, "switches": []}
 {"request": "download https://podcasts.example.com/ep9.mp3", "command": "curl", "values": {"URL": "https://podcasts.example.com/ep9.mp3"}, "switches": ["remote-name"]}
 {"request": "curl resume the download of https://dl.example.net/movie.mkv to movie.mkv, continue at -", "command": "curl", "values": {"URL": "https://dl.example.net/movie.mkv", "CONTINUE_AT": "-", "OUTPUT": "movie.mkv"}, "switches": []}
-{"request": "where does https://short.example.com/zz end up? follow it with curl", "command": "curl", "values": {"URL": "https://short.example.com/zz"}, "switches": ["location"]}
+{"request": "where does https://short.example.com/zz end up? follow it with curl", "command": "curl", "values": {"URL": "https://short.example.com/zz", "OUTPUT": "/dev/null", "WRITE_OUT": "%{url_effective}"}, "switches": ["location", "silent"]}
 {"request": "curl -i http://localhost:8080/api/me", "command": "curl", "values": {"URL": "http://localhost:8080/api/me"}, "switches": ["show-headers"]}
 {"request": "curl https://rates.example.com/usd with the headers in the output", "command": "curl", "values": {"URL": "https://rates.example.com/usd"}, "switches": ["show-headers"]}
 {"request": "curl https://trains.example.org/live but don't wait longer than 15 seconds", "command": "curl", "values": {"URL": "https://trains.example.org/live", "MAX_TIME": "15"}, "switches": []}
@@ -309,7 +308,7 @@
 {"request": "kubectl logs of pod catalog-2, follow", "command": "kubectl logs", "values": {"POD": "catalog-2"}, "switches": ["follow"]}
 {"request": "kubectl last 20 log lines of the pod grumpy", "command": "kubectl logs", "values": {"POD": "grumpy", "TAIL": "20"}, "switches": []}
 {"request": "kubectl previous logs of pod cron-88", "command": "kubectl logs", "values": {"POD": "cron-88"}, "switches": ["previous"]}
-{"request": "kubectl logs of pods with app=geo since 10m", "command": "kubectl logs", "values": {"SELECTOR": "app=geo", "SINCE": "10m"}, "switches": []}
+{"request": "kubectl logs of pods with app=geo since 10m", "command": "kubectl logs", "values": {"SELECTOR": "app=geo", "SINCE": "10m", "TAIL": "-1"}, "switches": []}
 {"request": "kubectl apply redis.yaml in namespace cache", "command": "kubectl apply", "values": {"FILENAME": "redis.yaml", "NAMESPACE": "cache"}, "switches": []}
 {"request": "kubectl apply the kustomize overlay envs/live", "command": "kubectl apply", "values": {"KUSTOMIZE": "envs/live"}, "switches": []}
 {"request": "kubectl diff gateway.yaml", "command": "kubectl diff", "values": {"FILENAME": "gateway.yaml"}, "switches": []}

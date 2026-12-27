@@ -1,0 +1,2 @@
+commands:
+  helm template: {options: {NAME: {omit: true}}} # with one argument, it is the chart

@@ -1,0 +1,21 @@
+only: # what a data team types; the rest of some 1,200 commands is one per REST call
+  [databricks api, databricks auth, databricks bundle, databricks catalogs, databricks cluster-policies, databricks clusters,
+   databricks configure, databricks connections, databricks current-user, databricks external-locations, databricks fs,
+   databricks functions, databricks git-credentials, databricks grants, databricks groups, databricks instance-pools,
+   databricks jobs, databricks libraries, databricks metastores, databricks permissions, databricks pipelines,
+   databricks queries, databricks query-history, databricks repos, databricks schemas, databricks secrets,
+   databricks service-principals, databricks shares, databricks storage-credentials, databricks sync, databricks tables,
+   databricks tokens, databricks users, databricks version, databricks volumes, databricks warehouses, databricks workspace]
+options:
+  restart: {destructive: true} # it cancels the run that is still going
+  TARGET: {help: "The bundle's target, such as dev or prod"}
+commands:
+  databricks pipelines: {destructive: false} # opens or runs what is below it
+  databricks repos update: {options: {dangerously-force-discard-all: {destructive: true}}}
+  databricks auth login: {options: {HOST_VALUE: {help: The workspace address}}}
+  databricks jobs run-now: {apart: [[JOB_ID, JSON]], options: {JOB_ID: {needed: false}}} # --json has the job too
+  databricks clusters create: {apart: [[SPARK_VERSION, JSON]], options: {SPARK_VERSION: {needed: false}}}
+  databricks secrets create-scope: {apart: [[SCOPE, JSON]], options: {SCOPE: {needed: false}}}
+  databricks bundle plan: {options: {force: {destructive: false}}}
+  databricks warehouses create: {options: {AUTO_STOP_MINS: {destructive: false}}}
+  databricks warehouses edit: {options: {AUTO_STOP_MINS: {destructive: false}}}

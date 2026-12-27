@@ -1,0 +1,326 @@
+{"request": "cron workflows in every namespace, argo", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "what did load-77 print in argo", "command": "argo logs", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "retry load-55 in argo and show the progress live", "command": "argo retry", "values": {"WORKFLOW": "load-55"}, "switches": ["watch"]}
+{"request": "lint etl.yaml in argo with simple output", "command": "argo lint", "values": {"FILE": "etl.yaml", "OUTPUT": "simple"}, "switches": []}
+{"request": "submit etl.yaml in argo with the parameters in params.yaml", "command": "argo submit", "values": {"FILE": "etl.yaml", "PARAMETER_FILE": "params.yaml"}, "switches": []}
+{"request": "pause the argo cron workflow hourly", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "hourly"}, "switches": []}
+{"request": "argo cron resume nightly in ns ops", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "nightly", "NAMESPACE": "ops"}, "switches": []}
+{"request": "set the output parameter approved=yes on node displayName=approve of train-9 in argo", "command": "argo node", "values": {"ACTION": "set", "WORKFLOW": "train-9", "NODE_FIELD_SELECTOR": "displayName=approve", "OUTPUT_PARAMETER": "approved=yes"}, "switches": []}
+{"request": "argo logs of the latest workflow", "command": "argo logs", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "progress of the argo workflow good", "command": "argo get", "values": {"WORKFLOW": "good"}, "switches": []}
+{"request": "create the argo workflow template from fit.yaml in namespace ml", "command": "argo template create", "values": {"FILE": "fit.yaml", "NAMESPACE": "ml"}, "switches": []}
+{"request": "rerun all of load-77 as a fresh argo workflow", "command": "argo resubmit", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "stop argo workflows a1 and b2", "command": "argo stop", "values": {"WORKFLOW": ["a1", "b2"]}, "switches": []}
+{"request": "stop load-55 in argo, namespace data", "command": "argo stop", "values": {"WORKFLOW": "load-55", "NAMESPACE": "data"}, "switches": []}
+{"request": "argo submit hello.yaml", "command": "argo submit", "values": {"FILE": "hello.yaml"}, "switches": []}
+{"request": "argo list with the kubeconfig ~/.kube/lab", "command": "argo list", "values": {"KUBECONFIG_VALUE": "~/.kube/lab"}, "switches": []}
+{"request": "stop the argo cron workflow nightly from firing for now", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "argo archive delete 1234-abcd", "command": "argo archive delete", "values": {"WORKFLOW": "1234-abcd"}, "switches": []}
+{"request": "what would argo create from pipeline.yaml, don't submit it", "command": "argo submit", "values": {"FILE": "pipeline.yaml"}, "switches": ["dry-run"]}
+{"request": "download the outputs of template fit in the argo workflow train-9 to results", "command": "argo cp", "values": {"WORKFLOW": "train-9", "OUTPUT_DIRECTORY": "results", "TEMPLATE_NAME": "fit"}, "switches": []}
+{"request": "argo workflows from the last 3h in ns ml", "command": "argo list", "values": {"SINCE": "3h", "NAMESPACE": "ml"}, "switches": []}
+{"request": "argo logs etl-x7k2p", "command": "argo logs", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "argo logs of pod train-9-fit-123 in workflow train-9", "command": "argo logs", "values": {"WORKFLOW": "train-9", "POD": "train-9-fit-123"}, "switches": []}
+{"request": "delete Succeeded argo workflows in ns prod", "command": "argo delete", "values": {"STATUS": "Succeeded", "NAMESPACE": "prod"}, "switches": []}
+{"request": "which finished argo workflows older than 7d would a delete remove, don't delete yet", "command": "argo delete", "values": {"OLDER": "7d"}, "switches": ["completed", "dry-run"]}
+{"request": "wait for etl-x7k2p in argo", "command": "argo wait", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "argo template lint ingest.yaml", "command": "argo template lint", "values": {"FILE": "ingest.yaml"}, "switches": []}
+{"request": "lint pipeline.yaml with argo and complain about unknown fields too", "command": "argo lint", "values": {"FILE": "pipeline.yaml"}, "switches": ["strict"]}
+{"request": "submit pipeline.yaml in argo as json output", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "OUTPUT": "json"}, "switches": []}
+{"request": "argo make it go faster", "command": null, "values": {}, "switches": []}
+{"request": "argo cluster template get shared", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": "shared"}, "switches": []}
+{"request": "launch pipeline.yaml with argo in ns prod", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "NAMESPACE": "prod"}, "switches": []}
+{"request": "how is the latest argo workflow in ns data doing", "command": "argo get", "values": {"WORKFLOW": "@latest", "NAMESPACE": "data"}, "switches": []}
+{"request": "argo load-77 logs, last 20 lines", "command": "argo logs", "values": {"WORKFLOW": "load-77", "TAIL": "20"}, "switches": []}
+{"request": "retry load-77 in argo, ns prod, and show what it prints", "command": "argo retry", "values": {"WORKFLOW": "load-77", "NAMESPACE": "prod"}, "switches": ["log"]}
+{"request": "delete argo workflows labelled team=old", "command": "argo delete", "values": {"SELECTOR": "team=old"}, "switches": []}
+{"request": "argo submit report.yaml with region=eu and day=monday", "command": "argo submit", "values": {"FILE": "report.yaml", "PARAMETER": ["region=eu", "day=monday"]}, "switches": []}
+{"request": "argo stop train-9 with message \"bad input\"", "command": "argo stop", "values": {"WORKFLOW": "train-9", "MESSAGE": "bad input"}, "switches": []}
+{"request": "argo when does the cron workflow hourly run next", "command": "argo cron get", "values": {"CRON_WORKFLOW": "hourly"}, "switches": []}
+{"request": "last 100 log lines of etl-x7k2p in ns data and then live, argo", "command": "argo logs", "values": {"WORKFLOW": "etl-x7k2p", "TAIL": "100", "NAMESPACE": "data"}, "switches": ["follow"]}
+{"request": "argo archive get 1234-abcd", "command": "argo archive get", "values": {"WORKFLOW": "1234-abcd"}, "switches": []}
+{"request": "argo cron delete backup", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "backup"}, "switches": []}
+{"request": "is pipeline.yaml valid for argo", "command": "argo lint", "values": {"FILE": "pipeline.yaml"}, "switches": []}
+{"request": "argo archive get by name load-55", "command": "argo archive get", "values": {"WORKFLOW": "load-55"}, "switches": ["name"]}
+{"request": "is the argo cron workflow nightly suspended", "command": "argo cron get", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "argo cron create backup.yaml with schedule \"0 3 * * *\"", "command": "argo cron create", "values": {"FILE": "backup.yaml", "SCHEDULE": "0 3 * * *"}, "switches": []}
+{"request": "json of argo workflow train-9", "command": "argo get", "values": {"WORKFLOW": "train-9", "OUTPUT": "json"}, "switches": []}
+{"request": "logs of the argo workflow load-55, with the time of each line", "command": "argo logs", "values": {"WORKFLOW": "load-55"}, "switches": ["timestamps"]}
+{"request": "stream the log of the latest argo workflow in ns prod", "command": "argo logs", "values": {"WORKFLOW": "@latest", "NAMESPACE": "prod"}, "switches": ["follow"]}
+{"request": "argo logs load-55 since time 2026-03-01T08:00:00Z", "command": "argo logs", "values": {"WORKFLOW": "load-55", "SINCE_TIME": "2026-03-01T08:00:00Z"}, "switches": []}
+{"request": "argo status of workflow etl-x7k2p", "command": "argo get", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "submit report.yaml in argo with parameter day=2026-01-31", "command": "argo submit", "values": {"FILE": "report.yaml", "PARAMETER": "day=2026-01-31"}, "switches": []}
+{"request": "submit a.yaml and b.yaml with argo", "command": "argo submit", "values": {"FILE": ["a.yaml", "b.yaml"]}, "switches": []}
+{"request": "resubmit the latest argo workflow in ns data", "command": "argo resubmit", "values": {"WORKFLOW": "@latest", "NAMESPACE": "data"}, "switches": []}
+{"request": "argo undelete the workflow load-55", "command": null, "values": {}, "switches": []}
+{"request": "run the argo cron workflow backup right now", "command": "argo submit", "values": {"FROM": "cronwf/backup"}, "switches": []}
+{"request": "argo cron suspend backup", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "backup"}, "switches": []}
+{"request": "argo list workflow templates in ns data", "command": "argo template list", "values": {"NAMESPACE": "data"}, "switches": []}
+{"request": "argo roll back the application web to the previous revision", "command": null, "values": {}, "switches": []}
+{"request": "retry load-55 in argo", "command": "argo retry", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "terminate a1 and b2 in argo", "command": "argo terminate", "values": {"WORKFLOW": ["a1", "b2"]}, "switches": []}
+{"request": "retry the latest argo workflow", "command": "argo retry", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "argo cron get backup as yaml", "command": "argo cron get", "values": {"CRON_WORKFLOW": "backup", "OUTPUT": "yaml"}, "switches": []}
+{"request": "argo get etl-x7k2p", "command": "argo get", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "kick off workflows/daily.yaml with argo in ns batch, parameter force=true", "command": "argo submit", "values": {"FILE": "workflows/daily.yaml", "PARAMETER": "force=true", "NAMESPACE": "batch"}, "switches": []}
+{"request": "start the argo workflow template report in ns prod and show what it prints", "command": "argo submit", "values": {"FROM": "workflowtemplate/report", "NAMESPACE": "prod"}, "switches": ["log"]}
+{"request": "argo logs of the workflow simple in namespace test", "command": "argo logs", "values": {"WORKFLOW": "simple", "NAMESPACE": "test"}, "switches": []}
+{"request": "argo cron workflows", "command": "argo cron list", "values": {}, "switches": []}
+{"request": "retry load-55 in argo with parameter size=large", "command": "argo retry", "values": {"WORKFLOW": "load-55", "PARAMETER": "size=large"}, "switches": []}
+{"request": "terminate load-55 in argo right away, no exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "terminate the latest argo workflow", "command": "argo terminate", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "argo delete the workflow named old in ns data", "command": "argo delete", "values": {"WORKFLOW": "old", "NAMESPACE": "data"}, "switches": []}
+{"request": "last 50 log lines of train-9 in argo", "command": "argo logs", "values": {"WORKFLOW": "train-9", "TAIL": "50"}, "switches": []}
+{"request": "argo list wide", "command": "argo list", "values": {"OUTPUT": "wide"}, "switches": []}
+{"request": "argo lint etl.yaml and submit it if it's fine", "command": null, "values": {}, "switches": []}
+{"request": "submit etl.yaml in argo with entrypoint cleanup", "command": "argo submit", "values": {"FILE": "etl.yaml", "ENTRYPOINT": "cleanup"}, "switches": []}
+{"request": "archived argo workflow 99-ff as yaml", "command": "argo archive get", "values": {"WORKFLOW": "99-ff", "OUTPUT": "yaml"}, "switches": []}
+{"request": "details of hello-world-abc12 in argo", "command": "argo get", "values": {"WORKFLOW": "hello-world-abc12"}, "switches": []}
+{"request": "argo cron resume backup", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "backup"}, "switches": []}
+{"request": "block until train-9 and load-55 are done in argo", "command": "argo wait", "values": {"WORKFLOW": ["train-9", "load-55"]}, "switches": []}
+{"request": "argo logs of train-9 since 10m", "command": "argo logs", "values": {"WORKFLOW": "train-9", "SINCE": "10m"}, "switches": []}
+{"request": "argo submit from the workflow template nightly", "command": "argo submit", "values": {"FROM": "workflowtemplate/nightly"}, "switches": []}
+{"request": "argo watch a workflow", "command": "argo watch", "values": {"WORKFLOW": "<workflow>"}, "switches": []}
+{"request": "delete the latest argo workflow", "command": "argo delete", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "tail the logs of the argo workflow train-9 live in ns ml", "command": "argo logs", "values": {"WORKFLOW": "train-9", "NAMESPACE": "ml"}, "switches": ["follow"]}
+{"request": "argo workflow templates across every namespace", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "run the argo workflow template report", "command": "argo submit", "values": {"FROM": "workflowtemplate/report"}, "switches": []}
+{"request": "submit etl.yaml in argo with priority 10", "command": "argo submit", "values": {"FILE": "etl.yaml", "PRIORITY": "10"}, "switches": []}
+{"request": "delete the argo workflows that have finished", "command": "argo delete", "values": {}, "switches": ["completed"]}
+{"request": "stop train-9 in argo", "command": "argo stop", "values": {"WORKFLOW": "train-9"}, "switches": []}
+{"request": "register the argo workflow template report.yaml", "command": "argo template create", "values": {"FILE": "report.yaml"}, "switches": []}
+{"request": "force delete load-55 in argo", "command": "argo delete", "values": {"WORKFLOW": "load-55"}, "switches": ["force"]}
+{"request": "delete load-55 in argo", "command": "argo delete", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "argo get train-9 only nodes with displayName=approve", "command": "argo get", "values": {"WORKFLOW": "train-9", "NODE_FIELD_SELECTOR": "displayName=approve"}, "switches": []}
+{"request": "argo tree of steps in load-77", "command": "argo get", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo submit from clusterworkflowtemplate/lint", "command": "argo submit", "values": {"FROM": "clusterworkflowtemplate/lint"}, "switches": []}
+{"request": "argo list workflows with prefix etl-", "command": "argo list", "values": {"PREFIX": "etl-"}, "switches": []}
+{"request": "resubmit load-55 in argo and print its output", "command": "argo resubmit", "values": {"WORKFLOW": "load-55"}, "switches": ["log"]}
+{"request": "create the argo cron workflow in hourly.yaml, namespace ops", "command": "argo cron create", "values": {"FILE": "hourly.yaml", "NAMESPACE": "ops"}, "switches": []}
+{"request": "argo get the workflow test in namespace dev", "command": "argo get", "values": {"WORKFLOW": "test", "NAMESPACE": "dev"}, "switches": []}
+{"request": "argo cron get backup", "command": "argo cron get", "values": {"CRON_WORKFLOW": "backup"}, "switches": []}
+{"request": "argo post to slack when train-9 fails", "command": null, "values": {}, "switches": []}
+{"request": "argo template create ingest.yaml", "command": "argo template create", "values": {"FILE": "ingest.yaml"}, "switches": []}
+{"request": "argo remove workflows a1 and b2", "command": "argo delete", "values": {"WORKFLOW": ["a1", "b2"]}, "switches": []}
+{"request": "argo workflows in every namespace", "command": "argo list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "check the argo files in workflows/ without a server", "command": "argo lint", "values": {"FILE": "workflows/"}, "switches": ["offline"]}
+{"request": "argo resubmit the archived workflow 1234-abcd", "command": "argo archive resubmit", "values": {"WORKFLOW": "1234-abcd"}, "switches": []}
+{"request": "which argo workflow templates are there", "command": "argo template list", "values": {}, "switches": []}
+{"request": "stop the latest argo workflow", "command": "argo stop", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "argo terminate train-9", "command": "argo terminate", "values": {"WORKFLOW": "train-9"}, "switches": []}
+{"request": "submit etl.yaml in argo and print only the name", "command": "argo submit", "values": {"FILE": "etl.yaml", "OUTPUT": "name"}, "switches": []}
+{"request": "lint only the cronworkflows in manifests/ with argo", "command": "argo lint", "values": {"FILE": "manifests/", "KINDS": "cronworkflows"}, "switches": []}
+{"request": "resubmitted argo workflows", "command": "argo list", "values": {}, "switches": ["resubmitted"]}
+{"request": "argo archive list", "command": "argo archive list", "values": {}, "switches": []}
+{"request": "start the argo cron workflow hourly once, now, in namespace ops", "command": "argo submit", "values": {"FROM": "cronwf/hourly", "NAMESPACE": "ops"}, "switches": []}
+{"request": "argo get etl-x7k2p as yaml", "command": "argo get", "values": {"WORKFLOW": "etl-x7k2p", "OUTPUT": "yaml"}, "switches": []}
+{"request": "remove argo workflows that finished more than 7d ago", "command": "argo delete", "values": {"OLDER": "7d"}, "switches": ["completed"]}
+{"request": "what failed in argo, namespace nightly", "command": "argo list", "values": {"STATUS": "Failed", "NAMESPACE": "nightly"}, "switches": []}
+{"request": "delete load-77 in argo, ns prod", "command": "argo delete", "values": {"WORKFLOW": "load-77", "NAMESPACE": "prod"}, "switches": []}
+{"request": "submit from workflowtemplate/ingest with date=2026-02-01 in argo", "command": "argo submit", "values": {"FROM": "workflowtemplate/ingest", "PARAMETER": "date=2026-02-01"}, "switches": []}
+{"request": "which steps of train-9 Failed in argo", "command": "argo get", "values": {"WORKFLOW": "train-9", "STATUS": "Failed"}, "switches": []}
+{"request": "argo show the workflow template ingest as yaml", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "ingest", "OUTPUT": "yaml"}, "switches": []}
+{"request": "everything Pending in argo, in every namespace", "command": "argo list", "values": {"STATUS": "Pending"}, "switches": ["all-namespaces"]}
+{"request": "turn the paused argo cron workflow hourly back on", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "hourly"}, "switches": []}
+{"request": "what would stopping the argo workflow train-9 do, don't stop it", "command": "argo stop", "values": {"WORKFLOW": "train-9"}, "switches": ["dry-run"]}
+{"request": "argo list as json", "command": "argo list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "keep printing the logs of the argo workflow etl-x7k2p as they come", "command": "argo logs", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": ["follow"]}
+{"request": "cluster-template create shared.yaml in argo", "command": "argo cluster-template create", "values": {"FILE": "shared.yaml"}, "switches": []}
+{"request": "cluster-template update shared.yaml in argo", "command": "argo cluster-template update", "values": {"FILE": "shared.yaml"}, "switches": []}
+{"request": "argo template get ingest", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "ingest"}, "switches": []}
+{"request": "run train.yaml in argo and come back when it's finished", "command": "argo submit", "values": {"FILE": "train.yaml"}, "switches": ["wait"]}
+{"request": "argo trigger the cron workflow report by hand", "command": "argo submit", "values": {"FROM": "cronwf/report"}, "switches": []}
+{"request": "argo delete load-55 and submit load.yaml again", "command": null, "values": {}, "switches": []}
+{"request": "argo workflows that finished before 7d", "command": "argo list", "values": {"OLDER": "7d"}, "switches": []}
+{"request": "argo print logs for a workflow", "command": "argo logs", "values": {"WORKFLOW": "<workflow>"}, "switches": []}
+{"request": "argo add a step to the workflow train-9", "command": null, "values": {}, "switches": []}
+{"request": "run load.yaml in argo and show me what it prints", "command": "argo submit", "values": {"FILE": "load.yaml"}, "switches": ["log"]}
+{"request": "delete the argo cron workflow hourly in ns ops", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "hourly", "NAMESPACE": "ops"}, "switches": []}
+{"request": "delete the Failed argo workflows", "command": "argo delete", "values": {"STATUS": "Failed"}, "switches": []}
+{"request": "wait for load-55, ignore if not found in argo", "command": "argo wait", "values": {"WORKFLOW": "load-55"}, "switches": ["ignore-not-found"]}
+{"request": "kill argo workflow etl-x7k2p immediately, skipping exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "finished argo workflows, output name", "command": "argo list", "values": {"OUTPUT": "name"}, "switches": ["completed"]}
+{"request": "delete the argo workflow template old in ns data", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "old", "NAMESPACE": "data"}, "switches": []}
+{"request": "validate a.yaml and b.yaml with argo", "command": "argo lint", "values": {"FILE": ["a.yaml", "b.yaml"]}, "switches": []}
+{"request": "argo cron lint backup.yaml", "command": "argo cron lint", "values": {"FILE": "backup.yaml"}, "switches": []}
+{"request": "run the argo workflow in etl.yaml", "command": "argo submit", "values": {"FILE": "etl.yaml"}, "switches": []}
+{"request": "which argo workflows are still going", "command": "argo list", "values": {}, "switches": ["running"]}
+{"request": "have the argo server check etl.yaml without creating it, print the yaml", "command": "argo submit", "values": {"FILE": "etl.yaml", "OUTPUT": "yaml"}, "switches": ["server-dry-run"]}
+{"request": "argo cp artifact model from train-9 to models/", "command": "argo cp", "values": {"WORKFLOW": "train-9", "OUTPUT_DIRECTORY": "models/", "ARTIFACT_NAME": "model"}, "switches": []}
+{"request": "which argo workflows with prefix tmp- would be deleted, just show me", "command": "argo delete", "values": {"PREFIX": "tmp-"}, "switches": ["dry-run"]}
+{"request": "argo cron list", "command": "argo cron list", "values": {}, "switches": []}
+{"request": "argo start pipeline.yaml", "command": "argo submit", "values": {"FILE": "pipeline.yaml"}, "switches": []}
+{"request": "argo workflows since 1d", "command": "argo list", "values": {"SINCE": "1d"}, "switches": []}
+{"request": "argo submit pipeline.yaml at the scheduled time 2026-06-01T03:00:00Z", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "SCHEDULED_TIME": "2026-06-01T03:00:00Z"}, "switches": []}
+{"request": "what would terminating load-55 in argo do, only show me", "command": "argo terminate", "values": {"WORKFLOW": "load-55"}, "switches": ["dry-run"]}
+{"request": "delete every argo cron workflow in namespace test", "command": "argo cron delete", "values": {"NAMESPACE": "test"}, "switches": ["all"]}
+{"request": "failed argo workflows", "command": "argo list", "values": {"STATUS": "Failed"}, "switches": []}
+{"request": "argo remove the cron workflow nightly completely", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "argo wait until workflow daily in ns batch finishes", "command": "argo wait", "values": {"WORKFLOW": "daily", "NAMESPACE": "batch"}, "switches": []}
+{"request": "argo delete workflows with prefix tmp-", "command": "argo delete", "values": {"PREFIX": "tmp-"}, "switches": []}
+{"request": "argo run load-55 again from scratch as a new workflow", "command": "argo resubmit", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "resume train-9 in argo", "command": "argo resume", "values": {"WORKFLOW": "train-9"}, "switches": []}
+{"request": "argo template delete ingest", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "ingest"}, "switches": []}
+{"request": "argo cluster-template lint shared.yaml", "command": "argo cluster-template lint", "values": {"FILE": "shared.yaml"}, "switches": []}
+{"request": "argo resubmit load-77 with day=friday", "command": "argo resubmit", "values": {"WORKFLOW": "load-77", "PARAMETER": "day=friday"}, "switches": []}
+{"request": "argo workflow", "command": null, "values": {}, "switches": []}
+{"request": "argo train-9", "command": null, "values": {}, "switches": []}
+{"request": "argo list cluster workflow templates", "command": "argo cluster-template list", "values": {}, "switches": []}
+{"request": "argo submit etl.yaml named etl-manual", "command": "argo submit", "values": {"FILE": "etl.yaml", "NAME": "etl-manual"}, "switches": []}
+{"request": "argo logs of load-55 from before its containers restarted", "command": "argo logs", "values": {"WORKFLOW": "load-55"}, "switches": ["previous"]}
+{"request": "argo update the workflow template from report.yaml", "command": "argo template update", "values": {"FILE": "report.yaml"}, "switches": []}
+{"request": "argo cron backfill hourly from 2026-01-01T00:00:00Z to 2026-01-02T00:00:00Z", "command": "argo cron backfill", "values": {"CRONWF": "hourly", "END": "2026-01-02T00:00:00Z", "START": "2026-01-01T00:00:00Z"}, "switches": []}
+{"request": "argo copy the artifacts of train-9 into ./out", "command": "argo cp", "values": {"WORKFLOW": "train-9", "OUTPUT_DIRECTORY": "./out"}, "switches": []}
+{"request": "argo workflows in progress in ns ml", "command": "argo list", "values": {"NAMESPACE": "ml"}, "switches": ["running"]}
+{"request": "submit etl.yaml in argo with labels team=data", "command": "argo submit", "values": {"FILE": "etl.yaml", "LABELS": "team=data"}, "switches": []}
+{"request": "argo watch the latest workflow", "command": "argo watch", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "yaml of the latest argo workflow", "command": "argo get", "values": {"WORKFLOW": "@latest", "OUTPUT": "yaml"}, "switches": []}
+{"request": "just the argo version number", "command": "argo version", "values": {}, "switches": ["short"]}
+{"request": "rerun only what failed in the argo workflow load-77", "command": "argo retry", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo stop load-77 gracefully so cleanup still runs", "command": "argo stop", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo apply my edits in hourly.yaml to the existing cron workflow", "command": "argo cron update", "values": {"FILE": "hourly.yaml"}, "switches": []}
+{"request": "resubmit load-55 in argo", "command": "argo resubmit", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "let me know when the argo workflow load-77 is done", "command": "argo wait", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "submit etl.yaml through the argo server argo.example.com:2746", "command": "argo submit", "values": {"FILE": "etl.yaml", "ARGO_SERVER": "argo.example.com:2746"}, "switches": []}
+{"request": "archived argo workflows labelled team=data", "command": "argo archive list", "values": {"SELECTOR": "team=data"}, "switches": []}
+{"request": "argo template list", "command": "argo template list", "values": {}, "switches": []}
+{"request": "argo which workflows run on a schedule, cron list for ns ops", "command": "argo cron list", "values": {"NAMESPACE": "ops"}, "switches": []}
+{"request": "argo get train-9 wide in namespace ml", "command": "argo get", "values": {"WORKFLOW": "train-9", "OUTPUT": "wide", "NAMESPACE": "ml"}, "switches": []}
+{"request": "argo retry the failed steps of load-55", "command": "argo retry", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "argo Pending workflows in ns ml", "command": "argo list", "values": {"STATUS": "Pending", "NAMESPACE": "ml"}, "switches": []}
+{"request": "why did load-77 fail in argo", "command": "argo get", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo submit etl.yaml using service account runner", "command": "argo submit", "values": {"FILE": "etl.yaml", "SERVICEACCOUNT": "runner"}, "switches": []}
+{"request": "argo look for timeout in the logs of load-77", "command": "argo logs", "values": {"WORKFLOW": "load-77", "GREP": "timeout"}, "switches": []}
+{"request": "submit etl.yaml in argo with generate name etl-test-", "command": "argo submit", "values": {"FILE": "etl.yaml", "GENERATE_NAME": "etl-test-"}, "switches": []}
+{"request": "argo list workflows with status Error or Failed", "command": "argo list", "values": {"STATUS": ["Error", "Failed"]}, "switches": []}
+{"request": "retry the argo workflow load-55 and return when it's done", "command": "argo retry", "values": {"WORKFLOW": "load-55"}, "switches": ["wait"]}
+{"request": "argo workflows that are finished", "command": "argo list", "values": {}, "switches": ["completed"]}
+{"request": "resubmit load-77 in argo and return when it's done", "command": "argo resubmit", "values": {"WORKFLOW": "load-77"}, "switches": ["wait"]}
+{"request": "print my argo auth token", "command": "argo auth token", "values": {}, "switches": []}
+{"request": "resubmit load-55 in argo but reuse the steps that already succeeded", "command": "argo resubmit", "values": {"WORKFLOW": "load-55"}, "switches": ["memoized"]}
+{"request": "what is argo working on right now", "command": "argo list", "values": {}, "switches": ["running"]}
+{"request": "delete resubmitted argo workflows", "command": "argo delete", "values": {}, "switches": ["resubmitted"]}
+{"request": "run score.yaml in argo, ns ml, with model=v3, and return when it's done", "command": "argo submit", "values": {"FILE": "score.yaml", "PARAMETER": "model=v3", "NAMESPACE": "ml"}, "switches": ["wait"]}
+{"request": "argo get the latest workflow", "command": "argo get", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "watch etl-x7k2p in argo", "command": "argo watch", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "argo wait for the latest workflow", "command": "argo wait", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "argo cron create backup.yaml", "command": "argo cron create", "values": {"FILE": "backup.yaml"}, "switches": []}
+{"request": "lint etl.yaml with argo", "command": "argo lint", "values": {"FILE": "etl.yaml"}, "switches": []}
+{"request": "delete the argo cluster workflow template shared", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "shared"}, "switches": []}
+{"request": "argo do it again", "command": null, "values": {}, "switches": []}
+{"request": "argo list workflows started since 2h", "command": "argo list", "values": {"SINCE": "2h"}, "switches": []}
+{"request": "argo logs of container main in load-77 since 5m", "command": "argo logs", "values": {"WORKFLOW": "load-77", "CONTAINER": "main", "SINCE": "5m"}, "switches": []}
+{"request": "argo show me the workflow called final", "command": "argo get", "values": {"WORKFLOW": "final"}, "switches": []}
+{"request": "carry on with the suspended argo workflow etl-x7k2p", "command": "argo resume", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "convert old.yaml to the new argo format as json", "command": "argo convert", "values": {"FILE": "old.yaml", "OUTPUT": "json"}, "switches": []}
+{"request": "watch load-77 in argo live", "command": "argo watch", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo submit a workflow", "command": "argo submit", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "argo hold load-77, i'll continue it later", "command": "argo suspend", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo convert old.yaml", "command": "argo convert", "values": {"FILE": "old.yaml"}, "switches": []}
+{"request": "show the workflow argo would create from etl.yaml, without creating it", "command": "argo submit", "values": {"FILE": "etl.yaml"}, "switches": ["dry-run"]}
+{"request": "argo pause the latest workflow for now", "command": "argo suspend", "values": {"WORKFLOW": "@latest"}, "switches": []}
+{"request": "argo schedule nightly.yaml as a cron workflow", "command": "argo cron create", "values": {"FILE": "nightly.yaml"}, "switches": []}
+{"request": "retry the archived argo workflow 1234-abcd", "command": "argo archive retry", "values": {"WORKFLOW": "1234-abcd"}, "switches": []}
+{"request": "argo check etl.yaml for mistakes without running it", "command": "argo lint", "values": {"FILE": "etl.yaml"}, "switches": []}
+{"request": "show my argo workflows", "command": "argo list", "values": {}, "switches": []}
+{"request": "argo list workflows older than 30d, don't delete them", "command": "argo list", "values": {"OLDER": "30d"}, "switches": []}
+{"request": "watch the argo workflow train-9 in ns ml until it completes", "command": "argo watch", "values": {"WORKFLOW": "train-9", "NAMESPACE": "ml"}, "switches": []}
+{"request": "argo template update ingest.yaml", "command": "argo template update", "values": {"FILE": "ingest.yaml"}, "switches": []}
+{"request": "argo suspend train-9", "command": "argo suspend", "values": {"WORKFLOW": "train-9"}, "switches": []}
+{"request": "argo logs of container wait in train-9", "command": "argo logs", "values": {"WORKFLOW": "train-9", "CONTAINER": "wait"}, "switches": []}
+{"request": "argo clear out workflows older than 30d", "command": "argo delete", "values": {"OLDER": "30d"}, "switches": []}
+{"request": "argo archive label values for team", "command": "argo archive list-label-values", "values": {"SELECTOR": "team"}, "switches": []}
+{"request": "argo did load-55 succeed", "command": "argo get", "values": {"WORKFLOW": "load-55"}, "switches": []}
+{"request": "anything Failed in argo, ns prod", "command": "argo list", "values": {"STATUS": "Failed", "NAMESPACE": "prod"}, "switches": []}
+{"request": "resubmit load-55 in argo with priority 5", "command": "argo resubmit", "values": {"WORKFLOW": "load-55", "PRIORITY": "5"}, "switches": []}
+{"request": "argo sync the app web", "command": null, "values": {}, "switches": []}
+{"request": "argo cron update backup.yaml", "command": "argo cron update", "values": {"FILE": "backup.yaml"}, "switches": []}
+{"request": "retry load-55 in argo and also run the nodes that worked again if they match templateName=extract", "command": "argo retry", "values": {"WORKFLOW": "load-55", "NODE_FIELD_SELECTOR": "templateName=extract"}, "switches": ["restart-successful"]}
+{"request": "argo list workflows in namespace data", "command": "argo list", "values": {"NAMESPACE": "data"}, "switches": []}
+{"request": "argo resume only the node displayName=approve of train-9", "command": "argo resume", "values": {"WORKFLOW": "train-9", "NODE_FIELD_SELECTOR": "displayName=approve"}, "switches": []}
+{"request": "argo retry workflows labelled batch=7", "command": "argo retry", "values": {"SELECTOR": "batch=7"}, "switches": []}
+{"request": "argo show the database sync limit nightly-db", "command": "argo sync get", "values": {"KEY": "nightly-db", "TYPE": "database"}, "switches": []}
+{"request": "Submit etl.yaml to Argo.", "command": "argo submit", "values": {"FILE": "etl.yaml"}, "switches": []}
+{"request": "Submit etl.yaml to Argo in the namespace data and watch it.", "command": "argo submit", "values": {"FILE": "etl.yaml", "NAMESPACE": "data"}, "switches": ["watch"]}
+{"request": "Which Argo workflows are there in the namespace data?", "command": "argo list", "values": {"NAMESPACE": "data"}, "switches": []}
+{"request": "How is the train-4x2 workflow doing in Argo?", "command": "argo get", "values": {"WORKFLOW": "train-4x2"}, "switches": []}
+{"request": "Print the logs of the train-4x2 workflow, Argo.", "command": "argo logs", "values": {"WORKFLOW": "train-4x2"}, "switches": []}
+{"request": "Check flow.yaml for mistakes with Argo.", "command": "argo lint", "values": {"FILE": "flow.yaml"}, "switches": []}
+{"request": "Tell me how new this Argo is, its version.", "command": "argo version", "values": {}, "switches": []}
+{"request": "Get me all artifacts that train-4x2 made in Argo, into the folder ./out.", "command": "argo cp", "values": {"WORKFLOW": "train-4x2", "OUTPUT_DIRECTORY": "./out"}, "switches": []}
+{"request": "Set the parameter day=monday when you submit flow.yaml to Argo.", "command": "argo submit", "values": {"FILE": "flow.yaml", "PARAMETER": "day=monday"}, "switches": []}
+{"request": "Pause the ingest-9 workflow in Argo.", "command": "argo suspend", "values": {"WORKFLOW": "ingest-9"}, "switches": []}
+{"request": "Let the suspended ingest-9 workflow go on, Argo.", "command": "argo resume", "values": {"WORKFLOW": "ingest-9"}, "switches": []}
+{"request": "Stop the ingest-9 workflow in Argo but still run its exit handlers.", "command": "argo stop", "values": {"WORKFLOW": "ingest-9"}, "switches": []}
+{"request": "Kill the ingest-9 workflow in Argo at once, terminate it without exit handlers.", "command": "argo terminate", "values": {"WORKFLOW": "ingest-9"}, "switches": []}
+{"request": "Delete the ingest-9 workflow from Argo.", "command": "argo delete", "values": {"WORKFLOW": "ingest-9"}, "switches": []}
+{"request": "Continue the failed merge-7 workflow from the step that broke, Argo retry.", "command": "argo retry", "values": {"WORKFLOW": "merge-7"}, "switches": []}
+{"request": "Run the merge-7 workflow once more from the start as a new one, resubmit it in Argo.", "command": "argo resubmit", "values": {"WORKFLOW": "merge-7"}, "switches": []}
+{"request": "Wait for the merge-7 workflow to finish, Argo.", "command": "argo wait", "values": {"WORKFLOW": "merge-7"}, "switches": []}
+{"request": "Watch the merge-7 workflow live in Argo until it's done.", "command": "argo watch", "values": {"WORKFLOW": "merge-7"}, "switches": []}
+{"request": "Hold the nightly cron workflow in Argo so that it starts nothing.", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "The nightly cron workflow may fire again, resume it in Argo.", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "Read the schedule and last run of the nightly cron workflow, Argo.", "command": "argo cron get", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "Nobody reads the nightly cron workflow's results. Take it out of Argo.", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "nightly"}, "switches": []}
+{"request": "Install the cron workflow in nightly.yaml in Argo.", "command": "argo cron create", "values": {"FILE": "nightly.yaml"}, "switches": []}
+{"request": "Update the cron workflow in Argo from nightly.yaml.", "command": "argo cron update", "values": {"FILE": "nightly.yaml"}, "switches": []}
+{"request": "Show the cron workflows of Argo.", "command": "argo cron list", "values": {}, "switches": []}
+{"request": "Store the workflow template in build.yaml in Argo.", "command": "argo template create", "values": {"FILE": "build.yaml"}, "switches": []}
+{"request": "Replace the workflow template in Argo with the version in build.yaml, update it.", "command": "argo template update", "values": {"FILE": "build.yaml"}, "switches": []}
+{"request": "Show me the build-image workflow template in Argo.", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "build-image"}, "switches": []}
+{"request": "Drop the build-image workflow template from Argo.", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "build-image"}, "switches": []}
+{"request": "Which workflow templates has Argo got?", "command": "argo template list", "values": {}, "switches": []}
+{"request": "Run the workflow template build-image in Argo, FROM workflowtemplate/build-image.", "command": "argo submit", "values": {"FROM": "workflowtemplate/build-image"}, "switches": []}
+{"request": "Which cluster workflow templates does Argo have?", "command": "argo cluster-template list", "values": {}, "switches": []}
+{"request": "Read the shared-steps cluster workflow template in Argo.", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": "shared-steps"}, "switches": []}
+{"request": "Create the cluster workflow template from shared.yaml in Argo.", "command": "argo cluster-template create", "values": {"FILE": "shared.yaml"}, "switches": []}
+{"request": "What's in the Argo archive? List it.", "command": "argo archive list", "values": {}, "switches": []}
+{"request": "Show the archived Argo workflow 7f3c-01.", "command": "argo archive get", "values": {"WORKFLOW": "7f3c-01"}, "switches": []}
+{"request": "7f3c-01 failed long ago and is in the Argo archive. Retry it from there.", "command": "argo archive retry", "values": {"WORKFLOW": "7f3c-01"}, "switches": []}
+{"request": "Delete 7f3c-01 from the Argo archive.", "command": "argo archive delete", "values": {"WORKFLOW": "7f3c-01"}, "switches": []}
+{"request": "What would Argo create from flow.yaml? Dry run, submit nothing.", "command": "argo submit", "values": {"FILE": "flow.yaml"}, "switches": ["dry-run"]}
+{"request": "Have the Argo server check flow.yaml in a server dry run.", "command": "argo submit", "values": {"FILE": "flow.yaml"}, "switches": ["server-dry-run"]}
+{"request": "Submit flow.yaml to Argo and wait for the end.", "command": "argo submit", "values": {"FILE": "flow.yaml"}, "switches": ["wait"]}
+{"request": "Which completed Argo workflows would a cleanup delete? Dry run please.", "command": "argo delete", "values": {}, "switches": ["completed", "dry-run"]}
+{"request": "Clean out the Argo workflows that have completed, really.", "command": "argo delete", "values": {}, "switches": ["completed"]}
+{"request": "List the completed Argo workflows.", "command": "argo list", "values": {}, "switches": ["completed"]}
+{"request": "Pretend to stop the scan-3 workflow in Argo, dry run.", "command": "argo stop", "values": {"WORKFLOW": "scan-3"}, "switches": ["dry-run"]}
+{"request": "Stop the scan-3 workflow in Argo with the message \"wrong input\".", "command": "argo stop", "values": {"WORKFLOW": "scan-3", "MESSAGE": "wrong input"}, "switches": []}
+{"request": "List only the running Argo workflows.", "command": "argo list", "values": {}, "switches": ["running"]}
+{"request": "List the Argo workflows of all namespaces.", "command": "argo list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "List the Argo workflows with the status Failed.", "command": "argo list", "values": {"STATUS": "Failed"}, "switches": []}
+{"request": "List the Argo workflows with the label team=ml.", "command": "argo list", "values": {"SELECTOR": "team=ml"}, "switches": []}
+{"request": "List the Argo workflows whose names have the prefix load-.", "command": "argo list", "values": {"PREFIX": "load-"}, "switches": []}
+{"request": "Keep following the logs of the scan-3 workflow, Argo.", "command": "argo logs", "values": {"WORKFLOW": "scan-3"}, "switches": ["follow"]}
+{"request": "Just the last 50 log lines of the scan-3 workflow, Argo.", "command": "argo logs", "values": {"WORKFLOW": "scan-3", "TAIL": "50"}, "switches": []}
+{"request": "Logs of the scan-3 workflow with the time on each line, timestamps, Argo.", "command": "argo logs", "values": {"WORKFLOW": "scan-3"}, "switches": ["timestamps"]}
+{"request": "Logs of the scan-3 workflow since 1h, Argo.", "command": "argo logs", "values": {"WORKFLOW": "scan-3", "SINCE": "1h"}, "switches": []}
+{"request": "Retry the Argo workflow scan-3 and run the successful steps with phase=Succeeded again too.", "command": "argo retry", "values": {"WORKFLOW": "scan-3", "NODE_FIELD_SELECTOR": "phase=Succeeded"}, "switches": ["restart-successful"]}
+{"request": "Resubmit the Argo workflow scan-3 but reuse the results of steps that worked, memoized.", "command": "argo resubmit", "values": {"WORKFLOW": "scan-3"}, "switches": ["memoized"]}
+{"request": "Get the Argo workflow scan-3 as YAML.", "command": "argo get", "values": {"WORKFLOW": "scan-3", "OUTPUT": "yaml"}, "switches": []}
+{"request": "Delete all Argo workflows in the namespace play.", "command": "argo delete", "values": {"NAMESPACE": "play"}, "switches": ["all"]}
+{"request": "Delete the Argo workflows that are older than 10d.", "command": "argo delete", "values": {"OLDER": "10d"}, "switches": []}
+{"request": "Lint flow.yaml with Argo and submit it to the namespace qa.", "command": null, "values": {}, "switches": []}
+{"request": "Lint flow.yaml with Argo in strict mode.", "command": "argo lint", "values": {"FILE": "flow.yaml"}, "switches": ["strict"]}
+{"request": "Stop the Argo workflow scan-3 and delete it.", "command": null, "values": {}, "switches": []}
+{"request": "Delete the Argo workflow scan-3 with force.", "command": "argo delete", "values": {"WORKFLOW": "scan-3"}, "switches": ["force"]}
+{"request": "Suspend the Argo cron workflow weekly and update it from weekly.yaml.", "command": null, "values": {}, "switches": []}
+{"request": "Suspend the weekly cron workflow, Argo.", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "weekly"}, "switches": []}
+{"request": "Rename the Argo workflow scan-3.", "command": null, "values": {}, "switches": []}
+{"request": "Why is Argo so slow today?", "command": null, "values": {}, "switches": []}
+{"request": "Do the thing with Argo again.", "command": null, "values": {}, "switches": []}
+{"request": "Get the stop workflow from Argo, that's its name.", "command": "argo get", "values": {"WORKFLOW": "stop"}, "switches": []}
+{"request": "Resume the list workflow in Argo, it's called list.", "command": "argo resume", "values": {"WORKFLOW": "list"}, "switches": []}
+{"request": "Name the workflow demo-1 when Argo submits demo.yaml.", "command": "argo submit", "values": {"FILE": "demo.yaml", "NAME": "demo-1"}, "switches": []}
+{"request": "Submit demo.yaml to Argo with the service account runner.", "command": "argo submit", "values": {"FILE": "demo.yaml", "SERVICEACCOUNT": "runner"}, "switches": []}
+{"request": "Take the parameters from values.yaml and submit demo.yaml to Argo, it's a parameter file.", "command": "argo submit", "values": {"FILE": "demo.yaml", "PARAMETER_FILE": "values.yaml"}, "switches": []}
+{"request": "Read the render-video workflow as JSON, Argo.", "command": "argo get", "values": {"WORKFLOW": "render-video", "OUTPUT": "json"}, "switches": []}
+{"request": "Read the pod render-video-77 of the render-video workflow, its logs, Argo.", "command": "argo logs", "values": {"WORKFLOW": "render-video", "POD": "render-video-77"}, "switches": []}
+{"request": "Bring the files of the render-video workflow to ./video, artifacts, Argo.", "command": "argo cp", "values": {"WORKFLOW": "render-video", "OUTPUT_DIRECTORY": "./video"}, "switches": []}
+{"request": "What does the thumbs cluster template do? Get it, Argo, cluster workflow template.", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": "thumbs"}, "switches": []}
+{"request": "Get the thumbs workflow template, the one in my namespace video, Argo.", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "thumbs", "NAMESPACE": "video"}, "switches": []}
+{"request": "Remove the thumbs cluster workflow template, Argo.", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "thumbs"}, "switches": []}
+{"request": "Check the templates in thumbs.yaml, lint them, Argo, workflow template.", "command": "argo template lint", "values": {"FILE": "thumbs.yaml"}, "switches": []}
+{"request": "Create the template in thumbs.yaml, Argo, workflow template.", "command": "argo template create", "values": {"FILE": "thumbs.yaml"}, "switches": []}
+{"request": "Submit video.yaml with the main entrypoint, Argo.", "command": "argo submit", "values": {"FILE": "video.yaml", "ENTRYPOINT": "main"}, "switches": []}
+{"request": "Follow the retry workflow until it ends, watch it in Argo, retry is its name.", "command": "argo watch", "values": {"WORKFLOW": "retry"}, "switches": []}

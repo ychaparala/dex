@@ -1,0 +1,23 @@
+# Read with a settings file that names Confluent Cloud and has no login: without one, the help leaves the cloud commands out.
+left_out:
+  confluent asyncapi: rare in data work, as are the others here
+  confluent budget: rare
+  confluent byok: rare
+  confluent ccpm: rare
+  confluent configurationcontrol: rare
+  confluent endpoint: rare
+  confluent lightning: rare
+  confluent network: rare
+  confluent provider-integration: rare
+  confluent rtce: rare
+  confluent stream-share: rare
+  confluent switchover: rare
+  confluent usm: rare
+options:
+  VERSION: {type: text} # its completion takes it for Cobra's own --version
+commands:
+  confluent kafka mirror failover: {destructive: true}
+  confluent local services connect connector unload: {destructive: true}
+  confluent kafka acl create: {options: {OPERATIONS: {destructive: false}}}
+  confluent local services schema-registry acl: {options: {OPERATION: {destructive: false}}}
+  confluent local services kafka produce: {options: {MESSAGE_SEND_MAX_RETRIES: {destructive: false}}}

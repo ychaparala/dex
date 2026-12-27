@@ -1,0 +1,102 @@
+{"request": "Build the fct_payments model and nothing else.", "command": "dbt run", "values": {"SELECT": "fct_payments"}, "switches": []}
+{"request": "Please test the dim_drivers model with dbt.", "command": "dbt test", "values": {"SELECT": "dim_drivers"}, "switches": []}
+{"request": "Show me 25 rows of what the model stg_tickets returns in dbt.", "command": "dbt show", "values": {"LIMIT": "25", "SELECT": "stg_tickets"}, "switches": []}
+{"request": "How do I install the packages from packages.yml in dbt?", "command": "dbt deps", "values": {}, "switches": []}
+{"request": "I need the SQL that dbt would send for the model int_routes, without running it.", "command": "dbt compile", "values": {"SELECT": "int_routes"}, "switches": []}
+{"request": "Throw away what the fct_clicks model has in its table and have dbt fill it again from zero.", "command": "dbt run", "values": {"SELECT": "fct_clicks"}, "switches": ["full-refresh"]}
+{"request": "Load the seed file currency_codes with dbt.", "command": "dbt seed", "values": {"SELECT": "currency_codes"}, "switches": []}
+{"request": "Is my connection to the warehouse set up properly? Let dbt check it.", "command": "dbt debug", "values": {}, "switches": []}
+{"request": "Generate the documentation for this dbt project.", "command": "dbt docs generate", "values": {}, "switches": []}
+{"request": "Please open the dbt docs site on port 8089.", "command": "dbt docs serve", "values": {"PORT": "8089"}, "switches": []}
+{"request": "Run the finance_eod selector in dbt.", "command": "dbt run", "values": {"SELECTOR": "finance_eod"}, "switches": []}
+{"request": "Run all dbt models against the target staging.", "command": "dbt run", "values": {"TARGET": "staging"}, "switches": []}
+{"request": "Which models does this dbt project have?", "command": "dbt list", "values": {"RESOURCE_TYPES": "model"}, "switches": []}
+{"request": "List every dbt test in the project.", "command": "dbt list", "values": {"RESOURCE_TYPES": "test"}, "switches": []}
+{"request": "Take the snapshot of customers_history in dbt.", "command": "dbt snapshot", "values": {"SELECT": "customers_history"}, "switches": []}
+{"request": "Call the grant_select macro through dbt.", "command": "dbt run-operation", "values": {"MACRO": "grant_select"}, "switches": []}
+{"request": "Run the dbt macro drop_old_schemas with the args '{days: 14}'.", "command": "dbt run-operation", "values": {"MACRO": "drop_old_schemas", "ARGS": "{days: 14}"}, "switches": []}
+{"request": "Remove the folders dbt left behind, such as target and dbt_packages.", "command": "dbt clean", "values": {}, "switches": []}
+{"request": "Start the last dbt run again where it failed.", "command": "dbt retry", "values": {}, "switches": []}
+{"request": "Create a dbt project named lighthouse.", "command": "dbt init", "values": {"PROJECT_NAME": "lighthouse"}, "switches": []}
+{"request": "Run dbt with 12 threads.", "command": "dbt run", "values": {"THREADS": "12"}, "switches": []}
+{"request": "Run everything in dbt except the model fct_huge.", "command": "dbt run", "values": {"EXCLUDE": "fct_huge"}, "switches": []}
+{"request": "Please build all dbt resources and stop at the first failure.", "command": "dbt build", "values": {}, "switches": ["fail-fast"]}
+{"request": "Test my dbt project and keep the failing rows in the database.", "command": "dbt test", "values": {}, "switches": ["store-failures"]}
+{"request": "Build only the dbt models that were modified compared with the state in prod-artifacts.", "command": "dbt run", "values": {"SELECT": "state:modified", "STATE": "prod-artifacts"}, "switches": []}
+{"request": "What does \"select count(*) from {{ ref('stg_tickets') }}\" give? Show it with dbt.", "command": "dbt show", "values": {"INLINE": "select count(*) from {{ ref('stg_tickets') }}"}, "switches": []}
+{"request": "Pass the vars '{region: eu}' to dbt and run the model fct_sales_region.", "command": "dbt run", "values": {"SELECT": "fct_sales_region", "VARS": "{region: eu}"}, "switches": []}
+{"request": "Check that the dbt project parses, with nothing sent to the warehouse.", "command": "dbt parse", "values": {}, "switches": []}
+{"request": "Do I have the latest dbt? Print the version.", "command": "dbt", "values": {}, "switches": ["version"]}
+{"request": "Upgrade the dbt packages to the newest versions packages.yml allows.", "command": "dbt deps", "values": {}, "switches": ["upgrade"]}
+{"request": "Use the profile analytics and run dbt.", "command": "dbt run", "values": {"PROFILE": "analytics"}, "switches": []}
+{"request": "I only want the names of the dbt models tagged hourly.", "command": "dbt list", "values": {"OUTPUT": "name", "RESOURCE_TYPES": "model", "SELECT": "tag:hourly"}, "switches": []}
+{"request": "Run the stg_orders model and everything upstream of it.", "command": "dbt run", "values": {"SELECT": "+stg_orders"}, "switches": []}
+{"request": "Run the stg_orders model together with all that is built on it, so downstream.", "command": "dbt run", "values": {"SELECT": "stg_orders+"}, "switches": []}
+{"request": "I want stg_orders by itself in dbt, no parents and no children.", "command": "dbt run", "values": {"SELECT": "stg_orders"}, "switches": []}
+{"request": "Test dim_products and all models that it depends on, dbt.", "command": "dbt test", "values": {"SELECT": "+dim_products"}, "switches": []}
+{"request": "dim_products has changed. Test it with dbt, and the models that depend on it too.", "command": "dbt test", "values": {"SELECT": "dim_products+"}, "switches": []}
+{"request": "Test everything around dim_products in dbt: its parents, itself and its children.", "command": "dbt test", "values": {"SELECT": "+dim_products+"}, "switches": []}
+{"request": "Build all dbt models that have the tag weekly.", "command": "dbt build", "values": {"SELECT": "tag:weekly"}, "switches": []}
+{"request": "Build the weekly model with dbt.", "command": "dbt build", "values": {"SELECT": "weekly"}, "switches": []}
+{"request": "Build everything downstream of the dbt source weekly.", "command": "dbt build", "values": {"SELECT": "source:weekly+"}, "switches": []}
+{"request": "What is upstream of the fct_margin model? List it with dbt.", "command": "dbt list", "values": {"SELECT": "+fct_margin"}, "switches": []}
+{"request": "Which models would break if I dropped fct_margin? List it and its children in dbt.", "command": "dbt list", "values": {"SELECT": "fct_margin+"}, "switches": []}
+{"request": "Is the data in the source stripe still fresh? Ask dbt.", "command": "dbt source freshness", "values": {"SELECT": "source:stripe"}, "switches": []}
+{"request": "Run the dbt tests that are defined on the source stripe.", "command": "dbt test", "values": {"SELECT": "source:stripe"}, "switches": []}
+{"request": "Run all dbt models that read from the source stripe, however indirectly.", "command": "dbt run", "values": {"SELECT": "source:stripe+"}, "switches": []}
+{"request": "Load all seeds of the dbt project.", "command": "dbt seed", "values": {}, "switches": []}
+{"request": "Take every snapshot of this dbt project now.", "command": "dbt snapshot", "values": {}, "switches": []}
+{"request": "Run each model of the dbt project, but no tests.", "command": "dbt run", "values": {}, "switches": []}
+{"request": "I want it all in one go from dbt: models, tests, seeds, snapshots.", "command": "dbt build", "values": {}, "switches": []}
+{"request": "Turn the Jinja of the model run_costs into plain SQL with dbt, no execution.", "command": "dbt compile", "values": {"SELECT": "run_costs"}, "switches": []}
+{"request": "Execute the run_costs model with dbt so the table exists.", "command": "dbt run", "values": {"SELECT": "run_costs"}, "switches": []}
+{"request": "Preview what the run_costs model returns, dbt, but build nothing.", "command": "dbt show", "values": {"SELECT": "run_costs"}, "switches": []}
+{"request": "Run the dbt models under the path models/marts.", "command": "dbt run", "values": {"SELECT": "path:models/marts"}, "switches": []}
+{"request": "Leave out whatever is under the path models/marts and run all other dbt models.", "command": "dbt run", "values": {"EXCLUDE": "path:models/marts"}, "switches": []}
+{"request": "Generate the dbt docs, but don't compile the project for it.", "command": "dbt docs generate", "values": {}, "switches": ["no-compile"]}
+{"request": "Serve the dbt docs without opening a browser window.", "command": "dbt docs serve", "values": {}, "switches": ["no-browser"]}
+{"request": "There is a model called test in my dbt project. Run it.", "command": "dbt run", "values": {"SELECT": "test"}, "switches": []}
+{"request": "Is there anything wrong with the source model? Run its dbt tests.", "command": "dbt test", "values": {"SELECT": "source"}, "switches": []}
+{"request": "Run the dbt models orders and customers.", "command": "dbt run", "values": {"SELECT": ["orders", "customers"]}, "switches": []}
+{"request": "Run my dbt models and then send me an email with the result.", "command": null, "values": {}, "switches": []}
+{"request": "Seed the dbt project, then generate the docs.", "command": null, "values": {}, "switches": []}
+{"request": "dbt project in ./analytics, list its sources", "command": "dbt list", "values": {"PROJECT_DIR": "./analytics", "RESOURCE_TYPES": "source"}, "switches": []}
+{"request": "dbt test but only the unit tests please", "command": "dbt test", "values": {"RESOURCE_TYPES": "unit_test"}, "switches": []}
+{"request": "Clone the dbt models from the state in prod-run into the target dev.", "command": "dbt clone", "values": {"STATE": "prod-run", "TARGET": "dev"}, "switches": []}
+{"request": "Defer to the manifest in prod-run and build only dim_regions, dbt.", "command": "dbt build", "values": {"SELECT": "dim_regions", "STATE": "prod-run"}, "switches": ["defer"]}
+{"request": "Show the SQL behind the int_costs model with everything filled in, dbt.", "command": "dbt compile", "values": {"SELECT": "int_costs"}, "switches": []}
+{"request": "Get me a few rows of the int_costs model, 5 of them, dbt.", "command": "dbt show", "values": {"LIMIT": "5", "SELECT": "int_costs"}, "switches": []}
+{"request": "Update the int_costs model in the warehouse with dbt.", "command": "dbt run", "values": {"SELECT": "int_costs"}, "switches": []}
+{"request": "Check the int_costs model for bad data with its dbt tests.", "command": "dbt test", "values": {"SELECT": "int_costs"}, "switches": []}
+{"request": "Create the int_costs model and run its tests in one go, dbt.", "command": "dbt build", "values": {"SELECT": "int_costs"}, "switches": []}
+{"request": "Fetch the dbt packages this project asks for.", "command": "dbt deps", "values": {}, "switches": []}
+{"request": "Set up a fresh dbt project.", "command": "dbt init", "values": {}, "switches": []}
+{"request": "Look whether dbt can log in to the database, just the connection.", "command": "dbt debug", "values": {}, "switches": ["connection"]}
+{"request": "Read the whole dbt project and tell me if something in it is invalid.", "command": "dbt parse", "values": {}, "switches": []}
+{"request": "Install the dbt package dbt-labs/dbt_utils@1.3.0 by adding it to the project.", "command": "dbt deps", "values": {"ADD_PACKAGE": "dbt-labs/dbt_utils@1.3.0"}, "switches": []}
+{"request": "Write the lock file for the dbt packages without installing any of them.", "command": "dbt deps", "values": {}, "switches": ["lock"]}
+{"request": "Bring dbt's packages up to their latest allowed versions.", "command": "dbt deps", "values": {}, "switches": ["upgrade"]}
+{"request": "Which dbt models would be run for tag:nightly? Just print them.", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "tag:nightly"}, "switches": []}
+{"request": "Go ahead and run the nightly ones in dbt, tag:nightly.", "command": "dbt run", "values": {"SELECT": "tag:nightly"}, "switches": []}
+{"request": "List what +fct_churn stands for in dbt, but do nothing with it.", "command": "dbt list", "values": {"SELECT": "+fct_churn"}, "switches": []}
+{"request": "Refresh fct_churn plus everything feeding into it, +fct_churn in dbt.", "command": "dbt run", "values": {"SELECT": "+fct_churn"}, "switches": []}
+{"request": "Load the seed postcodes and drop the old table first, a full refresh in dbt.", "command": "dbt seed", "values": {"SELECT": "postcodes"}, "switches": ["full-refresh"]}
+{"request": "Bring the CSV rows of the seed postcodes into the warehouse, dbt.", "command": "dbt seed", "values": {"SELECT": "postcodes"}, "switches": []}
+{"request": "Load the seed postcodes with dbt and show me a sample of the rows.", "command": "dbt seed", "values": {"SELECT": "postcodes"}, "switches": ["show"]}
+{"request": "Create the dbt models only as empty tables, so that no data is read.", "command": "dbt run", "values": {}, "switches": ["empty"]}
+{"request": "Create the dbt tables for the period from 2024-03-01 to 2024-03-08, event time.", "command": "dbt run", "values": {"EVENT_TIME_START": "2024-03-01", "EVENT_TIME_END": "2024-03-08"}, "switches": []}
+{"request": "Create the dbt tables and treat every warning as an error.", "command": "dbt run", "values": {}, "switches": ["warn-error"]}
+{"request": "Get the parents of the dim_shops model from dbt, only the direct ones, 1+dim_shops.", "command": "dbt list", "values": {"SELECT": "1+dim_shops"}, "switches": []}
+{"request": "Get the direct children of the dim_shops model, dim_shops+1 in dbt.", "command": "dbt list", "values": {"SELECT": "dim_shops+1"}, "switches": []}
+{"request": "Update the dbt packages and run all the models.", "command": null, "values": {}, "switches": []}
+{"request": "Run all the models that belong to the dbt package marketing, package:marketing.", "command": "dbt run", "values": {"SELECT": "package:marketing"}, "switches": []}
+{"request": "Test fct_churn in dbt and if it's fine publish the docs.", "command": null, "values": {}, "switches": []}
+{"request": "Test fct_churn in dbt and stop as soon as one test fails.", "command": "dbt test", "values": {"SELECT": "fct_churn"}, "switches": ["fail-fast"]}
+{"request": "Fix my dbt models.", "command": null, "values": {}, "switches": []}
+{"request": "Rename the dbt model fct_churn to fct_attrition.", "command": null, "values": {}, "switches": []}
+{"request": "Look at 6 rows of the dim_stores model, dbt.", "command": "dbt show", "values": {"LIMIT": "6", "SELECT": "dim_stores"}, "switches": []}
+{"request": "Turn the dim_stores model into SQL without running it, dbt.", "command": "dbt compile", "values": {"SELECT": "dim_stores"}, "switches": []}
+{"request": "Check the dim_stores model with its tests, dbt.", "command": "dbt test", "values": {"SELECT": "dim_stores"}, "switches": []}
+{"request": "Update the dim_stores model in the warehouse, just run it, dbt.", "command": "dbt run", "values": {"SELECT": "dim_stores"}, "switches": []}
+{"request": "Which models feed the dim_stores model? List it with everything upstream, dbt, +dim_stores.", "command": "dbt list", "values": {"SELECT": "+dim_stores"}, "switches": []}
+{"request": "Which models would notice a change in the dim_stores model? List it with everything downstream, dbt, dim_stores+.", "command": "dbt list", "values": {"SELECT": "dim_stores+"}, "switches": []}

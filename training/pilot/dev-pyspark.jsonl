@@ -1,0 +1,6 @@
+{"request": "pyspark with spark.sql.shuffle.partitions=50", "command": "pyspark", "values": {"CONF": "spark.sql.shuffle.partitions=50"}, "switches": []}
+{"request": "pyspark session named explore", "command": "pyspark", "values": {"NAME": "explore"}, "switches": []}
+{"request": "Run the file daily.sql with spark-sql on YARN.", "command": "spark-sql", "values": {"F": "daily.sql", "MASTER": "yarn"}, "switches": []}
+{"request": "Vacuum the Delta table sales.orders with spark-sql: vacuum sales.orders.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "vacuum sales.orders"}, "switches": []}
+{"request": "open spark-sql", "command": "spark-sql", "values": {}, "switches": []}
+{"request": "spark-sql, set spark.sql.shuffle.partitions=20 for the file agg.sql", "command": "spark-sql", "values": {"F": "agg.sql", "CONF": "spark.sql.shuffle.partitions=20"}, "switches": []}

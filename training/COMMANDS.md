@@ -110,6 +110,10 @@ version: version --client    # what prints the version, when --version doesn't (
 only: [box topic, box acl list] # the commands to read, with those below them, of a very large CLI (aws)
 values: [--packages]         # flags that take a value, though the help doesn't show it (spark-submit)
 switches: [--password]       # flags that can take a value, but shouldn't: it would stay in the shell's history
+short: true                  # write -n rather than --lines, which macOS may not know
+flags_first: true            # its parser stops at the first argument, so write its flags before (gsutil)
+plain:                       # programs without arguments, whose --help would already act: not read
+  box-stop.sh: Stop the box
 left_out:
   rpk oxla: not released yet # a command or a group, and why
 options:                     # a record, on every command that has it
@@ -119,9 +123,13 @@ commands:
     purpose: ...             # when two commands sound alike
     destructive: false
     apart: [[GROUP, OFFSET]]
-    options:                 # of this command: help, type, destructive, needed, repeats, raw
+    keep: [NUM, GROUP]       # only these options, when its help shows all of its siblings' too; [] drops the entry
+    options:                 # of this command: help, type, destructive, needed, repeats, raw, before, omit,
+                             # choices, and together: its values follow one flag (--arg NAME VALUE)
       TOPIC: {repeats: true}
-  rpk topic list:            # a usage line in place of its own, which can add arguments and flags it doesn't show
+      EXCLUDE: {before: INCLUDE} # when the order of two options matters
+      NAME: {omit: true}       # an argument that can be left out though others follow it
+  rpk topic list:            # a usage line in place of its own; it can add arguments, flags and the value of a flag
     usage: "[TOPIC...] [flags]"
     options: {TOPIC: {help: Topics to list, needed: false}}
   terraform apply:

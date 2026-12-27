@@ -1,0 +1,62 @@
+{"request": "Start the local Dagster project with dg and debug logs.", "command": "dg dev", "values": {"LOG_LEVEL": "debug"}, "switches": []}
+{"request": "Materialize orders and everything downstream with dg: orders*.", "command": "dg launch", "values": {"ASSETS": "orders*"}, "switches": []}
+{"request": "which assets are in this dagster project? dg", "command": "dg list defs", "values": {}, "switches": []}
+{"request": "dg check the toml files", "command": "dg check toml", "values": {}, "switches": []}
+{"request": "dg plus: get the env vars into the local .env", "command": "dg plus pull env", "values": {}, "switches": []}
+{"request": "List the schedules that are RUNNING with dg api.", "command": "dg api schedule list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "Why did my dg launch fail?", "command": null, "values": {}, "switches": []}
+{"request": "dg: GitHub Actions for this project", "command": "dg scaffold github-actions", "values": {}, "switches": []}
+{"request": "Deploy only the code location sales to prod with dg plus.", "command": "dg plus deploy", "values": {"DEPLOYMENT": "prod", "LOCATION_NAME": "sales"}, "switches": []}
+{"request": "dg scaffold a sensor sensors/files.py", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "sensors/files.py"}, "switches": []}
+{"request": "log in to dagster plus with dg", "command": "dg plus login", "values": {}, "switches": []}
+{"request": "save dg list defs to defs.json", "command": null, "values": {}, "switches": []}
+{"request": "dg plus deploy to the deployment staging without questions", "command": "dg plus deploy", "values": {"DEPLOYMENT": "staging"}, "switches": ["yes"]}
+{"request": "Deploy this project to Dagster Plus with dg.", "command": "dg plus deploy", "values": {}, "switches": []}
+{"request": "dg version", "command": "dg", "values": {}, "switches": ["version"]}
+{"request": "start the dagster ui with dg", "command": "dg dev", "values": {}, "switches": []}
+{"request": "List the definitions for the assets tag:daily with dg.", "command": "dg list defs", "values": {"ASSETS": "tag:daily"}, "switches": []}
+{"request": "Validate the definitions of the project, using dg.", "command": "dg check defs", "values": {}, "switches": []}
+{"request": "Show the component types of the package dagster_dbt with dg.", "command": "dg list components", "values": {"PACKAGE": "dagster_dbt"}, "switches": []}
+{"request": "create a new dagster project with dg", "command": null, "values": {}, "switches": []}
+{"request": "Show the last ticks of the sensor files_sensor via dg api.", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "files_sensor"}, "switches": []}
+{"request": "dg list components", "command": "dg list components", "values": {}, "switches": []}
+{"request": "dg python script component in defs/loader", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "defs/loader"}, "switches": []}
+{"request": "dg launch daily_job with the config file run.yaml", "command": "dg launch", "values": {"JOB": "daily_job", "CONFIG": "run.yaml"}, "switches": []}
+{"request": "dg api code locations of Dagster Plus", "command": "dg api code-location list", "values": {}, "switches": []}
+{"request": "dg component tree", "command": "dg list component-tree", "values": {}, "switches": []}
+{"request": "dg projects in this workspace", "command": "dg list projects", "values": {}, "switches": []}
+{"request": "Make a CI token for Dagster Plus with dg.", "command": "dg plus create ci-api-token", "values": {}, "switches": []}
+{"request": "Add a resources file resources.py with dg.", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "resources.py"}, "switches": []}
+{"request": "Make an asset check for the asset orders in checks/orders.py with dg scaffold.", "command": "dg scaffold defs dagster.asset_check", "values": {"DEFS_PATH": "checks/orders.py", "ASSET_KEY": "orders"}, "switches": []}
+{"request": "Show the partitions status of the asset orders with dg api.", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "orders"}, "switches": []}
+{"request": "Set the env var API_URL to https://api.example.com in Dagster Plus with dg.", "command": "dg plus create env", "values": {"ENV_NAME": "API_URL", "ENV_VALUE": "https://api.example.com"}, "switches": []}
+{"request": "dg launch orders for the partition 2026-05-01", "command": "dg launch", "values": {"ASSETS": "orders", "PARTITION": "2026-05-01"}, "switches": []}
+{"request": "dg check yaml", "command": "dg check yaml", "values": {}, "switches": []}
+{"request": "last failed runs in dagster plus: dg api, status FAILURE", "command": "dg api run list", "values": {"STATUS": "FAILURE"}, "switches": []}
+{"request": "dg launch an asset", "command": "dg launch", "values": {"ASSETS": "<asset>"}, "switches": []}
+{"request": "dg dev for the python file defs.py", "command": "dg dev", "values": {"PYTHON_FILE": "defs.py"}, "switches": []}
+{"request": "Stop the run 7f3a with dg.", "command": null, "values": {}, "switches": []}
+{"request": "Delete the code location old_sales from Dagster Plus with dg api.", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "old_sales"}, "switches": []}
+{"request": "dg dev reachable from other machines: host 0.0.0.0", "command": "dg dev", "values": {"HOST_VALUE": "0.0.0.0"}, "switches": []}
+{"request": "Show the dg plus settings.", "command": "dg plus config view", "values": {}, "switches": []}
+{"request": "check my dagster definitions with dg", "command": "dg check defs", "values": {}, "switches": []}
+{"request": "Which env vars does this project use? Ask dg.", "command": "dg list envs", "values": {}, "switches": []}
+{"request": "Show 20 runs of the job nightly_job with dg api.", "command": "dg api run list", "values": {"LIMIT": "20", "JOB": "nightly_job"}, "switches": []}
+{"request": "dg api sensors", "command": "dg api sensor list", "values": {}, "switches": []}
+{"request": "materialize the asset orders with dg", "command": "dg launch", "values": {"ASSETS": "orders"}, "switches": []}
+{"request": "dg check defs and then deploy", "command": null, "values": {}, "switches": []}
+{"request": "dg api deployments, all of them, branch deployments too: type all", "command": "dg api deployment list", "values": {"TYPE": "all"}, "switches": []}
+{"request": "Launch the job nightly_job with dg.", "command": "dg launch", "values": {"JOB": "nightly_job"}, "switches": []}
+{"request": "dg api events of run 7f3a with level ERROR", "command": "dg api run get-events", "values": {"RUN_ID": "7f3a", "LEVEL": "ERROR"}, "switches": []}
+{"request": "dg inspect the component dagster.PythonScriptComponent", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "dagster.PythonScriptComponent"}, "switches": []}
+{"request": "dg api logs of the run 7f3a", "command": "dg api run get-logs", "values": {"RUN_ID": "7f3a"}, "switches": []}
+{"request": "Check the component YAML files with dg and keep watching them.", "command": "dg check yaml", "values": {}, "switches": ["watch"]}
+{"request": "dg plus create the env var DB_HOST from my local .env", "command": "dg plus create env", "values": {"ENV_NAME": "DB_HOST"}, "switches": ["from-local-env"]}
+{"request": "Which assets does the deployment prod have? dg api, as JSON.", "command": "dg api asset list", "values": {"DEPLOYMENT": "prod"}, "switches": ["json"]}
+{"request": "dg plus: organization acme, deployment prod as default", "command": "dg plus config set", "values": {"ORGANIZATION": "acme", "DEPLOYMENT": "prod"}, "switches": []}
+{"request": "Backfill the asset sales with dg from 2026-05-01 to 2026-05-07: 2026-05-01...2026-05-07.", "command": "dg launch", "values": {"ASSETS": "sales", "PARTITION_RANGE": "2026-05-01...2026-05-07"}, "switches": []}
+{"request": "Names of the secrets in Dagster Plus, dg api.", "command": "dg api secret list", "values": {}, "switches": []}
+{"request": "new asset file assets/orders.py with dg", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "assets/orders.py"}, "switches": []}
+{"request": "dg api: is the asset orders healthy", "command": "dg api asset get-health", "values": {"ASSET_KEY": "orders"}, "switches": []}
+{"request": "Set up the dg editor support for vscode.", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "vscode"}, "switches": []}
+{"request": "Scaffold a schedule in schedules/nightly.py using dg.", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "schedules/nightly.py"}, "switches": []}

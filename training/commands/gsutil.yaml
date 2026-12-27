@@ -1,0 +1,66 @@
+binaries: [gsutil]
+help: help {}
+flags_first: true # its parser takes what follows an argument for another argument
+only: [gsutil acl, gsutil cat, gsutil compose, gsutil cors, gsutil cp, gsutil defstorageclass, gsutil du, gsutil hash,
+  gsutil iam, gsutil label, gsutil lifecycle, gsutil ls, gsutil mb, gsutil mv, gsutil rb, gsutil rewrite, gsutil rm,
+  gsutil rsync, gsutil setmeta, gsutil signurl, gsutil stat, gsutil version, gsutil versioning]
+options:
+  f: {destructive: false} # goes on after an error
+  URL: {help: "gs://bucket or gs://bucket/path"}
+  GS_BUCKET_NAME: {help: "The bucket, such as gs://my-bucket"}
+  m: {help: Work on many files at the same time}
+  q: {help: Show no progress}
+commands:
+  gsutil: {keep: [], usage: "[-m] [-q] [-D] <command>"}
+  gsutil acl ch: {purpose: Give or take away access to a bucket or object}
+  gsutil acl get: {purpose: Show who has access to a bucket or object}
+  gsutil acl set: {purpose: Replace the access list of buckets or objects}
+  gsutil cat: {purpose: Print an object}
+  gsutil compose: {purpose: Join several objects into one, options: {GS_BUCKET_SOURCE_OBJ: {help: The parts}, GS_BUCKET_COMPOSITE_OBJ: {help: The new object}}}
+  gsutil cors get: {purpose: Show the CORS rules of a bucket}
+  gsutil cors set: {purpose: Set the CORS rules of buckets from a JSON file, options: {CORS_JSON_FILE: {type: path}}}
+  gsutil cp:
+    purpose: Copy files and objects
+    options:
+      SRC_URL: {repeats: true, help: "What to copy: files or gs:// addresses"}
+      DST_URL: {help: "Where to: a folder, a file or a gs:// address"}
+  gsutil defstorageclass get: {purpose: Show the default storage class of buckets}
+  gsutil defstorageclass set: {purpose: Set the default storage class of buckets, options: {STORAGE_CLASS: {help: "Such as nearline, coldline or archive"}}}
+  gsutil du:
+    purpose: Show how much space objects use
+    usage: "[-0] [-a] [-c] [-e <pattern>] [-h] [-s] [-X <pattern_file>] [<url>...]"
+    options: {PATTERN: {repeats: true}, PATTERN_FILE: {type: path}, URL: {repeats: true}}
+  gsutil hash: {options: {FILENAME: {type: path}}}
+  gsutil iam ch: {purpose: Give or take away an IAM role on buckets}
+  gsutil iam get: {purpose: Show the IAM policy of a bucket or object}
+  gsutil iam set:
+    purpose: Replace the IAM policy of buckets from a file
+    usage: "[-a] [-e <etag>] [-f] [-r] <file> <url>..."
+    options: {FILE: {type: path}, ETAG: {help: "Change it only if the policy still has this etag"}}
+  gsutil label ch: {purpose: Add or remove labels of a bucket, usage: "[-l <key:value>]... [-d <key>]... gs://<bucket_name>...",
+    options: {KEY_VALUE: {repeats: true, help: A label to add}, KEY: {repeats: true, help: A label to remove}}}
+  gsutil label get: {purpose: Show the labels of a bucket}
+  gsutil label set: {purpose: Replace the labels of buckets from a JSON file, options: {LABEL_JSON_FILE: {type: path}}}
+  gsutil lifecycle get: {purpose: Show the lifecycle rules of a bucket}
+  gsutil lifecycle set: {purpose: Set the lifecycle rules of buckets from a JSON file, options: {CONFIG_JSON_FILE: {type: path}}}
+  gsutil ls: {purpose: List buckets and objects, options: {URL: {needed: false}}}
+  gsutil mb: {purpose: Make buckets, options: {ON_OFF: {type: choice, choices: ["on", "off"]}}}
+  gsutil mv: {purpose: Move or rename objects, options: {SRC_URL: {repeats: true, help: What to move}, DST_URL: {help: Where to}}}
+  gsutil rb: {purpose: Delete empty buckets}
+  gsutil rewrite: {purpose: "Rewrite objects in place, to change their storage class or key", options: {k: {needed: false}}}
+  gsutil rm: {purpose: Delete objects}
+  gsutil rsync:
+    purpose: Make a destination hold the same files as a source
+    options: {SRC_URL: {help: "Folder or gs:// address to copy from"}, DST_URL: {help: "Folder or gs:// address to copy to"}}
+  gsutil setmeta:
+    purpose: Set metadata of objects
+    usage: "-h <header:value>... <url>..."
+    options: {URL: {repeats: true}, HEADER_VALUE: {repeats: true, help: "Such as Cache-Control:no-cache"}}
+  gsutil signurl:
+    purpose: Make a link that gives access to an object for a while
+    options: {D: {help: "How long it works, such as 10m, 2h or 7d; 1 hour without one"}, PRIVATE_KEY_FILE: {type: path}}
+    usage: "[-c <content_type>] [-d <duration>] [-m <http_method>] [-p <password>] [-r <region>] [-u] [<private-key-file>] gs://<bucket_name>/<object_name>..."
+  gsutil stat: {purpose: Show the details of objects}
+  gsutil version: {purpose: Show the version of gsutil}
+  gsutil versioning get: {purpose: Show whether buckets keep old versions}
+  gsutil versioning set: {purpose: Turn the keeping of old versions on or off, options: {ON_OFF: {type: choice, choices: ["on", "off"]}}}

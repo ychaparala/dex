@@ -1,0 +1,11 @@
+{"request": "airbyte images for chart version 1.6.2 with values.yaml", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.6.2", "VALUES": "values.yaml"}, "switches": []}
+{"request": "the email of the local airbyte should be data@example.com", "command": "abctl local credentials", "values": {"EMAIL": "data@example.com"}, "switches": []}
+{"request": "Install Airbyte locally on port 9000.", "command": "abctl local install", "values": {"PORT": "9000"}, "switches": []}
+{"request": "airbyte port 8600, chart version 1.8.1, no browser", "command": "abctl local install", "values": {"CHART_VERSION": "1.8.1", "PORT": "8600"}, "switches": ["no-browser"]}
+{"request": "get the client id and secret of the local airbyte", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "airbyte uninstall, show the details", "command": "abctl local uninstall", "values": {}, "switches": ["verbose"]}
+{"request": "airbyte install on localhost and airbyte.lan", "command": "abctl local install", "values": {"HOST_VALUE": ["localhost", "airbyte.lan"]}, "switches": []}
+{"request": "airbyte, reinstall with my saved data", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "Why is my Airbyte sync so slow?", "command": null, "values": {}, "switches": []}
+{"request": "Change the login email of the local Airbyte to ana@example.com.", "command": "abctl local credentials", "values": {"EMAIL": "ana@example.com"}, "switches": []}
+{"request": "airbyte with docker hub user acme, let me fill in the password", "command": "abctl local install", "values": {"DOCKER_PASSWORD": "<password>", "DOCKER_USERNAME": "acme"}, "switches": []}

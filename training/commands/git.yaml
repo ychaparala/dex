@@ -13,6 +13,7 @@ left_out:
 # several usage lines for some commands.
 commands:
   git: {purpose: Show git's version}
+  git add: {options: {PATHSPEC: {needed: false}}} # all, update and patch work without one
   git bisect bad: {purpose: Mark a commit as having the bug}
   git bisect good: {purpose: Mark a commit as not having the bug}
   git bisect log: {purpose: Show the steps of the bisect so far}
@@ -28,6 +29,8 @@ commands:
     usage: "[<options>] [<branch-name>...]"
     destructive: false # -d, -D and -f are marked
     options: {BRANCH_NAME: {help: "The branch, and then the start point of a new one or the new name after move"}}
+  git cherry-pick: &sequence {apart: [[COMMIT, abort, continue, quit, skip]]}
+  git revert: *sequence
   git checkout: {usage: "[<options>] [<branch>] [--] [<file>...]"}
   git config edit: {purpose: Open the config file in an editor}
   git config get: {purpose: Show the value of a setting}

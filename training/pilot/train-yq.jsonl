@@ -1,0 +1,100 @@
+{"request": "yq .paths | keys from openapi.yaml", "command": "yq", "values": {"FILTER": ".paths | keys", "FILE": "openapi.yaml"}, "switches": []}
+{"request": "Any item with .state \"failed\" in runs.yaml? Show them, by yq.", "command": "yq", "values": {"FILTER": ".[] | select(.state == \"failed\")", "FILE": "runs.yaml"}, "switches": []}
+{"request": "yq .services.web.ports from compose.yaml", "command": "yq", "values": {"FILTER": ".services.web.ports", "FILE": "compose.yaml"}, "switches": []}
+{"request": "yq list the names in people.yaml: .[].name", "command": "yq", "values": {"FILTER": ".[].name", "FILE": "people.yaml"}, "switches": []}
+{"request": "What is the prod database in config.yml? yq .prod.database, please.", "command": "yq", "values": {"FILTER": ".prod.database", "FILE": "config.yml"}, "switches": []}
+{"request": "yq names of all documents in all.yaml: .metadata.name", "command": "yq", "values": {"FILTER": ".metadata.name", "FILE": "all.yaml"}, "switches": []}
+{"request": "Rename the image in kustomization.yaml: .images[0].newTag = \"1.4\" with yq, in place.", "command": "yq", "values": {"FILTER": ".images[0].newTag = \"1.4\"", "FILE": "kustomization.yaml"}, "switches": ["inplace"]}
+{"request": "Only the Deployment in all.yaml, with yq: select(.kind == \"Deployment\").", "command": "yq", "values": {"FILTER": "select(.kind == \"Deployment\")", "FILE": "all.yaml"}, "switches": []}
+{"request": "yq to json, compact on one line: config.yml with indent 0", "command": "yq", "values": {"FILTER": ".", "FILE": "config.yml", "INDENT": "0", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "Take the service cache out of compose.yaml with yq and save: del(.services.cache).", "command": "yq", "values": {"FILTER": "del(.services.cache)", "FILE": "compose.yaml"}, "switches": ["inplace"]}
+{"request": "yq: change .replicas to 3 in deploy.yaml, in place", "command": "yq", "values": {"FILTER": ".replicas = 3", "FILE": "deploy.yaml"}, "switches": ["inplace"]}
+{"request": "yq: .a[1:3] of list.yaml", "command": "yq", "values": {"FILTER": ".a[1:3]", "FILE": "list.yaml"}, "switches": []}
+{"request": "Show the image tag in values.yaml with yq: .image.tag.", "command": "yq", "values": {"FILTER": ".image.tag", "FILE": "values.yaml"}, "switches": []}
+{"request": "yq delete .debug from config.yml and save it", "command": "yq", "values": {"FILTER": "del(.debug)", "FILE": "config.yml"}, "switches": ["inplace"]}
+{"request": "yq sources in sources.yml: .sources[].name", "command": "yq", "values": {"FILTER": ".sources[].name", "FILE": "sources.yml"}, "switches": []}
+{"request": "Check that values.yaml is valid YAML with yq, without output.", "command": null, "values": {}, "switches": []}
+{"request": "yq sort the keys of config.yml: sort_keys(..)", "command": "yq", "values": {"FILTER": "sort_keys(..)", "FILE": "config.yml"}, "switches": []}
+{"request": "yq .spec.schedule from cronjob.yaml", "command": "yq", "values": {"FILTER": ".spec.schedule", "FILE": "cronjob.yaml"}, "switches": []}
+{"request": "Show .name of a.yaml and b.yaml with yq.", "command": "yq", "values": {"FILTER": ".name", "FILE": ["a.yaml", "b.yaml"]}, "switches": []}
+{"request": "yq contains: .tags contains \"etl\" in meta.yaml", "command": "yq", "values": {"FILTER": ".tags | contains([\"etl\"])", "FILE": "meta.yaml"}, "switches": []}
+{"request": "Set .image.tag to v2 in values.yaml itself with yq: .image.tag = \"v2\".", "command": "yq", "values": {"FILTER": ".image.tag = \"v2\"", "FILE": "values.yaml"}, "switches": ["inplace"]}
+{"request": "yq .variables.region of vars.yml as json", "command": "yq", "values": {"FILTER": ".variables.region", "FILE": "vars.yml", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "Set .database.host to \"db.local\" in config.yml with yq and write the file.", "command": "yq", "values": {"FILTER": ".database.host = \"db.local\"", "FILE": "config.yml"}, "switches": ["inplace"]}
+{"request": "yq: replace .env.STAGE by \"prod\" in job.yaml and save", "command": "yq", "values": {"FILTER": ".env.STAGE = \"prod\"", "FILE": "job.yaml"}, "switches": ["inplace"]}
+{"request": "yq: users in users.yaml with age > 30", "command": "yq", "values": {"FILTER": ".[] | select(.age > 30)", "FILE": "users.yaml"}, "switches": []}
+{"request": "Show ingress.yaml's hosts with yq: .spec.rules[].host.", "command": "yq", "values": {"FILTER": ".spec.rules[].host", "FILE": "ingress.yaml"}, "switches": []}
+{"request": "First entry of list.yaml with yq: .[0].", "command": "yq", "values": {"FILTER": ".[0]", "FILE": "list.yaml"}, "switches": []}
+{"request": "kubectl get deploy -o yaml, then the image with yq", "command": null, "values": {}, "switches": []}
+{"request": "yq values.yaml as properties: props", "command": "yq", "values": {"FILTER": ".", "FILE": "values.yaml", "OUTPUT_FORMAT": "props"}, "switches": []}
+{"request": "yq reverse list.yaml", "command": "yq", "values": {"FILTER": "reverse", "FILE": "list.yaml"}, "switches": []}
+{"request": "yq schedule in dag.yaml", "command": "yq", "values": {"FILTER": ".schedule", "FILE": "dag.yaml"}, "switches": []}
+{"request": "yq validate my helm values against the schema", "command": null, "values": {}, "switches": []}
+{"request": "Split all.yaml into one file per document with yq, named by .metadata.name.", "command": "yq", "values": {"FILTER": ".", "FILE": "all.yaml", "SPLIT_EXP": ".metadata.name"}, "switches": []}
+{"request": "Show pyproject.toml as yaml with yq.", "command": "yq", "values": {"FILTER": ".", "FILE": "pyproject.toml", "INPUT_FORMAT": "toml", "OUTPUT_FORMAT": "yaml"}, "switches": []}
+{"request": "What does .on.schedule say in .github/workflows/nightly.yml? Read it with yq.", "command": "yq", "values": {"FILTER": ".on.schedule", "FILE": ".github/workflows/nightly.yml"}, "switches": []}
+{"request": "yq last of list.yaml: .[-1]", "command": "yq", "values": {"FILTER": ".[-1]", "FILE": "list.yaml"}, "switches": []}
+{"request": "Show .kind and .metadata.name of manifest.yaml with yq.", "command": "yq", "values": {"FILTER": ".kind, .metadata.name", "FILE": "manifest.yaml"}, "switches": []}
+{"request": "yq props to yaml: app.properties, input props", "command": "yq", "values": {"FILTER": ".", "FILE": "app.properties", "INPUT_FORMAT": "props", "OUTPUT_FORMAT": "yaml"}, "switches": []}
+{"request": "Update the image tag in values.yaml with yq and commit it.", "command": null, "values": {}, "switches": []}
+{"request": "yq type of .port in config.yml", "command": "yq", "values": {"FILTER": ".port | type", "FILE": "config.yml"}, "switches": []}
+{"request": "Install yq.", "command": null, "values": {}, "switches": []}
+{"request": "yq version field of Chart.yaml", "command": "yq", "values": {"FILTER": ".version", "FILE": "Chart.yaml"}, "switches": []}
+{"request": "Show only the front matter title of post.md with yq: front matter extract, .title.", "command": "yq", "values": {"FILTER": ".title", "FILE": "post.md", "FRONT_MATTER": "extract"}, "switches": []}
+{"request": "How many documents or items has list.yaml? yq length.", "command": "yq", "values": {"FILTER": "length", "FILE": "list.yaml"}, "switches": []}
+{"request": "yq read people.csv as csv and print yaml", "command": "yq", "values": {"FILTER": ".", "FILE": "people.csv", "INPUT_FORMAT": "csv", "OUTPUT_FORMAT": "yaml"}, "switches": []}
+{"request": "Tables of all sources in sources.yml, with yq: .sources[].tables[].name.", "command": "yq", "values": {"FILTER": ".sources[].tables[].name", "FILE": "sources.yml"}, "switches": []}
+{"request": "convert config.yml to json with yq", "command": "yq", "values": {"FILTER": ".", "FILE": "config.yml", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "Show the web service of compose.yaml with yq, .services.web.", "command": "yq", "values": {"FILTER": ".services.web", "FILE": "compose.yaml"}, "switches": []}
+{"request": "Print big.yaml in color with yq.", "command": "yq", "values": {"FILTER": ".", "FILE": "big.yaml"}, "switches": ["colors"]}
+{"request": "yq create {\"name\": \"x\"} without an input file", "command": "yq", "values": {"FILTER": "{\"name\": \"x\"}"}, "switches": ["null-input"]}
+{"request": "yq all .resources.limits in values.yaml", "command": "yq", "values": {"FILTER": ".resources.limits", "FILE": "values.yaml"}, "switches": []}
+{"request": "Give me the csv of people.yaml with yq.", "command": "yq", "values": {"FILTER": ".", "FILE": "people.yaml", "OUTPUT_FORMAT": "csv"}, "switches": []}
+{"request": "Keys at the top level of openapi.yaml, using yq.", "command": "yq", "values": {"FILTER": "keys", "FILE": "openapi.yaml"}, "switches": []}
+{"request": "Combine a.yaml and b.yaml into one with yq eval-all: . as $item ireduce ({}; . * $item).", "command": "yq eval-all", "values": {"FILTER": ". as $item ireduce ({}; . * $item)", "FILE": ["a.yaml", "b.yaml"]}, "switches": []}
+{"request": "Does values.yaml have the key \"ingress\"? Ask yq.", "command": "yq", "values": {"FILTER": "has(\"ingress\")", "FILE": "values.yaml"}, "switches": []}
+{"request": "yq on all yaml files of the folder k8s", "command": null, "values": {}, "switches": []}
+{"request": "yq add \"eu\" to .regions in regions.yaml, save it: .regions += [\"eu\"]", "command": "yq", "values": {"FILTER": ".regions += [\"eu\"]", "FILE": "regions.yaml"}, "switches": ["inplace"]}
+{"request": "yq .region of the first of regions.yaml, .[0].region", "command": "yq", "values": {"FILTER": ".[0].region", "FILE": "regions.yaml"}, "switches": []}
+{"request": "yq is .enabled true in feature.yaml? exit status", "command": "yq", "values": {"FILTER": ".enabled", "FILE": "feature.yaml"}, "switches": ["exit-status"]}
+{"request": "yq the plugins in meltano.yml, .plugins.extractors[].name", "command": "yq", "values": {"FILTER": ".plugins.extractors[].name", "FILE": "meltano.yml"}, "switches": []}
+{"request": "Read settings.xml as xml with yq: .settings.servers.", "command": "yq", "values": {"FILTER": ".settings.servers", "FILE": "settings.xml", "INPUT_FORMAT": "xml"}, "switches": []}
+{"request": "Explain what this yq expression does.", "command": null, "values": {}, "switches": []}
+{"request": "The staging values in values-staging.yaml: .replicaCount by yq.", "command": "yq", "values": {"FILTER": ".replicaCount", "FILE": "values-staging.yaml"}, "switches": []}
+{"request": "Read the value of .replicas in both dev.yaml and prod.yaml using yq.", "command": "yq", "values": {"FILTER": ".replicas", "FILE": ["dev.yaml", "prod.yaml"]}, "switches": []}
+{"request": "Print app.yaml through yq without colors.", "command": "yq", "values": {"FILTER": ".", "FILE": "app.yaml"}, "switches": ["no-colors"]}
+{"request": "Print deploy.yaml with .replicas = 5, using yq, but leave the file alone.", "command": "yq", "values": {"FILTER": ".replicas = 5", "FILE": "deploy.yaml"}, "switches": []}
+{"request": "Which python version does environment.yml ask for? yq .dependencies[].", "command": "yq", "values": {"FILTER": ".dependencies[]", "FILE": "environment.yml"}, "switches": []}
+{"request": "yq .jobs.build.steps[].name in .github/workflows/ci.yml", "command": "yq", "values": {"FILTER": ".jobs.build.steps[].name", "FILE": ".github/workflows/ci.yml"}, "switches": []}
+{"request": "yq comments away: print cfg.yaml with ... comments=\"\"", "command": "yq", "values": {"FILTER": "... comments=\"\"", "FILE": "cfg.yaml"}, "switches": []}
+{"request": "yq .env in ci.yml", "command": "yq", "values": {"FILTER": ".env", "FILE": "ci.yml"}, "switches": []}
+{"request": "Get the dbt profile target from profiles.yml with yq: .sales.target.", "command": "yq", "values": {"FILTER": ".sales.target", "FILE": "profiles.yml"}, "switches": []}
+{"request": "yq images in pod.yaml, .spec.containers[].image", "command": "yq", "values": {"FILTER": ".spec.containers[].image", "FILE": "pod.yaml"}, "switches": []}
+{"request": "The staging section of envs.yaml, read with yq: .staging.", "command": "yq", "values": {"FILTER": ".staging", "FILE": "envs.yaml"}, "switches": []}
+{"request": "Turn data.json into yaml with yq.", "command": "yq", "values": {"FILTER": ".", "FILE": "data.json", "OUTPUT_FORMAT": "yaml"}, "switches": []}
+{"request": "yq .replicas from deploy.yaml", "command": "yq", "values": {"FILTER": ".replicas", "FILE": "deploy.yaml"}, "switches": []}
+{"request": "yq merge base.yaml and prod.yaml, prod wins: select(fi == 0) * select(fi == 1)", "command": "yq eval-all", "values": {"FILTER": "select(fi == 0) * select(fi == 1)", "FILE": ["base.yaml", "prod.yaml"]}, "switches": []}
+{"request": "Count the .tasks in playbook.yml with yq.", "command": "yq", "values": {"FILTER": ".tasks | length", "FILE": "playbook.yml"}, "switches": []}
+{"request": "How many items does .jobs in pipeline.yml have? yq please.", "command": "yq", "values": {"FILTER": ".jobs | length", "FILE": "pipeline.yml"}, "switches": []}
+{"request": "Drop every .password in users.yaml with yq: del(.[].password), just print.", "command": "yq", "values": {"FILTER": "del(.[].password)", "FILE": "users.yaml"}, "switches": []}
+{"request": "yq read app.toml, .tool.name", "command": "yq", "values": {"FILTER": ".tool.name", "FILE": "app.toml", "INPUT_FORMAT": "toml"}, "switches": []}
+{"request": "yq version", "command": "yq", "values": {}, "switches": ["version"]}
+{"request": "yq set .services.web.image = \"web:3\" in compose.yaml, in place", "command": "yq", "values": {"FILTER": ".services.web.image = \"web:3\"", "FILE": "compose.yaml"}, "switches": ["inplace"]}
+{"request": "yq .steps | length for build.yaml", "command": "yq", "values": {"FILTER": ".steps | length", "FILE": "build.yaml"}, "switches": []}
+{"request": "Convert config.yml to JSON with yq and write config.json.", "command": null, "values": {}, "switches": []}
+{"request": "Set .version to \"2.0\" in Chart.yaml with yq, overwriting the file.", "command": "yq", "values": {"FILTER": ".version = \"2.0\"", "FILE": "Chart.yaml"}, "switches": ["inplace"]}
+{"request": "Show config.yml without the key .secrets, by yq.", "command": "yq", "values": {"FILTER": "del(.secrets)", "FILE": "config.yml"}, "switches": []}
+{"request": "yq .stages of .gitlab-ci.yml", "command": "yq", "values": {"FILTER": ".stages", "FILE": ".gitlab-ci.yml"}, "switches": []}
+{"request": "yq json to xml: data.json", "command": "yq", "values": {"FILTER": ".", "FILE": "data.json", "OUTPUT_FORMAT": "xml"}, "switches": []}
+{"request": "The nightly job in jobs.yaml, yq .nightly.", "command": "yq", "values": {"FILTER": ".nightly", "FILE": "jobs.yaml"}, "switches": []}
+{"request": "Convert the TOML file ruff.toml to JSON with yq.", "command": "yq", "values": {"FILTER": ".", "FILE": "ruff.toml", "INPUT_FORMAT": "toml", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "Pipe values.yaml through yq and grep tag.", "command": null, "values": {}, "switches": []}
+{"request": "Filter users.yaml with yq: those whose role is \"admin\".", "command": "yq", "values": {"FILTER": ".[] | select(.role == \"admin\")", "FILE": "users.yaml"}, "switches": []}
+{"request": "yq print app.yaml with 4 spaces of indentation", "command": "yq", "values": {"FILTER": ".", "FILE": "app.yaml", "INDENT": "4"}, "switches": []}
+{"request": "yq models in schema.yml, .models[].name", "command": "yq", "values": {"FILTER": ".models[].name", "FILE": "schema.yml"}, "switches": []}
+{"request": "yq overwrite .on in ci.yml with \"push\", in the file", "command": "yq", "values": {"FILTER": ".on = \"push\"", "FILE": "ci.yml"}, "switches": ["inplace"]}
+{"request": "yq env: set .tag to \"9\" in rel.yaml in place", "command": "yq", "values": {"FILTER": ".tag = \"9\"", "FILE": "rel.yaml"}, "switches": ["inplace"]}
+{"request": "Which services are in docker-compose.yml? yq, .services as keys.", "command": "yq", "values": {"FILTER": ".services | keys", "FILE": "docker-compose.yml"}, "switches": []}
+{"request": "Suspend the cron job in cronjob.yaml with yq: .spec.suspend = true, change the file.", "command": "yq", "values": {"FILTER": ".spec.suspend = true", "FILE": "cronjob.yaml"}, "switches": ["inplace"]}
+{"request": "Which containers are in pod.yaml? yq .spec.containers[].name.", "command": "yq", "values": {"FILTER": ".spec.containers[].name", "FILE": "pod.yaml"}, "switches": []}
+{"request": "Look up .outputs.prod.schema in profiles.yml with yq.", "command": "yq", "values": {"FILTER": ".outputs.prod.schema", "FILE": "profiles.yml"}, "switches": []}

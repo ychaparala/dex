@@ -1,0 +1,14 @@
+{"request": "put zoo.tfvars into effect with terraform and don't stop for a yes", "command": "terraform apply", "values": {"VAR_FILE": "zoo.tfvars"}, "switches": ["auto-approve"]}
+{"request": "bare value of the output zoo_ip from terraform, no quotation marks", "command": "terraform output", "values": {"NAME": "zoo_ip"}, "switches": ["raw"]}
+{"request": "use the terraform workspace zoo, create it when it's missing", "command": "terraform workspace select", "values": {"NAME": "zoo"}, "switches": ["or-create"]}
+{"request": "are the .tf files here and in every subfolder formatted? change nothing", "command": "terraform fmt", "values": {}, "switches": ["check", "recursive"]}
+{"request": "what would disappear if i removed all of this with terraform? don't do it", "command": "terraform plan", "values": {}, "switches": ["destroy"]}
+{"request": "What goes away if I destroy the Terraform code in ./lab? Only tell me.", "command": "terraform plan", "values": {"CHDIR": "./lab"}, "switches": ["destroy"]}
+{"request": "Destroy what the Terraform code in ./lab has made.", "command": "terraform destroy", "values": {"CHDIR": "./lab"}, "switches": []}
+{"request": "Go to the feature-x workspace in Terraform.", "command": "terraform workspace select", "values": {"NAME": "feature-x"}, "switches": []}
+{"request": "Make the feature-x workspace in Terraform.", "command": "terraform workspace new", "values": {"NAME": "feature-x"}, "switches": []}
+{"request": "Look up google_storage_bucket.raw in the Terraform state.", "command": "terraform state show", "values": {"ADDRESS": "google_storage_bucket.raw"}, "switches": []}
+{"request": "Take google_storage_bucket.raw out of the Terraform state without deleting the bucket.", "command": "terraform state rm", "values": {"ADDRESS": "google_storage_bucket.raw"}, "switches": []}
+{"request": "Import the instance i-0ab12 as aws_instance.jump into Terraform.", "command": "terraform import", "values": {"ADDR": "aws_instance.jump", "ID": "i-0ab12"}, "switches": []}
+{"request": "Plan with Terraform and mail me the plan.", "command": null, "values": {}, "switches": []}
+{"request": "How would the Terraform changes look with colour=blue? Use it as a variable.", "command": "terraform plan", "values": {"VAR": "colour=blue"}, "switches": []}

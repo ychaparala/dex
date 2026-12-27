@@ -97,6 +97,13 @@ def test_values_come_from_the_request() -> None:
     assert pilot.unsaid("30s", "wait 30 seconds") == []
     assert pilot.unsaid("1", "first 10") == ["1"]
     assert pilot.unsaid("orders", "read payments") == ["orders"]
+    assert pilot.unsaid("HEAD", "undo the last commit") == []
+    assert pilot.unsaid("^Oslo$", "city is Oslo") == pilot.unsaid(":", "log in") == []
+    assert pilot.unsaid("-1", "logs since 10m") == []
+    assert pilot.unsaid("-1", "logs of api") == ["-1"]
+    assert pilot.unsaid("a.csv <join-condition>", "join a.csv") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
 
 
 def test_bad_rows_are_named() -> None:
@@ -142,6 +149,17 @@ def test_sql_keywords_need_no_request() -> None:
     assert pilot.unsaid(query, asked, "QUERY") == ["day", "5"]
     assert "select" in pilot.unsaid(query, asked, "TOPIC")
     assert pilot.unsaid("tables", "drop it", "COMMAND") == ["tables"]
+    assert pilot.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
+
+
+def test_the_words_of_a_filter_and_a_script_need_no_request() -> None:
+    asked = "jq: ids in users.json where age > 30"
+    assert pilot.unsaid(".[] | select(.age > 30) | .email", asked, "FILTER") == ["email"]
+    assert "select" in pilot.unsaid("select(.age)", asked, "TOPIC")
+    assert pilot.unsaid("s/foo/bar/g", "replace foo with bar in a.txt", "SCRIPT") == []
+    assert pilot.unsaid("10,20p", "print lines 10 to 20", "SCRIPT") == []
+    assert pilot.unsaid("s/foo/baz/", "replace foo with bar", "SCRIPT") == ["baz"]
+    assert pilot.unsaid("+100M", "files over 100 MB") == []
 
 
 def test_training_and_the_quick_check_ask_alike() -> None:

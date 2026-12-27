@@ -1,0 +1,399 @@
+{"request": "deploy my databricks bundle", "command": "databricks bundle deploy", "values": {}, "switches": []}
+{"request": "list databricks secret scopes", "command": "databricks secrets list-scopes", "values": {}, "switches": []}
+{"request": "databricks bundle check, print the resolved config as json", "command": "databricks bundle validate", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Keep syncing the Databricks bundle's files as I edit them.", "command": "databricks bundle sync", "values": {}, "switches": ["watch"]}
+{"request": "databricks jobs, first 25 only", "command": "databricks jobs list", "values": {"LIMIT": "25"}, "switches": []}
+{"request": "Create the pipeline that pipeline.json describes on Databricks.", "command": "databricks pipelines create", "values": {"JSON": "@pipeline.json"}, "switches": []}
+{"request": "stop databricks pipeline 9f2c-77", "command": "databricks pipelines stop", "values": {"KEY_PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "Get a fresh Databricks access token for the profile prod.", "command": "databricks auth token", "values": {"PROFILE": "prod"}, "switches": ["force-refresh"]}
+{"request": "Fetch dbfs:/tmp/out.csv as out.csv.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "dbfs:/tmp/out.csv", "TARGET_PATH": "out.csv"}, "switches": []}
+{"request": "how am I logged in to databricks?", "command": "databricks auth describe", "values": {}, "switches": []}
+{"request": "databricks clusters started by jobs: source JOB", "command": "databricks clusters list", "values": {"CLUSTER_SOURCES": "JOB"}, "switches": []}
+{"request": "databricks whoami as json", "command": "databricks current-user me", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "create a databricks job from job.json", "command": "databricks jobs create", "values": {"JSON": "@job.json"}, "switches": []}
+{"request": "copy sales.csv to dbfs:/tmp/sales.csv", "command": "databricks fs cp", "values": {"SOURCE_PATH": "sales.csv", "TARGET_PATH": "dbfs:/tmp/sales.csv"}, "switches": []}
+{"request": "databricks job 71 as json from the prod profile", "command": "databricks jobs get", "values": {"JOB_ID": "71", "OUTPUT": "json", "PROFILE": "prod"}, "switches": []}
+{"request": "The scope etl in Databricks has a secret named kafka_key, remove it.", "command": "databricks secrets delete-secret", "values": {"SCOPE": "etl", "KEY": "kafka_key"}, "switches": []}
+{"request": "What is in dbfs:/mnt/raw?", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/mnt/raw"}, "switches": []}
+{"request": "log out of the databricks profile old", "command": "databricks auth logout", "values": {"PROFILE": "old"}, "switches": []}
+{"request": "get databricks group 5566", "command": "databricks groups get", "values": {"ID": "5566"}, "switches": []}
+{"request": "databricks catalogs", "command": "databricks catalogs list", "values": {}, "switches": []}
+{"request": "Get the Databricks function main.util.mask_email.", "command": "databricks functions get", "values": {"NAME": "main.util.mask_email"}, "switches": []}
+{"request": "Remove the finance catalog from Databricks.", "command": "databricks catalogs delete", "values": {"NAME": "finance"}, "switches": []}
+{"request": "Log in to the Databricks workspace https://adb-123.azuredatabricks.net.", "command": "databricks auth login", "values": {"HOST_VALUE": "https://adb-123.azuredatabricks.net"}, "switches": []}
+{"request": "pull branch develop into the databricks repo 5120", "command": "databricks repos update", "values": {"REPO_ID_OR_PATH": "5120", "BRANCH": "develop"}, "switches": []}
+{"request": "Configure the Databricks CLI for https://acme.cloud.databricks.com.", "command": "databricks configure", "values": {"HOST_VALUE": "https://acme.cloud.databricks.com"}, "switches": []}
+{"request": "Shut down the Databricks cluster 0818-223344-lake2.", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0818-223344-lake2"}, "switches": []}
+{"request": "update u-31 of databricks pipeline 9f2c-77", "command": "databricks pipelines get-update", "values": {"PIPELINE_ID": "9f2c-77", "UPDATE_ID": "u-31"}, "switches": []}
+{"request": "databricks pipelines", "command": "databricks pipelines list-pipelines", "values": {}, "switches": []}
+{"request": "databricks bundle: run ingest_clicks in prod, don't wait", "command": "databricks bundle run", "values": {"KEY": "ingest_clicks", "TARGET": "prod"}, "switches": ["no-wait"]}
+{"request": "export notebook /Shared/eda from databricks as HTML into eda.html", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Shared/eda", "FILE": "eda.html", "FORMAT": "HTML"}, "switches": []}
+{"request": "databricks bundle destroy, target feature-x", "command": "databricks bundle destroy", "values": {"TARGET": "feature-x"}, "switches": []}
+{"request": "Set the number of workers of a Databricks cluster to 5.", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "<cluster-id>", "NUM_WORKERS": "5"}, "switches": []}
+{"request": "create a databricks cluster from cluster.json", "command": "databricks clusters create", "values": {"JSON": "@cluster.json"}, "switches": []}
+{"request": "Shut the training cluster 0808-080808-palm9 on Databricks down, keep its configuration.", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0808-080808-palm9"}, "switches": []}
+{"request": "take the databricks secret from scope etl and put it into a kubernetes secret", "command": null, "values": {}, "switches": []}
+{"request": "Create a group called analysts in Databricks.", "command": "databricks groups create", "values": {"DISPLAY_NAME": "analysts"}, "switches": []}
+{"request": "Trigger job 8812 on Databricks and wait up to 45m for it.", "command": "databricks jobs run-now", "values": {"JOB_ID": "8812", "TIMEOUT": "45m"}, "switches": []}
+{"request": "clone https://github.com/acme/etl.git into databricks repos", "command": "databricks repos create", "values": {"URL": "https://github.com/acme/etl.git"}, "switches": []}
+{"request": "databricks job runs, only the active ones, as json", "command": "databricks jobs list-runs", "values": {"OUTPUT": "json"}, "switches": ["active-only"]}
+{"request": "find tables in the databricks catalog main whose name starts with fct_: pattern fct_%", "command": "databricks tables list-summaries", "values": {"CATALOG_NAME": "main", "TABLE_NAME_PATTERN": "fct_%"}, "switches": []}
+{"request": "Write bundle configuration for the existing Databricks job 48213.", "command": "databricks bundle generate job", "values": {"EXISTING_JOB_ID": "48213"}, "switches": []}
+{"request": "Create a Databricks SQL warehouse called bi, size Small.", "command": "databricks warehouses create", "values": {"CLUSTER_SIZE": "Small", "NAME": "bi"}, "switches": []}
+{"request": "show databricks pipeline 9f2c-77", "command": "databricks pipelines get", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "databricks clusters that are RUNNING", "command": "databricks clusters list", "values": {"CLUSTER_STATES": "RUNNING"}, "switches": []}
+{"request": "Give the group analysts READ on the Databricks secret scope etl.", "command": "databricks secrets put-acl", "values": {"SCOPE": "etl", "PRINCIPAL": "analysts", "PERMISSION": "READ"}, "switches": []}
+{"request": "Only the first 100 tables of the bronze schema in the ops catalog of Databricks.", "command": "databricks tables list", "values": {"CATALOG_NAME": "ops", "SCHEMA_NAME": "bronze", "LIMIT": "100"}, "switches": []}
+{"request": "storage credentials in databricks", "command": "databricks storage-credentials list", "values": {}, "switches": []}
+{"request": "what would a databricks bundle deploy change?", "command": "databricks bundle plan", "values": {}, "switches": []}
+{"request": "start databricks pipeline 9f2c-77", "command": "databricks pipelines start-update", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "Deploy only the job load_orders of the Databricks bundle: jobs.load_orders.", "command": "databricks bundle deploy", "values": {"SELECT": "jobs.load_orders"}, "switches": []}
+{"request": "Upload everything in ./seed to dbfs:/seed, 32 files at a time.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "./seed", "TARGET_PATH": "dbfs:/seed", "CONCURRENCY": "32"}, "switches": ["recursive"]}
+{"request": "databricks: stop all clusters that nobody used today", "command": null, "values": {}, "switches": []}
+{"request": "kick off job 3391 on databricks", "command": "databricks jobs run-now", "values": {"JOB_ID": "3391"}, "switches": []}
+{"request": "log in to databricks", "command": "databricks auth login", "values": {}, "switches": []}
+{"request": "The training cluster 0808-080808-palm9 on Databricks needs 12 workers.", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "0808-080808-palm9", "NUM_WORKERS": "12"}, "switches": []}
+{"request": "Sign in to https://acme.cloud.databricks.com and save it as the profile acme.", "command": "databricks auth login", "values": {"PROFILE": "acme", "HOST_VALUE": "https://acme.cloud.databricks.com"}, "switches": []}
+{"request": "create the databricks workspace folder /Shared/new", "command": "databricks workspace mkdirs", "values": {"PATH_VALUE": "/Shared/new"}, "switches": []}
+{"request": "resize databricks cluster 0714-153022-abc12 to 8 workers", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "0714-153022-abc12", "NUM_WORKERS": "8"}, "switches": []}
+{"request": "import load.py into databricks as /Shared/etl/load, language PYTHON", "command": "databricks workspace import", "values": {"TARGET_PATH": "/Shared/etl/load", "FILE": "load.py", "LANGUAGE": "PYTHON"}, "switches": []}
+{"request": "who has which rights on the databricks table main.gold.orders", "command": "databricks grants get", "values": {"SECURABLE_TYPE": "table", "FULL_NAME": "main.gold.orders"}, "switches": []}
+{"request": "Which Git folders are under /Repos/team on Databricks?", "command": "databricks repos list", "values": {"PATH_PREFIX": "/Repos/team"}, "switches": []}
+{"request": "Export the Databricks folder /Shared/sql to backup/sql and overwrite local files.", "command": "databricks workspace export-dir", "values": {"SOURCE_PATH": "/Shared/sql", "TARGET_PATH": "backup/sql"}, "switches": ["overwrite"]}
+{"request": "who can read the databricks secret scope etl", "command": "databricks secrets list-acls", "values": {"SCOPE": "etl"}, "switches": []}
+{"request": "drop an empty databricks catalog", "command": "databricks catalogs delete", "values": {"NAME": "<catalog>"}, "switches": []}
+{"request": "start a new databricks bundle", "command": "databricks bundle init", "values": {}, "switches": []}
+{"request": "generate databricks bundle config from pipeline 9f2c-77", "command": "databricks bundle generate pipeline", "values": {"EXISTING_PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "which databricks profiles do I have", "command": "databricks auth profiles", "values": {}, "switches": []}
+{"request": "new databricks sql warehouse adhoc, Medium, stopping after 10 idle minutes", "command": "databricks warehouses create", "values": {"AUTO_STOP_MINS": "10", "CLUSTER_SIZE": "Medium", "NAME": "adhoc"}, "switches": []}
+{"request": "Bring all notebooks of /Users/kim down from Databricks into the folder kim.", "command": "databricks workspace export-dir", "values": {"SOURCE_PATH": "/Users/kim", "TARGET_PATH": "kim"}, "switches": []}
+{"request": "Stop the Databricks job run 120045, it is stuck.", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "120045"}, "switches": []}
+{"request": "ship the databricks bundle to test on cluster 0714-153022-abc12", "command": "databricks bundle deploy", "values": {"CLUSTER_ID": "0714-153022-abc12", "TARGET": "test"}, "switches": []}
+{"request": "secrets in the databricks scope etl", "command": "databricks secrets list-secrets", "values": {"SCOPE": "etl"}, "switches": []}
+{"request": "Turn on the SQL warehouse of the BI team, 90ab90ab, in Databricks.", "command": "databricks warehouses start", "values": {"ID": "90ab90ab"}, "switches": []}
+{"request": "list the runs of databricks job 48213", "command": "databricks jobs list-runs", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "check the databricks bundle and treat warnings as errors", "command": "databricks bundle validate", "values": {}, "switches": ["strict"]}
+{"request": "Which schemas does the finance catalog have in Databricks?", "command": "databricks schemas list", "values": {"CATALOG_NAME": "finance"}, "switches": []}
+{"request": "Deploy the bundle in this folder with Databricks.", "command": "databricks bundle deploy", "values": {}, "switches": []}
+{"request": "turn on databricks cluster 0322-070707-fern9", "command": "databricks clusters start", "values": {"CLUSTER_ID": "0322-070707-fern9"}, "switches": []}
+{"request": "Make a directory /Users/li/tests in my Databricks workspace.", "command": "databricks workspace mkdirs", "values": {"PATH_VALUE": "/Users/li/tests"}, "switches": []}
+{"request": "kill databricks run 41", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "41"}, "switches": []}
+{"request": "list databricks clusters", "command": "databricks clusters list", "values": {}, "switches": []}
+{"request": "delete databricks job 48213", "command": "databricks jobs delete", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "List the volumes of the schema landing in the ops catalog on Databricks.", "command": "databricks volumes list", "values": {"CATALOG_NAME": "ops", "SCHEMA_NAME": "landing"}, "switches": []}
+{"request": "Take over the deployment lock and deploy the Databricks bundle to dev.", "command": "databricks bundle deploy", "values": {"TARGET": "dev"}, "switches": ["force-lock"]}
+{"request": "show what databricks sync would copy from . to /Workspace/demo", "command": "databricks sync", "values": {"SRC": ".", "DST": "/Workspace/demo"}, "switches": ["dry-run"]}
+{"request": "delete databricks cluster policy FF00AA12", "command": "databricks cluster-policies delete", "values": {"POLICY_ID": "FF00AA12"}, "switches": []}
+{"request": "change the grants of the databricks table main.gold.orders as grants.json says", "command": "databricks grants update", "values": {"SECURABLE_TYPE": "table", "FULL_NAME": "main.gold.orders", "JSON": "@grants.json"}, "switches": []}
+{"request": "create a databricks instance pool warm-pool with i3.xlarge nodes", "command": "databricks instance-pools create", "values": {"INSTANCE_POOL_NAME": "warm-pool", "NODE_TYPE_ID": "i3.xlarge"}, "switches": []}
+{"request": "Restart the analytics cluster on Databricks, id 0202-020202-iris1.", "command": "databricks clusters restart", "values": {"CLUSTER_ID": "0202-020202-iris1"}, "switches": []}
+{"request": "databricks runs of type SUBMIT_RUN", "command": "databricks jobs list-runs", "values": {"RUN_TYPE": "SUBMIT_RUN"}, "switches": []}
+{"request": "Create a MANAGED volume called landing in main.raw on Databricks.", "command": "databricks volumes create", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "raw", "NAME": "landing", "VOLUME_TYPE": "MANAGED"}, "switches": []}
+{"request": "Only validate the source of the Databricks pipeline 9f2c-77.", "command": "databricks pipelines start-update", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": ["validate-only"]}
+{"request": "delete databricks pipeline 9f2c-77", "command": "databricks pipelines delete", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "Rename the schema main.stage to staging in Databricks.", "command": "databricks schemas update", "values": {"FULL_NAME": "main.stage", "NEW_NAME": "staging"}, "switches": []}
+{"request": "upload the folder notebooks to /Shared/notebooks in databricks", "command": "databricks workspace import-dir", "values": {"SOURCE_PATH": "notebooks", "TARGET_PATH": "/Shared/notebooks"}, "switches": []}
+{"request": "Databricks: which of our jobs has no owner?", "command": null, "values": {}, "switches": []}
+{"request": "does the table main.gold.refunds exist in databricks?", "command": "databricks tables exists", "values": {"FULL_NAME": "main.gold.refunds"}, "switches": []}
+{"request": "Erase cluster 0909-090909-snow3 from Databricks, configuration included.", "command": "databricks clusters permanent-delete", "values": {"CLUSTER_ID": "0909-090909-snow3"}, "switches": []}
+{"request": "bind the bundle job daily_etl to the existing databricks job 48213", "command": "databricks bundle deployment bind", "values": {"KEY": "daily_etl", "RESOURCE_ID": "48213"}, "switches": []}
+{"request": "sync the folder app to /Workspace/Users/li/app on databricks", "command": "databricks sync", "values": {"SRC": "app", "DST": "/Workspace/Users/li/app"}, "switches": []}
+{"request": "Remove the job 1029 from Databricks.", "command": "databricks jobs delete", "values": {"JOB_ID": "1029"}, "switches": []}
+{"request": "call the databricks api: GET /api/2.0/clusters/list", "command": "databricks api get", "values": {"PATH_VALUE": "/api/2.0/clusters/list"}, "switches": []}
+{"request": "Delete the folder dbfs:/tmp/scratch and everything in it.", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/tmp/scratch"}, "switches": ["recursive"]}
+{"request": "my databricks access tokens", "command": "databricks tokens list", "values": {}, "switches": []}
+{"request": "new databricks warehouse etl, size Large, at most 4 clusters", "command": "databricks warehouses create", "values": {"CLUSTER_SIZE": "Large", "MAX_NUM_CLUSTERS": "4", "NAME": "etl"}, "switches": []}
+{"request": "Upload wheels/etl.whl to the Databricks volume dbfs:/Volumes/main/libs/whl.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "wheels/etl.whl", "TARGET_PATH": "dbfs:/Volumes/main/libs/whl"}, "switches": []}
+{"request": "Check out the tag v2.1 in the Databricks repo 88120.", "command": "databricks repos update", "values": {"REPO_ID_OR_PATH": "88120", "TAG": "v2.1"}, "switches": []}
+{"request": "delete databricks service principal 8800", "command": "databricks service-principals delete", "values": {"ID": "8800"}, "switches": []}
+{"request": "what happened on databricks cluster 0714-153022-abc12? show its events", "command": "databricks clusters events", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Wipe dbfs:/tmp/run1 completely, with subfolders.", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/tmp/run1"}, "switches": ["recursive"]}
+{"request": "Tell me which Databricks jobs exist in the workspace of the profile eu.", "command": "databricks jobs list", "values": {"PROFILE": "eu"}, "switches": []}
+{"request": "What did task run 31337 print on Databricks?", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "31337"}, "switches": []}
+{"request": "summary of the databricks bundle in prod", "command": "databricks bundle summary", "values": {"TARGET": "prod"}, "switches": []}
+{"request": "databricks secret scopes, json please", "command": "databricks secrets list-scopes", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "What may the principal analysts do with the Databricks catalog main?", "command": "databricks grants get", "values": {"SECURABLE_TYPE": "catalog", "FULL_NAME": "main", "PRINCIPAL": "analysts"}, "switches": []}
+{"request": "Set the secret api_key in the scope crm on Databricks; let me type it in.", "command": "databricks secrets put-secret", "values": {"SCOPE": "crm", "KEY": "api_key"}, "switches": []}
+{"request": "List the tables of the schema sales.gold in Unity Catalog.", "command": "databricks tables list", "values": {"CATALOG_NAME": "sales", "SCHEMA_NAME": "gold"}, "switches": []}
+{"request": "databricks repos", "command": "databricks repos list", "values": {}, "switches": []}
+{"request": "create the schema bronze in the databricks catalog main", "command": "databricks schemas create", "values": {"NAME": "bronze", "CATALOG_NAME": "main"}, "switches": []}
+{"request": "Get the Databricks tables of main.gold as JSON and filter them with jq.", "command": null, "values": {}, "switches": []}
+{"request": "make ana@example.com the owner of databricks cluster 0714-153022-abc12", "command": "databricks clusters change-owner", "values": {"CLUSTER_ID": "0714-153022-abc12", "OWNER_USERNAME": "ana@example.com"}, "switches": []}
+{"request": "Cancel everything that the Databricks job 7745 has running.", "command": "databricks jobs cancel-all-runs", "values": {"JOB_ID": "7745"}, "switches": []}
+{"request": "permissions on the databricks cluster 0714-153022-abc12, through the permissions api, object type clusters", "command": "databricks permissions get", "values": {"REQUEST_OBJECT_TYPE": "clusters", "REQUEST_OBJECT_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "list /Users/ana@example.com in the databricks workspace", "command": "databricks workspace list", "values": {"PATH_VALUE": "/Users/ana@example.com"}, "switches": []}
+{"request": "make databricks warehouse 8baced1ff014912d a Large one", "command": "databricks warehouses edit", "values": {"ID": "8baced1ff014912d", "CLUSTER_SIZE": "Large"}, "switches": []}
+{"request": "make a databricks token for ci that lives 86400 seconds", "command": "databricks tokens create", "values": {"COMMENT": "ci", "LIFETIME_SECONDS": "86400"}, "switches": []}
+{"request": "Make a folder dbfs:/checkpoints on Databricks.", "command": "databricks fs mkdir", "values": {"DIR_PATH": "dbfs:/checkpoints"}, "switches": []}
+{"request": "databricks cluster 0714-153022-abc12 details, json", "command": "databricks clusters get", "values": {"CLUSTER_ID": "0714-153022-abc12", "OUTPUT": "json"}, "switches": []}
+{"request": "Show 5 of our Databricks pipelines.", "command": "databricks pipelines list-pipelines", "values": {"LIMIT": "5"}, "switches": []}
+{"request": "run weekly_report from the databricks bundle on staging", "command": "databricks bundle run", "values": {"KEY": "weekly_report", "TARGET": "staging"}, "switches": []}
+{"request": "saved queries in databricks sql", "command": "databricks queries list", "values": {}, "switches": []}
+{"request": "Run the Databricks bundle job import_users with the job parameter day=2026-05-01.", "command": "databricks bundle run", "values": {"KEY": "import_users", "PARAMS": "day=2026-05-01"}, "switches": []}
+{"request": "databricks access token of the profile dev", "command": "databricks auth token", "values": {"PROFILE": "dev"}, "switches": []}
+{"request": "Show me the instance pool 0101-pool-7 on Databricks.", "command": "databricks instance-pools get", "values": {"INSTANCE_POOL_ID": "0101-pool-7"}, "switches": []}
+{"request": "What size is the Databricks cluster 1102-081500-pine7?", "command": "databricks clusters get", "values": {"CLUSTER_ID": "1102-081500-pine7"}, "switches": []}
+{"request": "which files would databricks bundle sync upload? just show them", "command": "databricks bundle sync", "values": {}, "switches": ["dry-run"]}
+{"request": "The nightly job is 2210 on Databricks; please run it.", "command": "databricks jobs run-now", "values": {"JOB_ID": "2210"}, "switches": []}
+{"request": "stop all the runs of the backfill job 640 in databricks", "command": "databricks jobs cancel-all-runs", "values": {"JOB_ID": "640"}, "switches": []}
+{"request": "databricks: deploy the bundle to qa and set catalog=qa_main", "command": "databricks bundle deploy", "values": {"TARGET": "qa", "VAR": "catalog=qa_main"}, "switches": []}
+{"request": "write a databricks notebook that trains a churn model", "command": null, "values": {}, "switches": []}
+{"request": "Delete the Databricks group 5566.", "command": "databricks groups delete", "values": {"ID": "5566"}, "switches": []}
+{"request": "Download the Databricks notebook /Shared/kpi and run it here.", "command": null, "values": {}, "switches": []}
+{"request": "create a databricks external location raw for s3://acme-raw with the credential aws-raw", "command": "databricks external-locations create", "values": {"NAME": "raw", "URL": "s3://acme-raw", "CREDENTIAL_NAME": "aws-raw"}, "switches": []}
+{"request": "is job 6120 running on databricks at the moment?", "command": "databricks jobs list-runs", "values": {"JOB_ID": "6120"}, "switches": ["active-only"]}
+{"request": "Deploy the Databricks asset bundle to the prod target.", "command": "databricks bundle deploy", "values": {"TARGET": "prod"}, "switches": []}
+{"request": "validate the databricks bundle", "command": "databricks bundle validate", "values": {}, "switches": []}
+{"request": "Which libraries are installed on the Databricks cluster 0119-191919-peak4?", "command": "databricks libraries cluster-status", "values": {"CLUSTER_ID": "0119-191919-peak4"}, "switches": []}
+{"request": "output of databricks run 7001 in json", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "7001", "OUTPUT": "json"}, "switches": []}
+{"request": "Print the settings of Databricks job 901144 as JSON.", "command": "databricks jobs get", "values": {"JOB_ID": "901144", "OUTPUT": "json"}, "switches": []}
+{"request": "delta shares in databricks", "command": "databricks shares list", "values": {}, "switches": []}
+{"request": "could you start the job 1212 on databricks for me", "command": "databricks jobs run-now", "values": {"JOB_ID": "1212"}, "switches": []}
+{"request": "send my local folder dags up to databricks /Shared/dags", "command": "databricks workspace import-dir", "values": {"SOURCE_PATH": "dags", "TARGET_PATH": "/Shared/dags"}, "switches": []}
+{"request": "databricks workspace: what is in /Repos", "command": "databricks workspace list", "values": {"PATH_VALUE": "/Repos"}, "switches": []}
+{"request": "Add the repo https://github.com/acme/ml.git at /Repos/team/ml on Databricks.", "command": "databricks repos create", "values": {"URL": "https://github.com/acme/ml.git", "PATH_VALUE": "/Repos/team/ml"}, "switches": []}
+{"request": "What is deployed by my Databricks bundle? Give me the summary.", "command": "databricks bundle summary", "values": {}, "switches": []}
+{"request": "show the databricks volume main.raw.files", "command": "databricks volumes read", "values": {"NAME": "main.raw.files"}, "switches": []}
+{"request": "delete the record of databricks run 777", "command": "databricks jobs delete-run", "values": {"RUN_ID": "777"}, "switches": []}
+{"request": "Redeploy the Databricks bundle to dev and overwrite changes that others made in the UI? Just show me first what would change.", "command": "databricks bundle plan", "values": {"TARGET": "dev"}, "switches": []}
+{"request": "Start the SQL warehouse 11aa22bb33cc44dd on Databricks, don't wait.", "command": "databricks warehouses start", "values": {"ID": "11aa22bb33cc44dd"}, "switches": ["no-wait"]}
+{"request": "let li@example.com MANAGE the secret scope crm in databricks", "command": "databricks secrets put-acl", "values": {"SCOPE": "crm", "PRINCIPAL": "li@example.com", "PERMISSION": "MANAGE"}, "switches": []}
+{"request": "Upload app.jar to dbfs:/jars/app.jar and then restart the cluster 0714-153022-abc12.", "command": null, "values": {}, "switches": []}
+{"request": "download the whole workspace folder /Shared/etl from databricks to ./etl", "command": "databricks workspace export-dir", "values": {"SOURCE_PATH": "/Shared/etl", "TARGET_PATH": "./etl"}, "switches": []}
+{"request": "Create a Databricks token with the comment laptop.", "command": "databricks tokens create", "values": {"COMMENT": "laptop"}, "switches": []}
+{"request": "Save the list of Databricks clusters to clusters.json.", "command": null, "values": {}, "switches": []}
+{"request": "new databricks bundle from dbt-sql into the folder warehouse", "command": "databricks bundle init", "values": {"TEMPLATE_PATH": "dbt-sql", "OUTPUT_DIR": "warehouse"}, "switches": []}
+{"request": "show run 88123 on databricks with its earlier repair attempts", "command": "databricks jobs get-run", "values": {"RUN_ID": "88123"}, "switches": ["include-history"]}
+{"request": "create a databricks pipeline from dlt.json", "command": "databricks pipelines create", "values": {"JSON": "@dlt.json"}, "switches": []}
+{"request": "Make an instance pool called etl on Databricks: m5.large nodes, at least 2 idle, at most 20.", "command": "databricks instance-pools create", "values": {"INSTANCE_POOL_NAME": "etl", "NODE_TYPE_ID": "m5.large", "MAX_CAPACITY": "20", "MIN_IDLE_INSTANCES": "2"}, "switches": []}
+{"request": "libraries on databricks cluster 0714-153022-abc12", "command": "databricks libraries cluster-status", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Put the local folder src into /Workspace/apps/src on Databricks and overwrite existing files.", "command": "databricks workspace import-dir", "values": {"SOURCE_PATH": "src", "TARGET_PATH": "/Workspace/apps/src"}, "switches": ["overwrite"]}
+{"request": "run databricks job 48213 now", "command": "databricks jobs run-now", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "does dbfs:/mnt/raw/2026 have files? list them with details", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/mnt/raw/2026"}, "switches": ["long"]}
+{"request": "Which metastore is this Databricks workspace attached to?", "command": "databricks metastores current", "values": {}, "switches": []}
+{"request": "POST body.json to /api/2.1/jobs/run-now on databricks", "command": "databricks api post", "values": {"PATH_VALUE": "/api/2.1/jobs/run-now", "JSON": "@body.json"}, "switches": []}
+{"request": "Unpin the cluster 0303-030303-cove7 on Databricks.", "command": "databricks clusters unpin", "values": {"CLUSTER_ID": "0303-030303-cove7"}, "switches": []}
+{"request": "Has the Databricks run 6655 finished?", "command": "databricks jobs get-run", "values": {"RUN_ID": "6655"}, "switches": []}
+{"request": "Runs of the Databricks job 303 that have ended, 5 at most.", "command": "databricks jobs list-runs", "values": {"JOB_ID": "303", "LIMIT": "5"}, "switches": ["completed-only"]}
+{"request": "Show the files of the Databricks volume dbfs:/Volumes/main/raw/landing with full paths.", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/Volumes/main/raw/landing"}, "switches": ["absolute"]}
+{"request": "Delete the Databricks connection pg_old.", "command": "databricks connections delete", "values": {"NAME": "pg_old"}, "switches": []}
+{"request": "Show me the metadata of run 5005 and its output as JSON with the databricks CLI", "command": null, "values": {}, "switches": []}
+{"request": "permanently delete databricks cluster 0714-153022-abc12", "command": "databricks clusters permanent-delete", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "copy dbfs:/a/orders.parquet to dbfs:/b/orders.parquet", "command": "databricks fs cp", "values": {"SOURCE_PATH": "dbfs:/a/orders.parquet", "TARGET_PATH": "dbfs:/b/orders.parquet"}, "switches": []}
+{"request": "databricks table info for main.silver.trips as json", "command": "databricks tables get", "values": {"FULL_NAME": "main.silver.trips", "OUTPUT": "json"}, "switches": []}
+{"request": "give databricks cluster 0912-131415-hill6 16 workers", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "0912-131415-hill6", "NUM_WORKERS": "16"}, "switches": []}
+{"request": "Keep the local folder src in sync with /Workspace/src on Databricks while I work.", "command": "databricks sync", "values": {"SRC": "src", "DST": "/Workspace/src"}, "switches": ["watch"]}
+{"request": "take the access of analysts to the databricks secret scope etl away", "command": "databricks secrets delete-acl", "values": {"SCOPE": "etl", "PRINCIPAL": "analysts"}, "switches": []}
+{"request": "abort run 5150 on databricks, don't wait for it", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "5150"}, "switches": ["no-wait"]}
+{"request": "Import the local directory reports into the Databricks folder /Shared/reports.", "command": "databricks workspace import-dir", "values": {"SOURCE_PATH": "reports", "TARGET_PATH": "/Shared/reports"}, "switches": []}
+{"request": "Remove the single file dbfs:/tmp/x.bin.", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/tmp/x.bin"}, "switches": []}
+{"request": "create the bundle databricks calls default-sql in the directory reports", "command": "databricks bundle init", "values": {"TEMPLATE_PATH": "default-sql", "OUTPUT_DIR": "reports"}, "switches": []}
+{"request": "Bring the Databricks cluster 0111-222222-kelp3 up again after a restart; restart it now.", "command": "databricks clusters restart", "values": {"CLUSTER_ID": "0111-222222-kelp3"}, "switches": []}
+{"request": "Make a new secret scope named kafka-prod in Databricks.", "command": "databricks secrets create-scope", "values": {"SCOPE": "kafka-prod"}, "switches": []}
+{"request": "download dbfs:/reports/june.pdf to the current directory", "command": "databricks fs cp", "values": {"SOURCE_PATH": "dbfs:/reports/june.pdf", "TARGET_PATH": "."}, "switches": []}
+{"request": "Please start the cluster 0901-101010-moss3 on Databricks and come back immediately.", "command": "databricks clusters start", "values": {"CLUSTER_ID": "0901-101010-moss3"}, "switches": ["no-wait"]}
+{"request": "Send a GET to /api/2.1/jobs/list with the Databricks CLI.", "command": "databricks api get", "values": {"PATH_VALUE": "/api/2.1/jobs/list"}, "switches": []}
+{"request": "Delete one finished run, 30311, from the Databricks run history.", "command": "databricks jobs delete-run", "values": {"RUN_ID": "30311"}, "switches": []}
+{"request": "Who has access to Databricks cluster 0707-070707-bay11?", "command": "databricks clusters get-permissions", "values": {"CLUSTER_ID": "0707-070707-bay11"}, "switches": []}
+{"request": "make databricks better", "command": null, "values": {}, "switches": []}
+{"request": "What columns does the Unity Catalog table sales.gold.customers have?", "command": "databricks tables get", "values": {"FULL_NAME": "sales.gold.customers"}, "switches": []}
+{"request": "databricks jobs as json", "command": "databricks jobs list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "library status of all databricks clusters", "command": "databricks libraries all-cluster-statuses", "values": {}, "switches": []}
+{"request": "Remove the Databricks SQL warehouse 90ab90ab.", "command": "databricks warehouses delete", "values": {"ID": "90ab90ab"}, "switches": []}
+{"request": "What machine types can I pick for a cluster on Databricks?", "command": "databricks clusters list-node-types", "values": {}, "switches": []}
+{"request": "availability zones for databricks clusters", "command": "databricks clusters list-zones", "values": {}, "switches": []}
+{"request": "databricks sql warehouses with my profile bi", "command": "databricks warehouses list", "values": {"PROFILE": "bi"}, "switches": []}
+{"request": "databricks groups", "command": "databricks groups list", "values": {}, "switches": []}
+{"request": "Create a Databricks bundle from the template default-python.", "command": "databricks bundle init", "values": {"TEMPLATE_PATH": "default-python"}, "switches": []}
+{"request": "show the databricks catalog main", "command": "databricks catalogs get", "values": {"NAME": "main"}, "switches": []}
+{"request": "my git credentials in databricks", "command": "databricks git-credentials list", "values": {}, "switches": []}
+{"request": "destroy the databricks bundle in dev", "command": "databricks bundle destroy", "values": {"TARGET": "dev"}, "switches": []}
+{"request": "databricks clusters list sorted by the number of workers", "command": null, "values": {}, "switches": []}
+{"request": "Delete the notebook /Users/li/scratch from Databricks.", "command": "databricks workspace delete", "values": {"PATH_VALUE": "/Users/li/scratch"}, "switches": []}
+{"request": "Check the update of the pipeline sales_dlt in the Databricks bundle, but don't run it.", "command": "databricks bundle run", "values": {"KEY": "sales_dlt"}, "switches": ["validate-only"]}
+{"request": "export the databricks notebook /Shared/etl/load to load.py", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Shared/etl/load", "FILE": "load.py"}, "switches": []}
+{"request": "list databricks cluster policies", "command": "databricks cluster-policies list", "values": {}, "switches": []}
+{"request": "List my Databricks profiles, but don't test them.", "command": "databricks auth profiles", "values": {}, "switches": ["skip-validate"]}
+{"request": "delete the databricks volume main.raw.landing", "command": "databricks volumes delete", "values": {"NAME": "main.raw.landing"}, "switches": []}
+{"request": "get the notebook /Shared/kpi out of databricks into kpi.sql", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Shared/kpi", "FILE": "kpi.sql"}, "switches": []}
+{"request": "databricks cluster events, the newest 5, for 0714-153022-abc12", "command": "databricks clusters events", "values": {"CLUSTER_ID": "0714-153022-abc12", "LIMIT": "5"}, "switches": []}
+{"request": "databricks pipelines list as json", "command": "databricks pipelines list-pipelines", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "start databricks cluster 0714-153022-abc12", "command": "databricks clusters start", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Look up the hourly job named refresh_kpis on Databricks.", "command": "databricks jobs list", "values": {"NAME": "refresh_kpis"}, "switches": []}
+{"request": "List the declarative pipelines in our Databricks workspace.", "command": "databricks pipelines list-pipelines", "values": {}, "switches": []}
+{"request": "Which groups are there in Databricks? Only 10.", "command": "databricks groups list", "values": {"COUNT": "10"}, "switches": []}
+{"request": "show databricks cluster 0714-153022-abc12", "command": "databricks clusters get", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Which secret scopes exist in Databricks?", "command": "databricks secrets list-scopes", "values": {}, "switches": []}
+{"request": "delete the databricks notebook /Shared/old", "command": "databricks workspace delete", "values": {"PATH_VALUE": "/Shared/old"}, "switches": []}
+{"request": "Import the notebook eda.ipynb to /Shared/eda on Databricks, format JUPYTER.", "command": "databricks workspace import", "values": {"TARGET_PATH": "/Shared/eda", "FILE": "eda.ipynb", "FORMAT": "JUPYTER"}, "switches": []}
+{"request": "Tear down everything the Databricks bundle deployed to the test target.", "command": "databricks bundle destroy", "values": {"TARGET": "test"}, "switches": []}
+{"request": "Show me what the file dbfs:/conf/app.json says.", "command": "databricks fs cat", "values": {"FILE_PATH": "dbfs:/conf/app.json"}, "switches": []}
+{"request": "The databricks run 3003 failed in two tasks, run just those again", "command": "databricks jobs repair-run", "values": {"RUN_ID": "3003"}, "switches": ["rerun-all-failed-tasks"]}
+{"request": "why was our databricks bill so high last month", "command": null, "values": {}, "switches": []}
+{"request": "Which Spark versions can a Databricks cluster use?", "command": "databricks clusters spark-versions", "values": {}, "switches": []}
+{"request": "Create a Databricks catalog named finance with the comment 'Finance data'.", "command": "databricks catalogs create", "values": {"NAME": "finance", "COMMENT": "Finance data"}, "switches": []}
+{"request": "databricks external locations", "command": "databricks external-locations list", "values": {}, "switches": []}
+{"request": "last 3 runs of a databricks job", "command": "databricks jobs list-runs", "values": {"JOB_ID": "<job-id>", "LIMIT": "3"}, "switches": []}
+{"request": "The reporting warehouse 1f1f1f1f on Databricks should be X-Small.", "command": "databricks warehouses edit", "values": {"ID": "1f1f1f1f", "CLUSTER_SIZE": "X-Small"}, "switches": []}
+{"request": "pin databricks cluster 0714-153022-abc12", "command": "databricks clusters pin", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Export the settings of Databricks job 12 into job12.json.", "command": null, "values": {}, "switches": []}
+{"request": "run one resource of a databricks bundle", "command": "databricks bundle run", "values": {"KEY": "<resource-key>"}, "switches": []}
+{"request": "Drop the table dev.scratch.users in Unity Catalog.", "command": "databricks tables delete", "values": {"FULL_NAME": "dev.scratch.users"}, "switches": []}
+{"request": "Create the service principal ci-bot in Databricks.", "command": "databricks service-principals create", "values": {"DISPLAY_NAME": "ci-bot"}, "switches": []}
+{"request": "Who may use the Databricks SQL warehouse 77dd77dd?", "command": "databricks warehouses get-permissions", "values": {"WAREHOUSE_ID": "77dd77dd"}, "switches": []}
+{"request": "stop cluster 0110-010101-sand4 on databricks, no need to wait", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0110-010101-sand4"}, "switches": ["no-wait"]}
+{"request": "Is my Databricks asset bundle valid for the prod target?", "command": "databricks bundle validate", "values": {"TARGET": "prod"}, "switches": []}
+{"request": "Show the jobs in the staging workspace, I have a databricks profile called staging.", "command": "databricks jobs list", "values": {"PROFILE": "staging"}, "switches": []}
+{"request": "Show the last 10 runs of the Databricks job 2207.", "command": "databricks jobs list-runs", "values": {"JOB_ID": "2207", "LIMIT": "10"}, "switches": []}
+{"request": "Sync . to /Workspace/lib on Databricks, but leave out *.csv.", "command": "databricks sync", "values": {"SRC": ".", "DST": "/Workspace/lib", "EXCLUDE": "*.csv"}, "switches": []}
+{"request": "Create a new Databricks job; its definition is in conf/etl_job.json.", "command": "databricks jobs create", "values": {"JSON": "@conf/etl_job.json"}, "switches": []}
+{"request": "node types available for databricks clusters", "command": "databricks clusters list-node-types", "values": {}, "switches": []}
+{"request": "upload clean.sql over the databricks notebook /Shared/clean, language SQL, replacing it", "command": "databricks workspace import", "values": {"TARGET_PATH": "/Shared/clean", "FILE": "clean.sql", "LANGUAGE": "SQL"}, "switches": ["overwrite"]}
+{"request": "Save the notebook /Users/li/model as model.ipynb in JUPYTER format, from Databricks.", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Users/li/model", "FILE": "model.ipynb", "FORMAT": "JUPYTER"}, "switches": []}
+{"request": "recent updates of databricks pipeline 9f2c-77", "command": "databricks pipelines list-updates", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "What rights does the group ops have on the Databricks secret scope crm?", "command": "databricks secrets get-acl", "values": {"SCOPE": "crm", "PRINCIPAL": "ops"}, "switches": []}
+{"request": "Delete the workspace folder /Shared/archive on Databricks with all it holds.", "command": "databricks workspace delete", "values": {"PATH_VALUE": "/Shared/archive"}, "switches": ["recursive"]}
+{"request": "effective grants on the databricks schema main.gold", "command": "databricks grants get-effective", "values": {"SECURABLE_TYPE": "schema", "FULL_NAME": "main.gold"}, "switches": []}
+{"request": "Change parts of Databricks job 48213 as patch.json says.", "command": "databricks jobs update", "values": {"JOB_ID": "48213", "JSON": "@patch.json"}, "switches": []}
+{"request": "export databricks run 990012", "command": "databricks jobs export-run", "values": {"RUN_ID": "990012"}, "switches": []}
+{"request": "turn my airflow dag into a databricks job", "command": null, "values": {}, "switches": []}
+{"request": "copy a file to dbfs", "command": "databricks fs cp", "values": {"SOURCE_PATH": "<source>", "TARGET_PATH": "<target>"}, "switches": []}
+{"request": "list the files in dbfs:/tmp", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/tmp"}, "switches": []}
+{"request": "details of databricks run 990012", "command": "databricks jobs get-run", "values": {"RUN_ID": "990012"}, "switches": []}
+{"request": "install the libraries listed in libs.json on a databricks cluster", "command": "databricks libraries install", "values": {"JSON": "@libs.json"}, "switches": []}
+{"request": "Install the Databricks CLI on my laptop.", "command": null, "values": {}, "switches": []}
+{"request": "state of a databricks cluster", "command": "databricks clusters get", "values": {"CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "Scale the Databricks cluster 0606-060606-dune1 down to 2 workers.", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "0606-060606-dune1", "NUM_WORKERS": "2"}, "switches": []}
+{"request": "Delete the whole Databricks secret scope legacy.", "command": "databricks secrets delete-scope", "values": {"SCOPE": "legacy"}, "switches": []}
+{"request": "Remove the empty folder /Shared/tmp from the Databricks workspace.", "command": "databricks workspace delete", "values": {"PATH_VALUE": "/Shared/tmp"}, "switches": []}
+{"request": "set up the databricks cli with a token", "command": "databricks configure", "values": {}, "switches": []}
+{"request": "databricks fs: sort dbfs:/logs by size", "command": null, "values": {}, "switches": []}
+{"request": "tables in databricks main.bronze", "command": "databricks tables list", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "bronze"}, "switches": []}
+{"request": "hand the databricks schema main.gold to the owner data-team", "command": "databricks schemas update", "values": {"FULL_NAME": "main.gold", "OWNER": "data-team"}, "switches": []}
+{"request": "terminate databricks cluster 0714-153022-abc12", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "run a databricks job by its id", "command": "databricks jobs run-now", "values": {"JOB_ID": "<job-id>"}, "switches": []}
+{"request": "Which Databricks job runs are still going?", "command": "databricks jobs list-runs", "values": {}, "switches": ["active-only"]}
+{"request": "Tune my Databricks notebook so that it runs faster.", "command": null, "values": {}, "switches": []}
+{"request": "throw away databricks job 9", "command": "databricks jobs delete", "values": {"JOB_ID": "9"}, "switches": []}
+{"request": "Show the instance pools of our Databricks workspace as JSON.", "command": "databricks instance-pools list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "What is the state of the Databricks pipeline a1b2-03?", "command": "databricks pipelines get", "values": {"PIPELINE_ID": "a1b2-03"}, "switches": []}
+{"request": "delete databricks function main.util.old_hash", "command": "databricks functions delete", "values": {"NAME": "main.util.old_hash"}, "switches": []}
+{"request": "upload data.json to dbfs:/in/data.json, replacing the old one", "command": "databricks fs cp", "values": {"SOURCE_PATH": "data.json", "TARGET_PATH": "dbfs:/in/data.json"}, "switches": ["overwrite"]}
+{"request": "databricks user 70012", "command": "databricks users get", "values": {"ID": "70012"}, "switches": []}
+{"request": "restart databricks cluster 0714-153022-abc12", "command": "databricks clusters restart", "values": {"CLUSTER_ID": "0714-153022-abc12"}, "switches": []}
+{"request": "Create the catalog raw on Databricks with its data at s3://acme-raw/uc.", "command": "databricks catalogs create", "values": {"NAME": "raw", "STORAGE_ROOT": "s3://acme-raw/uc"}, "switches": []}
+{"request": "Rename the Databricks volume main.raw.files to inbox.", "command": "databricks volumes update", "values": {"NAME": "main.raw.files", "NEW_NAME": "inbox"}, "switches": []}
+{"request": "What notebooks are in /Shared/etl on Databricks?", "command": "databricks workspace list", "values": {"PATH_VALUE": "/Shared/etl"}, "switches": []}
+{"request": "databricks: update pipeline 31-aa in development mode", "command": "databricks pipelines start-update", "values": {"PIPELINE_ID": "31-aa"}, "switches": ["development"]}
+{"request": "delete the secret old_token from the databricks scope etl", "command": "databricks secrets delete-secret", "values": {"SCOPE": "etl", "KEY": "old_token"}, "switches": []}
+{"request": "Delete the Unity Catalog schema dev.scratch and all that is in it.", "command": "databricks schemas delete", "values": {"FULL_NAME": "dev.scratch"}, "switches": ["force"]}
+{"request": "sync my databricks bundle files to the workspace", "command": "databricks bundle sync", "values": {}, "switches": []}
+{"request": "Print the source of the Databricks notebook /Shared/report.", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Shared/report"}, "switches": []}
+{"request": "users in our databricks workspace", "command": "databricks users list", "values": {}, "switches": []}
+{"request": "Halt the running update of the Databricks pipeline 31-aa.", "command": "databricks pipelines stop", "values": {"KEY_PIPELINE_ID": "31-aa"}, "switches": []}
+{"request": "functions in the databricks schema main.util", "command": "databricks functions list", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "util"}, "switches": []}
+{"request": "Check the prod target of the Databricks bundle strictly, warnings count as errors.", "command": "databricks bundle validate", "values": {"TARGET": "prod"}, "switches": ["strict"]}
+{"request": "Show the Databricks cluster policy ABC1230045.", "command": "databricks cluster-policies get", "values": {"POLICY_ID": "ABC1230045"}, "switches": []}
+{"request": "what permission levels exist for databricks job 48213", "command": "databricks jobs get-permission-levels", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "create a single node databricks cluster notebook-1, 15.4.x-scala2.12 on m5.xlarge", "command": "databricks clusters create", "values": {"SPARK_VERSION": "15.4.x-scala2.12", "CLUSTER_NAME": "notebook-1", "NODE_TYPE_ID": "m5.xlarge"}, "switches": ["is-single-node"]}
+{"request": "create a schema in databricks", "command": "databricks schemas create", "values": {"NAME": "<schema>", "CATALOG_NAME": "<catalog>"}, "switches": []}
+{"request": "Unbind the resource daily_etl from the Databricks bundle.", "command": "databricks bundle deployment unbind", "values": {"KEY": "daily_etl"}, "switches": []}
+{"request": "Uninstall the libraries in old-libs.json from the Databricks cluster.", "command": "databricks libraries uninstall", "values": {"JSON": "@old-libs.json"}, "switches": []}
+{"request": "Show the external location landing in Databricks.", "command": "databricks external-locations get", "values": {"NAME": "landing"}, "switches": []}
+{"request": "Show the saved Databricks query 4c1f-99.", "command": "databricks queries get", "values": {"ID": "4c1f-99"}, "switches": []}
+{"request": "Start the Databricks job 77120 but don't wait until it finishes.", "command": "databricks jobs run-now", "values": {"JOB_ID": "77120"}, "switches": ["no-wait"]}
+{"request": "databricks fs: show dbfs:/data with sizes and dates", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/data"}, "switches": ["long"]}
+{"request": "delete the databricks catalog sandbox", "command": "databricks catalogs delete", "values": {"NAME": "sandbox"}, "switches": []}
+{"request": "list my databricks jobs", "command": "databricks jobs list", "values": {}, "switches": []}
+{"request": "databricks: first 20 tables in main.silver, without their columns", "command": "databricks tables list", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "silver", "LIMIT": "20"}, "switches": ["omit-columns"]}
+{"request": "Remove the cluster 0220-111111-reef8 from Databricks for good.", "command": "databricks clusters permanent-delete", "values": {"CLUSTER_ID": "0220-111111-reef8"}, "switches": []}
+{"request": "run the databricks bundle job score_users, cancelling a run that is still going", "command": "databricks bundle run", "values": {"KEY": "score_users"}, "switches": ["restart"]}
+{"request": "Show all SQL warehouses in Databricks.", "command": "databricks warehouses list", "values": {}, "switches": []}
+{"request": "Discard my login of the Databricks profile acme without asking.", "command": "databricks auth logout", "values": {"PROFILE": "acme"}, "switches": ["auto-approve"]}
+{"request": "deploy the databricks bundle to dev, run daily_etl and destroy it again", "command": null, "values": {}, "switches": []}
+{"request": "databricks jobs list, but only the ids, piped to wc", "command": null, "values": {}, "switches": []}
+{"request": "update databricks job 611 with new.json", "command": "databricks jobs update", "values": {"JOB_ID": "611", "JSON": "@new.json"}, "switches": []}
+{"request": "create the directory dbfs:/staging/2026", "command": "databricks fs mkdir", "values": {"DIR_PATH": "dbfs:/staging/2026"}, "switches": []}
+{"request": "read the databricks secret db_password from scope etl", "command": "databricks secrets get-secret", "values": {"SCOPE": "etl", "KEY": "db_password"}, "switches": []}
+{"request": "who may see databricks job 48213?", "command": "databricks jobs get-permissions", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "delete dbfs:/tmp/old.csv", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/tmp/old.csv"}, "switches": []}
+{"request": "Which clusters do we have on Databricks?", "command": "databricks clusters list", "values": {}, "switches": []}
+{"request": "databricks metastore summary", "command": "databricks metastores summary", "values": {}, "switches": []}
+{"request": "last 50 events of databricks pipeline 9f2c-77", "command": "databricks pipelines list-pipeline-events", "values": {"PIPELINE_ID": "9f2c-77", "LIMIT": "50"}, "switches": []}
+{"request": "stop databricks sql warehouse 8baced1ff014912d", "command": "databricks warehouses stop", "values": {"ID": "8baced1ff014912d"}, "switches": []}
+{"request": "get everything under dbfs:/logs into ./logs", "command": "databricks fs cp", "values": {"SOURCE_PATH": "dbfs:/logs", "TARGET_PATH": "./logs"}, "switches": ["recursive"]}
+{"request": "delete a databricks secret", "command": "databricks secrets delete-secret", "values": {"SCOPE": "<scope>", "KEY": "<key>"}, "switches": []}
+{"request": "submit a one-time databricks run from once.json", "command": "databricks jobs submit", "values": {"JSON": "@once.json"}, "switches": []}
+{"request": "run the job daily_etl of my databricks bundle", "command": "databricks bundle run", "values": {"KEY": "daily_etl"}, "switches": []}
+{"request": "Make ana@example.com the owner of the sales catalog in Databricks.", "command": "databricks catalogs update", "values": {"NAME": "sales", "OWNER": "ana@example.com"}, "switches": []}
+{"request": "create the databricks secret scope etl", "command": "databricks secrets create-scope", "values": {"SCOPE": "etl"}, "switches": []}
+{"request": "Where is the data of the Databricks table main.bronze.events stored?", "command": "databricks tables get", "values": {"FULL_NAME": "main.bronze.events"}, "switches": []}
+{"request": "all recent databricks job runs", "command": "databricks jobs list-runs", "values": {}, "switches": []}
+{"request": "finished runs of databricks job 915", "command": "databricks jobs list-runs", "values": {"JOB_ID": "915"}, "switches": ["completed-only"]}
+{"request": "What keys does the Databricks secret scope snowflake hold?", "command": "databricks secrets list-secrets", "values": {"SCOPE": "snowflake"}, "switches": []}
+{"request": "List the catalogs in Unity Catalog.", "command": "databricks catalogs list", "values": {}, "switches": []}
+{"request": "Show the 20 latest events of the Databricks cluster 0404-040404-glen5.", "command": "databricks clusters events", "values": {"CLUSTER_ID": "0404-040404-glen5", "LIMIT": "20"}, "switches": []}
+{"request": "databricks: delete every job whose name contains test", "command": null, "values": {}, "switches": []}
+{"request": "databricks connections to other databases", "command": "databricks connections list", "values": {}, "switches": []}
+{"request": "cancel all runs of databricks job 48213", "command": "databricks jobs cancel-all-runs", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "databricks catalog finance, who owns it", "command": "databricks catalogs get", "values": {"NAME": "finance"}, "switches": []}
+{"request": "delete the databricks table main.tmp.test1", "command": "databricks tables delete", "values": {"FULL_NAME": "main.tmp.test1"}, "switches": []}
+{"request": "plan the databricks bundle for staging", "command": "databricks bundle plan", "values": {"TARGET": "staging"}, "switches": []}
+{"request": "How did the Databricks run 445566 go?", "command": "databricks jobs get-run", "values": {"RUN_ID": "445566"}, "switches": []}
+{"request": "Email me when the Databricks job 48213 fails.", "command": null, "values": {}, "switches": []}
+{"request": "databricks workspace export of /Shared/ml as DBC to ml.dbc", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Shared/ml", "FILE": "ml.dbc", "FORMAT": "DBC"}, "switches": []}
+{"request": "Remove Git credential 4471 from Databricks.", "command": "databricks git-credentials delete", "values": {"CREDENTIAL_ID": "4471"}, "switches": []}
+{"request": "take the secret scope tmp off databricks", "command": "databricks secrets delete-scope", "values": {"SCOPE": "tmp"}, "switches": []}
+{"request": "Show the pinned Databricks clusters only.", "command": "databricks clusters list", "values": {}, "switches": ["is-pinned"]}
+{"request": "switch the databricks repo /Repos/team/etl to branch main", "command": "databricks repos update", "values": {"REPO_ID_OR_PATH": "/Repos/team/etl", "BRANCH": "main"}, "switches": []}
+{"request": "do a complete databricks sync of jobs to /Workspace/jobs, not only the changes", "command": "databricks sync", "values": {"SRC": "jobs", "DST": "/Workspace/jobs"}, "switches": ["full"]}
+{"request": "repair databricks run 990012, only the tasks that failed", "command": "databricks jobs repair-run", "values": {"RUN_ID": "990012"}, "switches": ["rerun-all-failed-tasks"]}
+{"request": "databricks bundle deploy to dev", "command": "databricks bundle deploy", "values": {"TARGET": "dev"}, "switches": []}
+{"request": "create the unity catalog sandbox", "command": "databricks catalogs create", "values": {"NAME": "sandbox"}, "switches": []}
+{"request": "Add the user kim@example.com to Databricks.", "command": "databricks users create", "values": {"USER_NAME": "kim@example.com"}, "switches": []}
+{"request": "Move the job 48213 from the staging workspace to the prod workspace of Databricks.", "command": null, "values": {}, "switches": []}
+{"request": "Rerun the failed tasks of Databricks run 45001.", "command": "databricks jobs repair-run", "values": {"RUN_ID": "45001"}, "switches": ["rerun-all-failed-tasks"]}
+{"request": "Run the bundle's job load_orders in the dev target on Databricks.", "command": "databricks bundle run", "values": {"KEY": "load_orders", "TARGET": "dev"}, "switches": []}
+{"request": "remove the databricks bundle from staging and don't ask", "command": "databricks bundle destroy", "values": {"TARGET": "staging"}, "switches": ["auto-approve"]}
+{"request": "delete databricks warehouse 8baced1ff014912d", "command": "databricks warehouses delete", "values": {"ID": "8baced1ff014912d"}, "switches": []}
+{"request": "databricks: overwrite all settings of a job with reset.json", "command": "databricks jobs reset", "values": {"JSON": "@reset.json"}, "switches": []}
+{"request": "Is there a sales.gold.targets table in Unity Catalog?", "command": "databricks tables exists", "values": {"FULL_NAME": "sales.gold.targets"}, "switches": []}
+{"request": "run the bundle pipeline sales_dlt in databricks and rebuild all tables from scratch", "command": "databricks bundle run", "values": {"KEY": "sales_dlt"}, "switches": ["full-refresh-all"]}
+{"request": "Please stop the Databricks warehouse 5c5c5c5c5c5c5c5c, nobody uses it.", "command": "databricks warehouses stop", "values": {"ID": "5c5c5c5c5c5c5c5c"}, "switches": []}
+{"request": "show the databricks job 48213", "command": "databricks jobs get", "values": {"JOB_ID": "48213"}, "switches": []}
+{"request": "delete the databricks repo /Repos/old/poc", "command": "databricks repos delete", "values": {"REPO_ID_OR_PATH": "/Repos/old/poc"}, "switches": []}
+{"request": "Validate the bundle for dev using the Databricks profile team.", "command": "databricks bundle validate", "values": {"TARGET": "dev", "PROFILE": "team"}, "switches": []}
+{"request": "start databricks sql warehouse 8baced1ff014912d", "command": "databricks warehouses start", "values": {"ID": "8baced1ff014912d"}, "switches": []}
+{"request": "create the EXTERNAL databricks volume ext in main.raw at s3://acme-raw/ext", "command": "databricks volumes create", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "raw", "NAME": "ext", "VOLUME_TYPE": "EXTERNAL", "STORAGE_LOCATION": "s3://acme-raw/ext"}, "switches": []}
+{"request": "Add a schema called silver to the sales catalog on Databricks.", "command": "databricks schemas create", "values": {"NAME": "silver", "CATALOG_NAME": "sales"}, "switches": []}
+{"request": "describe the databricks table main.gold.orders", "command": "databricks tables get", "values": {"FULL_NAME": "main.gold.orders"}, "switches": []}
+{"request": "delete databricks user 70012", "command": "databricks users delete", "values": {"ID": "70012"}, "switches": []}
+{"request": "Which Databricks user am I?", "command": "databricks current-user me", "values": {}, "switches": []}
+{"request": "Show the events of the Databricks pipeline a1b2-03.", "command": "databricks pipelines list-pipeline-events", "values": {"PIPELINE_ID": "a1b2-03"}, "switches": []}
+{"request": "new databricks cluster dev-ml: 16.1.x-scala2.12, i3.2xlarge, 2 workers, stop it after 30 idle minutes", "command": "databricks clusters create", "values": {"SPARK_VERSION": "16.1.x-scala2.12", "AUTOTERMINATION_MINUTES": "30", "CLUSTER_NAME": "dev-ml", "NODE_TYPE_ID": "i3.2xlarge", "NUM_WORKERS": "2"}, "switches": []}
+{"request": "Preview the changes of the Databricks bundle for prod without deploying.", "command": "databricks bundle plan", "values": {"TARGET": "prod"}, "switches": []}
+{"request": "schemas in the databricks catalog main", "command": "databricks schemas list", "values": {"CATALOG_NAME": "main"}, "switches": []}
+{"request": "databricks instance pools", "command": "databricks instance-pools list", "values": {}, "switches": []}
+{"request": "read the databricks token from token.txt and log in with it", "command": null, "values": {}, "switches": []}
+{"request": "which branch is the databricks repo /Repos/team/etl on", "command": "databricks repos get", "values": {"REPO_ID_OR_PATH": "/Repos/team/etl"}, "switches": []}
+{"request": "revoke the databricks token ab12ff", "command": "databricks tokens delete", "values": {"TOKEN_ID": "ab12ff"}, "switches": []}
+{"request": "everything in the workspace root of databricks, /", "command": "databricks workspace list", "values": {"PATH_VALUE": "/"}, "switches": []}
+{"request": "delete databricks instance pool 0101-pool-7", "command": "databricks instance-pools delete", "values": {"INSTANCE_POOL_ID": "0101-pool-7"}, "switches": []}
+{"request": "Which Databricks jobs are called nightly_sales?", "command": "databricks jobs list", "values": {"NAME": "nightly_sales"}, "switches": []}
+{"request": "remove the databricks external location raw", "command": "databricks external-locations delete", "values": {"NAME": "raw"}, "switches": []}
+{"request": "is /Shared/etl/load a notebook or a folder in databricks?", "command": "databricks workspace get-status", "values": {"PATH_VALUE": "/Shared/etl/load"}, "switches": []}
+{"request": "get the output of databricks run 990012", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "990012"}, "switches": []}
+{"request": "Show the permissions on the Databricks job 5012.", "command": "databricks jobs get-permissions", "values": {"JOB_ID": "5012"}, "switches": []}
+{"request": "rename the databricks catalog tmp to scratch", "command": "databricks catalogs update", "values": {"NAME": "tmp", "NEW_NAME": "scratch"}, "switches": []}
+{"request": "Restart cluster 0505-121212-oak55 on Databricks without waiting for it.", "command": "databricks clusters restart", "values": {"CLUSTER_ID": "0505-121212-oak55"}, "switches": ["no-wait"]}
+{"request": "Cancel a run on Databricks.", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "<run-id>"}, "switches": []}
+{"request": "drop the databricks schema main.tmp", "command": "databricks schemas delete", "values": {"FULL_NAME": "main.tmp"}, "switches": []}
+{"request": "databricks sql warehouses", "command": "databricks warehouses list", "values": {}, "switches": []}
+{"request": "Which users does the Databricks profile prod see?", "command": "databricks users list", "values": {"PROFILE": "prod"}, "switches": []}
+{"request": "details of the databricks schema main.gold", "command": "databricks schemas get", "values": {"FULL_NAME": "main.gold"}, "switches": []}
+{"request": "Start an update of the Databricks pipeline a1b2-03 and recompute every table from scratch.", "command": "databricks pipelines start-update", "values": {"PIPELINE_ID": "a1b2-03"}, "switches": ["full-refresh"]}
+{"request": "put a secret db_password into the databricks scope etl", "command": "databricks secrets put-secret", "values": {"SCOPE": "etl", "KEY": "db_password"}, "switches": []}
+{"request": "Deploy the bundle to staging with databricks and skip the approval questions.", "command": "databricks bundle deploy", "values": {"TARGET": "staging"}, "switches": ["auto-approve"]}
+{"request": "Zip the folder app and upload it to the Databricks workspace.", "command": null, "values": {}, "switches": []}
+{"request": "Show Databricks job 14 with the state of its trigger.", "command": "databricks jobs get", "values": {"JOB_ID": "14"}, "switches": ["include-trigger-state"]}
+{"request": "cancel databricks run 990012", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "990012"}, "switches": []}

@@ -1,0 +1,275 @@
+{"request": "sqlite3 app.db \"select * from users limit 10\"", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "select * from users limit 10"}, "switches": []}
+{"request": "run select count(*) from orders on shop.db with sqlite3", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select count(*) from orders"}, "switches": []}
+{"request": "sqlite3 data/metrics.sqlite select avg(latency) from pings", "command": "sqlite3", "values": {"FILENAME": "data/metrics.sqlite", "SQL": "select avg(latency) from pings"}, "switches": []}
+{"request": "sqlite3 select sqlite_version() on test.db", "command": "sqlite3", "values": {"FILENAME": "test.db", "SQL": "select sqlite_version()"}, "switches": []}
+{"request": "sqlite query select title from books where author = 'Le Guin' in library.db", "command": "sqlite3", "values": {"FILENAME": "library.db", "SQL": "select title from books where author = 'Le Guin'"}, "switches": []}
+{"request": "sqlite3 crm.db select name, email from contacts order by name", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select name, email from contacts order by name"}, "switches": []}
+{"request": "sqlite3 on notes.db run \"insert into notes (body) values ('buy milk')\"", "command": "sqlite3", "values": {"FILENAME": "notes.db", "SQL": "insert into notes (body) values ('buy milk')"}, "switches": []}
+{"request": "sqlite3 game.db: update players set level = 1 where id = 42", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "update players set level = 1 where id = 42"}, "switches": []}
+{"request": "sqlite3 create table tags (id integer, name text) in blog.db", "command": "sqlite3", "values": {"FILENAME": "blog.db", "SQL": "create table tags (id integer, name text)"}, "switches": []}
+{"request": "sqlite3 vacuum app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "vacuum"}, "switches": []}
+{"request": "sqlite3 pragma integrity_check on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "pragma integrity_check"}, "switches": []}
+{"request": "sqlite3 pragma table_info(users) in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "pragma table_info(users)"}, "switches": []}
+{"request": "sqlite3 pragma journal_mode=wal on queue.db", "command": "sqlite3", "values": {"FILENAME": "queue.db", "SQL": "pragma journal_mode=wal"}, "switches": []}
+{"request": "sqlite3 places.sqlite select url from moz_places limit 20 as json", "command": "sqlite3", "values": {"FILENAME": "places.sqlite", "SQL": "select url from moz_places limit 20"}, "switches": ["json"]}
+{"request": "sqlite3 shop.db select id, total from orders where total > 100 as csv with header", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select id, total from orders where total > 100"}, "switches": ["csv", "header"]}
+{"request": "sqlite3 in memory :memory: select 1+1", "command": "sqlite3", "values": {"FILENAME": ":memory:", "SQL": "select 1+1"}, "switches": []}
+{"request": "sqlite3 explain query plan select * from users where email = 'a@example.com', app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "explain query plan select * from users where email = 'a@example.com'"}, "switches": []}
+{"request": "sqlite3 travel.db select city, count(*) from trips group by city", "command": "sqlite3", "values": {"FILENAME": "travel.db", "SQL": "select city, count(*) from trips group by city"}, "switches": []}
+{"request": "sqlite3 shop.db: create index idx_total on orders (total)", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "create index idx_total on orders (total)"}, "switches": []}
+{"request": "sqlite3 crm.db alter table contacts add column phone text", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "alter table contacts add column phone text"}, "switches": []}
+{"request": "could you run select max(score) from runs in results.db using sqlite3", "command": "sqlite3", "values": {"FILENAME": "results.db", "SQL": "select max(score) from runs"}, "switches": []}
+{"request": "sqlite3 .tables on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 app.db .schema", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".schema"}, "switches": []}
+{"request": "sqlite3 app.db .schema users", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".schema users"}, "switches": []}
+{"request": "sqlite3 app.db .dump", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".dump"}, "switches": []}
+{"request": "sqlite3 app.db .indexes", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".indexes"}, "switches": []}
+{"request": "sqlite3 app.db .dbinfo", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".dbinfo"}, "switches": []}
+{"request": "sqlite3 farm.db select * from sensors where temp > 30, box output", "command": "sqlite3", "values": {"FILENAME": "farm.db", "SQL": "select * from sensors where temp > 30"}, "switches": ["box"]}
+{"request": "sqlite3 select distinct country from visitors, web.db, markdown table", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "select distinct country from visitors"}, "switches": ["markdown"]}
+{"request": "sqlite3 readonly prod.db select count(*) from jobs", "command": "sqlite3", "values": {"FILENAME": "prod.db", "SQL": "select count(*) from jobs"}, "switches": ["readonly"]}
+{"request": "sqlite3 drop table old_users in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "drop table old_users"}, "switches": []}
+{"request": "sqlite3 shop.db delete from carts where id = 9", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "delete from carts where id = 9"}, "switches": []}
+{"request": "sqlite3 app.db drop index idx_old", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "drop index idx_old"}, "switches": []}
+{"request": "sqlite3 list the tables in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".tables"}, "switches": []}
+{"request": "what tables does shop.db have, sqlite", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 show the schema of app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".schema"}, "switches": []}
+{"request": "sqlite3 schema of the table orders in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".schema orders"}, "switches": []}
+{"request": "sqlite3 describe users in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".schema users"}, "switches": []}
+{"request": "sqlite3 first 10 rows of orders in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select * from orders limit 10"}, "switches": []}
+{"request": "sqlite3 how many rows are in events, tracking.db", "command": "sqlite3", "values": {"FILENAME": "tracking.db", "SQL": "select count(*) from events"}, "switches": []}
+{"request": "count the rows of the table visits in web.db with sqlite3", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "select count(*) from visits"}, "switches": []}
+{"request": "sqlite3 5 rows from products in catalog.sqlite", "command": "sqlite3", "values": {"FILENAME": "catalog.sqlite", "SQL": "select * from products limit 5"}, "switches": []}
+{"request": "sqlite3 everything in settings from config.db", "command": "sqlite3", "values": {"FILENAME": "config.db", "SQL": "select * from settings"}, "switches": []}
+{"request": "sqlite3 contacts where country is Norway in crm.db", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select * from contacts where country = 'Norway'"}, "switches": []}
+{"request": "sqlite3 users with age over 65, clinic.db", "command": "sqlite3", "values": {"FILENAME": "clinic.db", "SQL": "select * from users where age > 65"}, "switches": []}
+{"request": "sqlite3 dump app.db as sql", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".dump"}, "switches": []}
+{"request": "sqlite3 dump only the table orders of shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".dump orders"}, "switches": []}
+{"request": "sqlite3 show indexes in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".indexes"}, "switches": []}
+{"request": "sqlite3 top 3 players by score in game.db", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "select * from players order by score desc limit 3"}, "switches": []}
+{"request": "sqlite3 sum of amount in payments, billing.db", "command": "sqlite3", "values": {"FILENAME": "billing.db", "SQL": "select sum(amount) from payments"}, "switches": []}
+{"request": "sqlite3 average of price in cars, garage.db", "command": "sqlite3", "values": {"FILENAME": "garage.db", "SQL": "select avg(price) from cars"}, "switches": []}
+{"request": "sqlite3 distinct values of color in cars from garage.db", "command": "sqlite3", "values": {"FILENAME": "garage.db", "SQL": "select distinct color from cars"}, "switches": []}
+{"request": "sqlite3 20 rows of songs in music.db with column names as a box", "command": "sqlite3", "values": {"FILENAME": "music.db", "SQL": "select * from songs limit 20"}, "switches": ["box", "header"]}
+{"request": "sqlite3 give me 7 rows of table brave in world.db as json", "command": "sqlite3", "values": {"FILENAME": "world.db", "SQL": "select * from brave limit 7"}, "switches": ["json"]}
+{"request": "sqlite3 id and name of cats in zoo.db", "command": "sqlite3", "values": {"FILENAME": "zoo.db", "SQL": "select id, name from cats"}, "switches": []}
+{"request": "sqlite3 count orders per status in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select status, count(*) from orders group by status"}, "switches": []}
+{"request": "sqlite3 notes where done is 0 in todo.db", "command": "sqlite3", "values": {"FILENAME": "todo.db", "SQL": "select * from notes where done = 0"}, "switches": []}
+{"request": "sqlite3 rows of parts where weight is null in factory.db", "command": "sqlite3", "values": {"FILENAME": "factory.db", "SQL": "select * from parts where weight is null"}, "switches": []}
+{"request": "sqlite how many contacts in crm.db have city Oslo", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select count(*) from contacts where city = 'Oslo'"}, "switches": []}
+{"request": "sqlite3 all of the table water in plant.db as csv, header on", "command": "sqlite3", "values": {"FILENAME": "plant.db", "SQL": "select * from water"}, "switches": ["csv", "header"]}
+{"request": "sqlite3 tabels in data/notes.db", "command": "sqlite3", "values": {"FILENAME": "data/notes.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 table list of /var/lib/app/state.db", "command": "sqlite3", "values": {"FILENAME": "/var/lib/app/state.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 drop the table tmp in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "drop table tmp"}, "switches": []}
+{"request": "sqlite3 delete the rows of sessions where expired is 1 in web.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "delete from sessions where expired = 1"}, "switches": []}
+{"request": "sqlite3 run a query on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "<sql>"}, "switches": []}
+{"request": "sqlite3 which users signed up last month, app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "<sql>"}, "switches": []}
+{"request": "sqlite3 app.db", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": []}
+{"request": "open shop.db in sqlite3", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": []}
+{"request": "sqlite3 open app.db read only", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["readonly"]}
+{"request": "open places.sqlite readonly with sqlite", "command": "sqlite3", "values": {"FILENAME": "places.sqlite"}, "switches": ["readonly"]}
+{"request": "sqlite3 start with an in memory db :memory:", "command": "sqlite3", "values": {"FILENAME": ":memory:"}, "switches": []}
+{"request": "sqlite3", "command": "sqlite3", "values": {}, "switches": []}
+{"request": "sqlite3 version", "command": "sqlite3", "values": {}, "switches": ["version"]}
+{"request": "what version of sqlite3 is this", "command": "sqlite3", "values": {}, "switches": ["version"]}
+{"request": "sqlite3 run schema.sql on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read schema.sql"}, "switches": []}
+{"request": "execute migrations/003.sql on app.db in sqlite3", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read migrations/003.sql"}, "switches": []}
+{"request": "sqlite3 run seed.sql against test.db and stop at the first error, bail", "command": "sqlite3", "values": {"FILENAME": "test.db", "SQL": ".read seed.sql"}, "switches": ["bail"]}
+{"request": "sqlite3 run report.sql on sales.db, csv", "command": "sqlite3", "values": {"FILENAME": "sales.db", "SQL": ".read report.sql"}, "switches": ["csv"]}
+{"request": "sqlite3 import users.csv into the table users of app.db, .import --csv", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".import --csv users.csv users"}, "switches": []}
+{"request": "sqlite3 import the csv file prices.csv to table prices in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".import --csv prices.csv prices"}, "switches": []}
+{"request": "sqlite3 back up app.db to app-backup.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".backup app-backup.db"}, "switches": []}
+{"request": "sqlite3 make a backup of notes.db in /mnt/usb/notes.db", "command": "sqlite3", "values": {"FILENAME": "notes.db", "SQL": ".backup /mnt/usb/notes.db"}, "switches": []}
+{"request": "sqlite3 shop.db with headers and column mode", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": ["column", "header"]}
+{"request": "sqlite3 open shop.db in box mode", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": ["box"]}
+{"request": "sqlite3 open music.db with table mode and headers", "command": "sqlite3", "values": {"FILENAME": "music.db"}, "switches": ["header", "table"]}
+{"request": "sqlite3 open shop.db, json output", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": ["json"]}
+{"request": "sqlite3 open web.db with line mode", "command": "sqlite3", "values": {"FILENAME": "web.db"}, "switches": ["line"]}
+{"request": "sqlite3 shop.db with tab separated output, tabs", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": ["tabs"]}
+{"request": "sqlite3 open wiki.db with html output", "command": "sqlite3", "values": {"FILENAME": "wiki.db"}, "switches": ["html"]}
+{"request": "sqlite3 list mode for app.db with ; as the separator", "command": "sqlite3", "values": {"FILENAME": "app.db", "SEPARATOR": ";"}, "switches": ["list"]}
+{"request": "sqlite3 open crm.db and show nulls as NULL", "command": "sqlite3", "values": {"FILENAME": "crm.db", "NULLVALUE": "NULL"}, "switches": []}
+{"request": "sqlite3 open crm.db, nullvalue n/a", "command": "sqlite3", "values": {"FILENAME": "crm.db", "NULLVALUE": "n/a"}, "switches": []}
+{"request": "sqlite3 open app.db with init file my.sqliterc", "command": "sqlite3", "values": {"FILENAME": "app.db", "INIT": "my.sqliterc"}, "switches": []}
+{"request": "sqlite3 open app.db and first run the command \".timeout 5000\"", "command": "sqlite3", "values": {"FILENAME": "app.db", "CMD": ".timeout 5000"}, "switches": []}
+{"request": "sqlite3 app.db, run \"pragma foreign_keys=on\" before anything else", "command": "sqlite3", "values": {"FILENAME": "app.db", "CMD": "pragma foreign_keys=on"}, "switches": []}
+{"request": "sqlite3 open unknown.db in safe mode", "command": "sqlite3", "values": {"FILENAME": "unknown.db"}, "switches": ["safe"]}
+{"request": "sqlite3 open the zip file docs.zip as a zip archive", "command": "sqlite3", "values": {"FILENAME": "docs.zip"}, "switches": ["zip"]}
+{"request": "sqlite3 open app.db and echo the commands", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["echo"]}
+{"request": "sqlite3 open app.db without column names", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["noheader"]}
+{"request": "sqlite3 open app.db in batch mode", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["batch"]}
+{"request": "sqlite3 app.db but dont follow symlinks, nofollow", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["nofollow"]}
+{"request": "sqlite3 open big.db with memory stats", "command": "sqlite3", "values": {"FILENAME": "big.db"}, "switches": ["stats"]}
+{"request": "sqlite3 open shop.db in quote mode", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": ["quote"]}
+{"request": "sqlite3 open my database", "command": "sqlite3", "values": {"FILENAME": "<filename>"}, "switches": []}
+{"request": "sqlite3 run a script on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read <file>"}, "switches": []}
+{"request": "sqlite3 see the row 42 of users, column id, in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "select * from users where id = 42"}, "switches": []}
+{"request": "sqlite3 delete the row 42 of users, column id, in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "delete from users where id = 42"}, "switches": []}
+{"request": "sqlite3 look at the table old_logs in ops.db, 10 rows", "command": "sqlite3", "values": {"FILENAME": "ops.db", "SQL": "select * from old_logs limit 10"}, "switches": []}
+{"request": "sqlite3 drop table old_logs in ops.db", "command": "sqlite3", "values": {"FILENAME": "ops.db", "SQL": "drop table old_logs"}, "switches": []}
+{"request": "sqlite3 schema of orders in store.db, not the data", "command": "sqlite3", "values": {"FILENAME": "store.db", "SQL": ".schema orders"}, "switches": []}
+{"request": "sqlite3 dump orders of store.db with the data", "command": "sqlite3", "values": {"FILENAME": "store.db", "SQL": ".dump orders"}, "switches": []}
+{"request": "sqlite3 back up web.db to old.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": ".backup old.db"}, "switches": []}
+{"request": "sqlite3 restore web.db from old.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": ".restore old.db"}, "switches": []}
+{"request": "sqlite3 how many rows would \"delete from carts where paid = 0\" hit in shop.db, only count carts where paid is 0", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select count(*) from carts where paid = 0"}, "switches": []}
+{"request": "sqlite3 shop.db, do delete from carts where paid = 0", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "delete from carts where paid = 0"}, "switches": []}
+{"request": "sqlite3 open store.db just for reading", "command": "sqlite3", "values": {"FILENAME": "store.db"}, "switches": ["readonly"]}
+{"request": "sqlite3 open store.db", "command": "sqlite3", "values": {"FILENAME": "store.db"}, "switches": []}
+{"request": "sqlite3 read read.sql into app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read read.sql"}, "switches": []}
+{"request": "sqlite3 list the tables of read.db", "command": "sqlite3", "values": {"FILENAME": "read.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 convert app.db to postgres", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 merge a.db and b.db and email the result", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 back up app.db every hour", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 encrypt app.db with a password", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 list the tables of every .db file in this folder", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 watch the orders table in shop.db for changes", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 list the tables of folder.db", "command": "sqlite3", "values": {"FILENAME": "folder.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 backup of hour.db to hour-copy.db", "command": "sqlite3", "values": {"FILENAME": "hour.db", "SQL": ".backup hour-copy.db"}, "switches": []}
+{"request": "sqlite3 clean it up", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 can you tell me how many rows parcels has in post.db", "command": "sqlite3", "values": {"FILENAME": "post.db", "SQL": "select count(*) from parcels"}, "switches": []}
+{"request": "using sqlite3 on wages.db, select name, pay from staff where pay > 4000", "command": "sqlite3", "values": {"FILENAME": "wages.db", "SQL": "select name, pay from staff where pay > 4000"}, "switches": []}
+{"request": "sqlite3 whats in the table flags of config.db", "command": "sqlite3", "values": {"FILENAME": "config.db", "SQL": "select * from flags"}, "switches": []}
+{"request": "sqlite3 25 rows of logs in run.db in line mode", "command": "sqlite3", "values": {"FILENAME": "run.db", "SQL": "select * from logs limit 25"}, "switches": ["line"]}
+{"request": "sqlite3 history.db \"select url, visits from pages order by visits desc limit 15\"", "command": "sqlite3", "values": {"FILENAME": "history.db", "SQL": "select url, visits from pages order by visits desc limit 15"}, "switches": []}
+{"request": "sqlite3 reindex on history.db", "command": "sqlite3", "values": {"FILENAME": "history.db", "SQL": "reindex"}, "switches": []}
+{"request": "sqlite3 forum.db posts whose author is anna", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SQL": "select * from posts where author = 'anna'"}, "switches": []}
+{"request": "sqlite3 give me the ddl, .schema posts, of forum.db", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SQL": ".schema posts"}, "switches": []}
+{"request": "sqlite3 attached databases list for forum.db, .databases", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SQL": ".databases"}, "switches": []}
+{"request": "sqlite3 smallest km in trips, car.db", "command": "sqlite3", "values": {"FILENAME": "car.db", "SQL": "select min(km) from trips"}, "switches": []}
+{"request": "sqlite3 run views.sql on forum.db, box output with a header", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SQL": ".read views.sql"}, "switches": ["box", "header"]}
+{"request": "sqlite3 open post.db with foreign keys on, run \"pragma foreign_keys = 1\" first", "command": "sqlite3", "values": {"FILENAME": "post.db", "CMD": "pragma foreign_keys = 1"}, "switches": []}
+{"request": "sqlite3 open car.db with ascii mode", "command": "sqlite3", "values": {"FILENAME": "car.db"}, "switches": ["ascii"]}
+{"request": "sqlite3 open car.db and force interactive mode", "command": "sqlite3", "values": {"FILENAME": "car.db"}, "switches": ["interactive"]}
+{"request": "sqlite3 car.db select * from trips, columns split by a comma \",\"", "command": "sqlite3", "values": {"FILENAME": "car.db", "SQL": "select * from trips", "SEPARATOR": ","}, "switches": []}
+{"request": "sqlite3 post.db select id from parcels as json, open it read only", "command": "sqlite3", "values": {"FILENAME": "post.db", "SQL": "select id from parcels"}, "switches": ["json", "readonly"]}
+{"request": "sqlite3 clear the table cache in run.db with delete from cache", "command": "sqlite3", "values": {"FILENAME": "run.db", "SQL": "delete from cache"}, "switches": []}
+{"request": "sqlite3 analyze on car.db", "command": "sqlite3", "values": {"FILENAME": "car.db", "SQL": "analyze"}, "switches": []}
+{"request": "sqlite3 id of the newest 5 trips, order by id desc, car.db", "command": "sqlite3", "values": {"FILENAME": "car.db", "SQL": "select id from trips order by id desc limit 5"}, "switches": []}
+{"request": "sqlite3 open forum.db with csv output and semicolon ; separator", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SEPARATOR": ";"}, "switches": ["csv"]}
+{"request": "sqlite3 open the db file \"my notes.db\"", "command": "sqlite3", "values": {"FILENAME": "my notes.db"}, "switches": []}
+{"request": "sqlite3 tables in calm.db matching t_%", "command": "sqlite3", "values": {"FILENAME": "calm.db", "SQL": ".tables t_%"}, "switches": []}
+{"request": "what tables are in app.db? it's a sqlite file", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".tables"}, "switches": []}
+{"request": "show me 10 rows of songs from music.db with sqlite", "command": "sqlite3", "values": {"FILENAME": "music.db", "SQL": "select * from songs limit 10"}, "switches": []}
+{"request": "how many notes are in notes.db, table notes, sqlite", "command": "sqlite3", "values": {"FILENAME": "notes.db", "SQL": "select count(*) from notes"}, "switches": []}
+{"request": "I'd like to look into the sqlite file prod.db without any risk of changing it", "command": "sqlite3", "values": {"FILENAME": "prod.db"}, "switches": ["readonly"]}
+{"request": "open bank.db in sqlite so that nothing can be written to it", "command": "sqlite3", "values": {"FILENAME": "bank.db"}, "switches": ["readonly"]}
+{"request": "count the rows of logs in live.db, sqlite, but make sure you can't modify the file", "command": "sqlite3", "values": {"FILENAME": "live.db", "SQL": "select count(*) from logs"}, "switches": ["readonly"]}
+{"request": "users from app.db with commas between the values and the column names on top, sqlite", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "select * from users"}, "switches": ["csv", "header"]}
+{"request": "give me the sqlite table orders in shop.db in a form that excel can open, commas as separators", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select * from orders"}, "switches": ["csv"]}
+{"request": "dump the rows of items (sqlite, stock.db) as comma separated text", "command": "sqlite3", "values": {"FILENAME": "stock.db", "SQL": "select * from items"}, "switches": ["csv"]}
+{"request": "i want the sqlite table posts of blog.db in a format javascript can parse, a list of objects", "command": "sqlite3", "values": {"FILENAME": "blog.db", "SQL": "select * from posts"}, "switches": ["json"]}
+{"request": "sqlite: show tasks from todo.db and put the field names above the columns", "command": "sqlite3", "values": {"FILENAME": "todo.db", "SQL": "select * from tasks"}, "switches": ["header"]}
+{"request": "the output of select * from books in lib.db has no titles, sqlite, i want to see what each column is called", "command": "sqlite3", "values": {"FILENAME": "lib.db", "SQL": "select * from books"}, "switches": ["header"]}
+{"request": "which columns does the table trips have in cars.db (sqlite)", "command": "sqlite3", "values": {"FILENAME": "cars.db", "SQL": ".schema trips"}, "switches": []}
+{"request": "print the table scores from game.db so i can paste it into a github readme, sqlite", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "select * from scores"}, "switches": ["markdown"]}
+{"request": "rows of players in game.db lined up under each other in neat columns, sqlite", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "select * from players"}, "switches": ["column"]}
+{"request": "how many different values does city have in the table shops, geo.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "select count(distinct city) from shops"}, "switches": []}
+{"request": "the table people in crm.db has 40 columns, let sqlite stack the values vertically", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select * from people"}, "switches": ["line"]}
+{"request": "record 12 of patients in clinic.db, column id, sqlite, with the fields going downwards", "command": "sqlite3", "values": {"FILENAME": "clinic.db", "SQL": "select * from patients where id = 12"}, "switches": ["line"]}
+{"request": "run setup.sql on new.db with sqlite and stop as soon as something goes wrong", "command": "sqlite3", "values": {"FILENAME": "new.db", "SQL": ".read setup.sql"}, "switches": ["bail"]}
+{"request": "don't carry on after the first error when you run load.sql against etl.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "etl.db", "SQL": ".read load.sql"}, "switches": ["bail"]}
+{"request": "sqlite should print each statement of fix.sql before running it on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read fix.sql"}, "switches": ["echo"]}
+{"request": "make a safe copy of the sqlite db shop.db called shop-old.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".backup shop-old.db"}, "switches": []}
+{"request": "write (none) where a value is missing, table contacts, sqlite file crm.db", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select * from contacts", "NULLVALUE": "(none)"}, "switches": []}
+{"request": "sqlite leaves empty spots for nulls. show me readings of lab.db with the word missing there", "command": "sqlite3", "values": {"FILENAME": "lab.db", "SQL": "select * from readings", "NULLVALUE": "missing"}, "switches": []}
+{"request": "put ; between the fields of the sqlite table prices in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select * from prices", "SEPARATOR": ";"}, "switches": []}
+{"request": "devices from iot.db with a tab between the fields, sqlite", "command": "sqlite3", "values": {"FILENAME": "iot.db", "SQL": "select * from devices"}, "switches": ["tabs"]}
+{"request": "i need the sqlite table menu of cafe.db for a web page", "command": "sqlite3", "values": {"FILENAME": "cafe.db", "SQL": "select * from menu"}, "switches": ["html"]}
+{"request": "is the sqlite file old.db damaged? pragma integrity_check", "command": "sqlite3", "values": {"FILENAME": "old.db", "SQL": "pragma integrity_check"}, "switches": []}
+{"request": "How is everything in inventory.db defined? sqlite, I want all create statements.", "command": "sqlite3", "values": {"FILENAME": "inventory.db", "SQL": ".schema"}, "switches": []}
+{"request": "the whole sqlite db diary.db as sql text", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": ".dump"}, "switches": []}
+{"request": "just open test.db in sqlite", "command": "sqlite3", "values": {"FILENAME": "test.db"}, "switches": []}
+{"request": "import cities.csv as the table cities into geo.db with sqlite", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".import --csv cities.csv cities"}, "switches": []}
+{"request": "which users have active = 1? table users in site.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "site.db", "SQL": "select * from users where active = 1"}, "switches": []}
+{"request": "the 5 most expensive items by price from stock.db, table items, using sqlite", "command": "sqlite3", "values": {"FILENAME": "stock.db", "SQL": "select * from items order by price desc limit 5"}, "switches": []}
+{"request": "delete from visits where year = 2019, sqlite file web.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "delete from visits where year = 2019"}, "switches": []}
+{"request": "what are the indexes in shop.db? sqlite", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".indexes"}, "switches": []}
+{"request": "in the sqlite db fleet.db, which different values of brand does cars have", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select distinct brand from cars"}, "switches": []}
+{"request": "someone sent me weird.db. open it in sqlite but don't let scripts touch other files or run programs", "command": "sqlite3", "values": {"FILENAME": "weird.db"}, "switches": ["safe"]}
+{"request": "vacuum archive.db, the sqlite file got big", "command": "sqlite3", "values": {"FILENAME": "archive.db", "SQL": "vacuum"}, "switches": []}
+{"request": "read jobs from queue.db, sqlite, and don't show the field names even if my settings say so", "command": "sqlite3", "values": {"FILENAME": "queue.db", "SQL": "select * from jobs"}, "switches": ["noheader"]}
+{"request": "sqlite: birds.db, 7 rows of sightings, each value below the previous one", "command": "sqlite3", "values": {"FILENAME": "birds.db", "SQL": "select * from sightings limit 7"}, "switches": ["line"]}
+{"request": "sqlite3 wine.db, i only want to look, no writing", "command": "sqlite3", "values": {"FILENAME": "wine.db"}, "switches": ["readonly"]}
+{"request": "sqlite3 give me bottles from wine.db for a spreadsheet, comma separated, first line the field names", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles"}, "switches": ["csv", "header"]}
+{"request": "sqlite3: run tidy.sql on wine.db, quit at the first failure", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": ".read tidy.sql"}, "switches": ["bail"]}
+{"request": "sqlite3 grapes from wine.db as an array of objects that my node script can load", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from grapes"}, "switches": ["json"]}
+{"request": "Open the SQLite file diary.db.", "command": "sqlite3", "values": {"FILENAME": "diary.db"}, "switches": []}
+{"request": "Show the notes from the SQLite file diary.db that have done = 0.", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select * from notes where done = 0"}, "switches": []}
+{"request": "What is my SQLite version?", "command": "sqlite3", "values": {}, "switches": ["version"]}
+{"request": "How many notes are there in the SQLite file diary.db?", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select count(*) from notes"}, "switches": []}
+{"request": "What are the 7 newest notes by created in the SQLite file diary.db?", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select * from notes order by created desc limit 7"}, "switches": []}
+{"request": "Run cleanup.sql on the SQLite file diary.db.", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": ".read cleanup.sql"}, "switches": []}
+{"request": "Which tables are in the SQLite file trips.db?", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".tables"}, "switches": []}
+{"request": "How was the stops table created in the SQLite file trips.db? Show its schema.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".schema stops"}, "switches": []}
+{"request": "Get me the content of the stops table, SQLite file trips.db.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": "select * from stops"}, "switches": []}
+{"request": "Has trips.db got any indexes? List them with SQLite.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".indexes"}, "switches": []}
+{"request": "Write out the whole SQLite file trips.db as SQL, a dump.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".dump"}, "switches": []}
+{"request": "Which database files are attached when I open trips.db in SQLite?", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".databases"}, "switches": []}
+{"request": "Run .tables on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".tables"}, "switches": []}
+{"request": "Run .schema Plants on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".schema Plants"}, "switches": []}
+{"request": "I want to see what .dump Plants prints for garden.db in SQLite.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".dump Plants"}, "switches": []}
+{"request": "Use .backup garden-copy.db on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".backup garden-copy.db"}, "switches": []}
+{"request": "Run SELECT Name FROM Plants WHERE Height > 2 on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "SELECT Name FROM Plants WHERE Height > 2"}, "switches": []}
+{"request": "Execute UPDATE Plants SET Watered = 1 WHERE Bed = 'east' in the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "UPDATE Plants SET Watered = 1 WHERE Bed = 'east'"}, "switches": []}
+{"request": "The SQLite file garden.db should get exactly this: INSERT INTO beds (Name, Size) VALUES ('west', 4)", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "INSERT INTO beds (Name, Size) VALUES ('west', 4)"}, "switches": []}
+{"request": "Send PRAGMA table_info(Plants) to the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "PRAGMA table_info(Plants)"}, "switches": []}
+{"request": "I need SELECT AVG(Height) AS Mean FROM Plants from garden.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "SELECT AVG(Height) AS Mean FROM Plants"}, "switches": []}
+{"request": "How many photos have size = 0 in the SQLite file album.db? Don't delete any, just count.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select count(*) from photos where size = 0"}, "switches": []}
+{"request": "Delete the photos that have size = 0 from the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "delete from photos where size = 0"}, "switches": []}
+{"request": "Which photos have size = 0 in the SQLite file album.db?", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos where size = 0"}, "switches": []}
+{"request": "How would SQLite go about this in album.db: explain query plan select * from photos where year = 2020", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "explain query plan select * from photos where year = 2020"}, "switches": []}
+{"request": "Get the rows of select * from photos where year = 2020 out of the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos where year = 2020"}, "switches": []}
+{"request": "Open the SQLite file album.db only for reading, so I can't change it by accident.", "command": "sqlite3", "values": {"FILENAME": "album.db"}, "switches": ["readonly"]}
+{"request": "Open the SQLite file album.db so that I can edit it.", "command": "sqlite3", "values": {"FILENAME": "album.db"}, "switches": []}
+{"request": "Drop the thumbs table from the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "drop table thumbs"}, "switches": []}
+{"request": "Delete all rows from the thumbs table of the SQLite file album.db, but keep the table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "delete from thumbs"}, "switches": []}
+{"request": "Create the table tags (id integer, label text) in the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "create table tags (id integer, label text)"}, "switches": []}
+{"request": "Make the SQLite file album.db smaller with a vacuum.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "vacuum"}, "switches": []}
+{"request": "Show photos from the SQLite file album.db as JSON.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["json"]}
+{"request": "Print photos comma-separated, CSV, SQLite, album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["csv"]}
+{"request": "Show photos from the SQLite file album.db as CSV, with a header line on top.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["csv", "header"]}
+{"request": "Show photos from the SQLite file album.db as a Markdown table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["markdown"]}
+{"request": "Show photos from the SQLite file album.db with one value per line.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["line"]}
+{"request": "Make HTML for my web page out of photos, album.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["html"]}
+{"request": "Show photos from the SQLite file album.db with tabs between the columns.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["tabs"]}
+{"request": "I'd like ; as the separator when SQLite prints photos of album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos", "SEPARATOR": ";"}, "switches": []}
+{"request": "Show photos from the SQLite file album.db and write none where a value is missing.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos", "NULLVALUE": "none"}, "switches": []}
+{"request": "Everything in photos, album.db, the way SQLite normally prints it.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": []}
+{"request": "Run steps.sql on the SQLite file album.db and stop at the first error.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": ["bail"]}
+{"request": "Run steps.sql on the SQLite file album.db and print each statement before it runs.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": ["echo"]}
+{"request": "Run steps.sql on the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": []}
+{"request": "Copy the SQLite file album.db into the backup file album-old.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".backup album-old.db"}, "switches": []}
+{"request": "Bring the SQLite file album.db back from the backup album-old.db, restore it.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".restore album-old.db"}, "switches": []}
+{"request": "Read shots.csv into the table shots of the SQLite file album.db, a CSV import.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".import shots.csv shots"}, "switches": ["csv"]}
+{"request": "Print the table shots of the SQLite file album.db in CSV.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from shots"}, "switches": ["csv"]}
+{"request": "Rename the table shots to pictures in the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "alter table shots rename to pictures"}, "switches": []}
+{"request": "Undo that in album.db with SQLite: rename pictures back to shots, alter table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "alter table pictures rename to shots"}, "switches": []}
+{"request": "Back up the SQLite file wine.db and then empty the table bottles.", "command": null, "values": {}, "switches": []}
+{"request": "Empty the table bottles in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "delete from bottles"}, "switches": []}
+{"request": "Import a.csv into the SQLite file wine.db and show me the number of rows.", "command": null, "values": {}, "switches": []}
+{"request": "Show me the number of rows in bottles per region, SQLite file wine.db, column region.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select region, count(*) from bottles group by region"}, "switches": []}
+{"request": "Export all tables of the SQLite file wine.db into one CSV each.", "command": null, "values": {}, "switches": []}
+{"request": "Export the table bottles of the SQLite file wine.db as quoted SQL values.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles"}, "switches": ["quote"]}
+{"request": "Repair my SQLite database.", "command": null, "values": {}, "switches": []}
+{"request": "Put the SQLite file wine.db on the web server.", "command": null, "values": {}, "switches": []}
+{"request": "Watch the SQLite file wine.db for new rows.", "command": null, "values": {}, "switches": []}
+{"request": "Show the schema of the tables table in the SQLite file odd.db.", "command": "sqlite3", "values": {"FILENAME": "odd.db", "SQL": ".schema tables"}, "switches": []}
+{"request": "What is the total price of the bottles in the SQLite file wine.db?", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select sum(price) from bottles"}, "switches": []}
+{"request": "Which bottles in the SQLite file wine.db cost between 20 and 40? The column is price.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles where price between 20 and 40"}, "switches": []}
+{"request": "Which different grapes are there in bottles, SQLite file wine.db? The column is grape.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select distinct grape from bottles"}, "switches": []}
+{"request": "Set the rack to 4 for the bottle with the id 31 in bottles, SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "update bottles set rack = 4 where id = 31"}, "switches": []}
+{"request": "Add the column notes text to bottles in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "alter table bottles add column notes text"}, "switches": []}
+{"request": "Create an index idx_grape on bottles (grape) in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "create index idx_grape on bottles (grape)"}, "switches": []}
+{"request": "Someone I don't trust sent me gift.db. Open it with SQLite in safe mode.", "command": "sqlite3", "values": {"FILENAME": "gift.db"}, "switches": ["safe"]}
+{"request": "Let me see the structure of the recipes table, cook.db, SQLite schema.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".schema recipes"}, "switches": []}
+{"request": "Which indexes does the recipes table have, cook.db, SQLite?", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".indexes recipes"}, "switches": []}
+{"request": "Count the recipes table, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select count(*) from recipes"}, "switches": []}
+{"request": "Write the recipes table out as SQL statements, a dump, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".dump recipes"}, "switches": []}
+{"request": "Draw the recipes table with a box around it, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["box"]}
+{"request": "Print the recipes table in columns with a header, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["column", "header"]}
+{"request": "Print the recipes table without the header, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["noheader"]}
+{"request": "Find what's in the steps table with minutes > 60, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from steps where minutes > 60"}, "switches": []}
+{"request": "Set minutes = 60 in the steps table where minutes > 60, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "update steps set minutes = 60 where minutes > 60"}, "switches": []}
+{"request": "SQLite, cook.db: CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20"}, "switches": []}
+{"request": "SQLite, cook.db: .indexes, that's all.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".indexes"}, "switches": []}
+{"request": "Undo my tests and drop the quick view, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "drop view quick"}, "switches": []}

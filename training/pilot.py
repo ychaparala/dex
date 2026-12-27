@@ -32,16 +32,29 @@ ft = nl2sh.finetune_module()
 
 # Words of a value that a request may say in another way.
 SAID = {
-    "1": "one|single", "2": "two|both", "10": "ten", "20": "twenty", "modified": "changed",
-    "http_code": "code|status", "dev": "code|status", "null": "code|status",
+    "1": "one|single|first line|first field|first match|last|latest|most recent",
+    "2": "two|both", "3": "three", "7": "week", "10": "ten",
+    "20": "twenty", "60": "hour", "modified": "changed",
+    "http_code": "code|status", "dev": "code|status|end up",
+    "null": "code|status|end up",
     "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
+    "active": "still going", "HEAD": "last|latest|commits", "ago": "last|past",
+    "print.key=true": "keys?", "print.timestamp=true": "timestamps?",
+    "print.headers=true": "headers?",
+    "-1": "since", "%{url_effective}": "end up", "unit_test": "tests", "dag_id": "dag names",
+    "NEWLINE_DELIMITED_JSON": "newline delimited json",
+    "workflowtemplate": "workflow template", "cronwf": "cron workflow",
+    "committerdate": "commit date", "creatordate": "creator date",
     "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|now|last",
 }  # fmt: skip
-# SQL's own words, which a request needn't have when an argument holds a query.
-QUERY = re.compile(r"(?:.*_)?(?:SQL|QUERY|QUERY_STRING|QUERIES|EXECUTE|COMMAND|INLINE)")
+# SQL's own words and psql's and sqlite3's commands, which a request needn't have when an argument
+# holds a query.
+QUERY = re.compile(
+    r"(?:.*_)?(?:SQL|QUERY|QUERY_STRING|QUERIES|EXECUTE|COMMAND|INLINE|CMD|WHERE|(?:AFTER|BEFORE)_INSERT)"
+)
 STATEMENT = re.compile(
     r"\s*(?:select|with|insert|update|delete|create|drop|alter|show|describe|explain|copy|merge"
-    r"|truncate|call|msck)\s",
+    r"|truncate|call|msck|source|summarize|from|\\\w+|\.\w+)(?:\s|$)",
     re.I,
 )
 SQL = set(
@@ -54,10 +67,18 @@ SQL = set(
         view schema database column if exists show tables schemas databases columns describe explain
         analyze copy to truncate merge matched call msck repair partitions partition over count sum
         avg min max round coalesce cast date interval current_date current_timestamp now true false
+        catalogs summarize source read dump main users index indexes import backup functions explain
+        format triggers processlist d dt dn du l dv di df
         """,
     )
 )
-SYNTAX = {"source", "config.materialized"}  # dbt's selection methods, which nobody needs to name
+# Words a value's own notation needs, which nobody has to say: dbt's selection methods, then aws's
+# filters, files and structures, and the schemes of buckets.
+SYNTAX = {
+    "source", "config.materialized",
+    "Name", "Values", "instance-state-name", "vpc-id", "file", "fileb", "Database",
+    "OutputLocation", "s3", "gs",
+}  # fmt: skip
 
 
 def by_program(folder: Path, key: str = "entries") -> Row:
@@ -104,16 +125,36 @@ def read_answer(text: str, tables: Row) -> Row | None:
     return {"command": command, "values": single, "switches": switches}
 
 
+# the same for a jq or yq filter
+FILTER = set(
+    re.findall(
+        r"\w+",
+        """
+        length keys select map sort sort_by group_by unique unique_by min max min_by max_by add del
+        has contains test startswith endswith not and or empty join split tostring tonumber type
+        first last limit flatten reverse any all to_entries from_entries with_entries key value null
+        true false if then else end env index inside ascii_downcase ascii_upcase ltrimstr gsub sub
+        input inputs csv tsv json style tag line
+        """,
+    )
+)
+
+
 def unsaid(value: str, request: str, name: str = "") -> list[str]:
     """The words of a value that the request doesn't have, besides SQL's own in a query."""
     known = SYNTAX | (SQL if QUERY.fullmatch(name) and STATEMENT.match(value) else set())
+    known = known | (FILTER if name == "FILTER" else set())
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
+    units += " " + re.sub(r"(?i)(\d+) ([kmgt])b\b", r"\1\2", request)  # 100 MB is 100M
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
-    for word in re.findall(r"\w[\w.-]*", value):
+    value = re.sub(r"<[a-z0-9-]+>", "", value)  # a placeholder within a value
+    if name == "SCRIPT":  # sed's own letters: s/old/new/g, 5,10p
+        value = re.sub(r"^s(?=\W)|(?<=\W)g$|[pd]$", "", value)
+    for word in [value] if value in SAID else re.findall(r"\w[\w.-]*", value):
         whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]
-        if word.lower() not in known and not re.search("|".join(forms), text, re.I):
+        if not {word, word.lower()} & known and not re.search("|".join(forms), text, re.I):
             missing.append(word)
     return missing
 

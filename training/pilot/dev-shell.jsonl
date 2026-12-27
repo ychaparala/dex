@@ -1,0 +1,35 @@
+{"request": "numbers.txt from the smallest to the largest", "command": "sort", "values": {"FILE": "numbers.txt"}, "switches": ["numeric-sort"]}
+{"request": "top 5 lines of etl.py", "command": "head", "values": {"FILE": "etl.py", "LINES_VALUE": "5"}, "switches": []}
+{"request": "only the matching ip parts, [0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+, of access.log", "command": "grep", "values": {"PATTERN": "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+", "FILE": "access.log"}, "switches": ["extended-regexp", "only-matching"]}
+{"request": "tail the worker log worker.log", "command": "tail", "values": {"FILE": "worker.log"}, "switches": []}
+{"request": "List every *.py file in src and its subfolders.", "command": "find", "values": {"PATH_VALUE": "src", "NAME": "*.py"}, "switches": []}
+{"request": "Most frequent lines of words.txt with their number.", "command": null, "values": {}, "switches": []}
+{"request": "Last 100 lines of logs/scheduler.log, please.", "command": "tail", "values": {"FILE": "logs/scheduler.log", "LINES_VALUE": "100"}, "switches": []}
+{"request": "Copy everything in the folder templates to templates_v2.", "command": "cp", "values": {"SOURCE": "templates", "DEST": "templates_v2"}, "switches": ["recursive"]}
+{"request": "How full are the disks?", "command": "df", "values": {}, "switches": ["human-readable"]}
+{"request": "Print notes.txt without its first line, delete line 1.", "command": "sed", "values": {"SCRIPT": "1d", "FILE": "notes.txt"}, "switches": []}
+{"request": "pids of the processes that belong to the user etl and are named python", "command": "pgrep", "values": {"PATTERN": "python", "EUID_VALUE": "etl"}, "switches": []}
+{"request": "Change port 5432 to 6432 in db.conf itself; the old version should stay as db.conf.bak (.bak).", "command": "sed", "values": {"SCRIPT": "s/5432/6432/g", "FILE": "db.conf", "IN_PLACE": ".bak"}, "switches": []}
+{"request": "What's the load of this server?", "command": "uptime", "values": {}, "switches": []}
+{"request": "do something about the full disk", "command": null, "values": {}, "switches": []}
+{"request": "Move all jpg files into photos and zip them.", "command": null, "values": {}, "switches": []}
+{"request": "Which lines in server.log contain timeout?", "command": "grep", "values": {"PATTERN": "timeout", "FILE": "server.log"}, "switches": []}
+{"request": "delete the files in /tmp/cache older than 30 days", "command": "find", "values": {"PATH_VALUE": "/tmp/cache", "TYPE": "f", "MTIME": "+30"}, "switches": ["delete"]}
+{"request": "show Exception in etl.log together with 5 lines after it", "command": "grep", "values": {"PATTERN": "Exception", "FILE": "etl.log", "AFTER_CONTEXT": "5"}, "switches": []}
+{"request": "files over 10 GB on /data", "command": "find", "values": {"PATH_VALUE": "/data", "TYPE": "f", "SIZE": "+10G"}, "switches": []}
+{"request": "first 20 lines of app.log", "command": "head", "values": {"FILE": "app.log", "LINES_VALUE": "20"}, "switches": []}
+{"request": "remove the lines with DEBUG from settings.ini itself and save the original as .orig", "command": "sed", "values": {"SCRIPT": "/DEBUG/d", "FILE": "settings.ini", "IN_PLACE": ".orig"}, "switches": []}
+{"request": "What's in this folder?", "command": "ls", "values": {}, "switches": []}
+{"request": "Sizes of all files and folders below models.", "command": "du", "values": {"FILE": "models"}, "switches": ["all", "human-readable"]}
+{"request": "Stop the python processes of the user etl.", "command": "pkill", "values": {"PATTERN": "python", "EUID_VALUE": "etl"}, "switches": []}
+{"request": "new folders in, out and tmp", "command": "mkdir", "values": {"DIRECTORY": ["in", "out", "tmp"]}, "switches": []}
+{"request": "word 2 of each line in log.txt, words are split by ' '", "command": "cut", "values": {"FILE": "log.txt", "DELIMITER": " ", "FIELDS": "2"}, "switches": []}
+{"request": "print what is in notes.txt.gz without unpacking it", "command": "gunzip", "values": {"FILE": "notes.txt.gz"}, "switches": ["stdout"]}
+{"request": "how often is null mentioned in notes.txt, whatever the case, count the lines", "command": "grep", "values": {"PATTERN": "null", "FILE": "notes.txt"}, "switches": ["ignore-case", "count"]}
+{"request": "which *.pyc files are below .", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.pyc"}, "switches": []}
+{"request": "Watch /var/log/nginx/access.log as new lines come in.", "command": "tail", "values": {"FILE": "/var/log/nginx/access.log"}, "switches": ["follow"]}
+{"request": "sort words.txt in the file itself, result in words.txt", "command": "sort", "values": {"FILE": "words.txt", "OUTPUT": "words.txt"}, "switches": []}
+{"request": "the find command for files with the ending .orc in /lake", "command": "find", "values": {"PATH_VALUE": "/lake", "NAME": "*.orc"}, "switches": []}
+{"request": "Show all files whose path contains /staging/: */staging/*.", "command": "find", "values": {"PATH_VALUE": ".", "PATH_VALUE_VALUE": "*/staging/*"}, "switches": []}
+{"request": "overwrite config.yml with config.new.yml, even if it is write protected: force", "command": "cp", "values": {"SOURCE": "config.new.yml", "DEST": "config.yml"}, "switches": ["force"]}
+{"request": "Print README.md from src.tar on the screen instead of writing it.", "command": "tar", "values": {"FILE": "README.md", "FILE_VALUE": "src.tar"}, "switches": ["extract", "to-stdout"]}

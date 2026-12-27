@@ -1,0 +1,61 @@
+{"request": "gsutil iam policy of gs://acme-raw", "command": "gsutil iam get", "values": {"URL": "gs://acme-raw"}, "switches": []}
+{"request": "Mirror ./site to gs://acme-web with gsutil and delete what is extra in the bucket.", "command": "gsutil rsync", "values": {"SRC_URL": "./site", "DST_URL": "gs://acme-web"}, "switches": ["d", "R"]}
+{"request": "gsutil preview of a mirror with deletes, gs://acme-raw to gs://acme-backup, recursive", "command": "gsutil rsync", "values": {"SRC_URL": "gs://acme-raw", "DST_URL": "gs://acme-backup"}, "switches": ["d", "n", "R"]}
+{"request": "gsutil move gs://acme-raw/in/a.csv to gs://acme-raw/done/a.csv", "command": "gsutil mv", "values": {"SRC_URL": "gs://acme-raw/in/a.csv", "DST_URL": "gs://acme-raw/done/a.csv"}, "switches": []}
+{"request": "gsutil cat a.csv and grep for 42", "command": null, "values": {}, "switches": []}
+{"request": "print gs://acme-raw/a.csv with gsutil", "command": "gsutil cat", "values": {"URL": "gs://acme-raw/a.csv"}, "switches": []}
+{"request": "gsutil upload every log in logs/ quietly, without progress: logs/* to gs://acme-logs", "command": "gsutil cp", "values": {"SRC_URL": "logs/*", "DST_URL": "gs://acme-logs"}, "switches": ["q"]}
+{"request": "Put policy.json as the IAM policy on gs://acme-raw with gsutil.", "command": "gsutil iam set", "values": {"FILE": "policy.json", "URL": "gs://acme-raw"}, "switches": []}
+{"request": "Sync gs://acme-raw to gs://acme-backup recursively with gsutil.", "command": "gsutil rsync", "values": {"SRC_URL": "gs://acme-raw", "DST_URL": "gs://acme-backup"}, "switches": ["R"]}
+{"request": "Set the header Content-Type:text/csv on gs://acme-raw/a.csv with gsutil.", "command": "gsutil setmeta", "values": {"URL": "gs://acme-raw/a.csv", "HEADER_VALUE": "Content-Type:text/csv"}, "switches": []}
+{"request": "Log in to Google Cloud for gsutil.", "command": null, "values": {}, "switches": []}
+{"request": "Copy the nightly dump db.dump to gs://acme-backup with gsutil.", "command": "gsutil cp", "values": {"SRC_URL": "db.dump", "DST_URL": "gs://acme-backup"}, "switches": []}
+{"request": "Default storage class of gs://acme-raw, gsutil.", "command": "gsutil defstorageclass get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil cors of gs://acme-web from cors.json", "command": "gsutil cors set", "values": {"CORS_JSON_FILE": "cors.json", "GS_BUCKET_NAME": "gs://acme-web"}, "switches": []}
+{"request": "Take the label env off gs://acme-raw with gsutil.", "command": "gsutil label ch", "values": {"GS_BUCKET_NAME": "gs://acme-raw", "KEY": "env"}, "switches": []}
+{"request": "labels on gs://acme-raw, gsutil", "command": "gsutil label get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil set Cache-Control:no-cache on gs://acme-web/index.html", "command": "gsutil setmeta", "values": {"URL": "gs://acme-web/index.html", "HEADER_VALUE": "Cache-Control:no-cache"}, "switches": []}
+{"request": "Show the bytes 0-500 of gs://acme-raw/a.csv with gsutil.", "command": "gsutil cat", "values": {"URL": "gs://acme-raw/a.csv", "RANGE": "0-500"}, "switches": []}
+{"request": "Empty gs://acme-tmp with gsutil and load it into BigQuery.", "command": null, "values": {}, "switches": []}
+{"request": "gsutil copy the folder data to gs://acme-raw/data, recursively", "command": "gsutil cp", "values": {"SRC_URL": "data", "DST_URL": "gs://acme-raw/data"}, "switches": ["R"]}
+{"request": "fetch every *.json of gs://acme-events into ./events with gsutil: gs://acme-events/*.json", "command": "gsutil cp", "values": {"SRC_URL": "gs://acme-events/*.json", "DST_URL": "./events"}, "switches": []}
+{"request": "gsutil list my buckets", "command": "gsutil ls", "values": {}, "switches": []}
+{"request": "Is versioning on for gs://acme-raw? Check with gsutil.", "command": "gsutil versioning get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "Delete everything under gs://acme-raw/tmp with gsutil.", "command": "gsutil rm", "values": {"URL": "gs://acme-raw/tmp"}, "switches": ["R"]}
+{"request": "Copy gs://acme-raw/a.csv to gs://acme-prod/a.csv using gsutil.", "command": "gsutil cp", "values": {"SRC_URL": "gs://acme-raw/a.csv", "DST_URL": "gs://acme-prod/a.csv"}, "switches": []}
+{"request": "gsutil upload sales.csv to gs://acme-raw/in/", "command": "gsutil cp", "values": {"SRC_URL": "sales.csv", "DST_URL": "gs://acme-raw/in/"}, "switches": []}
+{"request": "gsutil join gs://acme-raw/p1 and gs://acme-raw/p2 into gs://acme-raw/all", "command": "gsutil compose", "values": {"GS_BUCKET_SOURCE_OBJ": ["gs://acme-raw/p1", "gs://acme-raw/p2"], "GS_BUCKET_COMPOSITE_OBJ": "gs://acme-raw/all"}, "switches": []}
+{"request": "gsutil version", "command": "gsutil version", "values": {}, "switches": []}
+{"request": "How big is each folder in gs://acme-raw? gsutil.", "command": "gsutil du", "values": {"URL": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil delete the bucket gs://acme-old with all its objects", "command": "gsutil rm", "values": {"URL": "gs://acme-old"}, "switches": ["R"]}
+{"request": "gsutil signed link for gs://acme-raw/a.csv with key.json, valid for 10m", "command": "gsutil signurl", "values": {"PRIVATE_KEY_FILE": "key.json", "GS_BUCKET_NAME_OBJECT_NAME": "gs://acme-raw/a.csv", "D": "10m"}, "switches": []}
+{"request": "Bring gs://acme-web down to ./site with gsutil rsync; only this level.", "command": "gsutil rsync", "values": {"SRC_URL": "gs://acme-web", "DST_URL": "./site"}, "switches": []}
+{"request": "gsutil stat gs://acme-raw/a.csv", "command": "gsutil stat", "values": {"URL": "gs://acme-raw/a.csv"}, "switches": []}
+{"request": "gsutil count the objects in gs://acme-raw", "command": null, "values": {}, "switches": []}
+{"request": "Checksum of gs://acme-raw/a.csv with gsutil.", "command": "gsutil hash", "values": {"FILENAME": "gs://acme-raw/a.csv"}, "switches": []}
+{"request": "Show the details of the bucket gs://acme-raw itself with gsutil.", "command": "gsutil ls", "values": {"URL": "gs://acme-raw"}, "switches": ["L", "b"]}
+{"request": "gsutil rm all versions of gs://acme-raw/a.csv", "command": "gsutil rm", "values": {"URL": "gs://acme-raw/a.csv"}, "switches": ["a"]}
+{"request": "Create gs://acme-eu in europe-west1 with gsutil.", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-eu", "LOCATION": "europe-west1"}, "switches": []}
+{"request": "What is in gs://acme-raw? Use gsutil.", "command": "gsutil ls", "values": {"URL": "gs://acme-raw"}, "switches": []}
+{"request": "Change gs://acme-raw/old.csv to the class coldline with gsutil rewrite.", "command": "gsutil rewrite", "values": {"URL": "gs://acme-raw/old.csv", "CLASS": "coldline"}, "switches": []}
+{"request": "lifecycle rules of gs://acme-raw through gsutil", "command": "gsutil lifecycle get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "Remove the empty bucket gs://acme-old with gsutil.", "command": "gsutil rb", "values": {"GS_BUCKET_NAME": "gs://acme-old"}, "switches": []}
+{"request": "gsutil delete gs://acme-raw/tmp/a.csv", "command": "gsutil rm", "values": {"URL": "gs://acme-raw/tmp/a.csv"}, "switches": []}
+{"request": "Download gs://acme-raw/in/sales.csv to this folder with gsutil.", "command": "gsutil cp", "values": {"SRC_URL": "gs://acme-raw/in/sales.csv", "DST_URL": "."}, "switches": []}
+{"request": "gsutil acl of gs://acme-raw/a.csv", "command": "gsutil acl get", "values": {"URL": "gs://acme-raw/a.csv"}, "switches": []}
+{"request": "Get the whole folder gs://acme-raw/2026 into ./2026 with gsutil, many files at once.", "command": "gsutil cp", "values": {"SRC_URL": "gs://acme-raw/2026", "DST_URL": "./2026"}, "switches": ["R", "m"]}
+{"request": "make the bucket gs://acme-new with gsutil", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-new"}, "switches": []}
+{"request": "Let user:ana@example.com read objects in gs://acme-raw: gsutil iam, user:ana@example.com:objectViewer.", "command": "gsutil iam ch", "values": {"BINDING": "user:ana@example.com:objectViewer", "URL": "gs://acme-raw"}, "switches": []}
+{"request": "Apply lifecycle.json to gs://acme-raw with gsutil.", "command": "gsutil lifecycle set", "values": {"CONFIG_JSON_FILE": "lifecycle.json", "GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "Remove the *.tmp objects of gs://acme-raw/in/ in parallel using gsutil: gs://acme-raw/in/*.tmp.", "command": "gsutil rm", "values": {"URL": "gs://acme-raw/in/*.tmp"}, "switches": ["m"]}
+{"request": "List gs://acme-raw with everything below it, recursively, with gsutil.", "command": "gsutil ls", "values": {"URL": "gs://acme-raw"}, "switches": ["R"]}
+{"request": "Remove the bucket's versions? No: gsutil versioning off for gs://acme-tmp.", "command": "gsutil versioning set", "values": {"ON_OFF": "off", "GS_BUCKET_NAME": "gs://acme-tmp"}, "switches": []}
+{"request": "gsutil turn versioning on for gs://acme-raw", "command": "gsutil versioning set", "values": {"ON_OFF": "on", "GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil ls gs://acme-raw with sizes I can read", "command": "gsutil ls", "values": {"URL": "gs://acme-raw"}, "switches": ["l", "h"]}
+{"request": "gsutil ls with sizes for gs://acme-raw/sales", "command": "gsutil ls", "values": {"URL": "gs://acme-raw/sales"}, "switches": ["l"]}
+{"request": "Rename gs://acme-raw/x.csv to gs://acme-raw/y.csv with gsutil.", "command": "gsutil mv", "values": {"SRC_URL": "gs://acme-raw/x.csv", "DST_URL": "gs://acme-raw/y.csv"}, "switches": []}
+{"request": "gsutil sync ./site to gs://acme-web, with subfolders", "command": "gsutil rsync", "values": {"SRC_URL": "./site", "DST_URL": "gs://acme-web"}, "switches": ["R"]}
+{"request": "Upload all *.parquet files here to gs://acme-raw/p/ with gsutil, in parallel.", "command": "gsutil cp", "values": {"SRC_URL": "*.parquet", "DST_URL": "gs://acme-raw/p/"}, "switches": ["m"]}
+{"request": "Make a link to gs://acme-raw/up.csv with gsutil and key.json for PUT, valid for 1h.", "command": "gsutil signurl", "values": {"PRIVATE_KEY_FILE": "key.json", "GS_BUCKET_NAME_OBJECT_NAME": "gs://acme-raw/up.csv", "D": "1h", "HTTP_METHOD": "PUT"}, "switches": []}
+{"request": "Put the label env:prod on gs://acme-raw with gsutil.", "command": "gsutil label ch", "values": {"GS_BUCKET_NAME": "gs://acme-raw", "KEY_VALUE": "env:prod"}, "switches": []}
+{"request": "gsutil rsync preview: what would change from ./site to gs://acme-web, with subfolders", "command": "gsutil rsync", "values": {"SRC_URL": "./site", "DST_URL": "gs://acme-web"}, "switches": ["n", "R"]}

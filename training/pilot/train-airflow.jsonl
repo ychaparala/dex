@@ -1,0 +1,99 @@
+{"request": "Start the nightly DAG now.", "command": "airflow dags trigger", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Trigger the DAG invoice_mailer with the conf {\"month\": \"2024-05\"}.", "command": "airflow dags trigger", "values": {"DAG_ID": "invoice_mailer", "CONF": "{\"month\": \"2024-05\"}"}, "switches": []}
+{"request": "Which DAGs do we have in Airflow?", "command": "airflow dags list", "values": {}, "switches": []}
+{"request": "Please list the tasks of the weather_import DAG.", "command": "airflow tasks list", "values": {"DAG_ID": "weather_import"}, "switches": []}
+{"request": "How did the latest runs of the weather_import DAG go? List them.", "command": "airflow dags list-runs", "values": {"DAG_ID": "weather_import"}, "switches": []}
+{"request": "Why don't my DAGs show up in Airflow? Show the import errors.", "command": "airflow dags list-import-errors", "values": {}, "switches": []}
+{"request": "Try the task load_rows of the DAG weather_import without recording anything in Airflow.", "command": "airflow tasks test", "values": {"DAG_ID": "weather_import", "TASK_ID": "load_rows"}, "switches": []}
+{"request": "Do a test run of the whole DAG crm_sync for 2024-03-01.", "command": "airflow dags test", "values": {"DAG_ID": "crm_sync", "LOGICAL_DATE": "2024-03-01"}, "switches": []}
+{"request": "When will the crm_sync DAG run next?", "command": "airflow dags next-execution", "values": {"DAG_ID": "crm_sync"}, "switches": []}
+{"request": "What is the state of the task extract in the DAG crm_sync for the run manual_12?", "command": "airflow tasks state", "values": {"DAG_ID": "crm_sync", "TASK_ID": "extract", "LOGICAL_DATE_OR_RUN_ID": "manual_12"}, "switches": []}
+{"request": "How did every task of the crm_sync DAG do in the run manual_12?", "command": "airflow tasks states-for-dag-run", "values": {"DAG_ID": "crm_sync", "LOGICAL_DATE_OR_RUN_ID": "manual_12"}, "switches": []}
+{"request": "Fill in the DAG daily_totals from 2024-01-01 to 2024-01-31 with a backfill.", "command": "airflow backfill create", "values": {"DAG_ID": "daily_totals", "FROM_DATE": "2024-01-01", "TO_DATE": "2024-01-31"}, "switches": []}
+{"request": "I need an overview of the connections stored in Airflow.", "command": "airflow connections list", "values": {}, "switches": []}
+{"request": "Show me the smtp_default connection in Airflow.", "command": "airflow connections get", "values": {"CONN_ID": "smtp_default"}, "switches": []}
+{"request": "Add an Airflow connection called lake_pg of type postgres on the host db.example.com.", "command": "airflow connections add", "values": {"CONN_ID": "lake_pg", "CONN_HOST": "db.example.com", "CONN_TYPE": "postgres"}, "switches": []}
+{"request": "Does the Airflow connection lake_pg actually work?", "command": "airflow connections test", "values": {"CONN_ID": "lake_pg"}, "switches": []}
+{"request": "Put the Airflow connections into the file conns.yaml, in yaml.", "command": "airflow connections export", "values": {"FILE": "conns.yaml", "FILE_FORMAT": "yaml"}, "switches": []}
+{"request": "What is in the alert_email variable in Airflow?", "command": "airflow variables get", "values": {"KEY": "alert_email"}, "switches": []}
+{"request": "Set the Airflow variable batch_size to 500.", "command": "airflow variables set", "values": {"KEY": "batch_size", "VALUE": "500"}, "switches": []}
+{"request": "Import the Airflow variables from vars.json, and skip the ones that already exist.", "command": "airflow variables import", "values": {"FILE": "vars.json", "ACTION_ON_EXISTING_KEY": "skip"}, "switches": []}
+{"request": "Create an Airflow pool named api_calls with 5 slots and the description \"outside calls\".", "command": "airflow pools set", "values": {"NAME": "api_calls", "SLOTS": "5", "DESCRIPTION": "outside calls"}, "switches": []}
+{"request": "Which pools does Airflow have, and how many slots are in them?", "command": "airflow pools list", "values": {}, "switches": []}
+{"request": "Is the database behind Airflow reachable?", "command": "airflow db check", "values": {}, "switches": []}
+{"request": "Bring the Airflow database up to the newest schema.", "command": "airflow db migrate", "values": {}, "switches": []}
+{"request": "Delete the rows from before 2023-07-01 from the Airflow database.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2023-07-01"}, "switches": []}
+{"request": "Please start the Airflow scheduler in the background as a daemon.", "command": "airflow scheduler", "values": {}, "switches": ["daemon"]}
+{"request": "I'd like the Airflow web API to listen on port 8793, start its server.", "command": "airflow api-server", "values": {"PORT": "8793"}, "switches": []}
+{"request": "What is dags_folder in the section core of the Airflow config?", "command": "airflow config get-value", "values": {"SECTION": "core", "OPTION": "dags_folder"}, "switches": []}
+{"request": "Print the details of the payroll DAG.", "command": "airflow dags details", "values": {"DAG_ID": "payroll"}, "switches": []}
+{"request": "Which providers are installed in Airflow?", "command": "airflow providers list", "values": {}, "switches": []}
+{"request": "What does the command of the task send_mail in the payroll DAG look like for 2024-02-02 once the templates are filled in? Render it.", "command": "airflow tasks render", "values": {"DAG_ID": "payroll", "TASK_ID": "send_mail", "LOGICAL_DATE_OR_RUN_ID": "2024-02-02"}, "switches": []}
+{"request": "Why isn't the task send_mail of the DAG payroll starting for the run r-31?", "command": "airflow tasks failed-deps", "values": {"DAG_ID": "payroll", "TASK_ID": "send_mail", "LOGICAL_DATE_OR_RUN_ID": "r-31"}, "switches": []}
+{"request": "Materialize the Airflow asset named clean_orders.", "command": "airflow assets materialize", "values": {"NAME": "clean_orders"}, "switches": []}
+{"request": "Stop scheduling the fx_rates DAG.", "command": "airflow dags pause", "values": {"DAG_ID": "fx_rates"}, "switches": []}
+{"request": "Let the fx_rates DAG run on its schedule again.", "command": "airflow dags unpause", "values": {"DAG_ID": "fx_rates"}, "switches": []}
+{"request": "Kick off the fx_rates DAG by hand.", "command": "airflow dags trigger", "values": {"DAG_ID": "fx_rates"}, "switches": []}
+{"request": "Please pause the scheduling of the export DAG in Airflow.", "command": "airflow dags pause", "values": {"DAG_ID": "export"}, "switches": []}
+{"request": "I'm done fixing export, so resume that DAG's schedule in Airflow.", "command": "airflow dags unpause", "values": {"DAG_ID": "export"}, "switches": []}
+{"request": "Remove the export DAG and all its records from Airflow's database.", "command": "airflow dags delete", "values": {"DAG_ID": "export"}, "switches": []}
+{"request": "The connection old_ftp is no longer used, take it out of Airflow.", "command": "airflow connections delete", "values": {"CONN_ID": "old_ftp"}, "switches": []}
+{"request": "Delete the variable old_ftp, not the connection, in Airflow.", "command": "airflow variables delete", "values": {"KEY": "old_ftp"}, "switches": []}
+{"request": "Get rid of the old_ftp pool in Airflow.", "command": "airflow pools delete", "values": {"NAME": "old_ftp"}, "switches": []}
+{"request": "Run the failed tasks of the DAG shipping again since 2024-04-10, only the failed ones.", "command": "airflow tasks clear", "values": {"DAG_ID": "shipping", "START_DATE": "2024-04-10"}, "switches": ["only-failed"]}
+{"request": "Clear the task pack in the DAG shipping together with everything upstream of it, Airflow.", "command": "airflow tasks clear", "values": {"DAG_ID": "shipping", "TASK_REGEX": "^pack$"}, "switches": ["upstream"]}
+{"request": "Clear pack and all tasks downstream of it in Airflow's shipping DAG.", "command": "airflow tasks clear", "values": {"DAG_ID": "shipping", "TASK_REGEX": "^pack$"}, "switches": ["downstream"]}
+{"request": "Write the Airflow variables to backup.json.", "command": "airflow variables export", "values": {"FILE": "backup.json"}, "switches": []}
+{"request": "Read the Airflow variables back in from backup.json.", "command": "airflow variables import", "values": {"FILE": "backup.json"}, "switches": []}
+{"request": "Keep a copy of Airflow's pools in the file pools-2024.json.", "command": "airflow pools export", "values": {"FILEPATH": "pools-2024.json"}, "switches": []}
+{"request": "Load the pools from pools-2024.json into Airflow.", "command": "airflow pools import", "values": {"FILEPATH": "pools-2024.json"}, "switches": []}
+{"request": "Did the DAG stock_levels succeed for the run scheduled_77? Show the state.", "command": "airflow dags state", "values": {"DAG_ID": "stock_levels", "LOGICAL_DATE_OR_RUN_ID": "scheduled_77"}, "switches": []}
+{"request": "Show me the failed runs of the DAG stock_levels.", "command": "airflow dags list-runs", "values": {"DAG_ID": "stock_levels", "STATE": "failed"}, "switches": []}
+{"request": "I'd like to see how the tasks in stock_levels depend on each other, show that DAG.", "command": "airflow dags show", "values": {"DAG_ID": "stock_levels"}, "switches": []}
+{"request": "Undo the Airflow database upgrade, downgrade it to version 3.0.0.", "command": "airflow db downgrade", "values": {"TO_VERSION": "3.0.0"}, "switches": []}
+{"request": "Migrate the Airflow database to version 3.0.0 and no further.", "command": "airflow db migrate", "values": {"TO_VERSION": "3.0.0"}, "switches": []}
+{"request": "Trigger the test DAG in Airflow.", "command": "airflow dags trigger", "values": {"DAG_ID": "test"}, "switches": []}
+{"request": "Pause the trigger DAG.", "command": "airflow dags pause", "values": {"DAG_ID": "trigger"}, "switches": []}
+{"request": "Is anything wrong with the scheduler DAG? List its runs in Airflow.", "command": "airflow dags list-runs", "values": {"DAG_ID": "scheduler"}, "switches": []}
+{"request": "Remove the default pool from Airflow, I mean the one named default.", "command": "airflow pools delete", "values": {"NAME": "default"}, "switches": []}
+{"request": "Set the pool variable in Airflow to gpu_queue.", "command": "airflow variables set", "values": {"KEY": "pool", "VALUE": "gpu_queue"}, "switches": []}
+{"request": "Pause the DAG mailings in Airflow and delete its last run.", "command": null, "values": {}, "switches": []}
+{"request": "Trigger the DAG etl_main, then wait for it and trigger report_main.", "command": null, "values": {}, "switches": []}
+{"request": "airflow list the dags as json", "command": "airflow dags list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "airflow is the scheduler alive, check its job", "command": "airflow jobs check", "values": {"JOB_TYPE": "SchedulerJob"}, "switches": []}
+{"request": "Give me the Airflow version.", "command": "airflow version", "values": {}, "switches": []}
+{"request": "Clear the runs of the DAG refunds_daily, and don't ask me to confirm.", "command": "airflow dags clear", "values": {"DAG_ID": "refunds_daily"}, "switches": ["yes"]}
+{"request": "Show me the code details of the loyalty DAG: owner, schedule, tags.", "command": "airflow dags details", "values": {"DAG_ID": "loyalty"}, "switches": []}
+{"request": "Draw the graph of the loyalty DAG.", "command": "airflow dags show", "values": {"DAG_ID": "loyalty"}, "switches": []}
+{"request": "Get the run history of the loyalty DAG.", "command": "airflow dags list-runs", "values": {"DAG_ID": "loyalty"}, "switches": []}
+{"request": "Run the loyalty DAG once on this machine to try it out, without the scheduler.", "command": "airflow dags test", "values": {"DAG_ID": "loyalty"}, "switches": []}
+{"request": "Read the whole Airflow configuration.", "command": "airflow config list", "values": {}, "switches": []}
+{"request": "Check the Airflow configuration for options that no longer exist in this version, lint it.", "command": "airflow config lint", "values": {}, "switches": []}
+{"request": "Read me the parallelism option from Airflow's core section.", "command": "airflow config get-value", "values": {"SECTION": "core", "OPTION": "parallelism"}, "switches": []}
+{"request": "Fix the outdated settings in the Airflow configuration.", "command": "airflow config update", "values": {}, "switches": ["fix"]}
+{"request": "Install the newest Airflow database schema.", "command": "airflow db migrate", "values": {}, "switches": []}
+{"request": "Is there any Airflow migration still open? Check.", "command": "airflow db check-migrations", "values": {}, "switches": []}
+{"request": "Open a prompt on the database of Airflow.", "command": "airflow db shell", "values": {}, "switches": []}
+{"request": "Wipe the Airflow database and build it up from nothing.", "command": "airflow db reset", "values": {}, "switches": []}
+{"request": "What would a backfill of energy from 2024-02-01 to 2024-02-05 run? Dry run in Airflow.", "command": "airflow backfill create", "values": {"DAG_ID": "energy", "FROM_DATE": "2024-02-01", "TO_DATE": "2024-02-05"}, "switches": ["dry-run"]}
+{"request": "Fill the gap in energy between 2024-02-01 and 2024-02-05, Airflow backfill.", "command": "airflow backfill create", "values": {"DAG_ID": "energy", "FROM_DATE": "2024-02-01", "TO_DATE": "2024-02-05"}, "switches": []}
+{"request": "How many old rows would Airflow remove from before 2023-01-01? Clean nothing yet, dry run.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2023-01-01"}, "switches": ["dry-run"]}
+{"request": "Throw out Airflow's old metadata, all from before 2023-01-01.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2023-01-01"}, "switches": []}
+{"request": "Show the SQL of the Airflow database migration, but don't run it.", "command": "airflow db migrate", "values": {}, "switches": ["show-sql-only"]}
+{"request": "Take the Airflow database to version 3.1.0.", "command": "airflow db migrate", "values": {"TO_VERSION": "3.1.0"}, "switches": []}
+{"request": "Reset the running tasks of the DAG parking, only those that are running, Airflow.", "command": "airflow tasks clear", "values": {"DAG_ID": "parking"}, "switches": ["only-running"]}
+{"request": "Reset every task of the DAG parking so that it runs again, Airflow.", "command": "airflow tasks clear", "values": {"DAG_ID": "parking"}, "switches": []}
+{"request": "Reset the tasks of the DAG parking from 2024-05-01 to 2024-05-03, Airflow.", "command": "airflow tasks clear", "values": {"DAG_ID": "parking", "END_DATE": "2024-05-03", "START_DATE": "2024-05-01"}, "switches": []}
+{"request": "Get the names and the values of all Airflow variables.", "command": "airflow variables list", "values": {}, "switches": ["show-values"]}
+{"request": "Get just the names of the Airflow variables.", "command": "airflow variables list", "values": {}, "switches": []}
+{"request": "Add the Airflow connection dock_db and test it straight away.", "command": null, "values": {}, "switches": []}
+{"request": "See if Airflow gets through to dock_db, one of its connections.", "command": "airflow connections test", "values": {"CONN_ID": "dock_db"}, "switches": []}
+{"request": "Unpause the DAG parking and trigger it.", "command": null, "values": {}, "switches": []}
+{"request": "Unpause the DAG parking and skip the confirmation.", "command": "airflow dags unpause", "values": {"DAG_ID": "parking"}, "switches": ["yes"]}
+{"request": "Why is Airflow so slow?", "command": null, "values": {}, "switches": []}
+{"request": "Rename the Airflow variable batch_size to chunk_size.", "command": null, "values": {}, "switches": []}
+{"request": "Read the retry_count variable, Airflow.", "command": "airflow variables get", "values": {"KEY": "retry_count"}, "switches": []}
+{"request": "Change the retry_count variable to 9, Airflow.", "command": "airflow variables set", "values": {"KEY": "retry_count", "VALUE": "9"}, "switches": []}
+{"request": "No DAG reads the retry_count variable any more. Delete it from Airflow.", "command": "airflow variables delete", "values": {"KEY": "retry_count"}, "switches": []}
+{"request": "Show the settings of the warehouse_pg connection, Airflow.", "command": "airflow connections get", "values": {"CONN_ID": "warehouse_pg"}, "switches": []}
+{"request": "Check that the warehouse_pg connection works, Airflow.", "command": "airflow connections test", "values": {"CONN_ID": "warehouse_pg"}, "switches": []}

@@ -1,0 +1,349 @@
+{"request": "Checksum of image.iso, SHA 512.", "command": "shasum", "values": {"FILE": "image.iso", "ALGORITHM": "512"}, "switches": []}
+{"request": "last 1000 bytes of server.log", "command": "tail", "values": {"FILE": "server.log", "BYTES": "1000"}, "switches": []}
+{"request": "Check the downloaded files against checksums.sha256.", "command": "shasum", "values": {"FILE": "checksums.sha256"}, "switches": ["check"]}
+{"request": "Compare a.txt and b.txt side by side.", "command": "diff", "values": {"FILE": ["a.txt", "b.txt"]}, "switches": ["side-by-side"]}
+{"request": "How much space does /var/log take?", "command": "du", "values": {"FILE": "/var/log"}, "switches": ["human-readable", "summarize"]}
+{"request": "Lines of app.log that contain neither more nor less than the word done: whole line.", "command": "grep", "values": {"PATTERN": "done", "FILE": "app.log"}, "switches": ["line-regexp"]}
+{"request": "search app.log for ERROR", "command": "grep", "values": {"PATTERN": "ERROR", "FILE": "app.log"}, "switches": []}
+{"request": "disk use of logs in kilobytes, just the sum", "command": "du", "values": {"FILE": "logs"}, "switches": ["k", "summarize"]}
+{"request": "Look for OutOfMemory in all logs below /var/log/spark.", "command": "grep", "values": {"PATTERN": "OutOfMemory", "FILE": "/var/log/spark"}, "switches": ["recursive"]}
+{"request": "Watch the disk use and warn me when it is full.", "command": null, "values": {}, "switches": []}
+{"request": "Show the columns 1 and 3 of report.txt, tab separated: 1,3.", "command": "cut", "values": {"FILE": "report.txt", "FIELDS": "1,3"}, "switches": []}
+{"request": "Erase the *.gz files in /backup that are older than 90 days.", "command": "find", "values": {"PATH_VALUE": "/backup", "NAME": "*.gz", "MTIME": "+90"}, "switches": ["delete"]}
+{"request": "Create logs only if it isn't there yet, without an error.", "command": "mkdir", "values": {"DIRECTORY": "logs"}, "switches": ["parents"]}
+{"request": "tar.gz of the folder dags, name it dags.tar.gz", "command": "tar", "values": {"FILE": "dags", "FILE_VALUE": "dags.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "Compress all files below old_logs, each one by itself.", "command": "gzip", "values": {"FILE": "old_logs"}, "switches": ["recursive"]}
+{"request": "Look for a folder named .git under ~/code, not deeper than 2 levels.", "command": "find", "values": {"PATH_VALUE": "~/code", "MAXDEPTH": "2", "TYPE": "d", "NAME": ".git"}, "switches": []}
+{"request": "first 3 lines of a.txt and b.txt", "command": "head", "values": {"FILE": ["a.txt", "b.txt"], "LINES_VALUE": "3"}, "switches": []}
+{"request": "Find the backup files ending in .bak in my home ~.", "command": "find", "values": {"PATH_VALUE": "~", "NAME": "*.bak"}, "switches": []}
+{"request": "empty folders below /srv", "command": "find", "values": {"PATH_VALUE": "/srv", "TYPE": "d"}, "switches": ["empty"]}
+{"request": "Show the *.sql files that were modified in the last week.", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.sql", "MTIME": "-7"}, "switches": []}
+{"request": "end the newest process called sleep", "command": "pkill", "values": {"PATTERN": "sleep"}, "switches": ["newest"]}
+{"request": "lines 100 to 150 of app.log, nothing else", "command": "sed", "values": {"SCRIPT": "100,150p", "FILE": "app.log"}, "switches": ["quiet"]}
+{"request": "newest python process", "command": "pgrep", "values": {"PATTERN": "python"}, "switches": ["newest"]}
+{"request": "sort names.txt", "command": "sort", "values": {"FILE": "names.txt"}, "switches": []}
+{"request": "Show me the nightly log nightly.log, only its last 200 lines.", "command": "tail", "values": {"FILE": "nightly.log", "LINES_VALUE": "200"}, "switches": []}
+{"request": "Order the lines of names.txt from Z to A.", "command": "sort", "values": {"FILE": "names.txt"}, "switches": ["reverse"]}
+{"request": "Shrink server.log to a gz file and keep the plain one too.", "command": "gzip", "values": {"FILE": "server.log"}, "switches": ["keep"]}
+{"request": "End the processes 101 and 102.", "command": "kill", "values": {"PID": ["101", "102"]}, "switches": []}
+{"request": "the whole word id in schema.sql", "command": "grep", "values": {"PATTERN": "id", "FILE": "schema.sql"}, "switches": ["word-regexp"]}
+{"request": "files here with size and date", "command": "ls", "values": {}, "switches": ["l"]}
+{"request": "Largest files first in /var/tmp, readable sizes.", "command": "ls", "values": {"FILE": "/var/tmp"}, "switches": ["human-readable", "l", "S"]}
+{"request": "Is there a line in crontab.txt that says backup.sh?", "command": "grep", "values": {"PATTERN": "backup.sh", "FILE": "crontab.txt"}, "switches": []}
+{"request": "Find the lines that start with 2026-05-01 in app.log.", "command": "grep", "values": {"PATTERN": "^2026-05-01", "FILE": "app.log"}, "switches": []}
+{"request": "the first match of started in run.log", "command": "grep", "values": {"PATTERN": "started", "FILE": "run.log", "MAX_COUNT": "1"}, "switches": []}
+{"request": "kill the oldest worker process", "command": "pkill", "values": {"PATTERN": "worker"}, "switches": ["oldest"]}
+{"request": "Zip up /etc/airflow into airflow-conf.tar.gz.", "command": "tar", "values": {"FILE": "/etc/airflow", "FILE_VALUE": "airflow-conf.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "set 644 on index.html and style.css", "command": "chmod", "values": {"MODE": "644", "FILE": ["index.html", "style.css"]}, "switches": []}
+{"request": "Remove all *.tmp files below this folder.", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.tmp"}, "switches": ["delete"]}
+{"request": "space left on the disk that holds /data", "command": "df", "values": {"FILE": "/data"}, "switches": ["human-readable"]}
+{"request": "Which files in /var/log are the largest? Sort by size, with details.", "command": "ls", "values": {"FILE": "/var/log"}, "switches": ["l", "S"]}
+{"request": "Replace http: with https: in links.txt, just show the result.", "command": "sed", "values": {"SCRIPT": "s/http:/https:/g", "FILE": "links.txt"}, "switches": []}
+{"request": "Files with the mode 777 in /srv/share.", "command": "find", "values": {"PATH_VALUE": "/srv/share", "TYPE": "f", "PERM": "777"}, "switches": []}
+{"request": "sort sizes.txt, it has values like 2K and 1G", "command": "sort", "values": {"FILE": "sizes.txt"}, "switches": ["human-numeric-sort"]}
+{"request": "Peek at the first 40 lines of the config file prod.yml.", "command": "head", "values": {"FILE": "prod.yml", "LINES_VALUE": "40"}, "switches": []}
+{"request": "Use cut to take field 2 of pairs.txt, split at '='.", "command": "cut", "values": {"FILE": "pairs.txt", "DELIMITER": "=", "FIELDS": "2"}, "switches": []}
+{"request": "turn notes.txt into upper case", "command": null, "values": {}, "switches": []}
+{"request": "everything about order 8841 in app.log and worker.log", "command": "grep", "values": {"PATTERN": "8841", "FILE": ["app.log", "worker.log"]}, "switches": []}
+{"request": "Everything in /data that was touched within the last 10 minutes.", "command": "find", "values": {"PATH_VALUE": "/data", "MMIN": "-10"}, "switches": []}
+{"request": "RAM left on this machine", "command": "free", "values": {}, "switches": ["human"]}
+{"request": "Take the write right on prod.conf away from everybody: a-w.", "command": "chmod", "values": {"MODE": "a-w", "FILE": "prod.conf"}, "switches": []}
+{"request": "update archive.tar with the newer files of docs", "command": "tar", "values": {"FILE": "docs", "FILE_VALUE": "archive.tar"}, "switches": ["update"]}
+{"request": "log files over 50 MB under /var/log, with details like size and owner", "command": "find", "values": {"PATH_VALUE": "/var/log", "NAME": "*.log", "SIZE": "+50M"}, "switches": ["ls"]}
+{"request": "lines in hosts.txt that don't start with #", "command": "grep", "values": {"PATTERN": "^#", "FILE": "hosts.txt"}, "switches": ["invert-match"]}
+{"request": "copy report.pdf into ~/Documents but don't overwrite an existing one", "command": "cp", "values": {"SOURCE": "report.pdf", "DEST": "~/Documents"}, "switches": ["no-clobber"]}
+{"request": "Unpack all tar.gz files in this folder.", "command": null, "values": {}, "switches": []}
+{"request": "Stop the processes named exactly node.", "command": "pkill", "values": {"PATTERN": "node"}, "switches": ["exact"]}
+{"request": "Show what is in dags and plugins.", "command": "ls", "values": {"FILE": ["dags", "plugins"]}, "switches": []}
+{"request": "The first 15 lines of Dockerfile.", "command": "head", "values": {"FILE": "Dockerfile", "LINES_VALUE": "15"}, "switches": []}
+{"request": "Show everything in this folder, hidden files too.", "command": "ls", "values": {}, "switches": ["all"]}
+{"request": "Show the last 100 lines of app.log that contain ERROR.", "command": null, "values": {}, "switches": []}
+{"request": "what are the 30 last lines of dbt.log", "command": "tail", "values": {"FILE": "dbt.log", "LINES_VALUE": "30"}, "switches": []}
+{"request": "is postgres running", "command": "pgrep", "values": {"PATTERN": "postgres"}, "switches": ["list-name"]}
+{"request": "newest files first in ~/Downloads", "command": "ls", "values": {"FILE": "~/Downloads"}, "switches": ["t"]}
+{"request": "Print the beginning of schema.sql, 50 lines.", "command": "head", "values": {"FILE": "schema.sql", "LINES_VALUE": "50"}, "switches": []}
+{"request": "Are there core dumps, files named core.*, in /srv?", "command": "find", "values": {"PATH_VALUE": "/srv", "NAME": "core.*"}, "switches": []}
+{"request": "uncompress all.txt.gz, even if all.txt is already there: force", "command": "gunzip", "values": {"FILE": "all.txt.gz"}, "switches": ["force"]}
+{"request": "Delete all .DS_Store files below this folder.", "command": "find", "values": {"PATH_VALUE": ".", "NAME": ".DS_Store"}, "switches": ["delete"]}
+{"request": "only show the *.log files under /srv/app/logs older than 14 days", "command": "find", "values": {"PATH_VALUE": "/srv/app/logs", "NAME": "*.log", "MTIME": "+14"}, "switches": []}
+{"request": "who is the parent of pid 4242, full info", "command": "ps", "values": {"PID": "4242"}, "switches": ["f"]}
+{"request": "size of each folder one level below /data", "command": "du", "values": {"FILE": "/data", "MAX_DEPTH": "1"}, "switches": ["human-readable"]}
+{"request": "all parquet files under /data", "command": "find", "values": {"PATH_VALUE": "/data", "NAME": "*.parquet"}, "switches": []}
+{"request": "copy .env.example to .env", "command": "cp", "values": {"SOURCE": ".env.example", "DEST": ".env"}, "switches": []}
+{"request": "Which files contain the text TODO(ana), taken literally? Search this folder and below, names only.", "command": "grep", "values": {"PATTERN": "TODO(ana)", "FILE": "."}, "switches": ["fixed-strings", "recursive", "files-with-matches"]}
+{"request": "Is something called clickhouse-server still running?", "command": "pgrep", "values": {"PATTERN": "clickhouse-server"}, "switches": ["list-name"]}
+{"request": "make the folder out and copy report.txt into it", "command": null, "values": {}, "switches": []}
+{"request": "what's inside backup.tar.gz", "command": "tar", "values": {"FILE_VALUE": "backup.tar.gz"}, "switches": ["list", "gzip"]}
+{"request": "use find to list the .ipynb files", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.ipynb"}, "switches": []}
+{"request": "line numbers of def in etl.py", "command": "grep", "values": {"PATTERN": "def", "FILE": "etl.py"}, "switches": ["line-number"]}
+{"request": "What did I change here in the last 30 minutes? Files only.", "command": "find", "values": {"PATH_VALUE": ".", "TYPE": "f", "MMIN": "-30"}, "switches": []}
+{"request": "characters 1-10 of every line in ids.txt", "command": "cut", "values": {"FILE": "ids.txt", "CHARACTERS": "1-10"}, "switches": []}
+{"request": "shuffle players.txt randomly", "command": "sort", "values": {"FILE": "players.txt"}, "switches": ["random-sort"]}
+{"request": "new directory called staging", "command": "mkdir", "values": {"DIRECTORY": "staging"}, "switches": []}
+{"request": "Delete the empty directories under ./out.", "command": "find", "values": {"PATH_VALUE": "./out", "TYPE": "d"}, "switches": ["empty", "delete"]}
+{"request": "unpack logs.tar.bz2", "command": "tar", "values": {"FILE_VALUE": "logs.tar.bz2"}, "switches": ["extract", "bzip2"]}
+{"request": "mark the folders with a slash in the listing: classify", "command": "ls", "values": {}, "switches": ["classify"]}
+{"request": "Process numbers of java.", "command": "pgrep", "values": {"PATTERN": "java"}, "switches": []}
+{"request": "link current to releases/v12, a symbolic link", "command": "ln", "values": {"TARGET": "releases/v12", "LINK_NAME": "current"}, "switches": ["symbolic"]}
+{"request": "the first line of access.log", "command": "head", "values": {"FILE": "access.log", "LINES_VALUE": "1"}, "switches": []}
+{"request": "Only the first comma of each line in list.txt becomes a semicolon: s/,/;/.", "command": "sed", "values": {"SCRIPT": "s/,/;/", "FILE": "list.txt"}, "switches": []}
+{"request": "Show me who uses the machine's memory: every process with pid, %mem and comm.", "command": "ps", "values": {"COLUMNS_VALUE": "pid,%mem,comm"}, "switches": ["A"]}
+{"request": "differences between requirements.txt and requirements.old.txt", "command": "diff", "values": {"FILE": ["requirements.txt", "requirements.old.txt"]}, "switches": []}
+{"request": "the running processes of all users with full details", "command": "ps", "values": {}, "switches": ["A", "f"]}
+{"request": "stop process 4242", "command": "kill", "values": {"PID": "4242"}, "switches": []}
+{"request": "which processes have airflow scheduler in their command line", "command": "pgrep", "values": {"PATTERN": "airflow scheduler"}, "switches": ["list-name", "full"]}
+{"request": "Let everyone read report.txt: a+r.", "command": "chmod", "values": {"MODE": "a+r", "FILE": "report.txt"}, "switches": []}
+{"request": "compare the folders dev and prod with subfolders, without *.log", "command": "diff", "values": {"FILE": ["dev", "prod"], "EXCLUDE": "*.log"}, "switches": ["recursive"]}
+{"request": "Show the memory use in MiB, 3 times, every 2 seconds.", "command": "free", "values": {"SECONDS_VALUE": "2", "COUNT": "3"}, "switches": ["mebi"]}
+{"request": "parquet files bigger than 200 MB below /lake", "command": "find", "values": {"PATH_VALUE": "/lake", "NAME": "*.parquet", "SIZE": "+200M"}, "switches": []}
+{"request": "pack the contents of /srv/www from inside that folder, so '.', into www.tar", "command": "tar", "values": {"FILE": ".", "DIRECTORY": "/srv/www", "FILE_VALUE": "www.tar"}, "switches": ["create"]}
+{"request": "Which process listens on port 8080?", "command": null, "values": {}, "switches": []}
+{"request": "copy app.conf to app.conf.bak", "command": "cp", "values": {"SOURCE": "app.conf", "DEST": "app.conf.bak"}, "switches": []}
+{"request": "Sort hosts.txt and write it to hosts.sorted.txt.", "command": "sort", "values": {"FILE": "hosts.txt", "OUTPUT": "hosts.sorted.txt"}, "switches": []}
+{"request": "merge the sorted files a.txt and b.txt", "command": "sort", "values": {"FILE": ["a.txt", "b.txt"]}, "switches": ["merge"]}
+{"request": "Count the lines with WARN in the nightly log nightly.log.", "command": "grep", "values": {"PATTERN": "WARN", "FILE": "nightly.log"}, "switches": ["count"]}
+{"request": "Sizes of a and b and their total, in MB.", "command": "du", "values": {"FILE": ["a", "b"]}, "switches": ["total", "m", "summarize"]}
+{"request": "which files under /srv belong to the user etl", "command": "find", "values": {"PATH_VALUE": "/srv", "USER_VALUE": "etl"}, "switches": []}
+{"request": "Sort words.txt ignoring case, backwards.", "command": "sort", "values": {"FILE": "words.txt"}, "switches": ["ignore-case", "reverse"]}
+{"request": "Make the folder output/2026/05, parents included.", "command": "mkdir", "values": {"DIRECTORY": "output/2026/05"}, "switches": ["parents"]}
+{"request": "Pause the process 5120 with the signal STOP.", "command": "kill", "values": {"PID": "5120", "SIGNAL": "STOP"}, "switches": []}
+{"request": "Sort names.txt and drop the duplicates.", "command": "sort", "values": {"FILE": "names.txt"}, "switches": ["unique"]}
+{"request": "number of characters in message.txt", "command": "wc", "values": {"FILE": "message.txt"}, "switches": ["chars"]}
+{"request": "Nobody should be able to execute old.sh any more: a-x.", "command": "chmod", "values": {"MODE": "a-x", "FILE": "old.sh"}, "switches": []}
+{"request": "Show line 42 of schema.sql.", "command": "sed", "values": {"SCRIPT": "42p", "FILE": "schema.sql"}, "switches": ["quiet"]}
+{"request": "top of the file README.md", "command": "head", "values": {"FILE": "README.md"}, "switches": []}
+{"request": "Add extra.log to logs.tar.", "command": "tar", "values": {"FILE": "extra.log", "FILE_VALUE": "logs.tar"}, "switches": ["append"]}
+{"request": "count the files in this folder", "command": null, "values": {}, "switches": []}
+{"request": "count the lines in every file given: main.py util.py", "command": "wc", "values": {"FILE": ["main.py", "util.py"]}, "switches": ["lines"]}
+{"request": "stop all processes named gunicorn", "command": "pkill", "values": {"PATTERN": "gunicorn"}, "switches": []}
+{"request": "does requirements.txt mention pandas", "command": "grep", "values": {"PATTERN": "pandas", "FILE": "requirements.txt"}, "switches": []}
+{"request": "Extract release.tar.gz into /opt/app.", "command": "tar", "values": {"DIRECTORY": "/opt/app", "FILE_VALUE": "release.tar.gz"}, "switches": ["extract", "gzip"]}
+{"request": "last 20 lines of app.log", "command": "tail", "values": {"FILE": "app.log", "LINES_VALUE": "20"}, "switches": []}
+{"request": "fields 2 of kv.txt at '=', leave out lines without a '='", "command": "cut", "values": {"FILE": "kv.txt", "DELIMITER": "=", "FIELDS": "2"}, "switches": ["only-delimited"]}
+{"request": "hard link b.dat to a.dat, so b.dat is the new name", "command": "ln", "values": {"TARGET": "a.dat", "LINK_NAME": "b.dat"}, "switches": []}
+{"request": "sizes of the files in backups, in MB or GB", "command": "ls", "values": {"FILE": "backups"}, "switches": ["human-readable", "l"]}
+{"request": "python files under src that import pandas: search 'import pandas'", "command": "grep", "values": {"PATTERN": "import pandas", "FILE": "src", "INCLUDE": "*.py"}, "switches": ["recursive"]}
+{"request": "diff of a.cfg and b.cfg, blank lines don't count", "command": "diff", "values": {"FILE": ["a.cfg", "b.cfg"]}, "switches": ["ignore-blank-lines"]}
+{"request": "find files over 100 MB here", "command": "find", "values": {"PATH_VALUE": ".", "TYPE": "f", "SIZE": "+100M"}, "switches": []}
+{"request": "rename all .txt files to .md", "command": null, "values": {}, "switches": []}
+{"request": "the last line of status.txt", "command": "tail", "values": {"FILE": "status.txt", "LINES_VALUE": "1"}, "switches": []}
+{"request": "is backup.sql.gz intact", "command": "gzip", "values": {"FILE": "backup.sql.gz"}, "switches": ["test"]}
+{"request": "send app.log by mail to ana@example.com", "command": null, "values": {}, "switches": []}
+{"request": "Stop every process whose command line contains etl.py.", "command": "pkill", "values": {"PATTERN": "etl.py"}, "switches": ["full"]}
+{"request": "find ERROR in app.log and save the lines to errors.txt", "command": null, "values": {}, "switches": []}
+{"request": "Join a.txt and b.txt into one file c.txt.", "command": null, "values": {}, "switches": []}
+{"request": "make a private folder keys with mode 700", "command": "mkdir", "values": {"DIRECTORY": "keys", "MODE": "700"}, "switches": []}
+{"request": "Show only the uptime in a pretty form.", "command": "uptime", "values": {}, "switches": ["pretty"]}
+{"request": "list the files here", "command": "ls", "values": {}, "switches": []}
+{"request": "how long has this machine been up", "command": "uptime", "values": {}, "switches": []}
+{"request": "Unpack old.tar.xz.", "command": "tar", "values": {"FILE_VALUE": "old.tar.xz"}, "switches": ["extract", "xz"]}
+{"request": "Show the subfolders of src and everything below, recursively.", "command": "ls", "values": {"FILE": "src"}, "switches": ["recursive"]}
+{"request": "one file name per line for exports", "command": "ls", "values": {"FILE": "exports"}, "switches": ["1"]}
+{"request": "how much memory is free", "command": "free", "values": {}, "switches": ["human"]}
+{"request": "which dags use the connection wh_prod: files under dags with wh_prod", "command": "grep", "values": {"PATTERN": "wh_prod", "FILE": "dags"}, "switches": ["recursive", "files-with-matches"]}
+{"request": "Make an archive backup.tar.gz of src and docs.", "command": "tar", "values": {"FILE": ["src", "docs"], "FILE_VALUE": "backup.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "Create a symbolic link named latest.log that points to app-2026-05-01.log.", "command": "ln", "values": {"TARGET": "app-2026-05-01.log", "LINK_NAME": "latest.log"}, "switches": ["symbolic"]}
+{"request": "Where is DATABASE_URL used in this folder? Show file and line number.", "command": "grep", "values": {"PATTERN": "DATABASE_URL", "FILE": "."}, "switches": ["line-number", "recursive"]}
+{"request": "rename raw to staging throughout model.sql, show me the outcome, don't change the file", "command": "sed", "values": {"SCRIPT": "s/raw/staging/g", "FILE": "model.sql"}, "switches": []}
+{"request": "Which files under /var/log are bigger than 500 MB?", "command": "find", "values": {"PATH_VALUE": "/var/log", "TYPE": "f", "SIZE": "+500M"}, "switches": []}
+{"request": "git style diff of dag_v1.py and dag_v2.py", "command": "diff", "values": {"FILE": ["dag_v1.py", "dag_v2.py"]}, "switches": ["unified"]}
+{"request": "files of the user root in my project folder .", "command": "find", "values": {"PATH_VALUE": ".", "USER_VALUE": "root"}, "switches": []}
+{"request": "show, don't stop, the processes named celery", "command": "pgrep", "values": {"PATTERN": "celery"}, "switches": ["list-name"]}
+{"request": "rm: delete the files in /tmp/run older than 1 day", "command": "find", "values": {"PATH_VALUE": "/tmp/run", "TYPE": "f", "MTIME": "+1"}, "switches": ["delete"]}
+{"request": "Sort passwd.txt by field 3, the separator is a colon ':', as numbers.", "command": "sort", "values": {"FILE": "passwd.txt", "KEY": "3", "FIELD_SEPARATOR": ":"}, "switches": ["numeric-sort"]}
+{"request": "Count the words in essay.txt.", "command": "wc", "values": {"FILE": "essay.txt"}, "switches": ["words"]}
+{"request": "Unpack src.tar.gz without its top folder, so strip 1 level.", "command": "tar", "values": {"FILE_VALUE": "src.tar.gz", "STRIP_COMPONENTS": "1"}, "switches": ["extract", "gzip"]}
+{"request": "delete the log files and restart the server", "command": null, "values": {}, "switches": []}
+{"request": "symbolic links in /usr/local/bin", "command": "find", "values": {"PATH_VALUE": "/usr/local/bin", "TYPE": "l"}, "switches": []}
+{"request": "Files newer than marker.txt, please.", "command": "find", "values": {"PATH_VALUE": ".", "TYPE": "f", "NEWER": "marker.txt"}, "switches": []}
+{"request": "files changed in the last 60 minutes", "command": "find", "values": {"PATH_VALUE": ".", "TYPE": "f", "MMIN": "-60"}, "switches": []}
+{"request": "Search error in app.log, upper or lower case.", "command": "grep", "values": {"PATTERN": "error", "FILE": "app.log"}, "switches": ["ignore-case"]}
+{"request": "oldest files at the top, with their dates", "command": "ls", "values": {}, "switches": ["l", "reverse", "t"]}
+{"request": "delete a certain kind of files below a folder", "command": "find", "values": {"PATH_VALUE": "<folder>", "NAME": "<pattern>"}, "switches": ["delete"]}
+{"request": "which subfolder of /home takes the most space? sizes one level deep", "command": "du", "values": {"FILE": "/home", "MAX_DEPTH": "1"}, "switches": ["human-readable"]}
+{"request": "Point the existing link current to releases/v13.", "command": "ln", "values": {"TARGET": "releases/v13", "LINK_NAME": "current"}, "switches": ["force", "no-dereference", "symbolic"]}
+{"request": "What was changed last in reports? Newest first with dates.", "command": "ls", "values": {"FILE": "reports"}, "switches": ["l", "t"]}
+{"request": "Find the empty files in data.", "command": "find", "values": {"PATH_VALUE": "data", "TYPE": "f"}, "switches": ["empty"]}
+{"request": "Fields 1 and 7 of /etc/passwd, with ':' between them: 1,7.", "command": "cut", "values": {"FILE": "/etc/passwd", "DELIMITER": ":", "FIELDS": "1,7"}, "switches": []}
+{"request": "how big is this folder", "command": "du", "values": {"FILE": "."}, "switches": ["human-readable", "summarize"]}
+{"request": "Create data/raw/2026 with all missing parent folders.", "command": "mkdir", "values": {"DIRECTORY": "data/raw/2026"}, "switches": ["parents"]}
+{"request": "What is the average of the numbers in numbers.txt?", "command": null, "values": {}, "switches": []}
+{"request": "files that nobody changed for more than 365 days in /archive", "command": "find", "values": {"PATH_VALUE": "/archive", "TYPE": "f", "MTIME": "+365"}, "switches": []}
+{"request": "nginx.conf without the lines that begin with #", "command": "grep", "values": {"PATTERN": "^#", "FILE": "nginx.conf"}, "switches": ["invert-match"]}
+{"request": "Which .sql files below models don't contain ref? Search only *.sql.", "command": "grep", "values": {"PATTERN": "ref", "FILE": "models", "INCLUDE": "*.sql"}, "switches": ["recursive", "files-without-match"]}
+{"request": "Everything from field 3 on in paths.txt, the separator is '/': 3-.", "command": "cut", "values": {"FILE": "paths.txt", "DELIMITER": "/", "FIELDS": "3-"}, "switches": []}
+{"request": "list the files here and pipe them to wc", "command": null, "values": {}, "switches": []}
+{"request": "Which of my yaml files under conf mention us-east-1? Names only, *.yaml.", "command": "grep", "values": {"PATTERN": "us-east-1", "FILE": "conf", "INCLUDE": "*.yaml"}, "switches": ["recursive", "files-with-matches"]}
+{"request": "How big is the file dump.sql?", "command": "ls", "values": {"FILE": "dump.sql"}, "switches": ["human-readable", "l"]}
+{"request": "Reboot this machine every night.", "command": null, "values": {}, "switches": []}
+{"request": "replace the symlink latest.log, it should now lead to app-2026-05-02.log", "command": "ln", "values": {"TARGET": "app-2026-05-02.log", "LINK_NAME": "latest.log"}, "switches": ["force", "symbolic"]}
+{"request": "Sort scores.txt by the number in column 3, highest first.", "command": "sort", "values": {"FILE": "scores.txt", "KEY": "3"}, "switches": ["numeric-sort", "reverse"]}
+{"request": "Show the end of /var/log/syslog.", "command": "tail", "values": {"FILE": "/var/log/syslog"}, "switches": []}
+{"request": "find the function load_orders in the python files of this repo, with line numbers: *.py", "command": "grep", "values": {"PATTERN": "load_orders", "FILE": ".", "INCLUDE": "*.py"}, "switches": ["line-number", "recursive"]}
+{"request": "first field of /etc/passwd, separated by a colon ':'", "command": "cut", "values": {"FILE": "/etc/passwd", "DELIMITER": ":", "FIELDS": "1"}, "switches": []}
+{"request": "Show the sql files directly in this folder, 1 level, *.sql.", "command": "find", "values": {"PATH_VALUE": ".", "MAXDEPTH": "1", "NAME": "*.sql"}, "switches": []}
+{"request": "get only conf/app.yml out of backup.tar.gz", "command": "tar", "values": {"FILE": "conf/app.yml", "FILE_VALUE": "backup.tar.gz"}, "switches": ["extract", "gzip"]}
+{"request": "give the group write access to shared and everything in it: g+w", "command": "chmod", "values": {"MODE": "g+w", "FILE": "shared"}, "switches": ["recursive"]}
+{"request": "compress dump.sql", "command": "gzip", "values": {"FILE": "dump.sql"}, "switches": []}
+{"request": "Where is the file airflow.cfg? Look below /etc.", "command": "find", "values": {"PATH_VALUE": "/etc", "NAME": "airflow.cfg"}, "switches": []}
+{"request": "search something in a file", "command": "grep", "values": {"PATTERN": "<text>", "FILE": "<file>"}, "switches": []}
+{"request": "create the folder reports", "command": "mkdir", "values": {"DIRECTORY": "reports"}, "switches": []}
+{"request": "Throw away the empty files below ./out.", "command": "find", "values": {"PATH_VALUE": "./out", "TYPE": "f"}, "switches": ["empty", "delete"]}
+{"request": "yaml files changed since this time yesterday", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.yaml", "MTIME": "-1"}, "switches": []}
+{"request": "compress big.csv as small as possible", "command": "gzip", "values": {"FILE": "big.csv"}, "switches": ["best"]}
+{"request": "Is there a folder called models here? List it.", "command": "ls", "values": {"FILE": "models"}, "switches": []}
+{"request": "500 or 502 in access.log, two patterns", "command": "grep", "values": {"FILE": "access.log", "REGEXP": ["500", "502"]}, "switches": []}
+{"request": "Copy settings.py to settings_old.py and ask before overwriting.", "command": "cp", "values": {"SOURCE": "settings.py", "DEST": "settings_old.py"}, "switches": ["interactive"]}
+{"request": "the 5 lines before every Killed in dmesg.txt", "command": "grep", "values": {"PATTERN": "Killed", "FILE": "dmesg.txt", "BEFORE_CONTEXT": "5"}, "switches": []}
+{"request": "the 25 last lines of the two logs web.log and db.log", "command": "tail", "values": {"FILE": ["web.log", "db.log"], "LINES_VALUE": "25"}, "switches": []}
+{"request": "Compare the folders old and new recursively, and treat missing files as empty.", "command": "diff", "values": {"FILE": ["old", "new"]}, "switches": ["recursive", "new-file"]}
+{"request": "differences of the folders v1 and v2, only the file names", "command": "diff", "values": {"FILE": ["v1", "v2"]}, "switches": ["brief", "recursive"]}
+{"request": "find readme files whatever the case, like README.md or readme.md", "command": "find", "values": {"PATH_VALUE": ".", "INAME": "readme.md"}, "switches": []}
+{"request": "Sort versions.txt by version number.", "command": "sort", "values": {"FILE": "versions.txt"}, "switches": ["version-sort"]}
+{"request": "Which files are named config.yaml anywhere in /srv?", "command": "find", "values": {"PATH_VALUE": "/srv", "NAME": "config.yaml"}, "switches": []}
+{"request": "First 10 lines with WARN in app.log.", "command": "grep", "values": {"PATTERN": "WARN", "FILE": "app.log", "MAX_COUNT": "10"}, "switches": []}
+{"request": "which lines of the airflow log scheduler.log say ERROR", "command": "grep", "values": {"PATTERN": "ERROR", "FILE": "scheduler.log"}, "switches": []}
+{"request": "Lines 1 to 30 of main.py.", "command": "sed", "values": {"SCRIPT": "1,30p", "FILE": "main.py"}, "switches": ["quiet"]}
+{"request": "Are we running out of inodes?", "command": "df", "values": {}, "switches": ["inodes"]}
+{"request": "install htop", "command": null, "values": {}, "switches": []}
+{"request": "Use du to total up ./cache.", "command": "du", "values": {"FILE": "./cache"}, "switches": ["human-readable", "summarize"]}
+{"request": "print the lines from BEGIN to END in server.crt", "command": "sed", "values": {"SCRIPT": "/BEGIN/,/END/p", "FILE": "server.crt"}, "switches": ["quiet"]}
+{"request": "count the unique lines of ids.txt", "command": null, "values": {}, "switches": []}
+{"request": "lines of app.log without DEBUG", "command": "grep", "values": {"PATTERN": "DEBUG", "FILE": "app.log"}, "switches": ["invert-match"]}
+{"request": "Copy data to /mnt/data and keep owner, mode and dates.", "command": "cp", "values": {"SOURCE": "data", "DEST": "/mnt/data"}, "switches": ["p", "recursive"]}
+{"request": "How many bytes is dump.sql?", "command": "wc", "values": {"FILE": "dump.sql"}, "switches": ["bytes"]}
+{"request": "drop the lines that start with # from hosts.conf in the file, backup ending .old", "command": "sed", "values": {"SCRIPT": "/^#/d", "FILE": "hosts.conf", "IN_PLACE": ".old"}, "switches": []}
+{"request": "Where are the .key files on /etc?", "command": "find", "values": {"PATH_VALUE": "/etc", "NAME": "*.key"}, "switches": []}
+{"request": "is there a file .env in this folder", "command": "ls", "values": {"FILE": ".env"}, "switches": []}
+{"request": "Which files are in the archive release.tar.gz? Don't unpack it.", "command": "tar", "values": {"FILE_VALUE": "release.tar.gz"}, "switches": ["list", "gzip"]}
+{"request": "alphabetical order for countries.txt", "command": "sort", "values": {"FILE": "countries.txt"}, "switches": []}
+{"request": "Clear out *.log files under /srv/app/logs that are older than 14 days.", "command": "find", "values": {"PATH_VALUE": "/srv/app/logs", "NAME": "*.log", "MTIME": "+14"}, "switches": ["delete"]}
+{"request": "delete every .pyc file under this folder", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.pyc"}, "switches": ["delete"]}
+{"request": "dockerfiles anywhere in this repo, named Dockerfile", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "Dockerfile"}, "switches": []}
+{"request": "who owns the folder /srv/data itself, and what mode does it have", "command": "ls", "values": {"FILE": "/srv/data"}, "switches": ["directory", "l"]}
+{"request": "sed: swap old_db for new_db in dump.sql, print it", "command": "sed", "values": {"SCRIPT": "s/old_db/new_db/g", "FILE": "dump.sql"}, "switches": []}
+{"request": "Uncompress events.json.gz and keep the compressed file.", "command": "gunzip", "values": {"FILE": "events.json.gz"}, "switches": ["keep"]}
+{"request": "everything in notes.txt from line 5 on", "command": "tail", "values": {"FILE": "notes.txt", "LINES_VALUE": "+5"}, "switches": []}
+{"request": "politely ask the process 991 to stop", "command": "kill", "values": {"PID": "991"}, "switches": []}
+{"request": "top 10 ip addresses in access.log", "command": null, "values": {}, "switches": []}
+{"request": "Show all processes with their full command, user and start time.", "command": "ps", "values": {}, "switches": ["A", "f"]}
+{"request": "delete the lines with password from env.txt, only on the screen", "command": "sed", "values": {"SCRIPT": "/password/d", "FILE": "env.txt"}, "switches": []}
+{"request": "Compare f1.py and f2.py but ignore white space.", "command": "diff", "values": {"FILE": ["f1.py", "f2.py"]}, "switches": ["ignore-all-space"]}
+{"request": "files larger than 1 GB in my home folder ~", "command": "find", "values": {"PATH_VALUE": "~", "TYPE": "f", "SIZE": "+1G"}, "switches": []}
+{"request": "Set the mode 750 on /srv/etl and everything below it.", "command": "chmod", "values": {"MODE": "750", "FILE": "/srv/etl"}, "switches": ["recursive"]}
+{"request": "Give me the first 100 bytes of dump.bin.", "command": "head", "values": {"FILE": "dump.bin", "BYTES": "100"}, "switches": []}
+{"request": "the 10 largest files below /data", "command": null, "values": {}, "switches": []}
+{"request": "Copy the nightly export export.txt to /mnt/share and show what is copied.", "command": "cp", "values": {"SOURCE": "export.txt", "DEST": "/mnt/share"}, "switches": ["verbose"]}
+{"request": "make deploy.sh executable", "command": "chmod", "values": {"MODE": "+x", "FILE": "deploy.sh"}, "switches": []}
+{"request": "Compare en.txt and us.txt, upper and lower case are the same to me.", "command": "diff", "values": {"FILE": ["en.txt", "us.txt"]}, "switches": ["ignore-case"]}
+{"request": "Which directories are called __pycache__ under src?", "command": "find", "values": {"PATH_VALUE": "src", "TYPE": "d", "NAME": "__pycache__"}, "switches": []}
+{"request": "folders one level below /data", "command": "find", "values": {"PATH_VALUE": "/data", "MAXDEPTH": "1", "TYPE": "d"}, "switches": []}
+{"request": "files in /tmp older than 7 days", "command": "find", "values": {"PATH_VALUE": "/tmp", "TYPE": "f", "MTIME": "+7"}, "switches": []}
+{"request": "Pack app into app.tar.gz but leave out node_modules.", "command": "tar", "values": {"FILE": "app", "EXCLUDE": "node_modules", "FILE_VALUE": "app.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "sort users.txt by the 2nd column", "command": "sort", "values": {"FILE": "users.txt", "KEY": "2"}, "switches": []}
+{"request": "clean this up", "command": null, "values": {}, "switches": []}
+{"request": "the scripts run.sh and stop.sh should be executable", "command": "chmod", "values": {"MODE": "+x", "FILE": ["run.sh", "stop.sh"]}, "switches": []}
+{"request": "folders called backup, at most 3 levels down from /", "command": "find", "values": {"PATH_VALUE": "/", "MAXDEPTH": "3", "TYPE": "d", "NAME": "backup"}, "switches": []}
+{"request": "Is the disk full?", "command": "df", "values": {}, "switches": ["human-readable"]}
+{"request": "What is process 4242?", "command": "ps", "values": {"PID": "4242"}, "switches": []}
+{"request": "How many python files are there under src?", "command": null, "values": {}, "switches": []}
+{"request": "unzip dump.sql.gz", "command": "gunzip", "values": {"FILE": "dump.sql.gz"}, "switches": []}
+{"request": "unpack models.tar into the folder models", "command": "tar", "values": {"DIRECTORY": "models", "FILE_VALUE": "models.tar"}, "switches": ["extract"]}
+{"request": "Put a copy of schema.sql into the folder archive.", "command": "cp", "values": {"SOURCE": "schema.sql", "DEST": "archive"}, "switches": []}
+{"request": "Write the first 100 lines of big.log to sample.log.", "command": null, "values": {}, "switches": []}
+{"request": "Stop whatever processes the pattern spark-submit matches in full command lines.", "command": "pkill", "values": {"PATTERN": "spark-submit"}, "switches": ["full"]}
+{"request": "unique lines of emails.txt", "command": "sort", "values": {"FILE": "emails.txt"}, "switches": ["unique"]}
+{"request": "Show ERROR in app.log with 3 lines before and after.", "command": "grep", "values": {"PATTERN": "ERROR", "FILE": "app.log", "CONTEXT": "3"}, "switches": []}
+{"request": "Find all the logs with ERROR and delete those files.", "command": null, "values": {}, "switches": []}
+{"request": "What changed between a.sql and b.sql? Show it the way git does.", "command": "diff", "values": {"FILE": ["a.sql", "b.sql"]}, "switches": ["unified"]}
+{"request": "the comments of nginx.conf, lines that begin with #", "command": "grep", "values": {"PATTERN": "^#", "FILE": "nginx.conf"}, "switches": []}
+{"request": "find the word TODO in all files under src", "command": "grep", "values": {"PATTERN": "TODO", "FILE": "src"}, "switches": ["recursive"]}
+{"request": "how many times does ERROR show up in app.log, counted in lines", "command": "grep", "values": {"PATTERN": "ERROR", "FILE": "app.log"}, "switches": ["count"]}
+{"request": "Which files in /srv/exports changed within the last 2 days?", "command": "find", "values": {"PATH_VALUE": "/srv/exports", "TYPE": "f", "MTIME": "-2"}, "switches": []}
+{"request": "duplicate the folder dags as dags_backup", "command": "cp", "values": {"SOURCE": "dags", "DEST": "dags_backup"}, "switches": ["recursive"]}
+{"request": "Compress /srv/data to data.tar.xz and show each file.", "command": "tar", "values": {"FILE": "/srv/data", "FILE_VALUE": "data.tar.xz"}, "switches": ["create", "xz", "verbose"]}
+{"request": "Unpack new.tar here but don't overwrite files that already exist.", "command": "tar", "values": {"FILE_VALUE": "new.tar"}, "switches": ["extract", "keep-old-files"]}
+{"request": "print line 7 of errors.txt", "command": "sed", "values": {"SCRIPT": "7p", "FILE": "errors.txt"}, "switches": ["quiet"]}
+{"request": "Show the memory in MiB every 5 seconds.", "command": "free", "values": {"SECONDS_VALUE": "5"}, "switches": ["mebi"]}
+{"request": "when was this server last started; how long is it up", "command": "uptime", "values": {}, "switches": []}
+{"request": "show app.conf without empty lines", "command": "sed", "values": {"SCRIPT": "/^$/d", "FILE": "app.conf"}, "switches": []}
+{"request": "lines in app.log with ERROR or FATAL", "command": "grep", "values": {"PATTERN": "ERROR|FATAL", "FILE": "app.log"}, "switches": ["extended-regexp"]}
+{"request": "hidden files in my home ~", "command": "ls", "values": {"FILE": "~"}, "switches": ["almost-all"]}
+{"request": "replace foo with bar in notes.txt and print it", "command": "sed", "values": {"SCRIPT": "s/foo/bar/g", "FILE": "notes.txt"}, "switches": []}
+{"request": "Force process 991 to quit right now, with KILL.", "command": "kill", "values": {"PID": "991", "SIGNAL": "KILL"}, "switches": []}
+{"request": "print todo.txt without the lines that contain done", "command": "sed", "values": {"SCRIPT": "/done/d", "FILE": "todo.txt"}, "switches": []}
+{"request": "Which 5 folders take the most space here? Sorted, please.", "command": null, "values": {}, "switches": []}
+{"request": "Is process 5120 alive?", "command": "ps", "values": {"PID": "5120"}, "switches": []}
+{"request": "Free space on /mnt/backup.", "command": "df", "values": {"FILE": "/mnt/backup"}, "switches": ["human-readable"]}
+{"request": "compare old.conf and new.conf", "command": "diff", "values": {"FILE": ["old.conf", "new.conf"]}, "switches": []}
+{"request": "List the files in dump.tar.", "command": "tar", "values": {"FILE_VALUE": "dump.tar"}, "switches": ["list"]}
+{"request": "the first 8 characters of each line in commits.txt, so 1-8", "command": "cut", "values": {"FILE": "commits.txt", "CHARACTERS": "1-8"}, "switches": []}
+{"request": "Which files in dags mention BashOperator? Only the file names.", "command": "grep", "values": {"PATTERN": "BashOperator", "FILE": "dags"}, "switches": ["recursive", "files-with-matches"]}
+{"request": "hash of dump.sql", "command": "shasum", "values": {"FILE": "dump.sql"}, "switches": []}
+{"request": "take all rights on secrets.env from group and others: go=", "command": "chmod", "values": {"MODE": "go=", "FILE": "secrets.env"}, "switches": []}
+{"request": "kill a process", "command": "kill", "values": {"PID": "<pid>"}, "switches": []}
+{"request": "inodes left on /var", "command": "df", "values": {"FILE": "/var"}, "switches": ["inodes"]}
+{"request": "follow app.log", "command": "tail", "values": {"FILE": "app.log"}, "switches": ["follow"]}
+{"request": "How well is app.log.gz compressed? List its sizes.", "command": "gzip", "values": {"FILE": "app.log.gz"}, "switches": ["list"]}
+{"request": "line counts of a.txt, b.txt and c.txt", "command": "wc", "values": {"FILE": ["a.txt", "b.txt", "c.txt"]}, "switches": ["lines"]}
+{"request": "how many lines does app.log have", "command": "wc", "values": {"FILE": "app.log"}, "switches": ["lines"]}
+{"request": "total size of the warehouse folder /srv/warehouse", "command": "du", "values": {"FILE": "/srv/warehouse"}, "switches": ["human-readable", "summarize"]}
+{"request": "which processes are running", "command": "ps", "values": {}, "switches": ["A"]}
+{"request": "archive the project folder app as app.tar without compression", "command": "tar", "values": {"FILE": "app", "FILE_VALUE": "app.tar"}, "switches": ["create"]}
+{"request": "the 5 processes that use the most memory", "command": null, "values": {}, "switches": []}
+{"request": "The lines of access.log with a 404 in them.", "command": "grep", "values": {"PATTERN": "404", "FILE": "access.log"}, "switches": []}
+{"request": "Look for the exact text a.b[0] in main.js, not as a pattern.", "command": "grep", "values": {"PATTERN": "a.b[0]", "FILE": "main.js"}, "switches": ["fixed-strings"]}
+{"request": "gz files in /backup older than 90 days", "command": "find", "values": {"PATH_VALUE": "/backup", "NAME": "*.gz", "MTIME": "+90"}, "switches": []}
+{"request": "symlink data to /mnt/big/data", "command": "ln", "values": {"TARGET": "/mnt/big/data", "LINK_NAME": "data"}, "switches": ["symbolic"]}
+{"request": "hidden files as well, with details, sizes readable", "command": "ls", "values": {}, "switches": ["all", "human-readable", "l"]}
+{"request": "memory use in GiB with a total line", "command": "free", "values": {}, "switches": ["gibi", "total"]}
+{"request": "pid, %cpu and command (comm) of all processes", "command": "ps", "values": {"COLUMNS_VALUE": "pid,%cpu,comm"}, "switches": ["A"]}
+{"request": "Copy the folder src to /backup/src.", "command": "cp", "values": {"SOURCE": "src", "DEST": "/backup/src"}, "switches": ["recursive"]}
+{"request": "files with spaces? show names only, one per line, in ./in", "command": "ls", "values": {"FILE": "./in"}, "switches": ["1"]}
+{"request": "lines ending in failed in run.log", "command": "grep", "values": {"PATTERN": "failed$", "FILE": "run.log"}, "switches": []}
+{"request": "Show the first lines of notes.txt.", "command": "head", "values": {"FILE": "notes.txt"}, "switches": []}
+{"request": "put a.txt and b.txt together, sorted, without duplicates, in all.txt", "command": "sort", "values": {"FILE": ["a.txt", "b.txt"], "OUTPUT": "all.txt"}, "switches": ["unique"]}
+{"request": "files in this folder only, not deeper than 1 level, that end in .csv", "command": "find", "values": {"PATH_VALUE": ".", "MAXDEPTH": "1", "NAME": "*.csv"}, "switches": []}
+{"request": "are x.bin and y.bin the same? say so too if they are", "command": "diff", "values": {"FILE": ["x.bin", "y.bin"]}, "switches": ["brief", "report-identical-files"]}
+{"request": "unpack data.tar.gz", "command": "tar", "values": {"FILE_VALUE": "data.tar.gz"}, "switches": ["extract", "gzip"]}
+{"request": "sha256 of installer.run", "command": "shasum", "values": {"FILE": "installer.run", "ALGORITHM": "256"}, "switches": []}
+{"request": "List /data/in with details.", "command": "ls", "values": {"FILE": "/data/in"}, "switches": ["l"]}
+{"request": "gzip app.log", "command": "gzip", "values": {"FILE": "app.log"}, "switches": []}
+{"request": "Test whether nightly.gz is damaged.", "command": "gzip", "values": {"FILE": "nightly.gz"}, "switches": ["test"]}
+{"request": "pack the folder logs into logs.tar.gz", "command": "tar", "values": {"FILE": "logs", "FILE_VALUE": "logs.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "Compress core.dump quickly, speed matters more than size.", "command": "gzip", "values": {"FILE": "core.dump"}, "switches": ["fast"]}
+{"request": "Traceback in worker.log and the 10 lines that follow it", "command": "grep", "values": {"PATTERN": "Traceback", "FILE": "worker.log", "AFTER_CONTEXT": "10"}, "switches": []}
+{"request": "avro files in landing changed in the last 3 days", "command": "find", "values": {"PATH_VALUE": "landing", "NAME": "*.avro", "MTIME": "-3"}, "switches": []}
+{"request": "Kill pid 4242, it doesn't react to anything: signal KILL.", "command": "kill", "values": {"PID": "4242", "SIGNAL": "KILL"}, "switches": []}
+{"request": "make the process 811 reread its config with HUP", "command": "kill", "values": {"PID": "811", "SIGNAL": "HUP"}, "switches": []}
+{"request": "Search SELECT in all *.py files below jobs, but skip the tests folder.", "command": "grep", "values": {"PATTERN": "SELECT", "FILE": "jobs", "INCLUDE": "*.py", "EXCLUDE_DIR": "tests"}, "switches": ["recursive"]}
+{"request": "Do the folders src and src_backup differ? Subfolders too, just the names.", "command": "diff", "values": {"FILE": ["src", "src_backup"]}, "switches": ["brief", "recursive"]}
+{"request": "Gzip access.log but keep the original.", "command": "gzip", "values": {"FILE": "access.log"}, "switches": ["keep"]}
+{"request": "let 5120 go on: signal CONT to that process", "command": "kill", "values": {"PID": "5120", "SIGNAL": "CONT"}, "switches": []}
+{"request": "Change dev to prod everywhere in app.conf and keep the old file as app.conf.bak, so .bak.", "command": "sed", "values": {"SCRIPT": "s/dev/prod/g", "FILE": "app.conf", "IN_PLACE": ".bak"}, "switches": []}
+{"request": "Replace localhost by db.internal in env.txt, with a .bak copy.", "command": "sed", "values": {"SCRIPT": "s/localhost/db.internal/g", "FILE": "env.txt", "IN_PLACE": ".bak"}, "switches": []}
+{"request": "Sort months.txt by month name.", "command": "sort", "values": {"FILE": "months.txt"}, "switches": ["month-sort"]}
+{"request": "Search app.log for the patterns listed in patterns.txt.", "command": "grep", "values": {"FILE": "app.log", "FILE_VALUE": "patterns.txt"}, "switches": []}
+{"request": "use grep to find Exception in logs/ and below", "command": "grep", "values": {"PATTERN": "Exception", "FILE": "logs/"}, "switches": ["recursive"]}
+{"request": "is ids.txt sorted", "command": "sort", "values": {"FILE": "ids.txt"}, "switches": ["check"]}
+{"request": "all folders named node_modules", "command": "find", "values": {"PATH_VALUE": ".", "TYPE": "d", "NAME": "node_modules"}, "switches": []}
+{"request": "Only I may read and write id_key: 600.", "command": "chmod", "values": {"MODE": "600", "FILE": "id_key"}, "switches": []}
+{"request": "free disk space", "command": "df", "values": {}, "switches": ["human-readable"]}
+{"request": "sha 256 sums of a.zip and b.zip", "command": "shasum", "values": {"FILE": ["a.zip", "b.zip"], "ALGORITHM": "256"}, "switches": []}
+{"request": "Leave out lines 1 to 5 of export.txt.", "command": "sed", "values": {"SCRIPT": "1,5d", "FILE": "export.txt"}, "switches": []}
+{"request": "processes of the user airflow", "command": "ps", "values": {"USER_VALUE": "airflow"}, "switches": []}
+{"request": "copy a.txt and b.txt into the folder out", "command": "cp", "values": {"SOURCE": ["a.txt", "b.txt"], "DEST": "out"}, "switches": []}
+{"request": "Sort numbers.txt with the largest number first.", "command": "sort", "values": {"FILE": "numbers.txt"}, "switches": ["numeric-sort", "reverse"]}
+{"request": "Search password in this project but not in the folder node_modules.", "command": "grep", "values": {"PATTERN": "password", "FILE": ".", "EXCLUDE_DIR": "node_modules"}, "switches": ["recursive"]}
+{"request": "Keep an eye on scheduler.log while the DAG runs.", "command": "tail", "values": {"FILE": "scheduler.log"}, "switches": ["follow"]}
+{"request": "keep showing new lines of worker.log, starting with the last 50", "command": "tail", "values": {"FILE": "worker.log", "LINES_VALUE": "50"}, "switches": ["follow"]}
+{"request": "find all .log files below this folder", "command": "find", "values": {"PATH_VALUE": ".", "NAME": "*.log"}, "switches": []}
+{"request": "lines, words and bytes of report.txt", "command": "wc", "values": {"FILE": "report.txt"}, "switches": ["bytes", "lines", "words"]}
+{"request": "size of every single file below exports", "command": "du", "values": {"FILE": "exports"}, "switches": ["all", "human-readable"]}
+{"request": "print lines 10 to 20 of etl.py", "command": "sed", "values": {"SCRIPT": "10,20p", "FILE": "etl.py"}, "switches": ["quiet"]}
+{"request": "add notes.txt to the existing archive all.tar", "command": "tar", "values": {"FILE": "notes.txt", "FILE_VALUE": "all.tar"}, "switches": ["append"]}
+{"request": "A listing of /srv/in with sizes I can read, oldest first.", "command": "ls", "values": {"FILE": "/srv/in"}, "switches": ["human-readable", "l", "reverse", "t"]}
+{"request": "Which lines of deploy.log mention v2.3.1, taken literally?", "command": "grep", "values": {"PATTERN": "v2.3.1", "FILE": "deploy.log"}, "switches": ["fixed-strings"]}
+{"request": "back up project to project.tar.gz without *.log and without .venv", "command": "tar", "values": {"FILE": "project", "EXCLUDE": ["*.log", ".venv"], "FILE_VALUE": "project.tar.gz"}, "switches": ["create", "gzip"]}
+{"request": "Follow app.log even when it gets rotated.", "command": "tail", "values": {"FILE": "app.log"}, "switches": ["F"]}
+{"request": "verify the checksums in SHASUMS.txt", "command": "shasum", "values": {"FILE": "SHASUMS.txt"}, "switches": ["check"]}

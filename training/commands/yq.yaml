@@ -1,0 +1,19 @@
+left_out:
+  yq completion: for the shell's own completion
+  yq help: --help does the same
+options:
+  EXPRESSION: {help: The filter; FILTER says the same}
+  inplace: {destructive: true} # it writes over the file
+commands:
+  yq:
+    purpose: "Read or change YAML, JSON, XML or TOML with a filter"
+    usage: "[flags] [<filter>] [<file>...]"
+    options: {FILTER: {help: "The filter, such as .image.tag; . prints everything"}, FILE: {type: path, help: The files to read}}
+  yq eval:
+    purpose: Run a filter on each document of each file; yq alone does the same
+    usage: "[flags] [<filter>] [<file>...]"
+    options: {FILTER: {help: The filter}, FILE: {type: path, help: The files to read}}
+  yq eval-all:
+    purpose: "Run a filter once on all documents of all files, to merge them"
+    usage: "[flags] [<filter>] [<file>...]"
+    options: {FILTER: {help: The filter}, FILE: {type: path, help: The files to read}}

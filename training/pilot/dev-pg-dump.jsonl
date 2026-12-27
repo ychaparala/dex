@@ -1,0 +1,6 @@
+{"request": "pg_dump dwh as a directory dump/ with 4 jobs", "command": "pg_dump", "values": {"DBNAME": "dwh", "FILE": "dump/", "FORMAT": "directory", "JOBS": "4"}, "switches": []}
+{"request": "pg_dump from port 5433: database app to app.sql", "command": "pg_dump", "values": {"DBNAME": "app", "FILE": "app.sql", "PORT": "5433"}, "switches": []}
+{"request": "Dump the whole Postgres server on pg1.", "command": "pg_dumpall", "values": {"HOST_VALUE": "pg1"}, "switches": []}
+{"request": "Put shop.dump into shop with pg_restore, in one transaction.", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop"}, "switches": ["single-transaction"]}
+{"request": "pg_dump ref but none of the tables tmp_*", "command": "pg_dump", "values": {"DBNAME": "ref", "EXCLUDE_TABLE": "tmp_*"}, "switches": []}
+{"request": "turn shop.dump into plain sql in shop.sql, pg_restore", "command": "pg_restore", "values": {"FILE": "shop.dump", "FILE_VALUE": "shop.sql"}, "switches": []}

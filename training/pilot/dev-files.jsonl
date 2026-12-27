@@ -1,0 +1,16 @@
+{"request": "Show me 9 rows of birds.parquet.", "command": "duckdb", "values": {"COMMAND": "select * from 'birds.parquet' limit 9"}, "switches": []}
+{"request": "What kind of columns are in birds.parquet? Describe it.", "command": "duckdb", "values": {"COMMAND": "describe select * from 'birds.parquet'"}, "switches": []}
+{"request": "birds.parquet how many rows", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'birds.parquet'"}, "switches": []}
+{"request": "average wingspan per species, birds.parquet", "command": "duckdb", "values": {"COMMAND": "select species, avg(wingspan) from 'birds.parquet' group by species"}, "switches": []}
+{"request": "Which 6 birds in birds.parquet have the greatest wingspan?", "command": "duckdb", "values": {"COMMAND": "select * from 'birds.parquet' order by wingspan desc limit 6"}, "switches": []}
+{"request": "Which species are in birds.parquet? Name each just once.", "command": "duckdb", "values": {"COMMAND": "select distinct species from 'birds.parquet'"}, "switches": []}
+{"request": "Make nests.parquet from nests.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'nests.csv') to 'nests.parquet'"}, "switches": []}
+{"request": "I can't open nests.parquet on this laptop, write it to nests.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'nests.parquet') to 'nests.csv'"}, "switches": []}
+{"request": "Find the nests in nests.csv with eggs > 4.", "command": "duckdb", "values": {"COMMAND": "select * from 'nests.csv' where eggs > 4"}, "switches": []}
+{"request": "nests.csv, rows where ringed is null", "command": "duckdb", "values": {"COMMAND": "select * from 'nests.csv' where ringed is null"}, "switches": []}
+{"request": "Combine nests.csv and birds.csv through the column bird_id.", "command": "duckdb", "values": {"COMMAND": "select * from 'nests.csv' join 'birds.csv' using (bird_id)"}, "switches": []}
+{"request": "number of rows in all of counts/*.jsonl", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'counts/*.jsonl'"}, "switches": []}
+{"request": "What's in s3://zoo/feed.parquet? 10 rows are enough.", "command": "duckdb", "values": {"COMMAND": "select * from 's3://zoo/feed.parquet' limit 10"}, "switches": []}
+{"request": "Order nests.csv by found_on, latest first.", "command": "duckdb", "values": {"COMMAND": "select * from 'nests.csv' order by found_on desc"}, "switches": []}
+{"request": "Plot eggs per year from nests.csv.", "command": null, "values": {}, "switches": []}
+{"request": "total cost by month in https://zoo.example.org/feed.csv", "command": "duckdb", "values": {"COMMAND": "select month, sum(cost) from 'https://zoo.example.org/feed.csv' group by month"}, "switches": []}

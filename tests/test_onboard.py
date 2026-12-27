@@ -711,6 +711,36 @@ def test_a_correction_takes_options_from_another_command() -> None:
     assert errors == ["box topic read has no option LOST"]
 
 
+def test_two_arguments_in_one_place_are_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    takes = {"box topic read": ["TOPIC"]}
+    errors = generated({"commands": {"box topic edit": {"takes": takes}}}).errors
+    assert errors == ["box topic edit can't take TOPIC, an argument of box topic read"]
+    pages = saved()
+    pages["commands"]["box topic edit"]["usage"] = ["box topic edit TOPIC NEW [flags]"]
+    put = onboard.Parts.put
+
+    def same_place(self: Any, *args: Any, **more: Any) -> str:
+        return str(put(self, *args, **more | ({"order": 1} if "order" in more else {})))
+
+    monkeypatch.setattr(onboard.Parts, "put", same_place)
+    errors = generated(help_=pages).errors
+    assert errors == ["box topic edit: TOPIC and NEW are both argument 1"]
+
+
+def test_a_corrected_usage_line_gives_a_flag_its_value() -> None:
+    pages = saved()
+    pages["commands"]["box topic edit"]["flags"] += [flag("-d", "How long it lasts")]
+    usage = "[-d <duration>] <topic>"
+    fixes = {"commands": {"box topic edit": {"usage": usage}}}
+    parts = generated(fixes, help_=pages).table["entries"]["box topic edit"]["parts"]
+    assert "-d {}" in [part["write"] for part in parts.values()]
+
+
+def test_a_correction_puts_all_flags_before_the_arguments() -> None:
+    entries = generated({"flags_first": True}).table["entries"]
+    assert entries["box topic edit"]["flags_first"] is True
+
+
 def test_names_that_are_reserved_or_taken_get_a_suffix() -> None:
     odd = saved()
     odd["commands"]["box topic edit"]["flags"] += [
@@ -753,6 +783,31 @@ def test_corrections_override_what_is_generated() -> None:
     assert ["NUM", "follow"] in read["apart"]
     assert "box topic delete" not in table["entries"]
     assert not [note for note in notes if "marked" in note]
+
+
+def test_a_correction_moves_a_part_and_makes_a_choice_plain_text() -> None:
+    pages = saved()
+    page = pages["commands"]["box topic read"]
+    page["usage"] = ["box topic read [NAME] [TOPIC] [flags]"]
+    page["flags"] += [
+        flag("--include", "Keep these", "string"),
+        flag("--exclude", "Skip these", "string"),
+        flag("--runtime", "One of: a1, a2", "string"),
+    ]
+    options = {
+        "EXCLUDE": {"before": "INCLUDE"},
+        "RUNTIME": {"type": "text"},
+        "NAME": {"omit": True},
+    }
+    fixes = {"commands": {"box topic read": {"options": options}}}
+    table, errors, _, _ = generated(fixes, pages)
+    assert errors == []
+    values = {"TOPIC": "t", "INCLUDE": "*.gz", "EXCLUDE": "*", "RUNTIME": "b3"}
+    line = onboard.build_line(table, "box topic read", values).body
+    assert line.startswith('box topic read "$TOPIC" ')
+    assert '--exclude "$EXCLUDE" --include "$INCLUDE"' in line
+    options["EXCLUDE"] = {"before": "GONE"}
+    assert generated(fixes, pages).errors == ["box topic read has no option GONE"]
 
 
 def test_a_correction_that_names_nothing_is_an_error() -> None:
@@ -1110,3 +1165,34 @@ def test_committed_corrections(path: Path) -> None:
     options += [c.get(kind, {}) for c in commands for kind in ("options", "arguments")]
     texts += [o.get("help", "") for group in options for o in group.values()]
     assert not [text for text in texts if " -" in text or "$" in text]
+
+
+def test_corrections_for_programs_whose_help_says_too_little_or_too_much() -> None:
+    num = {"type": "choice", "choices": ["1", "2"], "repeats": True, "together": True}
+    fixes = {
+        "short": True,
+        "plain": {"box-stop.sh": "Stop the box"},
+        "commands": {
+            "box topic edit": {"keep": []},
+            "box topic read": {"keep": ["NUM"], "options": {"NUM": num}},
+        },
+    }
+    table, errors, *_ = generated(fixes)
+    assert errors == []
+    assert table["entries"]["box-stop.sh"] == {
+        "purpose": "Stop the box",
+        "destructive": True,
+        "parts": {},
+    }
+    assert "box topic edit" not in table["entries"]
+    read = table["entries"]["box topic read"]["parts"]
+    assert (list(read), read["NUM"]["choices"]) == (["TOPIC", "NUM"], ["1", "2"])  # arguments stay
+    line = onboard.build_line(table, "box topic read", {"TOPIC": "t", "NUM": ["1", "2"]})
+    assert line.body == 'box topic read "$TOPIC" -n "$NUM" "$NUM_2"'
+
+
+def test_reads_prose_before_the_flags_and_numbered_arguments_as_one_that_repeats() -> None:
+    page = onboard.read_page("Usage: box MODE FILE...\nChange it.\n\n  -v, --verbose  Say so\n")
+    assert [f["names"] for f in page["flags"]] == [["-v", "--verbose"]]
+    found = onboard.read_usage("<id-1> [id-2] ... [id-n] [flags]", {})["arguments"]
+    assert list(found) == ["ID"] and found["ID"]["repeats"] is True

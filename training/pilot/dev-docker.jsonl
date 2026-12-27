@@ -1,0 +1,14 @@
+{"request": "run memcached in the background as mem1", "command": "docker run", "values": {"IMAGE": "memcached", "NAME": "mem1"}, "switches": ["detach"]}
+{"request": "every container of mine, dead ones too", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "i want to see the output of the container mem1 live", "command": "docker logs", "values": {"CONTAINER": "mem1"}, "switches": ["follow"]}
+{"request": "bring the compose project up behind the scenes, i need the terminal", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "delete the container mem1 although it is running", "command": "docker rm", "values": {"CONTAINER": "mem1"}, "switches": ["force"]}
+{"request": "Stop the printer container.", "command": "docker stop", "values": {"CONTAINER": "printer"}, "switches": []}
+{"request": "The printer container is stopped. Start it.", "command": "docker start", "values": {"CONTAINER": "printer"}, "switches": []}
+{"request": "Remove the printer container for good.", "command": "docker rm", "values": {"CONTAINER": "printer"}, "switches": []}
+{"request": "Dry run of docker compose pull, please.", "command": "docker compose pull", "values": {}, "switches": ["dry-run"]}
+{"request": "Get the newer images for the compose services.", "command": "docker compose pull", "values": {}, "switches": []}
+{"request": "Connect the container till to the network backoffice.", "command": "docker network connect", "values": {"NETWORK": "backoffice", "CONTAINER": "till"}, "switches": []}
+{"request": "List all images in Docker, the intermediate ones as well.", "command": "docker images", "values": {}, "switches": ["all"]}
+{"request": "Log in to registry.example.org with Docker and push web:1 there.", "command": null, "values": {}, "switches": []}
+{"request": "Follow the logs of the exec container.", "command": "docker logs", "values": {"CONTAINER": "exec"}, "switches": ["follow"]}

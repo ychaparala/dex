@@ -1,0 +1,325 @@
+{"request": "mysql shop -e \"select * from orders limit 10\"", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders limit 10"}, "switches": []}
+{"request": "run select count(*) from customers on the crm database with mysql", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "select count(*) from customers"}, "switches": []}
+{"request": "mysql select version()", "command": "mysql", "values": {"EXECUTE": "select version()"}, "switches": []}
+{"request": "mysql: select now() on host db.example.com", "command": "mysql", "values": {"EXECUTE": "select now()", "HOST_VALUE": "db.example.com"}, "switches": []}
+{"request": "use mysql to run select id, email from staff order by id desc limit 5 in hr", "command": "mysql", "values": {"DATABASE": "hr", "EXECUTE": "select id, email from staff order by id desc limit 5"}, "switches": []}
+{"request": "mysql -u reader, db metrics, select avg(latency) from pings", "command": "mysql", "values": {"DATABASE": "metrics", "EXECUTE": "select avg(latency) from pings", "USER_VALUE": "reader"}, "switches": []}
+{"request": "mysql on 10.0.0.12 port 3307 user app db store: select status, count(*) from orders group by status", "command": "mysql", "values": {"DATABASE": "store", "EXECUTE": "select status, count(*) from orders group by status", "PORT": "3307", "HOST_VALUE": "10.0.0.12", "USER_VALUE": "app"}, "switches": []}
+{"request": "mysql show processlist", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": []}
+{"request": "mysql show variables like 'max_connections'", "command": "mysql", "values": {"EXECUTE": "show variables like 'max_connections'"}, "switches": []}
+{"request": "mysql show create table orders, db shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "show create table orders"}, "switches": []}
+{"request": "mysql show grants for 'app'@'%' as root, ask for the password", "command": "mysql", "values": {"EXECUTE": "show grants for 'app'@'%'", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysql show engine innodb status, vertical", "command": "mysql", "values": {"EXECUTE": "show engine innodb status"}, "switches": ["vertical"]}
+{"request": "mysql library: select title from books where author = 'Le Guin'", "command": "mysql", "values": {"DATABASE": "library", "EXECUTE": "select title from books where author = 'Le Guin'"}, "switches": []}
+{"request": "mysql show index from orders on shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "show index from orders"}, "switches": []}
+{"request": "mysql create database playground", "command": "mysql", "values": {"EXECUTE": "create database playground"}, "switches": []}
+{"request": "mysql insert into tags (name) values ('blue') in db blog", "command": "mysql", "values": {"DATABASE": "blog", "EXECUTE": "insert into tags (name) values ('blue')"}, "switches": []}
+{"request": "mysql game: update players set level = 1 where id = 42", "command": "mysql", "values": {"DATABASE": "game", "EXECUTE": "update players set level = 1 where id = 42"}, "switches": []}
+{"request": "mysql crm, alter table users add column phone varchar(20)", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "alter table users add column phone varchar(20)"}, "switches": []}
+{"request": "mysql \"create table notes (id int, body text)\" on blog", "command": "mysql", "values": {"DATABASE": "blog", "EXECUTE": "create table notes (id int, body text)"}, "switches": []}
+{"request": "mysql explain select * from orders where id = 7, shop db", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "explain select * from orders where id = 7"}, "switches": []}
+{"request": "mysql flush privileges as root", "command": "mysql", "values": {"EXECUTE": "flush privileges", "USER_VALUE": "root"}, "switches": []}
+{"request": "mysql optimize table visits on web", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "optimize table visits"}, "switches": []}
+{"request": "mysql select sum(total) from orders where status='paid' on store without column names", "command": "mysql", "values": {"DATABASE": "store", "EXECUTE": "select sum(total) from orders where status='paid'"}, "switches": ["skip-column-names"]}
+{"request": "mysql select * from sensors where temp > 30 in farm as xml", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from sensors where temp > 30"}, "switches": ["xml"]}
+{"request": "mysql select name, price from products where price > 100, db catalog, html output", "command": "mysql", "values": {"DATABASE": "catalog", "EXECUTE": "select name, price from products where price > 100"}, "switches": ["html"]}
+{"request": "can you do select user, host from mysql.user with mysql as root and prompt for the password", "command": "mysql", "values": {"EXECUTE": "select user, host from mysql.user", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysql show replica status on replica1", "command": "mysql", "values": {"EXECUTE": "show replica status", "HOST_VALUE": "replica1"}, "switches": []}
+{"request": "mysql kill 118", "command": "mysql", "values": {"EXECUTE": "kill 118"}, "switches": []}
+{"request": "mysql select distinct country from visitors, database web, batch mode", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "select distinct country from visitors"}, "switches": ["batch"]}
+{"request": "mysql drop table old_orders in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "drop table old_orders"}, "switches": []}
+{"request": "mysql delete from carts where id = 9 on shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "delete from carts where id = 9"}, "switches": []}
+{"request": "mysql truncate table staging_events on lake", "command": "mysql", "values": {"DATABASE": "lake", "EXECUTE": "truncate table staging_events"}, "switches": []}
+{"request": "mysql drop database scratch", "command": "mysql", "values": {"EXECUTE": "drop database scratch"}, "switches": []}
+{"request": "mysql list all databases", "command": "mysql", "values": {"EXECUTE": "show databases"}, "switches": []}
+{"request": "what databases are on db.example.com, mysql", "command": "mysql", "values": {"EXECUTE": "show databases", "HOST_VALUE": "db.example.com"}, "switches": []}
+{"request": "mysql list tables in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "show tables"}, "switches": []}
+{"request": "show me the tables of crm with mysql", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "show tables"}, "switches": []}
+{"request": "mysql describe the orders table in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "describe orders"}, "switches": []}
+{"request": "mysql which columns does customers have, database crm", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "describe customers"}, "switches": []}
+{"request": "mysql first 10 rows of orders in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders limit 10"}, "switches": []}
+{"request": "mysql how many rows are in events, db tracking", "command": "mysql", "values": {"DATABASE": "tracking", "EXECUTE": "select count(*) from events"}, "switches": []}
+{"request": "count invoices in the billing database using mysql", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "select count(*) from invoices"}, "switches": []}
+{"request": "mysql 5 rows from products, catalog", "command": "mysql", "values": {"DATABASE": "catalog", "EXECUTE": "select * from products limit 5"}, "switches": []}
+{"request": "mysql give me 20 rows from sessions on web as user viewer", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "select * from sessions limit 20", "USER_VALUE": "viewer"}, "switches": []}
+{"request": "mysql customers where country is Norway in crm", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "select * from customers where country = 'Norway'"}, "switches": []}
+{"request": "mysql find the user with email anna@example.com in table users, db app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select * from users where email = 'anna@example.com'"}, "switches": []}
+{"request": "mysql payments with amount over 500 in billing", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "select * from payments where amount > 500"}, "switches": []}
+{"request": "mysql orders whose status is paid, shop database, one column per line vertical", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders where status = 'paid'"}, "switches": ["vertical"]}
+{"request": "mysql distinct cities, column city, from stores in retail", "command": "mysql", "values": {"DATABASE": "retail", "EXECUTE": "select distinct city from stores"}, "switches": []}
+{"request": "mysql sum of amount in payments, billing db", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "select sum(amount) from payments"}, "switches": []}
+{"request": "mysql top 10 players by score in game", "command": "mysql", "values": {"DATABASE": "game", "EXECUTE": "select * from players order by score desc limit 10"}, "switches": []}
+{"request": "mysql everything from settings in app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select * from settings"}, "switches": []}
+{"request": "mysql all the rows of the table brave in world", "command": "mysql", "values": {"DATABASE": "world", "EXECUTE": "select * from brave"}, "switches": []}
+{"request": "mysql structure of table light in home", "command": "mysql", "values": {"DATABASE": "home", "EXECUTE": "describe light"}, "switches": []}
+{"request": "mysql count orders per status in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select status, count(*) from orders group by status"}, "switches": []}
+{"request": "mysql tabels in music on host m1", "command": "mysql", "values": {"DATABASE": "music", "EXECUTE": "show tables", "HOST_VALUE": "m1"}, "switches": []}
+{"request": "mysql highest price in products, catalog", "command": "mysql", "values": {"DATABASE": "catalog", "EXECUTE": "select max(price) from products"}, "switches": []}
+{"request": "mysql id and total of orders in shop, 3 rows", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select id, total from orders limit 3"}, "switches": []}
+{"request": "mysql animals where kind is cat from zoo, 10 max", "command": "mysql", "values": {"DATABASE": "zoo", "EXECUTE": "select * from animals where kind = 'cat' limit 10"}, "switches": []}
+{"request": "mysql whats running right now on the server, processlist", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": []}
+{"request": "mysql list the databases as root on db1, prompt for password", "command": "mysql", "values": {"EXECUTE": "show databases", "HOST_VALUE": "db1", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysql count the rows of water in plant, only the number without column names", "command": "mysql", "values": {"DATABASE": "plant", "EXECUTE": "select count(*) from water"}, "switches": ["skip-column-names"]}
+{"request": "mysql drop the table tmp_import in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "drop table tmp_import"}, "switches": []}
+{"request": "mysql delete sessions where expired is 1 in web", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "delete from sessions where expired = 1"}, "switches": []}
+{"request": "mysql run a query on shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "mysql who are our best customers, crm", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "mysql", "command": "mysql", "values": {}, "switches": []}
+{"request": "mysql shop", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": []}
+{"request": "open mysql on the crm database as anna", "command": "mysql", "values": {"DATABASE": "crm", "USER_VALUE": "anna"}, "switches": []}
+{"request": "connect to mysql on db.example.com as root and ask for the password", "command": "mysql", "values": {"HOST_VALUE": "db.example.com", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysql login as admin, prompt password", "command": "mysql", "values": {"USER_VALUE": "admin"}, "switches": ["password"]}
+{"request": "mysql host db1 port 3307 user app db orders", "command": "mysql", "values": {"DATABASE": "orders", "PORT": "3307", "HOST_VALUE": "db1", "USER_VALUE": "app"}, "switches": []}
+{"request": "mysql run schema.sql on shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "source schema.sql"}, "switches": []}
+{"request": "execute migrations/004_index.sql with mysql, database app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "source migrations/004_index.sql"}, "switches": []}
+{"request": "mysql load the dump backup.sql into shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "source backup.sql"}, "switches": []}
+{"request": "mysql run fix.sql on app as root, password prompt", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "source fix.sql", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysql restore crm_dump.sql into crm on host db2", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "source crm_dump.sql", "HOST_VALUE": "db2"}, "switches": []}
+{"request": "mysql run seed.sql on test and show warnings", "command": "mysql", "values": {"DATABASE": "test", "EXECUTE": "source seed.sql"}, "switches": ["show-warnings"]}
+{"request": "mysql version", "command": "mysql", "values": {}, "switches": ["version"]}
+{"request": "which mysql client version do i have", "command": "mysql", "values": {}, "switches": ["version"]}
+{"request": "mysql over the socket /tmp/mysql.sock", "command": "mysql", "values": {"SOCKET": "/tmp/mysql.sock"}, "switches": []}
+{"request": "mysql connect to db3 with tcp protocol", "command": "mysql", "values": {"HOST_VALUE": "db3", "PROTOCOL": "tcp"}, "switches": []}
+{"request": "mysql shop with safe updates", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": ["safe-updates"]}
+{"request": "mysql open web, no auto rehash", "command": "mysql", "values": {"DATABASE": "web"}, "switches": ["no-auto-rehash"]}
+{"request": "mysql shop with utf8mb4 as the default character set", "command": "mysql", "values": {"DATABASE": "shop", "DEFAULT_CHARACTER_SET": "utf8mb4"}, "switches": []}
+{"request": "mysql connect to far.example.com with a connect timeout of 5", "command": "mysql", "values": {"CONNECT_TIMEOUT": "5", "HOST_VALUE": "far.example.com"}, "switches": []}
+{"request": "mysql on slow.example.com with compression, compress", "command": "mysql", "values": {"HOST_VALUE": "slow.example.com"}, "switches": ["compress"]}
+{"request": "mysql open shop and keep a log of everything in session.txt, tee", "command": "mysql", "values": {"DATABASE": "shop", "TEE": "session.txt"}, "switches": []}
+{"request": "mysql open shop, use less as the pager", "command": "mysql", "values": {"DATABASE": "shop", "PAGER_VALUE": "less"}, "switches": []}
+{"request": "mysql open lake with local infile enabled", "command": "mysql", "values": {"DATABASE": "lake"}, "switches": ["local-infile"]}
+{"request": "mysql open report in auto vertical output", "command": "mysql", "values": {"DATABASE": "report"}, "switches": ["auto-vertical-output"]}
+{"request": "mysql open quiet, silent", "command": "mysql", "values": {"DATABASE": "quiet"}, "switches": ["silent"]}
+{"request": "mysql wait for db4 to come up and then connect", "command": "mysql", "values": {"HOST_VALUE": "db4"}, "switches": ["wait"]}
+{"request": "mysqldump shop", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": []}
+{"request": "mysqldump shop into shop.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "RESULT_FILE": "shop.sql"}, "switches": []}
+{"request": "back up the crm database with mysqldump to crm.sql", "command": "mysqldump", "values": {"DATABASE": "crm", "RESULT_FILE": "crm.sql"}, "switches": []}
+{"request": "mysqldump table orders from shop", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders"}, "switches": []}
+{"request": "mysqldump tables users and roles of app to auth.sql", "command": "mysqldump", "values": {"DATABASE": "app", "TABLES": ["users", "roles"], "RESULT_FILE": "auth.sql"}, "switches": []}
+{"request": "mysqldump everything, all databases", "command": "mysqldump", "values": {}, "switches": ["all-databases"]}
+{"request": "mysqldump all databases to full.sql as root, ask password", "command": "mysqldump", "values": {"RESULT_FILE": "full.sql", "USER_VALUE": "root"}, "switches": ["all-databases", "password"]}
+{"request": "mysqldump only the schema of shop", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-data"]}
+{"request": "mysqldump shop without data into schema.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "RESULT_FILE": "schema.sql"}, "switches": ["no-data"]}
+{"request": "mysqldump just the data of shop, no create table", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-create-info"]}
+{"request": "mysqldump structure of table orders in shop, no rows", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders"}, "switches": ["no-data"]}
+{"request": "mysqldump shop in a single transaction", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["single-transaction"]}
+{"request": "mysqldump store as one consistent snapshot, single transaction, to store.sql", "command": "mysqldump", "values": {"DATABASE": "store", "RESULT_FILE": "store.sql"}, "switches": ["single-transaction"]}
+{"request": "mysqldump app with routines and events", "command": "mysqldump", "values": {"DATABASE": "app"}, "switches": ["events", "routines"]}
+{"request": "mysqldump billing including stored procedures (routines)", "command": "mysqldump", "values": {"DATABASE": "billing"}, "switches": ["routines"]}
+{"request": "mysqldump app with triggers", "command": "mysqldump", "values": {"DATABASE": "app"}, "switches": ["triggers"]}
+{"request": "mysqldump databases shop and crm to both.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "crm", "RESULT_FILE": "both.sql"}, "switches": ["databases"]}
+{"request": "mysqldump several databases: web, blog and wiki", "command": "mysqldump", "values": {"DATABASE": "web", "TABLES": ["blog", "wiki"]}, "switches": ["databases"]}
+{"request": "mysqldump orders of shop where total > 100", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders", "WHERE": "total > 100"}, "switches": []}
+{"request": "mysqldump rows of table events in tracking where day = '2024-05-01' into may.sql", "command": "mysqldump", "values": {"DATABASE": "tracking", "TABLES": "events", "RESULT_FILE": "may.sql", "WHERE": "day = '2024-05-01'"}, "switches": []}
+{"request": "mysqldump shop but skip the table shop.logs", "command": "mysqldump", "values": {"DATABASE": "shop", "IGNORE_TABLE": "shop.logs"}, "switches": []}
+{"request": "mysqldump web, ignore web.sessions and web.cache", "command": "mysqldump", "values": {"DATABASE": "web", "IGNORE_TABLE": ["web.sessions", "web.cache"]}, "switches": []}
+{"request": "mysqldump shop from host db.example.com as backup", "command": "mysqldump", "values": {"DATABASE": "shop", "HOST_VALUE": "db.example.com", "USER_VALUE": "backup"}, "switches": []}
+{"request": "mysqldump crm on 10.0.0.12 port 3307 user dumper, password prompt", "command": "mysqldump", "values": {"DATABASE": "crm", "PORT": "3307", "HOST_VALUE": "10.0.0.12", "USER_VALUE": "dumper"}, "switches": ["password"]}
+{"request": "mysqldump library as xml", "command": "mysqldump", "values": {"DATABASE": "library"}, "switches": ["xml"]}
+{"request": "mysqldump photos with blobs in hex", "command": "mysqldump", "values": {"DATABASE": "photos"}, "switches": ["hex-blob"]}
+{"request": "mysqldump shop compact", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["compact"]}
+{"request": "mysqldump shop with complete inserts", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["complete-insert"]}
+{"request": "mysqldump tags of blog with insert ignore", "command": "mysqldump", "values": {"DATABASE": "blog", "TABLES": "tags"}, "switches": ["insert-ignore"]}
+{"request": "mysqldump tags of blog using replace instead of insert", "command": "mysqldump", "values": {"DATABASE": "blog", "TABLES": "tags"}, "switches": ["replace"]}
+{"request": "mysqldump all databases with a drop database before each create, add-drop-database", "command": "mysqldump", "values": {}, "switches": ["all-databases", "add-drop-database"]}
+{"request": "mysqldump shop without tablespaces", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-tablespaces"]}
+{"request": "mysqldump shop with source data 2", "command": "mysqldump", "values": {"DATABASE": "shop", "SOURCE_DATA": "2"}, "switches": []}
+{"request": "mysqldump shop with set-gtid-purged OFF", "command": "mysqldump", "values": {"DATABASE": "shop", "SET_GTID_PURGED": "OFF"}, "switches": []}
+{"request": "mysqldump shop verbose to v.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "RESULT_FILE": "v.sql"}, "switches": ["verbose"]}
+{"request": "mysqldump ledger sorted by primary key", "command": "mysqldump", "values": {"DATABASE": "ledger"}, "switches": ["order-by-primary"]}
+{"request": "mysqldump hr but leave out the views", "command": "mysqldump", "values": {"DATABASE": "hr"}, "switches": ["ignore-views"]}
+{"request": "mysqldump shop as tab separated files in /tmp/out, tab", "command": "mysqldump", "values": {"DATABASE": "shop", "TAB": "/tmp/out"}, "switches": []}
+{"request": "mysqldump lake, lock all tables", "command": "mysqldump", "values": {"DATABASE": "lake"}, "switches": ["lock-all-tables"]}
+{"request": "mysqldump music with utf8mb4 character set to music.sql", "command": "mysqldump", "values": {"DATABASE": "music", "RESULT_FILE": "music.sql", "DEFAULT_CHARACTER_SET": "utf8mb4"}, "switches": []}
+{"request": "mysqldump my database", "command": "mysqldump", "values": {"DATABASE": "<database>"}, "switches": []}
+{"request": "make a mysqldump of the prod server db5, every database, to prod.sql", "command": "mysqldump", "values": {"RESULT_FILE": "prod.sql", "HOST_VALUE": "db5"}, "switches": ["all-databases"]}
+{"request": "mysqldump shop, log errors to dump.err", "command": "mysqldump", "values": {"DATABASE": "shop", "LOG_ERROR": "dump.err"}, "switches": []}
+{"request": "mysqldump the table calm of db home", "command": "mysqldump", "values": {"DATABASE": "home", "TABLES": "calm"}, "switches": []}
+{"request": "mysqldump shop, no set names line", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-set-names"]}
+{"request": "mysqldump the table trips from travel and write trips.sql", "command": "mysqldump", "values": {"DATABASE": "travel", "TABLES": "trips", "RESULT_FILE": "trips.sql"}, "switches": []}
+{"request": "dump the mysql database wiki to wiki.sql with mysqldump, single transaction and routines", "command": "mysqldump", "values": {"DATABASE": "wiki", "RESULT_FILE": "wiki.sql"}, "switches": ["routines", "single-transaction"]}
+{"request": "mysql look at the row 42 of users, column id, in app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select * from users where id = 42"}, "switches": []}
+{"request": "mysql delete the row 42 of users, column id, in app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "delete from users where id = 42"}, "switches": []}
+{"request": "mysql see what is in old_logs on ops, 10 rows", "command": "mysql", "values": {"DATABASE": "ops", "EXECUTE": "select * from old_logs limit 10"}, "switches": []}
+{"request": "mysql drop table old_logs on ops", "command": "mysql", "values": {"DATABASE": "ops", "EXECUTE": "drop table old_logs"}, "switches": []}
+{"request": "mysqldump back up crm to crm_old.sql", "command": "mysqldump", "values": {"DATABASE": "crm", "RESULT_FILE": "crm_old.sql"}, "switches": []}
+{"request": "mysql load crm_old.sql into crm", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "source crm_old.sql"}, "switches": []}
+{"request": "mysqldump shop, table definitions only", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-data"]}
+{"request": "mysqldump shop, rows only, no table definitions", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-create-info"]}
+{"request": "mysql show the tables of the database sun", "command": "mysql", "values": {"DATABASE": "sun", "EXECUTE": "show tables"}, "switches": []}
+{"request": "mysqldump the tables rise and set of the database sun", "command": "mysqldump", "values": {"DATABASE": "sun", "TABLES": ["rise", "set"]}, "switches": []}
+{"request": "mysql show the databases on db6", "command": "mysql", "values": {"EXECUTE": "show databases", "HOST_VALUE": "db6"}, "switches": []}
+{"request": "mysqldump all the databases on db6", "command": "mysqldump", "values": {"HOST_VALUE": "db6"}, "switches": ["all-databases"]}
+{"request": "mysql count the rows of queue in jobs", "command": "mysql", "values": {"DATABASE": "jobs", "EXECUTE": "select count(*) from queue"}, "switches": []}
+{"request": "mysql empty queue in jobs, truncate table", "command": "mysql", "values": {"DATABASE": "jobs", "EXECUTE": "truncate table queue"}, "switches": []}
+{"request": "mysql copy shop from db1 to db2", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump shop every night at 2", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump crm and upload it to s3", "command": null, "values": {}, "switches": []}
+{"request": "mysql install the server on this machine", "command": null, "values": {}, "switches": []}
+{"request": "mysql convert the shop database to postgres", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump shop and then drop it", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump crm on db1 and save it to s3.sql", "command": "mysqldump", "values": {"DATABASE": "crm", "RESULT_FILE": "s3.sql", "HOST_VALUE": "db1"}, "switches": []}
+{"request": "mysql show the server uptime with show status like 'Uptime'", "command": "mysql", "values": {"EXECUTE": "show status like 'Uptime'"}, "switches": []}
+{"request": "mysqldump the night database to night.sql", "command": "mysqldump", "values": {"DATABASE": "night", "RESULT_FILE": "night.sql"}, "switches": []}
+{"request": "mysql it is slow", "command": null, "values": {}, "switches": []}
+{"request": "how many rows does the customers table have", "command": null, "values": {}, "switches": []}
+{"request": "list all databases", "command": null, "values": {}, "switches": []}
+{"request": "hey can you check with mysql how many rows the table parcels has, database post", "command": "mysql", "values": {"DATABASE": "post", "EXECUTE": "select count(*) from parcels"}, "switches": []}
+{"request": "mysql I need the first 25 rows of the wages table (payroll db)", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "select * from wages limit 25"}, "switches": []}
+{"request": "mysql, db forum, select user_id from posts where likes > 50 limit 10", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "select user_id from posts where likes > 50 limit 10"}, "switches": []}
+{"request": "please show the columns of the parcels table, mysql db post", "command": "mysql", "values": {"DATABASE": "post", "EXECUTE": "describe parcels"}, "switches": []}
+{"request": "mysql -h db7 -u ro inventory -e \"select sku from items where qty = 0\"", "command": "mysql", "values": {"DATABASE": "inventory", "EXECUTE": "select sku from items where qty = 0", "HOST_VALUE": "db7", "USER_VALUE": "ro"}, "switches": []}
+{"request": "mysql rename table visits to visits_2023 in web", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "rename table visits to visits_2023"}, "switches": []}
+{"request": "mysql show full tables in post", "command": "mysql", "values": {"DATABASE": "post", "EXECUTE": "show full tables"}, "switches": []}
+{"request": "mysql is the user anna in mysql.user? select * from mysql.user where user = 'anna'", "command": "mysql", "values": {"EXECUTE": "select * from mysql.user where user = 'anna'"}, "switches": []}
+{"request": "mysql least 5 rows of stock ordered by qty, inventory db", "command": "mysql", "values": {"DATABASE": "inventory", "EXECUTE": "select * from stock order by qty limit 5"}, "switches": []}
+{"request": "mysql posts by author, just count posts per author in forum", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "select author, count(*) from posts group by author"}, "switches": []}
+{"request": "mysql set the prompt to \"prod>\" and open shop", "command": "mysql", "values": {"DATABASE": "shop", "PROMPT_VALUE": "prod>"}, "switches": []}
+{"request": "mysql open forum with a select limit of 100 and safe updates", "command": "mysql", "values": {"DATABASE": "forum", "SELECT_LIMIT": "100"}, "switches": ["safe-updates"]}
+{"request": "mysql run views.sql against forum on db7", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "source views.sql", "HOST_VALUE": "db7"}, "switches": []}
+{"request": "mysql run one.sql on payroll, output as a table", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "source one.sql"}, "switches": ["table"]}
+{"request": "mysql run list.sql on post with raw output, batch", "command": "mysql", "values": {"DATABASE": "post", "EXECUTE": "source list.sql"}, "switches": ["batch", "raw"]}
+{"request": "mysql connect with only TLSv1.3 to db7", "command": "mysql", "values": {"HOST_VALUE": "db7", "TLS_VERSION": "TLSv1.3"}, "switches": []}
+{"request": "mysql run a script on forum", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "source <file>"}, "switches": []}
+{"request": "mysqldump -u dumper payroll into payroll.sql", "command": "mysqldump", "values": {"DATABASE": "payroll", "RESULT_FILE": "payroll.sql", "USER_VALUE": "dumper"}, "switches": []}
+{"request": "mysqldump forum on db7, only posts, id > 5000", "command": "mysqldump", "values": {"DATABASE": "forum", "TABLES": "posts", "WHERE": "id > 5000", "HOST_VALUE": "db7"}, "switches": []}
+{"request": "i need a mysqldump of inventory, schema plus stored routines, no data, inventory_schema.sql", "command": "mysqldump", "values": {"DATABASE": "inventory", "RESULT_FILE": "inventory_schema.sql"}, "switches": ["no-data", "routines"]}
+{"request": "mysqldump post without the tables post.queue and post.tmp, to post.sql", "command": "mysqldump", "values": {"DATABASE": "post", "IGNORE_TABLE": ["post.queue", "post.tmp"], "RESULT_FILE": "post.sql"}, "switches": []}
+{"request": "mysqldump forum with quick and single transaction", "command": "mysqldump", "values": {"DATABASE": "forum"}, "switches": ["quick", "single-transaction"]}
+{"request": "mysqldump the databases payroll and post from db7", "command": "mysqldump", "values": {"DATABASE": "payroll", "TABLES": "post", "HOST_VALUE": "db7"}, "switches": ["databases"]}
+{"request": "mysqldump inventory, no create db line, databases mode", "command": "mysqldump", "values": {"DATABASE": "inventory"}, "switches": ["databases", "no-create-db"]}
+{"request": "mysqldump forum, flush the logs first", "command": "mysqldump", "values": {"DATABASE": "forum"}, "switches": ["flush-logs"]}
+{"request": "mysqldump payroll over the socket /run/mysqld/mysqld.sock", "command": "mysqldump", "values": {"DATABASE": "payroll", "SOCKET": "/run/mysqld/mysqld.sock"}, "switches": []}
+{"request": "mysqldump forum with max allowed packet 512M", "command": "mysqldump", "values": {"DATABASE": "forum", "MAX_ALLOWED_PACKET": "512M"}, "switches": []}
+{"request": "mysqldump the schema only, forum tables posts and users", "command": "mysqldump", "values": {"DATABASE": "forum", "TABLES": ["posts", "users"]}, "switches": ["no-data"]}
+{"request": "mysqldump forum as root with password prompt", "command": "mysqldump", "values": {"DATABASE": "forum", "USER_VALUE": "root"}, "switches": ["password"]}
+{"request": "mysqldump inventory with add-drop-trigger", "command": "mysqldump", "values": {"DATABASE": "inventory"}, "switches": ["add-drop-trigger"]}
+{"request": "mysqldump the table bold in db type to bold.sql", "command": "mysqldump", "values": {"DATABASE": "type", "TABLES": "bold", "RESULT_FILE": "bold.sql"}, "switches": []}
+{"request": "mysqldump forum on port 3308 host 127.0.0.1", "command": "mysqldump", "values": {"DATABASE": "forum", "PORT": "3308", "HOST_VALUE": "127.0.0.1"}, "switches": []}
+{"request": "show me the first 15 rows of customers in the mysql db shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from customers limit 15"}, "switches": []}
+{"request": "What tables are in crm? That's on mysql.", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "show tables"}, "switches": []}
+{"request": "how many invoices are there in the mysql database billing", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "select count(*) from invoices"}, "switches": []}
+{"request": "what does the table users look like in mysql, db app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "describe users"}, "switches": []}
+{"request": "which databases does the mysql server db2 have?", "command": "mysql", "values": {"EXECUTE": "show databases", "HOST_VALUE": "db2"}, "switches": []}
+{"request": "order 77 from the table orders, column id, mysql db shop, with every field on a line of its own", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders where id = 77"}, "switches": ["vertical"]}
+{"request": "products in the mysql db shop is too wide to read, list each row's fields downwards", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from products"}, "switches": ["vertical"]}
+{"request": "names from the table staff in mysql db hr without the column title above them. column is name", "command": "mysql", "values": {"DATABASE": "hr", "EXECUTE": "select name from staff"}, "switches": ["skip-column-names"]}
+{"request": "I only want the values of email from users, no heading, mysql db app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select email from users"}, "switches": ["skip-column-names"]}
+{"request": "for a cron script: number of rows in queue, mysql db jobs, tabs instead of boxes and no title row", "command": "mysql", "values": {"DATABASE": "jobs", "EXECUTE": "select count(*) from queue"}, "switches": ["batch", "skip-column-names"]}
+{"request": "print the regions table of the mysql db geo with tabs between columns, no ascii boxes", "command": "mysql", "values": {"DATABASE": "geo", "EXECUTE": "select * from regions"}, "switches": ["batch"]}
+{"request": "turn the table prices from the mysql db shop into something i can put on a web page", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from prices"}, "switches": ["html"]}
+{"request": "back up the mysql db stock, and if one table gives an error carry on with the others", "command": "mysqldump", "values": {"DATABASE": "stock"}, "switches": ["force"]}
+{"request": "a view in the mysql db archive is broken, i know. dump whatever still works and don't give up there", "command": "mysqldump", "values": {"DATABASE": "archive"}, "switches": ["force"]}
+{"request": "open the mysql db shop but refuse updates and deletes that don't use a key", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": ["safe-updates"]}
+{"request": "I'm scared of forgetting a where clause. Open mysql on prod so that it won't let me update or delete whole tables.", "command": "mysql", "values": {"DATABASE": "prod"}, "switches": ["safe-updates"]}
+{"request": "run load.sql in the mysql db etl and tell me after each statement if mysql grumbled about something", "command": "mysql", "values": {"DATABASE": "etl", "EXECUTE": "source load.sql"}, "switches": ["show-warnings"]}
+{"request": "log in to the mysql server db1 as anna, database sales", "command": "mysql", "values": {"DATABASE": "sales", "HOST_VALUE": "db1", "USER_VALUE": "anna"}, "switches": []}
+{"request": "keep a copy of everything from this mysql session in work.txt, database shop", "command": "mysql", "values": {"DATABASE": "shop", "TEE": "work.txt"}, "switches": []}
+{"request": "the table visits is huge, print rows as they arrive and don't hold them all in memory. mysql db web", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "select * from visits"}, "switches": ["quick"]}
+{"request": "mysql takes ages to start because it reads all table names for tab completion, open big without that", "command": "mysql", "values": {"DATABASE": "big"}, "switches": ["no-auto-rehash"]}
+{"request": "the line to our mysql server far1 is slow, squeeze the traffic. open the db wiki", "command": "mysql", "values": {"DATABASE": "wiki", "HOST_VALUE": "far1"}, "switches": ["compress"]}
+{"request": "what's running on the mysql server right now", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": []}
+{"request": "delete from carts where paid = 0 in the mysql db shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "delete from carts where paid = 0"}, "switches": []}
+{"request": "which orders are open? mysql db shop, table orders, column status", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders where status = 'open'"}, "switches": []}
+{"request": "create database for mysql: make one called demo", "command": "mysql", "values": {"EXECUTE": "create database demo"}, "switches": []}
+{"request": "back up the mysql db shop to shop.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "RESULT_FILE": "shop.sql"}, "switches": []}
+{"request": "I need a copy of the mysql database blog, tables only, none of the rows", "command": "mysqldump", "values": {"DATABASE": "blog"}, "switches": ["no-data"]}
+{"request": "only the structure of the mysql db crm, into crm.sql", "command": "mysqldump", "values": {"DATABASE": "crm", "RESULT_FILE": "crm.sql"}, "switches": ["no-data"]}
+{"request": "empty shell of the mysql db pay for the test team please, no actual records in it", "command": "mysqldump", "values": {"DATABASE": "pay"}, "switches": ["no-data"]}
+{"request": "dump just the rows of the mysql db shop, the tables already exist on the other side", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-create-info"]}
+{"request": "data only, leave out the create table statements, mysql db news", "command": "mysqldump", "values": {"DATABASE": "news"}, "switches": ["no-create-info"]}
+{"request": "take a consistent backup of the innodb db orders without locking people out, mysql, to orders.sql", "command": "mysqldump", "values": {"DATABASE": "orders", "RESULT_FILE": "orders.sql"}, "switches": ["single-transaction"]}
+{"request": "Users are working on the mysql db shop while I back it up, so I want one consistent snapshot of it.", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["single-transaction"]}
+{"request": "back up the mysql db calc and don't forget the stored procedures and functions", "command": "mysqldump", "values": {"DATABASE": "calc"}, "switches": ["routines"]}
+{"request": "the scheduled jobs inside mysql should be in the backup of ops as well", "command": "mysqldump", "values": {"DATABASE": "ops"}, "switches": ["events"]}
+{"request": "back up everything on the mysql server into full.sql", "command": "mysqldump", "values": {"RESULT_FILE": "full.sql"}, "switches": ["all-databases"]}
+{"request": "a mysql backup of web without the table web.sessions", "command": "mysqldump", "values": {"DATABASE": "web", "IGNORE_TABLE": "web.sessions"}, "switches": []}
+{"request": "from the mysql db shop, back up only the table orders and only where year = 2024", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders", "WHERE": "year = 2024"}, "switches": []}
+{"request": "back up shop and crm from mysql in one go, and loading the file should create the two if they don't exist", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "crm"}, "switches": ["databases"]}
+{"request": "write the column names into every insert when you back up the mysql db lab", "command": "mysqldump", "values": {"DATABASE": "lab"}, "switches": ["complete-insert"]}
+{"request": "i want to diff two mysql backups of conf, so put the rows in primary key order", "command": "mysqldump", "values": {"DATABASE": "conf"}, "switches": ["order-by-primary"]}
+{"request": "mysql, select * from hosts in db infra, one field per line", "command": "mysql", "values": {"DATABASE": "infra", "EXECUTE": "select * from hosts"}, "switches": ["vertical"]}
+{"request": "mysqldump garden, i just need the table definitions", "command": "mysqldump", "values": {"DATABASE": "garden"}, "switches": ["no-data"]}
+{"request": "mysqldump bank while it's in use and keep the result consistent, no table locks", "command": "mysqldump", "values": {"DATABASE": "bank"}, "switches": ["single-transaction"]}
+{"request": "Connect to the MySQL database shop on db1.example.com as the user anna.", "command": "mysql", "values": {"DATABASE": "shop", "HOST_VALUE": "db1.example.com", "USER_VALUE": "anna"}, "switches": []}
+{"request": "Show the customers from the city Bergen in the MySQL database shop, column city.", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from customers where city = 'Bergen'"}, "switches": []}
+{"request": "Run update.sql on the MySQL database shop.", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "source update.sql"}, "switches": []}
+{"request": "Which MySQL version is this client?", "command": "mysql", "values": {}, "switches": ["version"]}
+{"request": "What are the 5 most expensive products in the MySQL database shop? Sort by price.", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from products order by price desc limit 5"}, "switches": []}
+{"request": "How many orders are there per status in the MySQL database shop?", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select status, count(*) from orders group by status"}, "switches": []}
+{"request": "Which tables are in the MySQL database farm?", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "show tables"}, "switches": []}
+{"request": "What does the animals table look like in the MySQL database farm? Describe it.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "describe animals"}, "switches": []}
+{"request": "Show me the rows of the animals table in the MySQL database farm, 10 of them.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from animals limit 10"}, "switches": []}
+{"request": "Which databases does my MySQL server have?", "command": "mysql", "values": {"EXECUTE": "show databases"}, "switches": []}
+{"request": "What is the MySQL server doing right now? Show the processlist.", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": []}
+{"request": "Send SHOW CREATE TABLE Animals to the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "SHOW CREATE TABLE Animals"}, "switches": []}
+{"request": "Run SELECT Name, Age FROM Animals WHERE Age > 10 on the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "SELECT Name, Age FROM Animals WHERE Age > 10"}, "switches": []}
+{"request": "Please execute UPDATE animals SET Fed = 1 WHERE Barn = 'B' on the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "UPDATE animals SET Fed = 1 WHERE Barn = 'B'"}, "switches": []}
+{"request": "Ask the MySQL server for SHOW VARIABLES LIKE 'max%'.", "command": "mysql", "values": {"EXECUTE": "SHOW VARIABLES LIKE 'max%'"}, "switches": []}
+{"request": "MySQL database farm, exactly this statement: INSERT INTO barns (Id, Name) VALUES (4, 'North')", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "INSERT INTO barns (Id, Name) VALUES (4, 'North')"}, "switches": []}
+{"request": "How many log_lines are from the year 2019 in the MySQL database farm? Just count, column year.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select count(*) from log_lines where year = 2019"}, "switches": []}
+{"request": "Throw out the log_lines from the year 2019 in the MySQL database farm, column year.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "delete from log_lines where year = 2019"}, "switches": []}
+{"request": "What would MySQL do for this, without doing it, database farm: explain select * from eggs where size = 3", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "explain select * from eggs where size = 3"}, "switches": []}
+{"request": "MySQL database farm, get me the result of select * from eggs where size = 3", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs where size = 3"}, "switches": []}
+{"request": "Drop the eggs_old table from the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "drop table eggs_old"}, "switches": []}
+{"request": "Truncate the eggs_old table in the MySQL database farm, the table stays.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "truncate table eggs_old"}, "switches": []}
+{"request": "Create an empty MySQL database called farm_test.", "command": "mysql", "values": {"EXECUTE": "create database farm_test"}, "switches": []}
+{"request": "Drop the MySQL database farm_test.", "command": "mysql", "values": {"EXECUTE": "drop database farm_test"}, "switches": []}
+{"request": "Print eggs from the MySQL database farm without the line of column names.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": ["skip-column-names"]}
+{"request": "Print eggs from the MySQL database farm with one field per line, vertical.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": ["vertical"]}
+{"request": "Print eggs from the MySQL database farm as XML.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": ["xml"]}
+{"request": "Print eggs from the MySQL database farm as an HTML table.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": ["html"]}
+{"request": "Print eggs from the MySQL database farm with tabs between the values and no frame, for a script, in batch mode.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": ["batch"]}
+{"request": "Print eggs from the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from eggs"}, "switches": []}
+{"request": "Open the MySQL database farm but refuse updates and deletes that have no key in the where, safe updates.", "command": "mysql", "values": {"DATABASE": "farm"}, "switches": ["safe-updates"]}
+{"request": "Open the MySQL database farm and keep a copy of all output in farm.log.", "command": "mysql", "values": {"DATABASE": "farm", "TEE": "farm.log"}, "switches": []}
+{"request": "Open the MySQL database farm faster, without loading the table names for completion.", "command": "mysql", "values": {"DATABASE": "farm"}, "switches": ["no-auto-rehash"]}
+{"request": "Open the MySQL database farm and let me load local files into it.", "command": "mysql", "values": {"DATABASE": "farm"}, "switches": ["local-infile"]}
+{"request": "Let me type the password by hand and open farm in MySQL.", "command": "mysql", "values": {"DATABASE": "farm"}, "switches": ["password"]}
+{"request": "Open the MySQL database farm through the socket /tmp/mysql.sock.", "command": "mysql", "values": {"DATABASE": "farm", "SOCKET": "/tmp/mysql.sock"}, "switches": []}
+{"request": "Back up the MySQL database farm to farm.sql.", "command": "mysqldump", "values": {"DATABASE": "farm", "RESULT_FILE": "farm.sql"}, "switches": []}
+{"request": "Back up only the table eggs of the MySQL database farm.", "command": "mysqldump", "values": {"DATABASE": "farm", "TABLES": "eggs"}, "switches": []}
+{"request": "Back up every MySQL database on the server.", "command": "mysqldump", "values": {}, "switches": ["all-databases"]}
+{"request": "Load farm.sql back into the MySQL database farm.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "source farm.sql"}, "switches": []}
+{"request": "Dump the structure of the MySQL database farm, no rows.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["no-data"]}
+{"request": "Dump only the rows of the MySQL database farm, no create table statements.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["no-create-info"]}
+{"request": "Dump the MySQL database farm without its log_lines, farm.log_lines.", "command": "mysqldump", "values": {"DATABASE": "farm", "IGNORE_TABLE": "farm.log_lines"}, "switches": []}
+{"request": "Dump the MySQL database farm without locking, as one consistent transaction.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["single-transaction"]}
+{"request": "Dump the MySQL database farm along with its stored routines.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["routines"]}
+{"request": "I also want the scheduled events in a mysqldump of farm.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["events"]}
+{"request": "Dump the MySQL database farm with the column names in each insert, complete.", "command": "mysqldump", "values": {"DATABASE": "farm"}, "switches": ["complete-insert"]}
+{"request": "Dump the eggs with size = 3 only, MySQL database farm.", "command": "mysqldump", "values": {"DATABASE": "farm", "TABLES": "eggs", "WHERE": "size = 3"}, "switches": []}
+{"request": "Dump the tables eggs and barns, MySQL database farm.", "command": "mysqldump", "values": {"DATABASE": "farm", "TABLES": ["eggs", "barns"]}, "switches": []}
+{"request": "Dump the MySQL databases farm and shop together, with the statements that create them.", "command": "mysqldump", "values": {"DATABASE": "farm", "TABLES": "shop"}, "switches": ["databases"]}
+{"request": "The MySQL database farm has a table barns. Rename it to sheds.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "rename table barns to sheds"}, "switches": []}
+{"request": "Go back from sheds to barns, that table in the MySQL database farm. Rename it.", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "rename table sheds to barns"}, "switches": []}
+{"request": "Show the table music of the MySQL database shop.", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from music"}, "switches": []}
+{"request": "Print everything in shop, a table that lives in music on MySQL.", "command": "mysql", "values": {"DATABASE": "music", "EXECUTE": "select * from shop"}, "switches": []}
+{"request": "Dump the MySQL database farm and load it on db2.example.com.", "command": null, "values": {}, "switches": []}
+{"request": "Dump the MySQL database farm from db2.example.com.", "command": "mysqldump", "values": {"DATABASE": "farm", "HOST_VALUE": "db2.example.com"}, "switches": []}
+{"request": "Create the MySQL database zoo and run zoo.sql in it.", "command": null, "values": {}, "switches": []}
+{"request": "Run zoo.sql in the MySQL database zoo.", "command": "mysql", "values": {"DATABASE": "zoo", "EXECUTE": "source zoo.sql"}, "switches": []}
+{"request": "Back up MySQL and delete the old backups.", "command": null, "values": {}, "switches": []}
+{"request": "Back up the MySQL database zoo and carry on when there is an error, force.", "command": "mysqldump", "values": {"DATABASE": "zoo"}, "switches": ["force"]}
+{"request": "Reset the MySQL root password.", "command": null, "values": {}, "switches": []}
+{"request": "MySQL is slow.", "command": null, "values": {}, "switches": []}
+{"request": "Turn my MySQL database into Postgres.", "command": null, "values": {}, "switches": []}
+{"request": "Describe the show table in the MySQL database cinema, with backticks: describe `show`", "command": "mysql", "values": {"DATABASE": "cinema", "EXECUTE": "describe `show`"}, "switches": []}
+{"request": "List the tables of the test database in MySQL.", "command": "mysql", "values": {"DATABASE": "test", "EXECUTE": "show tables"}, "switches": []}
+{"request": "Which seats of the MySQL database cinema have no owner, so owner is null?", "command": "mysql", "values": {"DATABASE": "cinema", "EXECUTE": "select * from seats where owner is null"}, "switches": []}
+{"request": "What does the longest film last in the MySQL database cinema? The maximum of minutes in films.", "command": "mysql", "values": {"DATABASE": "cinema", "EXECUTE": "select max(minutes) from films"}, "switches": []}
+{"request": "Add the column rating int to films in the MySQL database cinema.", "command": "mysql", "values": {"DATABASE": "cinema", "EXECUTE": "alter table films add column rating int"}, "switches": []}
+{"request": "Set the price to 12 for all tickets of the MySQL database cinema where kind = 'child'.", "command": "mysql", "values": {"DATABASE": "cinema", "EXECUTE": "update tickets set price = 12 where kind = 'child'"}, "switches": []}
+{"request": "Use utf8mb4 as the character set and open the MySQL database cinema.", "command": "mysql", "values": {"DATABASE": "cinema", "DEFAULT_CHARACTER_SET": "utf8mb4"}, "switches": []}
+{"request": "Reach the MySQL server on port 3310 of db4.example.com.", "command": "mysql", "values": {"PORT": "3310", "HOST_VALUE": "db4.example.com"}, "switches": []}
+{"request": "List the tables of the payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "show tables"}, "switches": []}
+{"request": "Explain the columns of the salaries table, payroll database, MySQL: describe it.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "describe salaries"}, "switches": []}
+{"request": "Which indexes does the salaries table have? Show index, payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "show index from salaries"}, "switches": []}
+{"request": "Give me 3 rows of the salaries table, payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "select * from salaries limit 3"}, "switches": []}
+{"request": "Take a dump of the payroll database, MySQL.", "command": "mysqldump", "values": {"DATABASE": "payroll"}, "switches": []}
+{"request": "Get a shell in the payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll"}, "switches": []}
+{"request": "Dump the payroll database so that restoring drops each database first, add drop database, MySQL.", "command": "mysqldump", "values": {"DATABASE": "payroll"}, "switches": ["add-drop-database", "databases"]}
+{"request": "Dump the payroll database as XML, MySQL.", "command": "mysqldump", "values": {"DATABASE": "payroll"}, "switches": ["xml"]}
+{"request": "How much does the sales department get? Sum of amount in the salaries table where dept = 'sales', payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "select sum(amount) from salaries where dept = 'sales'"}, "switches": []}
+{"request": "MySQL, payroll database: ALTER TABLE Salaries ADD Bonus INT", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "ALTER TABLE Salaries ADD Bonus INT"}, "switches": []}
+{"request": "MySQL, payroll database: SHOW TABLE STATUS LIKE 'sal%'", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "SHOW TABLE STATUS LIKE 'sal%'"}, "switches": []}

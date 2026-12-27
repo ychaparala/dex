@@ -1,0 +1,250 @@
+{"request": "Download the nightly dump db.bak from the container backups in the Azure account acmelake as db.bak.", "command": "az storage blob download", "values": {"ACCOUNT_NAME": "acmelake", "FILE": "db.bak", "NAME": "db.bak", "CONTAINER_NAME": "backups"}, "switches": []}
+{"request": "azure: put app.log into container logs of acmelake as 2026/app.log", "command": "az storage blob upload", "values": {"ACCOUNT_NAME": "acmelake", "FILE": "app.log", "CONTAINER_NAME": "logs", "NAME": "2026/app.log"}, "switches": []}
+{"request": "details of the nightly trigger in data factory adf-dev, rg-data: its name is nightly", "command": "az datafactory trigger show", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "nightly"}, "switches": []}
+{"request": "Delete an Azure resource group.", "command": "az group delete", "values": {"NAME": "<resource-group>"}, "switches": []}
+{"request": "files in the azure file share team, account acmelake", "command": "az storage file list", "values": {"ACCOUNT_NAME": "acmelake", "SHARE_NAME": "team"}, "switches": []}
+{"request": "put data.json in azure container in-tray of acmeraw, tier Cool", "command": "az storage blob upload", "values": {"ACCOUNT_NAME": "acmeraw", "FILE": "data.json", "CONTAINER_NAME": "in-tray", "TIER": "Cool"}, "switches": []}
+{"request": "delete the image etl:v1 from azure registry acmecr", "command": "az acr repository delete", "values": {"NAME": "acmecr", "IMAGE": "etl:v1"}, "switches": []}
+{"request": "azure databricks workspaces, via az", "command": "az databricks workspace list", "values": {}, "switches": []}
+{"request": "azure storage accounts", "command": "az storage account list", "values": {}, "switches": []}
+{"request": "is the synapse sql pool dw1 of syn-prod online? group rg-data", "command": "az synapse sql pool show", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1"}, "switches": []}
+{"request": "az: download the blobs matching sales/*.csv of the container raw in acmelake to sales", "command": "az storage blob download-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "raw", "DESTINATION": "sales", "PATTERN": "sales/*.csv"}, "switches": []}
+{"request": "List my Azure subscriptions.", "command": "az account list", "values": {}, "switches": []}
+{"request": "all azure aks clusters of rg-data", "command": "az aks list", "values": {"RESOURCE_GROUP": "rg-data"}, "switches": []}
+{"request": "delete the synapse workspace syn-test in rg-test", "command": "az synapse workspace delete", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "syn-test"}, "switches": []}
+{"request": "delete all messages of the azure queue jobs, account acmelake", "command": "az storage message clear", "values": {"ACCOUNT_NAME": "acmelake", "QUEUE_NAME": "jobs"}, "switches": []}
+{"request": "Bring the deleted secret old-key back in the Azure key vault kv-data.", "command": "az keyvault secret recover", "values": {"NAME": "old-key", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "azure storage tables in acmelake", "command": "az storage table list", "values": {"ACCOUNT_NAME": "acmelake"}, "switches": []}
+{"request": "log in to azure", "command": "az login", "values": {}, "switches": []}
+{"request": "spark sessions on the synapse pool etl in syn-prod", "command": "az synapse spark session list", "values": {"WORKSPACE_NAME": "syn-prod", "SPARK_POOL_NAME": "etl"}, "switches": []}
+{"request": "Delete the blob tmp/x.bin in the container raw of the Azure account acmelake, snapshots included.", "command": "az storage blob delete", "values": {"ACCOUNT_NAME": "acmelake", "DELETE_SNAPSHOTS": "include", "NAME": "tmp/x.bin", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "Remove the storage account acmeold from Azure, no confirmation.", "command": "az storage account delete", "values": {"NAME": "acmeold"}, "switches": ["yes"]}
+{"request": "The analytics subscription in Azure is called Analytics-Dev, switch to it.", "command": "az account set", "values": {"SUBSCRIPTION": "Analytics-Dev"}, "switches": []}
+{"request": "Start the AKS cluster k8s-dev in rg-test again.", "command": "az aks start", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "k8s-dev"}, "switches": []}
+{"request": "show the azure storage account acmelake", "command": "az storage account show", "values": {"NAME": "acmelake"}, "switches": []}
+{"request": "upload the folder data to azure container raw, account acmelake, under landing/may", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "data", "DESTINATION": "raw", "DESTINATION_PATH": "landing/may"}, "switches": []}
+{"request": "create the container raw in azure storage account acmelake", "command": "az storage container create", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "raw"}, "switches": []}
+{"request": "get the db-password secret from azure key vault and connect to the database with it", "command": null, "values": {}, "switches": []}
+{"request": "create an azure storage container", "command": "az storage container create", "values": {"NAME": "<container>"}, "switches": []}
+{"request": "datasets of the azure data factory adf-prod, rg-data", "command": "az datafactory dataset list", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod"}, "switches": []}
+{"request": "List the blobs below sales/2026/ in the container raw of the Azure account acmelake.", "command": "az storage blob list", "values": {"ACCOUNT_NAME": "acmelake", "PREFIX": "sales/2026/", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "create the data factory pipeline load_erp in adf-dev, rg-data from @load_erp.json", "command": "az datafactory pipeline create", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "load_erp", "PIPELINE": "@load_erp.json"}, "switches": []}
+{"request": "Create the storage queue jobs in the Azure account acmelake.", "command": "az storage queue create", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "jobs"}, "switches": []}
+{"request": "Get the kubectl credentials for the AKS cluster k8s-prod in rg-data.", "command": "az aks get-credentials", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "k8s-prod"}, "switches": []}
+{"request": "the staging workspace of synapse is syn-stg in rg-stg, which sql pools does it have", "command": "az synapse sql pool list", "values": {"RESOURCE_GROUP": "rg-stg", "WORKSPACE_NAME": "syn-stg"}, "switches": []}
+{"request": "List the blob containers of acmeraw on Azure as a table.", "command": "az storage container list", "values": {"OUTPUT": "table", "ACCOUNT_NAME": "acmeraw"}, "switches": []}
+{"request": "Look at the next 5 messages of the Azure queue jobs in acmelake without taking them out.", "command": "az storage message peek", "values": {"ACCOUNT_NAME": "acmelake", "NUM_MESSAGES": "5", "QUEUE_NAME": "jobs"}, "switches": []}
+{"request": "Overwrite dim/date.csv in the Azure data lake file system gold of acmedl with date.csv.", "command": "az storage fs file upload", "values": {"ACCOUNT_NAME": "acmedl", "SOURCE": "date.csv", "FILE_SYSTEM": "gold", "PATH_VALUE": "dim/date.csv"}, "switches": ["overwrite"]}
+{"request": "which files would az upload from ./exports to container raw in acmelake? dry run", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "./exports", "DESTINATION": "raw"}, "switches": ["dryrun"]}
+{"request": "write the aks credentials of k8s-dev in rg-test to kube-dev.yaml", "command": "az aks get-credentials", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "k8s-dev", "FILE": "kube-dev.yaml"}, "switches": []}
+{"request": "scale the aks cluster k8s-prod in rg-data to 5 nodes", "command": "az aks scale", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "k8s-prod", "NODE_COUNT": "5"}, "switches": []}
+{"request": "Upload the *.parquet files from the folder out to the Azure container curated in acmelake.", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "out", "DESTINATION": "curated", "PATTERN": "*.parquet"}, "switches": []}
+{"request": "azure storage account list piped into jq for the names", "command": null, "values": {}, "switches": []}
+{"request": "Fetch only the *.json blobs of the Azure container events in acmelake into the folder events.", "command": "az storage blob download-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "events", "DESTINATION": "events", "PATTERN": "*.json"}, "switches": []}
+{"request": "The raw container in the Azure account acmebackup, does it exist?", "command": "az storage container exists", "values": {"ACCOUNT_NAME": "acmebackup", "NAME": "raw"}, "switches": []}
+{"request": "Create a read-only SAS (permission r) for the blob report.pdf in the Azure container exports of acmeraw, expiring 2026-08-01.", "command": "az storage blob generate-sas", "values": {"ACCOUNT_NAME": "acmeraw", "PERMISSIONS": "r", "EXPIRY": "2026-08-01", "NAME": "report.pdf", "CONTAINER_NAME": "exports"}, "switches": []}
+{"request": "new azure storage account acmedl in rg-lake with hierarchical namespace", "command": "az storage account create", "values": {"RESOURCE_GROUP": "rg-lake", "NAME": "acmedl"}, "switches": ["enable-hierarchical-namespace"]}
+{"request": "directories in the azure data lake file system bronze of acmedl", "command": "az storage fs directory list", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze"}, "switches": []}
+{"request": "Which storage accounts are in the Azure resource group rg-data?", "command": "az storage account list", "values": {"RESOURCE_GROUP": "rg-data"}, "switches": []}
+{"request": "which azure service should i use for streaming", "command": null, "values": {}, "switches": []}
+{"request": "download everything in azure container raw, account acmelake, to ./raw", "command": "az storage blob download-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "raw", "DESTINATION": "./raw"}, "switches": []}
+{"request": "Take 10 messages from the Azure queue jobs in acmelake.", "command": "az storage message get", "values": {"ACCOUNT_NAME": "acmelake", "QUEUE_NAME": "jobs", "NUM_MESSAGES": "10"}, "switches": []}
+{"request": "Show the resource groups in Azure as a table.", "command": "az group list", "values": {"OUTPUT": "table"}, "switches": []}
+{"request": "Show the Azure locations as a table.", "command": "az account list-locations", "values": {"OUTPUT": "table"}, "switches": []}
+{"request": "which storage accounts do I have in azure? names only, query [].name, as tsv", "command": "az storage account list", "values": {"OUTPUT": "tsv", "QUERY": "[].name"}, "switches": []}
+{"request": "notebooks in synapse workspace syn-prod", "command": "az synapse notebook list", "values": {"WORKSPACE_NAME": "syn-prod"}, "switches": []}
+{"request": "upload sales.csv to the azure container raw in acmelake", "command": "az storage blob upload", "values": {"ACCOUNT_NAME": "acmelake", "FILE": "sales.csv", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "delete the dataset ds_tmp in data factory adf-dev, rg-data, no question asked", "command": "az datafactory dataset delete", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "ds_tmp"}, "switches": ["yes"]}
+{"request": "delete azure container registry acmecr2", "command": "az acr delete", "values": {"NAME": "acmecr2"}, "switches": []}
+{"request": "delete the azure resource group rg-old", "command": "az group delete", "values": {"NAME": "rg-old"}, "switches": []}
+{"request": "set the azure blob dump.sql in container backups, acmelake, to Cool", "command": "az storage blob set-tier", "values": {"ACCOUNT_NAME": "acmelake", "TIER": "Cool", "NAME": "dump.sql", "CONTAINER_NAME": "backups"}, "switches": []}
+{"request": "The secret names of the Azure vault kv-ml, as a table please.", "command": "az keyvault secret list", "values": {"OUTPUT": "table", "VAULT_NAME": "kv-ml"}, "switches": []}
+{"request": "does the container raw exist in azure account acmelake", "command": "az storage container exists", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "raw"}, "switches": []}
+{"request": "Export all notebooks of the Synapse workspace syn-prod to the folder nb.", "command": "az synapse notebook export", "values": {"WORKSPACE_NAME": "syn-prod", "OUTPUT_FOLDER": "nb"}, "switches": []}
+{"request": "upload all files of ./exports to the azure container raw in acmelake", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "./exports", "DESTINATION": "raw"}, "switches": []}
+{"request": "How can we lower our Azure bill?", "command": null, "values": {}, "switches": []}
+{"request": "secret db-password of azure vault kv-data, version 9c1", "command": "az keyvault secret show", "values": {"NAME": "db-password", "VERSION": "9c1", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "Copy the container raw from Azure to an S3 bucket.", "command": null, "values": {}, "switches": []}
+{"request": "delete the container tmp from azure storage account acmelake", "command": "az storage container delete", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "tmp"}, "switches": []}
+{"request": "Upload notes.txt to the Azure file share team in acmelake.", "command": "az storage file upload", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "notes.txt", "SHARE_NAME": "team"}, "switches": []}
+{"request": "Remove the exports container of the Azure storage account acmeraw.", "command": "az storage container delete", "values": {"ACCOUNT_NAME": "acmeraw", "NAME": "exports"}, "switches": []}
+{"request": "azure sas token for container raw in acmelake, permissions rl, valid until 2026-12-31", "command": "az storage container generate-sas", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "raw", "PERMISSIONS": "rl", "EXPIRY": "2026-12-31"}, "switches": []}
+{"request": "rows of the azure table devices in acmelake whose filter is \"PartitionKey eq 'eu'\"", "command": "az storage entity query", "values": {"ACCOUNT_NAME": "acmelake", "FILTER": "PartitionKey eq 'eu'", "TABLE_NAME": "devices"}, "switches": []}
+{"request": "restart azure vm etl-1, group rg-data", "command": "az vm restart", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-1"}, "switches": []}
+{"request": "show the synapse pipeline copy_orders in syn-prod", "command": "az synapse pipeline show", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "copy_orders"}, "switches": []}
+{"request": "Download out/kpi.csv from the data lake file system gold of the Azure account acmedl to kpi.csv.", "command": "az storage fs file download", "values": {"ACCOUNT_NAME": "acmedl", "DESTINATION": "kpi.csv", "FILE_SYSTEM": "gold", "PATH_VALUE": "out/kpi.csv"}, "switches": []}
+{"request": "make the azure container public in acmelake readable for everyone, blob level", "command": "az storage container set-permission", "values": {"ACCOUNT_NAME": "acmelake", "PUBLIC_ACCESS": "blob", "NAME": "public"}, "switches": []}
+{"request": "switch azure to the subscription Data-Prod", "command": "az account set", "values": {"SUBSCRIPTION": "Data-Prod"}, "switches": []}
+{"request": "start the azure vm etl-1 in rg-data", "command": "az vm start", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-1"}, "switches": []}
+{"request": "write 'ping' to the azure queue health in acmeraw", "command": "az storage message put", "values": {"ACCOUNT_NAME": "acmeraw", "CONTENT": "ping", "QUEUE_NAME": "health"}, "switches": []}
+{"request": "Show the blobs of the container raw in acmelake as a table with az.", "command": "az storage blob list", "values": {"OUTPUT": "table", "ACCOUNT_NAME": "acmelake", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "write a synapse notebook that joins orders and customers", "command": null, "values": {}, "switches": []}
+{"request": "linked services in the data factory adf-prod of rg-data", "command": "az datafactory linked-service list", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod"}, "switches": []}
+{"request": "Start the Synapse trigger nightly in syn-prod.", "command": "az synapse trigger start", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "nightly"}, "switches": []}
+{"request": "Upload everything in the folder site to the Azure container web of acmelake and overwrite what is there.", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "site", "DESTINATION": "web"}, "switches": ["overwrite"]}
+{"request": "Delete the linked service ls_old of the Data Factory adf-dev in rg-data.", "command": "az datafactory linked-service delete", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "ls_old"}, "switches": []}
+{"request": "Install the Azure CLI.", "command": null, "values": {}, "switches": []}
+{"request": "Show the raw container of the Azure account acmelake.", "command": "az storage container show", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "raw"}, "switches": []}
+{"request": "import eda.ipynb as the notebook eda into synapse syn-prod: @eda.ipynb", "command": "az synapse notebook import", "values": {"WORKSPACE_NAME": "syn-prod", "FILE": "@eda.ipynb", "NAME": "eda"}, "switches": []}
+{"request": "azure resources tagged team=data", "command": "az resource list", "values": {"TAG": "team=data"}, "switches": []}
+{"request": "Write the list of Azure resource groups to groups.txt.", "command": null, "values": {}, "switches": []}
+{"request": "download azure blob sales.csv from raw in acmelake over my local sales.csv: overwrite it", "command": "az storage blob download", "values": {"ACCOUNT_NAME": "acmelake", "FILE": "sales.csv", "NAME": "sales.csv", "CONTAINER_NAME": "raw"}, "switches": ["overwrite"]}
+{"request": "Upload the local folder jobs with its subfolders to the Azure data lake file system code in acmedl.", "command": "az storage fs directory upload", "values": {"ACCOUNT_NAME": "acmedl", "SOURCE": "jobs", "FILE_SYSTEM": "code"}, "switches": ["recursive"]}
+{"request": "delete tmp/a.csv from the azure data lake file system bronze in acmedl", "command": "az storage fs file delete", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze", "PATH_VALUE": "tmp/a.csv"}, "switches": []}
+{"request": "azure kubernetes clusters", "command": "az aks list", "values": {}, "switches": []}
+{"request": "What is below orders/2026 in the file system silver of the Azure data lake acmedl?", "command": "az storage fs file list", "values": {"ACCOUNT_NAME": "acmedl", "PATH_VALUE": "orders/2026", "FILE_SYSTEM": "silver"}, "switches": []}
+{"request": "get an azure access token", "command": "az account get-access-token", "values": {}, "switches": []}
+{"request": "azure vms", "command": "az vm list", "values": {}, "switches": []}
+{"request": "Delete the pipeline copy_old from the data factory adf-dev in rg-data.", "command": "az datafactory pipeline delete", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "copy_old"}, "switches": []}
+{"request": "Email the owner when the Data Factory pipeline copy_sales fails.", "command": null, "values": {}, "switches": []}
+{"request": "Create the file system bronze in the Azure data lake acmedl.", "command": "az storage fs create", "values": {"ACCOUNT_NAME": "acmedl", "NAME": "bronze"}, "switches": []}
+{"request": "delete the azure file share old-team from acmelake", "command": "az storage share delete", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "old-team"}, "switches": []}
+{"request": "run a data factory pipeline", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "<resource-group>", "FACTORY_NAME": "<factory-name>", "NAME": "<pipeline>"}, "switches": []}
+{"request": "upload model.pkl to azure container models in acmelake and overwrite the old one", "command": "az storage blob upload", "values": {"ACCOUNT_NAME": "acmelake", "FILE": "model.pkl", "CONTAINER_NAME": "models"}, "switches": ["overwrite"]}
+{"request": "Upload report.pdf to the container exports of Azure account acmeraw as june/report.pdf.", "command": "az storage blob upload", "values": {"ACCOUNT_NAME": "acmeraw", "FILE": "report.pdf", "CONTAINER_NAME": "exports", "NAME": "june/report.pdf"}, "switches": []}
+{"request": "azure blobs in raw larger than 1 GB", "command": null, "values": {}, "switches": []}
+{"request": "az account list as tsv", "command": "az account list", "values": {"OUTPUT": "tsv"}, "switches": []}
+{"request": "which az extensions are installed", "command": "az extension list", "values": {}, "switches": []}
+{"request": "spark jobs on the synapse pool etl of syn-prod", "command": "az synapse spark job list", "values": {"WORKSPACE_NAME": "syn-prod", "SPARK_POOL_NAME": "etl"}, "switches": []}
+{"request": "download the whole directory out of the azure data lake file system gold in acmedl to ./gold", "command": "az storage fs directory download", "values": {"ACCOUNT_NAME": "acmedl", "DESTINATION_PATH": "./gold", "FILE_SYSTEM": "gold", "SOURCE_PATH": "out"}, "switches": ["recursive"]}
+{"request": "run data factory pipeline load_crm in adf-prod, rg-data, with the parameters {\"day\":\"2026-05-01\"}", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "load_crm", "PARAMETERS": "{\"day\":\"2026-05-01\"}"}, "switches": []}
+{"request": "trigger azure data factory pipeline load_crm, factory adf-dev, group rg-data", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "load_crm"}, "switches": []}
+{"request": "Use az to show the Databricks workspace dbw-prod in rg-data.", "command": "az databricks workspace show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "dbw-prod"}, "switches": []}
+{"request": "put the message hello into the azure queue jobs of acmelake", "command": "az storage message put", "values": {"ACCOUNT_NAME": "acmelake", "CONTENT": "hello", "QUEUE_NAME": "jobs"}, "switches": []}
+{"request": "The nightly trigger of Synapse syn-stg, is it started? Show it, its name is nightly.", "command": "az synapse trigger show", "values": {"WORKSPACE_NAME": "syn-stg", "NAME": "nightly"}, "switches": []}
+{"request": "change the azure storage account acmelake to Standard_GRS", "command": "az storage account update", "values": {"NAME": "acmelake", "SKU": "Standard_GRS"}, "switches": []}
+{"request": "Create the trigger nightly in the Data Factory adf-dev, rg-data, from @trigger.json.", "command": "az datafactory trigger create", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "nightly", "PROPERTIES": "@trigger.json"}, "switches": []}
+{"request": "az group delete rg-poc, no prompt", "command": "az group delete", "values": {"NAME": "rg-poc"}, "switches": ["yes"]}
+{"request": "delete the spark pool etl-old of the synapse workspace syn-prod in rg-data", "command": "az synapse spark pool delete", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "etl-old"}, "switches": []}
+{"request": "List all files in the gold file system of the Azure data lake acmedl, but no folders.", "command": "az storage fs file list", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "gold"}, "switches": ["exclude-dir"]}
+{"request": "Get an Azure access token for the resource https://database.windows.net.", "command": "az account get-access-token", "values": {"RESOURCE": "https://database.windows.net"}, "switches": []}
+{"request": "Delete the storage account acmetmp in rg-test on Azure.", "command": "az storage account delete", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "acmetmp"}, "switches": []}
+{"request": "Use the Azure subscription Analytics from now on.", "command": "az account set", "values": {"SUBSCRIPTION": "Analytics"}, "switches": []}
+{"request": "az version", "command": "az version", "values": {}, "switches": []}
+{"request": "delete the storage queue old-jobs of azure account acmelake", "command": "az storage queue delete", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "old-jobs"}, "switches": []}
+{"request": "Upload the local folder docs to the Azure file share team in acmelake.", "command": "az storage file upload-batch", "values": {"ACCOUNT_NAME": "acmelake", "DESTINATION": "team", "SOURCE": "docs"}, "switches": []}
+{"request": "Delete the Synapse pipeline copy_tmp in syn-prod and skip the confirmation.", "command": "az synapse pipeline delete", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "copy_tmp"}, "switches": ["yes"]}
+{"request": "List the Azure VMs in rg-data with their power state.", "command": "az vm list", "values": {"RESOURCE_GROUP": "rg-data"}, "switches": ["show-details"]}
+{"request": "Total size of the Azure container raw in acmelake?", "command": null, "values": {}, "switches": []}
+{"request": "stop the synapse trigger nightly in workspace syn-prod", "command": "az synapse trigger stop", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "nightly"}, "switches": []}
+{"request": "azure data factories", "command": "az datafactory list", "values": {}, "switches": []}
+{"request": "Put the tag env=dev on the Azure resource group rg-test when creating it in westeurope.", "command": "az group create", "values": {"NAME": "rg-test", "LOCATION": "westeurope", "TAGS": "env=dev"}, "switches": []}
+{"request": "show the azure data factory adf-prod in rg-data", "command": "az datafactory show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "adf-prod"}, "switches": []}
+{"request": "delete all azure resource groups that start with test", "command": null, "values": {}, "switches": []}
+{"request": "status of the synapse pipeline run 7f-11 in syn-prod", "command": "az synapse pipeline-run show", "values": {"WORKSPACE_NAME": "syn-prod", "RUN_ID": "7f-11"}, "switches": []}
+{"request": "delete the blob old.csv from azure container raw in acmelake", "command": "az storage blob delete", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "old.csv", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "azure storage account acmelake: copy ./out to https://acmelake.blob.core.windows.net/raw/out with azcopy, subfolders too", "command": "az storage copy", "values": {"SOURCE": "./out", "DESTINATION": "https://acmelake.blob.core.windows.net/raw/out"}, "switches": ["recursive"]}
+{"request": "Show the Azure VMs and pipe them to grep running.", "command": null, "values": {}, "switches": []}
+{"request": "Upload the wheel etl.whl as a package to the Synapse workspace syn-prod.", "command": "az synapse workspace-package upload", "values": {"WORKSPACE_NAME": "syn-prod", "PACKAGE": "etl.whl"}, "switches": []}
+{"request": "azure regions", "command": "az account list-locations", "values": {}, "switches": []}
+{"request": "Who am I logged in as in Azure? Show the account.", "command": "az account show", "values": {}, "switches": []}
+{"request": "How big is the blob dump.sql in the container backups of the Azure account acmelake?", "command": "az storage blob show", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "dump.sql", "CONTAINER_NAME": "backups"}, "switches": []}
+{"request": "new azure container registry acmecr2 in rg-data, sku Basic", "command": "az acr create", "values": {"NAME": "acmecr2", "RESOURCE_GROUP": "rg-data", "SKU": "Basic"}, "switches": []}
+{"request": "delete the azure data factory adf-dev in rg-data without asking", "command": "az datafactory delete", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "adf-dev"}, "switches": ["yes"]}
+{"request": "Remove all blobs that match 2019/* from the container raw of the Azure account acmelake.", "command": "az storage blob delete-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "raw", "PATTERN": "2019/*"}, "switches": []}
+{"request": "Log Docker in to the Azure container registry acmecr.", "command": "az acr login", "values": {"NAME": "acmecr"}, "switches": []}
+{"request": "delete the directory tmp in the azure file share team of acmelake", "command": "az storage directory delete", "values": {"ACCOUNT_NAME": "acmelake", "SHARE_NAME": "team", "NAME": "tmp"}, "switches": []}
+{"request": "data factory runs in adf-prod (rg-data) from 2026-05-01T00:00:00Z to 2026-05-02T00:00:00Z", "command": "az datafactory pipeline-run query-by-factory", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "LAST_UPDATED_AFTER": "2026-05-01T00:00:00Z", "LAST_UPDATED_BEFORE": "2026-05-02T00:00:00Z"}, "switches": []}
+{"request": "create the azure resource group rg-data in westeurope", "command": "az group create", "values": {"NAME": "rg-data", "LOCATION": "westeurope"}, "switches": []}
+{"request": "pause a synapse sql pool", "command": "az synapse sql pool pause", "values": {"RESOURCE_GROUP": "<resource-group>", "WORKSPACE_NAME": "<workspace>", "NAME": "<sql-pool>"}, "switches": []}
+{"request": "Stop all VMs of the Azure subscription Data-Dev.", "command": null, "values": {}, "switches": []}
+{"request": "Which *.log blobs would be deleted from the Azure container logs in acmelake? Only show them.", "command": "az storage blob delete-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "logs", "PATTERN": "*.log"}, "switches": ["dryrun"]}
+{"request": "azure: container create landing in acmelake, and fail if it exists", "command": "az storage container create", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "landing"}, "switches": ["fail-on-exist"]}
+{"request": "Move the Azure VM etl-9 to another region.", "command": null, "values": {}, "switches": []}
+{"request": "create the synapse sql pool dw2 with DW100c in syn-prod, rg-data", "command": "az synapse sql pool create", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw2", "PERFORMANCE_LEVEL": "DW100c"}, "switches": []}
+{"request": "Which data factories are in the Azure resource group rg-data?", "command": "az datafactory list", "values": {"RESOURCE_GROUP": "rg-data"}, "switches": []}
+{"request": "azure file shares in acmelake", "command": "az storage share list", "values": {"ACCOUNT_NAME": "acmelake"}, "switches": []}
+{"request": "Make the Synapse SQL pool dw1 in syn-stg, rg-stg, run again.", "command": "az synapse sql pool resume", "values": {"RESOURCE_GROUP": "rg-stg", "WORKSPACE_NAME": "syn-stg", "NAME": "dw1"}, "switches": []}
+{"request": "List the file shares of the Azure account acmeraw.", "command": "az storage share list", "values": {"ACCOUNT_NAME": "acmeraw"}, "switches": []}
+{"request": "azure resource groups", "command": "az group list", "values": {}, "switches": []}
+{"request": "set the az defaults to group=rg-data and location=westeurope", "command": "az configure", "values": {"DEFAULTS": ["group=rg-data", "location=westeurope"]}, "switches": []}
+{"request": "Move the blob 2020.csv in the Azure container raw of acmelake to the Archive tier.", "command": "az storage blob set-tier", "values": {"ACCOUNT_NAME": "acmelake", "TIER": "Archive", "NAME": "2020.csv", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "Cancel the Spark job 42 on the Synapse pool etl in syn-prod.", "command": "az synapse spark job cancel", "values": {"LIVY_ID": "42", "WORKSPACE_NAME": "syn-prod", "SPARK_POOL_NAME": "etl"}, "switches": []}
+{"request": "Sign in to Azure with a device code, I have no browser here.", "command": "az login", "values": {}, "switches": ["use-device-code"]}
+{"request": "Create the Azure file share team in the account acmelake.", "command": "az storage share create", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "team"}, "switches": []}
+{"request": "migrate my azure data factory to airflow", "command": null, "values": {}, "switches": []}
+{"request": "Create the Synapse Spark pool etl in syn-prod (rg-data): Spark 3.4, 5 Medium nodes.", "command": "az synapse spark pool create", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "etl", "SPARK_VERSION": "3.4", "NODE_SIZE": "Medium", "NODE_COUNT": "5"}, "switches": []}
+{"request": "is the blob sales.csv in azure container raw, account acmelake", "command": "az storage blob exists", "values": {"ACCOUNT_NAME": "acmelake", "NAME": "sales.csv", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "Create the Log Analytics workspace la-dev in rg-test on Azure.", "command": "az monitor log-analytics workspace create", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "la-dev"}, "switches": []}
+{"request": "Log in to Azure with the managed identity of this VM.", "command": "az login", "values": {}, "switches": ["identity"]}
+{"request": "azure subscriptions as a table", "command": "az account list", "values": {"OUTPUT": "table"}, "switches": []}
+{"request": "which azure subscription am i using", "command": "az account show", "values": {}, "switches": []}
+{"request": "Create an Azure storage account acmeraw in rg-data, westeurope, Standard_LRS.", "command": "az storage account create", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "acmeraw", "SKU": "Standard_LRS", "LOCATION": "westeurope"}, "switches": []}
+{"request": "sql pools of the synapse workspace syn-prod in rg-data", "command": "az synapse sql pool list", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod"}, "switches": []}
+{"request": "delete the notebook eda from synapse workspace syn-prod", "command": "az synapse notebook delete", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "eda"}, "switches": []}
+{"request": "Renew the primary key of the Azure storage account acmelake.", "command": "az storage account keys renew", "values": {"ACCOUNT_NAME": "acmelake", "KEY": "primary"}, "switches": []}
+{"request": "files in the azure data lake file system bronze, account acmedl", "command": "az storage fs file list", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze"}, "switches": []}
+{"request": "Where is the Azure resource group rg-ml located?", "command": "az group show", "values": {"NAME": "rg-ml"}, "switches": []}
+{"request": "Restart a VM on Azure.", "command": "az vm restart", "values": {"RESOURCE_GROUP": "<resource-group>", "NAME": "<vm>"}, "switches": []}
+{"request": "does in/orders.parquet exist in the azure data lake file system bronze of acmedl", "command": "az storage fs file exists", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze", "PATH_VALUE": "in/orders.parquet"}, "switches": []}
+{"request": "Delete the Azure resource group rg-test without asking and don't wait for it.", "command": "az group delete", "values": {"NAME": "rg-test"}, "switches": ["yes", "no-wait"]}
+{"request": "Run the pipeline copy_sales of the data factory adf-prod in rg-data.", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "copy_sales"}, "switches": []}
+{"request": "store the secret region with the value westeurope in azure key vault kv-data", "command": "az keyvault secret set", "values": {"NAME": "region", "VALUE": "westeurope", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "Create the Databricks workspace dbw-prod in rg-data with az, sku premium, westeurope.", "command": "az databricks workspace create", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "dbw-prod", "LOCATION": "westeurope", "SKU": "premium"}, "switches": []}
+{"request": "secrets in the azure key vault kv-data", "command": "az keyvault secret list", "values": {"VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "Compare the containers of the Azure accounts acmelake and acmeraw.", "command": null, "values": {}, "switches": []}
+{"request": "sort the azure blobs in container logs by date", "command": null, "values": {}, "switches": []}
+{"request": "containers in the azure storage account acmelake", "command": "az storage container list", "values": {"ACCOUNT_NAME": "acmelake"}, "switches": []}
+{"request": "Create the directory landing/crm in the Azure data lake file system bronze, account acmedl.", "command": "az storage fs directory create", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze", "NAME": "landing/crm"}, "switches": []}
+{"request": "Rerun the failed Data Factory pipeline copy_sales from run 88-aa in adf-prod, rg-data, starting where it failed.", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "copy_sales", "REFERENCE_PIPELINE_RUN_ID": "88-aa"}, "switches": ["is-recovery", "start-from-failure"]}
+{"request": "save the azure key vault secret sa-key of kv-data to sa.json", "command": "az keyvault secret download", "values": {"FILE": "sa.json", "NAME": "sa-key", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "first 50 blobs in azure container logs, account acmelake", "command": "az storage blob list", "values": {"ACCOUNT_NAME": "acmelake", "NUM_RESULTS": "50", "CONTAINER_NAME": "logs"}, "switches": []}
+{"request": "Show the Log Analytics workspace la-prod in rg-data on Azure.", "command": "az monitor log-analytics workspace show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "la-prod"}, "switches": []}
+{"request": "delete the secret old-key from azure key vault kv-data", "command": "az keyvault secret delete", "values": {"NAME": "old-key", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "queues in azure storage account acmelake", "command": "az storage queue list", "values": {"ACCOUNT_NAME": "acmelake"}, "switches": []}
+{"request": "stop the data factory trigger hourly in adf-prod, rg-data", "command": "az datafactory trigger stop", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "hourly"}, "switches": []}
+{"request": "How did the Data Factory run 88-aa end? Factory adf-prod, resource group rg-data.", "command": "az datafactory pipeline-run show", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "RUN_ID": "88-aa"}, "switches": []}
+{"request": "is the azure storage account name acmelake2 still free", "command": "az storage account check-name", "values": {"NAME": "acmelake2"}, "switches": []}
+{"request": "upload orders.parquet to in/orders.parquet in the azure data lake file system bronze, acmedl", "command": "az storage fs file upload", "values": {"ACCOUNT_NAME": "acmedl", "SOURCE": "orders.parquet", "FILE_SYSTEM": "bronze", "PATH_VALUE": "in/orders.parquet"}, "switches": []}
+{"request": "remove the directory landing/old from azure data lake file system bronze in acmedl", "command": "az storage fs directory delete", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze", "NAME": "landing/old"}, "switches": []}
+{"request": "delete the azure vm etl-2 in rg-data", "command": "az vm delete", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-2"}, "switches": []}
+{"request": "Read secrets.env and put each line into the Azure key vault kv-data.", "command": null, "values": {}, "switches": []}
+{"request": "connection string of azure storage account acmelake", "command": "az storage account show-connection-string", "values": {"NAME": "acmelake"}, "switches": []}
+{"request": "azure synapse workspaces", "command": "az synapse workspace list", "values": {}, "switches": []}
+{"request": "Show which *.csv blobs an az batch download of raw in acmelake to ./csv would fetch, without fetching.", "command": "az storage blob download-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "raw", "DESTINATION": "./csv", "PATTERN": "*.csv"}, "switches": ["dryrun"]}
+{"request": "copy all blobs of the azure container raw to the container backup in acmelake", "command": "az storage blob copy start-batch", "values": {"ACCOUNT_NAME": "acmelake", "DESTINATION_CONTAINER": "backup", "SOURCE_CONTAINER": "raw"}, "switches": []}
+{"request": "Download a blob from Azure.", "command": "az storage blob download", "values": {"NAME": "<blob>", "CONTAINER_NAME": "<container>"}, "switches": []}
+{"request": "pipelines of the azure data factory adf-prod in rg-data", "command": "az datafactory pipeline list", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod"}, "switches": []}
+{"request": "show the azure container registry acmecr", "command": "az acr show", "values": {"NAME": "acmecr"}, "switches": []}
+{"request": "Cancel the Synapse pipeline run 7f-11 in the workspace syn-prod.", "command": "az synapse pipeline-run cancel", "values": {"WORKSPACE_NAME": "syn-prod", "RUN_ID": "7f-11"}, "switches": []}
+{"request": "Show the secret db-password from the Azure key vault kv-data.", "command": "az keyvault secret show", "values": {"NAME": "db-password", "VAULT_NAME": "kv-data"}, "switches": []}
+{"request": "Set the secret api-key in the key vault kv-data on Azure from the file key.txt.", "command": "az keyvault secret set", "values": {"NAME": "api-key", "VAULT_NAME": "kv-data", "FILE": "key.txt"}, "switches": []}
+{"request": "Scale the Synapse SQL pool dw1 in syn-prod (rg-data) to DW300c.", "command": "az synapse sql pool update", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1", "PERFORMANCE_LEVEL": "DW300c"}, "switches": []}
+{"request": "Power off the Azure VM etl-2 in rg-data, but keep it allocated.", "command": "az vm stop", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-2"}, "switches": []}
+{"request": "delete the file system scratch from the azure data lake acmedl", "command": "az storage fs delete", "values": {"ACCOUNT_NAME": "acmedl", "NAME": "scratch"}, "switches": []}
+{"request": "remove the az extension storage-preview", "command": "az extension remove", "values": {"NAME": "storage-preview"}, "switches": []}
+{"request": "pipelines in the synapse workspace syn-prod", "command": "az synapse pipeline list", "values": {"WORKSPACE_NAME": "syn-prod"}, "switches": []}
+{"request": "delete the file notes.txt from azure file share team in acmelake", "command": "az storage file delete", "values": {"ACCOUNT_NAME": "acmelake", "PATH_VALUE": "notes.txt", "SHARE_NAME": "team"}, "switches": []}
+{"request": "upload a file to an azure container", "command": "az storage blob upload", "values": {"FILE": "<file>", "CONTAINER_NAME": "<container>"}, "switches": []}
+{"request": "Copy the blob https://acmeraw.blob.core.windows.net/in/a.csv into the Azure container raw of acmelake as a.csv.", "command": "az storage blob copy start", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE_URI": "https://acmeraw.blob.core.windows.net/in/a.csv", "DESTINATION_BLOB": "a.csv", "DESTINATION_CONTAINER": "raw"}, "switches": []}
+{"request": "Run the Synapse pipeline copy_orders in syn-prod.", "command": "az synapse pipeline create-run", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "copy_orders"}, "switches": []}
+{"request": "delete the trigger hourly_old from data factory adf-dev, rg-data", "command": "az datafactory trigger delete", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-dev", "NAME": "hourly_old"}, "switches": []}
+{"request": "make the directory reports in the azure file share team, account acmelake", "command": "az storage directory create", "values": {"ACCOUNT_NAME": "acmelake", "SHARE_NAME": "team", "NAME": "reports"}, "switches": []}
+{"request": "Submit abfss://code@acmedl.dfs.core.windows.net/job.py as the Synapse Spark job load to the pool etl in syn-prod, 4 Small executors, PySpark.", "command": "az synapse spark job submit", "values": {"WORKSPACE_NAME": "syn-prod", "SPARK_POOL_NAME": "etl", "NAME": "load", "MAIN_DEFINITION_FILE": "abfss://code@acmedl.dfs.core.windows.net/job.py", "EXECUTOR_SIZE": "Small", "EXECUTORS": "4", "LANGUAGE": "PySpark"}, "switches": []}
+{"request": "Move in/a.csv to archive/a.csv in the Azure data lake file system bronze, account acmedl: the new path is bronze/archive/a.csv.", "command": "az storage fs file move", "values": {"ACCOUNT_NAME": "acmedl", "NEW_PATH": "bronze/archive/a.csv", "FILE_SYSTEM": "bronze", "PATH_VALUE": "in/a.csv"}, "switches": []}
+{"request": "blobs in the azure container raw of acmelake", "command": "az storage blob list", "values": {"ACCOUNT_NAME": "acmelake", "CONTAINER_NAME": "raw"}, "switches": []}
+{"request": "Is the Azure VM etl-1 in rg-data running? Show it with details.", "command": "az vm show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "etl-1"}, "switches": ["show-details"]}
+{"request": "Add the Azure CLI extension datafactory.", "command": "az extension add", "values": {"NAME": "datafactory"}, "switches": []}
+{"request": "delete all *.tmp blobs in the azure container raw of acmelake", "command": "az storage blob delete-batch", "values": {"ACCOUNT_NAME": "acmelake", "SOURCE": "raw", "PATTERN": "*.tmp"}, "switches": []}
+{"request": "azure container logs in acmelake: blobs that start with app/, 20 at most", "command": "az storage blob list", "values": {"ACCOUNT_NAME": "acmelake", "NUM_RESULTS": "20", "PREFIX": "app/", "CONTAINER_NAME": "logs"}, "switches": []}
+{"request": "triggers in synapse workspace syn-stg", "command": "az synapse trigger list", "values": {"WORKSPACE_NAME": "syn-stg"}, "switches": []}
+{"request": "Show the pipeline copy_sales of the Data Factory adf-prod in rg-data.", "command": "az datafactory pipeline show", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "copy_sales"}, "switches": []}
+{"request": "rename the directory stage to staging/v2: move it inside the azure data lake file system bronze, account acmedl, target bronze/staging/v2", "command": "az storage fs directory move", "values": {"ACCOUNT_NAME": "acmedl", "NEW_DIRECTORY": "bronze/staging/v2", "FILE_SYSTEM": "bronze", "NAME": "stage"}, "switches": []}
+{"request": "Pause the dedicated SQL pool dw1 of the Synapse workspace syn-prod, resource group rg-data.", "command": "az synapse sql pool pause", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1"}, "switches": []}
+{"request": "Create a resource group called rg-ml in eastus on Azure.", "command": "az group create", "values": {"NAME": "rg-ml", "LOCATION": "eastus"}, "switches": []}
+{"request": "pause every synapse sql pool in rg-data", "command": null, "values": {}, "switches": []}
+{"request": "triggers of the data factory adf-prod in rg-data", "command": "az datafactory trigger list", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod"}, "switches": []}
+{"request": "file systems in the azure data lake account acmedl", "command": "az storage fs list", "values": {"ACCOUNT_NAME": "acmedl"}, "switches": []}
+{"request": "Cancel the Data Factory run 88-aa in adf-prod, rg-data.", "command": "az datafactory pipeline-run cancel", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "RUN_ID": "88-aa"}, "switches": []}
+{"request": "create the synapse pipeline copy_orders in syn-prod from @pipe.json", "command": "az synapse pipeline create", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "copy_orders", "FILE": "@pipe.json"}, "switches": []}
+{"request": "repositories in the azure container registry acmecr", "command": "az acr repository list", "values": {"NAME": "acmecr"}, "switches": []}
+{"request": "create the azure storage account acmelake in rg-data", "command": "az storage account create", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "acmelake"}, "switches": []}
+{"request": "Download the blob june/report.pdf from the container exports in acmeraw to report.pdf with az.", "command": "az storage blob download", "values": {"ACCOUNT_NAME": "acmeraw", "FILE": "report.pdf", "NAME": "june/report.pdf", "CONTAINER_NAME": "exports"}, "switches": []}
+{"request": "download docs/plan.docx from the azure file share team in acmelake", "command": "az storage file download", "values": {"ACCOUNT_NAME": "acmelake", "PATH_VALUE": "docs/plan.docx", "SHARE_NAME": "team"}, "switches": []}
+{"request": "Create an Azure VM named box1 in rg-test with the image Ubuntu2204 and the size Standard_B2s.", "command": "az vm create", "values": {"NAME": "box1", "RESOURCE_GROUP": "rg-test", "IMAGE": "Ubuntu2204", "SIZE": "Standard_B2s"}, "switches": []}
+{"request": "log analytics workspaces in azure", "command": "az monitor log-analytics workspace list", "values": {}, "switches": []}
+{"request": "azure container registries", "command": "az acr list", "values": {}, "switches": []}
+{"request": "Empty nothing, just list the blobs in the container curated of the Azure account acmelake as JSON.", "command": "az storage blob list", "values": {"OUTPUT": "json", "ACCOUNT_NAME": "acmelake", "CONTAINER_NAME": "curated"}, "switches": []}
+{"request": "upgrade everything in azure", "command": null, "values": {}, "switches": []}
+{"request": "stop the aks cluster k8s-dev in rg-test", "command": "az aks stop", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "k8s-dev"}, "switches": []}
+{"request": "azure vms in rg-test, table", "command": "az vm list", "values": {"OUTPUT": "table", "RESOURCE_GROUP": "rg-test"}, "switches": []}

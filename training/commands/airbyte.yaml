@@ -1,0 +1,18 @@
+binaries: [abctl]
+version: version
+only: [abctl images manifest, abctl local credentials, abctl local deployments, abctl local install, abctl local status, abctl local uninstall,
+  abctl version] # its lists show whole paths
+commands:
+  abctl local install:
+    options:
+      PORT: {type: int}
+      HOST_VALUE: {repeats: true}
+      VALUES: {type: path}
+      SECRET: {type: path}
+      VOLUME: {help: "A folder to mount, <host path>:<container path>"}
+  abctl local deployments: {options: {RESTART: {help: The deployment to restart}}}
+  abctl local credentials:
+    purpose: Show the login of the local Airbyte, or change it
+  abctl local uninstall:
+    options: {persisted: {destructive: true, help: Delete its data too}}
+  abctl version: {purpose: Show the version}

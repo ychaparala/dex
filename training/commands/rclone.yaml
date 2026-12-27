@@ -1,0 +1,33 @@
+only: [rclone about, rclone bisync, rclone cat, rclone check, rclone checksum, rclone cleanup, rclone config, rclone copy, rclone copyto,
+  rclone copyurl, rclone cryptcheck, rclone dedupe, rclone delete, rclone deletefile, rclone hashsum, rclone link, rclone listremotes,
+  rclone ls, rclone lsd, rclone lsf, rclone lsjson, rclone lsl, rclone md5sum, rclone mkdir, rclone mount, rclone move, rclone moveto,
+  rclone ncdu, rclone obscure, rclone purge, rclone rcat, rclone rmdir, rclone rmdirs, rclone selfupdate, rclone serve, rclone settier,
+  rclone sha1sum, rclone size, rclone sync, rclone touch, rclone tree, rclone version, rclone help flags]
+switches: [--verbose] # its help says count: -vv is more
+options: # rclone also knows days, weeks, months and years: 7d
+  MAX_AGE: {type: text}
+  MIN_AGE: {type: text}
+  EXPIRE: {type: text}
+commands:
+  rclone sync: {takes: &move {rclone help flags: [progress, dry-run, interactive, verbose, STATS, TRANSFERS, CHECKERS, BWLIMIT, INCLUDE, EXCLUDE, FILES_FROM, EXCLUDE_FROM, INCLUDE_FROM, MAX_AGE, MIN_AGE, MAX_SIZE, MIN_SIZE, MAX_DEPTH, fast-list, LOG_FILE, LOG_LEVEL, CONFIG, RETRIES]}}
+  rclone copy: {takes: *move}
+  rclone move: {takes: *move}
+  rclone copyto: {takes: *move}
+  rclone moveto: {takes: *move, destructive: true} # as rclone move is
+  rclone bisync: {destructive: true, takes: *move, options: {CONFLICT_LOSER: {destructive: false}, create-empty-src-dirs: {destructive: false}}}
+  rclone ls: {takes: &list {rclone help flags: [verbose, CONFIG, LOG_FILE, LOG_LEVEL, INCLUDE, EXCLUDE, MAX_AGE, MIN_AGE, MAX_SIZE, MIN_SIZE, MAX_DEPTH, fast-list]}}
+  rclone lsl: {takes: *list}
+  rclone lsd: {takes: *list}
+  rclone lsf: {takes: *list}
+  rclone lsjson: {takes: *list}
+  rclone size: {takes: *list}
+  rclone check: {takes: *list}
+  rclone cat: {takes: *list}
+  rclone tree: {takes: *list}
+  rclone delete: {takes: *list}
+  rclone copyurl: # its own usage line has https://example.com for the address
+    usage: "<url> <dest:path> [flags]"
+    options: {no-clobber: {destructive: false}}
+  rclone serve restic: {options: {append-only: {destructive: false}}}
+  rclone help flags: {keep: []} # the flags of all the others
+  rclone: {keep: []} # the same list again

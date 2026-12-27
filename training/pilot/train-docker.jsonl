@@ -1,0 +1,146 @@
+{"request": "start nginx in the background and let me reach it on 8080, 8080:80", "command": "docker run", "values": {"IMAGE": "nginx", "PUBLISH": "8080:80"}, "switches": ["detach"]}
+{"request": "run redis without blocking my terminal, call it cache", "command": "docker run", "values": {"IMAGE": "redis", "NAME": "cache"}, "switches": ["detach"]}
+{"request": "Try out the alpine image with sh, I want to type in it, and don't leave a container behind.", "command": "docker run", "values": {"IMAGE": "alpine", "COMMAND": "sh"}, "switches": ["interactive", "rm", "tty"]}
+{"request": "run hello-world once and clean up the container by itself afterwards", "command": "docker run", "values": {"IMAGE": "hello-world"}, "switches": ["rm"]}
+{"request": "give me a bash prompt in a throwaway ubuntu container", "command": "docker run", "values": {"IMAGE": "ubuntu", "COMMAND": "bash"}, "switches": ["interactive", "rm", "tty"]}
+{"request": "start redis:7 so that it comes back on its own unless i stop it, unless-stopped, in the background", "command": "docker run", "values": {"IMAGE": "redis:7", "RESTART": "unless-stopped"}, "switches": ["detach"]}
+{"request": "which containers do i have, also the ones that aren't running anymore?", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "list every container, even the exited ones", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "is anything running in docker at the moment?", "command": "docker ps", "values": {}, "switches": []}
+{"request": "only the ids of the containers that are up", "command": "docker ps", "values": {}, "switches": ["quiet"]}
+{"request": "which container did i create last", "command": "docker ps", "values": {}, "switches": ["latest"]}
+{"request": "how much disk does each running container take up, list them", "command": "docker ps", "values": {}, "switches": ["size"]}
+{"request": "keep showing me what the container web logs", "command": "docker logs", "values": {"CONTAINER": "web"}, "switches": ["follow"]}
+{"request": "the last 200 lines the container api wrote", "command": "docker logs", "values": {"CONTAINER": "api", "TAIL": "200"}, "switches": []}
+{"request": "when exactly did things happen in the container worker? its logs with the time in front of each line", "command": "docker logs", "values": {"CONTAINER": "worker"}, "switches": ["timestamps"]}
+{"request": "what did the container db log in the last 15 minutes", "command": "docker logs", "values": {"CONTAINER": "db", "SINCE": "15m"}, "switches": []}
+{"request": "i want to work in a bash prompt inside the container web", "command": "docker exec", "values": {"CONTAINER": "web", "COMMAND": "bash"}, "switches": ["interactive", "tty"]}
+{"request": "open sh in the running container cache so i can type commands", "command": "docker exec", "values": {"CONTAINER": "cache", "COMMAND": "sh"}, "switches": ["interactive", "tty"]}
+{"request": "build an image from this folder . called shop:2 and don't reuse any old layers", "command": "docker build", "values": {"PATH_VALUE": ".", "TAG": "shop:2"}, "switches": ["no-cache"]}
+{"request": "build . completely from scratch, the layers from last time are stale", "command": "docker build", "values": {"PATH_VALUE": "."}, "switches": ["no-cache"]}
+{"request": "Build the image in ./api, and look for a newer version of its base image first.", "command": "docker build", "values": {"PATH_VALUE": "./api"}, "switches": ["pull"]}
+{"request": "remove the container old even though it's still up", "command": "docker rm", "values": {"CONTAINER": "old"}, "switches": ["force"]}
+{"request": "container stuck won't stop, delete it anyway while it's running", "command": "docker rm", "values": {"CONTAINER": "stuck"}, "switches": ["force"]}
+{"request": "delete every image no container uses, not only the untagged ones", "command": "docker image prune", "values": {}, "switches": ["all"]}
+{"request": "clean up unused docker stuff and don't ask me to confirm", "command": "docker system prune", "values": {}, "switches": ["force"]}
+{"request": "clean up what docker doesn't need, and unused images go too even if they have a tag", "command": "docker system prune", "values": {}, "switches": ["all"]}
+{"request": "throw away every docker volume nobody uses, the ones with a name too, no questions", "command": "docker volume prune", "values": {}, "switches": ["all", "force"]}
+{"request": "memory and cpu of the containers, one snapshot is enough, don't keep refreshing", "command": "docker stats", "values": {}, "switches": ["no-stream"]}
+{"request": "bring up the services in the compose file and give me my terminal back", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "start the compose project with freshly built images", "command": "docker compose up", "values": {}, "switches": ["build"]}
+{"request": "rebuild the images, then bring the compose services up in the background", "command": "docker compose up", "values": {}, "switches": ["build", "detach"]}
+{"request": "only start api from the compose file, not the things it depends on", "command": "docker compose up", "values": {"SERVICE": "api"}, "switches": ["no-deps"]}
+{"request": "recreate all compose containers even though nothing changed", "command": "docker compose up", "values": {}, "switches": ["force-recreate"]}
+{"request": "bring the compose services up and come back only when they're healthy", "command": "docker compose up", "values": {}, "switches": ["wait"]}
+{"request": "i renamed a service in the compose file, bring it up and get rid of the containers of the old one", "command": "docker compose up", "values": {}, "switches": ["remove-orphans"]}
+{"request": "take the compose project down and delete the data it has stored as well", "command": "docker compose down", "values": {}, "switches": ["volumes"]}
+{"request": "tear down the compose stack", "command": "docker compose down", "values": {}, "switches": []}
+{"request": "watch what the compose service web prints as it happens", "command": "docker compose logs", "values": {"SERVICE": "web"}, "switches": ["follow"]}
+{"request": "show the containers of the compose project, the ones that have stopped too", "command": "docker compose ps", "values": {}, "switches": ["all"]}
+{"request": "build the compose images without using anything from earlier builds", "command": "docker compose build", "values": {}, "switches": ["no-cache"]}
+{"request": "run npm test in the compose service app and delete that container when it's done", "command": "docker compose run", "values": {"SERVICE": "app", "COMMAND": "npm", "ARG": "test"}, "switches": ["rm"]}
+{"request": "copy /etc/hosts out of the container web to ./hosts, web:/etc/hosts", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "web:/etc/hosts", "DEST_PATH": "./hosts"}, "switches": []}
+{"request": "start the container job1 and show me its output", "command": "docker start", "values": {"CONTAINER": "job1"}, "switches": ["attach"]}
+{"request": "docker, run httpd on 9000:80 and let it live in the background", "command": "docker run", "values": {"IMAGE": "httpd", "PUBLISH": "9000:80"}, "switches": ["detach"]}
+{"request": "docker logs of proxy, the last 50 and then whatever comes next", "command": "docker logs", "values": {"CONTAINER": "proxy", "TAIL": "50"}, "switches": ["follow"]}
+{"request": "Which containers are running on this machine?", "command": "docker ps", "values": {}, "switches": []}
+{"request": "Run the image nginx:1.27 in the background and publish it as 8080:80.", "command": "docker run", "values": {"IMAGE": "nginx:1.27", "PUBLISH": "8080:80"}, "switches": ["detach"]}
+{"request": "Start a container from postgres:16 named shopdb with POSTGRES_DB=shop in its environment.", "command": "docker run", "values": {"IMAGE": "postgres:16", "ENV_VALUE": "POSTGRES_DB=shop", "NAME": "shopdb"}, "switches": []}
+{"request": "Get me into the shopdb container with bash.", "command": "docker exec", "values": {"CONTAINER": "shopdb", "COMMAND": "bash"}, "switches": ["interactive", "tty"]}
+{"request": "What is the shopdb container printing?", "command": "docker logs", "values": {"CONTAINER": "shopdb"}, "switches": []}
+{"request": "Build an image from the current folder . and tag it as tracker:3.", "command": "docker build", "values": {"PATH_VALUE": ".", "TAG": "tracker:3"}, "switches": []}
+{"request": "Please build ./web with the Dockerfile ./web/Dockerfile.prod.", "command": "docker build", "values": {"PATH_VALUE": "./web", "FILE": "./web/Dockerfile.prod"}, "switches": []}
+{"request": "Run alpine with my folder ./data mounted at /data, ./data:/data, and throw the container away at the end.", "command": "docker run", "values": {"IMAGE": "alpine", "VOLUME": "./data:/data"}, "switches": ["rm"]}
+{"request": "How much CPU and memory does the cache container use?", "command": "docker stats", "values": {"CONTAINER": "cache"}, "switches": []}
+{"request": "Copy /etc/nginx/nginx.conf out of the container proxy to ./nginx.conf.", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "proxy:/etc/nginx/nginx.conf", "DEST_PATH": "./nginx.conf"}, "switches": []}
+{"request": "Which networks does Docker have?", "command": "docker network ls", "values": {}, "switches": []}
+{"request": "Make a Docker volume with the name uploads.", "command": "docker volume create", "values": {"VOLUME": "uploads"}, "switches": []}
+{"request": "How much disk space do images, containers and volumes take in Docker?", "command": "docker system df", "values": {}, "switches": []}
+{"request": "Bring up the services from compose.dev.yaml.", "command": "docker compose up", "values": {"FILE": "compose.dev.yaml"}, "switches": []}
+{"request": "Restart the worker service of the compose project.", "command": "docker compose restart", "values": {"SERVICE": "worker"}, "switches": []}
+{"request": "Limit the container miner to 512m of memory from now on.", "command": "docker update", "values": {"CONTAINER": "miner", "MEMORY": "512m"}, "switches": []}
+{"request": "Which port on my machine leads to port 80 of the container front?", "command": "docker port", "values": {"CONTAINER": "front", "PRIVATE_PORT_PROTO": "80"}, "switches": []}
+{"request": "Search Docker Hub for images called mosquitto.", "command": "docker search", "values": {"TERM_VALUE": "mosquitto"}, "switches": []}
+{"request": "Save the image tracker:3 into tracker.tar.", "command": "docker save", "values": {"IMAGE": "tracker:3", "OUTPUT": "tracker.tar"}, "switches": []}
+{"request": "Get the image redis:7.4 from the registry.", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "redis:7.4"}, "switches": []}
+{"request": "Show the images on this computer.", "command": "docker images", "values": {}, "switches": []}
+{"request": "Show the layers that redis:7.4 was built from.", "command": "docker history", "values": {"IMAGE": "redis:7.4"}, "switches": []}
+{"request": "Read all the metadata of redis:7.4 as JSON.", "command": "docker inspect", "values": {"NAME_ID": "redis:7.4"}, "switches": []}
+{"request": "Remove the image redis:7.4.", "command": "docker rmi", "values": {"IMAGE": "redis:7.4"}, "switches": []}
+{"request": "Stop the radio container.", "command": "docker stop", "values": {"CONTAINER": "radio"}, "switches": []}
+{"request": "Start the radio container again, it already exists.", "command": "docker start", "values": {"CONTAINER": "radio"}, "switches": []}
+{"request": "Make a new container called radio from the image icecast.", "command": "docker run", "values": {"IMAGE": "icecast", "NAME": "radio"}, "switches": []}
+{"request": "Delete the radio container.", "command": "docker rm", "values": {"CONTAINER": "radio"}, "switches": []}
+{"request": "Freeze the radio container for a moment, its processes should just pause.", "command": "docker pause", "values": {"CONTAINER": "radio"}, "switches": []}
+{"request": "Let the frozen radio container continue.", "command": "docker unpause", "values": {"CONTAINER": "radio"}, "switches": []}
+{"request": "Which processes run inside the queue container?", "command": "docker top", "values": {"CONTAINER": "queue"}, "switches": []}
+{"request": "What files did the queue container change since it was made?", "command": "docker diff", "values": {"CONTAINER": "queue"}, "switches": []}
+{"request": "Show the full configuration of the queue container.", "command": "docker inspect", "values": {"NAME_ID": "queue"}, "switches": []}
+{"request": "Tell me the exit code of the queue container once it stops.", "command": "docker wait", "values": {"CONTAINER": "queue"}, "switches": []}
+{"request": "Check my compose file and print what it works out to.", "command": "docker compose config", "values": {}, "switches": []}
+{"request": "List the containers of this compose project.", "command": "docker compose ps", "values": {}, "switches": []}
+{"request": "Read the output of the compose service mail.", "command": "docker compose logs", "values": {"SERVICE": "mail"}, "switches": []}
+{"request": "Fetch the images the compose file needs, start nothing.", "command": "docker compose pull", "values": {}, "switches": []}
+{"request": "Build the images of the compose project, start nothing.", "command": "docker compose build", "values": {}, "switches": []}
+{"request": "Which compose projects are running on this machine?", "command": "docker compose ls", "values": {}, "switches": []}
+{"request": "Stop the compose services but keep their containers.", "command": "docker compose stop", "values": {}, "switches": []}
+{"request": "Stop the compose project and remove its containers and networks.", "command": "docker compose down", "values": {}, "switches": []}
+{"request": "Start the compose services that were stopped before.", "command": "docker compose start", "values": {}, "switches": []}
+{"request": "I need the containers of the compose file made, but none of them running yet.", "command": "docker compose create", "values": {}, "switches": []}
+{"request": "Run the command migrate in a fresh container of the compose service api.", "command": "docker compose run", "values": {"SERVICE": "api", "COMMAND": "migrate"}, "switches": []}
+{"request": "Run the command migrate in the api container that compose already has running.", "command": "docker compose exec", "values": {"SERVICE": "api", "COMMAND": "migrate"}, "switches": []}
+{"request": "Show the containers that are up and also the ones that have exited.", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "Show only the IDs of the containers.", "command": "docker ps", "values": {}, "switches": ["quiet"]}
+{"request": "Show the 3 containers I created last, 3.", "command": "docker ps", "values": {"LAST": "3"}, "switches": []}
+{"request": "Show the containers with the filter status=exited.", "command": "docker ps", "values": {"FILTER": "status=exited"}, "switches": []}
+{"request": "Remove the container relic.", "command": "docker rm", "values": {"CONTAINER": "relic"}, "switches": []}
+{"request": "Remove the container relic with its anonymous volumes.", "command": "docker rm", "values": {"CONTAINER": "relic"}, "switches": ["volumes"]}
+{"request": "Remove the container relic although it's running, force it.", "command": "docker rm", "values": {"CONTAINER": "relic"}, "switches": ["force"]}
+{"request": "Take the compose project down and delete its volumes.", "command": "docker compose down", "values": {}, "switches": ["volumes"]}
+{"request": "Take the compose project down, containers of services that are no longer in the file as well.", "command": "docker compose down", "values": {}, "switches": ["remove-orphans"]}
+{"request": "Take the compose project down and remove all its images, RMI all.", "command": "docker compose down", "values": {"RMI": "all"}, "switches": []}
+{"request": "Clean up the dangling images in Docker.", "command": "docker image prune", "values": {}, "switches": []}
+{"request": "Clean up every Docker image that no container uses.", "command": "docker image prune", "values": {}, "switches": ["all"]}
+{"request": "Clean up the stopped containers in Docker without asking me.", "command": "docker container prune", "values": {}, "switches": ["force"]}
+{"request": "Clean up all unused Docker data, the anonymous volumes too.", "command": "docker system prune", "values": {}, "switches": ["volumes"]}
+{"request": "Build ./site as site:dev without the layer cache.", "command": "docker build", "values": {"PATH_VALUE": "./site", "TAG": "site:dev"}, "switches": ["no-cache"]}
+{"request": "Build ./site as site:dev and get a newer base image first if there is one.", "command": "docker build", "values": {"PATH_VALUE": "./site", "TAG": "site:dev"}, "switches": ["pull"]}
+{"request": "Build ./site as site:dev, only up to the stage assets.", "command": "docker build", "values": {"PATH_VALUE": "./site", "TAG": "site:dev", "TARGET": "assets"}, "switches": []}
+{"request": "Build ./site as site:dev and print just the ID of the image.", "command": "docker build", "values": {"PATH_VALUE": "./site", "TAG": "site:dev"}, "switches": ["quiet"]}
+{"request": "What would happen on compose up? Simulate it, a dry run.", "command": "docker compose up", "values": {}, "switches": ["dry-run"]}
+{"request": "Bring all compose services up and give me my prompt back.", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "Would docker compose down remove the right things? Do a dry run.", "command": "docker compose down", "values": {}, "switches": ["dry-run"]}
+{"request": "Is my compose file valid? Print nothing if it is.", "command": "docker compose config", "values": {}, "switches": ["quiet"]}
+{"request": "Copy ./init.sql into the container shopdb at /tmp/init.sql.", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "./init.sql", "DEST_PATH": "shopdb:/tmp/init.sql"}, "switches": []}
+{"request": "Get /tmp/dump.sql from the container shopdb and put it at ./dump.sql.", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "shopdb:/tmp/dump.sql", "DEST_PATH": "./dump.sql"}, "switches": []}
+{"request": "Attach the container kiosk to the network lobby.", "command": "docker network connect", "values": {"NETWORK": "lobby", "CONTAINER": "kiosk"}, "switches": []}
+{"request": "Take the container kiosk off the network lobby.", "command": "docker network disconnect", "values": {"NETWORK": "lobby", "CONTAINER": "kiosk"}, "switches": []}
+{"request": "Start the image kiosk on the network lobby.", "command": "docker run", "values": {"IMAGE": "kiosk", "NETWORK": "lobby"}, "switches": []}
+{"request": "The container web1 should be called web-old from now on.", "command": "docker rename", "values": {"CONTAINER": "web1", "NEW_NAME": "web-old"}, "switches": []}
+{"request": "Give the image web:latest the second tag web:stable.", "command": "docker tag", "values": {"SOURCE_IMAGE_TAG": "web:latest", "TARGET_IMAGE_TAG": "web:stable"}, "switches": []}
+{"request": "Let web-old be named web1 again, it's a container.", "command": "docker rename", "values": {"CONTAINER": "web-old", "NEW_NAME": "web1"}, "switches": []}
+{"request": "Upload registry.example.com/web:stable to its registry.", "command": "docker push", "values": {"NAME_TAG": "registry.example.com/web:stable"}, "switches": []}
+{"request": "Download registry.example.com/web:stable from its registry.", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "registry.example.com/web:stable"}, "switches": []}
+{"request": "Load the image out of the archive tracker.tar.", "command": "docker load", "values": {"INPUT": "tracker.tar"}, "switches": []}
+{"request": "Turn the changed container lab into the image lab:v2.", "command": "docker commit", "values": {"CONTAINER": "lab", "REPOSITORY_TAG": "lab:v2"}, "switches": []}
+{"request": "Build ./shop as shop:9 and run it on port 80.", "command": null, "values": {}, "switches": []}
+{"request": "Build ./shop as shop:9 and push it to the registry right from the build.", "command": "docker build", "values": {"PATH_VALUE": "./shop", "TAG": "shop:9"}, "switches": ["push"]}
+{"request": "Stop the container radio and remove its image.", "command": null, "values": {}, "switches": []}
+{"request": "Stop the container radio and give it 30 seconds to finish.", "command": "docker stop", "values": {"CONTAINER": "radio", "TIMEOUT": "30"}, "switches": []}
+{"request": "Pull the newest compose images, then restart the services with them.", "command": null, "values": {}, "switches": []}
+{"request": "Bring the compose services up again and always pull their images, PULL always.", "command": "docker compose up", "values": {"PULL": "always"}, "switches": []}
+{"request": "Tidy my containers up a bit.", "command": null, "values": {}, "switches": []}
+{"request": "Move the Docker volume uploads to the server backup2.", "command": null, "values": {}, "switches": []}
+{"request": "Why does my container keep dying?", "command": null, "values": {}, "switches": []}
+{"request": "Restart the stop container, that is its name.", "command": "docker restart", "values": {"CONTAINER": "stop"}, "switches": []}
+{"request": "Show the last 40 lines of the run container.", "command": "docker logs", "values": {"CONTAINER": "run", "TAIL": "40"}, "switches": []}
+{"request": "Look at the details of the bridge network.", "command": "docker network inspect", "values": {"NETWORK": "bridge"}, "switches": []}
+{"request": "Delete the images volume from Docker.", "command": "docker volume rm", "values": {"VOLUME": "images"}, "switches": []}
+{"request": "Read what the postfix container writes, Docker logs.", "command": "docker logs", "values": {"CONTAINER": "postfix"}, "switches": []}
+{"request": "Read the setup of the postfix container, all its settings, Docker inspect.", "command": "docker inspect", "values": {"NAME_ID": "postfix"}, "switches": []}
+{"request": "Get into the postfix container with a bash shell, Docker.", "command": "docker exec", "values": {"CONTAINER": "postfix", "COMMAND": "bash"}, "switches": ["interactive", "tty"]}
+{"request": "Pause the postfix container, freeze its processes, Docker.", "command": "docker pause", "values": {"CONTAINER": "postfix"}, "switches": []}
+{"request": "Unfreeze the postfix container, Docker unpause.", "command": "docker unpause", "values": {"CONTAINER": "postfix"}, "switches": []}
+{"request": "Get the postfix container off my machine, it's stopped already, Docker.", "command": "docker rm", "values": {"CONTAINER": "postfix"}, "switches": []}
+{"request": "Fetch the logs service's output in Docker Compose, 20 lines from the end, logs is its name.", "command": "docker compose logs", "values": {"SERVICE": "logs", "TAIL": "20"}, "switches": []}
+{"request": "Fetch the logs service's output in Docker Compose and follow it.", "command": "docker compose logs", "values": {"SERVICE": "logs"}, "switches": ["follow"]}

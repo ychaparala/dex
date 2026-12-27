@@ -142,6 +142,12 @@ def test_reads_a_manual_page_with_types_in_brackets() -> None:
     assert nl2sh.about(nl2sh.usual_layout(AWS, "aws s3 copy")) == "Copies a file, one of these"
 
 
+def test_a_long_list_of_names_is_read_in_a_moment() -> None:
+    # Tried in every way, 60 names would take longer than anyone can wait.
+    text = GCLOUD.replace("     --old\n", f"     -0, {'A, ' * 60}a b\n\n     --old\n")
+    assert page(text, "box jobs run") == page(GCLOUD, "box jobs run")
+
+
 def test_reads_columns_of_options_and_descriptions() -> None:
     usage, flags, _ = page(JOPT, "box.sh")
     assert usage == ["box.sh [options]"]
@@ -362,3 +368,42 @@ def test_manual_flags_resist_redos(repeated: str) -> None:
     assert "Options:" not in nl2sh.usual_layout(text, "box")
     text = "NAME\n    box - a box\n\nFLAGS\n     --a=A, B, -c [D, ...]; default=1\n        Text.\n"
     assert "--a=A, B, -c [D, ...]  Text. (default 1)" in nl2sh.usual_layout(text, "box")
+
+
+GSUTIL = """NAME
+  box cp - Copy files
+
+SYNOPSIS
+  box cp [-n] src dst
+
+DESCRIPTION
+  Copies.
+
+OPTIONS
+  -n    Keep what is there
+"""
+
+BOOST = """Main options:
+  -q [ --query ] arg (=1)  What to run
+  --port arg               The port
+  --echo                   Print it
+"""
+
+FLINK = """  Syntax: run [OPTIONS] <jar>
+  "run" action options:
+     -c,--class <name>   The class
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "path", "flags"),
+    [
+        (GSUTIL, "box cp", [(["-n"], None)]),
+        (BOOST, "box", [(["-q", "--query"], "VALUE"), (["--port"], "VALUE"), (["--echo"], None)]),
+        (FLINK, "box run", [(["-c", "--class"], "<name>")]),
+        ("Flags:\n  -r, --raw[=true|false]   No quotes\n", "box", [(["-r", "--raw"], None)]),
+    ],
+)
+def test_reads_a_two_column_manual_boost_and_commons_cli(text: str, path: str, flags: Any) -> None:
+    page = onboard.read_page(nl2sh.usual_layout(text, path))
+    assert [(f["names"], f["value"]) for f in page["flags"]] == flags

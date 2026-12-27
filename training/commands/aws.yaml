@@ -8,9 +8,14 @@ only:
    aws ec2 describe-subnets, aws ec2 describe-vpcs, aws ec2 start-instances, aws ec2 stop-instances,
    aws ec2 reboot-instances, aws ec2 terminate-instances, aws iam get-policy, aws iam get-role, aws iam get-user,
    aws iam list-attached-role-policies, aws iam list-policies, aws iam list-roles, aws iam list-users]
-options: # both can be given several times
+options:
+  # Both can be given several times, and the last one that matches a file decides. So "only the *.gz files" is
+  # EXCLUDE='*' and then INCLUDE. An EXCLUDE that takes some of the included files out again can't be written.
   INCLUDE: {repeats: true}
-  EXCLUDE: {repeats: true}
+  EXCLUDE: {repeats: true, before: INCLUDE}
+  # its help lists only runtimes of its own time, and a new one is as good
+  RUNTIME: {type: text}
+  COMPATIBLE_RUNTIME: {type: text}
 commands: # its completion data calls every argument optional
   aws s3 cp: &copy
     options: {PATHS: {needed: true, help: "The source and then the destination, a local path or s3://bucket/key"}}

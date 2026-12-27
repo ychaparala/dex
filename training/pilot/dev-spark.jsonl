@@ -1,0 +1,24 @@
+{"request": "submit app.py with spark on yarn, 5 executors with 4 cores and 8g each", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "EXECUTOR_MEMORY": "8g", "EXECUTOR_CORES": "4", "NUM_EXECUTORS": "5"}, "switches": []}
+{"request": "spark-submit app.py to k8s://https://k8s.example.com:6443 in cluster mode", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "k8s://https://k8s.example.com:6443", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "run app.py on spark with 4g executor memory", "command": "spark-submit", "values": {"APPLICATION": "app.py", "EXECUTOR_MEMORY": "4g"}, "switches": []}
+{"request": "spark-submit s3a://code/etl.py on yarn", "command": "spark-submit", "values": {"APPLICATION": "s3a://code/etl.py", "MASTER": "yarn"}, "switches": []}
+{"request": "stop the spark driver driver-20260202-0007 at spark://m1:6066", "command": "spark-submit", "values": {"MASTER": "spark://m1:6066", "KILL": "driver-20260202-0007"}, "switches": []}
+{"request": "run bronze.py on spark with spark.ui.port=4050", "command": "spark-submit", "values": {"APPLICATION": "bronze.py", "CONF": "spark.ui.port=4050"}, "switches": []}
+{"request": "spark run the sql \"select 1\"", "command": null, "values": {}, "switches": []}
+{"request": "run app.py on spark with the jar postgresql.jar", "command": "spark-submit", "values": {"APPLICATION": "app.py", "JARS": "postgresql.jar"}, "switches": []}
+{"request": "run main.py on spark with python files utils.py,models.py", "command": "spark-submit", "values": {"APPLICATION": "main.py", "PY_FILES": "utils.py,models.py"}, "switches": []}
+{"request": "spark-submit etl.py with spark.yarn.maxAppAttempts=1 on yarn", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "CONF": "spark.yarn.maxAppAttempts=1"}, "switches": []}
+{"request": "submit features.py with spark with 12g executor memory on spark://master:7077", "command": "spark-submit", "values": {"APPLICATION": "features.py", "MASTER": "spark://master:7077", "EXECUTOR_MEMORY": "12g"}, "switches": []}
+{"request": "submit etl.py with spark to yarn in cluster mode", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "spark-submit app.py", "command": "spark-submit", "values": {"APPLICATION": "app.py"}, "switches": []}
+{"request": "spark-submit users.py with spark.sql.autoBroadcastJoinThreshold=-1", "command": "spark-submit", "values": {"APPLICATION": "users.py", "CONF": "spark.sql.autoBroadcastJoinThreshold=-1"}, "switches": []}
+{"request": "Run rank.py on Spark with 4 cores per executor.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "EXECUTOR_CORES": "4"}, "switches": []}
+{"request": "Run rank.py on Spark with 4 executors.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "NUM_EXECUTORS": "4"}, "switches": []}
+{"request": "How is the submission driver-77 doing on spark://m2:7077, what's its status?", "command": "spark-submit", "values": {"MASTER": "spark://m2:7077", "STATUS": "driver-77"}, "switches": []}
+{"request": "Kill the submission driver-77 on spark://m2:7077, Spark.", "command": "spark-submit", "values": {"MASTER": "spark://m2:7077", "KILL": "driver-77"}, "switches": []}
+{"request": "Submit rank.py to YARN with Spark, driver in the cluster.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "Run rank.py on Spark and email me the log.", "command": null, "values": {}, "switches": []}
+{"request": "Give rank.py the arguments 5 and top.csv, Spark.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "APPLICATION_ARGUMENT": ["5", "top.csv"]}, "switches": []}
+{"request": "Start com.acme.Rank from rank.jar on Spark, that's the class.", "command": "spark-submit", "values": {"APPLICATION": "rank.jar", "CLASS": "com.acme.Rank"}, "switches": []}
+{"request": "Tell Spark to use spark.sql.ansi.enabled=true for rank.py.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "CONF": "spark.sql.ansi.enabled=true"}, "switches": []}
+{"request": "Tell Spark to call the application of rank.py ranking.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "NAME": "ranking"}, "switches": []}

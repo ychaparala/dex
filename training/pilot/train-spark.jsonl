@@ -1,0 +1,216 @@
+{"request": "submit silver.py with spark in client mode on spark://master:7077", "command": "spark-submit", "values": {"APPLICATION": "silver.py", "MASTER": "spark://master:7077", "DEPLOY_MODE": "client"}, "switches": []}
+{"request": "run etl.jar on spark class com.acme.Etl with argument 2026-01-31", "command": "spark-submit", "values": {"APPLICATION": "etl.jar", "APPLICATION_ARGUMENT": "2026-01-31", "CLASS": "com.acme.Etl"}, "switches": []}
+{"request": "spark make it faster", "command": null, "values": {}, "switches": []}
+{"request": "spark-submit app.py on yarn in queue etl", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "QUEUE": "etl"}, "switches": []}
+{"request": "spark-submit app.py with files a.conf,b.conf", "command": "spark-submit", "values": {"APPLICATION": "app.py", "FILES": "a.conf,b.conf"}, "switches": []}
+{"request": "spark start a standalone cluster with 3 workers", "command": null, "values": {}, "switches": []}
+{"request": "spark run stream.py with packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0,org.postgresql:postgresql:42.7.3", "command": "spark-submit", "values": {"APPLICATION": "stream.py", "PACKAGES": "org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0,org.postgresql:postgresql:42.7.3"}, "switches": []}
+{"request": "execute the spark application target/scala-2.13/reports.jar, main class acme.Reports", "command": "spark-submit", "values": {"APPLICATION": "target/scala-2.13/reports.jar", "CLASS": "acme.Reports"}, "switches": []}
+{"request": "run users.py --env prod on spark", "command": "spark-submit", "values": {"APPLICATION": "users.py", "APPLICATION_ARGUMENT": ["--env", "prod"]}, "switches": []}
+{"request": "submit app.jar to spark://master:7077 in cluster mode, class com.acme.App, and restart the driver if it fails", "command": "spark-submit", "values": {"APPLICATION": "app.jar", "MASTER": "spark://master:7077", "DEPLOY_MODE": "cluster", "CLASS": "com.acme.App"}, "switches": ["supervise"]}
+{"request": "run users.py on local spark with 2 threads, local[2]", "command": "spark-submit", "values": {"APPLICATION": "users.py", "MASTER": "local[2]"}, "switches": []}
+{"request": "spark-submit features.py with spark.sql.session.timeZone=UTC", "command": "spark-submit", "values": {"APPLICATION": "features.py", "CONF": "spark.sql.session.timeZone=UTC"}, "switches": []}
+{"request": "run silver.py on spark, py files silver_lib.egg", "command": "spark-submit", "values": {"APPLICATION": "silver.py", "PY_FILES": "silver_lib.egg"}, "switches": []}
+{"request": "run app.py on spark with driver java options -Dlog.level=DEBUG", "command": "spark-submit", "values": {"APPLICATION": "app.py", "DRIVER_JAVA_OPTIONS": "-Dlog.level=DEBUG"}, "switches": []}
+{"request": "spark-submit --class org.apache.spark.examples.SparkPi examples.jar 100", "command": "spark-submit", "values": {"APPLICATION": "examples.jar", "APPLICATION_ARGUMENT": "100", "CLASS": "org.apache.spark.examples.SparkPi"}, "switches": []}
+{"request": "submit app.py with spark to spark://master:7077", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "spark://master:7077"}, "switches": []}
+{"request": "run events.py on spark setting spark.default.parallelism=64, 32 cores in total", "command": "spark-submit", "values": {"APPLICATION": "events.py", "CONF": "spark.default.parallelism=64", "TOTAL_EXECUTOR_CORES": "32"}, "switches": []}
+{"request": "spark-submit app.py on yarn with 10 executors", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "NUM_EXECUTORS": "10"}, "switches": []}
+{"request": "spark-submit app.py with driver class path lib/ojdbc.jar", "command": "spark-submit", "values": {"APPLICATION": "app.py", "DRIVER_CLASS_PATH": "lib/ojdbc.jar"}, "switches": []}
+{"request": "submit sessions.py with spark on yarn in cluster mode with py files common.zip and 6 executors", "command": "spark-submit", "values": {"APPLICATION": "sessions.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "PY_FILES": "common.zip", "NUM_EXECUTORS": "6"}, "switches": []}
+{"request": "run app.py on spark with the settings in prod.conf", "command": "spark-submit", "values": {"APPLICATION": "app.py", "PROPERTIES_FILE": "prod.conf"}, "switches": []}
+{"request": "spark-submit agg.py on yarn, 50 executors, 2 cores", "command": "spark-submit", "values": {"APPLICATION": "agg.py", "MASTER": "yarn", "EXECUTOR_CORES": "2", "NUM_EXECUTORS": "50"}, "switches": []}
+{"request": "spark kill driver-42 at spark://master:6066", "command": "spark-submit", "values": {"MASTER": "spark://master:6066", "KILL": "driver-42"}, "switches": []}
+{"request": "run rank.py on spark turning speculation on with spark.speculation=true", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "CONF": "spark.speculation=true"}, "switches": []}
+{"request": "run load.py on spark passing it 2026-03-01", "command": "spark-submit", "values": {"APPLICATION": "load.py", "APPLICATION_ARGUMENT": "2026-03-01"}, "switches": []}
+{"request": "spark run kafka_in.py with package org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0 on yarn", "command": "spark-submit", "values": {"APPLICATION": "kafka_in.py", "MASTER": "yarn", "PACKAGES": "org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0"}, "switches": []}
+{"request": "run etl.py on spark, not locally but on yarn", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn"}, "switches": []}
+{"request": "spark submit good.py on yarn", "command": "spark-submit", "values": {"APPLICATION": "good.py", "MASTER": "yarn"}, "switches": []}
+{"request": "spark kill the driver submission on spark://master:6066", "command": "spark-submit", "values": {"MASTER": "spark://master:6066", "KILL": "<kill>"}, "switches": []}
+{"request": "run events.py on spark with args --source clicks --limit 100", "command": "spark-submit", "values": {"APPLICATION": "events.py", "APPLICATION_ARGUMENT": ["--source", "clicks", "--limit", "100"]}, "switches": []}
+{"request": "spark submit version", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "run app.py on spark with repository https://repo.example.com/maven and package com.acme:udfs:1.2", "command": "spark-submit", "values": {"APPLICATION": "app.py", "PACKAGES": "com.acme:udfs:1.2", "REPOSITORIES": "https://repo.example.com/maven"}, "switches": []}
+{"request": "run app.py on spark, driver memory 2g and executor memory 6g", "command": "spark-submit", "values": {"APPLICATION": "app.py", "DRIVER_MEMORY": "2g", "EXECUTOR_MEMORY": "6g"}, "switches": []}
+{"request": "run gs://code/gold.py on spark with master yarn", "command": "spark-submit", "values": {"APPLICATION": "gs://code/gold.py", "MASTER": "yarn"}, "switches": []}
+{"request": "run app.jar with spark, main class com.acme.Run", "command": "spark-submit", "values": {"APPLICATION": "app.jar", "CLASS": "com.acme.Run"}, "switches": []}
+{"request": "run app.py on spark with spark.sql.shuffle.partitions=200", "command": "spark-submit", "values": {"APPLICATION": "app.py", "CONF": "spark.sql.shuffle.partitions=200"}, "switches": []}
+{"request": "submit a spark app", "command": "spark-submit", "values": {"APPLICATION": "<application>"}, "switches": []}
+{"request": "spark-submit rank.py and load the spark defaults too, properties file rank.conf", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "PROPERTIES_FILE": "rank.conf"}, "switches": ["load-spark-defaults"]}
+{"request": "run the spark job in jobs/daily.py", "command": "spark-submit", "values": {"APPLICATION": "jobs/daily.py"}, "switches": []}
+{"request": "run wordcount.py on spark with arguments in.txt and out.txt", "command": "spark-submit", "values": {"APPLICATION": "wordcount.py", "APPLICATION_ARGUMENT": ["in.txt", "out.txt"]}, "switches": []}
+{"request": "run app.py on spark with 2 driver cores, cluster mode on yarn", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "DRIVER_CORES": "2"}, "switches": []}
+{"request": "spark submit ingest.py with package io.delta:delta-spark_2.13:4.0.0", "command": "spark-submit", "values": {"APPLICATION": "ingest.py", "PACKAGES": "io.delta:delta-spark_2.13:4.0.0"}, "switches": []}
+{"request": "submit users.py to the yarn cluster with spark", "command": "spark-submit", "values": {"APPLICATION": "users.py", "MASTER": "yarn"}, "switches": []}
+{"request": "spark submit load.py --date 2026-03-01", "command": "spark-submit", "values": {"APPLICATION": "load.py", "APPLICATION_ARGUMENT": ["--date", "2026-03-01"]}, "switches": []}
+{"request": "run libs/users.jar on spark, class shop.Users, argument full", "command": "spark-submit", "values": {"APPLICATION": "libs/users.jar", "APPLICATION_ARGUMENT": "full", "CLASS": "shop.Users"}, "switches": []}
+{"request": "run agg.py on spark with driver memory 1g", "command": "spark-submit", "values": {"APPLICATION": "agg.py", "DRIVER_MEMORY": "1g"}, "switches": []}
+{"request": "run crawl.py on spark with 2 cores per executor and 4 executors, yarn", "command": "spark-submit", "values": {"APPLICATION": "crawl.py", "MASTER": "yarn", "EXECUTOR_CORES": "2", "NUM_EXECUTORS": "4"}, "switches": []}
+{"request": "spark-submit bronze.py with 1g driver memory and 2g executor memory on local[4]", "command": "spark-submit", "values": {"APPLICATION": "bronze.py", "MASTER": "local[4]", "DRIVER_MEMORY": "1g", "EXECUTOR_MEMORY": "2g"}, "switches": []}
+{"request": "run users.py on spark, yarn, cluster mode, queue prod", "command": "spark-submit", "values": {"APPLICATION": "users.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "QUEUE": "prod"}, "switches": []}
+{"request": "run app.py on local spark with 4 cores, local[4]", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "local[4]"}, "switches": []}
+{"request": "submit app.py with spark on yarn with archive env.tar.gz#environment", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "ARCHIVES": "env.tar.gz#environment"}, "switches": []}
+{"request": "run test.py on spark with master local", "command": "spark-submit", "values": {"APPLICATION": "test.py", "MASTER": "local"}, "switches": []}
+{"request": "run app.py on spark as proxy user alice", "command": "spark-submit", "values": {"APPLICATION": "app.py", "PROXY_USER": "alice"}, "switches": []}
+{"request": "run main.py on spark and ship deps.zip as py files", "command": "spark-submit", "values": {"APPLICATION": "main.py", "PY_FILES": "deps.zip"}, "switches": []}
+{"request": "run app.py on spark with 8g driver memory", "command": "spark-submit", "values": {"APPLICATION": "app.py", "DRIVER_MEMORY": "8g"}, "switches": []}
+{"request": "spark-submit events.py with package org.apache.iceberg:iceberg-spark-runtime-4.0_2.13:1.10.0 on local[*]", "command": "spark-submit", "values": {"APPLICATION": "events.py", "MASTER": "local[*]", "PACKAGES": "org.apache.iceberg:iceberg-spark-runtime-4.0_2.13:1.10.0"}, "switches": []}
+{"request": "spark-submit dedupe.py with executor memory 512m on local[1]", "command": "spark-submit", "values": {"APPLICATION": "dedupe.py", "MASTER": "local[1]", "EXECUTOR_MEMORY": "512m"}, "switches": []}
+{"request": "run silver.py on spark with spark.sql.files.maxPartitionBytes=268435456", "command": "spark-submit", "values": {"APPLICATION": "silver.py", "CONF": "spark.sql.files.maxPartitionBytes=268435456"}, "switches": []}
+{"request": "submit app.py with spark on yarn with principal etl@EXAMPLE.COM and keytab etl.keytab", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "PRINCIPAL": "etl@EXAMPLE.COM", "KEYTAB": "etl.keytab"}, "switches": []}
+{"request": "run libs/users.jar on spark with class shop.Users on yarn and 3g executors", "command": "spark-submit", "values": {"APPLICATION": "libs/users.jar", "MASTER": "yarn", "CLASS": "shop.Users", "EXECUTOR_MEMORY": "3g"}, "switches": []}
+{"request": "submit jobs/sessions.py to spark with 2g per executor", "command": "spark-submit", "values": {"APPLICATION": "jobs/sessions.py", "EXECUTOR_MEMORY": "2g"}, "switches": []}
+{"request": "run gold.py on spark with spark.sql.catalog.lake.type=rest and spark.sql.catalog.lake.uri=http://cat.example.com", "command": "spark-submit", "values": {"APPLICATION": "gold.py", "CONF": ["spark.sql.catalog.lake.type=rest", "spark.sql.catalog.lake.uri=http://cat.example.com"]}, "switches": []}
+{"request": "which spark is installed here", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "run nightly.jar on spark", "command": "spark-submit", "values": {"APPLICATION": "nightly.jar"}, "switches": []}
+{"request": "spark submit old.py", "command": "spark-submit", "values": {"APPLICATION": "old.py"}, "switches": []}
+{"request": "run main.py on spark with conf spark.driver.maxResultSize=4g", "command": "spark-submit", "values": {"APPLICATION": "main.py", "CONF": "spark.driver.maxResultSize=4g"}, "switches": []}
+{"request": "run compact.py on spark with spark.executor.memoryOverhead=1g", "command": "spark-submit", "values": {"APPLICATION": "compact.py", "CONF": "spark.executor.memoryOverhead=1g"}, "switches": []}
+{"request": "run etl.py on spark with 10g driver memory, client mode, yarn", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "DEPLOY_MODE": "client", "DRIVER_MEMORY": "10g"}, "switches": []}
+{"request": "is spark driver-20260202-0007 at spark://m1:6066 still running", "command": "spark-submit", "values": {"MASTER": "spark://m1:6066", "STATUS": "driver-20260202-0007"}, "switches": []}
+{"request": "submit app.py with spark on k8s://https://k8s.example.com with spark.kubernetes.container.image=acme/spark:4", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "k8s://https://k8s.example.com", "CONF": "spark.kubernetes.container.image=acme/spark:4"}, "switches": []}
+{"request": "spark submit etl.py to yarn, client mode", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "DEPLOY_MODE": "client"}, "switches": []}
+{"request": "spark-submit version of the build", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "run app.py on spark with package com.acme:lib:2.0 but exclude org.slf4j:slf4j-api", "command": "spark-submit", "values": {"APPLICATION": "app.py", "PACKAGES": "com.acme:lib:2.0", "EXCLUDE_PACKAGES": "org.slf4j:slf4j-api"}, "switches": []}
+{"request": "submit simple.py with spark on the cluster at spark://10.0.0.5:7077", "command": "spark-submit", "values": {"APPLICATION": "simple.py", "MASTER": "spark://10.0.0.5:7077"}, "switches": []}
+{"request": "spark submit etl.py, then load.py when it's finished", "command": null, "values": {}, "switches": []}
+{"request": "spark status of driver-7 on spark://m1:6066", "command": "spark-submit", "values": {"MASTER": "spark://m1:6066", "STATUS": "driver-7"}, "switches": []}
+{"request": "submit ingest.py with spark to yarn, name it ingest, queue default", "command": "spark-submit", "values": {"APPLICATION": "ingest.py", "MASTER": "yarn", "NAME": "ingest", "QUEUE": "default"}, "switches": []}
+{"request": "spark-submit status of driver-20260101-0001 on spark://master:6066", "command": "spark-submit", "values": {"MASTER": "spark://master:6066", "STATUS": "driver-20260101-0001"}, "switches": []}
+{"request": "run etl.py on spark", "command": "spark-submit", "values": {"APPLICATION": "etl.py"}, "switches": []}
+{"request": "spark-submit a script on yarn", "command": "spark-submit", "values": {"APPLICATION": "<application>", "MASTER": "yarn"}, "switches": []}
+{"request": "spark run stats.py on data.parquet with master local[8]", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "APPLICATION_ARGUMENT": "data.parquet", "MASTER": "local[8]"}, "switches": []}
+{"request": "run app.py on spark with log4j.properties shipped along", "command": "spark-submit", "values": {"APPLICATION": "app.py", "FILES": "log4j.properties"}, "switches": []}
+{"request": "spark-submit app.py with jars a.jar,b.jar", "command": "spark-submit", "values": {"APPLICATION": "app.py", "JARS": "a.jar,b.jar"}, "switches": []}
+{"request": "spark-submit --num-executors 4 etl.py", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "NUM_EXECUTORS": "4"}, "switches": []}
+{"request": "run final.py on spark", "command": "spark-submit", "values": {"APPLICATION": "final.py"}, "switches": []}
+{"request": "run my pyspark script clean_orders.py", "command": "spark-submit", "values": {"APPLICATION": "clean_orders.py"}, "switches": []}
+{"request": "spark-submit users.py", "command": "spark-submit", "values": {"APPLICATION": "users.py"}, "switches": []}
+{"request": "run small.py on spark", "command": "spark-submit", "values": {"APPLICATION": "small.py"}, "switches": []}
+{"request": "is driver-42 on spark://master:6066 done yet, spark", "command": "spark-submit", "values": {"MASTER": "spark://master:6066", "STATUS": "driver-42"}, "switches": []}
+{"request": "submit bronze.py with spark using 10 cores in total on spark://master:7077", "command": "spark-submit", "values": {"APPLICATION": "bronze.py", "MASTER": "spark://master:7077", "TOTAL_EXECUTOR_CORES": "10"}, "switches": []}
+{"request": "run bronze.py on spark and print the arguments it understood", "command": "spark-submit", "values": {"APPLICATION": "bronze.py"}, "switches": ["verbose"]}
+{"request": "run backfill.py on spark from 2026-01-01 to 2026-01-31 as its two arguments", "command": "spark-submit", "values": {"APPLICATION": "backfill.py", "APPLICATION_ARGUMENT": ["2026-01-01", "2026-01-31"]}, "switches": []}
+{"request": "submit export.py with spark to yarn, jars mysql.jar, queue reports", "command": "spark-submit", "values": {"APPLICATION": "export.py", "MASTER": "yarn", "JARS": "mysql.jar", "QUEUE": "reports"}, "switches": []}
+{"request": "submit wordcount.py with spark on input.txt", "command": "spark-submit", "values": {"APPLICATION": "wordcount.py", "APPLICATION_ARGUMENT": "input.txt"}, "switches": []}
+{"request": "submit app.py with spark to spark://master:7077 using at most 20 cores in total", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "spark://master:7077", "TOTAL_EXECUTOR_CORES": "20"}, "switches": []}
+{"request": "spark-submit app.py on yarn", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn"}, "switches": []}
+{"request": "spark run com.acme.Etl from etl.jar on yarn", "command": "spark-submit", "values": {"APPLICATION": "etl.jar", "MASTER": "yarn", "CLASS": "com.acme.Etl"}, "switches": []}
+{"request": "run app.py on spark with package org.apache.spark:spark-avro_2.13:4.0.0", "command": "spark-submit", "values": {"APPLICATION": "app.py", "PACKAGES": "org.apache.spark:spark-avro_2.13:4.0.0"}, "switches": []}
+{"request": "run app.py on spark named nightly-load", "command": "spark-submit", "values": {"APPLICATION": "app.py", "NAME": "nightly-load"}, "switches": []}
+{"request": "spark submit etl.jar", "command": "spark-submit", "values": {"APPLICATION": "etl.jar"}, "switches": []}
+{"request": "spark-submit app.py with conf spark.eventLog.enabled=true and spark.sql.adaptive.enabled=false", "command": "spark-submit", "values": {"APPLICATION": "app.py", "CONF": ["spark.eventLog.enabled=true", "spark.sql.adaptive.enabled=false"]}, "switches": []}
+{"request": "run main.py on spark, driver library path /opt/native", "command": "spark-submit", "values": {"APPLICATION": "main.py", "DRIVER_LIBRARY_PATH": "/opt/native"}, "switches": []}
+{"request": "run libs/users.jar on spark class shop.Users with jars dep1.jar,dep2.jar", "command": "spark-submit", "values": {"APPLICATION": "libs/users.jar", "CLASS": "shop.Users", "JARS": "dep1.jar,dep2.jar"}, "switches": []}
+{"request": "run weekly.py on spark with properties file etc/weekly.conf on yarn", "command": "spark-submit", "values": {"APPLICATION": "weekly.py", "MASTER": "yarn", "PROPERTIES_FILE": "etc/weekly.conf"}, "switches": []}
+{"request": "run crawl.py https://example.com on spark", "command": "spark-submit", "values": {"APPLICATION": "crawl.py", "APPLICATION_ARGUMENT": "https://example.com"}, "switches": []}
+{"request": "spark-submit users.py with spark.executor.instances=6 on yarn", "command": "spark-submit", "values": {"APPLICATION": "users.py", "MASTER": "yarn", "CONF": "spark.executor.instances=6"}, "switches": []}
+{"request": "spark run report.py and call the application monthly report", "command": "spark-submit", "values": {"APPLICATION": "report.py", "NAME": "monthly report"}, "switches": []}
+{"request": "run app.py on spark with master local[*]", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "local[*]"}, "switches": []}
+{"request": "spark-submit etl.py every night at 2", "command": null, "values": {}, "switches": []}
+{"request": "spark-submit the jar target/app.jar with class com.acme.Main", "command": "spark-submit", "values": {"APPLICATION": "target/app.jar", "CLASS": "com.acme.Main"}, "switches": []}
+{"request": "spark list all running applications", "command": null, "values": {}, "switches": []}
+{"request": "run job.py on spark local[2], shuffle partitions 8 via spark.sql.shuffle.partitions=8", "command": "spark-submit", "values": {"APPLICATION": "job.py", "MASTER": "local[2]", "CONF": "spark.sql.shuffle.partitions=8"}, "switches": []}
+{"request": "spark-submit export.py cluster mode", "command": "spark-submit", "values": {"APPLICATION": "export.py", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "spark-submit weekly.py with date 2026-05-04 as its argument, named weekly", "command": "spark-submit", "values": {"APPLICATION": "weekly.py", "APPLICATION_ARGUMENT": "2026-05-04", "NAME": "weekly"}, "switches": []}
+{"request": "run stats.py on spark using the python env in pyenv.tar.gz as an archive on yarn", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "MASTER": "yarn", "ARCHIVES": "pyenv.tar.gz"}, "switches": []}
+{"request": "run join.py on spark, driver 4g, 8 executors on yarn", "command": "spark-submit", "values": {"APPLICATION": "join.py", "MASTER": "yarn", "DRIVER_MEMORY": "4g", "NUM_EXECUTORS": "8"}, "switches": []}
+{"request": "spark submit silver.py input/ output/", "command": "spark-submit", "values": {"APPLICATION": "silver.py", "APPLICATION_ARGUMENT": ["input/", "output/"]}, "switches": []}
+{"request": "spark-submit kill driver-20260101-0001 on spark://master:6066", "command": "spark-submit", "values": {"MASTER": "spark://master:6066", "KILL": "driver-20260101-0001"}, "switches": []}
+{"request": "spark job score.py: 16g executors, 4 cores each", "command": "spark-submit", "values": {"APPLICATION": "score.py", "EXECUTOR_MEMORY": "16g", "EXECUTOR_CORES": "4"}, "switches": []}
+{"request": "spark show the logs of yesterday's job", "command": null, "values": {}, "switches": []}
+{"request": "spark-submit gold.py on yarn with files hive-site.xml", "command": "spark-submit", "values": {"APPLICATION": "gold.py", "MASTER": "yarn", "FILES": "hive-site.xml"}, "switches": []}
+{"request": "run hdfs:///apps/etl.jar on spark class com.acme.Load", "command": "spark-submit", "values": {"APPLICATION": "hdfs:///apps/etl.jar", "CLASS": "com.acme.Load"}, "switches": []}
+{"request": "spark-submit --master yarn --deploy-mode cluster etl.py", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "run etl.py on spark impersonating user svc on yarn, proxy user", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "PROXY_USER": "svc"}, "switches": []}
+{"request": "pyspark job train.py on yarn, cluster mode, 20 executors", "command": "spark-submit", "values": {"APPLICATION": "train.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "NUM_EXECUTORS": "20"}, "switches": []}
+{"request": "submit main.py to spark and show the settings it uses", "command": "spark-submit", "values": {"APPLICATION": "main.py"}, "switches": ["verbose"]}
+{"request": "submit gold.py with spark on k8s://https://k8s.example.com:6443, cluster mode, name gold", "command": "spark-submit", "values": {"APPLICATION": "gold.py", "MASTER": "k8s://https://k8s.example.com:6443", "DEPLOY_MODE": "cluster", "NAME": "gold"}, "switches": []}
+{"request": "run weekly.py on spark, driver memory 6g, driver cores 2, cluster mode", "command": "spark-submit", "values": {"APPLICATION": "weekly.py", "DEPLOY_MODE": "cluster", "DRIVER_MEMORY": "6g", "DRIVER_CORES": "2"}, "switches": []}
+{"request": "spark-submit app.py through spark connect at sc://connect.example.com:15002", "command": "spark-submit", "values": {"APPLICATION": "app.py", "REMOTE": "sc://connect.example.com:15002"}, "switches": []}
+{"request": "submit main.py with spark on yarn with archives data.zip", "command": "spark-submit", "values": {"APPLICATION": "main.py", "MASTER": "yarn", "ARCHIVES": "data.zip"}, "switches": []}
+{"request": "run class jobs.Daily of daily.scala.jar on spark with 3 executors on yarn", "command": "spark-submit", "values": {"APPLICATION": "daily.scala.jar", "MASTER": "yarn", "CLASS": "jobs.Daily", "NUM_EXECUTORS": "3"}, "switches": []}
+{"request": "which spark is installed", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "spark-submit pi.py 1000", "command": "spark-submit", "values": {"APPLICATION": "pi.py", "APPLICATION_ARGUMENT": "1000"}, "switches": []}
+{"request": "spark-submit gold.py with 15 executors, 5 cores each, yarn", "command": "spark-submit", "values": {"APPLICATION": "gold.py", "MASTER": "yarn", "EXECUTOR_CORES": "5", "NUM_EXECUTORS": "15"}, "switches": []}
+{"request": "submit app.py with spark on yarn with spark.dynamicAllocation.enabled=true", "command": "spark-submit", "values": {"APPLICATION": "app.py", "MASTER": "yarn", "CONF": "spark.dynamicAllocation.enabled=true"}, "switches": []}
+{"request": "spark", "command": null, "values": {}, "switches": []}
+{"request": "run app.py on spark and send lookup.csv to the executors", "command": "spark-submit", "values": {"APPLICATION": "app.py", "FILES": "lookup.csv"}, "switches": []}
+{"request": "spark-submit app.py with 3 cores per executor", "command": "spark-submit", "values": {"APPLICATION": "app.py", "EXECUTOR_CORES": "3"}, "switches": []}
+{"request": "run app.py on spark and print extra debug output", "command": "spark-submit", "values": {"APPLICATION": "app.py"}, "switches": ["verbose"]}
+{"request": "run hello.py on spark with name hello", "command": "spark-submit", "values": {"APPLICATION": "hello.py", "NAME": "hello"}, "switches": []}
+{"request": "spark open an interactive shell", "command": null, "values": {}, "switches": []}
+{"request": "Please run clean.py on Spark.", "command": "spark-submit", "values": {"APPLICATION": "clean.py"}, "switches": []}
+{"request": "Run clean.py on the Spark cluster spark://m1:7077.", "command": "spark-submit", "values": {"APPLICATION": "clean.py", "MASTER": "spark://m1:7077"}, "switches": []}
+{"request": "Submit target/etl.jar to Spark, the main class is com.acme.Etl.", "command": "spark-submit", "values": {"APPLICATION": "target/etl.jar", "CLASS": "com.acme.Etl"}, "switches": []}
+{"request": "Give train.py 8g of memory per executor on Spark.", "command": "spark-submit", "values": {"APPLICATION": "train.py", "EXECUTOR_MEMORY": "8g"}, "switches": []}
+{"request": "Run join.py on Spark and set spark.sql.adaptive.enabled=false.", "command": "spark-submit", "values": {"APPLICATION": "join.py", "CONF": "spark.sql.adaptive.enabled=false"}, "switches": []}
+{"request": "Name the Spark application of join.py \"daily join\".", "command": "spark-submit", "values": {"APPLICATION": "join.py", "NAME": "daily join"}, "switches": []}
+{"request": "Tell me the version of my Spark.", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "Start split.py on Spark with the argument 2024-05-05.", "command": "spark-submit", "values": {"APPLICATION": "split.py", "APPLICATION_ARGUMENT": "2024-05-05"}, "switches": []}
+{"request": "Submit report.py to YARN in the queue finance with Spark.", "command": "spark-submit", "values": {"APPLICATION": "report.py", "MASTER": "yarn", "QUEUE": "finance"}, "switches": []}
+{"request": "Take the Spark settings for report.py from the file nightly.conf.", "command": "spark-submit", "values": {"APPLICATION": "report.py", "PROPERTIES_FILE": "nightly.conf"}, "switches": []}
+{"request": "Run report.py on Spark as the proxy user analytics.", "command": "spark-submit", "values": {"APPLICATION": "report.py", "PROXY_USER": "analytics"}, "switches": []}
+{"request": "Connect report.py to the Spark Connect server sc://conn:15002, remote.", "command": "spark-submit", "values": {"APPLICATION": "report.py", "REMOTE": "sc://conn:15002"}, "switches": []}
+{"request": "Submit graph.py to YARN and let the driver run in the cluster, Spark.", "command": "spark-submit", "values": {"APPLICATION": "graph.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "Submit graph.py to YARN and keep the driver here on the client, Spark.", "command": "spark-submit", "values": {"APPLICATION": "graph.py", "MASTER": "yarn", "DEPLOY_MODE": "client"}, "switches": []}
+{"request": "Try graph.py with Spark on this machine alone, local[4].", "command": "spark-submit", "values": {"APPLICATION": "graph.py", "MASTER": "local[4]"}, "switches": []}
+{"request": "Run stats.py on Spark with 3 cores for each executor.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "EXECUTOR_CORES": "3"}, "switches": []}
+{"request": "Run stats.py on Spark with 12 executors.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "NUM_EXECUTORS": "12"}, "switches": []}
+{"request": "Run stats.py on Spark with 24 cores for all executors together.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "TOTAL_EXECUTOR_CORES": "24"}, "switches": []}
+{"request": "Run stats.py on Spark with 2 cores for the driver.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "DRIVER_CORES": "2"}, "switches": []}
+{"request": "Run stats.py on Spark with 2g of memory for the driver, not the executors.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "DRIVER_MEMORY": "2g"}, "switches": []}
+{"request": "Run stats.py on Spark with 6g for the executors and 3g for the driver.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "DRIVER_MEMORY": "3g", "EXECUTOR_MEMORY": "6g"}, "switches": []}
+{"request": "Fetch org.postgresql:postgresql:42.7.3 from Maven for load.py on Spark, as a package.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "PACKAGES": "org.postgresql:postgresql:42.7.3"}, "switches": []}
+{"request": "Put my local jar libs/pg.jar on the classpath of load.py, Spark, as one of its jars.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "JARS": "libs/pg.jar"}, "switches": []}
+{"request": "Ship the Python module helpers.py along with load.py, Spark.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "PY_FILES": "helpers.py"}, "switches": []}
+{"request": "Put the file lookup.csv in the working directory of each executor of load.py, Spark.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "FILES": "lookup.csv"}, "switches": []}
+{"request": "Unpack env.tar.gz in the working directory of each executor of load.py, Spark, it's an archive.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "ARCHIVES": "env.tar.gz"}, "switches": []}
+{"request": "Look for the packages com.acme:core:2.1 of load.py in https://repo.example.com/maven too, Spark.", "command": "spark-submit", "values": {"APPLICATION": "load.py", "PACKAGES": "com.acme:core:2.1", "REPOSITORIES": "https://repo.example.com/maven"}, "switches": []}
+{"request": "Print a lot of debug output while Spark starts tiny.py, be verbose.", "command": "spark-submit", "values": {"APPLICATION": "tiny.py"}, "switches": ["verbose"]}
+{"request": "Start tiny.py with Spark.", "command": "spark-submit", "values": {"APPLICATION": "tiny.py"}, "switches": []}
+{"request": "Restart the driver of tiny.py if it fails, on spark://m1:7077 in cluster mode, supervise it.", "command": "spark-submit", "values": {"APPLICATION": "tiny.py", "MASTER": "spark://m1:7077", "DEPLOY_MODE": "cluster"}, "switches": ["supervise"]}
+{"request": "Is the Spark driver driver-2024-07 still going? Ask spark://m1:7077 for its status.", "command": "spark-submit", "values": {"MASTER": "spark://m1:7077", "STATUS": "driver-2024-07"}, "switches": []}
+{"request": "Kill the Spark driver driver-2024-07 on spark://m1:7077.", "command": "spark-submit", "values": {"MASTER": "spark://m1:7077", "KILL": "driver-2024-07"}, "switches": []}
+{"request": "Let merge.py read in.parquet and write out.parquet, those are its two arguments, Spark.", "command": "spark-submit", "values": {"APPLICATION": "merge.py", "APPLICATION_ARGUMENT": ["in.parquet", "out.parquet"]}, "switches": []}
+{"request": "Now the other way round, merge.py gets out.parquet first and in.parquet second, Spark.", "command": "spark-submit", "values": {"APPLICATION": "merge.py", "APPLICATION_ARGUMENT": ["out.parquet", "in.parquet"]}, "switches": []}
+{"request": "Call merge.py in Spark with the argument --dry-run, that one is for my script.", "command": "spark-submit", "values": {"APPLICATION": "merge.py", "APPLICATION_ARGUMENT": "--dry-run"}, "switches": []}
+{"request": "Call merge.py in Spark without any arguments.", "command": "spark-submit", "values": {"APPLICATION": "merge.py"}, "switches": []}
+{"request": "Log in to Kerberos as etl@EXAMPLE.COM with the keytab etl.keytab for dump.py, principal and all, Spark.", "command": "spark-submit", "values": {"APPLICATION": "dump.py", "PRINCIPAL": "etl@EXAMPLE.COM", "KEYTAB": "etl.keytab"}, "switches": []}
+{"request": "Add the Java option -XX:+UseG1GC to the driver of dump.py, Spark.", "command": "spark-submit", "values": {"APPLICATION": "dump.py", "DRIVER_JAVA_OPTIONS": "-XX:+UseG1GC"}, "switches": []}
+{"request": "Add conf/log4j to the driver's class path for dump.py, Spark.", "command": "spark-submit", "values": {"APPLICATION": "dump.py", "DRIVER_CLASS_PATH": "conf/log4j"}, "switches": []}
+{"request": "Set spark.executor.memoryOverhead=1g for wide.py on Spark.", "command": "spark-submit", "values": {"APPLICATION": "wide.py", "CONF": "spark.executor.memoryOverhead=1g"}, "switches": []}
+{"request": "Set both spark.sql.shuffle.partitions=64 and spark.eventLog.enabled=true for wide.py on Spark.", "command": "spark-submit", "values": {"APPLICATION": "wide.py", "CONF": ["spark.sql.shuffle.partitions=64", "spark.eventLog.enabled=true"]}, "switches": []}
+{"request": "Run clean.py on Spark and then load.py.", "command": null, "values": {}, "switches": []}
+{"request": "Run clean.py on Spark and hand it load.json as its argument.", "command": "spark-submit", "values": {"APPLICATION": "clean.py", "APPLICATION_ARGUMENT": "load.json"}, "switches": []}
+{"request": "Package my Spark project and submit the jar.", "command": null, "values": {}, "switches": []}
+{"request": "Submit the jar build/sales.jar to Spark on YARN, class com.acme.Sales.", "command": "spark-submit", "values": {"APPLICATION": "build/sales.jar", "MASTER": "yarn", "CLASS": "com.acme.Sales"}, "switches": []}
+{"request": "Run stats.py on Spark each morning at 6.", "command": null, "values": {}, "switches": []}
+{"request": "Run stats.py on Spark as an application called morning.", "command": "spark-submit", "values": {"APPLICATION": "stats.py", "NAME": "morning"}, "switches": []}
+{"request": "Make my Spark job faster.", "command": null, "values": {}, "switches": []}
+{"request": "Which Spark jobs failed yesterday?", "command": null, "values": {}, "switches": []}
+{"request": "Install Spark on the cluster.", "command": null, "values": {}, "switches": []}
+{"request": "How do I run jobs/aggregate.py on Kubernetes with Spark, at k8s://https://10.0.0.5:6443?", "command": "spark-submit", "values": {"APPLICATION": "jobs/aggregate.py", "MASTER": "k8s://https://10.0.0.5:6443"}, "switches": []}
+{"request": "I need score.py on YARN with 10 executors, 4g each, Spark.", "command": "spark-submit", "values": {"APPLICATION": "score.py", "MASTER": "yarn", "EXECUTOR_MEMORY": "4g", "NUM_EXECUTORS": "10"}, "switches": []}
+{"request": "Leave com.google.guava:guava out of the packages that com.acme:core:2.1 brings to score.py, Spark.", "command": "spark-submit", "values": {"APPLICATION": "score.py", "PACKAGES": "com.acme:core:2.1", "EXCLUDE_PACKAGES": "com.google.guava:guava"}, "switches": []}
+{"request": "The class com.acme.jobs.Dedupe in dedupe.jar should run on Spark with the argument weekly.", "command": "spark-submit", "values": {"APPLICATION": "dedupe.jar", "APPLICATION_ARGUMENT": "weekly", "CLASS": "com.acme.jobs.Dedupe"}, "switches": []}
+{"request": "Can Spark run index.py with one local thread only, local[1]?", "command": "spark-submit", "values": {"APPLICATION": "index.py", "MASTER": "local[1]"}, "switches": []}
+{"request": "Send features.py to YARN, cluster mode, 5 executors with 2 cores each, Spark.", "command": "spark-submit", "values": {"APPLICATION": "features.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "EXECUTOR_CORES": "2", "NUM_EXECUTORS": "5"}, "switches": []}
+{"request": "Submit features.py to spark://m9:7077 under the name features-test.", "command": "spark-submit", "values": {"APPLICATION": "features.py", "MASTER": "spark://m9:7077", "NAME": "features-test"}, "switches": []}
+{"request": "Pass utils.zip as Python files with features.py, Spark, and use 2g executors in memory.", "command": "spark-submit", "values": {"APPLICATION": "features.py", "PY_FILES": "utils.zip", "EXECUTOR_MEMORY": "2g"}, "switches": []}
+{"request": "Spark should run replay.py with --from 10 --to 20 as its own arguments.", "command": "spark-submit", "values": {"APPLICATION": "replay.py", "APPLICATION_ARGUMENT": ["--from", "10", "--to", "20"]}, "switches": []}
+{"request": "I'd like local.py on Spark with every core of this machine, local[*].", "command": "spark-submit", "values": {"APPLICATION": "local.py", "MASTER": "local[*]"}, "switches": []}
+{"request": "Run cluster.py on Spark, on yarn, on the client side.", "command": "spark-submit", "values": {"APPLICATION": "cluster.py", "MASTER": "yarn", "DEPLOY_MODE": "client"}, "switches": []}
+{"request": "Use the Delta package io.delta:delta-spark_2.13:4.0.0 and run upsert.py on Spark.", "command": "spark-submit", "values": {"APPLICATION": "upsert.py", "PACKAGES": "io.delta:delta-spark_2.13:4.0.0"}, "switches": []}
+{"request": "upsert.py needs more room for the driver, 10g of memory, Spark.", "command": "spark-submit", "values": {"APPLICATION": "upsert.py", "DRIVER_MEMORY": "10g"}, "switches": []}
+{"request": "Run the churn.py script in the science queue on YARN, Spark.", "command": "spark-submit", "values": {"APPLICATION": "churn.py", "MASTER": "yarn", "QUEUE": "science"}, "switches": []}
+{"request": "Run the churn.py script with the tuned.conf properties file, Spark.", "command": "spark-submit", "values": {"APPLICATION": "churn.py", "PROPERTIES_FILE": "tuned.conf"}, "switches": []}
+{"request": "Run the churn.py script with the churn.jar library on its classpath, a jar, Spark.", "command": "spark-submit", "values": {"APPLICATION": "churn.py", "JARS": "churn.jar"}, "switches": []}
+{"request": "Run the churn.py script as the etl-bot proxy user, Spark.", "command": "spark-submit", "values": {"APPLICATION": "churn.py", "PROXY_USER": "etl-bot"}, "switches": []}
+{"request": "Spark: the com.acme.Load class from the tools.jar file.", "command": "spark-submit", "values": {"APPLICATION": "tools.jar", "CLASS": "com.acme.Load"}, "switches": []}
+{"request": "Spark: the com.acme.Unload class, which sits in the same tools.jar.", "command": "spark-submit", "values": {"APPLICATION": "tools.jar", "CLASS": "com.acme.Unload"}, "switches": []}
+{"request": "Give each executor of fit.py 5g, Spark, that's memory.", "command": "spark-submit", "values": {"APPLICATION": "fit.py", "EXECUTOR_MEMORY": "5g"}, "switches": []}
+{"request": "The driver of fit.py runs out of memory in Spark. It should get 7g. The executors are fine.", "command": "spark-submit", "values": {"APPLICATION": "fit.py", "DRIVER_MEMORY": "7g"}, "switches": []}
+{"request": "Give fit.py 5 executors, Spark.", "command": "spark-submit", "values": {"APPLICATION": "fit.py", "NUM_EXECUTORS": "5"}, "switches": []}
+{"request": "Spark should run the kill.py script.", "command": "spark-submit", "values": {"APPLICATION": "kill.py"}, "switches": []}
+{"request": "Spark should run the status.py script with the argument kill.", "command": "spark-submit", "values": {"APPLICATION": "status.py", "APPLICATION_ARGUMENT": "kill"}, "switches": []}
+{"request": "Point fit.py at spark.sql.warehouse.dir=/data/wh, Spark conf.", "command": "spark-submit", "values": {"APPLICATION": "fit.py", "CONF": "spark.sql.warehouse.dir=/data/wh"}, "switches": []}

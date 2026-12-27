@@ -1,0 +1,32 @@
+{"request": "kcat consume trucks from k1:9092", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "k1:9092"}, "switches": ["C"]}
+{"request": "kcat trucks from the beginning in json, localhost:9092", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "localhost:9092", "OFFSET": "beginning"}, "switches": ["J", "C"]}
+{"request": "kcat 7 messages from cakes at k1:9092", "command": "kcat", "values": {"TOPIC": "cakes", "BROKERS": "k1:9092", "CNT": "7"}, "switches": ["C"]}
+{"request": "kcat partition 5 of rivers from the end, k1:9092", "command": "kcat", "values": {"TOPIC": "rivers", "PARTITION": "5", "BROKERS": "k1:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "kcat rivers with format '%p:%o %s\\n', k1:9092", "command": "kcat", "values": {"TOPIC": "rivers", "BROKERS": "k1:9092", "FMT": "%p:%o %s\\n"}, "switches": ["C"]}
+{"request": "kcat consumer group maps on rivers and lakes, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": ["rivers", "lakes"], "GROUP_ID": "maps", "BROKERS": "k1:9092"}, "switches": []}
+{"request": "kcat produce to cakes on k1:9092", "command": "kcat", "values": {"TOPIC": "cakes", "BROKERS": "k1:9092"}, "switches": ["P"]}
+{"request": "kcat send lines of cakes.txt to cakes, localhost:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "cakes.txt", "TOPIC": "cakes", "BROKERS": "localhost:9092"}, "switches": ["l", "P"]}
+{"request": "kcat produce to cakes with key plum, k1:9092", "command": "kcat", "values": {"TOPIC": "cakes", "BROKERS": "k1:9092", "K": "plum"}, "switches": ["P"]}
+{"request": "kcat produce to trucks with lz4 compression at k1:9092", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "k1:9092", "SNAPPY_GZIP_LZ4": "lz4"}, "switches": ["P"]}
+{"request": "kcat topics on 10.1.1.1:9092", "command": "kcat", "values": {"BROKERS": "10.1.1.1:9092"}, "switches": ["L"]}
+{"request": "kcat metadata of trucks, k1:9092", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "k1:9092"}, "switches": ["L"]}
+{"request": "kcat offset query for trucks:3:1690000000000, k1:9092", "command": "kcat", "values": {"BROKERS": "k1:9092", "T_P_TS": "trucks:3:1690000000000"}, "switches": ["Q"]}
+{"request": "kcat consume trucks", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "<brokers>"}, "switches": ["C"]}
+{"request": "kcat read trucks with client.id=anna, k1:9092", "command": "kcat", "values": {"TOPIC": "trucks", "BROKERS": "k1:9092", "PROP_VAL": "client.id=anna"}, "switches": ["C"]}
+{"request": "kcat rename the topic trucks to lorries", "command": null, "values": {}, "switches": []}
+{"request": "kcat add 2 partitions to trucks", "command": null, "values": {}, "switches": []}
+{"request": "everything in the topic zoo from the beginning, then finish, kcat, z1:9092", "command": "kcat", "values": {"TOPIC": "zoo", "BROKERS": "z1:9092", "OFFSET": "beginning"}, "switches": ["e", "C"]}
+{"request": "each line of animals.txt is a message for the topic zoo, send them with kcat, z1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "animals.txt", "TOPIC": "zoo", "BROKERS": "z1:9092"}, "switches": ["l", "P"]}
+{"request": "topics on z1:9092? kcat", "command": "kcat", "values": {"BROKERS": "z1:9092"}, "switches": ["L"]}
+{"request": "show the topic zoo with metadata as objects for jq, kcat, z1:9092", "command": "kcat", "values": {"TOPIC": "zoo", "BROKERS": "z1:9092"}, "switches": ["J", "C"]}
+{"request": "from now on, what arrives in feeding, kcat, z1:9092", "command": "kcat", "values": {"TOPIC": "feeding", "BROKERS": "z1:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "Look into the weather topic with kcat, k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["C"]}
+{"request": "Look up which partitions the weather topic has with kcat, k4:9092, list its metadata.", "command": "kcat", "values": {"BROKERS": "k4:9092", "TOPIC_VALUE": "weather"}, "switches": ["L"]}
+{"request": "Feed the weather topic with kcat, send what I type to k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["P"]}
+{"request": "Fetch weather with kcat from k4:9092 and quit at the last message.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["e", "C"]}
+{"request": "Fetch weather with kcat from k4:9092, 15 messages.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092", "CNT": "15"}, "switches": ["C"]}
+{"request": "Send storm.log to weather with kcat, every line a message, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": "storm.log", "TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["l", "P"]}
+{"request": "Send storm.log to weather with kcat, whole, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": "storm.log", "TOPIC": "weather", "BROKERS": "k4:9092"}, "switches": ["P"]}
+{"request": "Consume weather and rain in the group radar, kcat, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": ["weather", "rain"], "GROUP_ID": "radar", "BROKERS": "k4:9092"}, "switches": []}
+{"request": "Copy weather to another cluster with kcat and check the count.", "command": null, "values": {}, "switches": []}
+{"request": "Print weather from offset 300 as JSON, kcat, k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092", "OFFSET": "300"}, "switches": ["J", "C"]}

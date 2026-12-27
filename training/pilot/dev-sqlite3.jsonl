@@ -1,0 +1,29 @@
+{"request": "sqlite3 bakery.db select flavor from cakes where price < 20", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "select flavor from cakes where price < 20"}, "switches": []}
+{"request": "sqlite3 pragma page_count for bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "pragma page_count"}, "switches": []}
+{"request": "sqlite3 fleet.db \"select plate, km from trucks\" as markdown", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select plate, km from trucks"}, "switches": ["markdown"]}
+{"request": "sqlite3 drop table stale_cakes from bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": "drop table stale_cakes"}, "switches": []}
+{"request": "sqlite3 8 rows of rivers in geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "select * from rivers limit 8"}, "switches": []}
+{"request": "sqlite3 tables of geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".tables"}, "switches": []}
+{"request": "sqlite3 schema for rivers from geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".schema rivers"}, "switches": []}
+{"request": "sqlite3 how many trucks in fleet.db", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select count(*) from trucks"}, "switches": []}
+{"request": "sqlite3 songs where artist is Bowie, from tunes.db", "command": "sqlite3", "values": {"FILENAME": "tunes.db", "SQL": "select * from songs where artist = 'Bowie'"}, "switches": []}
+{"request": "sqlite3 run setup.sql on bakery.db", "command": "sqlite3", "values": {"FILENAME": "bakery.db", "SQL": ".read setup.sql"}, "switches": []}
+{"request": "sqlite3 open geo.db readonly in box mode", "command": "sqlite3", "values": {"FILENAME": "geo.db"}, "switches": ["box", "readonly"]}
+{"request": "sqlite3 import rivers.csv into rivers in geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".import --csv rivers.csv rivers"}, "switches": []}
+{"request": "sqlite3 open geo.db with headers", "command": "sqlite3", "values": {"FILENAME": "geo.db"}, "switches": ["header"]}
+{"request": "sqlite3 which river is the longest per country, geo.db", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "<sql>"}, "switches": []}
+{"request": "sqlite3 copy bakery.db to the server backup1", "command": null, "values": {}, "switches": []}
+{"request": "peek into the sqlite file budget.db but make changes impossible", "command": "sqlite3", "values": {"FILENAME": "budget.db"}, "switches": ["readonly"]}
+{"request": "table spending of budget.db, sqlite, with the column names above", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": "select * from spending"}, "switches": ["header"]}
+{"request": "sqlite rows of income in budget.db separated by commas", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": "select * from income"}, "switches": ["csv"]}
+{"request": "run year.sql on budget.db in sqlite, but not any further once a statement fails", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": ".read year.sql"}, "switches": ["bail"]}
+{"request": "which tables did i create in the sqlite file budget.db", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": ".tables"}, "switches": []}
+{"request": "What tables does the SQLite file ski.db have?", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".tables"}, "switches": []}
+{"request": "What is the schema of the slopes table in the SQLite file ski.db?", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".schema slopes"}, "switches": []}
+{"request": "List all the rows of the slopes table in the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from slopes"}, "switches": []}
+{"request": "Give me lifts from the SQLite file ski.db in JSON.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from lifts"}, "switches": ["json"]}
+{"request": "Give me lifts from the SQLite file ski.db with the column names on top.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from lifts"}, "switches": ["header"]}
+{"request": "SQLite, on ski.db: SELECT MAX(Length) FROM Slopes", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "SELECT MAX(Length) FROM Slopes"}, "switches": []}
+{"request": "Please do a .dump slopes on the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".dump slopes"}, "switches": []}
+{"request": "Remove the lifts with open = 0 from the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "delete from lifts where open = 0"}, "switches": []}
+{"request": "Merge the SQLite files ski.db and snow.db.", "command": null, "values": {}, "switches": []}

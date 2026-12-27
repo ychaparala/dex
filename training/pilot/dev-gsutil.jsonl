@@ -1,0 +1,6 @@
+{"request": "gsutil cp but don't overwrite: a.csv to gs://acme-raw", "command": "gsutil cp", "values": {"SRC_URL": "a.csv", "DST_URL": "gs://acme-raw"}, "switches": ["n"]}
+{"request": "gsutil upload app.log compressed to gs://acme-logs: Z", "command": "gsutil cp", "values": {"SRC_URL": "app.log", "DST_URL": "gs://acme-logs"}, "switches": ["Z"]}
+{"request": "gsutil size of gs://acme-raw, total only, readable", "command": "gsutil du", "values": {"URL": "gs://acme-raw"}, "switches": ["h", "s"]}
+{"request": "Copy a file with gsutil.", "command": "gsutil cp", "values": {"SRC_URL": "<source>", "DST_URL": "<destination>"}, "switches": []}
+{"request": "gsutil mb gs://acme-cold with the class nearline", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-cold", "CLASS": "nearline"}, "switches": []}
+{"request": "gsutil size of gs://acme-raw without *.tmp", "command": "gsutil du", "values": {"URL": "gs://acme-raw", "PATTERN": "*.tmp"}, "switches": []}

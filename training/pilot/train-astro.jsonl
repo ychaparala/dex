@@ -1,0 +1,220 @@
+{"request": "run the dag load_orders with astro, variables from dev.env", "command": "astro run", "values": {"DAG_ID": "load_orders", "ENV_VALUE": "dev.env"}, "switches": []}
+{"request": "astro deploy cldep34 without the usual git check", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep34"}, "switches": ["force"]}
+{"request": "Pipe the list of Astro workspaces to jq and take the ids.", "command": null, "values": {}, "switches": []}
+{"request": "Run the unit tests in tests/dags of my Astro project with the variables of ci.env.", "command": "astro dev pytest", "values": {"PYTEST_FILE_DIRECTORY": "tests/dags", "ENV_VALUE": "ci.env"}, "switches": []}
+{"request": "import variables into local astro airflow from airflow_settings.yaml", "command": "astro dev object import", "values": {"SETTINGS_FILE": "airflow_settings.yaml"}, "switches": ["variables"]}
+{"request": "kill the local astro project", "command": "astro dev kill", "values": {}, "switches": []}
+{"request": "log out of astro", "command": "astro logout", "values": {}, "switches": []}
+{"request": "logs of the local astro airflow", "command": "astro dev logs", "values": {}, "switches": []}
+{"request": "stop the local astro airflow", "command": "astro dev stop", "values": {}, "switches": []}
+{"request": "Push just my DAGs to Astro deployment cldep12, not the image.", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": ["dags"]}
+{"request": "deploy only the image to astro deployment cldep12", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": ["image"]}
+{"request": "check my astro dags for import errors", "command": "astro dev parse", "values": {}, "switches": []}
+{"request": "how many workers may the queue heavy of the astro deployment prod use? set it to at most 3", "command": "astro deployment worker-queue update", "values": {"DEPLOYMENT_NAME": "prod", "MAX_COUNT": "3", "NAME": "heavy"}, "switches": []}
+{"request": "astro dev ps, but only the containers that are unhealthy", "command": null, "values": {}, "switches": []}
+{"request": "worker warnings of the astro deployment prod", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": ["warn", "workers"]}
+{"request": "delete all astro deployments that hibernate", "command": null, "values": {}, "switches": []}
+{"request": "Back up the local Astro database before I kill it.", "command": null, "values": {}, "switches": []}
+{"request": "rename astro workspace clws55 to reporting", "command": "astro workspace update", "values": {"WORKSPACE_ID": "clws55", "NAME": "reporting"}, "switches": []}
+{"request": "Deploy the same project to the Astro deployments dev and prod.", "command": null, "values": {}, "switches": []}
+{"request": "restart the local astro project", "command": "astro dev restart", "values": {}, "switches": []}
+{"request": "connections in the astro environment manager for deployment cldep12", "command": "astro env connection list", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Add TOKEN=<token> to the Astro deployment dev as a secret.", "command": "astro deployment variable create", "values": {"KEY_VALUE": "TOKEN=<token>", "DEPLOYMENT_NAME": "dev"}, "switches": ["secret"]}
+{"request": "delete the astro workspace token ci", "command": "astro workspace token delete", "values": {"NAME": "ci"}, "switches": []}
+{"request": "save the variables of astro deployment prod to prod.env", "command": "astro deployment variable list", "values": {"DEPLOYMENT_NAME": "prod", "ENV_VALUE": "prod.env"}, "switches": ["save"]}
+{"request": "astro deployment list, workspace clws90, json", "command": "astro deployment list", "values": {"WORKSPACE_ID": "clws90"}, "switches": ["json"]}
+{"request": "teams in the astro workspace", "command": "astro workspace team list", "values": {}, "switches": []}
+{"request": "Test run the DAG daily_sales once with Astro, without the full Airflow.", "command": "astro run", "values": {"DAG_ID": "daily_sales"}, "switches": []}
+{"request": "delete the astro team cl123", "command": "astro organization team delete", "values": {"TEAM_ID": "cl123"}, "switches": []}
+{"request": "astro deployments as json", "command": "astro deployment list", "values": {}, "switches": ["json"]}
+{"request": "list the dags in my local astro airflow", "command": "astro dev run", "values": {"ARGUMENT": ["dags", "list"]}, "switches": []}
+{"request": "Add a worker queue heavy to the Astro deployment prod, worker type a20, 0 to 5 workers.", "command": "astro deployment worker-queue create", "values": {"DEPLOYMENT_NAME": "prod", "MAX_COUNT": "5", "MIN_COUNT": "0", "NAME": "heavy", "WORKER_TYPE": "a20"}, "switches": []}
+{"request": "start astro and then trigger daily_sales", "command": null, "values": {}, "switches": []}
+{"request": "inspect astro deployment cldep12", "command": "astro deployment inspect", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Set the description of the Astro deployment prod to 'Main pipelines'.", "command": "astro deployment update", "values": {"DEPLOYMENT_NAME": "prod", "DESCRIPTION": "Main pipelines"}, "switches": []}
+{"request": "call the airflow api of astro deployment cldep12 at /dags", "command": "astro api airflow", "values": {"ENDPOINT": "/dags", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "run airflow version in the astro project", "command": "astro dev run", "values": {"ARGUMENT": "version"}, "switches": []}
+{"request": "Export the environment manager variables of the Astro deployment cldep12 to cld.env.", "command": "astro env variable export", "values": {"OUTPUT": "cld.env", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "upgrade my astro project to airflow 3", "command": null, "values": {}, "switches": []}
+{"request": "new astro project with airflow 2.10.4", "command": "astro dev init", "values": {"AIRFLOW_VERSION": "2.10.4"}, "switches": []}
+{"request": "Rename the Astro deployment cldep12 to prod-eu.", "command": "astro deployment update", "values": {"DEPLOYMENT_ID": "cldep12", "NAME": "prod-eu"}, "switches": []}
+{"request": "create the astro workspace finance", "command": "astro workspace create", "values": {"NAME": "finance"}, "switches": []}
+{"request": "stop astro on my laptop", "command": "astro dev stop", "values": {}, "switches": []}
+{"request": "create an astro deployment from deployment.yaml", "command": "astro deployment create", "values": {"DEPLOYMENT_FILE": "deployment.yaml"}, "switches": []}
+{"request": "Remove the containers of my local Astro project with all of their data.", "command": "astro dev kill", "values": {}, "switches": []}
+{"request": "make ana@example.com WORKSPACE_OWNER of the astro workspace", "command": "astro workspace user update", "values": {"EMAIL": "ana@example.com", "ROLE": "WORKSPACE_OWNER"}, "switches": []}
+{"request": "Turn the DAG daily_sales off in every Astro deployment.", "command": null, "values": {}, "switches": []}
+{"request": "Deploy the dags folder at ./team_dags to the Astro deployment prod, dags only.", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod", "DAGS_PATH": "./team_dags"}, "switches": ["dags"]}
+{"request": "Create an Astro project called sales-dags.", "command": "astro dev init", "values": {"NAME": "sales-dags"}, "switches": []}
+{"request": "Send the dbt project of this folder to the Astro deployment cldep12.", "command": "astro dbt deploy", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "remove the dbt project mounted at /usr/local/airflow/dbt/sales from astro deployment cldep12", "command": "astro dbt delete", "values": {"DEPLOYMENT_ID": "cldep12", "MOUNT_PATH": "/usr/local/airflow/dbt/sales"}, "switches": []}
+{"request": "Restart Astro's local Airflow, I changed requirements.txt.", "command": "astro dev restart", "values": {}, "switches": []}
+{"request": "astro deploy to dev with the description 'fix orders dag'", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "dev", "DESCRIPTION": "fix orders dag"}, "switches": []}
+{"request": "let astro ask me which deployment to deploy to", "command": "astro deploy", "values": {}, "switches": ["prompt"]}
+{"request": "Search the logs of the Astro deployment prod for timeout.", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod", "KEYWORD": "timeout"}, "switches": []}
+{"request": "get my astro deployment's logs", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "<deployment>"}, "switches": []}
+{"request": "wake up the astro deployment dev", "command": "astro deployment wake-up", "values": {"DEPLOYMENT_NAME": "dev"}, "switches": []}
+{"request": "Which connections did we define in the Astro deployment cldep12?", "command": "astro deployment connection list", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "delete the astro context old.example.com", "command": "astro context delete", "values": {"DOMAIN": "old.example.com"}, "switches": []}
+{"request": "init an astro project from the template etl", "command": "astro dev init", "values": {"FROM_TEMPLATE": "etl"}, "switches": []}
+{"request": "Who has access to my Astro workspace?", "command": "astro workspace user list", "values": {}, "switches": []}
+{"request": "set the airflow variable bucket to acme-new on astro deployment cldep12", "command": "astro deployment airflow-variable update", "values": {"DEPLOYMENT_ID": "cldep12", "KEY": "bucket", "VALUE": "acme-new"}, "switches": []}
+{"request": "deploy only the dags to the astro deployment prod", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": ["dags"]}
+{"request": "Use the Astro workspace clws55 from now on.", "command": "astro workspace switch", "values": {"WORKSPACE_NAME_ID": "clws55"}, "switches": []}
+{"request": "at most 8 workers for the queue default of astro deployment prod", "command": "astro deployment worker-queue update", "values": {"DEPLOYMENT_NAME": "prod", "MAX_COUNT": "8", "NAME": "default"}, "switches": []}
+{"request": "Deploy to the Astro deployment prod and wait until it is healthy.", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": ["wait"]}
+{"request": "start airflow locally with astro", "command": "astro dev start", "values": {}, "switches": []}
+{"request": "astro dev start without opening the browser", "command": "astro dev start", "values": {}, "switches": ["no-browser"]}
+{"request": "which endpoints does astro api airflow know", "command": "astro api airflow ls", "values": {}, "switches": []}
+{"request": "who is in our astro organization", "command": "astro organization user list", "values": {}, "switches": []}
+{"request": "astro pytest for the folder tests/unit", "command": "astro dev pytest", "values": {"PYTEST_FILE_DIRECTORY": "tests/unit"}, "switches": []}
+{"request": "make li@example.com ORGANIZATION_OWNER in astro", "command": "astro organization user update", "values": {"EMAIL": "li@example.com", "ROLE": "ORGANIZATION_OWNER"}, "switches": []}
+{"request": "Move an Astro deployment to another workspace.", "command": null, "values": {}, "switches": []}
+{"request": "set webserver.port to 8081 for all astro projects, global", "command": "astro config set", "values": {"SETTING_NAME": "webserver.port", "VALUE": "8081"}, "switches": ["global"]}
+{"request": "list astro workspaces", "command": "astro workspace list", "values": {}, "switches": []}
+{"request": "set REGION=eu on the astro deployment prod", "command": "astro deployment variable create", "values": {"KEY_VALUE": "REGION=eu", "DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Would my Astro project work with Airflow 3.0.2? Test the upgrade.", "command": "astro dev upgrade-test", "values": {"AIRFLOW_VERSION": "3.0.2"}, "switches": []}
+{"request": "fix the import error in my astro dag", "command": null, "values": {}, "switches": []}
+{"request": "Load the pools from airflow_settings.yaml into Astro's local Airflow.", "command": "astro dev object import", "values": {"SETTINGS_FILE": "airflow_settings.yaml"}, "switches": ["pools"]}
+{"request": "Which DAG import errors would Astro find in this project?", "command": "astro dev parse", "values": {}, "switches": []}
+{"request": "Show the Airflow connections of my local Astro project with airflow connections list.", "command": "astro dev run", "values": {"ARGUMENT": ["connections", "list"]}, "switches": []}
+{"request": "deploy the astro project to cldep34 with only the dags and wait for it", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep34"}, "switches": ["wait", "dags"]}
+{"request": "astro local airflow on another port: 8090, standalone", "command": "astro dev start", "values": {"PORT": "8090"}, "switches": ["standalone"]}
+{"request": "which astro cli version do i have", "command": "astro version", "values": {}, "switches": []}
+{"request": "Save the logs of the Astro deployment prod to a file.", "command": null, "values": {}, "switches": []}
+{"request": "Which command shows all errors of the api server in my local Astro project?", "command": "astro dev logs", "values": {}, "switches": ["api-server"]}
+{"request": "restart astro locally with the variables of test.env", "command": "astro dev restart", "values": {"ENV_VALUE": "test.env"}, "switches": []}
+{"request": "Open the prod deployment in the Astro UI.", "command": "astro deployment open", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Set the secret variable API_KEY=<api-key> in the Astro deployment prod.", "command": "astro deployment variable create", "values": {"KEY_VALUE": "API_KEY=<api-key>", "DEPLOYMENT_NAME": "prod"}, "switches": ["secret"]}
+{"request": "pools of the astro deployment prod", "command": "astro deployment pool list", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "astro login to the domain astronomer.io", "command": "astro login", "values": {"BASEDOMAIN": "astronomer.io"}, "switches": []}
+{"request": "Which workspaces can I see in Astro?", "command": "astro workspace list", "values": {}, "switches": []}
+{"request": "delete astro deployment cldep12", "command": "astro deployment delete", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "run the astro tests and deploy only if they pass, then tell slack", "command": null, "values": {}, "switches": []}
+{"request": "the dag processor logs of my local astro project", "command": "astro dev logs", "values": {}, "switches": ["dag-processor"]}
+{"request": "Which value has the variable REGION in the Astro deployment prod?", "command": "astro deployment variable list", "values": {"DEPLOYMENT_NAME": "prod", "KEY": "REGION"}, "switches": []}
+{"request": "Bring up the local Airflow of my Astro project and give it 5m to get ready.", "command": "astro dev start", "values": {"WAIT": "5m"}, "switches": []}
+{"request": "The staging deployment on Astro may sleep until 2026-07-01T08:00:00Z.", "command": "astro deployment hibernate", "values": {"DEPLOYMENT_NAME": "staging", "UNTIL": "2026-07-01T08:00:00Z"}, "switches": []}
+{"request": "Deploy my DAG changes and nothing else to the prod deployment on Astro, described as 'hotfix'.", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod", "DESCRIPTION": "hotfix"}, "switches": ["dags"]}
+{"request": "Take the team cl123 out of the Astro workspace.", "command": "astro workspace team remove", "values": {"ID": "cl123"}, "switches": []}
+{"request": "Export only the connections from Astro's local Airflow to airflow_settings.yaml.", "command": "astro dev object export", "values": {"SETTINGS_FILE": "airflow_settings.yaml"}, "switches": ["connections"]}
+{"request": "copy pools from the astro deployment staging to prod", "command": "astro deployment pool copy", "values": {"SOURCE_NAME": "staging", "TARGET_NAME": "prod"}, "switches": []}
+{"request": "Deploy this project to the Astro deployment cldep12.", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "scheduler logs of the astro deployment cldep12", "command": "astro deployment logs", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": ["scheduler"]}
+{"request": "users of the astro deployment cldep12", "command": "astro deployment user list", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "How many DAGs does the Astro deployment prod have? Count them.", "command": null, "values": {}, "switches": []}
+{"request": "turn on dag-only deploys, enable, for the astro deployment prod", "command": "astro deployment update", "values": {"DAG_DEPLOY": "enable", "DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Put the dev deployment on Astro to sleep for 12h.", "command": "astro deployment hibernate", "values": {"DEPLOYMENT_NAME": "dev", "FOR": "12h"}, "switches": []}
+{"request": "bash into the astro triggerer container", "command": "astro dev bash", "values": {}, "switches": ["triggerer"]}
+{"request": "log in to astro", "command": "astro login", "values": {}, "switches": []}
+{"request": "give li@example.com DEPLOYMENT_ADMIN on the astro deployment cldep34", "command": "astro deployment user update", "values": {"EMAIL": "li@example.com", "ROLE": "DEPLOYMENT_ADMIN", "DEPLOYMENT_ID": "cldep34"}, "switches": []}
+{"request": "deploy my project to astro", "command": "astro deploy", "values": {}, "switches": []}
+{"request": "astro workspace users as json", "command": "astro workspace user list", "values": {}, "switches": ["json"]}
+{"request": "astro: start local airflow, build the image without the cache", "command": "astro dev start", "values": {}, "switches": ["no-cache"]}
+{"request": "astro deployment staging as a template for a new one", "command": "astro deployment inspect", "values": {"DEPLOYMENT_NAME": "staging"}, "switches": ["template"]}
+{"request": "export connections, variables and pools of the local astro airflow", "command": "astro dev object export", "values": {}, "switches": ["connections", "pools", "variables"]}
+{"request": "open bash in the astro api server container", "command": "astro dev bash", "values": {}, "switches": ["api-server"]}
+{"request": "Start my Astro project on this machine.", "command": "astro dev start", "values": {}, "switches": []}
+{"request": "Which deployments does the Astro workspace clws55 have?", "command": "astro deployment list", "values": {"WORKSPACE_ID": "clws55"}, "switches": []}
+{"request": "stop astro from collecting telemetry", "command": "astro telemetry disable", "values": {}, "switches": []}
+{"request": "astro contexts", "command": "astro context list", "values": {}, "switches": []}
+{"request": "Run airflow tasks list daily_sales in the local Astro project.", "command": "astro dev run", "values": {"ARGUMENT": ["tasks", "list", "daily_sales"]}, "switches": []}
+{"request": "Show Astro's local triggerer logs and keep following them.", "command": "astro dev logs", "values": {}, "switches": ["follow", "triggerer"]}
+{"request": "tokens of my astro workspace", "command": "astro workspace token list", "values": {}, "switches": []}
+{"request": "Write an Airflow DAG for my Astro project that loads orders.", "command": null, "values": {}, "switches": []}
+{"request": "astro deploy to the deployment prod", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "delete the variable region from the astro environment manager of the deployment cldep12", "command": "astro env variable delete", "values": {"ID_OR_KEY": "region", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Start Astro's local Airflow with the settings file local_settings.yaml.", "command": "astro dev start", "values": {"SETTINGS_FILE": "local_settings.yaml"}, "switches": []}
+{"request": "environment variables of the astro deployment prod", "command": "astro deployment variable list", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "remove li@example.com from the astro deployment cldep12", "command": "astro deployment user remove", "values": {"EMAIL": "li@example.com", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Create the token gh-actions for the Astro deployment cldep12 with the role DEPLOYMENT_ADMIN.", "command": "astro deployment token create", "values": {"NAME": "gh-actions", "ROLE": "DEPLOYMENT_ADMIN", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Create an Astro team named data with the role ORGANIZATION_MEMBER.", "command": "astro organization team create", "values": {"NAME": "data", "ROLE": "ORGANIZATION_MEMBER"}, "switches": []}
+{"request": "build the image of my astro project", "command": "astro dev build", "values": {}, "switches": []}
+{"request": "what may the astro api tell me about /dags/daily_sales in deployment cldep12", "command": "astro api airflow", "values": {"ENDPOINT": "/dags/daily_sales", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "switch to the astro workspace analytics", "command": "astro workspace switch", "values": {"WORKSPACE_NAME_ID": "analytics"}, "switches": []}
+{"request": "Set up an Astro project on Runtime version 12.6.0.", "command": "astro dev init", "values": {"RUNTIME_VERSION": "12.6.0"}, "switches": []}
+{"request": "Set postgres.port to 5435 in Astro's project settings.", "command": "astro config set", "values": {"SETTING_NAME": "postgres.port", "VALUE": "5435"}, "switches": []}
+{"request": "open a shell in the local astro scheduler", "command": "astro dev bash", "values": {}, "switches": ["scheduler"]}
+{"request": "remove the test deployment on astro, called test, and don't ask", "command": "astro deployment delete", "values": {"DEPLOYMENT_NAME": "test"}, "switches": ["force"]}
+{"request": "rotate the astro workspace token ci", "command": "astro workspace token rotate", "values": {"NAME": "ci"}, "switches": []}
+{"request": "Invite kim@example.com to the Astro organization as ORGANIZATION_MEMBER.", "command": "astro organization user invite", "values": {"EMAIL": "kim@example.com", "ROLE": "ORGANIZATION_MEMBER"}, "switches": []}
+{"request": "Which import errors does the local Astro Airflow have? airflow dags list-import-errors", "command": "astro dev run", "values": {"ARGUMENT": ["dags", "list-import-errors"]}, "switches": []}
+{"request": "Install the Astro CLI.", "command": null, "values": {}, "switches": []}
+{"request": "grep the local astro logs for OOM", "command": null, "values": {}, "switches": []}
+{"request": "Create the pool api with 5 slots in the Astro deployment prod.", "command": "astro deployment pool create", "values": {"DEPLOYMENT_NAME": "prod", "NAME": "api", "SLOTS": "5"}, "switches": []}
+{"request": "create the postgres connection wh on astro deployment prod, host db.acme.example, port 5432", "command": "astro deployment connection create", "values": {"CONN_ID": "wh", "CONN_TYPE": "postgres", "DEPLOYMENT_NAME": "prod", "HOST_VALUE": "db.acme.example", "PORT": "5432"}, "switches": []}
+{"request": "connections of the astro deployment prod", "command": "astro deployment connection list", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Show the configuration of the Astro deployment named prod.", "command": "astro deployment inspect", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Rename the Astro workspace clws90 to finance-eu.", "command": "astro workspace update", "values": {"WORKSPACE_ID": "clws90", "NAME": "finance-eu"}, "switches": []}
+{"request": "which containers of my astro project run", "command": "astro dev ps", "values": {}, "switches": []}
+{"request": "test upgrading my astro project to runtime 13.0.0", "command": "astro dev upgrade-test", "values": {"RUNTIME_VERSION": "13.0.0"}, "switches": []}
+{"request": "wipe the local airflow of the astro project and its metadata", "command": "astro dev kill", "values": {}, "switches": []}
+{"request": "Deploy my own image acme/airflow:12 to the Astro deployment cldep12.", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "cldep12", "IMAGE_NAME": "acme/airflow:12"}, "switches": []}
+{"request": "triggerer logs, astro deployment cldep12", "command": "astro deployment logs", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": ["triggerer"]}
+{"request": "export the astro audit logs of the organization acme to audit.ndjson.gz", "command": "astro organization audit-logs export", "values": {"ORGANIZATION_NAME": "acme", "OUTPUT_FILE": "audit.ndjson.gz"}, "switches": []}
+{"request": "The qa deployment on Astro isn't needed, delete it: its name is qa.", "command": "astro deployment delete", "values": {"DEPLOYMENT_NAME": "qa"}, "switches": []}
+{"request": "Run Astro's tests with the pytest arguments '-k orders'.", "command": "astro dev pytest", "values": {"ARGS": "-k orders"}, "switches": []}
+{"request": "Copy the Airflow variables of the Astro deployment dev to staging.", "command": "astro deployment airflow-variable copy", "values": {"SOURCE_NAME": "dev", "TARGET_NAME": "staging"}, "switches": []}
+{"request": "Create an Astro workspace called ops with the description 'Ops team'.", "command": "astro workspace create", "values": {"DESCRIPTION": "Ops team", "NAME": "ops"}, "switches": []}
+{"request": "tokens of the astro deployment cldep12", "command": "astro deployment token list", "values": {"DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "the variables astro keeps for the workspace clws55 in its environment manager", "command": "astro env variable list", "values": {"WORKSPACE_ID": "clws55"}, "switches": []}
+{"request": "The local webserver of my Astro project is stuck, restart the project and wait 3m.", "command": "astro dev restart", "values": {"WAIT": "3m"}, "switches": []}
+{"request": "astro organizations", "command": "astro organization list", "values": {}, "switches": []}
+{"request": "Get the variable region of the Astro environment manager in workspace clws55.", "command": "astro env variable get", "values": {"ID_OR_KEY": "region", "WORKSPACE_ID": "clws55"}, "switches": []}
+{"request": "astro containers as json", "command": "astro dev ps", "values": {}, "switches": ["json"]}
+{"request": "Remove the member li@example.com from the Astro workspace clws55.", "command": "astro workspace user remove", "values": {"EMAIL": "li@example.com", "WORKSPACE_ID": "clws55"}, "switches": []}
+{"request": "Restart the local Astro containers without the image cache.", "command": "astro dev restart", "values": {}, "switches": ["no-cache"]}
+{"request": "Run the pytests first, then let Astro deploy to staging.", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "staging"}, "switches": ["pytest"]}
+{"request": "create a new astro project in this folder", "command": "astro dev init", "values": {}, "switches": []}
+{"request": "switch astro deployment dev to the kubernetes executor", "command": "astro deployment update", "values": {"DEPLOYMENT_NAME": "dev", "EXECUTOR": "kubernetes"}, "switches": []}
+{"request": "Wake the Astro deployment cldep12 up and keep it awake for 3h.", "command": "astro deployment wake-up", "values": {"DEPLOYMENT_ID": "cldep12", "FOR": "3h"}, "switches": []}
+{"request": "only the last 50 triggerer lines from astro deployment prod", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod", "LOG_COUNT": "50"}, "switches": ["triggerer"]}
+{"request": "add the team cl123 to the astro workspace as WORKSPACE_MEMBER", "command": "astro workspace team add", "values": {"ID": "cl123", "ROLE": "WORKSPACE_MEMBER"}, "switches": []}
+{"request": "Delete the workspace of the finance team in Astro, clws90.", "command": "astro workspace delete", "values": {"WORKSPACE_ID": "clws90"}, "switches": []}
+{"request": "load the variables of prod.env into the astro deployment prod", "command": "astro deployment variable create", "values": {"DEPLOYMENT_NAME": "prod", "ENV_VALUE": "prod.env"}, "switches": ["load"]}
+{"request": "list astro deployments", "command": "astro deployment list", "values": {}, "switches": []}
+{"request": "airflow dags pause daily_sales in the local astro containers", "command": "astro dev run", "values": {"ARGUMENT": ["dags", "pause", "daily_sales"]}, "switches": []}
+{"request": "astro costs last month", "command": null, "values": {}, "switches": []}
+{"request": "Delete the Astro deployment named sandbox.", "command": "astro deployment delete", "values": {"DEPLOYMENT_NAME": "sandbox"}, "switches": []}
+{"request": "deploy to the astro deployment prod and save it as the default", "command": "astro deploy", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": ["save"]}
+{"request": "Log in to Astro and show me a link instead of opening the browser.", "command": "astro login", "values": {}, "switches": ["login-link"]}
+{"request": "astro setting project.name", "command": "astro config get", "values": {"SETTING_NAME": "project.name"}, "switches": []}
+{"request": "add ana@example.com to the astro workspace as WORKSPACE_AUTHOR", "command": "astro workspace user add", "values": {"EMAIL": "ana@example.com", "ROLE": "WORKSPACE_AUTHOR"}, "switches": []}
+{"request": "astro teams", "command": "astro organization team list", "values": {}, "switches": []}
+{"request": "run the tests of my astro project", "command": "astro dev pytest", "values": {}, "switches": []}
+{"request": "astro run etl_users for 2026-05-01", "command": "astro run", "values": {"DAG_ID": "etl_users", "EXECUTION_DATE": "2026-05-01"}, "switches": []}
+{"request": "Run airflow dags trigger daily_sales in Astro's local Airflow.", "command": "astro dev run", "values": {"ARGUMENT": ["dags", "trigger", "daily_sales"]}, "switches": []}
+{"request": "webserver logs of astro dev", "command": "astro dev logs", "values": {}, "switches": ["webserver"]}
+{"request": "Pause my local Astro project, I continue tomorrow.", "command": "astro dev stop", "values": {}, "switches": []}
+{"request": "Which team members have access to the Astro deployment cldep34? List the teams.", "command": "astro deployment team list", "values": {"DEPLOYMENT_ID": "cldep34"}, "switches": []}
+{"request": "Show the state of the local Astro containers.", "command": "astro dev ps", "values": {}, "switches": []}
+{"request": "Build the Astro image from scratch, no cache.", "command": "astro dev build", "values": {}, "switches": ["no-cache"]}
+{"request": "Take the local Astro environment down for good, volumes too.", "command": "astro dev kill", "values": {}, "switches": []}
+{"request": "Show all my Astro deployments, in every workspace.", "command": "astro deployment list", "values": {}, "switches": ["all"]}
+{"request": "give the pool api 10 slots on the astro deployment prod", "command": "astro deployment pool update", "values": {"DEPLOYMENT_NAME": "prod", "NAME": "api", "SLOTS": "10"}, "switches": []}
+{"request": "delete the worker queue heavy of the astro deployment prod", "command": "astro deployment worker-queue delete", "values": {"DEPLOYMENT_NAME": "prod", "NAME": "heavy"}, "switches": []}
+{"request": "Give me a bash prompt inside Astro's local Postgres container.", "command": "astro dev bash", "values": {}, "switches": ["postgres"]}
+{"request": "Can you start the project in this folder with Astro?", "command": "astro dev start", "values": {}, "switches": []}
+{"request": "wake astro deployment staging, I need it again", "command": "astro deployment wake-up", "values": {"DEPLOYMENT_NAME": "staging"}, "switches": []}
+{"request": "Show only the errors in the logs of the Astro deployment prod.", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": ["error"]}
+{"request": "Do the DAGs of my Astro project parse?", "command": "astro dev parse", "values": {}, "switches": []}
+{"request": "Log out of Astro and log in as somebody else.", "command": null, "values": {}, "switches": []}
+{"request": "info logs of the webserver in astro deployment dev", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "dev"}, "switches": ["info", "webserver"]}
+{"request": "change REGION to us on astro deployment prod: REGION=us", "command": "astro deployment variable update", "values": {"KEY_VALUE": "REGION=us", "DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Create an API token ci for the Astro workspace with the role WORKSPACE_OPERATOR.", "command": "astro workspace token create", "values": {"NAME": "ci", "ROLE": "WORKSPACE_OPERATOR"}, "switches": []}
+{"request": "delete an astro deployment", "command": "astro deployment delete", "values": {"DEPLOYMENT_NAME": "<deployment>"}, "switches": []}
+{"request": "Remove kim@example.com from the Astro workspace.", "command": "astro workspace user remove", "values": {"EMAIL": "kim@example.com"}, "switches": []}
+{"request": "start the astro project with the variables from dev.env", "command": "astro dev start", "values": {"ENV_VALUE": "dev.env"}, "switches": []}
+{"request": "Create the Astro deployment staging with Runtime 12.6.0 and the celery executor.", "command": "astro deployment create", "values": {"EXECUTOR": "celery", "NAME": "staging", "RUNTIME_VERSION": "12.6.0"}, "switches": []}
+{"request": "scheduler logs of the local astro project", "command": "astro dev logs", "values": {}, "switches": ["scheduler"]}
+{"request": "parse the astro dags with prod.env", "command": "astro dev parse", "values": {"ENV_VALUE": "prod.env"}, "switches": []}
+{"request": "copy the airflow variables from the astro deployment staging to prod", "command": "astro deployment airflow-variable copy", "values": {"SOURCE_NAME": "staging", "TARGET_NAME": "prod"}, "switches": []}
+{"request": "Switch to the Astro organization acme.", "command": "astro organization switch", "values": {"ORGANIZATION_NAME_ID": "acme"}, "switches": []}
+{"request": "Rotate the token gh-actions of the Astro deployment cldep12.", "command": "astro deployment token rotate", "values": {"NAME": "gh-actions", "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "The nightly deployment on Astro shows errors; print its error logs, it is called nightly.", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "nightly"}, "switches": ["error"]}
+{"request": "airflow variables of the astro deployment prod", "command": "astro deployment airflow-variable list", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "Create the variables REGION=eu and TIER=gold in the Astro deployment cldep12.", "command": "astro deployment variable create", "values": {"KEY_VALUE": ["REGION=eu", "TIER=gold"], "DEPLOYMENT_ID": "cldep12"}, "switches": []}
+{"request": "Create the Airflow variable bucket with the value acme-raw in the Astro deployment prod.", "command": "astro deployment airflow-variable create", "values": {"DEPLOYMENT_NAME": "prod", "KEY": "bucket", "VALUE": "acme-raw"}, "switches": []}
+{"request": "logs of astro deployment prod", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "deploy to astro even with uncommitted changes in git", "command": "astro deploy", "values": {}, "switches": ["force"]}
+{"request": "Initialize Astro here even though the folder isn't empty.", "command": "astro dev init", "values": {}, "switches": ["force"]}
