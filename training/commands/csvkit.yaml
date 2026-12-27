@@ -1,0 +1,4 @@
+options: # they shorten what is shown, not the file
+  MAX_ROWS: {destructive: false}
+  MAX_COLUMNS: {destructive: false}
+  MAX_COLUMN_WIDTH: {destructive: false}
