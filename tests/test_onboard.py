@@ -239,6 +239,10 @@ def test_a_value_that_ends_in_a_colon_is_not_lost() -> None:
         ("[REPO1 [REPO2 ...]] [flags]", {"REPO": (None, True)}),
         ("[PATH] [...] [flags]", {"PATH": (None, True)}),
         ("[chart URL | repo/name]", {"CHART_URL_REPO_NAME": (None, None)}),
+        ("(-f FILE | TYPE [NAME ...])", {"TYPE": (None, None), "NAME": (None, True)}),
+        ("NAME KEY_1=VAL_1 ... KEY_N=VAL_N", {"NAME": (True, None), "KEY_VAL": (True, True)}),
+        ("(TYPE[.VERSION][.GROUP]/NAME)", {"TYPE_NAME": (True, None)}),
+        ("POD -- COMMAND [args...]", {"POD": (True, None), "COMMAND": (True, True)}),
         # argparse lists its flags, so its brackets do mean optional
         ("[-h] [--to TO] file [file ...]", {"FILE": (True, True)}),
         ("[-h] section option [extra]",
@@ -544,6 +548,74 @@ def test_a_cli_that_takes_its_own_flags_before_the_command() -> None:
     assert chosen.body == 'box --context "$CONTEXT" topic read "$TOPIC" --verbose'
 
 
+def test_a_groups_own_flags_go_before_its_subcommand_and_flags_before_arguments() -> None:
+    compose = saved()
+    pages = compose["commands"]
+    pages["box topic"] |= {"usage": ["box topic [OPTIONS] COMMAND"]}
+    pages["box topic"]["flags"].append(flag("--file", "Which file", "string"))
+    pages["box topic read"]["usage"] = ["box topic read [OPTIONS] TOPIC -- COMMAND [args...]"]
+    pages["box topic edit"]["same_as"] = "box topic set"
+    table = generated(help_=compose).table
+    values = {"FILE": "f", "TOPIC": "t", "COMMAND": ["ls", "-l"], "NUM": "2"}
+    line = onboard.build_line(table, "box topic read", values)
+    assert line.body == (
+        'box topic --file "$FILE" read --num "$NUM" "$TOPIC" -- "$COMMAND" "$COMMAND_2"'
+    )
+    assert table["entries"]["box topic edit"]["same_as"] == "box topic set"
+
+
+def test_a_needed_part_gives_way_to_one_that_is_kept_apart_from_it() -> None:
+    fixes = {"commands": {"box topic edit": {"options": {"TOPIC": {"needed": True}}}}}
+    fixes["commands"]["box topic edit"]["apart"] = [["TOPIC", "all"]]  # type: ignore[assignment]
+    pages = saved()
+    pages["commands"]["box topic edit"]["flags"].append(flag("--all", "Every topic"))
+    table = generated(fixes, pages).table
+    assert onboard.build_line(table, "box topic edit", {}, ["all"]).body == "box topic edit --all"
+
+
+def test_a_flag_that_shows_the_value_it_takes_is_a_switch() -> None:
+    pages = saved()
+    page = onboard.read_page("Options:\n\n  -lock=false   Don't lock\n  -ask=true     Ask\n")
+    pages["commands"]["box topic edit"]["flags"] += page["flags"]
+    parts = generated(help_=pages).table["entries"]["box topic edit"]["parts"]
+    written = {n: p["write"] for n, p in parts.items() if p["kind"] == "switch"}
+    assert written == {"no-lock": "-lock=false", "ask": "-ask", "no-ask": "-ask=false"}
+
+
+def test_reads_flags_that_show_their_default() -> None:
+    text = """Options:
+    -A, --all=false:
+\tEverywhere
+
+    --tail=-1:
+\tLines to show
+
+    --for=[]:
+\tWhat to wait for
+
+    --wait='':
+\tHow
+"""
+    page = onboard.read_page(onboard.DEFAULT_SHOWN.sub(onboard.usual_style, text))
+    assert [(f["names"], f["value"], f["help"]) for f in page["flags"]] == [
+        (["-A", "--all"], None, "Everywhere"),
+        (["--tail"], "int", "Lines to show (default -1)"),
+        (["--for"], "strings", "What to wait for"),
+        (["--wait"], "string", "How"),
+    ]
+    assert page["unparsed"] == []
+
+
+def test_a_correction_takes_options_from_another_command() -> None:
+    takes = {"box topic read": ["NUM", "GROUP"]}
+    table = generated({"commands": {"box topic edit": {"takes": takes}}}).table
+    line = onboard.build_line(table, "box topic edit", {"NUM": "3"})
+    assert line.body == 'box topic edit --num "$NUM"'
+    takes["box topic read"].append("LOST")
+    errors = generated({"commands": {"box topic edit": {"takes": takes}}}).errors
+    assert errors == ["box topic read has no option LOST"]
+
+
 def test_names_that_are_reserved_or_taken_get_a_suffix() -> None:
     odd = saved()
     odd["commands"]["box topic edit"]["flags"] += [
@@ -613,7 +685,7 @@ def test_a_correction_that_names_nothing_is_an_error() -> None:
         ({"hidden": ["box x"]}, "unknown field hidden"),
         ({"help": "-c run"}, "help takes simple words, not '-c'"),
         ({"help": ["all"]}, "help must be one line of text"),
-        ({"left_out": {"box": None}}, "left_out gives no reason for box"),
+        ({"left_out": {"box": None}}, "left_out, box must be one line of text"),
         ({"commands": {"box x": None}}, "box x: not a mapping"),
         ({"commands": {"box x": {"destructive": "false"}}}, "destructive must be true or false"),
         ({"commands": {"box x": {"purpose": "a\nb"}}}, "purpose must be one line of text"),
@@ -622,10 +694,13 @@ def test_a_correction_that_names_nothing_is_an_error() -> None:
         ({"commands": {"box x": {"apart": [["N", ""]]}}}, "apart must be lists"),
         ({"commands": {"box x": {"arguments": {"N": {"help": "n"}}}}}, "needs its order and help"),
         ({"commands": {"box x": {"arguments": {"n": {}}}}}, "name is in capitals"),
-        ({"options": {"N": {"needed": "yes"}}}, "options, N: needed must be true or false"),
+        ({"options": {"N": {"needed": "yes"}}}, "options, N, needed must be true or false"),
         ({"commands": {"box delete": {"destructive": False}}}, "stays marked destructive"),
-        ({"commands": {"box x": {"options": {"N": {"add": "-n"}}}}}, "box x, N: unknown field add"),
-        ({"options": {"N": {"destructive": 1}}}, "options, N: destructive must be true or false"),
+        (
+            {"commands": {"box x": {"options": {"N": {"add": "-n"}}}}},
+            "box x, options, N: unknown field add",
+        ),
+        ({"options": {"N": {"destructive": 1}}}, "options, N, destructive must be true or false"),
     ],
 )
 def test_fix_errors(fixes: Any, problem: str) -> None:
@@ -691,7 +766,8 @@ def test_read_generate_check_and_list_a_cli(box: Path, capsys: pytest.CaptureFix
         "  TOPIC (text?, needed, repeats?)\n"
         "  NUM (int, needed?): Stop\n"
         "  pretty: Indent like $HOME/box.yaml\n"
-        "of 2 values, 1 assumed text; unknown: 1 needed, 1 repeats (shown with a ?)."
+        "2 commands, 3 parts, 0 shared; 2 values, 1 assumed text;"
+        " unknown: 1 needed, 1 repeats (shown with a ?)."
         " A name in lower case is a switch.\n"
     )
     # only help and the version were ever asked for
@@ -721,6 +797,7 @@ def test_a_correction_that_names_nothing_stops_generate(
 # flags are parsed but the command never runs.
 FAKE_COBRA = r"""#!/bin/sh
 echo "$*" >> "${0}.log"
+case "$1" in __complete*) trap 'echo "Completion ended with directive: any"' 0 ;; esac
 refuse() { echo ":0"; echo "[Debug] [Error] Error while parsing flags from args [$1]: $2"; exit 0; }
 case "$*" in
   --version) echo "box version 1.0" ;;
@@ -860,7 +937,7 @@ def one_parser(answers: dict[str, tuple[str, str | None]]) -> tuple[dict[str, An
 
 
 def test_only_a_refused_made_up_value_is_excused() -> None:
-    made_up = onboard.nl2sh.dummy_for("<n>")
+    made_up = "x_n"
     choice = f"argument COMMAND: invalid choice: '{made_up}' (choose from x, y)"
     table, val = one_parser(
         {

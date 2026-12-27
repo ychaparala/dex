@@ -296,7 +296,7 @@ VALID = {
     "key=value": "[^=]+=.*",
     "url": r"\S+",
 }
-COBRA = re.compile(r'Use "[^"]+ \[command\] --help" for more information about a command')
+COBRA = re.compile(r"""(?i)(?:use|run) ["'][^"']+ [\[<]?command[\]>]? --help["'] for more information (?:about|on) a """)
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
@@ -910,11 +910,12 @@ class Validators:
                 results.append(("skipped", " ".join(text.split())[:300]))
         return results
 
-    def parameters(self, exe: str) -> dict[str, Any] | None:
+    def parameters(self, exe: str, groups: Collection[str] = ()) -> dict[str, Any] | None:
         """What the CLI's own parser states about its commands, or None when there is none to ask. A Click or argparse
-        parser is built in the same isolated process as a parse, and a Cobra CLI's completion is asked; no command runs."""
+        parser is built in the same isolated process as a parse, and a Cobra CLI's completion is asked; no command runs.
+        `groups` are the commands whose help lists subcommands."""
         if COBRA.search(self._help(exe, ["--help"])[1]):
-            return self.cobra_flags(exe)
+            return self.cobra_flags(exe, groups)
         kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] in ("click", "airflow")), None)
         if not kind:
             return None
@@ -941,21 +942,33 @@ class Validators:
         command accepts unknown flags or passes them on to a plugin."""
         out = self._help(exe, ["__completeNoDesc", *words])[1]
         why = re.search(r"Error while parsing flags from args \[.*?\]: (.*)", out)
-        return (set(), why[1]) if why else (set(re.split(r"(?m)^:\d+$", out)[0].split()), "")
+        if not why and "Completion ended" not in out:  # it stopped before its parser
+            return set(), " ".join(out.split())[-200:]
+        return (set(), why[1]) if why else (
+            {line.split("\t")[0] for line in re.split(r"(?m)^:\d+$", out)[0].splitlines()}, "")
 
     def cobra_parse(self, exe: str, argvs: list[list[str]]) -> list[tuple[str, str | None]]:
         """What a Cobra CLI's own flag parser says about each command line. Its complaint about a made-up last flag means
         that it took everything before. It counts no positionals: Cobra does that later, when it runs a command."""
+        def ask(argv: list[str]) -> str:
+            why = self.cobra_complete(exe, [*argv[1:], MADE_UP, "--"])[1]
+            if why or len(argv) < 3 or argv[-1].startswith("-") and argv[-1] != "--":
+                return why
+            return ask(argv[:-1])  # the last word may be for another program, and so was the made-up flag
         with ThreadPoolExecutor(6) as pool:
-            whys = pool.map(lambda argv: self.cobra_complete(exe, [*argv[1:], MADE_UP, "--"])[1], argvs)
-        return [("ok", None) if why.endswith(MADE_UP) else ("fail", why or "a flag lacks its value") for why in whys]
+            whys = pool.map(ask, argvs)
+            return [("ok", None) if why.endswith(MADE_UP) else ("fail", why or "a flag lacks its value") for why in whys]
 
-    def cobra_flags(self, exe: str) -> dict[str, Any]:
+    def cobra_flags(self, exe: str, groups: Collection[str]) -> dict[str, Any]:
         """Every command and flag a Cobra CLI's completion lists, as `parameters` gives them. What it doesn't tell is
-        None. A `loose` command takes unknown flags, so its lines can't be tried."""
+        None. A `loose` command takes unknown flags, so its lines can't be tried. A `passes` one takes no flag after its
+        first argument: what follows is for the program it runs."""
         def below(path: str) -> list[str]:
-            # `help` completes command names only; a command's own completion could call a server for its values
-            return sorted(f"{path} {name}" for name in self.cobra_complete(exe, ["help", *path.split()[1:], ""])[0])
+            # `help` completes command names only; a command's own completion could call a server for its values. Docker's
+            # `help` completes nothing, and a command that has subcommands completes only those.
+            words = [*path.split()[1:], ""]
+            names = self.cobra_complete(exe, ["help", *words])[0]
+            return sorted(f"{path} {name}" for name in names or (self.cobra_complete(exe, words)[0] if path in groups else ()))
 
         def flags(path: str) -> dict[str, dict[str, Any]]:
             words = path.split()[1:]
@@ -965,9 +978,10 @@ class Validators:
 
             # needed flags are listed alone until they are given; so is a group that needs one of them
             first: set[str] = set()
-            while (names := listed(first)) - first and "--help" not in names:
-                first |= names
-            needed = {name for name in first if "--help" not in listed(first - {name})}
+            names = listed(first)
+            while "--help" not in names and (more := listed(first | names) - first - names):
+                first, names = first | names, more
+            needed = {name for name in first if listed(first - {name}) <= first}
             return {n: {"needed": n in needed or None, **(shared.get(n) or typed(words, n))}
                     for n in sorted(first | names) if n != "--help"}
 
@@ -988,6 +1002,7 @@ class Validators:
         unknown = {**dict.fromkeys(("choices", "repeats", "default")), "help": "", "hidden": False}
         return {path: {"help": "", "hidden": False, "group": any(p.startswith(f"{path} ") for p in paths),
                        "loose": status != "ok", "flags_only": True,
+                       "passes": not self.cobra_complete(exe, [*path.split()[1:], "x", MADE_UP, "--"])[1],
                        "params": [{"names": [name], "dest": name, **unknown, **fact} for name, fact in tree[path].items()]}
                 for path, (status, _) in zip(paths, self.cobra_parse(exe, [p.split() for p in paths]))}
 
@@ -1056,6 +1071,8 @@ class Validators:
         key = (exe, tuple(args))
         if key not in self._help_cache:
             home = self.tmp / "home"
+            if not self._help_cache and (plugins := Path(exe).parent.parent / "home").is_dir():
+                shutil.copytree(plugins, home, dirs_exist_ok=True)  # a CLI finds its plugins in HOME
             env = {"PATH": "", "HOME": str(home), "NO_COLOR": "1",
                    "DATABRICKS_CONFIG_FILE": str(home / ".databrickscfg"),
                    "DOCKER_HOST": "unix:///nonexistent/docker.sock", "KUBECONFIG": str(home / "no-kubeconfig"),
@@ -1827,9 +1844,15 @@ PARSE_SCRIPTS = {
     "click": """
 import sys, json, click
 {imp}
+own = []
 def walk(cmd, args, parent=None):
-    ctx = cmd.make_context(cmd.name, list(args), parent=parent, resilient_parsing=False)
-    rest = list(getattr(ctx, 'protected_args', [])) + list(ctx.args)
+    if parent is None and args and args[0][:1] != '-':  # snow takes 0.4 s for its own part, always the same
+        if not own:
+            own.append(cmd.make_context(cmd.name, ['x']))
+        ctx, rest = own[0], list(args)
+    else:
+        ctx = cmd.make_context(cmd.name, list(args), parent=parent, resilient_parsing=False)
+        rest = list(getattr(ctx, 'protected_args', [])) + list(ctx.args)
     if isinstance(cmd, click.Group) and rest:
         name, sub, rest2 = cmd.resolve_command(ctx, rest)
         walk(sub, rest2, ctx)
@@ -1838,12 +1861,14 @@ def parse(args):
         walk(c, args)
     except (click.UsageError, click.BadParameter) as e:
         return 'FAIL ' + e.format_message()
-    except click.exceptions.Exit:
+    except (click.exceptions.Exit, click.exceptions.Abort):  # it printed, or it asks for a value it lacks
         pass
     except Exception as e:
         return f'OKX {{type(e).__name__}} {{e}}'
     return 'OK'
-print(json.dumps([parse(args) for args in json.load(sys.stdin)]))
+said = json.dumps([parse(args) for args in json.load(sys.stdin)])
+print()  # after what a flag such as --info prints
+print(said)
 """,
     "airflow": """
 import sys, json, io, contextlib
@@ -1879,18 +1904,20 @@ def learned(convert):  # the type of what it returns, when that settles it
         except BaseException:
             pass
     if 'x' in got or '{{}}' in got:
-        return 'text' if got.get('x') == 'x' and got.get('{{}}') == '{{}}' else ''
+        return 'text' if all(isinstance(got.get(t), str) and got[t] == t for t in ('x', '{{}}')) else ''
     if isinstance(got.get('2024-01-02'), datetime.date):
         return 'datetime'
     return 'float' if type(got.get('7.5')) is float else 'int' if type(got.get('7')) is int else ''
 def of_click(cmd, path):
     import click
     group = isinstance(cmd, click.Group)
+    if group and not cmd.commands:
+        cmd.make_context(path[-1], ['x'])  # snow adds its commands when its parser first runs
     params = put(path, cmd.help, group, cmd.hidden)
     for p in cmd.params:
         flag = isinstance(p, click.Option)
         row = {{'type': p.type.name, 'learned': learned(lambda text: p.type.convert(text, p, None)), 'choices': [str(c) for c in getattr(p.type, 'choices', None) or ()],
-               'needed': p.required, 'repeats': bool(getattr(p, 'multiple', False)) or p.nargs == -1,
+               'needed': p.required, 'repeats': bool(getattr(p, 'multiple', False)) or p.nargs != 1, 'together': flag and p.nargs > 1,
                'default': plain(p.default), 'switch': flag and (p.is_flag or p.count), 'words': p.nargs,
                'help': getattr(p, 'help', None) or '', 'hidden': getattr(p, 'hidden', False), 'dest': p.name}}
         params.append({{**row, 'names': list(p.opts) if flag else []}})

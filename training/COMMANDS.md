@@ -32,6 +32,7 @@ Every positional argument, flag with a value and switch is the same record (`rpk
 | `order` | the place of a positional |
 | `help`, `default` | the CLI's own words |
 | `destructive`, `early` | see below |
+| `raw`, `together` | it may start with a dash; its values follow one another after one flag or `--` |
 
 `null` means unknown. The table never turns a guess into a fact, and `generate`, `check` and `list` count what is
 unknown or assumed. The name of an argument is not evidence of its type. **Brackets are not evidence that an argument is optional**: rpk and helm put them around arguments they need.
@@ -39,7 +40,10 @@ They count only in argparse's usage line, which lists every flag.
 
 - The key of an entry is the CLI's own command path. `options` holds the flags that every command takes; a command that
   gives one of them another meaning has its own record. `early` ones go before the command word
-  (`docker --context x ps`).
+  (`docker --context x ps`), and a group's own flags after the group: `early: 2` in `docker compose --file x up`.
+- `flags_first` marks a command whose usage line shows its flags before its arguments. They are written there, because
+  `docker run nginx -d` would hand `-d` to the container. What another program gets goes last, after `--`.
+- `same_as` marks an alias with a page of its own and names the command it stands for (`docker build`).
 - A value's name is in capitals and says what it is: a flag's long name (`NUM`, not `INT`), or the word in the usage
   line. `TOPICS` becomes `TOPIC` if another command calls it that. A name the shell uses, or that is taken, gets
   `_VALUE`. A switch is in lower case. A flag that works with and without a value gives one of each.
@@ -88,6 +92,7 @@ optional:
 
 ```yaml
 help: all                    # words after --help that show all flags (curl)
+version: version --client    # what prints the version, when --version doesn't (kubectl)
 left_out:
   rpk oxla: not released yet # a command or a group, and why
 options:                     # a record, on every command that has it
@@ -102,6 +107,8 @@ commands:
   rpk topic list:
     arguments:               # one the CLI takes but doesn't show: its place and help, and needed and repeats
       TOPIC: {order: 1, help: Topics to list, repeats: true, needed: false}
+  terraform apply:
+    takes: {terraform plan: [TARGET]} # options its help only mentions, as another command has them
 ```
 
 `generate` fails on a correction that names something the CLI no longer has.
@@ -133,6 +140,9 @@ For a Cobra CLI, every probe is `<cli> __completeNoDesc <line> --not-a-flag --`.
 about the made-up one, and never runs the command. The same line without `__completeNoDesc` is **not** safe: a flag can
 take the made-up one as its value, and some commands (`rpk container start`) accept unknown flags. Subcommands are
 listed through `help`, because a command's own completion can call a server.
+
+Docker finds its plugins (compose, buildx) in HOME. A folder `home` beside the CLI's `bin` is copied into the empty HOME
+that every CLI runs with. A group's own flags aren't tried before a subcommand, as in `docker compose --file x up`.
 
 The check can't see how many positionals a Cobra CLI needs or their types, what a flag that repeats does with several
 values, a needed flag that the CLI only checks when it runs, a flag that its author hid, or what a flag means. The lines
