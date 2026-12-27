@@ -455,3 +455,26 @@ Per-version status tallies describe the most recent validation run, and retained
 evidence.
 
 Run `python nl2sh.py stats --write-readme` from this directory after a merge to regenerate the counts section.
+
+## Five-minute development check
+
+Keep `quick.jsonl` for development only. Never train on these requests or use them as a blind
+test. From this directory, point `QUICK_TABLES` at the folder containing generated `rpk.json`
+and `dbt.json`, with the matching collected help in `help/rpk.json` and `help/dbt.json`.
+Keep the tables, help and predictions outside git.
+
+```sh
+export QUICK_TABLES=/path/to/tables
+python quick.py run MODEL.gguf /tmp/new.jsonl
+python quick.py score /tmp/new.jsonl --before /tmp/old.jsonl
+```
+
+Rerun after changing weights, decoding or the prompt. Add `--structured` to try the provisional
+JSON prompt. After table, builder or scoring changes, rescore saved answers in the same request
+order (one JSON object with command, values and switches, full-line JSON string or null per row).
+Both formats are compared after variable expansion. Help supplies flag names and hidden command
+aliases with matching descriptions and parameters. Flag order and `--name=value` vs `--name value`
+do not matter. Positionals and repeated values stay ordered. Unrequested flags count as errors,
+even for defaults. A row can list additional valid answer objects under `accepted`.
+Inspect fixes and regressions together. A few points on 100 examples are inconclusive.
+Use the full evaluation for release decisions.
