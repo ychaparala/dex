@@ -1,0 +1,11 @@
+{"request": "Keep the response headers of https://api.example.org/v1/jobs in h.txt.", "command": "curl", "values": {"URL": "https://api.example.org/v1/jobs", "DUMP_HEADER": "h.txt"}, "switches": []}
+{"request": "Keep the response body of https://api.example.org/v1/jobs in jobs.json.", "command": "curl", "values": {"URL": "https://api.example.org/v1/jobs", "OUTPUT": "jobs.json"}, "switches": []}
+{"request": "Is https://docs.example.org up? Give me its headers only.", "command": "curl", "values": {"URL": "https://docs.example.org"}, "switches": ["head"]}
+{"request": "Is https://docs.example.org up? Give me the HTTP status code and nothing more.", "command": "curl", "values": {"URL": "https://docs.example.org", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"]}
+{"request": "Please post {\"name\":\"Ida\"} as JSON to https://crm.example.org/contacts.", "command": "curl", "values": {"URL": "https://crm.example.org/contacts", "JSON": "{\"name\":\"Ida\"}"}, "switches": []}
+{"request": "Send report.csv up to https://drop.example.org/box/.", "command": "curl", "values": {"URL": "https://drop.example.org/box/", "UPLOAD_FILE": "report.csv"}, "switches": []}
+{"request": "Fetch https://mirror.example.org/x.deb, following redirects, into x.deb.", "command": "curl", "values": {"URL": "https://mirror.example.org/x.deb", "OUTPUT": "x.deb"}, "switches": ["location"]}
+{"request": "Fetch https://mirror.example.org/x.deb and install it.", "command": null, "values": {}, "switches": []}
+{"request": "Give https://lazy.example.org no more than 45 seconds altogether.", "command": "curl", "values": {"URL": "https://lazy.example.org", "MAX_TIME": "45"}, "switches": []}
+{"request": "Show me https://blog.example.org including the response headers.", "command": "curl", "values": {"URL": "https://blog.example.org"}, "switches": ["show-headers"]}
+{"request": "Show me https://blog.example.org and nothing about the transfer, no meter.", "command": "curl", "values": {"URL": "https://blog.example.org"}, "switches": ["no-progress-meter"]}

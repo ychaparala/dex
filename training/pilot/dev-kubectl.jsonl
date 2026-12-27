@@ -3,3 +3,14 @@
 {"request": "keep showing me live what the pod zoo-1 logs", "command": "kubectl logs", "values": {"POD": "zoo-1"}, "switches": ["follow"]}
 {"request": "delete the secret zoo-key from kubernetes, no error if it's missing", "command": "kubectl delete", "values": {"TYPE": "secret", "NAME": "zoo-key"}, "switches": ["ignore-not-found"]}
 {"request": "clear node zoo-n1 but leave the daemonset pods alone", "command": "kubectl drain", "values": {"NODE": "zoo-n1"}, "switches": ["ignore-daemonsets"]}
+{"request": "Compare chart.yaml with what's live in the cluster.", "command": "kubectl diff", "values": {"FILENAME": "chart.yaml"}, "switches": []}
+{"request": "Bring the cluster in line with chart.yaml.", "command": "kubectl apply", "values": {"FILENAME": "chart.yaml"}, "switches": []}
+{"request": "What's wrong with the inbox-3 pod? Show its details and events.", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "inbox-3"}, "switches": []}
+{"request": "Print the output of the inbox-3 pod, the last 30 lines.", "command": "kubectl logs", "values": {"POD": "inbox-3", "TAIL": "30"}, "switches": []}
+{"request": "Keep new pods away from the node gpu-1.", "command": "kubectl cordon", "values": {"NODE": "gpu-1"}, "switches": []}
+{"request": "Empty the node gpu-1, ignore daemon sets.", "command": "kubectl drain", "values": {"NODE": "gpu-1"}, "switches": ["ignore-daemonsets"]}
+{"request": "Set the staging context as the current one.", "command": "kubectl config use-context", "values": {"CONTEXT_NAME": "staging"}, "switches": []}
+{"request": "Take the deployment billing back to revision 6.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "billing", "TO_REVISION": "6"}, "switches": []}
+{"request": "List the services of the namespace core as JSON.", "command": "kubectl get", "values": {"TYPE": "services", "OUTPUT": "json", "NAMESPACE": "core"}, "switches": []}
+{"request": "Delete the deployment billing and apply billing.yaml again.", "command": null, "values": {}, "switches": []}
+{"request": "Copy /etc/app.conf from the pod core-0 to ./app.conf.", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "core-0:/etc/app.conf", "FILE_SPEC_DEST": "./app.conf"}, "switches": []}

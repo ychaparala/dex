@@ -418,3 +418,119 @@
 {"request": "push the branch login-fix to origin", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "login-fix"}, "switches": []}
 {"request": "i made a new commit on etl-v2, push it to origin", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "etl-v2"}, "switches": []}
 {"request": "git push topic to origin, no force", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "topic"}, "switches": []}
+{"request": "What have I changed since my last commit?", "command": "git diff", "values": {}, "switches": []}
+{"request": "Commit everything I've staged with the message \"Fix login timeout\".", "command": "git commit", "values": {"MESSAGE": "Fix login timeout"}, "switches": []}
+{"request": "Please clone https://git.example.com/ops/tools.git into the folder ops-tools.", "command": "git clone", "values": {"REPO": "https://git.example.com/ops/tools.git", "DIR": "ops-tools"}, "switches": []}
+{"request": "Switch to the hotfix branch.", "command": "git switch", "values": {"BRANCH": "hotfix"}, "switches": []}
+{"request": "Create the search-v2 branch and go to it.", "command": "git switch", "values": {"CREATE": "search-v2"}, "switches": []}
+{"request": "Merge the search-v2 branch into the one I'm on.", "command": "git merge", "values": {"COMMIT": "search-v2"}, "switches": []}
+{"request": "Show the last 8 commits, one line for each.", "command": "git log", "values": {"MAX_COUNT": "8"}, "switches": ["oneline"]}
+{"request": "Who wrote each line of config.py?", "command": "git blame", "values": {"FILE": "config.py"}, "switches": []}
+{"request": "Tag this commit as v3.1.0 with the message \"March release\".", "command": "git tag", "values": {"TAGNAME": "v3.1.0", "MESSAGE": "March release"}, "switches": []}
+{"request": "Which files does the commit 4be1f09 touch? Only their names.", "command": "git show", "values": {"OBJECT": "4be1f09"}, "switches": ["name-only"]}
+{"request": "Undo the commit 4be1f09 by making a new commit that reverses it.", "command": "git revert", "values": {"COMMIT": "4be1f09"}, "switches": []}
+{"request": "Take only the commit 91ac3d2 over onto my branch.", "command": "git cherry-pick", "values": {"COMMIT": "91ac3d2"}, "switches": []}
+{"request": "Find the word TODO in all tracked files, with line numbers.", "command": "git grep", "values": {"PATTERN": "TODO"}, "switches": ["line-number"]}
+{"request": "How do I set user.email to ana@example.com for all my repositories?", "command": "git config set", "values": {"NAME": "user.email", "VALUE": "ana@example.com"}, "switches": ["global"]}
+{"request": "Turn this folder into a Git repository.", "command": "git init", "values": {}, "switches": []}
+{"request": "Which commits mention \"payment\" in their message?", "command": "git log", "values": {"GREP": "payment"}, "switches": []}
+{"request": "Show the commits that Lena made since 2024-02-01.", "command": "git log", "values": {"SINCE": "2024-02-01", "AUTHOR": "Lena"}, "switches": []}
+{"request": "Stop tracking secrets.env but leave the file on my disk.", "command": "git rm", "values": {"PATHSPEC": "secrets.env"}, "switches": ["cached"]}
+{"request": "Rename notes.txt to NOTES.md in Git.", "command": "git mv", "values": {"SOURCE": "notes.txt", "DESTINATION": "NOTES.md"}, "switches": []}
+{"request": "Pack the files of the tag v3.1.0 into release.zip.", "command": "git archive", "values": {"TREE_ISH": "v3.1.0", "OUTPUT": "release.zip"}, "switches": []}
+{"request": "Fetch the news from origin, but leave my branch alone.", "command": "git fetch", "values": {"REPOSITORY": "origin"}, "switches": []}
+{"request": "Get the newest commits from origin's main and merge them into my branch.", "command": "git pull", "values": {"REPOSITORY": "origin", "REFSPEC": "main"}, "switches": []}
+{"request": "Get a full copy of git@git.example.com:web/site.git.", "command": "git clone", "values": {"REPO": "git@git.example.com:web/site.git"}, "switches": []}
+{"request": "Update all my remotes at once with a fetch.", "command": "git fetch", "values": {}, "switches": ["all"]}
+{"request": "Show me which files are changed or untracked.", "command": "git status", "values": {}, "switches": []}
+{"request": "Show me what is staged for the next commit, line by line.", "command": "git diff", "values": {}, "switches": ["staged"]}
+{"request": "Show me the latest commit with its changes.", "command": "git show", "values": {"OBJECT": "HEAD"}, "switches": []}
+{"request": "Show me the history of the file main.go, renames included.", "command": "git log", "values": {"PATH_VALUE": "main.go"}, "switches": ["follow"]}
+{"request": "Show me my list of stashes.", "command": "git stash list", "values": {}, "switches": []}
+{"request": "Check which branch I'm on.", "command": "git branch", "values": {}, "switches": ["show-current"]}
+{"request": "Check which branches there are, on the remotes too.", "command": "git branch", "values": {}, "switches": ["all"]}
+{"request": "Check which remotes this repository has, with their addresses.", "command": "git remote", "values": {}, "switches": ["verbose"]}
+{"request": "Check what origin looks like: its branches and what they track.", "command": "git remote show", "values": {"NAME": "origin"}, "switches": []}
+{"request": "Check the address of the remote origin.", "command": "git remote get-url", "values": {"NAME": "origin"}, "switches": []}
+{"request": "I'm not finished, but I need a clean folder. Put my changes away for later.", "command": "git stash push", "values": {}, "switches": []}
+{"request": "Bring back the work I set aside and drop it from the stash list.", "command": "git stash pop", "values": {}, "switches": []}
+{"request": "Bring back the work I set aside but keep it in the stash too.", "command": "git stash apply", "values": {}, "switches": []}
+{"request": "What's in the stash I made last?", "command": "git stash show", "values": {}, "switches": []}
+{"request": "Throw away the stash stash@{2}.", "command": "git stash drop", "values": {"STASH": "stash@{2}"}, "switches": []}
+{"request": "Delete the old-ui branch, it's merged already.", "command": "git branch", "values": {"BRANCH_NAME": "old-ui"}, "switches": ["delete"]}
+{"request": "Delete the old-ui branch even though it was never merged.", "command": "git branch", "values": {"BRANCH_NAME": "old-ui"}, "switches": ["D"]}
+{"request": "Delete the old-ui branch on origin, mine can stay.", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "old-ui"}, "switches": ["delete"]}
+{"request": "Remove the mirror remote from this repository.", "command": "git remote remove", "values": {"NAME": "mirror"}, "switches": []}
+{"request": "Forget the branches that no longer exist on the mirror remote.", "command": "git remote prune", "values": {"NAME": "mirror"}, "switches": []}
+{"request": "Add https://git.example.com/web/site.git as a remote named mirror.", "command": "git remote add", "values": {"NAME": "mirror", "URL": "https://git.example.com/web/site.git"}, "switches": []}
+{"request": "The remote mirror has moved, its address is https://git.example.org/web/site.git now.", "command": "git remote set-url", "values": {"NAME": "mirror", "NEWURL": "https://git.example.org/web/site.git"}, "switches": []}
+{"request": "Read what user.name is set to in Git.", "command": "git config get", "values": {"NAME": "user.name"}, "switches": []}
+{"request": "Read all the Git settings and where each one comes from.", "command": "git config list", "values": {}, "switches": ["show-origin"]}
+{"request": "Remove the setting user.signingkey from my global Git configuration.", "command": "git config unset", "values": {"NAME": "user.signingkey"}, "switches": ["global"]}
+{"request": "Which untracked files would Git remove here? Don't remove them yet.", "command": "git clean", "values": {}, "switches": ["dry-run"]}
+{"request": "Remove the untracked files from this folder, force.", "command": "git clean", "values": {}, "switches": ["force"]}
+{"request": "Remove the untracked files and also the untracked folders, force it.", "command": "git clean", "values": {}, "switches": ["force", "d"]}
+{"request": "What would be pushed to origin? Only a dry run.", "command": "git push", "values": {"REPOSITORY": "origin"}, "switches": ["dry-run"]}
+{"request": "Push my commits to origin.", "command": "git push", "values": {"REPOSITORY": "origin"}, "switches": []}
+{"request": "Push my commits to origin even though the history changed, but not over somebody else's work.", "command": "git push", "values": {"REPOSITORY": "origin"}, "switches": ["force-with-lease"]}
+{"request": "Which stale branches of origin would be pruned? Try it dry.", "command": "git remote prune", "values": {"NAME": "origin"}, "switches": ["dry-run"]}
+{"request": "Prune the stale branches of origin.", "command": "git remote prune", "values": {"NAME": "origin"}, "switches": []}
+{"request": "Let me see what adding src would stage, a dry run.", "command": "git add", "values": {"PATHSPEC": "src"}, "switches": ["dry-run"]}
+{"request": "Stage everything in src.", "command": "git add", "values": {"PATHSPEC": "src"}, "switches": []}
+{"request": "Stage only parts of src, I want to choose the pieces myself.", "command": "git add", "values": {"PATHSPEC": "src"}, "switches": ["patch"]}
+{"request": "Unstage app.css but keep my changes to it.", "command": "git restore", "values": {"FILE": "app.css"}, "switches": ["staged"]}
+{"request": "Throw away my changes to app.css.", "command": "git restore", "values": {"FILE": "app.css"}, "switches": []}
+{"request": "Get app.css back the way it was in the commit 7d20aa1.", "command": "git restore", "values": {"FILE": "app.css", "SOURCE": "7d20aa1"}, "switches": []}
+{"request": "Go back one commit, HEAD~1, and keep the changes staged.", "command": "git reset", "values": {"COMMIT": "HEAD~1"}, "switches": ["soft"]}
+{"request": "Go back one commit, HEAD~1, and destroy the changes completely, hard.", "command": "git reset", "values": {"COMMIT": "HEAD~1"}, "switches": ["hard"]}
+{"request": "Go back one commit, HEAD~1, with the changes left unstaged in my files.", "command": "git reset", "values": {"COMMIT": "HEAD~1"}, "switches": ["mixed"]}
+{"request": "Change the message of my last commit to \"Add search box\".", "command": "git commit", "values": {"MESSAGE": "Add search box"}, "switches": ["amend"]}
+{"request": "Add the staged files to my last commit without touching its message.", "command": "git commit", "values": {}, "switches": ["no-edit", "amend"]}
+{"request": "Commit all tracked changes at once with the message \"Add search box\".", "command": "git commit", "values": {"MESSAGE": "Add search box"}, "switches": ["all"]}
+{"request": "Commit with the message \"Add search box\" but skip the hooks.", "command": "git commit", "values": {"MESSAGE": "Add search box"}, "switches": ["no-verify"]}
+{"request": "Merge the branch payments and always make a merge commit.", "command": "git merge", "values": {"COMMIT": "payments"}, "switches": ["no-ff"]}
+{"request": "Merge the branch payments only if it can be fast-forwarded.", "command": "git merge", "values": {"COMMIT": "payments"}, "switches": ["ff-only"]}
+{"request": "Give up on the merge I'm in the middle of.", "command": "git merge", "values": {}, "switches": ["abort"]}
+{"request": "I've solved the conflicts, finish the merge.", "command": "git merge", "values": {}, "switches": ["continue"]}
+{"request": "Upload the new branch menu to origin and remember it as upstream.", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "menu"}, "switches": ["set-upstream"]}
+{"request": "Upload the branch menu to origin.", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "menu"}, "switches": []}
+{"request": "Upload all my tags to origin.", "command": "git push", "values": {"REPOSITORY": "origin"}, "switches": ["tags"]}
+{"request": "My branch is behind. Replay its commits on top of main.", "command": "git rebase", "values": {"UPSTREAM": "main"}, "switches": []}
+{"request": "Rebase the branch menu, not the one I'm on, on top of main.", "command": "git rebase", "values": {"UPSTREAM": "main", "BRANCH": "menu"}, "switches": []}
+{"request": "Take the commits of menu that come after drinks and put them ONTO main.", "command": "git rebase", "values": {"UPSTREAM": "drinks", "BRANCH": "menu", "ONTO": "main"}, "switches": []}
+{"request": "Which commits are on menu but not on main, main..menu?", "command": "git log", "values": {"REVISION_RANGE": "main..menu"}, "switches": []}
+{"request": "What has main got that is still missing from menu? Its commits, menu..main.", "command": "git log", "values": {"REVISION_RANGE": "menu..main"}, "switches": []}
+{"request": "What's different in the files between main and menu?", "command": "git diff", "values": {"COMMIT": ["main", "menu"]}, "switches": []}
+{"request": "Rename the remote origin to upstream.", "command": "git remote rename", "values": {"OLD": "origin", "NEW": "upstream"}, "switches": []}
+{"request": "Rename the branch develop to next.", "command": "git branch", "values": {"BRANCH_NAME": ["develop", "next"]}, "switches": ["move"]}
+{"request": "The remote upstream should be called origin again.", "command": "git remote rename", "values": {"OLD": "upstream", "NEW": "origin"}, "switches": []}
+{"request": "Let my branch follow origin/menu from now on.", "command": "git branch", "values": {"SET_UPSTREAM_TO": "origin/menu"}, "switches": []}
+{"request": "My branch shouldn't follow any remote branch anymore.", "command": "git branch", "values": {}, "switches": ["unset-upstream"]}
+{"request": "Work on the branch menu in a second folder, ../menu, at the same time.", "command": "git worktree add", "values": {"PATH_VALUE": "../menu", "COMMIT_ISH": "menu"}, "switches": []}
+{"request": "I'm done with the second working folder ../menu, remove it.", "command": "git worktree remove", "values": {"WORKTREE": "../menu"}, "switches": []}
+{"request": "Which working folders belong to this repository?", "command": "git worktree list", "values": {}, "switches": []}
+{"request": "Fetch and check out the submodules, also the ones I never initialised.", "command": "git submodule update", "values": {}, "switches": ["init"]}
+{"request": "Add https://git.example.com/lib/fonts.git as a submodule in vendor/fonts.", "command": "git submodule add", "values": {"REPOSITORY": "https://git.example.com/lib/fonts.git", "PATH_VALUE": "vendor/fonts"}, "switches": []}
+{"request": "At which commits are my submodules?", "command": "git submodule status", "values": {}, "switches": []}
+{"request": "Stage everything, commit it as \"wip\" and push.", "command": null, "values": {}, "switches": []}
+{"request": "Commit all my changes to tracked files as \"wip\".", "command": "git commit", "values": {"MESSAGE": "wip"}, "switches": ["all"]}
+{"request": "Switch to main and pull.", "command": null, "values": {}, "switches": []}
+{"request": "Pull main from origin and put my own commits on top of it, rebase.", "command": "git pull", "values": {"REPOSITORY": "origin", "REFSPEC": "main"}, "switches": ["rebase"]}
+{"request": "Create the branch snacks and push it to origin.", "command": null, "values": {}, "switches": []}
+{"request": "Create the branch snacks but stay where I am.", "command": "git branch", "values": {"BRANCH_NAME": "snacks"}, "switches": []}
+{"request": "Delete the tag v0.9 here and on origin.", "command": null, "values": {}, "switches": []}
+{"request": "Delete the tag v0.9 in my repository.", "command": "git tag", "values": {"TAGNAME": "v0.9"}, "switches": ["delete"]}
+{"request": "Fix my repository.", "command": null, "values": {}, "switches": []}
+{"request": "Open a pull request for this branch with git.", "command": null, "values": {}, "switches": []}
+{"request": "There's a branch by the name of status, the status branch. Take me to it.", "command": "git switch", "values": {"BRANCH": "status"}, "switches": []}
+{"request": "Merge the test branch, squash it into one change.", "command": "git merge", "values": {"COMMIT": "test"}, "switches": ["squash"]}
+{"request": "Push the release branch to the backup remote.", "command": "git push", "values": {"REPOSITORY": "backup", "REFSPEC": "release"}, "switches": []}
+{"request": "Delete the tag branch, tag is what it's called.", "command": "git branch", "values": {"BRANCH_NAME": "tag"}, "switches": ["delete"]}
+{"request": "Show the reset tag with its commit.", "command": "git show", "values": {"OBJECT": "reset"}, "switches": []}
+{"request": "Take me to the login-form branch, Git.", "command": "git switch", "values": {"BRANCH": "login-form"}, "switches": []}
+{"request": "Get the commits of the login-form branch into the one I'm on, Git.", "command": "git merge", "values": {"COMMIT": "login-form"}, "switches": []}
+{"request": "Throw away the login-form branch even though it isn't merged, Git, a forced delete.", "command": "git branch", "values": {"BRANCH_NAME": "login-form"}, "switches": ["D"]}
+{"request": "Show the history of the login-form branch, one line each, Git.", "command": "git log", "values": {"REVISION_RANGE": "login-form"}, "switches": ["oneline"]}
+{"request": "Read the address of the backup remote, Git.", "command": "git remote get-url", "values": {"NAME": "backup"}, "switches": []}
+{"request": "Point the backup remote to https://git.example.com/b.git, Git.", "command": "git remote set-url", "values": {"NAME": "backup", "NEWURL": "https://git.example.com/b.git"}, "switches": []}
+{"request": "Forget the backup remote, Git.", "command": "git remote remove", "values": {"NAME": "backup"}, "switches": []}

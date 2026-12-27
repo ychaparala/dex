@@ -193,3 +193,83 @@
 {"request": "sqlite3 give me bottles from wine.db for a spreadsheet, comma separated, first line the field names", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles"}, "switches": ["csv", "header"]}
 {"request": "sqlite3: run tidy.sql on wine.db, quit at the first failure", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": ".read tidy.sql"}, "switches": ["bail"]}
 {"request": "sqlite3 grapes from wine.db as an array of objects that my node script can load", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from grapes"}, "switches": ["json"]}
+{"request": "Open the SQLite file diary.db.", "command": "sqlite3", "values": {"FILENAME": "diary.db"}, "switches": []}
+{"request": "Show the notes from the SQLite file diary.db that have done = 0.", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select * from notes where done = 0"}, "switches": []}
+{"request": "What is my SQLite version?", "command": "sqlite3", "values": {}, "switches": ["version"]}
+{"request": "How many notes are there in the SQLite file diary.db?", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select count(*) from notes"}, "switches": []}
+{"request": "What are the 7 newest notes by created in the SQLite file diary.db?", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": "select * from notes order by created desc limit 7"}, "switches": []}
+{"request": "Run cleanup.sql on the SQLite file diary.db.", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": ".read cleanup.sql"}, "switches": []}
+{"request": "Which tables are in the SQLite file trips.db?", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".tables"}, "switches": []}
+{"request": "How was the stops table created in the SQLite file trips.db? Show its schema.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".schema stops"}, "switches": []}
+{"request": "Get me the content of the stops table, SQLite file trips.db.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": "select * from stops"}, "switches": []}
+{"request": "Has trips.db got any indexes? List them with SQLite.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".indexes"}, "switches": []}
+{"request": "Write out the whole SQLite file trips.db as SQL, a dump.", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".dump"}, "switches": []}
+{"request": "Which database files are attached when I open trips.db in SQLite?", "command": "sqlite3", "values": {"FILENAME": "trips.db", "SQL": ".databases"}, "switches": []}
+{"request": "Run .tables on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".tables"}, "switches": []}
+{"request": "Run .schema Plants on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".schema Plants"}, "switches": []}
+{"request": "I want to see what .dump Plants prints for garden.db in SQLite.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".dump Plants"}, "switches": []}
+{"request": "Use .backup garden-copy.db on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": ".backup garden-copy.db"}, "switches": []}
+{"request": "Run SELECT Name FROM Plants WHERE Height > 2 on the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "SELECT Name FROM Plants WHERE Height > 2"}, "switches": []}
+{"request": "Execute UPDATE Plants SET Watered = 1 WHERE Bed = 'east' in the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "UPDATE Plants SET Watered = 1 WHERE Bed = 'east'"}, "switches": []}
+{"request": "The SQLite file garden.db should get exactly this: INSERT INTO beds (Name, Size) VALUES ('west', 4)", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "INSERT INTO beds (Name, Size) VALUES ('west', 4)"}, "switches": []}
+{"request": "Send PRAGMA table_info(Plants) to the SQLite file garden.db.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "PRAGMA table_info(Plants)"}, "switches": []}
+{"request": "I need SELECT AVG(Height) AS Mean FROM Plants from garden.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "garden.db", "SQL": "SELECT AVG(Height) AS Mean FROM Plants"}, "switches": []}
+{"request": "How many photos have size = 0 in the SQLite file album.db? Don't delete any, just count.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select count(*) from photos where size = 0"}, "switches": []}
+{"request": "Delete the photos that have size = 0 from the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "delete from photos where size = 0"}, "switches": []}
+{"request": "Which photos have size = 0 in the SQLite file album.db?", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos where size = 0"}, "switches": []}
+{"request": "How would SQLite go about this in album.db: explain query plan select * from photos where year = 2020", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "explain query plan select * from photos where year = 2020"}, "switches": []}
+{"request": "Get the rows of select * from photos where year = 2020 out of the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos where year = 2020"}, "switches": []}
+{"request": "Open the SQLite file album.db only for reading, so I can't change it by accident.", "command": "sqlite3", "values": {"FILENAME": "album.db"}, "switches": ["readonly"]}
+{"request": "Open the SQLite file album.db so that I can edit it.", "command": "sqlite3", "values": {"FILENAME": "album.db"}, "switches": []}
+{"request": "Drop the thumbs table from the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "drop table thumbs"}, "switches": []}
+{"request": "Delete all rows from the thumbs table of the SQLite file album.db, but keep the table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "delete from thumbs"}, "switches": []}
+{"request": "Create the table tags (id integer, label text) in the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "create table tags (id integer, label text)"}, "switches": []}
+{"request": "Make the SQLite file album.db smaller with a vacuum.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "vacuum"}, "switches": []}
+{"request": "Show photos from the SQLite file album.db as JSON.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["json"]}
+{"request": "Print photos comma-separated, CSV, SQLite, album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["csv"]}
+{"request": "Show photos from the SQLite file album.db as CSV, with a header line on top.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["csv", "header"]}
+{"request": "Show photos from the SQLite file album.db as a Markdown table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["markdown"]}
+{"request": "Show photos from the SQLite file album.db with one value per line.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["line"]}
+{"request": "Make HTML for my web page out of photos, album.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["html"]}
+{"request": "Show photos from the SQLite file album.db with tabs between the columns.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": ["tabs"]}
+{"request": "I'd like ; as the separator when SQLite prints photos of album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos", "SEPARATOR": ";"}, "switches": []}
+{"request": "Show photos from the SQLite file album.db and write none where a value is missing.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos", "NULLVALUE": "none"}, "switches": []}
+{"request": "Everything in photos, album.db, the way SQLite normally prints it.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from photos"}, "switches": []}
+{"request": "Run steps.sql on the SQLite file album.db and stop at the first error.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": ["bail"]}
+{"request": "Run steps.sql on the SQLite file album.db and print each statement before it runs.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": ["echo"]}
+{"request": "Run steps.sql on the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".read steps.sql"}, "switches": []}
+{"request": "Copy the SQLite file album.db into the backup file album-old.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".backup album-old.db"}, "switches": []}
+{"request": "Bring the SQLite file album.db back from the backup album-old.db, restore it.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".restore album-old.db"}, "switches": []}
+{"request": "Read shots.csv into the table shots of the SQLite file album.db, a CSV import.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": ".import shots.csv shots"}, "switches": ["csv"]}
+{"request": "Print the table shots of the SQLite file album.db in CSV.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "select * from shots"}, "switches": ["csv"]}
+{"request": "Rename the table shots to pictures in the SQLite file album.db.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "alter table shots rename to pictures"}, "switches": []}
+{"request": "Undo that in album.db with SQLite: rename pictures back to shots, alter table.", "command": "sqlite3", "values": {"FILENAME": "album.db", "SQL": "alter table pictures rename to shots"}, "switches": []}
+{"request": "Back up the SQLite file wine.db and then empty the table bottles.", "command": null, "values": {}, "switches": []}
+{"request": "Empty the table bottles in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "delete from bottles"}, "switches": []}
+{"request": "Import a.csv into the SQLite file wine.db and show me the number of rows.", "command": null, "values": {}, "switches": []}
+{"request": "Show me the number of rows in bottles per region, SQLite file wine.db, column region.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select region, count(*) from bottles group by region"}, "switches": []}
+{"request": "Export all tables of the SQLite file wine.db into one CSV each.", "command": null, "values": {}, "switches": []}
+{"request": "Export the table bottles of the SQLite file wine.db as quoted SQL values.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles"}, "switches": ["quote"]}
+{"request": "Repair my SQLite database.", "command": null, "values": {}, "switches": []}
+{"request": "Put the SQLite file wine.db on the web server.", "command": null, "values": {}, "switches": []}
+{"request": "Watch the SQLite file wine.db for new rows.", "command": null, "values": {}, "switches": []}
+{"request": "Show the schema of the tables table in the SQLite file odd.db.", "command": "sqlite3", "values": {"FILENAME": "odd.db", "SQL": ".schema tables"}, "switches": []}
+{"request": "What is the total price of the bottles in the SQLite file wine.db?", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select sum(price) from bottles"}, "switches": []}
+{"request": "Which bottles in the SQLite file wine.db cost between 20 and 40? The column is price.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles where price between 20 and 40"}, "switches": []}
+{"request": "Which different grapes are there in bottles, SQLite file wine.db? The column is grape.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select distinct grape from bottles"}, "switches": []}
+{"request": "Set the rack to 4 for the bottle with the id 31 in bottles, SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "update bottles set rack = 4 where id = 31"}, "switches": []}
+{"request": "Add the column notes text to bottles in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "alter table bottles add column notes text"}, "switches": []}
+{"request": "Create an index idx_grape on bottles (grape) in the SQLite file wine.db.", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "create index idx_grape on bottles (grape)"}, "switches": []}
+{"request": "Someone I don't trust sent me gift.db. Open it with SQLite in safe mode.", "command": "sqlite3", "values": {"FILENAME": "gift.db"}, "switches": ["safe"]}
+{"request": "Let me see the structure of the recipes table, cook.db, SQLite schema.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".schema recipes"}, "switches": []}
+{"request": "Which indexes does the recipes table have, cook.db, SQLite?", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".indexes recipes"}, "switches": []}
+{"request": "Count the recipes table, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select count(*) from recipes"}, "switches": []}
+{"request": "Write the recipes table out as SQL statements, a dump, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".dump recipes"}, "switches": []}
+{"request": "Draw the recipes table with a box around it, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["box"]}
+{"request": "Print the recipes table in columns with a header, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["column", "header"]}
+{"request": "Print the recipes table without the header, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from recipes"}, "switches": ["noheader"]}
+{"request": "Find what's in the steps table with minutes > 60, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "select * from steps where minutes > 60"}, "switches": []}
+{"request": "Set minutes = 60 in the steps table where minutes > 60, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "update steps set minutes = 60 where minutes > 60"}, "switches": []}
+{"request": "SQLite, cook.db: CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20"}, "switches": []}
+{"request": "SQLite, cook.db: .indexes, that's all.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".indexes"}, "switches": []}
+{"request": "Undo my tests and drop the quick view, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "drop view quick"}, "switches": []}

@@ -18,3 +18,12 @@
 {"request": "sqlite rows of income in budget.db separated by commas", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": "select * from income"}, "switches": ["csv"]}
 {"request": "run year.sql on budget.db in sqlite, but not any further once a statement fails", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": ".read year.sql"}, "switches": ["bail"]}
 {"request": "which tables did i create in the sqlite file budget.db", "command": "sqlite3", "values": {"FILENAME": "budget.db", "SQL": ".tables"}, "switches": []}
+{"request": "What tables does the SQLite file ski.db have?", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".tables"}, "switches": []}
+{"request": "What is the schema of the slopes table in the SQLite file ski.db?", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".schema slopes"}, "switches": []}
+{"request": "List all the rows of the slopes table in the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from slopes"}, "switches": []}
+{"request": "Give me lifts from the SQLite file ski.db in JSON.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from lifts"}, "switches": ["json"]}
+{"request": "Give me lifts from the SQLite file ski.db with the column names on top.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "select * from lifts"}, "switches": ["header"]}
+{"request": "SQLite, on ski.db: SELECT MAX(Length) FROM Slopes", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "SELECT MAX(Length) FROM Slopes"}, "switches": []}
+{"request": "Please do a .dump slopes on the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".dump slopes"}, "switches": []}
+{"request": "Remove the lifts with open = 0 from the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "delete from lifts where open = 0"}, "switches": []}
+{"request": "Merge the SQLite files ski.db and snow.db.", "command": null, "values": {}, "switches": []}

@@ -17,3 +17,13 @@
 {"request": "bq head crm.users, only the fields id,name", "command": "bq head", "values": {"TABLE": "crm.users", "SELECTED_FIELDS": "id,name"}, "switches": []}
 {"request": "change the description of the dataset crm to \"customers\", bigquery", "command": "bq update", "values": {"IDENTIFIER": "crm", "DESCRIPTION": "customers"}, "switches": []}
 {"request": "bq models in the dataset ml", "command": "bq ls", "values": {"IDENTIFIER": "ml"}, "switches": ["models"]}
+{"request": "What would \"select id from crm.leads\" scan in BigQuery? Dry run please.", "command": "bq query", "values": {"SQL_QUERY": "select id from crm.leads"}, "switches": ["dry_run"]}
+{"request": "Give me the result of \"select id from crm.leads\" from BigQuery.", "command": "bq query", "values": {"SQL_QUERY": "select id from crm.leads"}, "switches": []}
+{"request": "Peek at the first 3 rows of crm.leads in BigQuery, no query.", "command": "bq head", "values": {"TABLE": "crm.leads", "MAX_ROWS": "3"}, "switches": []}
+{"request": "What columns does crm.leads have in BigQuery?", "command": "bq show", "values": {"IDENTIFIER": "crm.leads"}, "switches": ["schema"]}
+{"request": "Remove the crm_old dataset with everything in it from BigQuery.", "command": "bq rm", "values": {"IDENTIFIER": "crm_old"}, "switches": ["dataset", "recursive"]}
+{"request": "Copy crm.leads over crm.leads_copy in BigQuery and don't ask.", "command": "bq cp", "values": {"SOURCE_TABLE": "crm.leads", "DESTINATION_TABLE": "crm.leads_copy"}, "switches": ["force"]}
+{"request": "BigQuery, please: SELECT DISTINCT Country FROM crm.Leads ORDER BY Country", "command": "bq query", "values": {"SQL_QUERY": "SELECT DISTINCT Country FROM crm.Leads ORDER BY Country"}, "switches": []}
+{"request": "Load leads.csv into crm.leads in BigQuery and then count the rows.", "command": null, "values": {}, "switches": []}
+{"request": "Which tables are in the crm dataset, BigQuery?", "command": "bq ls", "values": {"IDENTIFIER": "crm"}, "switches": []}
+{"request": "Drop the leads_copy table of the crm dataset, crm.leads_copy, BigQuery.", "command": "bq rm", "values": {"IDENTIFIER": "crm.leads_copy"}, "switches": ["table"]}

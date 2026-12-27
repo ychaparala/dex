@@ -1,0 +1,100 @@
+{"request": "Show me the last 15 messages of the returns topic in Redpanda.", "command": "rpk topic consume", "values": {"TOPIC": "returns", "NUM": "15", "OFFSET": "-15"}, "switches": []}
+{"request": "Please create a topic called parcels with 12 partitions, using rpk.", "command": "rpk topic create", "values": {"TOPIC": "parcels", "PARTITIONS": "12"}, "switches": []}
+{"request": "I need the partition layout of the status topic from rpk.", "command": "rpk topic describe", "values": {"TOPIC": "status"}, "switches": ["print-partitions"]}
+{"request": "Which Redpanda topics take up space on broker 4?", "command": "rpk cluster logdirs describe", "values": {"BROKER": "4"}, "switches": []}
+{"request": "Delete the scratch-9 topic from the Redpanda cluster.", "command": "rpk topic delete", "values": {"TOPIC": "scratch-9"}, "switches": []}
+{"request": "How far behind is every consumer in the group tax-export? I use rpk.", "command": "rpk group describe", "values": {"GROUP": "tax-export"}, "switches": []}
+{"request": "Can rpk print only the lag per topic for the groceries group?", "command": "rpk group describe", "values": {"GROUP": "groceries"}, "switches": ["print-lag-per-topic"]}
+{"request": "Please list all consumer groups that Redpanda knows about.", "command": "rpk group list", "values": {}, "switches": []}
+{"request": "Give the invoices topic six more partitions, 6, with rpk.", "command": "rpk topic add-partitions", "values": {"TOPIC": "invoices", "NUM": "6"}, "switches": []}
+{"request": "Set retention.ms to 7200000 on the topic heartbeat in Redpanda.", "command": "rpk topic alter-config", "values": {"TOPIC": "heartbeat", "SET": "retention.ms=7200000"}, "switches": []}
+{"request": "Take the cleanup.policy override off the ledger topic so that Redpanda's default applies again.", "command": "rpk topic alter-config", "values": {"TOPIC": "ledger", "DELETE": "cleanup.policy"}, "switches": []}
+{"request": "Is my Redpanda cluster healthy right now?", "command": "rpk cluster health", "values": {}, "switches": []}
+{"request": "Keep an eye on the health of the Redpanda cluster and print it whenever it changes.", "command": "rpk cluster health", "values": {}, "switches": ["watch"]}
+{"request": "What is log_segment_size set to on the Redpanda cluster?", "command": "rpk cluster config get", "values": {"KEY": "log_segment_size"}, "switches": []}
+{"request": "Please set the Redpanda cluster property auto_create_topics_enabled to false.", "command": "rpk cluster config set", "values": {"KEY": "auto_create_topics_enabled", "VALUE": "false"}, "switches": []}
+{"request": "Save the whole Redpanda cluster configuration to settings.yaml.", "command": "rpk cluster config export", "values": {"FILENAME": "settings.yaml"}, "switches": []}
+{"request": "Show the schema of the orders-value subject, version 3, from the Redpanda registry.", "command": "rpk registry schema get", "values": {"SUBJECT": "orders-value", "SCHEMA_VERSION": "3"}, "switches": []}
+{"request": "Register user.avsc as a schema for the subject users-value with rpk.", "command": "rpk registry schema create", "values": {"SUBJECT": "users-value", "SCHEMA": "user.avsc"}, "switches": []}
+{"request": "Read me the names of the subjects that the schema registry of Redpanda holds.", "command": "rpk registry subject list", "values": {}, "switches": []}
+{"request": "What does the auditors role allow in Redpanda? Only show its permissions.", "command": "rpk security role describe", "values": {"ROLE": "auditors"}, "switches": ["print-permissions"]}
+{"request": "Allow User:mia to read the topic hotel.bookings in Redpanda.", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "User:mia", "OPERATION": "read", "TOPIC": "hotel.bookings"}, "switches": []}
+{"request": "Deny User:guest the write operation on the topic hotel.rooms, with rpk.", "command": "rpk security acl create", "values": {"DENY_PRINCIPAL": "User:guest", "OPERATION": "write", "TOPIC": "hotel.rooms"}, "switches": []}
+{"request": "Every ACL that mentions the topic payroll, please, from Redpanda.", "command": "rpk security acl list", "values": {"TOPIC": "payroll"}, "switches": []}
+{"request": "How many bytes per second flow through the topic clicks? Let rpk analyze it.", "command": "rpk topic analyze", "values": {"TOPIC": "clicks"}, "switches": []}
+{"request": "Write what I type to the topic chat with rpk and give every message the key room1.", "command": "rpk topic produce", "values": {"TOPIC": "chat", "KEY": "room1"}, "switches": []}
+{"request": "Read the audit topic with rpk as the consumer group cold-copy.", "command": "rpk topic consume", "values": {"TOPIC": "audit", "GROUP": "cold-copy"}, "switches": []}
+{"request": "Drop everything before offset 5000 in partition 0 of the topic metrics, rpk.", "command": "rpk topic trim-prefix", "values": {"TOPIC": "metrics", "OFFSET": "5000", "PARTITIONS": "0"}, "switches": []}
+{"request": "Follow the log of the to-upper transform in Redpanda.", "command": "rpk transform logs", "values": {"NAME": "to-upper"}, "switches": ["follow"]}
+{"request": "I need a debug bundle of this Redpanda broker in /tmp/bundle.zip.", "command": "rpk debug bundle", "values": {"OUTPUT": "/tmp/bundle.zip"}, "switches": []}
+{"request": "Start a local Redpanda container cluster with 3 nodes.", "command": "rpk container start", "values": {"NODES": "3"}, "switches": []}
+{"request": "Please show the Redpanda topics together with the internal ones.", "command": "rpk topic list", "values": {}, "switches": ["internal"]}
+{"request": "How new is my rpk? Tell me its version.", "command": "rpk version", "values": {}, "switches": []}
+{"request": "Point rpk at the west profile from now on.", "command": "rpk profile use", "values": {"NAME": "west"}, "switches": []}
+{"request": "Change brokers to w1:9092 inside the profile that rpk is using, don't switch to another one.", "command": "rpk profile set", "values": {"KEY_VALUE": "brokers=w1:9092"}, "switches": []}
+{"request": "Which profile is rpk using at the moment?", "command": "rpk profile current", "values": {}, "switches": []}
+{"request": "Remove the staging profile from rpk.", "command": "rpk profile delete", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Make a new rpk profile named staging.", "command": "rpk profile create", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Call the rpk profile I'm on staging instead.", "command": "rpk profile rename-to", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Pause the mask-emails transform in Redpanda for a while.", "command": "rpk transform pause", "values": {"NAME": "mask-emails"}, "switches": []}
+{"request": "The Redpanda transform mask-emails may run again, please resume it.", "command": "rpk transform resume", "values": {"NAME": "mask-emails"}, "switches": []}
+{"request": "We don't need mask-emails anymore, delete that transform with rpk.", "command": "rpk transform delete", "values": {"NAME": "mask-emails"}, "switches": []}
+{"request": "Put Redpanda broker 2 into maintenance mode.", "command": "rpk cluster maintenance enable", "values": {"BROKER_ID": "2"}, "switches": []}
+{"request": "The work on broker 2 is finished, take it out of maintenance in Redpanda.", "command": "rpk cluster maintenance disable", "values": {"BROKER_ID": "2"}, "switches": []}
+{"request": "Please decommission broker 5 of the Redpanda cluster.", "command": "rpk cluster brokers decommission", "values": {"BROKER_ID": "5"}, "switches": []}
+{"request": "I changed my mind about removing broker 5, recommission it with rpk.", "command": "rpk cluster brokers recommission", "values": {"BROKER_ID": "5"}, "switches": []}
+{"request": "Has broker 5 finished handing over its data? Check the decommission status in Redpanda.", "command": "rpk cluster brokers decommission-status", "values": {"BROKER_ID": "5"}, "switches": []}
+{"request": "Move the fraud-check group back to the start of all its topics with rpk.", "command": "rpk group seek", "values": {"GROUP": "fraud-check", "TO": "start"}, "switches": []}
+{"request": "Let the consumer group fraud-check skip everything and go to the end, Redpanda.", "command": "rpk group seek", "values": {"GROUP": "fraud-check", "TO": "end"}, "switches": []}
+{"request": "Get rid of the fraud-check group altogether in Redpanda.", "command": "rpk group delete", "values": {"GROUP": "fraud-check"}, "switches": []}
+{"request": "Forget only what the fraud-check group has committed for the topic cards, rpk.", "command": "rpk group offset-delete", "values": {"GROUP": "fraud-check", "TOPIC": "cards"}, "switches": []}
+{"request": "Assign the Redpanda role readers to User:tom.", "command": "rpk security role assign", "values": {"ROLE": "readers", "PRINCIPAL": "User:tom"}, "switches": []}
+{"request": "User:tom shouldn't have the role readers in Redpanda any longer, unassign it.", "command": "rpk security role unassign", "values": {"ROLE": "readers", "PRINCIPAL": "User:tom"}, "switches": []}
+{"request": "Stop serving partition 2 of the photos topic in Redpanda by disabling it.", "command": "rpk cluster partitions disable", "values": {"TOPIC": "photos", "PARTITIONS": "2"}, "switches": []}
+{"request": "Bring partition 2 of the topic photos back into service, enable it with rpk.", "command": "rpk cluster partitions enable", "values": {"TOPIC": "photos", "PARTITIONS": "2"}, "switches": []}
+{"request": "Make a Redpanda user called robot with the mechanism SCRAM-SHA-512.", "command": "rpk security user create", "values": {"USER_VALUE": "robot", "MECHANISM": "SCRAM-SHA-512"}, "switches": []}
+{"request": "Remove the robot user from Redpanda.", "command": "rpk security user delete", "values": {"USER_VALUE": "robot"}, "switches": []}
+{"request": "Delete the subject cart-value from the Redpanda registry, it should still be possible to restore it.", "command": "rpk registry subject delete", "values": {"SUBJECT": "cart-value"}, "switches": []}
+{"request": "Wipe the subject cart-value from Redpanda's registry for good, permanent.", "command": "rpk registry subject delete", "values": {"SUBJECT": "cart-value"}, "switches": ["permanent"]}
+{"request": "Mount the archive topic from Redpanda's object storage.", "command": "rpk cluster storage mount", "values": {"TOPIC": "archive"}, "switches": []}
+{"request": "Send the archive topic to object storage and unmount it from the Redpanda cluster.", "command": "rpk cluster storage unmount", "values": {"TOPIC": "archive"}, "switches": []}
+{"request": "Create the topic orders in Redpanda and then write a test message to it.", "command": null, "values": {}, "switches": []}
+{"request": "Stop the local Redpanda containers, then update rpk itself.", "command": null, "values": {}, "switches": []}
+{"request": "rpk consume parcels but don't print the values, just the metadata", "command": "rpk topic consume", "values": {"TOPIC": "parcels"}, "switches": ["meta-only"]}
+{"request": "rpk list topics matching ^web-.*", "command": "rpk topic list", "values": {"TOPIC": "^web-.*"}, "switches": ["regex"]}
+{"request": "Get me the names of all topics in Redpanda.", "command": "rpk topic list", "values": {}, "switches": []}
+{"request": "Read what comes in on the parcels topic, rpk.", "command": "rpk topic consume", "values": {"TOPIC": "parcels"}, "switches": []}
+{"request": "Show how the parcels topic is configured in Redpanda.", "command": "rpk topic describe", "values": {"TOPIC": "parcels"}, "switches": ["print-configs"]}
+{"request": "Check how much of the topic parcels sits in object storage, rpk.", "command": "rpk topic describe-storage", "values": {"TOPIC": "parcels"}, "switches": []}
+{"request": "Show the brokers of the Redpanda cluster and nothing else.", "command": "rpk cluster info", "values": {}, "switches": ["print-brokers"]}
+{"request": "Read out every Redpanda cluster property with its value.", "command": "rpk cluster config list", "values": {}, "switches": []}
+{"request": "Check whether a Redpanda broker still needs a restart for its config.", "command": "rpk cluster config status", "values": {}, "switches": []}
+{"request": "Who is connected to the Redpanda cluster right now? Show the connections.", "command": "rpk cluster connections list", "values": {}, "switches": []}
+{"request": "Fetch the schema with the ID 41 from Redpanda's registry.", "command": "rpk registry schema get", "values": {"ID": "41"}, "switches": []}
+{"request": "Show every version there is of the trips-value subject in Redpanda.", "command": "rpk registry schema list", "values": {"SUBJECT": "trips-value"}, "switches": []}
+{"request": "Would new.avsc be compatible with version 2 of the subject trips-value in Redpanda? Check it.", "command": "rpk registry schema check-compatibility", "values": {"SUBJECT": "trips-value", "SCHEMA": "new.avsc", "SCHEMA_VERSION": "2"}, "switches": []}
+{"request": "What compatibility level does the trips-value subject have in Redpanda?", "command": "rpk registry compatibility-level get", "values": {"SUBJECT": "trips-value"}, "switches": []}
+{"request": "Compile my Redpanda transform into WebAssembly.", "command": "rpk transform build", "values": {}, "switches": []}
+{"request": "Put my transform on the Redpanda cluster so that it reads from raw and writes to clean.", "command": "rpk transform deploy", "values": {"INPUT_TOPIC": "raw", "OUTPUT_TOPIC": "clean"}, "switches": []}
+{"request": "Which transforms run in Redpanda?", "command": "rpk transform list", "values": {}, "switches": []}
+{"request": "Lay out a new Redpanda transform project in the directory redact.", "command": "rpk transform init", "values": {"DIRECTORY": "redact"}, "switches": []}
+{"request": "What would setting retention.ms=60000 on the topic noise do? Redpanda should only try it, dry.", "command": "rpk topic alter-config", "values": {"TOPIC": "noise", "SET": "retention.ms=60000"}, "switches": ["dry"]}
+{"request": "Set retention.ms=60000 on noise in Redpanda and mean it.", "command": "rpk topic alter-config", "values": {"TOPIC": "noise", "SET": "retention.ms=60000"}, "switches": []}
+{"request": "See if Redpanda would accept a topic named drafts with 3 replicas, dry run, create nothing.", "command": "rpk topic create", "values": {"TOPIC": "drafts", "REPLICAS": "3"}, "switches": ["dry"]}
+{"request": "I need drafts as a Redpanda topic with 3 replicas.", "command": "rpk topic create", "values": {"TOPIC": "drafts", "REPLICAS": "3"}, "switches": []}
+{"request": "Which ACLs of User:eve would go if I deleted them? Dry run with rpk.", "command": "rpk security acl delete", "values": {"ALLOW_PRINCIPAL": "User:eve"}, "switches": ["dry"]}
+{"request": "Show which ACLs User:eve has in Redpanda.", "command": "rpk security acl list", "values": {"ALLOW_PRINCIPAL": "User:eve"}, "switches": []}
+{"request": "Take all ACLs away from User:eve, rpk.", "command": "rpk security acl delete", "values": {"ALLOW_PRINCIPAL": "User:eve"}, "switches": []}
+{"request": "Redpanda topics with their partitions and replicas in detail, please.", "command": "rpk topic list", "values": {}, "switches": ["detailed"]}
+{"request": "Print only the summary of the topic fares, rpk.", "command": "rpk topic describe", "values": {"TOPIC": "fares"}, "switches": ["print-summary"]}
+{"request": "Print all sections about the topic fares, rpk, not only one of them.", "command": "rpk topic describe", "values": {"TOPIC": "fares"}, "switches": ["print-all"]}
+{"request": "Look up the lag of the group mailout and reset it if it's over 1000, Redpanda.", "command": null, "values": {}, "switches": []}
+{"request": "Look up the lag of the group mailout in Redpanda.", "command": "rpk group describe", "values": {"GROUP": "mailout"}, "switches": []}
+{"request": "Create the Redpanda user dora and let her read the topic menus.", "command": null, "values": {}, "switches": []}
+{"request": "Let User:dora read the topic menus in Redpanda.", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "User:dora", "OPERATION": "read", "TOPIC": "menus"}, "switches": []}
+{"request": "Make Redpanda better.", "command": null, "values": {}, "switches": []}
+{"request": "Rename the topic fares to prices with rpk.", "command": null, "values": {}, "switches": []}
+{"request": "Get the messages of the tickets topic, rpk.", "command": "rpk topic consume", "values": {"TOPIC": "tickets"}, "switches": []}
+{"request": "Get the partitions of the tickets topic, rpk, describe it.", "command": "rpk topic describe", "values": {"TOPIC": "tickets"}, "switches": ["print-partitions"]}
+{"request": "We stopped selling tickets, so delete the tickets topic with rpk.", "command": "rpk topic delete", "values": {"TOPIC": "tickets"}, "switches": []}
+{"request": "Get the lag of the support group, rpk.", "command": "rpk group describe", "values": {"GROUP": "support"}, "switches": []}

@@ -3,3 +3,12 @@
 {"request": "get the streamlit app zoo onto snowflake, there is an older one, overwrite it", "command": "snow streamlit deploy", "values": {"ENTITY_ID": "zoo"}, "switches": ["replace"]}
 {"request": "run zoo.sql on snowflake, only results, no other output", "command": "snow sql", "values": {"FILENAME": "zoo.sql"}, "switches": ["silent"]}
 {"request": "what is on the snowflake stage @animals", "command": "snow stage list-files", "values": {"STAGE_NAME": "@animals"}, "switches": []}
+{"request": "Nobody uses cpu_tiny tonight. Suspend that Snowflake compute pool.", "command": "snow spcs compute-pool suspend", "values": {"NAME": "cpu_tiny"}, "switches": []}
+{"request": "Bring cpu_tiny, the Snowflake compute pool, back to life.", "command": "snow spcs compute-pool resume", "values": {"NAME": "cpu_tiny"}, "switches": []}
+{"request": "Download @exports/2024 from Snowflake to ./exports.", "command": "snow stage copy", "values": {"SOURCE_PATH": "@exports/2024", "DESTINATION_PATH": "./exports"}, "switches": []}
+{"request": "Upload ./exports to @exports/2024 in Snowflake.", "command": "snow stage copy", "values": {"SOURCE_PATH": "./exports", "DESTINATION_PATH": "@exports/2024"}, "switches": []}
+{"request": "What does the web_logs table look like in Snowflake? Describe it.", "command": "snow object describe", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "web_logs"}, "switches": []}
+{"request": "Which files are in the exports stage, Snowflake?", "command": "snow stage list-files", "values": {"STAGE_NAME": "exports"}, "switches": []}
+{"request": "Run the notebook churn in Snowflake.", "command": "snow notebook execute", "values": {"IDENTIFIER": "churn"}, "switches": []}
+{"request": "Ask Snowflake: SELECT COUNT(*) FROM Raw.Clicks", "command": "snow sql", "values": {"QUERY": "SELECT COUNT(*) FROM Raw.Clicks"}, "switches": []}
+{"request": "Copy a.csv to the Snowflake stage @in and load it into the table a.", "command": null, "values": {}, "switches": []}

@@ -30,3 +30,13 @@
 {"request": "upload the folder out to gs://lake/", "command": "gcloud storage cp", "values": {"SOURCE": "out", "DESTINATION": "gs://lake/"}, "switches": ["recursive"]}
 {"request": "gcloud bring the stopped dataproc cluster batch back up, us-central1", "command": "gcloud dataproc clusters start", "values": {"CLUSTER": "batch", "REGION": "us-central1"}, "switches": []}
 {"request": "gcloud start the dataproc cluster etl and submit etl.py to it", "command": null, "values": {}, "switches": []}
+{"request": "Simulate the rsync from gs://src to gs://dst, dry run.", "command": "gcloud storage rsync", "values": {"SOURCE": "gs://src", "DESTINATION": "gs://dst"}, "switches": ["dry-run"]}
+{"request": "Rsync everything from gs://src to gs://dst, subfolders as well.", "command": "gcloud storage rsync", "values": {"SOURCE": "gs://src", "DESTINATION": "gs://dst"}, "switches": ["recursive"]}
+{"request": "Activate the sandbox configuration in gcloud.", "command": "gcloud config configurations activate", "values": {"CONFIGURATION_NAME": "sandbox"}, "switches": []}
+{"request": "Set the project of my current gcloud configuration to sandbox.", "command": "gcloud config set", "values": {"SECTION_PROPERTY": "project", "VALUE": "sandbox"}, "switches": []}
+{"request": "Which Dataproc clusters are in asia-east1?", "command": "gcloud dataproc clusters list", "values": {"REGION": "asia-east1"}, "switches": []}
+{"request": "Stop the adhoc Dataproc cluster, but keep it.", "command": "gcloud dataproc clusters stop", "values": {"CLUSTER": "adhoc"}, "switches": []}
+{"request": "Print the file gs://conf/app.yaml.", "command": "gcloud storage cat", "values": {"URL": "gs://conf/app.yaml"}, "switches": []}
+{"request": "Drain the Dataflow job df-12 and start it again.", "command": null, "values": {}, "switches": []}
+{"request": "Fetch the folder gs://conf/env with all its files to ./env.", "command": "gcloud storage cp", "values": {"SOURCE": "gs://conf/env", "DESTINATION": "./env"}, "switches": ["recursive"]}
+{"request": "Which roles do people have on the bucket gs://conf?", "command": "gcloud storage buckets get-iam-policy", "values": {"URL": "gs://conf"}, "switches": []}

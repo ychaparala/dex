@@ -28,3 +28,12 @@
 {"request": "reinstall tap-zoo in meltano, completely, not just an update", "command": "meltano install", "values": {"PLUGIN": "tap-zoo"}, "switches": ["clean"]}
 {"request": "add target-zoo to meltano without setting it up", "command": "meltano add", "values": {"PLUGIN": "target-zoo"}, "switches": ["no-install"]}
 {"request": "meltano, delete the state id zoo-dev and don't make me confirm", "command": "meltano state clear", "values": {"STATE_ID": "zoo-dev"}, "switches": ["force"]}
+{"request": "Throw the hr-weekly schedule out of Meltano.", "command": "meltano schedule remove", "values": {"NAME": "hr-weekly"}, "switches": []}
+{"request": "Throw the hr-load job out of Meltano.", "command": "meltano job remove", "values": {"JOB_NAME": "hr-load"}, "switches": []}
+{"request": "Throw the tap-workday plugin out of Meltano.", "command": "meltano remove", "values": {"PLUGIN": "tap-workday"}, "switches": []}
+{"request": "Try tap-workday and target-csv in a dry run, Meltano.", "command": "meltano run", "values": {"BLOCKS": ["tap-workday", "target-csv"]}, "switches": ["dry-run"]}
+{"request": "Let Meltano move the data from tap-workday to target-csv.", "command": "meltano run", "values": {"BLOCKS": ["tap-workday", "target-csv"]}, "switches": []}
+{"request": "What is configured for tap-workday in Meltano? Print it.", "command": "meltano config print", "values": {"PLUGIN_NAME": "tap-workday"}, "switches": []}
+{"request": "Set page_size of tap-workday to 200, Meltano.", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-workday", "SETTING_NAME": "page_size", "VALUE": "200"}, "switches": []}
+{"request": "Add tap-workday to Meltano, configure it and run it.", "command": null, "values": {}, "switches": []}
+{"request": "Copy the Meltano state hr-a to hr-b.", "command": "meltano state copy", "values": {"SRC_STATE_ID": "hr-a", "DST_STATE_ID": "hr-b"}, "switches": []}

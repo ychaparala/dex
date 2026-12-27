@@ -1,0 +1,93 @@
+{"request": "What does https://api.example.com/v2/menu return?", "command": "curl", "values": {"URL": "https://api.example.com/v2/menu"}, "switches": []}
+{"request": "Send the JSON {\"seat\":\"12A\"} to https://air.example.com/bookings.", "command": "curl", "values": {"URL": "https://air.example.com/bookings", "JSON": "{\"seat\":\"12A\"}"}, "switches": []}
+{"request": "Delete https://air.example.com/bookings/88 through its API.", "command": "curl", "values": {"URL": "https://air.example.com/bookings/88", "REQUEST": "DELETE"}, "switches": []}
+{"request": "Please PUT the file profile.json to https://api.example.com/v2/users/9.", "command": "curl", "values": {"URL": "https://api.example.com/v2/users/9", "UPLOAD_FILE": "profile.json"}, "switches": []}
+{"request": "Download https://dl.example.com/tools/kit.tar.gz and keep its name.", "command": "curl", "values": {"URL": "https://dl.example.com/tools/kit.tar.gz"}, "switches": ["remote-name"]}
+{"request": "The download of https://dl.example.com/disk.iso broke off. Continue it where it stopped, same file name.", "command": "curl", "values": {"URL": "https://dl.example.com/disk.iso", "CONTINUE_AT": "-"}, "switches": ["remote-name"]}
+{"request": "Call https://api.example.com/me with the header \"X-Team: ops\".", "command": "curl", "values": {"URL": "https://api.example.com/me", "HEADER": "X-Team: ops"}, "switches": []}
+{"request": "How do I ask https://api.example.com/feed for XML, \"Accept: application/xml\"?", "command": "curl", "values": {"URL": "https://api.example.com/feed", "HEADER": "Accept: application/xml"}, "switches": []}
+{"request": "I want to give up on https://slow.example.com after 20 seconds in total.", "command": "curl", "values": {"URL": "https://slow.example.com", "MAX_TIME": "20"}, "switches": []}
+{"request": "Don't wait longer than 3 seconds for the connection to https://slow.example.com.", "command": "curl", "values": {"URL": "https://slow.example.com", "CONNECT_TIMEOUT": "3"}, "switches": []}
+{"request": "Post the form fields city=Oslo and nights=2 to https://stay.example.com/search.", "command": "curl", "values": {"URL": "https://stay.example.com/search", "DATA": ["city=Oslo", "nights=2"]}, "switches": []}
+{"request": "Go through the proxy http://proxy.example.com:3128 to fetch https://example.org/news.", "command": "curl", "values": {"URL": "https://example.org/news", "PROXY": "http://proxy.example.com:3128"}, "switches": []}
+{"request": "Fetch https://intra.example.com/list with the certificate client.pem and the key client.key.", "command": "curl", "values": {"URL": "https://intra.example.com/list", "CERT": "client.pem", "KEY": "client.key"}, "switches": []}
+{"request": "Trust the CA in corp-ca.pem when you call https://intra.example.com.", "command": "curl", "values": {"URL": "https://intra.example.com", "CACERT": "corp-ca.pem"}, "switches": []}
+{"request": "Download https://dl.example.com/film.mp4 as film.mp4, but no faster than 500k per second.", "command": "curl", "values": {"URL": "https://dl.example.com/film.mp4", "LIMIT_RATE": "500k", "OUTPUT": "film.mp4"}, "switches": []}
+{"request": "Pretend to be the browser \"Mozilla/5.0\" for https://old.example.com.", "command": "curl", "values": {"URL": "https://old.example.com", "USER_AGENT": "Mozilla/5.0"}, "switches": []}
+{"request": "Send the cookie theme=dark along to https://shop.example.com.", "command": "curl", "values": {"URL": "https://shop.example.com", "COOKIE": "theme=dark"}, "switches": []}
+{"request": "Where does the short link https://sho.rt/a7 end up? Print only the final address.", "command": "curl", "values": {"URL": "https://sho.rt/a7", "OUTPUT": "/dev/null", "WRITE_OUT": "%{url_effective}"}, "switches": ["location", "silent"]}
+{"request": "Reach https://shop.example.com on 10.0.0.7 instead of its public address, shop.example.com:443:10.0.0.7.", "command": "curl", "values": {"URL": "https://shop.example.com", "RESOLVE": "shop.example.com:443:10.0.0.7"}, "switches": []}
+{"request": "Talk to the Docker socket /var/run/docker.sock and get http://localhost/info with curl.", "command": "curl", "values": {"URL": "http://localhost/info", "UNIX_SOCKET": "/var/run/docker.sock"}, "switches": []}
+{"request": "List the files in ftp://ftp.example.com/logs/.", "command": "curl", "values": {"URL": "ftp://ftp.example.com/logs/"}, "switches": []}
+{"request": "Save the page https://www.example.com/terms as terms.html.", "command": "curl", "values": {"URL": "https://www.example.com/terms", "OUTPUT": "terms.html"}, "switches": []}
+{"request": "Save only the headers of https://www.example.com/terms, to terms.head, and still show me the page.", "command": "curl", "values": {"URL": "https://www.example.com/terms", "DUMP_HEADER": "terms.head"}, "switches": []}
+{"request": "Save the page https://www.example.com/terms in terms.html and what the server says in its headers in terms.head.", "command": "curl", "values": {"URL": "https://www.example.com/terms", "DUMP_HEADER": "terms.head", "OUTPUT": "terms.html"}, "switches": []}
+{"request": "Don't save anything: let me see the headers of https://www.example.com/terms, without the page.", "command": "curl", "values": {"URL": "https://www.example.com/terms"}, "switches": ["head"]}
+{"request": "Headers and page together, on screen, for https://www.example.com/terms.", "command": "curl", "values": {"URL": "https://www.example.com/terms"}, "switches": ["show-headers"]}
+{"request": "Get https://go.example.com/docs and follow it wherever it redirects.", "command": "curl", "values": {"URL": "https://go.example.com/docs"}, "switches": ["location"]}
+{"request": "Get https://go.example.com/docs, just the first answer even when it is a redirect.", "command": "curl", "values": {"URL": "https://go.example.com/docs"}, "switches": []}
+{"request": "Get https://go.example.com/docs but don't go through more than 2 redirects.", "command": "curl", "values": {"URL": "https://go.example.com/docs", "MAX_REDIRS": "2"}, "switches": ["location"]}
+{"request": "Fetch https://app.example.com/health and exit with an error when the server answers 404 or 500.", "command": "curl", "values": {"URL": "https://app.example.com/health"}, "switches": ["fail"]}
+{"request": "Fetch https://app.example.com/health; if the server reports an error I need a failing exit code and still the body.", "command": "curl", "values": {"URL": "https://app.example.com/health"}, "switches": ["fail-with-body"]}
+{"request": "Fetch https://app.example.com/health, only the status code should be printed.", "command": "curl", "values": {"URL": "https://app.example.com/health", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"]}
+{"request": "Load https://api.example.com/rates without the progress meter, but do print errors.", "command": "curl", "values": {"URL": "https://api.example.com/rates"}, "switches": ["show-error", "silent"]}
+{"request": "Load https://api.example.com/rates and keep completely quiet, errors too.", "command": "curl", "values": {"URL": "https://api.example.com/rates"}, "switches": ["silent"]}
+{"request": "Load https://api.example.com/rates and show me all the talk between client and server.", "command": "curl", "values": {"URL": "https://api.example.com/rates"}, "switches": ["verbose"]}
+{"request": "Try https://flaky.example.com/data 4 more times if it fails.", "command": "curl", "values": {"URL": "https://flaky.example.com/data", "RETRY": "4"}, "switches": []}
+{"request": "Try https://flaky.example.com/data up to 4 times again with 10 seconds in between.", "command": "curl", "values": {"URL": "https://flaky.example.com/data", "RETRY": "4", "RETRY_DELAY": "10"}, "switches": []}
+{"request": "Try https://flaky.example.com/data 4 more times, also while the connection is refused.", "command": "curl", "values": {"URL": "https://flaky.example.com/data", "RETRY": "4"}, "switches": ["retry-connrefused"]}
+{"request": "Upload backup.tar to https://files.example.com/in/.", "command": "curl", "values": {"URL": "https://files.example.com/in/", "UPLOAD_FILE": "backup.tar"}, "switches": []}
+{"request": "Bring https://files.example.com/in/backup.tar down to my disk as backup.tar.", "command": "curl", "values": {"URL": "https://files.example.com/in/backup.tar", "OUTPUT": "backup.tar"}, "switches": []}
+{"request": "Read the cookies out of jar.txt and send them to https://club.example.com/home.", "command": "curl", "values": {"URL": "https://club.example.com/home", "COOKIE": "jar.txt"}, "switches": []}
+{"request": "Write the cookies that https://club.example.com/home sets into jar.txt.", "command": "curl", "values": {"URL": "https://club.example.com/home", "COOKIE_JAR": "jar.txt"}, "switches": []}
+{"request": "Send {\"on\":true} as JSON to https://lamp.example.com/state.", "command": "curl", "values": {"URL": "https://lamp.example.com/state", "JSON": "{\"on\":true}"}, "switches": []}
+{"request": "Change https://lamp.example.com/state with a PATCH that carries the JSON {\"on\":true}.", "command": "curl", "values": {"URL": "https://lamp.example.com/state", "JSON": "{\"on\":true}", "REQUEST": "PATCH"}, "switches": []}
+{"request": "Read https://lamp.example.com/state.", "command": "curl", "values": {"URL": "https://lamp.example.com/state"}, "switches": []}
+{"request": "Search https://find.example.com/q for term=blue shoes, properly URL-encoded and as a GET.", "command": "curl", "values": {"URL": "https://find.example.com/q", "DATA_URLENCODE": "term=blue shoes"}, "switches": ["get"]}
+{"request": "Post term=blue shoes to https://find.example.com/q, URL-encoded.", "command": "curl", "values": {"URL": "https://find.example.com/q", "DATA_URLENCODE": "term=blue shoes"}, "switches": []}
+{"request": "Send photo.jpg as the form field file, @photo.jpg, to https://pics.example.com/upload.", "command": "curl", "values": {"URL": "https://pics.example.com/upload", "FORM": "file=@photo.jpg"}, "switches": []}
+{"request": "Send the raw bytes of photo.jpg, @photo.jpg, in the body to https://pics.example.com/upload.", "command": "curl", "values": {"URL": "https://pics.example.com/upload", "DATA_BINARY": "@photo.jpg"}, "switches": []}
+{"request": "Ignore the broken certificate of https://test.example.com and show me the page.", "command": "curl", "values": {"URL": "https://test.example.com"}, "switches": ["insecure"]}
+{"request": "Ask https://test.example.com for a compressed answer and unpack it for me.", "command": "curl", "values": {"URL": "https://test.example.com"}, "switches": ["compressed"]}
+{"request": "Use nothing older than TLS 1.3 to talk to https://test.example.com.", "command": "curl", "values": {"URL": "https://test.example.com"}, "switches": ["tlsv1.3"]}
+{"request": "Reach https://test.example.com over IPv6 only.", "command": "curl", "values": {"URL": "https://test.example.com"}, "switches": ["ipv6"]}
+{"request": "Sign in to https://nas.example.com as sven and ask me for the password.", "command": "curl", "values": {"URL": "https://nas.example.com", "USER_VALUE": "sven"}, "switches": []}
+{"request": "Take the login for https://nas.example.com from my .netrc file.", "command": "curl", "values": {"URL": "https://nas.example.com"}, "switches": ["netrc"]}
+{"request": "Use the bearer token $NAS_KEY for https://nas.example.com.", "command": "curl", "values": {"URL": "https://nas.example.com", "OAUTH2_BEARER": "$NAS_KEY"}, "switches": []}
+{"request": "Put https://dl.example.com/logo.png into img/2024/logo.png and create the folders on the way.", "command": "curl", "values": {"URL": "https://dl.example.com/logo.png", "OUTPUT": "img/2024/logo.png"}, "switches": ["create-dirs"]}
+{"request": "Put https://dl.example.com/logo.png into logo.png unless that file already exists.", "command": "curl", "values": {"URL": "https://dl.example.com/logo.png", "OUTPUT": "logo.png"}, "switches": ["no-clobber"]}
+{"request": "Put https://dl.example.com/logo.png here under the name the server suggests in its headers.", "command": "curl", "values": {"URL": "https://dl.example.com/logo.png"}, "switches": ["remote-header-name", "remote-name"]}
+{"request": "Download https://dl.example.com/data.zip and unzip it.", "command": null, "values": {}, "switches": []}
+{"request": "Download https://dl.example.com/data.zip to data.zip and show a plain progress bar.", "command": "curl", "values": {"URL": "https://dl.example.com/data.zip", "OUTPUT": "data.zip"}, "switches": ["progress-bar"]}
+{"request": "Log in at https://club.example.com/login, then download https://club.example.com/bill.pdf.", "command": null, "values": {}, "switches": []}
+{"request": "Get https://club.example.com/bill.pdf with the cookies in jar.txt and save it as bill.pdf.", "command": "curl", "values": {"URL": "https://club.example.com/bill.pdf", "COOKIE": "jar.txt", "OUTPUT": "bill.pdf"}, "switches": []}
+{"request": "Check https://app.example.com every minute and tell me when it's down.", "command": null, "values": {}, "switches": []}
+{"request": "Check https://app.example.com once and don't let it take longer than 10 seconds.", "command": "curl", "values": {"URL": "https://app.example.com", "MAX_TIME": "10"}, "switches": []}
+{"request": "Render https://www.example.com as a PDF with curl.", "command": null, "values": {}, "switches": []}
+{"request": "Make the API call.", "command": null, "values": {}, "switches": []}
+{"request": "curl https://example.com/a.txt and add it to the end of all.txt", "command": null, "values": {}, "switches": []}
+{"request": "Ask https://api.example.com/items for page=3 by adding it to the URL as a query.", "command": "curl", "values": {"URL": "https://api.example.com/items", "URL_QUERY": "page=3"}, "switches": []}
+{"request": "Ask https://api.example.com/items by POST, with page=3 in the body.", "command": "curl", "values": {"URL": "https://api.example.com/items", "DATA": "page=3"}, "switches": []}
+{"request": "Send body.json, @body.json, as JSON to https://hooks.example.com/run.", "command": "curl", "values": {"URL": "https://hooks.example.com/run", "JSON": "@body.json"}, "switches": []}
+{"request": "Send an empty POST to https://hooks.example.com/run.", "command": "curl", "values": {"URL": "https://hooks.example.com/run", "REQUEST": "POST"}, "switches": []}
+{"request": "Send the file body.json to https://hooks.example.com/run with a PUT.", "command": "curl", "values": {"URL": "https://hooks.example.com/run", "UPLOAD_FILE": "body.json"}, "switches": []}
+{"request": "Fetch https://dl.example.com/big.bin into big.bin only if it changed since the date \"2024-05-01\".", "command": "curl", "values": {"URL": "https://dl.example.com/big.bin", "OUTPUT": "big.bin", "TIME_COND": "2024-05-01"}, "switches": []}
+{"request": "Fetch https://dl.example.com/big.bin into big.bin and give the file the date it has on the server.", "command": "curl", "values": {"URL": "https://dl.example.com/big.bin", "OUTPUT": "big.bin"}, "switches": ["remote-time"]}
+{"request": "Fetch https://dl.example.com/big.bin into big.bin, and throw the half file away if something goes wrong.", "command": "curl", "values": {"URL": "https://dl.example.com/big.bin", "OUTPUT": "big.bin"}, "switches": ["remove-on-error"]}
+{"request": "Fetch only the bytes 0-1023 of https://dl.example.com/big.bin into big.bin.", "command": "curl", "values": {"URL": "https://dl.example.com/big.bin", "OUTPUT": "big.bin", "RANGE": "0-1023"}, "switches": []}
+{"request": "Open https://portal.example.com with HTTP/2.", "command": "curl", "values": {"URL": "https://portal.example.com"}, "switches": ["http2"]}
+{"request": "The server behind https://portal.example.com only copes with HTTP/1.1, so use that.", "command": "curl", "values": {"URL": "https://portal.example.com"}, "switches": ["http1.1"]}
+{"request": "Open https://portal.example.com and tell it I came from https://news.example.com, as the referer.", "command": "curl", "values": {"URL": "https://portal.example.com", "REFERER": "https://news.example.com"}, "switches": []}
+{"request": "Write everything curl sends and receives for https://bug.example.com to trace.txt as plain text.", "command": "curl", "values": {"URL": "https://bug.example.com", "TRACE_ASCII": "trace.txt"}, "switches": []}
+{"request": "Write the answer of https://bug.example.com to answer.txt.", "command": "curl", "values": {"URL": "https://bug.example.com", "OUTPUT": "answer.txt"}, "switches": []}
+{"request": "Write https://bug.example.com to the screen as it arrives, without buffering.", "command": "curl", "values": {"URL": "https://bug.example.com"}, "switches": ["no-buffer"]}
+{"request": "Go through the SOCKS5 proxy localhost:1080 to https://hidden.example.com.", "command": "curl", "values": {"URL": "https://hidden.example.com", "SOCKS5": "localhost:1080"}, "switches": []}
+{"request": "Go to https://hidden.example.com directly and use no proxy for hidden.example.com.", "command": "curl", "values": {"URL": "https://hidden.example.com", "NOPROXY": "hidden.example.com"}, "switches": []}
+{"request": "Go to https://hidden.example.com over the network interface eth1.", "command": "curl", "values": {"URL": "https://hidden.example.com", "INTERFACE": "eth1"}, "switches": []}
+{"request": "Read the curl options from the file api.conf and call https://api.example.com.", "command": "curl", "values": {"URL": "https://api.example.com", "CONFIG": "api.conf"}, "switches": []}
+{"request": "Append my file today.log to ftp://ftp.example.com/all.log, don't replace what's there.", "command": "curl", "values": {"URL": "ftp://ftp.example.com/all.log", "UPLOAD_FILE": "today.log"}, "switches": ["append"]}
+{"request": "Show me just the response headers of https://museum.example.com.", "command": "curl", "values": {"URL": "https://museum.example.com"}, "switches": ["head"]}
+{"request": "Show me the page https://museum.example.com with its headers above it.", "command": "curl", "values": {"URL": "https://museum.example.com"}, "switches": ["show-headers"]}
+{"request": "Save the response headers of https://museum.example.com/map in map.txt and the page in map.html.", "command": "curl", "values": {"URL": "https://museum.example.com/map", "DUMP_HEADER": "map.txt", "OUTPUT": "map.html"}, "switches": []}
+{"request": "Send my file plan.pdf up to https://museum.example.com/plan.pdf with curl.", "command": "curl", "values": {"URL": "https://museum.example.com/plan.pdf", "UPLOAD_FILE": "plan.pdf"}, "switches": []}
+{"request": "Get plan.pdf down from https://museum.example.com/plan.pdf, under that name.", "command": "curl", "values": {"URL": "https://museum.example.com/plan.pdf", "OUTPUT": "plan.pdf"}, "switches": []}

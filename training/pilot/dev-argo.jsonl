@@ -22,3 +22,12 @@
 {"request": "submit pipeline.yaml in argo with env=qa", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "PARAMETER": "env=qa"}, "switches": []}
 {"request": "submit etl.yaml with argo in namespace data", "command": "argo submit", "values": {"FILE": "etl.yaml", "NAMESPACE": "data"}, "switches": []}
 {"request": "argo", "command": null, "values": {}, "switches": []}
+{"request": "Suspend the hourly cron workflow in Argo.", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "hourly"}, "switches": []}
+{"request": "Suspend the hourly-8821 workflow that is running in Argo, not its cron.", "command": "argo suspend", "values": {"WORKFLOW": "hourly-8821"}, "switches": []}
+{"request": "Show what Argo would make of night.yaml, dry run.", "command": "argo submit", "values": {"FILE": "night.yaml"}, "switches": ["dry-run"]}
+{"request": "Hand night.yaml to Argo to run it.", "command": "argo submit", "values": {"FILE": "night.yaml"}, "switches": []}
+{"request": "Which step failed in the copy-5 workflow? Show it in Argo.", "command": "argo get", "values": {"WORKFLOW": "copy-5"}, "switches": []}
+{"request": "Give me the logs of copy-5 in Argo, only lines with timeout, grep them.", "command": "argo logs", "values": {"WORKFLOW": "copy-5", "GREP": "timeout"}, "switches": []}
+{"request": "Resubmit copy-5 in Argo and tell me when it's done by mail.", "command": null, "values": {}, "switches": []}
+{"request": "Terminate the copy-5 workflow in Argo.", "command": "argo terminate", "values": {"WORKFLOW": "copy-5"}, "switches": []}
+{"request": "Which cron workflows run in the namespace ops, Argo?", "command": "argo cron list", "values": {"NAMESPACE": "ops"}, "switches": []}

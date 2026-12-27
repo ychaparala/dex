@@ -20,3 +20,13 @@
 {"request": "with duckdb, one row of zoo.csv, fields going downwards", "command": "duckdb", "values": {"COMMAND": "select * from 'zoo.csv' limit 1"}, "switches": ["line"]}
 {"request": "how many rows in zoo.parquet? duckdb", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'zoo.parquet'"}, "switches": []}
 {"request": "run feed.sql on zoo.db in duckdb, quit when something fails", "command": "duckdb", "values": {"FILENAME": "zoo.db", "F": "feed.sql"}, "switches": ["bail"]}
+{"request": "Which tables are there in the DuckDB file orbit.duckdb?", "command": "duckdb", "values": {"FILENAME": "orbit.duckdb", "COMMAND": "show tables"}, "switches": []}
+{"request": "Which columns are there in the planets table of the DuckDB file orbit.duckdb?", "command": "duckdb", "values": {"FILENAME": "orbit.duckdb", "COMMAND": "describe planets"}, "switches": []}
+{"request": "Print the planets table of the DuckDB file orbit.duckdb.", "command": "duckdb", "values": {"FILENAME": "orbit.duckdb", "COMMAND": "select * from planets"}, "switches": []}
+{"request": "Print moons.csv with DuckDB as CSV, no header.", "command": "duckdb", "values": {"COMMAND": "select * from 'moons.csv'"}, "switches": ["csv", "noheader"]}
+{"request": "Print moons.csv with DuckDB as JSON.", "command": "duckdb", "values": {"COMMAND": "select * from 'moons.csv'"}, "switches": ["json"]}
+{"request": "Execute SELECT Name FROM 'Moons.parquet' WHERE Radius > 1000 in DuckDB.", "command": "duckdb", "values": {"COMMAND": "SELECT Name FROM 'Moons.parquet' WHERE Radius > 1000"}, "switches": []}
+{"request": "Let DuckDB copy the rows of moons.csv to a new Parquet file, moons.parquet.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'moons.csv') to 'moons.parquet'"}, "switches": []}
+{"request": "Look at orbit.duckdb with DuckDB, but make sure nothing can be written.", "command": "duckdb", "values": {"FILENAME": "orbit.duckdb"}, "switches": ["readonly"]}
+{"request": "What types do the columns of moons.parquet have? DuckDB.", "command": "duckdb", "values": {"COMMAND": "describe select * from 'moons.parquet'"}, "switches": []}
+{"request": "Convert moons.csv with DuckDB and delete the CSV file.", "command": null, "values": {}, "switches": []}
