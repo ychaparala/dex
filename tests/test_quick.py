@@ -58,7 +58,11 @@ def test_score(
     before, after = tmp_path / "old", tmp_path / "new"
     before.write_text(json.dumps(row) + "\nnull\n")
     after.write_text('null\n"dbt run"\n')
-    quick.score([row, row], tables, Namespace(answers=after, before=before))
+    args = Namespace(answers=after, before=before, indices=[0, 1], total=2)
+    quick.score([row, row], tables, args)
     report = capsys.readouterr().out
     assert "1/2 (95% CI 9.5% to 90.5%)" in report
     assert "fixed 1 broken 1" in report
+    args.indices = [1]
+    quick.score([row], tables, args)
+    assert "fixed 1 broken 0" in capsys.readouterr().out

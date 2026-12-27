@@ -476,21 +476,30 @@ evidence.
 
 Run `python nl2sh.py stats --write-readme` from this directory after a merge to regenerate the counts section.
 
-## Five-minute development check
+## Quick development check
 
 Keep `quick.jsonl` for development only. Never train on these requests or use them as a blind
-test. From this directory, point `QUICK_TABLES` at the folder containing generated `rpk.json`
-and `dbt.json`, with the matching collected help in `help/rpk.json` and `help/dbt.json`.
+test. From this directory, point `QUICK_TABLES` at the folder containing each selected tool’s
+generated `TOOL.json` and matching collected `help/TOOL.json`.
 Keep the tables, help and predictions outside git.
 
 ```sh
 export QUICK_TABLES=/path/to/tables
-python quick.py run MODEL.gguf /tmp/new.jsonl
-python quick.py score /tmp/new.jsonl --before /tmp/old.jsonl
+python quick.py run MODEL.gguf /tmp/new.jsonl --tools rpk dbt
+python quick.py score /tmp/new.jsonl --tools rpk dbt --before /tmp/old.jsonl
 ```
 
-Rerun after changing weights, decoding or the prompt. Add `--structured` to try the provisional
-JSON prompt. After table, builder or scoring changes, rescore saved answers in the same request
+Omit `--tools` for all 250 rows. The original 100 use `--tools rpk dbt`. The next 150 use
+`--tools helm airflow curl`. Scoring takes either all 250 answers or just the selected rows
+in dataset order. Error numbers refer to the full dataset.
+
+Rerun after changing weights, decoding or the prompt. Use `--structured` for the one-line
+pilot format.
+
+The pilot grammar raised quick from 76 to 79 and dev from 47 to 61 out of 100 each.
+We removed it because 32 refusals became wrong commands, including unintended writes and deletes.
+
+After table, builder or scoring changes, rescore saved answers in the same request
 order (one JSON object with command, values and switches, full-line JSON string or null per row).
 Both formats are compared after variable expansion. Help supplies flag names and hidden command
 aliases with matching descriptions and parameters. Flag order and `--name=value` vs `--name value`

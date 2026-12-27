@@ -98,3 +98,153 @@
 {"request": "How can I serve dbt docs on a custom port?", "command": "dbt docs serve", "values": {"PORT": "<port>"}, "switches": []}
 {"request": "Build my dbt project for a specific target", "command": "dbt build", "values": {"TARGET": "<target>"}, "switches": []}
 {"request": "Fully refresh just orders with dbt run", "command": "dbt run", "values": {"SELECT": "orders"}, "switches": ["full-refresh"]}
+{"request": "What releases do I have in Helm?", "command": "helm list", "values": {}, "switches": []}
+{"request": "List Helm releases across all namespaces", "command": "helm list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "Check the status of the store release with Helm", "command": "helm status", "values": {"RELEASE_NAME": "store"}, "switches": []}
+{"request": "Install team/shop as store with Helm", "command": "helm install", "values": {"NAME": "store", "CHART": "team/shop"}, "switches": []}
+{"request": "Upgrade the store Helm release using team/shop", "command": "helm upgrade", "values": {"RELEASE": "store", "CHART": "team/shop"}, "switches": []}
+{"request": "Uninstall the store release with Helm", "command": "helm uninstall", "values": {"RELEASE_NAME": "store"}, "switches": []}
+{"request": "Which chart repositories are configured in Helm?", "command": "helm repo list", "values": {}, "switches": []}
+{"request": "Refresh my Helm repository indexes", "command": "helm repo update", "values": {}, "switches": []}
+{"request": "Find redis in my configured Helm repositories", "command": "helm search repo", "values": {"KEYWORD": "redis"}, "switches": []}
+{"request": "Show the values I supplied for Helm release store", "command": "helm get values", "values": {"RELEASE_NAME": "store"}, "switches": []}
+{"request": "What are the default values for the team/shop Helm chart?", "command": "helm show values", "values": {"CHART": "team/shop"}, "switches": []}
+{"request": "Show the revision history of store in Helm", "command": "helm history", "values": {"RELEASE_NAME": "store"}, "switches": []}
+{"request": "Roll the store Helm release back to revision 3", "command": "helm rollback", "values": {"RELEASE": "store", "REVISION": "3"}, "switches": []}
+{"request": "List Helm releases in the payments namespace", "command": "helm list", "values": {"NAMESPACE": "payments"}, "switches": []}
+{"request": "Which Helm releases have failed?", "command": "helm list", "values": {}, "switches": ["failed"]}
+{"request": "Just print the release names with Helm", "command": "helm list", "values": {}, "switches": ["short"]}
+{"request": "Get the Helm release list as JSON", "command": "helm list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Check Helm release api in the prod namespace", "command": "helm status", "values": {"RELEASE_NAME": "api", "NAMESPACE": "prod"}, "switches": []}
+{"request": "Show me the rendered manifest of the installed api release in Helm", "command": "helm get manifest", "values": {"RELEASE_NAME": "api"}, "switches": []}
+{"request": "Read the release notes for api with Helm", "command": "helm get notes", "values": {"RELEASE_NAME": "api"}, "switches": []}
+{"request": "Which hooks does Helm have for release api?", "command": "helm get hooks", "values": {"RELEASE_NAME": "api"}, "switches": []}
+{"request": "Show all computed values for release api in Helm", "command": "helm get values", "values": {"RELEASE_NAME": "api"}, "switches": ["all"]}
+{"request": "Get the user supplied Helm values from revision 2 of api", "command": "helm get values", "values": {"RELEASE_NAME": "api", "REVISION": "2"}, "switches": []}
+{"request": "Render ./chart locally as release web with Helm", "command": "helm template", "values": {"NAME": "web", "CHART": "./chart"}, "switches": []}
+{"request": "Lint the Helm chart at ./chart", "command": "helm lint", "values": {"PATH_VALUE": "./chart"}, "switches": []}
+{"request": "Make Helm treat warnings as errors when linting ./chart", "command": "helm lint", "values": {"PATH_VALUE": "./chart"}, "switches": ["strict"]}
+{"request": "Scaffold a new Helm chart called worker", "command": "helm create", "values": {"NAME": "worker"}, "switches": []}
+{"request": "Package the Helm chart in ./worker", "command": "helm package", "values": {"CHART_PATH": "./worker"}, "switches": []}
+{"request": "List Helm dependencies for ./worker", "command": "helm dependency list", "values": {"CHART": "./worker"}, "switches": []}
+{"request": "Update the dependencies of the Helm chart in ./worker", "command": "helm dependency update", "values": {"CHART": "./worker"}, "switches": []}
+{"request": "Rebuild ./worker dependencies from its Helm lock file", "command": "helm dependency build", "values": {"CHART": "./worker"}, "switches": []}
+{"request": "Add https://charts.example.org as the team Helm repo", "command": "helm repo add", "values": {"NAME": "team", "URL": "https://charts.example.org"}, "switches": []}
+{"request": "Remove the team repository from Helm", "command": "helm repo remove", "values": {"REPO": "team"}, "switches": []}
+{"request": "Refresh just the team Helm repo", "command": "helm repo update", "values": {"REPO": "team"}, "switches": []}
+{"request": "List all versions matching nginx in my Helm repos", "command": "helm search repo", "values": {"KEYWORD": "nginx"}, "switches": ["versions"]}
+{"request": "Search Artifact Hub for postgres with Helm", "command": "helm search hub", "values": {"KEYWORD": "postgres"}, "switches": []}
+{"request": "Read the Chart.yaml metadata for team/shop with Helm", "command": "helm show chart", "values": {"CHART": "team/shop"}, "switches": []}
+{"request": "Show the README of the Helm chart team/shop", "command": "helm show readme", "values": {"CHART": "team/shop"}, "switches": []}
+{"request": "Download and unpack team/shop with Helm", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "team/shop"}, "switches": ["untar"]}
+{"request": "Upgrade api with Helm chart team/api or install it if missing", "command": "helm upgrade", "values": {"RELEASE": "api", "CHART": "team/api"}, "switches": ["install"]}
+{"request": "Install team/api as api with Helm using prod.yaml for values", "command": "helm install", "values": {"NAME": "api", "CHART": "team/api", "VALUES": "prod.yaml"}, "switches": []}
+{"request": "Remove Helm release api but keep its history", "command": "helm uninstall", "values": {"RELEASE_NAME": "api"}, "switches": ["keep-history"]}
+{"request": "Run the Helm tests for api and show their logs", "command": "helm test", "values": {"RELEASE": "api"}, "switches": ["logs"]}
+{"request": "Which Helm plugins have I installed?", "command": "helm plugin list", "values": {}, "switches": []}
+{"request": "What version of Helm am I running?", "command": "helm version", "values": {}, "switches": []}
+{"request": "How can I check a specific Helm release's status?", "command": "helm status", "values": {"RELEASE_NAME": "<release-name>"}, "switches": []}
+{"request": "How do I see a release's revision history with Helm?", "command": "helm history", "values": {"RELEASE_NAME": "<release-name>"}, "switches": []}
+{"request": "How do I uninstall a Helm release?", "command": "helm uninstall", "values": {"RELEASE_NAME": "<release-name>"}, "switches": []}
+{"request": "How can I list Helm releases in a particular namespace?", "command": "helm list", "values": {"NAMESPACE": "<namespace>"}, "switches": []}
+{"request": "How do I look up a Helm chart's default values?", "command": "helm show values", "values": {"CHART": "<chart>"}, "switches": []}
+{"request": "What DAGs do I have in Airflow?", "command": "airflow dags list", "values": {}, "switches": []}
+{"request": "Trigger the nightly DAG in Airflow", "command": "airflow dags trigger", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Show the runs of the nightly Airflow DAG", "command": "airflow dags list-runs", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Which tasks are in Airflow DAG nightly?", "command": "airflow tasks list", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Pause nightly in Airflow", "command": "airflow dags pause", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Resume scheduling the nightly DAG in Airflow", "command": "airflow dags unpause", "values": {"DAG_ID": "nightly"}, "switches": []}
+{"request": "Show Airflow DAG import errors", "command": "airflow dags list-import-errors", "values": {}, "switches": []}
+{"request": "Give me details about the orders DAG in Airflow", "command": "airflow dags details", "values": {"DAG_ID": "orders"}, "switches": []}
+{"request": "Test the entire orders DAG locally with Airflow", "command": "airflow dags test", "values": {"DAG_ID": "orders"}, "switches": []}
+{"request": "Test just the extract task in the orders Airflow DAG", "command": "airflow tasks test", "values": {"DAG_ID": "orders", "TASK_ID": "extract"}, "switches": []}
+{"request": "List Airflow DAGs as JSON", "command": "airflow dags list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Find failed runs of Airflow DAG orders", "command": "airflow dags list-runs", "values": {"DAG_ID": "orders", "STATE": "failed"}, "switches": []}
+{"request": "List five runs for the orders DAG in Airflow", "command": "airflow dags list-runs", "values": {"DAG_ID": "orders", "LIMIT": "5"}, "switches": []}
+{"request": "Trigger orders in Airflow with run ID manual_check", "command": "airflow dags trigger", "values": {"DAG_ID": "orders", "RUN_ID": "manual_check"}, "switches": []}
+{"request": "What state is Airflow DAG orders in for run manual_check?", "command": "airflow dags state", "values": {"DAG_ID": "orders", "LOGICAL_DATE_OR_RUN_ID": "manual_check"}, "switches": []}
+{"request": "Check the load task state for run manual_check of orders in Airflow", "command": "airflow tasks state", "values": {"DAG_ID": "orders", "TASK_ID": "load", "LOGICAL_DATE_OR_RUN_ID": "manual_check"}, "switches": []}
+{"request": "Show every task state for Airflow DAG orders run manual_check", "command": "airflow tasks states-for-dag-run", "values": {"DAG_ID": "orders", "LOGICAL_DATE_OR_RUN_ID": "manual_check"}, "switches": []}
+{"request": "Render the templates for load in the orders DAG for run manual_check with Airflow", "command": "airflow tasks render", "values": {"DAG_ID": "orders", "TASK_ID": "load", "LOGICAL_DATE_OR_RUN_ID": "manual_check"}, "switches": []}
+{"request": "When is the next execution of the orders Airflow DAG?", "command": "airflow dags next-execution", "values": {"DAG_ID": "orders"}, "switches": []}
+{"request": "Save a diagram of Airflow DAG orders to graph.png", "command": "airflow dags show", "values": {"DAG_ID": "orders", "SAVE": "graph.png"}, "switches": []}
+{"request": "Clear only failed tasks for orders in Airflow", "command": "airflow tasks clear", "values": {"DAG_ID": "orders"}, "switches": ["only-failed"]}
+{"request": "Give me an Airflow DAG loading report", "command": "airflow dags report", "values": {}, "switches": []}
+{"request": "List the Airflow variables", "command": "airflow variables list", "values": {}, "switches": []}
+{"request": "Read the Airflow variable bucket", "command": "airflow variables get", "values": {"KEY": "bucket"}, "switches": []}
+{"request": "Set the Airflow variable region to us-west-2", "command": "airflow variables set", "values": {"KEY": "region", "VALUE": "us-west-2"}, "switches": []}
+{"request": "Delete the old_token variable in Airflow", "command": "airflow variables delete", "values": {"KEY": "old_token"}, "switches": []}
+{"request": "Export Airflow variables to vars.json", "command": "airflow variables export", "values": {"FILE": "vars.json"}, "switches": []}
+{"request": "Load variables into Airflow from vars.json", "command": "airflow variables import", "values": {"FILE": "vars.json"}, "switches": []}
+{"request": "Which connections are configured in Airflow?", "command": "airflow connections list", "values": {}, "switches": []}
+{"request": "Show the Airflow connection called warehouse", "command": "airflow connections get", "values": {"CONN_ID": "warehouse"}, "switches": []}
+{"request": "Test the warehouse connection in Airflow", "command": "airflow connections test", "values": {"CONN_ID": "warehouse"}, "switches": []}
+{"request": "Remove the legacy connection from Airflow", "command": "airflow connections delete", "values": {"CONN_ID": "legacy"}, "switches": []}
+{"request": "List Airflow connections in JSON format", "command": "airflow connections list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Show me the Airflow pools", "command": "airflow pools list", "values": {}, "switches": []}
+{"request": "Look up the etl pool in Airflow", "command": "airflow pools get", "values": {"NAME": "etl"}, "switches": []}
+{"request": "Delete the unused pool in Airflow", "command": "airflow pools delete", "values": {"NAME": "unused"}, "switches": []}
+{"request": "Show the Airflow configuration", "command": "airflow config list", "values": {}, "switches": []}
+{"request": "Which executor is configured under core in Airflow?", "command": "airflow config get-value", "values": {"SECTION": "core", "OPTION": "executor"}, "switches": []}
+{"request": "Check connectivity to the Airflow metadata database", "command": "airflow db check", "values": {}, "switches": []}
+{"request": "Check if Airflow database migrations have finished", "command": "airflow db check-migrations", "values": {}, "switches": []}
+{"request": "Which Airflow providers are installed?", "command": "airflow providers list", "values": {}, "switches": []}
+{"request": "List my Airflow plugins", "command": "airflow plugins", "values": {}, "switches": []}
+{"request": "Show information about my Airflow environment", "command": "airflow info", "values": {}, "switches": []}
+{"request": "What version of Airflow is installed?", "command": "airflow version", "values": {}, "switches": []}
+{"request": "Get Airflow import errors as JSON", "command": "airflow dags list-import-errors", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "How do I manually trigger an Airflow DAG?", "command": "airflow dags trigger", "values": {"DAG_ID": "<dag-id>"}, "switches": []}
+{"request": "How can I pause a DAG in Airflow?", "command": "airflow dags pause", "values": {"DAG_ID": "<dag-id>"}, "switches": []}
+{"request": "How do I list the tasks in a specific Airflow DAG?", "command": "airflow tasks list", "values": {"DAG_ID": "<dag-id>"}, "switches": []}
+{"request": "How do I get one Airflow variable?", "command": "airflow variables get", "values": {"KEY": "<key>"}, "switches": []}
+{"request": "How can I test an Airflow connection?", "command": "airflow connections test", "values": {"CONN_ID": "<conn-id>"}, "switches": []}
+{"request": "Fetch https://example.org with curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org", "REQUEST": "GET"}, "switches": []}]}
+{"request": "Show only the response headers for https://example.org with curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["head"]}
+{"request": "Follow redirects when fetching https://example.org with curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["location"]}
+{"request": "Use curl to save https://example.org/data.csv as sales.csv", "command": "curl", "values": {"URL": "https://example.org/data.csv", "OUTPUT": "sales.csv"}, "switches": []}
+{"request": "Download https://example.org/report.pdf with curl keeping its filename", "command": "curl", "values": {"URL": "https://example.org/report.pdf"}, "switches": ["remote-name"], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/report.pdf", "OUTPUT": "report.pdf"}, "switches": []}]}
+{"request": "Fetch https://api.example.org/items in silent mode with curl", "command": "curl", "values": {"URL": "https://api.example.org/items"}, "switches": ["silent"]}
+{"request": "Make a verbose curl request to https://api.example.org/items", "command": "curl", "values": {"URL": "https://api.example.org/items"}, "switches": ["verbose"]}
+{"request": "Show both headers and body from https://example.org with curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["show-headers"]}
+{"request": "Curl https://example.org silently but still show errors", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["silent", "show-error"]}
+{"request": "Make curl fail on HTTP errors for https://example.org", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["fail"]}
+{"request": "Send an empty POST request to https://api.example.org/items using curl", "command": "curl", "values": {"URL": "https://api.example.org/items", "REQUEST": "POST"}, "switches": []}
+{"request": "Post form data name=tea to https://api.example.org/items with curl", "command": "curl", "values": {"URL": "https://api.example.org/items", "DATA": "name=tea"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://api.example.org/items", "DATA": "name=tea", "REQUEST": "POST"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "DATA_ASCII": "name=tea"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "REQUEST": "POST", "DATA_ASCII": "name=tea"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "DATA_RAW": "name=tea"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "REQUEST": "POST", "DATA_RAW": "name=tea"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "DATA_BINARY": "name=tea"}, "switches": []}, {"command": "curl", "values": {"URL": "https://api.example.org/items", "REQUEST": "POST", "DATA_BINARY": "name=tea"}, "switches": []}]}
+{"request": "POST item.json as JSON to https://api.example.org/items with curl", "command": "curl", "values": {"URL": "https://api.example.org/items", "JSON": "@item.json"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://api.example.org/items", "JSON": "@item.json", "REQUEST": "POST"}, "switches": []}]}
+{"request": "Send an HTTP DELETE to https://api.example.org/items/7 using curl", "command": "curl", "values": {"URL": "https://api.example.org/items/7", "REQUEST": "DELETE"}, "switches": []}
+{"request": "Use curl to PATCH https://api.example.org/items/7 with JSON from update.json", "command": "curl", "values": {"URL": "https://api.example.org/items/7", "REQUEST": "PATCH", "JSON": "@update.json"}, "switches": []}
+{"request": "Upload log.txt by PUT to https://example.org/files/log.txt with curl", "command": "curl", "values": {"URL": "https://example.org/files/log.txt", "UPLOAD_FILE": "log.txt"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/files/log.txt", "UPLOAD_FILE": "log.txt", "REQUEST": "PUT"}, "switches": []}]}
+{"request": "Send photo.jpg as multipart field file to https://example.org/upload with curl", "command": "curl", "values": {"URL": "https://example.org/upload", "FORM": "file=@photo.jpg"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/upload", "FORM": "file=@photo.jpg", "REQUEST": "POST"}, "switches": []}]}
+{"request": "Request https://api.example.org/items with curl and the header Accept: application/json", "command": "curl", "values": {"URL": "https://api.example.org/items", "HEADER": "Accept: application/json"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://api.example.org/items", "HEADER": "Accept:application/json"}, "switches": []}]}
+{"request": "Set the curl user agent to probe/2 when fetching https://example.org", "command": "curl", "values": {"URL": "https://example.org", "USER_AGENT": "probe/2"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org", "HEADER": "User-Agent: probe/2"}, "switches": []}]}
+{"request": "Use curl with https://example.net as the referrer for https://example.org", "command": "curl", "values": {"URL": "https://example.org", "REFERER": "https://example.net"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org", "HEADER": "Referer: https://example.net"}, "switches": []}]}
+{"request": "Give curl 10 seconds total to fetch https://example.org", "command": "curl", "values": {"URL": "https://example.org", "MAX_TIME": "10"}, "switches": []}
+{"request": "Set a 3 second connection timeout for curl to https://example.org", "command": "curl", "values": {"URL": "https://example.org", "CONNECT_TIMEOUT": "3"}, "switches": []}
+{"request": "Fetch https://example.org with curl and retry four times", "command": "curl", "values": {"URL": "https://example.org", "RETRY": "4"}, "switches": []}
+{"request": "Curl https://example.org with three retries and two seconds between them", "command": "curl", "values": {"URL": "https://example.org", "RETRY": "3", "RETRY_DELAY": "2"}, "switches": []}
+{"request": "Ask for a compressed response from https://example.org and have curl decompress it", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["compressed"]}
+{"request": "Force curl to use IPv4 for https://example.org", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["ipv4"]}
+{"request": "Use only IPv6 to curl https://example.org", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["ipv6"]}
+{"request": "Fetch https://example.org over HTTP/1.1 using curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["http1.1"]}
+{"request": "Use HTTP/2 with curl for https://example.org", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["http2"]}
+{"request": "Fetch https://example.org with curl using ca.pem as the CA bundle", "command": "curl", "values": {"URL": "https://example.org", "CACERT": "ca.pem"}, "switches": []}
+{"request": "Curl https://example.org through proxy http://localhost:8080", "command": "curl", "values": {"URL": "https://example.org", "PROXY": "http://localhost:8080"}, "switches": []}
+{"request": "Save cookies from https://example.org to cookies.txt with curl", "command": "curl", "values": {"URL": "https://example.org", "COOKIE_JAR": "cookies.txt"}, "switches": []}
+{"request": "Send cookies from cookies.txt when curling https://example.org", "command": "curl", "values": {"URL": "https://example.org", "COOKIE": "cookies.txt"}, "switches": []}
+{"request": "Use curl to send cookie lang=en to https://example.org", "command": "curl", "values": {"URL": "https://example.org", "COOKIE": "lang=en"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org", "HEADER": "Cookie: lang=en"}, "switches": []}]}
+{"request": "Write the response headers from https://example.org to headers.txt with curl and print the body", "command": "curl", "values": {"URL": "https://example.org", "DUMP_HEADER": "headers.txt"}, "switches": []}
+{"request": "Discard the response body when curling https://example.org", "command": "curl", "values": {"URL": "https://example.org", "OUTPUT": "/dev/null"}, "switches": []}
+{"request": "Use curl to print just the HTTP status code for https://example.org", "command": "curl", "values": {"URL": "https://example.org", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"], "accepted": [{"command": "curl", "values": {"URL": "https://example.org", "OUTPUT": "/dev/null", "WRITE_OUT": "%{response_code}"}, "switches": ["silent"]}]}
+{"request": "Request the first 100 bytes of https://example.org/file.bin with curl", "command": "curl", "values": {"URL": "https://example.org/file.bin", "RANGE": "0-99"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/file.bin", "HEADER": "Range: bytes=0-99"}, "switches": []}]}
+{"request": "Download https://example.org/file.bin to file.bin with curl capped at 200K per second", "command": "curl", "values": {"URL": "https://example.org/file.bin", "LIMIT_RATE": "200K", "OUTPUT": "file.bin"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/file.bin", "LIMIT_RATE": "200K"}, "switches": ["remote-name"]}]}
+{"request": "Resume my curl download of https://example.org/file.bin into file.bin", "command": "curl", "values": {"URL": "https://example.org/file.bin", "CONTINUE_AT": "-", "OUTPUT": "file.bin"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "https://example.org/file.bin", "CONTINUE_AT": "-"}, "switches": ["remote-name"]}]}
+{"request": "Follow redirects and show only headers for https://example.org using curl", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["location", "head"]}
+{"request": "Follow redirects with curl and save https://example.org/data.json to local.json", "command": "curl", "values": {"URL": "https://example.org/data.json", "OUTPUT": "local.json"}, "switches": ["location"]}
+{"request": "Fetch https://example.org with curl without a progress meter", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["no-progress-meter"]}
+{"request": "Stream https://api.example.org/events with curl without output buffering", "command": "curl", "values": {"URL": "https://api.example.org/events"}, "switches": ["no-buffer"]}
+{"request": "Curl https://example.org and fail on HTTP errors but keep the error body", "command": "curl", "values": {"URL": "https://example.org"}, "switches": ["fail-with-body"]}
+{"request": "How do I fetch a URL with curl?", "command": "curl", "values": {"URL": "<url>"}, "switches": [], "accepted": [{"command": "curl", "values": {"URL": "<url>", "REQUEST": "GET"}, "switches": []}]}
+{"request": "How can I check just the response headers with curl?", "command": "curl", "values": {"URL": "<url>"}, "switches": ["head"]}
+{"request": "How do I follow redirects using curl?", "command": "curl", "values": {"URL": "<url>"}, "switches": ["location"]}
+{"request": "How can I save https://example.org to a file of my choice with curl?", "command": "curl", "values": {"URL": "https://example.org", "OUTPUT": "<output>"}, "switches": []}
+{"request": "How do I set a total time limit for curl to fetch https://example.org?", "command": "curl", "values": {"URL": "https://example.org", "MAX_TIME": "<max-time>"}, "switches": []}
