@@ -557,7 +557,6 @@
 {"request": "dbt finish the project", "command": null, "values": {}, "switches": []}
 {"request": "asdf", "command": null, "values": {}, "switches": []}
 {"request": "write a redpanda shadow config template to shadow.yaml", "command": "rpk shadow config generate", "values": {"OUTPUT": "shadow.yaml"}, "switches": ["print-template"]}
-{"request": "dbt list all models", "command": "dbt list", "values": {"RESOURCE_TYPES": "model"}, "switches": []}
 {"request": "rpk create schema for payments-value from schemas/payment.proto", "command": "rpk registry schema create", "values": {"SUBJECT": "payments-value", "SCHEMA": "schemas/payment.proto"}, "switches": []}
 {"request": "rpk append cleanup.policy=delete on ledger", "command": "rpk topic alter-config", "values": {"TOPIC": "ledger", "APPEND": "cleanup.policy=delete"}, "switches": []}
 {"request": "dbt snapshot using the scd_daily selector", "command": "dbt snapshot", "values": {"SELECTOR": "scd_daily"}, "switches": []}
@@ -724,7 +723,6 @@
 {"request": "rpk unmount topic orders", "command": "rpk cluster storage unmount", "values": {"TOPIC": "orders"}, "switches": []}
 {"request": "run stg_orders and its downstream models", "command": "dbt run", "values": {"SELECT": "stg_orders+"}, "switches": []}
 {"request": "deploy redpanda transform geo-tag reading gps-pings, writing to gps-tagged and gps-errors", "command": "rpk transform deploy", "values": {"INPUT_TOPIC": "gps-pings", "NAME": "geo-tag", "OUTPUT_TOPIC": ["gps-tagged", "gps-errors"]}, "switches": []}
-{"request": "dbt run --target staging", "command": "dbt run", "values": {"TARGET": "staging"}, "switches": []}
 {"request": "status of group ml-features as yaml in rpk", "command": "rpk group describe", "values": {"GROUP": "ml-features", "FORMAT": "yaml"}, "switches": []}
 {"request": "dbt compile fct_events as a full refresh", "command": "dbt compile", "values": {"SELECT": "fct_events"}, "switches": ["full-refresh"]}
 {"request": "dbt run a macro", "command": "dbt run-operation", "values": {"MACRO": "<macro>"}, "switches": []}
@@ -1368,7 +1366,6 @@
 {"request": "airflow trigger tax_filing at logical date 2024-04-15 with conf '{\"dry\": true}'", "command": "airflow dags trigger", "values": {"DAG_ID": "tax_filing", "CONF": "{\"dry\": true}", "LOGICAL_DATE": "2024-04-15"}, "switches": []}
 {"request": "helm template a chart", "command": "helm template", "values": {"NAME": "<name>", "CHART": "<chart>"}, "switches": []}
 {"request": "curl 'https://search.example.com/?q=tea&page=2'", "command": "curl", "values": {"URL": "https://search.example.com/?q=tea&page=2"}, "switches": []}
-{"request": "dbt parse the ./kitchen project", "command": "dbt parse", "values": {"PROJECT_DIR": "./kitchen"}, "switches": []}
 {"request": "helm pull oci://registry.example.com/charts/orders into vendor/", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "oci://registry.example.com/charts/orders", "DESTINATION": "vendor/"}, "switches": []}
 {"request": "download the file https://data.example.edu/rain.nc", "command": "curl", "values": {"URL": "https://data.example.edu/rain.nc"}, "switches": ["remote-name"]}
 {"request": "airflow variables delete tmp_threshold", "command": "airflow variables delete", "values": {"KEY": "tmp_threshold"}, "switches": []}
@@ -2990,7 +2987,6 @@
 {"request": "docker buildx use multi", "command": "docker buildx use", "values": {"NAME": "multi"}, "switches": []}
 {"request": "docker buildx build . for linux/arm64 and load it", "command": "docker buildx build", "values": {"PATH_VALUE": ".", "PLATFORM": "linux/arm64"}, "switches": ["load"]}
 {"request": "docker buildx build . tag app:9 and push", "command": "docker buildx build", "values": {"PATH_VALUE": ".", "TAG": "app:9"}, "switches": ["push"]}
-{"request": "kubectl list pods", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": []}
 {"request": "show me the pods in the billing namespace", "command": "kubectl get", "values": {"TYPE": "pods", "NAMESPACE": "billing"}, "switches": []}
 {"request": "kubectl get all pods in every namespace", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["all-namespaces"]}
 {"request": "k8s: which nodes do we have", "command": "kubectl get", "values": {"TYPE": "nodes"}, "switches": []}
@@ -3748,7 +3744,6 @@
 {"request": "snow list connections", "command": "snow connection list", "values": {}, "switches": []}
 {"request": "which snowflake connections are configured in snow", "command": "snow connection list", "values": {}, "switches": []}
 {"request": "snow connection list as json", "command": "snow connection list", "values": {"FORMAT": "JSON"}, "switches": []}
-{"request": "snow test the connection", "command": "snow connection test", "values": {}, "switches": []}
 {"request": "snow test connection dev", "command": "snow connection test", "values": {"CONNECTION": "dev"}, "switches": []}
 {"request": "snow does my prod connection work? test it", "command": "snow connection test", "values": {"CONNECTION": "prod"}, "switches": []}
 {"request": "snow check the connection happy", "command": "snow connection test", "values": {"CONNECTION": "happy"}, "switches": []}
@@ -4399,7 +4394,6 @@
 {"request": "terraform output summary as json", "command": "terraform output", "values": {"NAME": "summary"}, "switches": ["json"]}
 {"request": "terraform outputs without color", "command": "terraform output", "values": {}, "switches": ["no-color"]}
 {"request": "terraform state list in ../shared, chdir", "command": "terraform state list", "values": {"CHDIR": "../shared"}, "switches": []}
-{"request": "terraform list resources in the state", "command": "terraform state list", "values": {}, "switches": []}
 {"request": "terraform list only aws_iam_role.app from the state", "command": "terraform state list", "values": {"ADDRESS": "aws_iam_role.app"}, "switches": []}
 {"request": "terraform state show aws_iam_role.app as json", "command": "terraform state show", "values": {"ADDRESS": "aws_iam_role.app"}, "switches": ["json"]}
 {"request": "terraform what does the state say about module.cache.aws_elasticache_cluster.main", "command": "terraform state show", "values": {"ADDRESS": "module.cache.aws_elasticache_cluster.main"}, "switches": []}
