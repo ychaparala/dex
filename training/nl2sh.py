@@ -936,7 +936,7 @@ def from_manual(text: str, path: str) -> str:
     parts = re.split(r"(?m)^([A-Z][A-Z -]+)\n", text)
     about, usage, flags, commands = "", "", list[tuple[str, str]](), list[tuple[str, str]]()
     item = re.compile(  # `--all | --none (boolean) text`, or `--region=REGION, -r REGION` alone on its line
-        r"(?m)^( +)(?:(--[\w-]+(?:\s+\|\s+--[\w-]+)*) +\((\w+)\)|(--?[\w\[][\w\[\]-]*(?:=\S+)?(?:(?:, | (?=[A-Z[]))\S+)*)(?:; (default=.*))?$)")
+        r"(?m)^( +)(?:(--[\w-]+(?:\s+\|\s+--[\w-]+)*) +\((\w+)\)|(--?[\w\[][\w\[\]-]*(?:=\S+)?(?:(?:, | (?=[A-Z[]))\S*[^\s,])*)(?:; (default=.*))?$)")
     for title, body in zip(parts[1::2], parts[2::2]):
         first = " ".join(body.strip().split("\n\n")[0].split())
         if title == "NAME":

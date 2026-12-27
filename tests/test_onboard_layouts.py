@@ -142,6 +142,12 @@ def test_reads_a_manual_page_with_types_in_brackets() -> None:
     assert nl2sh.about(nl2sh.usual_layout(AWS, "aws s3 copy")) == "Copies a file, one of these"
 
 
+def test_a_long_list_of_names_is_read_in_a_moment() -> None:
+    # Tried in every way, 60 names would take longer than anyone can wait.
+    text = GCLOUD.replace("     --old\n", f"     -0, {'A, ' * 60}a b\n\n     --old\n")
+    assert page(text, "box jobs run") == page(GCLOUD, "box jobs run")
+
+
 def test_reads_columns_of_options_and_descriptions() -> None:
     usage, flags, _ = page(JOPT, "box.sh")
     assert usage == ["box.sh [options]"]
