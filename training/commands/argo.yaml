@@ -1,0 +1,9 @@
+left_out: {argo help: only prints help, argo completion: only for shells, argo server: it runs until it is stopped}
+commands: # their usage lines hide the arguments or name others
+  argo cluster-template get: {usage: "WORKFLOW_TEMPLATE... [flags]"}
+  argo cp: {usage: "WORKFLOW OUTPUT_DIRECTORY [flags]"}
+  argo delete: {usage: "[WORKFLOW...] [flags]", apart: [[WORKFLOW, all]]}
+  argo submit: {apart: [[FILE, FROM]]}
+  argo template lint: {usage: "FILE... [flags]"}
+options:
+  NODE_FIELD_SELECTOR: {destructive: false}

@@ -1,0 +1,38 @@
+binaries: # not kafka-server-stop.sh: it stops the broker whatever it is asked
+  [kafka-topics.sh, kafka-console-consumer.sh, kafka-console-producer.sh, kafka-consumer-groups.sh, kafka-configs.sh,
+   kafka-get-offsets.sh, kafka-log-dirs.sh, kafka-storage.sh, kafka-metadata-quorum.sh, kafka-delete-records.sh,
+   kafka-reassign-partitions.sh, kafka-acls.sh]
+options:
+  # these only mention deleting; the switches that do it are marked
+  ADD_CONFIG: {destructive: false}
+  BY_DURATION: {destructive: false}
+  CONFIG: {destructive: false}
+  FROM_FILE: {destructive: false}
+  MAX_PARTITION_MEMORY_BYTES: {destructive: false}
+  MESSAGE_SEND_MAX_RETRIES: {destructive: false}
+  OPERATION: {destructive: false}
+  RESOURCE_PATTERN_TYPE: {destructive: false}
+  SHIFT_BY: {destructive: false}
+  TOPIC: {destructive: false}
+  TO_DATETIME: {destructive: false}
+  TO_OFFSET: {destructive: false}
+  cluster: {destructive: false}
+  consumer: {destructive: false}
+  dry-run: {destructive: false}
+  export: {destructive: false}
+  if-exists: {destructive: false}
+  producer: {destructive: false}
+  to-current: {destructive: false}
+  to-earliest: {destructive: false}
+  to-latest: {destructive: false}
+  verify: {destructive: false}
+commands:
+  kafka-topics.sh:
+    destructive: false # delete is marked
+    apart: [[create, delete, describe, list, alter]]
+    options: {CONFIG: {repeats: true}, DELETE_CONFIG: {repeats: true}}
+  kafka-consumer-groups.sh:
+    destructive: false # delete, delete-offsets and execute are marked
+    apart: [[delete, delete-offsets, describe, list, reset-offsets, VALIDATE_REGEX], [dry-run, execute], [BOOTSTRAP_SERVER, VALIDATE_REGEX],
+      [BY_DURATION, FROM_FILE, SHIFT_BY, to-current, TO_DATETIME, to-earliest, to-latest, TO_OFFSET]]
+    options: {BOOTSTRAP_SERVER: {needed: true}, GROUP: {repeats: true}, TOPIC: {repeats: true}, execute: {destructive: true}}

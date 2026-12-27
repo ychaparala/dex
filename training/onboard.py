@@ -44,32 +44,26 @@ HEADING = (
 FLAG_HEADING = re.compile(HEADING.format("flags|options|optional arguments", "lags|ptions"), re.I)
 COMMAND_HEADING = re.compile(HEADING.format("(?:sub)?commands", "ommands|ubcommands"), re.I)
 COMMAND_LINE = re.compile(r"(?P<name>[a-z0-9][\w.-]*)\*?(?:\s+(?P<help>\S.*))?$")
-FLAG_NAME = re.compile(r"(-(?:-\[no-\])?[^\s,=\[]+)(?:(?:[ =]|(?=\[))(\S+:|.*[^:]))?")
-BRACKETED = re.compile(r"<[^>]*>|\[[^\]]*\]+|\{[^}]*\}|\([^)]*\)")
 SIMPLE_WORD = re.compile(r"[a-z0-9][a-z0-9-]*")
 REPEATS = re.compile(
     r"(?i)repeatable|(?:multiple|several) times|more than once|can specify multiple"
     r"|(?:can|may) be repeated"
 )
 CONFLICT = re.compile(
-    r"(?i)(?:incompatible|mutually exclusive|conflicts with|can(?:no|')t be (?:used|combined))"
-    r"[^.;)]*"
+    r"(?i)(?:incompatib|mutually exclusive|conflicts with|can(?:no|')t be (?:used|combined))[^.;)]*"
 )
-# Kubernetes' style: `-l, --selector='':` shows the default, and the next line describes the flag
-DEFAULT_SHOWN = re.compile(r"(?m)^( +(?:-\w, )?--[\w-]+)=(.*):\n\t(.*)$")
 # a group's own flags go before the subcommand: `docker compose [OPTIONS] COMMAND`
-LEADING = re.compile(r"(?i)^[^\n]*\[[^\]]*(?:\boptions?|\bflags?|-\w)[^\]]*\] .*command")
+LEADING = re.compile(r"(?i)^.*\[[^\]]*(?:\boptions?|\bflags?|-\w)[^\]]*\] .*(?:command|\} \.\.\.)")
 HELP = {"--help", "-help"}
 FLAG_WORD = re.compile(r"(?<![\w-])--?[A-Za-z][\w-]*")
-# between a flag and its description: two spaces, a tab, or a note such as [EXPERIMENTAL]
-GAP = re.compile(r"\s{2,}|\t|\s(?=[\[(](?i:experimental|deprecated|beta|preview|legacy)[\])])")
 COMMANDISH = re.compile(r"(?i)command|\bcmd\b")
 # General words, never a tool's. The first kind marks; the others are only listed for a person.
 DESTROYS = re.compile(
     r"(?i)(?<![a-z-])(?:delet|remov|purg|reset|trim|overwrit|drop|destroy|eras|wip(?:e|ing)|truncat"
-    r"|prun|clear|uninstall)(?:[a-z]*)(?!-?\w)|(?<![a-z-])clean(?:s|ed|ing)?(?![\w.-])"
+    r"|prun|clear|uninstall)(?:[a-z]*)(?!-?\w| in an? (?:future|later))"
+    r"|(?<![a-z-])clean(?:s|ed|ing)?(?![\w.-])"
 )
-HARMLESS = re.compile(r"(?i)\b(?:not|never|don't|without)\s+(?:\w+\s+)?$")
+HARMLESS = re.compile(r"(?i)\b(?:not|never|don't|without|instead of)\s+(?:\w+\s+)?$")
 MAY_DESTROY = re.compile(
     r"(?i)(?<![a-z])(?:forc(?:e|ibly)|unsafe|replac|alter(?!nat)|modif|revok|unassign|kill|terminat"
     r"|decommission|recreat|rebuild|restor|unmount|failover|mov(?:e|ing)\b)(?![a-z]*ed\b)[a-z]*"
@@ -82,69 +76,48 @@ WARNING = re.compile(  # looked for in all of a command's help, not only its fir
 
 
 # ------------------------------------------------------------------------------------ read the help
-def read_flags(line: str) -> list[dict[str, Any]]:
-    """The flags a help line introduces, or [] when it isn't a flag line this reader knows."""
-    spec, _, text = GAP.sub("\0", line.strip(), count=1).partition("\0")
-    flags = []
-    for side in re.split(r" / (?=-)", spec):  # `--defer / --no-defer` is two flags
-        names = [FLAG_NAME.fullmatch(name) for name in re.split(r", (?=-)", side)]
-        value = next((m[2] for m in names if m and m[2]), None)
-        # Loose words are a description one space after the flag, not a value.
-        loose = BRACKETED.sub("", value or "").split()
-        listed = all(w.endswith(",") for w in loose[:-1])  # queued, running, failed
-        prose = len(loose) > 1 and not listed and not all(w.isupper() or w == "..." for w in loose)
-        if None in names or prose or (value and value.endswith(":") and not text):
-            return []
-        spelled = [m[1] for m in names if m]
-        # `--[no-]color`, or argparse's `--color, --no-color`, is two flags that undo each other
-        plain = [n.replace("[no-]", "") for n in spelled]
-        off = [n.replace("[no-]", "no-") for n in spelled if "[no-]" in n]
-        off += [n for n in plain if n.startswith("--no-") and f"--{n[5:]}" in plain]
-        rest = {"value": value, "help": text}
-        rest |= {"equals": True} if any(f"{n}=" in side for n in spelled) else {}
-        groups = ([n for n in plain if n not in off], off)
-        flags += [{"names": group, **rest} for group in groups if group]
-    return flags
-
-
-def usual_style(m: re.Match[str]) -> str:
-    """A flag that shows its default, written as most CLIs do: `--tail int  Lines (default -1)`."""
-    flag, default, text = m.groups()
-    kinds = {"true|false": "", r"-?\d+": " int", r"(\d+[hms])+": " duration", r"\[.*\]": " strings"}
-    kind = next((k for shown, k in kinds.items() if re.fullmatch(shown, default)), " string")
-    shown = "" if default in ("''", "[]", "false") else f" (default {default})"
-    return f"{flag}{kind}  {text}{shown}"
-
-
 def read_page(text: str) -> dict[str, Any]:
     """The flags and subcommands a help page lists, and what looks like one but wasn't read."""
     flags: list[dict[str, Any]] = []
     commands: dict[str, dict[str, Any]] = {}
     # argparse ends its usage line with `COMMAND ...` and lists the subcommands under that word
-    word = re.search(r"(?:^| )([^\s\[\]<>]+) \.\.\.$", "".join(usage_forms(text)[:1]))
+    word = re.search(r"(?:^| )([^\s\[\]<>]+) \.\.\.$", "".join(nl2sh.usage_forms(text)[:1]))
     over = word[1] if word else None
     unread: list[str] = []
     lines = text.splitlines()
     # `curl --help all` is a bare list of flags, with no heading over it.
-    section = "" if any(map(FLAG_HEADING.match, lines)) else "flags"
+    bare = not any(map(FLAG_HEADING.match, lines))
+    section = "flags" if bare else ""
     column, text_column = 0, 1000  # where this list's entries and their descriptions start
     last: list[dict[str, Any]] = []  # the entries a wrapped description continues
-    for line in lines:
+
+    def flags_of(line: str) -> list[dict[str, Any]]:  # one space can be all before a description
+        left, text = line[:text_column], line[text_column:]
+        return nl2sh.read_flags(line) or (
+            nl2sh.read_flags(f"{left} {text}") if left[-1:] == " " else []
+        )
+
+    for line, after in zip(lines, [*lines[1:], ""], strict=True):
         words = line.strip()
         indent = len(line) - len(line.lstrip())
         commands_here = COMMAND_HEADING.match(line) or nl2sh.HAS_SUBCOMMANDS.match(line)
         heading = "flags" if FLAG_HEADING.match(line) else "commands" if commands_here else ""
         if not words:
             last = []
+            section = "flags" if section == "usage" and after.strip()[:1] == "-" else section
         elif heading or (not indent and not last):
             section = heading or ("arguments" if words.lower().startswith("positional ") else "")
+            # git, argparse: "Usage", then flags, then other titles over more flags
+            opens = (bare or flags) and after.strip()[:1] == "-"
+            if opens or (bare and (flags or words[:5].lower() == "usage")):
+                section = "usage" if words[0] in "Uu" else "flags"
             column, text_column, last = 0, 1000, []
         elif over and words == over and (words[0] == "{" or COMMANDISH.search(words)):
             commands |= {n: {"help": ""} for n in words.strip("{}").split(",") if words[0] == "{"}
             section, column, text_column, last = "commands", 0, 1000, []
         elif over and section == "commands" and not last and re.match(r"[A-Z][\w -]*:?$", words):
             column = 0  # a title over some of the commands
-        elif words[0] == "-" and indent < text_column and (found := read_flags(line)):
+        elif words[0] == "-" and indent < text_column and (found := flags_of(line)):
             if section:
                 flags += found
                 last = found
@@ -172,77 +145,91 @@ def read_page(text: str) -> dict[str, Any]:
         ):
             unread.append(words)
     known = {name for flag in flags for name in flag["names"]}
-    return {
-        "flags": flags,
-        "commands": {name: entry["help"] for name, entry in commands.items()},
-        # An example that shows a flag the page also lists is not a loss.
-        "unparsed": [w for w in unread if not (f := read_flags(w)) or not known & {*f[0]["names"]}],
-    }
+    # An example that shows a flag the page also lists is not a loss.
+    lost = [w for w in unread if not (f := nl2sh.read_flags(w)) or not known & {*f[0]["names"]}]
+    listed = {name: entry["help"] for name, entry in commands.items()}
+    return {"flags": flags, "commands": listed, "unparsed": lost}
 
 
-def usage_forms(text: str) -> list[str]:
-    """Each way to call a command that its help's usage block shows, on one line each."""
-    usage = r"(?m)^ ?(?:[Uu]sage:|USAGE:?(?=\s*\n))\s*(\S.*(?:\n[ \t]+\S.*)*)"
-    block = re.search(usage, text)
-    forms: list[str] = []
-    for line in block[1].splitlines() if block else []:
-        if (flags := read_flags(line)) and flags[0]["help"]:
-            break  # curl lists its flags right under the usage line
-        words = re.sub(r"^\s*or: ", "", line).split()
-        if forms and words[:1] != forms[0].split()[:1]:
-            forms[-1] += " " + " ".join(words)  # argparse wraps a long line
-        else:
-            forms.append(" ".join(words))
-    return forms
+def flags_in(form: str) -> list[dict[str, Any]]:
+    """The flags a usage line shows, for a command that has no page of its own."""
+    shown = r"(?<![\w<-])((?:-\w ?\| ?(?=--))?--?(?:\[no-\])?\w[\w-]*)\)?((?:[ =]<[^>]+>)?)"
+    texts = [re.sub(r" ?\| ?", ", ", m[1]) + m[2] for m in re.finditer(shown, form)]
+    return [flag for text in texts for flag in nl2sh.read_flags(text)]
 
 
-def about(text: str) -> str:
-    """The first paragraph of a help page that is prose."""
-    for block in re.split(r"\n\s*\n", text):
-        first = block.strip().split("\n")[0]
-        if first and not re.match(r"(?i)usage\b|-", first) and not first.endswith(":"):
-            return " ".join(block.split())
-    return ""
+def usage_commands(name: str, page: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The subcommands that a page only shows in its usage lines, which are moved to them."""
+    found: dict[str, dict[str, Any]] = {}
+    under = re.compile(rf"{re.escape(name)}(?: \[-[^]]*\])* (\[?)(\(.*?\)|[a-z][a-z-]*)(?= |$)(.*)")
+    for form, m in [(form, m) for form in page["usage"] if (m := under.match(form))]:
+        for sub in re.findall(r"(?<![<\w-])[a-z][a-z-]*", m[2]):  # git bisect (bad|new|<term>)
+            new = {"help": "", "usage": list[str](), "flags": [], "unparsed": [], "group": None}
+            rest = m[3][: -len(m[1]) or None]  # [push [-p] ...]
+            found.setdefault(f"{name} {sub}", new)["usage"].append(f"{name} {sub}{rest}")
+        page["usage"].remove(form)
+    return found
 
 
-def read_cli(exe: str, val: nl2sh.Validators, more: str) -> dict[str, Any]:
-    """Every command the CLI's help leads to. `more` is what shows all flags after --help."""
+def within(name: str, groups: Iterable[str]) -> bool:
+    """Whether a command is one of these or below one."""
+    return f"{name} ".startswith(tuple(f"{group} " for group in groups))
+
+
+def wanted(name: str, only: list[str]) -> bool:
+    """Whether the corrections ask for a command, or for one below it."""
+    return not only or within(name, only) or any(within(other, [name]) for other in only)
+
+
+def read_cli(exes: dict[str, str], val: nl2sh.Validators, fixes: dict[str, Any]) -> dict[str, Any]:
+    """Every command the CLI's help leads to, or those that the corrections ask for."""
     tree: dict[str, dict[str, Any]] = {}
+    only, ask = fixes.get("only", []), fixes.get("help", "{} --help")
+
+    def page_text(name: str, words: str) -> tuple[int, str]:
+        root, _, path = name.partition(" ")
+        code, text = val._help(exes[root], words.replace("{}", path).split(), page=True)
+        # HOME is a new folder on each run
+        return code, nl2sh.usual_layout(text.replace(str(val.tmp / "home"), "$HOME"), name)
 
     def add(name: str, summary: str) -> dict[str, str]:
         """Read one command's page into the tree; return its subcommands and their help."""
+        shown = tree.get(name)  # in a usage line of the page above
         entry = tree[name] = {"help": summary, "usage": [], "flags": [], "unparsed": []}
         words = name.split()
         try:
-            code, text = val._help(exe, [*words[1:], "--help", *more.split()])
+            code, text = page_text(name, ask)
+            if "list" in fixes and len(words) == 1:
+                text += "\n\n" + page_text(name, fixes["list"])[1]
             shared = re.search(r"[Uu]se \"\S+ (\w+)\" for a list of global", text)
             if shared and len(words) == 1:
-                listed = DEFAULT_SHOWN.finditer(val._help(exe, [shared[1]])[1])
-                text += "\n\nGlobal Flags:\n" + "\n".join(m[0] for m in listed)
-            text = text.replace(str(val.tmp / "home"), "$HOME")  # a new folder on each run
-            text = DEFAULT_SHOWN.sub(usual_style, text)
-            forms = usage_forms(text)
+                text += "\n\nGlobal Flags:\n" + page_text(name, shared[1])[1].partition("\n\n")[2]
+            forms = nl2sh.usage_forms(text)
+            if forms and Path(forms[0].split()[0]).stem == Path(words[0]).stem:  # /usr/bin/x, x.py
+                forms = [re.sub(r"^\S+", words[0], form) for form in forms]
             aliases = re.search(r"(?m)^Aliases:\s+(.*)", text)
             if forms and aliases and name in aliases[1].split(", "):  # docker build
                 real = " ".join(forms[0].split()[: nl2sh.usage_depth(text)])
                 entry |= {"same_as": real} if real != name else {}
                 forms = [form.replace(real, name, 1) for form in forms]
             # terraform [global options] plan
-            forms = [re.sub(r"^(\S+)(?: \[[^]]*\])+(?= [a-z])", r"\1", form) for form in forms]
-            if more and not forms:  # curl shows its usage line only in the short help
-                short, brief = val._help(exe, [*words[1:], "--help"])
-                forms = usage_forms(brief)
+            early = r"^(\S+)(?: \[[^]]*\]| \([^)]*\))+(?= [a-z])"
+            forms = [re.sub(early, r"\1", form) for form in forms]
+            if "help" in fixes and not forms:  # curl shows its usage line only in the short help
+                short, brief = page_text(name, "{} --help")
+                forms = nl2sh.usage_forms(brief)
                 if short or not forms:
                     entry["unparsed"].append(f"no usage line; plain --help exited with {short}")
         except subprocess.TimeoutExpired:
             entry["failed"] = "--help timed out"
             return {}
+        # git show's page has the usage line of git log too
+        forms = [form for form in forms if within(form, [name])] or forms
         entry["usage"] = forms
-        # A wrong subcommand can print its parent's page. The CLI's own page can't be another's.
-        other = len(words) > 1 and (not forms or forms[0].split()[: len(words)] != words)
-        if code or other:
+        # A wrong subcommand can print its parent's page. Some CLIs always exit with an error.
+        if (code or len(words) > 1) and not any(within(form, [name]) for form in forms):
             why = f"exited with {code}" if code else "printed no usage line for this command"
-            entry["failed"] = f"--help {why}"
+            tree[name] = shown or entry | {"failed": f"--help {why}"}
             return {}
         page = read_page(text)
         entry |= {"flags": page["flags"], "unparsed": entry["unparsed"] + page["unparsed"]}
@@ -250,12 +237,16 @@ def read_cli(exe: str, val: nl2sh.Validators, more: str) -> dict[str, Any]:
         if warning := WARNING.search(prose):
             entry["warning"] = warning[0].strip()
         if not summary or summary.endswith("..."):  # click cuts a long line short
-            entry["help"] = about(text) or summary
+            entry["help"] = nl2sh.about(text) or summary
         # A page with a command heading takes no other word, even if no command could be read.
         entry["group"] = bool(page["commands"] or nl2sh.HAS_SUBCOMMANDS.search(text))
-        return {f"{name} {sub}": line for sub, line in page["commands"].items()}
+        subs = {f"{name} {sub}": line for sub, line in page["commands"].items()}
+        if len(forms) > 1 and not entry["group"] and (below := usage_commands(name, entry)):
+            tree.update(below)  # git stash has its subcommands only there
+            entry["group"], subs = True, dict.fromkeys(below, "")
+        return {sub: line for sub, line in subs.items() if wanted(sub, only)}
 
-    level = {Path(exe).name: ""}
+    level = dict.fromkeys(exes, "")
     while level:
         with ThreadPoolExecutor(4) as pool:
             pages = pool.map(add, level, level.values())
@@ -263,20 +254,22 @@ def read_cli(exe: str, val: nl2sh.Validators, more: str) -> dict[str, Any]:
     return dict(sorted(tree.items()))
 
 
-def locate(tool: str, cfg: dict[str, Any], val: nl2sh.Validators) -> tuple[str, str]:
-    """The CLI's path and version: the newest pinned one, or what PATH has when none is pinned."""
-    binary = cfg["binaries"][0]
-    if cfg.get("versions"):
-        version = str(cfg["versions"][0]["version"])
-        exe = nl2sh.env_dir(tool, version) / "bin" / binary
-        if not exe.exists():
-            sys.exit(f"{exe} is missing; run: python nl2sh.py setup-envs --only {tool}")
-        return str(exe), version
-    if not (found := shutil.which(binary)):
-        sys.exit(f"{binary} is not on PATH, and tools/{tool}.yaml pins no version of it")
-    words = fixes_for(tool).get("version", "--version").split()
-    number = re.search(r"\d+(?:\.\d+)+", val._help(found, words)[1])
-    return found, number[0] if number else "unknown"
+def locate(tool: str, val: nl2sh.Validators) -> tuple[dict[str, str], str]:
+    """Each program's path, and the version: the newest pinned one, or PATH's if none is."""
+    fixes = fixes_for(tool)
+    cfg = {} if "binaries" in fixes else load(nl2sh.TOOLS / f"{tool}.yaml")
+    exes = dict.fromkeys(fixes.get("binaries") or cfg["binaries"][:1], "")
+    version = str(cfg["versions"][0]["version"]) if cfg.get("versions") else ""
+    for binary in exes:
+        pinned = nl2sh.env_dir(tool, version) / "bin" / binary
+        exes[binary] = str(pinned) if version else shutil.which(binary) or ""
+        if version and not pinned.exists():
+            sys.exit(f"{pinned} is missing; run: python nl2sh.py setup-envs --only {tool}")
+        if not exes[binary]:
+            sys.exit(f"{binary} is not on PATH, and tools/{tool}.yaml pins no version of it")
+    said = val._help(next(iter(exes.values())), fixes.get("version", "--version").split())[1]
+    number = re.search(r"\d+(?:\.\d+)+", said)
+    return exes, version or (number[0] if number else "unknown")
 
 
 def cache_file(kind: str, tool: str) -> Path:
@@ -291,15 +284,6 @@ def named(text: str) -> str:
     """A variable name from a flag or a metavar."""
     name = re.sub(r"\W+", "_", text).strip("_").upper()
     return name if re.match("[A-Z]", name) else f"OPT_{name}"
-
-
-def usage_words(form: str) -> list[str]:
-    """A usage line split at the spaces outside its brackets."""
-    split, depth = "", 0
-    for ch in form:
-        depth += (ch in "[({<") - (ch in "])}>")
-        split += "\0" if ch == " " and depth <= 0 else ch
-    return [word for word in split.split("\0") if word]
 
 
 def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
@@ -321,8 +305,7 @@ def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
         if len(either) > 1:  # -f FILE | TYPE NAME: the first that isn't a flag
             flagged = [w for w in either if re.match(r"[\[(]*--?\w", w[0])]
             if flagged == either:
-                both = re.split(r"[\s|=]+", " ".join(words))
-                out["apart"].append([w for w in both if w[0] == "-"])
+                out["apart"].append(re.findall(r"(?<![^\s|=])-[^\s|=]*", " ".join(words)))
                 return
             words = next(w for w in either if w not in flagged)
             bracketed |= bool(flagged)
@@ -331,7 +314,7 @@ def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
         for at, word in enumerate(words, 1):
             inner, repeats, optional = word, False, bracketed or (joined and at > 1)
             while m := re.fullmatch(r"(.*?)\s*(?:\.\.\.|…|\+)", inner) or (
-                len(usage_words(inner)) == 1
+                len(nl2sh.usage_words(inner)) == 1
                 and re.fullmatch(r"(\[)(.*)\]|<([^<>]*)>|\((.*)\)", inner)
             ):
                 repeats |= m.re.groups == 1
@@ -345,13 +328,17 @@ def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
                     out["unread"].append(f"{named_flag} {word}: it lists no flag {named_flag}")
                 continue
             out["flags_first"] |= bool(settled and not found)
-            parts = usage_words(inner)
+            parts = nl2sh.usage_words(inner)
+            if inner == "--" and word != inner and not found:  # git add [--] <path>...
+                continue
             if inner == "--" and words[at:]:  # another program's words
                 facts = {"repeats": True, "together": True, "raw": True, "write": "-- {}"}
                 must = not (bracketed or words[at][0] == "[") or None
                 found[named(words[at].strip("[].…"))] = {"type": None, "needed": must, **facts}
                 return
-            if "|" in parts and not re.match(r"[a-z]+ \w", inner):  # not [chart URL | repo/name]
+            # not [chart URL | repo/name]
+            alike = "|" in parts and not re.match(r"[a-z]+ \w", inner)
+            if alike or parts[:1] == ["--"] != [inner]:  # [-- JOB_ARGS ...]
                 walk(parts, optional)
             elif inner.lstrip("(").startswith("-"):
                 names = [w for w in re.split(r"[\s|=]+", inner) if w.startswith("-")][:1]
@@ -376,7 +363,7 @@ def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
                 else:
                     out["unread"].append(word)
 
-    walk(usage_words(form), bracketed=False)
+    walk(nl2sh.usage_words(form), bracketed=False)
     return out
 
 
@@ -393,9 +380,9 @@ def flag_facts(flag: dict[str, Any], usage: dict[str, Any]) -> dict[str, Any]:
     facts["needed"] = True if must else False if optional else None
     facts["default"] = default[1] if default and default[1][:1] != "[" else None
     facts["repeats"] = bool(REPEATS.search(text)) or facts["repeats"]
-    listed = r"(?i)(?:allowed values|one of):? ((?:[\w-]+, (?:or )?)+(?:or )?[\w-]+)"
+    listed = r"(?i)(?:allowed values|one of):? ((?:[\w-]+(?:, (?:or )?|\|))+(?:or )?[\w-]+)"
     if (m := re.search(listed, text)) and not facts["choices"]:
-        facts["choices"] = re.split(r", (?:or )?| or ", m[1])
+        facts["choices"] = re.split(r", (?:or )?| or |\|", m[1])
     return facts
 
 
@@ -439,10 +426,10 @@ class Parts(dict[str, dict[str, Any]]):
             value, text = None, f"{text} (default true)"
         elif value == "false" and text.lower().split(" ")[0] in name.split("-"):
             value = None  # -or-create=false  Create ...: it says what the flag does when it's on
-        elif not value and not known and re.search(r"-(?:dir|file|path)$", long):
+        elif not value and not known and re.search(r"\w-(?:dir|file|path)$", long):
             value = "path"  # -plugin-dir  Directory ...: a help that leaves the value out
             flag = {**flag, "value": value}
-        optional = known.get("optional") or (value and re.search(r"\[=|^\[\w+\]$", value))
+        optional = known.get("optional") or (value and re.search(r"(?<![A-Z])\[=|^\[\w+\]$", value))
         if name.startswith("no-") and f"--{name[3:]}" in self.of:
             text = f"Turns off {name[3:]}."
         facts = {"help": text, **flag_facts(flag, usage)}
@@ -493,7 +480,7 @@ class Generated(NamedTuple):
 def with_parser(saved: dict[str, Any]) -> dict[str, Any]:
     """The help pages, with what the CLI's parser object states about each command and flag."""
     pages, parser = dict(saved["commands"]), saved.get("parser") or {}
-    own = {f["names"][-1]: f for f in pages[min(pages, key=len)].get("flags", ())}
+    own = {n: f for f in pages[min(pages, key=len)].get("flags", ()) for n in f["names"]}
     for name, command in parser.items():
         page = pages.get(name, {"failed": "not in the help"})
         if "failed" in page:
@@ -503,7 +490,9 @@ def with_parser(saved: dict[str, Any]) -> dict[str, Any]:
         flags = [dict(flag) for flag in page["flags"]]
         rows = [k for k in command["params"] if "--help" not in k["names"]]
         for known in rows:
-            same = [f for f in flags if {*f["names"]} & {*known["names"]}]
+            # by its long name if it has one: two flags can share a short one
+            long = [n for n in known["names"] if n[:2] == "--"] or known["names"]
+            same = [f for f in flags if {*f["names"]} & {*long}]
             for flag in same:
                 flag["known"] = known
             if known["names"] and not same and not known["hidden"]:
@@ -535,7 +524,8 @@ def missed(name: str, page: dict[str, Any], tree: dict[str, Any]) -> str | None:
         return None if read else "it has a list of subcommands, but none was read"
     first, line = next(iter(page["read"]["arguments"]), ""), " ".join(page["usage"])
     asks = COMMANDISH.search(first) or re.search(r"\{[^}]*\} \.\.\.$", line)
-    if not asks or "arguments" in page or name.endswith(" help"):  # its parser says it has none
+    # its parser says it has none, or it is a subcommand from a usage line
+    if not asks or "arguments" in page or name.endswith(" help") or page["group"] is None:
         return None
     return f"its usage line asks for a subcommand, but none was read: {line}"
 
@@ -545,10 +535,16 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
     notes = defaultdict[str, list[str]](list)
     pages, errors = with_parser(saved), []
     for group in fixes.get("left_out", {}):
-        gone = [name for name in pages if f"{name} ".startswith(f"{group} ")]
+        gone = [name for name in pages if within(name, [group])]
         errors += [] if gone else [f"left_out names {group}, but it leaves no command out"]
         pages = {name: page for name, page in pages.items() if name not in gone}
     tree = {name: dict(page) for name, page in pages.items() if "failed" not in page}
+    rewritten = {n for n, c in fixes.get("commands", {}).items() if "usage" in c}
+    for name in tree.keys() & rewritten:
+        tree[name]["usage"] = [f"{name} {fixes['commands'][name]['usage']}"]
+    for flag in (f for page in tree.values() for f in page["flags"]):
+        if {*flag["names"]} & {*fixes.get("values", ())}:
+            flag["value"] = flag["value"] or "VALUE"  # its help doesn't show that it takes one
     root = min(pages, key=len)
     if root not in tree:
         return Generated({}, [f"{root}: {pages[root]['failed']}"], [], {})
@@ -558,6 +554,13 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
     go = bool(listed) and not any(n[:2] == "--" for n in listed)  # its parser stops at an argument
     for name, page in tree.items():
         mine = {n: f for f in page["flags"] for n in f["names"]}
+        # What comes before the command, a subcommand without a page and a corrected usage line can
+        # show flags that no list has. Another page's flag of that name isn't the same one.
+        lone = alone and (name == root or page["group"] is None or name in rewritten)
+        for flag in (f for form in page["usage"] if lone for f in flags_in(form)):
+            if not {*flag["names"]} & mine.keys():
+                page["flags"] = [*page["flags"], flag]
+                mine |= dict.fromkeys(flag["names"], flag)
         read = [read_usage(form.partition(name)[2], listed | mine) for form in page["usage"]]
         # a CLI can show several forms; the first with arguments counts
         page["read"] = next((r for r in read if r["arguments"]), (read or [read_usage("", {})])[0])
@@ -569,9 +572,10 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
         page["flags"] = page["flags"] + [listed[n] for n in named_only]
         for form, other in zip(page["usage"], read, strict=True):
             beyond = other["arguments"].keys() - page["read"]["arguments"].keys()
-            for words in [*other["unread"], *([form] if beyond and not page["group"] else [])]:
+            for words in [*other["unread"], *([form] if beyond else [])] * (not page["group"]):
                 notes[f"usage not fully read: {words}"].append(name)
     gaps += [f"{n}: {why}" for n, page in tree.items() if (why := missed(n, page, tree))]
+    gaps += [] if any(page["flags"] for page in tree.values()) else ["no command has any option"]
     shared, early = shared_flags(tree, root)
     common = Parts()
     for flag in [*shared, *early]:
@@ -588,7 +592,8 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
         if page["group"]:
             below = [p["flags"] for n, p in tree.items() if n.rpartition(" ")[0] == name]
             subs = {named(n.rpartition(" ")[2]) for n in tree if n.startswith(f"{name} ")}
-            if any(COMMANDISH.search(argument) or argument in subs for argument in found):
+            asks = {named(c) for n, f in found.items() for c in f.get("choices") or [n]}
+            if asks & subs or any(map(COMMANDISH.search, found)):
                 found = {}  # the name of a subcommand, not an argument of the group's own
             # a flag that all of them have is theirs, unless the group does something by itself
             theirs = [f for f in own if below and f not in version and all(f in c for c in below)]
@@ -626,20 +631,13 @@ def generate(tool: str, saved: dict[str, Any], fixes: dict[str, Any]) -> Generat
         first = found and (page["read"]["flags_first"] or go)
         more = {"apart": apart, "flags_first": first, "same_as": page.get("same_as")}
         entries[name] |= {what: value for what, value in more.items() if value}
-    table = {
-        "tool": tool,
-        "version": saved["version"],
-        "root": root,
-        "options": common.explained(),
-        "apart": common.conflicts([*shared, *early], []),
-        "entries": entries,
-    }
+    table = {"tool": tool, "version": saved["version"], "root": root, "options": common.explained()}
+    table |= {"apart": common.conflicts([*shared, *early], []), "entries": entries}
     errors += correct(table, fixes)
     if not errors:
         mark(table, tree, notes)
-    if unsaid := [name for name, entry in entries.items() if not entry["purpose"]]:
-        notes["no purpose in its help"] = unsaid
-    return Generated(table, errors, gaps, dict(sorted(notes.items())))
+    notes["no purpose in its help"] += [n for n, entry in entries.items() if not entry["purpose"]]
+    return Generated(table, errors, gaps, {n: at for n, at in sorted(notes.items()) if at})
 
 
 def correct(table: dict[str, Any], fixes: dict[str, Any]) -> list[str]:
@@ -656,15 +654,6 @@ def correct(table: dict[str, Any], fixes: dict[str, Any]) -> list[str]:
             errors.append(f"commands names {name}, but the table has no such command")
             continue
         parts = entry["parts"]
-        for argument, facts in change.get("arguments", {}).items():
-            inside = [n for n, p in parts.items() if p["kind"] == "positional"]
-            if argument in parts or not 1 <= facts["order"] <= len(inside) + 1:
-                errors.append(f"{name} has {argument} already, or no place {facts['order']} for it")
-                continue
-            for other in inside[facts["order"] - 1 :]:
-                parts[other]["order"] += 1
-            unknown = {"type": "text", "assumed": True, "needed": None, "repeats": None}
-            parts[argument] = {"kind": "positional", "write": "{}", **unknown, **facts}
         for other, names in change.get("takes", {}).items():  # `terraform apply` says: as in plan
             theirs = table["entries"].get(other, {"parts": {}})["parts"]
             errors += [f"{other} has no option {n}" for n in names if n not in theirs]
@@ -677,6 +666,10 @@ def correct(table: dict[str, Any], fixes: dict[str, Any]) -> list[str]:
         if "apart" in change:
             entry["apart"] = [*entry.get("apart", []), *change["apart"]]
         entry.update({k: v for k, v in change.items() if k in ("purpose", "destructive")})
+    for name, part in (each for parts in everywhere for each in parts.items()):
+        if part["type"] not in ("choice", *nl2sh.TYPES):
+            errors.append(f"{name}: no type is called {part['type']}")
+        part.pop("assumed" if part["type"] != "text" else "", None)
     return errors
 
 
@@ -755,12 +748,12 @@ def build_line(
     at = 0 if entry.get("flags_first") else len(parts)
     rows = sorted(parts.items(), key=lambda p: (p[1]["write"][:3] == "-- ", p[1].get("order", at)))
     destructive = entry.get("destructive", False)
-    # an argument before a given one can't be left out: the next would take its place
-    last = max((parts[n].get("order", 0) for n in values), default=0)
+    # an argument before a given one can't be left out: that would take its place, but not after --
+    last = max((parts[n].get("order", 0) for n in values if parts[n]["write"] == "{}"), default=0)
     for name, part in rows:
         instead = any(name in group and {*group} & {*values, *switches} for group in kept_apart)
-        held = (part.get("needed") and not instead) or part.get("order", last + 1) < last
-        if name not in values and name not in switches and not held:
+        held = part.get("needed") or part.get("order", last + 1) < last
+        if name not in values and name not in switches and (instead or not held):
             continue
         destructive |= part.get("destructive", False)
         words = [part["write"]]
@@ -801,8 +794,7 @@ def check_values(name: str, part: dict[str, Any], given: list[str]) -> None:
 def carrier(table: dict[str, Any]) -> str | None:
     """A command to try the shared options on: one that isn't destructive by itself."""
     entries = table["entries"].items()
-    names = (n for n, e in entries if n != table["root"] and not e.get("destructive"))
-    return next(names, None)
+    return next((n for n, e in entries if n != table["root"] and not e.get("destructive")), None)
 
 
 def example(name: str, part: dict[str, Any]) -> str:
@@ -840,15 +832,16 @@ def compatible(names: Iterable[str], table: dict[str, Any], command: str) -> lis
 
 
 NO_SOURCE = "no independent source for this CLI: it has no parser or manual to compare with"
-KINDS = {str: "one line of text", list: "a list", bool: "true or false", int: "a number"}
-OPTION = {"help": str, "destructive": bool, "needed": bool, "repeats": bool}
+KINDS = {str: "one line of text", list: "a list", bool: "true or false"}
+OPTION: dict[str, type] = {"help": str, "type": str}
+OPTION |= dict.fromkeys(("destructive", "needed", "repeats", "raw"), bool)
 COMMAND = {
-    "purpose": str, "destructive": bool, "apart": list, "takes": {"*": list},
-    "options": {"*": OPTION}, "arguments": {"*": OPTION | {"order": int}},
+    "purpose": str, "destructive": bool, "usage": str, "apart": list, "takes": {"*": list},
+    "options": {"*": OPTION},
 }  # fmt: skip
 FIXES = {
-    "help": str, "version": str, "left_out": {"*": str}, "options": {"*": OPTION},
-    "commands": {"*": COMMAND},
+    "help": str, "version": str, "list": str, "binaries": list, "only": list, "values": list,
+    "left_out": {"*": str}, "options": {"*": OPTION}, "commands": {"*": COMMAND},
 }  # fmt: skip
 
 
@@ -872,14 +865,14 @@ def fix_errors(fixes: Any) -> list[str]:
     """What is wrong with the corrections on their own, before they meet the help."""
     if errors := misfits(fixes, FIXES, "corrections"):
         return errors
-    words = f"{fixes.get('help', '')} {fixes.get('version', '')}".replace(" --", " ").split()
-    errors = [f"help takes simple words, not {w!r}" for w in words if not SIMPLE_WORD.fullmatch(w)]
+    errors = []
+    for asks in (fixes[key] for key in ("help", "list", "version") if key in fixes):
+        words = re.sub(r"\{\}|(?<!\S)--(?=\w)", " ", asks).split()
+        bad = [w for w in words if w not in ("-h", "-a") and not SIMPLE_WORD.fullmatch(w)]
+        errors += [f"{asks}: simple words, not {w!r}" for w in bad]
+        if not {"help", "version", "-h"} & {*words}:
+            errors.append(f"{asks} doesn't ask for help or the version")
     for name, change in fixes.get("commands", {}).items():
-        for argument, facts in change.get("arguments", {}).items():
-            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", str(argument)) or nl2sh.reserved_name(argument):
-                errors.append(f"{name}: an argument's name is in capitals, and not {argument}")
-            if not {"order", "help"} <= facts.keys():
-                errors.append(f"{name}, {argument}: a missing argument needs its order and help")
         for group in change.get("apart", []):
             named_all = isinstance(group, list) and all(isinstance(n, str) and n for n in group)
             if not named_all or len(group) < 2:
@@ -939,10 +932,11 @@ def differences(source: Facts, table: dict[str, Any]) -> dict[str, list[str]]:
                 mine[f"argument {part['order']}"] = {"positional": part}
         # what a group hands down to all its commands is in theirs, and the version is the CLI's
         skip = {f for f in flags if children and all(f in child for child in children)}
-        skip |= {"--version"} if name != root else set()
+        skip |= {"-h", "--version"}
         for flag in flags.keys() - mine.keys() - skip:
             found[f"missing flag {flag}"].append(name)
-        for flag in mine.keys() - flags.keys():
+        # a completion can name only one of --x and --no-x
+        for flag in {f for f in mine if not {f, f.replace("--no-", "--")} & flags.keys()} - skip:
             found[f"extra flag {flag}"].append(name)
         for flag in flags.keys() & mine.keys():
             fact, kinds = flags[flag], mine[flag]
@@ -957,7 +951,7 @@ def differences(source: Facts, table: dict[str, Any]) -> dict[str, list[str]]:
                     theirs, ours = sorted(theirs or []), sorted(ours or []) or None
                 if ours is None and theirs:
                     found[f"{key} unknown, it is {theirs}"].append(f"{name} {flag}")
-                elif theirs not in (None, [], ours):
+                elif theirs not in (None, [], ours) and (theirs, ours) != ("text", "choice"):
                     found[f"wrong {key} {flag}: {ours}, not {theirs}"].append(name)
     for name in entries.keys() - source.keys():
         found["extra command"].append(name)
@@ -981,8 +975,7 @@ def refusals(
     for (name, _), x in zip(sets, lines, strict=True):
         body = x.body.replace(name, entries[name].get("same_as", name), 1)
         rows.append(nl2sh.concrete({"values": x.values, "_vars": [], "_body": body}))
-    # nothing generated reaches bash eval
-    argvs = [nl2sh.prediction_words(*row) or [] for row in rows]
+    argvs = [nl2sh.prediction_words(*row) or [] for row in rows]  # none of it reaches bash eval
     errors, excused, blamed = dict[str, list[str]](), dict[str, list[str]](), set[str]()
     results = zip(sets, lines, rows, argvs, val.parse_all(exe, argvs), strict=True)
     for (name, fit), line, (_, values), argv, (status, error) in results:
@@ -1018,10 +1011,11 @@ def examine(
         kept = {n: f for n, f in source.items() if n not in saved["left_out"]}
         errors += compare(kept, table, "the table with that parser, which it is made from")
         count, refused, excused = refusals(table, skipped, exe, val)
-        notes.append(f"its own parser: {count} lines, {sum(map(len, refused.values()))} rejected")
+        tried = f"{count} lines, {sum(map(len, refused.values()))} rejected"
+        notes.append(f"its own parser: {tried if count else 'no way to ask it about a line'}")
         notes += [f"  made-up value refused: {what}" for what in shortened(excused)]
         errors += shortened(refused)
-        if skipped:
+        if skipped and count:
             notes.append(f"not parsed, they take unknown flags: {', '.join(skipped)}")
     elif "manual" in table["entries"].get(root, {"parts": {}})["parts"]:
         source = manual_facts(root, val._help(exe, ["--manual"])[1])
@@ -1043,9 +1037,10 @@ def unlisted(saved: dict[str, Any], table: dict[str, Any]) -> dict[str, list[str
     for name, entry in table["entries"].items():
         page = saved["commands"][name]
         ours = {written(p) for p in (table["options"] | entry["parts"]).values()}
-        same = {n: spelled(f["names"]) for f in page["flags"] for n in f["names"]}
+        shown = [flag for form in page["usage"] for flag in flags_in(form)]
+        same = {n: spelled(f["names"]) for f in [*shown, *page["flags"]] for n in f["names"]}
         said = FLAG_WORD.findall("\n".join([*page["usage"], *page["unparsed"]]))
-        for flag in {same.get(n, n) for n in [*same, *said]} - ours - HELP:
+        for flag in {same.get(n, n) for n in [*same, *said]} - ours - HELP - {"-h", "--version"}:
             found[f"its help names {flag}, but the table doesn't have it"].append(name)
     return dict(sorted(found.items()))
 
@@ -1075,11 +1070,17 @@ def fixes_for(tool: str) -> dict[str, Any]:
 
 def read(tool: str) -> int:
     """Save the CLI's help and its parser's facts as data, and say what couldn't be read."""
-    val, more = nl2sh.Validators(None, True), fixes_for(tool).get("help", "")
-    exe, version = locate(tool, load(nl2sh.TOOLS / f"{tool}.yaml"), val)
-    tree = read_cli(exe, val, more)
+    val, fixes = nl2sh.Validators(None, True), fixes_for(tool)
+    exes, version = locate(tool, val)
+    tree, exe = read_cli(exes, val, fixes), next(iter(exes.values()))
     parser = val.parameters(exe, [name for name, page in tree.items() if page.get("group")])
     if parser:
+        parser = {n: c for n, c in parser.items() if wanted(n, fixes.get("only", []))}
+        for page, command in ((tree.get(n, {}), c) for n, c in parser.items() if c.get("loose")):
+            # what a CLI ships for its completion lists another name of a flag as another flag
+            flags = [flag["names"] for flag in page.get("flags", ())]
+            other = {n for names in flags for n in names if n != spelled(names)}
+            command["params"] = [p for p in command["params"] if not other & {*p["names"]}]
         parser |= {n: parser[p["same_as"]] for n, p in tree.items() if p.get("same_as") in parser}
     path = cache_file("help", tool)
     path.write_text(json.dumps({"version": version, "commands": tree, "parser": parser}, indent=1))
@@ -1138,12 +1139,12 @@ def check(tool: str) -> int:
     errors += [f"incomplete: {gap}" for gap in gaps]
     if table and not errors:
         val = nl2sh.Validators(None, True)
-        exe, version = locate(tool, load(nl2sh.TOOLS / f"{tool}.yaml"), val)
+        exes, version = locate(tool, val)
         if table["version"] != version:
             errors.append(f"the saved help is for {table['version']}, but the CLI is {version}")
-        groups = tuple(f"{group} " for group in fixes_for(tool).get("left_out", {}))
-        saved["left_out"] = [n for n in saved["parser"] or () if f"{n} ".startswith(groups)]
-        found, notes = examine(table, saved, exe, val)
+        left_out = fixes_for(tool).get("left_out", {})
+        saved["left_out"] = [n for n in saved["parser"] or () if within(n, left_out)]
+        found, notes = examine(table, saved, next(iter(exes.values())), val)
         errors += found
         fine = "nothing found, but only its own help was checked" if NO_SOURCE in notes else "ok"
         print(f"{tool} {version}: {counted(table)}")
@@ -1172,9 +1173,8 @@ def list_entries(tool: str) -> int:
 
 def main() -> int:
     """Run one step for one tool."""
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    raw = argparse.RawDescriptionHelpFormatter
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=raw)
     steps = {"read": read, "generate": write_table, "check": check, "list": list_entries}
     parser.add_argument("step", choices=steps)
     parser.add_argument("tool")

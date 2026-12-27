@@ -1,0 +1,5 @@
+commands:
+  duckdb: # both can be left out, and its help says so only of the SQL
+    purpose: Open a DuckDB database file or an in-memory one, and run SQL on it.
+    usage: "[OPTIONS] [FILENAME] [SQL]"
+    options: {FILENAME: {help: The database file; in memory without one}}

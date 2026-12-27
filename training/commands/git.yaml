@@ -1,0 +1,125 @@
+help: "{} -h" # --help opens a manual page
+list: help -a
+only: # what people type; the rest is for scripts
+  [git add, git am, git archive, git bisect, git blame, git branch, git checkout, git cherry-pick, git clean, git clone,
+   git commit, git config, git describe, git diff, git fetch, git format-patch, git gc, git grep, git init, git log,
+   git merge, git mv, git pull, git push, git rebase, git reflog, git remote, git reset, git restore, git revert, git rm,
+   git shortlog, git show, git stash, git status, git submodule, git switch, git tag, git worktree]
+left_out:
+  git stash create: for scripts
+  git stash store: for scripts
+  git stash save: git stash push replaces it
+# Its help doesn't list the subcommands' purposes, nor all flags of log, show and diff (its manual does), and shows
+# several usage lines for some commands.
+commands:
+  git: {purpose: Show git's version}
+  git bisect bad: {purpose: Mark a commit as having the bug}
+  git bisect good: {purpose: Mark a commit as not having the bug}
+  git bisect log: {purpose: Show the steps of the bisect so far}
+  git bisect next: {purpose: Check out the next commit to test}
+  git bisect replay: {purpose: Repeat the steps in a bisect log}
+  git bisect reset: {purpose: End the bisect and return to the first branch}
+  git bisect run: {purpose: Bisect by itself with a command that tests each commit}
+  git bisect skip: {purpose: Skip a commit that can't be tested}
+  git bisect start: {purpose: Start looking for the commit that brought in a bug}
+  git bisect terms: {purpose: Show the words used for good and bad}
+  git bisect visualize: {purpose: Show the commits that may have the bug}
+  git branch:
+    usage: "[<options>] [<branch-name>...]"
+    destructive: false # -d, -D and -f are marked
+    options: {BRANCH_NAME: {help: "The branch, and then the start point of a new one or the new name after move"}}
+  git checkout: {usage: "[<options>] [<branch>] [--] [<file>...]"}
+  git config edit: {purpose: Open the config file in an editor}
+  git config get: {purpose: Show the value of a setting}
+  git config list: {purpose: Show all settings and their values}
+  git config remove-section: {purpose: Remove a section of settings}
+  git config rename-section: {purpose: Rename a section of settings}
+  git config set: {purpose: Set a setting to a value}
+  git config unset: {purpose: Remove a setting}
+  git describe: {usage: "[<options>] [<commit-ish>...]"}
+  git diff:
+    usage: "[--cached] [--staged] [--merge-base] [--no-index] [<options>] [<commit>...] [--] [<path>...]"
+    options:
+      cached: {help: Show what is staged for the next commit}
+      staged: {help: Same as cached}
+      merge-base: {help: Compare with the merge base of the commits}
+      no-index: {help: Compare two paths outside a repository}
+      break-rewrites: {destructive: false}
+      BREAK_REWRITES: {destructive: false}
+  git fetch: {usage: "[<options>] [<repository>] [<refspec>...]"}
+  git log:
+    usage: >-
+      [--oneline] [--graph] [--all] [--reverse] [--merges] [--no-merges] [--first-parent] [--max-count=<number>]
+      [--since=<when>] [--until=<when>] [--author=<pattern>] [--grep=<pattern>] [--format=<format>] [--date=<format>]
+      [<options>] [<revision-range>] [--] [<path>...]
+    takes: {git diff: [patch, stat, name-only, name-status, follow, S, REGEX, DIFF_FILTER]}
+    options:
+      oneline: {help: Show each commit on one line}
+      graph: {help: Draw the history of the branches}
+      all: {help: Show the commits of all branches and tags}
+      reverse: {help: Show the oldest commit first}
+      merges: {help: Show only merge commits}
+      no-merges: {help: Leave out merge commits}
+      first-parent: {help: Follow only the first parent of a merge}
+      MAX_COUNT: {help: How many commits to show}
+      SINCE: {help: "Show commits newer than this date, such as 2024-01-31 or 2 weeks ago"}
+      UNTIL: {help: Show commits older than this date}
+      AUTHOR: {help: Show commits whose author matches this pattern}
+      GREP: {help: Show commits whose message matches this pattern}
+      FORMAT: {help: How to show a commit}
+      DATE: {help: "How to show dates, such as short or iso"}
+  git reflog delete: {purpose: Delete entries of the reflog}
+  git reflog exists: {purpose: Check whether a ref has a reflog}
+  git reflog expire: {purpose: Remove old entries of the reflog}
+  git reflog list: {purpose: List the refs that have a reflog}
+  git remote add: {purpose: Add a remote repository under a name}
+  git remote get-url: {purpose: Show the URL of a remote}
+  git remote prune: {purpose: Delete local copies of branches that the remote no longer has}
+  git remote remove: {purpose: Remove a remote and its settings}
+  git remote rename: {purpose: Rename a remote}
+  git remote set-branches: {purpose: Change which branches of a remote are fetched}
+  git remote set-head: {destructive: false, purpose: Set or delete the default branch of a remote}
+  git remote set-url:
+    purpose: Change the URL of a remote
+    usage: "[--push] [--add] [--delete] <name> <newurl> [<oldurl>]"
+  git remote show: {purpose: Show information about a remote}
+  git remote update: {purpose: Fetch from all remotes or from a group of them}
+  git reset: {usage: "[<options>] [<commit>] [--] [<pathspec>...]"}
+  git show:
+    takes: {git diff: [patch, no-patch, stat, name-only, name-status]}
+  git stash apply: {purpose: Apply a stash and keep it}
+  git stash branch: {purpose: Make a branch from a stash}
+  git stash clear: {purpose: Delete all stashes}
+  git stash drop: {purpose: Delete one stash}
+  git stash list: {purpose: List the stashes}
+  git stash pop: {purpose: Apply a stash and remove it from the list, destructive: false}
+  git stash push: {purpose: Save the local changes to a stash and undo them}
+  git stash show: {purpose: Show the changes in a stash}
+  git submodule absorbgitdirs: {purpose: Move the git directories of submodules into that of the main repository}
+  git submodule add: {purpose: Add a repository as a submodule}
+  git submodule deinit: {purpose: Unregister submodules and remove their files}
+  git submodule foreach: {purpose: Run a command in each submodule}
+  git submodule init: {purpose: Register submodules in the local config}
+  git submodule set-branch: {purpose: Set the branch that a submodule follows}
+  git submodule set-url: {purpose: Change the URL of a submodule}
+  git submodule status: {purpose: Show the commit of each submodule}
+  git submodule summary: {purpose: Show the commits that changed in submodules}
+  git submodule sync: {purpose: Copy the submodules' URLs from .gitmodules to the local config}
+  git submodule update: {purpose: Check out the commits that the main repository wants in its submodules}
+  git tag:
+    usage: "[<options>] [<tagname>...]"
+    destructive: false # -d and -f are marked
+    options: {TAGNAME: {help: "The tag, and then the commit of a new one"}}
+  git worktree add:
+    purpose: Check out a branch in another directory
+    usage: >-
+      [-f] [--detach] [--[no-]checkout] [--lock] [--reason <string>] [--orphan] [-b <new-branch>]
+      [-B <reset-branch>] <path> [<commit-ish>]
+    options: {RESET_BRANCH: {help: "The branch to make, or to reset if it exists", destructive: true}}
+  git worktree list: {purpose: List the worktrees}
+  git worktree lock: {purpose: Keep a worktree from being pruned}
+  git worktree move: {purpose: Move a worktree to another directory}
+  git worktree prune: {purpose: Remove the data of worktrees that are gone}
+  git worktree remove: {purpose: Remove a worktree}
+  git worktree repair: {purpose: Repair the links of worktrees that were moved}
+  git worktree unlock: {purpose: Undo the lock of a worktree}

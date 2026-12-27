@@ -39,6 +39,8 @@ Environment: NL2SH_CACHE (default ~/.cache/nl2sh) holds the per-version envs. Ne
 from __future__ import annotations
 
 import argparse
+import ast
+import contextlib
 import csv
 import hashlib
 import importlib.util
@@ -49,6 +51,7 @@ import random
 import re
 import shlex
 import shutil
+import sqlite3
 import subprocess  # nosec B404  # offline validators and explicit setup commands need child processes
 import sys
 import tempfile
@@ -300,7 +303,7 @@ COBRA = re.compile(r"""(?i)(?:use|run) ["'][^"']+ [\[<]?command[\]>]? --help["']
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
-HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:(?:[A-Z][\w ]* )?Commands\b[^\n]*:|(?:Main|Available) Commands)[ \t]*$")
+HAS_SUBCOMMANDS = re.compile(r"(?m)^(?:(?:[A-Z][\w ]* )?Commands\b[^\n]*:|(?:[A-Z][\w-]* )+Commands(?: / \w+)?)[ \t]*$")
 
 
 def usage_depth(help_text: str) -> int | None:
@@ -518,7 +521,8 @@ def reserved_name(name: str) -> bool:
     except ImportError:  # run outside the project env: fall back to the source tree
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
         from dex.safety import _RESERVED_PREFIXES, RESERVED
-    return name in RESERVED or name.startswith(_RESERVED_PREFIXES)
+    special = {"DIRSTACK", "EUID", "FUNCNAME", "GROUPS", "LINENO", "PPID", "UID"}  # bash sets these, or ignores a value
+    return name in RESERVED | special or name.startswith(_RESERVED_PREFIXES)
 
 
 ENUM = re.compile(r"^[A-Z]{3,}(?:_[A-Z]+)?$")
@@ -823,6 +827,231 @@ def read_value(shown: str) -> dict[str, Any]:
     return {"type": value_type(shown), "choices": items if fit else [], "repeats": repeats}
 
 
+# ---------------------------------------------------------------------------------- the lines of a help page
+FLAG_NAME = re.compile(r"(-(?:-\[no-\])?[^\s,=\[]+)(?:=|(?:[ =]|(?=\[))(\S+:|.*[^:]))?")
+BRACKETED = re.compile(r"<[^>]*>|\[[^\]]*\]+|\{[^}]*\}|\([^)]*\)")
+# between a flag and its description: two spaces, a tab, or a note such as [EXPERIMENTAL]
+GAP = re.compile(r"\s{2,}|\t|\s(?=[\[(](?i:experimental|deprecated|beta|preview|legacy)[\])])")
+
+
+def read_flags(line: str) -> list[dict[str, Any]]:
+    """The flags a help line introduces, or [] when it isn't a flag line this reader knows."""
+    spec, _, text = GAP.sub("\0", line.strip(), count=1).partition("\0")
+    spec = re.sub(r' \("\w+"\)(?=,)|,$', "", spec)  # psql's `-1 ("one"), --single-transaction`
+    flags = []
+    for side in re.split(r" / (?=-)", spec):  # `--defer / --no-defer` is two flags
+        names = [FLAG_NAME.fullmatch(name) for name in re.split(r", (?=-)", side)]
+        value = next((m[2] for m in names if m and m[2]), None)
+        # Loose words are a description one space after the flag, not a value.
+        loose = BRACKETED.sub("", value or "").split()
+        listed = all(w.endswith(",") for w in loose[:-1])  # queued, running, failed
+        prose = len(loose) > 1 and not listed and not all(w.isupper() or w == "..." for w in loose)
+        if None in names or prose or (value and value.endswith(":") and not text):
+            return []
+        spelled = [m[1] for m in names if m]
+        # `--[no-]color`, or argparse's `--color, --no-color`, is two flags that undo each other
+        plain = [n.replace("[no-]", "") for n in spelled]
+        off = [n.replace("[no-]", "no-") for n in spelled if "[no-]" in n]
+        off += [n for n in plain if n.startswith("--no-") and f"--{n[5:]}" in plain]
+        rest = {"value": value, "help": text}
+        rest |= {"equals": True} if any(f"{n}=" in side for n in spelled) else {}
+        groups = ([n for n in plain if n not in off], off)
+        flags += [{"names": group, **rest} for group in groups if group]
+        if "[no-]" in side and value:
+            flags[-1]["value"] = None  # --[no-]author <author>: --no-author takes none
+    return flags
+
+
+def usage_forms(text: str) -> list[str]:
+    """Each way to call a command that its help's usage block shows, on one line each."""
+    usage = r"(?m)^ ?(?:[Uu]sage:|USAGE:?(?=\s*\n))\s*(\S.*(?:\n[ \t]+\S.*)*)"
+    block = re.search(usage, text)
+    forms: list[str] = []
+    for line in block[1].splitlines() if block else []:
+        if (flags := read_flags(line)) and flags[0]["help"]:
+            break  # curl lists its flags right under the usage line
+        words = re.sub(r"^\s*or: ", "", line).split()
+        if forms and words[:1] != forms[0].split()[:1]:
+            forms[-1] += " " + " ".join(words)  # argparse wraps a long line
+        else:
+            forms.append(" ".join(words))
+    return forms
+
+
+def about(text: str) -> str:
+    """The first paragraph of a help page that is prose."""
+    for block in re.split(r"\n\s*\n", text):
+        first = block.strip().split("\n")[0]
+        title = first.endswith(":") or re.search(r"\n\s*-", block)
+        if first and not re.match(r"(?i)usage\b|-", first) and not title:
+            return " ".join(block.split())
+    return ""
+
+
+def usage_words(form: str) -> list[str]:
+    """A usage line split at the spaces outside its brackets."""
+    split, depth = "", 0
+    for ch in form:
+        depth += (ch in "[({<") - (ch in "])}>")
+        split += "\0" if ch == " " and depth <= 0 else ch
+    return [word for word in split.split("\0") if word]
+
+
+# ---------------------------------------------------------------------------------- help pages in other layouts
+# Kubernetes' style: `-l, --selector='':` shows the default, and the next line describes the flag
+DEFAULT_SHOWN = re.compile(r"(?m)^( +(?:-\w, )?--[\w-]+)=(.*):\n\t(.*)$")
+
+
+def usual_style(m: re.Match[str]) -> str:
+    """A flag that shows its default, written as most CLIs do: `--tail int  Lines (default -1)`."""
+    flag, default, text = m.groups()
+    kinds = {"true|false": "", r"-?\d+": " int", r"(\d+[hms])+": " duration", r"\[.*\]": " strings"}
+    kind = next((k for shown, k in kinds.items() if re.fullmatch(shown, default)), " string")
+    shown = "" if default in ("''", "[]", "false") else f" (default {default})"
+    return f"{flag}{kind}  {text}{shown}"
+
+
+def usual_layout(text: str, path: str) -> str:
+    """The help page of the command `path`, written as most CLIs write theirs, when it is a manual page (aws, gcloud),
+    columns under "Option" and "Description" (Java's jopt-simple), or absl's `--[no]flag: text` (bq)."""
+    text = re.sub(r"\x1b\[[\d;]*m|\x08", "", text)  # a manual's bullet is a + under an o
+    if re.search(r"(?m)^NAME\n", text):
+        return from_manual(text, path)
+    if columns := re.search(r"(?m)^Option +(?=Description *\n-+ +-+ *\n)", text):
+        return from_columns(text, path, len(columns[0]))
+    if re.search(r"(?m)^USAGE: .*\[--global_flags\]", text):
+        return from_absl(text, path)
+    return DEFAULT_SHOWN.sub(usual_style, text)
+
+
+def page_of(path: str, about: str, usage: str, flags: Iterable[tuple[str, str]], commands: Iterable[tuple[str, str]]) -> str:
+    """A help page in the usual layout: what the command is for, its usage, its flags and its subcommands."""
+    lists = {"Options:": [*flags], "Commands:": [*commands]}
+    listed = ["\n".join([title, *(f"  {name}  {' '.join(said.split())}" for name, said in rows)])
+              for title, rows in lists.items() if rows]
+    return "\n\n".join([about, f"Usage: {path} {usage}".strip(), *listed])
+
+
+def from_manual(text: str, path: str) -> str:
+    parts = re.split(r"(?m)^([A-Z][A-Z -]+)\n", text)
+    about, usage, flags, commands = "", "", list[tuple[str, str]](), list[tuple[str, str]]()
+    item = re.compile(  # `--all | --none (boolean) text`, or `--region=REGION, -r REGION` alone on its line
+        r"(?m)^( +)(?:(--[\w-]+(?:\s+\|\s+--[\w-]+)*) +\((\w+)\)|(--?[\w\[][\w\[\]-]*(?:=\S+)?(?:(?:, | (?=[A-Z[]))\S+)*)(?:; (default=.*))?$)")
+    for title, body in zip(parts[1::2], parts[2::2]):
+        first = " ".join(body.strip().split("\n\n")[0].split())
+        if title == "NAME":
+            about = first.partition(" - ")[2]
+        elif title == "DESCRIPTION":
+            about = about or first
+        elif title == "SYNOPSIS":
+            usage = re.sub(r"\[\w+_WIDE_FLAG \.\.\.\]", "[flags]", first.removeprefix(path).removeprefix(path.split()[-1]))
+            usage = re.sub(r"([(\[])([A-Z_]+) : --[^()]*?([)\]])(?= |$)", r"\1\2\3", usage)  # (CLUSTER : --region=REGION)
+        elif title.endswith(("FLAGS", "OPTIONS", "ARGUMENTS")):
+            found = [m for m in item.finditer(body) if m[2] or re.match(rf"\n{m[1]} +\S", body[m.end():])]
+            for m, after in zip(found, [*(n.start() for n in found[1:]), len(body)]):
+                said = body[m.end():after]
+                if m[4]:  # what stands further left is about the next group of flags
+                    said = re.split(rf"\n {{1,{len(m[1])}}}(?=\S)", said)[0]
+                values = re.findall(r"(?m)^ *\+o (\S+)$", said)
+                if values and len(values) == said.count("+o "):
+                    said = f"{said[:said.index('+o ')].replace('Possible values:', '')} One of: {', '.join(values)}"
+                else:  # not the whole syntax of a structure
+                    ends = [e.start() for e in re.finditer(r"\n *\n", said) if e.start() > 300]
+                    said = said[:ends[0]] if ends else said
+                if m[5]:
+                    said += f" ({m[5].replace('=', ' ', 1)})"
+                for flag in re.split(r"\s+\|\s+", m[2]) if m[2] else [m[4]]:
+                    flags.append((flag if m[4] or m[3] == "boolean" else f"{flag} {m[3]}", said))
+        elif title.endswith(("COMMANDS", "GROUPS", "SERVICES")):
+            commands += re.findall(r"(?m)^ +(?:\+o )?([a-z][\w-]*)$((?:\n {8}.*)*)", body)
+    return page_of(path, about, usage, flags, commands)
+
+
+def from_columns(text: str, path: str, at: int) -> str:
+    about, table = re.split(r"(?m)^Option .*\n-.*\n", text, maxsplit=1)
+    rows: list[list[str]] = []
+    for line in table.splitlines():
+        if line[:1] == "-":
+            rows.append(["", ""])
+        if rows:
+            rows[-1] = [f"{rows[-1][0]} {line[:at].strip()}", f"{rows[-1][1]} {line[at:].strip()}"]
+            rows[-1][1] = re.sub(r"(?<=[\w-]-) (?=\w)", "", rows[-1][1])  # it also wraps after a dash
+
+    def spec(shown: str) -> str:  # --config <String: name=value>
+        kind = re.search(r"[<\[](\w+)(?:: (.*))?[>\]]", shown)
+        if not kind:
+            return shown.strip()
+        word = "key=value" if "=" in (kind[2] or "") else {"Long": "Integer"}.get(kind[1], kind[1])
+        return shown[:kind.start()].strip() + (f" {word}" if kind[0][0] == "<" else f" [{word}]")
+
+    flags = [(spec(shown), re.sub(r"\(default: [^)]*\)", lambda m: m[0].replace(" ", "").replace(":", ": ", 1),
+                                  re.sub(r"REQUIRED[:.]", "[required]", said))) for shown, said in rows]
+    return page_of(path, " ".join(about.split()), "[options]", flags, ())
+
+
+def from_absl(text: str, path: str) -> str:
+    pages = re.findall(r"(?m)^([a-z][\w-]*) {2,}(\S.*(?:\n(?: {9}.*)?)*)", text)
+    commands = [(name, body.split("\n\n")[0].partition("Usage:")[0]) for name, body in pages]
+    if path.count(" ") == 0:
+        return page_of(path, "", "[--global_flags] <command>", absl_flags(text), commands)
+    body = next((body for name, body in pages if name == path.split()[-1]), "")
+    usage = re.search(r"Usage:\s+\S+((?:.+\n)+)", body)
+    return page_of(path, commands[0][1] if commands else "", " ".join(usage[1].split()) if usage else "", absl_flags(body), ())
+
+
+def absl_flags(text: str) -> Iterator[tuple[str, str]]:
+    for m in re.finditer(r"(?m)^( +)(?:-(\w),)?--(\[no\])?([\w.]+):(.*(?:\n(?:\1 .*|(?= *\n))?)*)", text):
+        said, short = " ".join(m[5].split()), f"-{m[2]}, " if m[2] else ""
+        values = re.match(r"<([^<>]+)>\s*:", said)
+        if values:  # a long list is wrapped inside its words
+            said = f"{said[values.end():]} One of: {values[1].replace(' ', '').replace('|', ', ')}"
+        said = said.replace("repeat this option to specify a list of values", "(repeatable)")
+        kind = "" if m[3] else " int" if "(an integer)" in said else " float" if "(a number)" in said else " VALUE"
+        yield f"{short}--{m[4]}{kind}", said
+        if m[3]:
+            yield f"--no{m[4]}", f"Turns off {m[4]}; can't be used with --{m[4]}."
+
+
+# ------------------------------------------------------------------------ what a CLI ships for its own completion
+def completion_index(path: Path) -> dict[str, Any]:
+    """The commands and options in the SQLite index that the AWS CLI completes from, as `parameters` gives them."""
+    types = {"boolean": "bool", "integer": "int", "long": "int", "double": "float", "timestamp": "datetime", "string": "text"}
+    with contextlib.closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+        tree = {f"{parent}.{name}".strip(".").replace(".", " "): list[dict[str, Any]]()
+                for name, parent in db.execute("select command, parent from command_table")}
+        for name, kind, command, parent, count, place, needed in db.execute(
+                "select argname, type_name, command, parent, nargs, positional_arg, required from param_table"):
+            tree[f"{parent}.{command}".strip(".").replace(".", " ")].append(
+                {"names": [] if place == "1" else [f"--{name}"], "dest": name, "type": types.get(kind, value_type(kind)),
+                 "switch": kind == "boolean", "choices": None, "needed": bool(needed), "default": None, "hidden": False,
+                 "help": "", "repeats": count in ("*", "+", "2") or (None if place == "0" else False),
+                 "together": place == "0" and count in ("*", "+", "2")})
+    everywhere = tree["aws"]
+    for name, rows in tree.items():
+        mine = {row["dest"] for row in rows}
+        rows += [row for row in everywhere if row["dest"] not in mine]
+    return {name: {"help": "", "hidden": False, "loose": True, "params": rows,
+                   "group": any(other.startswith(f"{name} ") for other in tree)} for name, rows in tree.items()}
+
+
+def completion_tree(path: Path) -> dict[str, Any]:
+    """The same from the Python literal that gcloud completes from. It says nothing about positionals or needs."""
+    text, found = path.read_text(), dict[str, Any]()
+    unknown = {**dict.fromkeys(("needed", "repeats", "default")), "help": "", "hidden": False}
+
+    def walk(name: str, node: dict[str, Any], above: dict[str, Any]) -> None:
+        flags = above | node["flags"]
+        rows = [{**unknown, "names": [flag], "dest": flag, "switch": kind == "bool", "type": "choice" if listed else None,
+                 "choices": kind if listed else None} for flag, kind in flags.items() for listed in [isinstance(kind, list)]]
+        found[name] = {"help": "", "hidden": False, "loose": True, "flags_only": True, "params": rows,
+                       "group": bool(node["commands"])}
+        for sub, below in node["commands"].items():
+            walk(f"{name} {sub}", below, {flag: kind for flag, kind in flags.items() if flag != "--version"})
+
+    walk("gcloud", ast.literal_eval(text[text.index("{"):]), {})
+    return found
+
+
 class Validators:
     """Offline checks against the real CLI parsers. Nothing here sends a request to a real service: aws gets fake
     credentials and a closed localhost endpoint; dbt/snow/airflow are parsed in-process without running a command;
@@ -834,7 +1063,7 @@ class Validators:
         self.tmp = Path(tempfile.mkdtemp(prefix="nl2sh-val-"))
         self.spark_opts: dict[str, set[str]] = {}
         self._duck: Any = None
-        self._help_cache: dict[tuple[str, tuple[str, ...]], tuple[int, str]] = {}
+        self._help_cache: dict[tuple[str, tuple[str, ...]], tuple[int, str, str]] = {}
         # words_of runs bash eval and is safe only for the repository's own templates; check-predictions swaps in
         # prediction_words for model output.
         self.split: Callable[[str, dict[str, str]], list[str] | None] = words_of
@@ -926,7 +1155,11 @@ class Validators:
     def parameters(self, exe: str, groups: Collection[str] = ()) -> dict[str, Any] | None:
         """What the CLI's own parser states about its commands, or None when there is none to ask. A Click or argparse
         parser is built in the same isolated process as a parse, and a Cobra CLI's completion is asked; no command runs.
-        `groups` are the commands whose help lists subcommands."""
+        `groups` are the commands whose help lists subcommands. The data that the AWS CLI and gcloud complete from is read
+        from a folder `completion/<its name>` beside the CLI's `bin`."""
+        for name, load in (("ac.index", completion_index), ("gcloud_completions.py", completion_tree)):
+            if (data := Path(exe).parent.parent / "completion" / Path(exe).name / name).exists():
+                return load(data)
         if COBRA.search(self._help(exe, ["--help"])[1]):
             return self.cobra_flags(exe, groups)
         kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] in ("click", "airflow")), None)
@@ -1081,9 +1314,10 @@ class Validators:
             return "fail", "no usage printed"
         return "ok", None
 
-    def _help(self, exe: str, args: list[str]) -> tuple[int, str]:
+    def _help(self, exe: str, args: list[str], page: bool = False) -> tuple[int, str]:
         """Run a Go CLI's help or its hidden completion command, cut off from real services: no PATH (so no kubectl plugin runs), a scratch HOME,
-        and docker, kube, Kafka and proxy addresses that lead nowhere. Cached, since every command walks its path."""
+        and docker, kube, Kafka and proxy addresses that lead nowhere. Cached, since every command walks its path.
+        A `page` leaves out what stderr says, which can be log lines, unless the help is there."""
         key = (exe, tuple(args))
         if key not in self._help_cache:
             home = self.tmp / "home"
@@ -1097,8 +1331,9 @@ class Validators:
                                    "http://127.0.0.1:9")}
             r = subprocess.run([exe] + args, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # help probe uses a scratch home and disables PATH plugins
                                stdin=subprocess.DEVNULL)
-            self._help_cache[key] = (r.returncode, r.stdout + r.stderr)
-        return self._help_cache[key]
+            self._help_cache[key] = (r.returncode, r.stdout, r.stderr)
+        code, out, err = self._help_cache[key]
+        return code, out if page and out.strip() else out + err
 
     def jq(self, exe: str, cmd: str, vals: dict[str, str]) -> tuple[str, str | None]:
         bad = None
@@ -1954,8 +2189,8 @@ def of_argparse(parser, path, hidden=False):
             continue
         choices = sorted(map(str, a.choices)) if isinstance(a.choices, (set, frozenset)) else map(str, a.choices or ())
         params.append({{'names': list(a.option_strings), 'type': '', 'learned': learned(a.type or str), 'choices': list(choices), 'needed': a.required,
-                       'repeats': a.nargs in ('*', '+') or isinstance(a, argparse._AppendAction),
-                       'together': a.nargs in ('*', '+') and bool(a.option_strings), 'default': plain(a.default),
+                       'repeats': a.nargs not in (None, 0, 1, '?') or isinstance(a, argparse._AppendAction),  # nargs can be 2
+                       'together': a.nargs not in (None, 0, 1, '?') and bool(a.option_strings), 'default': plain(a.default),
                        'switch': a.nargs == 0, 'optional': a.nargs == '?' and bool(a.option_strings),
                        'words': a.nargs if isinstance(a.nargs, int) else 1, 'dest': a.dest,
                        'help': '' if a.help in (None, argparse.SUPPRESS) else

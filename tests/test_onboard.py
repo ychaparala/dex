@@ -177,13 +177,15 @@ def test_reads_negated_flags_equals_signs_and_no_flag_from_prose() -> None:
 
 def test_usage_forms_and_the_first_paragraph() -> None:
     wrapped = "usage: box run [-h] [--to TO]\n               dag_id\n\nRun one\nthing.\n"
-    assert onboard.usage_forms(wrapped) == ["box run [-h] [--to TO] dag_id"]
-    assert onboard.about(wrapped) == "Run one thing."
-    assert onboard.usage_forms("Usage:\n  box topic [flags]\n  box topic [command]\n") == [
+    assert onboard.nl2sh.usage_forms(wrapped) == ["box run [-h] [--to TO] dag_id"]
+    assert onboard.nl2sh.about(wrapped) == "Run one thing."
+    assert onboard.nl2sh.usage_forms("Usage:\n  box topic [flags]\n  box topic [command]\n") == [
         "box topic [flags]",
         "box topic [command]",
     ]
-    assert onboard.usage_forms("Usage: box <url>\n -d, --data <data>  Send\n") == ["box <url>"]
+    assert onboard.nl2sh.usage_forms("Usage: box <url>\n -d, --data <data>  Send\n") == [
+        "box <url>"
+    ]
 
 
 GROUPED = """Usage: box [-h] GROUP_OR_COMMAND ...
@@ -523,14 +525,13 @@ def test_a_group_without_commands_is_a_gap() -> None:
     assert generated(help_=changed).gaps == [gap]
 
 
-def test_a_correction_adds_a_missing_argument() -> None:
-    more = {"order": 1, "help": "Which cluster", "needed": True}
-    fixes = {"commands": {"box topic edit": {"arguments": {"CLUSTER": more}}}}
+def test_a_corrected_usage_line_adds_arguments_and_flags() -> None:
+    more = {"CLUSTER": {"help": "Which cluster"}, "SINCE": {"help": "From when"}}
+    usage = "[--since=<when>] [-q | --quiet] CLUSTER TOPIC"
+    fixes = {"commands": {"box topic edit": {"usage": usage, "options": more}}}
     table = generated(fixes).table
-    line = onboard.build_line(table, "box topic edit", {"TOPIC": "t"})
-    assert line.body == 'box topic edit "$CLUSTER" "$TOPIC"'
-    fixes["commands"]["box topic edit"]["arguments"] = {"TOPIC": more}
-    assert "has TOPIC already" in generated(fixes).errors[0]
+    line = onboard.build_line(table, "box topic edit", {"TOPIC": "t", "SINCE": "now"}, ["quiet"])
+    assert line.body == 'box topic edit "$CLUSTER" "$TOPIC" --since="$SINCE" --quiet'
 
 
 def test_a_command_that_redefines_a_shared_flag_keeps_its_own() -> None:
@@ -690,7 +691,7 @@ def test_reads_flags_that_show_their_default() -> None:
     --wait='':
 \tHow
 """
-    page = onboard.read_page(onboard.DEFAULT_SHOWN.sub(onboard.usual_style, text))
+    page = onboard.read_page(onboard.nl2sh.DEFAULT_SHOWN.sub(onboard.nl2sh.usual_style, text))
     assert [(f["names"], f["value"], f["help"]) for f in page["flags"]] == [
         (["-A", "--all"], None, "Everywhere"),
         (["--tail"], "int", "Lines to show (default -1)"),
@@ -777,7 +778,7 @@ def test_a_correction_that_names_nothing_is_an_error() -> None:
     [
         (None, "not a mapping"),
         ({"hidden": ["box x"]}, "unknown field hidden"),
-        ({"help": "-c run"}, "help takes simple words, not '-c'"),
+        ({"help": "-c run"}, "simple words, not '-c'"),
         ({"help": ["all"]}, "help must be one line of text"),
         ({"left_out": {"box": None}}, "left_out, box must be one line of text"),
         ({"commands": {"box x": None}}, "box x: not a mapping"),
@@ -786,8 +787,7 @@ def test_a_correction_that_names_nothing_is_an_error() -> None:
         ({"commands": {"box x": {"apart": ["N"]}}}, "apart must be lists"),
         ({"commands": {"box x": {"apart": [["N", {}]]}}}, "apart must be lists"),
         ({"commands": {"box x": {"apart": [["N", ""]]}}}, "apart must be lists"),
-        ({"commands": {"box x": {"arguments": {"N": {"help": "n"}}}}}, "needs its order and help"),
-        ({"commands": {"box x": {"arguments": {"n": {}}}}}, "name is in capitals"),
+        ({"help": "{} --list"}, "doesn't ask for help or the version"),
         ({"options": {"N": {"needed": "yes"}}}, "options, N, needed must be true or false"),
         ({"commands": {"box delete": {"destructive": False}}}, "stays marked destructive"),
         (
@@ -882,7 +882,7 @@ def test_read_generate_check_and_list_a_cli(box: Path, capsys: pytest.CaptureFix
 
 def test_a_bad_correction_stops_read_before_the_cli_runs(box: Path) -> None:
     (box / "commands" / "box.yaml").write_text(json.dumps({"help": "-c id"}))
-    with pytest.raises(SystemExit, match="help takes simple words"):
+    with pytest.raises(SystemExit, match="simple words"):
         onboard.read("box")
     assert not (box / "box.log").exists()
 
