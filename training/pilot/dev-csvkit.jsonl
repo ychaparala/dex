@@ -6,9 +6,9 @@
 {"request": "csvstat rivers.csv", "command": "csvstat", "values": {"FILE": "rivers.csv"}, "switches": []}
 {"request": "csvstat mean length in rivers.csv, column length", "command": "csvstat", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "length"}, "switches": ["mean"]}
 {"request": "csvstat number of rows in trucks.csv, count", "command": "csvstat", "values": {"FILE": "trucks.csv"}, "switches": ["count"]}
-{"request": "csvgrep trucks.csv for plate AB123", "command": "csvgrep", "values": {"FILE": "trucks.csv", "COLUMNS_VALUE": "plate", "MATCH": "AB123"}, "switches": []}
+{"request": "csvgrep trucks.csv for plate AB123", "command": "csvgrep", "values": {"FILE": "trucks.csv", "COLUMNS_VALUE": "plate", "REGEX": "^AB123$"}, "switches": []}
 {"request": "csvgrep cakes.csv where flavor matches ^choc", "command": "csvgrep", "values": {"FILE": "cakes.csv", "COLUMNS_VALUE": "flavor", "REGEX": "^choc"}, "switches": []}
-{"request": "csvgrep rivers.csv with country not Peru, invert match", "command": "csvgrep", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "country", "MATCH": "Peru"}, "switches": ["invert-match"]}
+{"request": "csvgrep rivers.csv with country not Peru, invert match", "command": "csvgrep", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "country", "REGEX": "^Peru$"}, "switches": ["invert-match"]}
 {"request": "csvsort cakes.csv by price", "command": "csvsort", "values": {"FILE": "cakes.csv", "COLUMNS_VALUE": "price"}, "switches": []}
 {"request": "csvsort rivers.csv by length, reverse", "command": "csvsort", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "length"}, "switches": ["reverse"]}
 {"request": "csvjoin trucks.csv drivers.csv on driver_id", "command": "csvjoin", "values": {"FILE": ["trucks.csv", "drivers.csv"], "COLUMNS_VALUE": "driver_id"}, "switches": []}

@@ -92,7 +92,6 @@
 {"request": "psql run a query on shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "<command>"}, "switches": []}
 {"request": "psql which customers are the most loyal, crm db", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "<command>"}, "switches": []}
 {"request": "psql run a sql command as admin on host db1", "command": "psql", "values": {"COMMAND": "<command>", "HOST_VALUE": "db1", "USERNAME_VALUE": "admin"}, "switches": []}
-{"request": "psql which tables take the most space in warehouse", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "<command>"}, "switches": []}
 {"request": "psql shop", "command": "psql", "values": {"DBNAME": "shop"}, "switches": []}
 {"request": "open psql on the crm database", "command": "psql", "values": {"DBNAME": "crm"}, "switches": []}
 {"request": "connect to postgres on db.example.com as anna with psql", "command": "psql", "values": {"HOST_VALUE": "db.example.com", "USERNAME_VALUE": "anna"}, "switches": []}
@@ -148,7 +147,7 @@
 {"request": "psql actually run select * from orders in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders"}, "switches": []}
 {"request": "psql count what is in the table queue on jobs", "command": "psql", "values": {"DBNAME": "jobs", "COMMAND": "select count(*) from queue"}, "switches": []}
 {"request": "psql empty the table queue on jobs with truncate", "command": "psql", "values": {"DBNAME": "jobs", "COMMAND": "truncate table queue"}, "switches": []}
-{"request": "psql list the databases, i dont want to connect to any", "command": "psql", "values": {}, "switches": ["list"]}
+{"request": "psql list the databases", "command": "psql", "values": {}, "switches": ["list"]}
 {"request": "psql connect to the database list", "command": "psql", "values": {"DBNAME": "list"}, "switches": []}
 {"request": "psql save the output of totals.sql on sales to totals.txt", "command": "psql", "values": {"DBNAME": "sales", "FILE": "totals.sql", "OUTPUT": "totals.txt"}, "switches": []}
 {"request": "psql log the session on sales to totals.txt", "command": "psql", "values": {"DBNAME": "sales", "LOG_FILE": "totals.txt"}, "switches": []}
@@ -163,7 +162,7 @@
 {"request": "psql run a.sql on every database on the server", "command": null, "values": {}, "switches": []}
 {"request": "psql start the postgres server", "command": null, "values": {}, "switches": []}
 {"request": "psql run totals.sql on sales and put the result in anna.txt", "command": "psql", "values": {"DBNAME": "sales", "FILE": "totals.sql", "OUTPUT": "anna.txt"}, "switches": []}
-{"request": "psql run a.sql on the databse server", "command": "psql", "values": {"DBNAME": "server", "FILE": "a.sql"}, "switches": []}
+{"request": "psql run a.sql on the databse named server", "command": "psql", "values": {"DBNAME": "server", "FILE": "a.sql"}, "switches": []}
 {"request": "psql count orders per month in shop, the column is month", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select month, count(*) from orders group by month"}, "switches": []}
 {"request": "psql make it faster", "command": null, "values": {}, "switches": []}
 {"request": "show me the tables in the shop database", "command": null, "values": {}, "switches": []}

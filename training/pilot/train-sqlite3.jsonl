@@ -64,7 +64,6 @@
 {"request": "sqlite3 delete the rows of sessions where expired is 1 in web.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "delete from sessions where expired = 1"}, "switches": []}
 {"request": "sqlite3 run a query on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "<sql>"}, "switches": []}
 {"request": "sqlite3 which users signed up last month, app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "<sql>"}, "switches": []}
-{"request": "sqlite3 fix the duplicates in contacts, crm.db", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "<sql>"}, "switches": []}
 {"request": "sqlite3 app.db", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": []}
 {"request": "open shop.db in sqlite3", "command": "sqlite3", "values": {"FILENAME": "shop.db"}, "switches": []}
 {"request": "sqlite3 open app.db read only", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["readonly"]}
@@ -148,4 +147,4 @@
 {"request": "sqlite3 id of the newest 5 trips, order by id desc, car.db", "command": "sqlite3", "values": {"FILENAME": "car.db", "SQL": "select id from trips order by id desc limit 5"}, "switches": []}
 {"request": "sqlite3 open forum.db with csv output and semicolon ; separator", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SEPARATOR": ";"}, "switches": ["csv"]}
 {"request": "sqlite3 open the db file \"my notes.db\"", "command": "sqlite3", "values": {"FILENAME": "my notes.db"}, "switches": []}
-{"request": "sqlite3 tables in calm.db whose names start with t_, .tables t_%", "command": "sqlite3", "values": {"FILENAME": "calm.db", "SQL": ".tables t_%"}, "switches": []}
+{"request": "sqlite3 tables in calm.db matching t_%", "command": "sqlite3", "values": {"FILENAME": "calm.db", "SQL": ".tables t_%"}, "switches": []}

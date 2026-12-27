@@ -34,11 +34,13 @@ ft = nl2sh.finetune_module()
 SAID = {
     "1": "one|single|last|latest|most recent", "2": "two|both", "3": "three", "10": "ten",
     "20": "twenty", "modified": "changed",
-    "http_code": "code|status", "dev": "code|status", "null": "code|status",
+    "http_code": "code|status", "dev": "code|status|end up",
+    "null": "code|status|end up",
     "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
     "active": "still going", "HEAD": "last|latest|commits", "ago": "last|past",
     "print.key=true": "keys?", "print.timestamp=true": "timestamps?",
     "print.headers=true": "headers?",
+    "-1": "since", "%{url_effective}": "end up", "unit_test": "tests", "dag_id": "dag names",
     "NEWLINE_DELIMITED_JSON": "newline delimited json",
     "workflowtemplate": "workflow template", "cronwf": "cron workflow",
     "committerdate": "commit date", "creatordate": "creator date",
@@ -128,6 +130,7 @@ def unsaid(value: str, request: str, name: str = "") -> list[str]:
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
+    value = re.sub(r"<[a-z0-9-]+>", "", value)  # a placeholder within a value
     for word in [value] if value in SAID else re.findall(r"\w[\w.-]*", value):
         whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]

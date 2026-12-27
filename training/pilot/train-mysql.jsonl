@@ -24,7 +24,7 @@
 {"request": "mysql select * from sensors where temp > 30 in farm as xml", "command": "mysql", "values": {"DATABASE": "farm", "EXECUTE": "select * from sensors where temp > 30"}, "switches": ["xml"]}
 {"request": "mysql select name, price from products where price > 100, db catalog, html output", "command": "mysql", "values": {"DATABASE": "catalog", "EXECUTE": "select name, price from products where price > 100"}, "switches": ["html"]}
 {"request": "can you do select user, host from mysql.user with mysql as root and prompt for the password", "command": "mysql", "values": {"EXECUTE": "select user, host from mysql.user", "USER_VALUE": "root"}, "switches": ["password"]}
-{"request": "mysql show slave status on replica1", "command": "mysql", "values": {"EXECUTE": "show slave status", "HOST_VALUE": "replica1"}, "switches": []}
+{"request": "mysql show replica status on replica1", "command": "mysql", "values": {"EXECUTE": "show replica status", "HOST_VALUE": "replica1"}, "switches": []}
 {"request": "mysql kill 118", "command": "mysql", "values": {"EXECUTE": "kill 118"}, "switches": []}
 {"request": "mysql select distinct country from visitors, database web, batch mode", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "select distinct country from visitors"}, "switches": ["batch"]}
 {"request": "mysql drop table old_orders in shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "drop table old_orders"}, "switches": []}
@@ -69,7 +69,7 @@
 {"request": "open mysql on the crm database as anna", "command": "mysql", "values": {"DATABASE": "crm", "USER_VALUE": "anna"}, "switches": []}
 {"request": "connect to mysql on db.example.com as root and ask for the password", "command": "mysql", "values": {"HOST_VALUE": "db.example.com", "USER_VALUE": "root"}, "switches": ["password"]}
 {"request": "mysql login as admin, prompt password", "command": "mysql", "values": {"USER_VALUE": "admin"}, "switches": ["password"]}
-{"request": "mysql host localhost port 3307 user app db orders", "command": "mysql", "values": {"DATABASE": "orders", "PORT": "3307", "HOST_VALUE": "localhost", "USER_VALUE": "app"}, "switches": []}
+{"request": "mysql host db1 port 3307 user app db orders", "command": "mysql", "values": {"DATABASE": "orders", "PORT": "3307", "HOST_VALUE": "db1", "USER_VALUE": "app"}, "switches": []}
 {"request": "mysql run schema.sql on shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "source schema.sql"}, "switches": []}
 {"request": "execute migrations/004_index.sql with mysql, database app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "source migrations/004_index.sql"}, "switches": []}
 {"request": "mysql load the dump backup.sql into shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "source backup.sql"}, "switches": []}
@@ -134,7 +134,6 @@
 {"request": "mysqldump my database", "command": "mysqldump", "values": {"DATABASE": "<database>"}, "switches": []}
 {"request": "make a mysqldump of the prod server db5, every database, to prod.sql", "command": "mysqldump", "values": {"RESULT_FILE": "prod.sql", "HOST_VALUE": "db5"}, "switches": ["all-databases"]}
 {"request": "mysqldump shop, log errors to dump.err", "command": "mysqldump", "values": {"DATABASE": "shop", "LOG_ERROR": "dump.err"}, "switches": []}
-{"request": "mysqldump events in shop without the row data", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["events", "no-data"]}
 {"request": "mysqldump the table calm of db home", "command": "mysqldump", "values": {"DATABASE": "home", "TABLES": "calm"}, "switches": []}
 {"request": "mysqldump shop, no set names line", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-set-names"]}
 {"request": "mysqldump the table trips from travel and write trips.sql", "command": "mysqldump", "values": {"DATABASE": "travel", "TABLES": "trips", "RESULT_FILE": "trips.sql"}, "switches": []}
@@ -176,7 +175,6 @@
 {"request": "mysql least 5 rows of stock ordered by qty, inventory db", "command": "mysql", "values": {"DATABASE": "inventory", "EXECUTE": "select * from stock order by qty limit 5"}, "switches": []}
 {"request": "mysql posts by author, just count posts per author in forum", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "select author, count(*) from posts group by author"}, "switches": []}
 {"request": "mysql set the prompt to \"prod>\" and open shop", "command": "mysql", "values": {"DATABASE": "shop", "PROMPT_VALUE": "prod>"}, "switches": []}
-{"request": "mysql run big.sql on lake and keep going after errors, force", "command": "mysql", "values": {"DATABASE": "lake", "EXECUTE": "source big.sql"}, "switches": ["force"]}
 {"request": "mysql open forum with a select limit of 100 and safe updates", "command": "mysql", "values": {"DATABASE": "forum", "SELECT_LIMIT": "100"}, "switches": ["safe-updates"]}
 {"request": "mysql run views.sql against forum on db7", "command": "mysql", "values": {"DATABASE": "forum", "EXECUTE": "source views.sql", "HOST_VALUE": "db7"}, "switches": []}
 {"request": "mysql run one.sql on payroll, output as a table", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "source one.sql"}, "switches": ["table"]}

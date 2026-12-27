@@ -58,7 +58,7 @@
 {"request": "trino shell with catalog hive", "command": "trino", "values": {"CATALOG": "hive"}, "switches": []}
 {"request": "trino open catalog iceberg schema lake", "command": "trino", "values": {"CATALOG": "iceberg", "SCHEMA": "lake"}, "switches": []}
 {"request": "trino connect to https://trino.example.com as anna and prompt for the password", "command": "trino", "values": {"SERVER": "https://trino.example.com", "USER_VALUE": "anna"}, "switches": ["password"]}
-{"request": "trino coord:8443 user etl, ask password", "command": "trino", "values": {"SERVER": "coord:8443", "USER_VALUE": "etl"}, "switches": ["password"]}
+{"request": "trino https://coord:8443 user etl, ask password", "command": "trino", "values": {"SERVER": "https://coord:8443", "USER_VALUE": "etl"}, "switches": ["password"]}
 {"request": "trino run report.sql", "command": "trino", "values": {"FILE": "report.sql"}, "switches": []}
 {"request": "trino run daily.sql on coord:8080, catalog hive, schema sales", "command": "trino", "values": {"CATALOG": "hive", "FILE": "daily.sql", "SCHEMA": "sales", "SERVER": "coord:8080"}, "switches": []}
 {"request": "execute sql/build.sql with trino in iceberg.mart, catalog iceberg schema mart", "command": "trino", "values": {"CATALOG": "iceberg", "FILE": "sql/build.sql", "SCHEMA": "mart"}, "switches": []}
@@ -86,7 +86,7 @@
 {"request": "trino open with pager less", "command": "trino", "values": {"PAGER_VALUE": "less"}, "switches": []}
 {"request": "trino keep the history in trino_hist, history file", "command": "trino", "values": {"HISTORY_FILE": "trino_hist"}, "switches": []}
 {"request": "trino open with the vi editing mode", "command": "trino", "values": {"EDITING_MODE": "VI"}, "switches": []}
-{"request": "trino connect to coord:8080 with extra header X-Team: data", "command": "trino", "values": {"EXTRA_HEADER": "X-Team: data", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino connect to coord:8080 with extra header X-Team=data", "command": "trino", "values": {"EXTRA_HEADER": "X-Team=data", "SERVER": "coord:8080"}, "switches": []}
 {"request": "trino extra credential dbuser=anna when connecting to coord:8080", "command": "trino", "values": {"EXTRA_CREDENTIAL": "dbuser=anna", "SERVER": "coord:8080"}, "switches": []}
 {"request": "trino without auto suggestions", "command": "trino", "values": {}, "switches": ["disable-auto-suggestion"]}
 {"request": "trino run a sql file", "command": "trino", "values": {"FILE": "<file>"}, "switches": []}
@@ -110,7 +110,7 @@
 {"request": "trino restart the coordinator", "command": null, "values": {}, "switches": []}
 {"request": "trino save the result of report.sql as an excel file", "command": null, "values": {}, "switches": []}
 {"request": "trino run daily.sql on both coord1 and coord2", "command": null, "values": {}, "switches": []}
-{"request": "trino show the worker nodes, select * from system.runtime.nodes on coord1", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.nodes", "SERVER": "coord1"}, "switches": []}
+{"request": "trino show the cluster nodes, select * from system.runtime.nodes on coord1", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.nodes", "SERVER": "coord1"}, "switches": []}
 {"request": "trino run excel.sql as csv", "command": "trino", "values": {"FILE": "excel.sql", "OUTPUT_FORMAT": "CSV"}, "switches": []}
 {"request": "trino do something with the sales", "command": null, "values": {}, "switches": []}
 {"request": "trino on coord:8080 can you count rows in hive.post.parcels", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.post.parcels", "SERVER": "coord:8080"}, "switches": []}

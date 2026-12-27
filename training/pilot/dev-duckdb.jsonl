@@ -13,6 +13,5 @@
 {"request": "duckdb ui for maps.duckdb", "command": "duckdb", "values": {"FILENAME": "maps.duckdb"}, "switches": ["ui"]}
 {"request": "duckdb run cakes.sql and output json", "command": "duckdb", "values": {"F": "cakes.sql"}, "switches": ["json"]}
 {"request": "duckdb format cakes.sql", "command": "duckdb", "values": {"FORMAT_FILE": "cakes.sql"}, "switches": []}
-{"request": "duckdb which cake sells best, cakes.csv", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
 {"request": "duckdb summarize rivers.csv", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'rivers.csv'"}, "switches": []}
 {"request": "duckdb watch cakes.csv and rerun the query when it changes", "command": null, "values": {}, "switches": []}

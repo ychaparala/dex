@@ -70,10 +70,8 @@
 {"request": "duckdb rows of parts.csv with weight null", "command": "duckdb", "values": {"COMMAND": "select * from 'parts.csv' where weight is null"}, "switches": []}
 {"request": "duckdb drop the table tmp from app.duckdb", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "drop table tmp"}, "switches": []}
 {"request": "duckdb delete sessions where expired is true in web.duckdb", "command": "duckdb", "values": {"FILENAME": "web.duckdb", "COMMAND": "delete from sessions where expired = true"}, "switches": []}
-{"request": "duckdb query sales.parquet", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
-{"request": "duckdb find weird outliers in sensors.csv", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
-{"request": "duckdb join orders.csv and customers.csv", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
-{"request": "duckdb monthly revenue from sales.parquet", "command": "duckdb", "values": {"COMMAND": "<command>"}, "switches": []}
+{"request": "duckdb query sales.parquet", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet'"}, "switches": []}
+{"request": "duckdb join orders.csv and customers.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.csv' o join 'customers.csv' c on <join-condition>"}, "switches": []}
 {"request": "duckdb run a query on shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "<command>"}, "switches": []}
 {"request": "duckdb", "command": "duckdb", "values": {}, "switches": []}
 {"request": "duckdb shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": []}
@@ -106,7 +104,7 @@
 {"request": "duckdb open shop.duckdb, list mode, separator ;", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "SEPARATOR": ";"}, "switches": ["list"]}
 {"request": "duckdb open crm.duckdb and print nulls as n/a", "command": "duckdb", "values": {"FILENAME": "crm.duckdb", "NULLVALUE": "n/a"}, "switches": []}
 {"request": "duckdb open crm.duckdb, first run \"set threads = 4\"", "command": "duckdb", "values": {"FILENAME": "crm.duckdb", "CMD": "set threads = 4"}, "switches": []}
-{"request": "duckdb open lake.db after \"load httpfs\", run that first", "command": "duckdb", "values": {"FILENAME": "lake.db", "CMD": "load httpfs"}, "switches": []}
+{"request": "duckdb open lake.db and run \"load httpfs\" on startup", "command": "duckdb", "values": {"FILENAME": "lake.db", "CMD": "load httpfs"}, "switches": []}
 {"request": "duckdb open new.duckdb with storage version v1.2.0", "command": "duckdb", "values": {"FILENAME": "new.duckdb", "STORAGE_VERSION": "v1.2.0"}, "switches": []}
 {"request": "duckdb format the sql in messy.sql", "command": "duckdb", "values": {"FORMAT_FILE": "messy.sql"}, "switches": []}
 {"request": "duckdb pretty format query.sql, format-file", "command": "duckdb", "values": {"FORMAT_FILE": "query.sql"}, "switches": []}
@@ -158,7 +156,6 @@
 {"request": "duckdb describe parcels in post.duckdb, box output", "command": "duckdb", "values": {"FILENAME": "post.duckdb", "COMMAND": "describe parcels"}, "switches": ["box"]}
 {"request": "duckdb biggest file size: max of size in files.parquet", "command": "duckdb", "values": {"COMMAND": "select max(size) from 'files.parquet'"}, "switches": []}
 {"request": "duckdb count posts per author in posts.parquet", "command": "duckdb", "values": {"COMMAND": "select author, count(*) from 'posts.parquet' group by author"}, "switches": []}
-{"request": "duckdb films.csv to json, films.json", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'films.csv') to 'films.json' (format json)"}, "switches": []}
 {"request": "duckdb data.json to csv as data.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'data.json') to 'data.csv' (format csv)"}, "switches": []}
 {"request": "duckdb the 4 oldest films by year, films.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'films.csv' order by year limit 4"}, "switches": []}
 {"request": "duckdb parcels.parquet where city = 'Bergen'", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.parquet' where city = 'Bergen'"}, "switches": []}

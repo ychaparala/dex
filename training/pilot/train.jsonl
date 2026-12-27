@@ -572,7 +572,7 @@
 {"request": "rpk consume payroll from 3 records before the end of each partition and keep following", "command": "rpk topic consume", "values": {"TOPIC": "payroll", "OFFSET": "-3"}, "switches": []}
 {"request": "rpk list roles", "command": "rpk security role list", "values": {}, "switches": []}
 {"request": "dbt test singular tests only, test_type:singular", "command": "dbt test", "values": {"SELECT": "test_type:singular"}, "switches": []}
-{"request": "dbt list everything except tests", "command": "dbt list", "values": {"EXCLUDE_RESOURCE_TYPES": "test"}, "switches": []}
+{"request": "dbt list everything except tests", "command": "dbt list", "values": {"EXCLUDE_RESOURCE_TYPES": ["test", "unit_test"]}, "switches": []}
 {"request": "rpk publish to audit-log and only wait for the leader ack, acks 1", "command": "rpk topic produce", "values": {"TOPIC": "audit-log", "ACKS": "1"}, "switches": []}
 {"request": "how much of orders is in cloud storage vs local disk? rpk", "command": "rpk topic describe-storage", "values": {"TOPIC": "orders"}, "switches": []}
 {"request": "dbt debug prod", "command": "dbt debug", "values": {"TARGET": "prod"}, "switches": []}
@@ -885,7 +885,7 @@
 {"request": "dbt full refresh fct_events", "command": "dbt run", "values": {"SELECT": "fct_events"}, "switches": ["full-refresh"]}
 {"request": "rpk delete version 2 of schema orders-value", "command": "rpk registry schema delete", "values": {"SUBJECT": "orders-value", "SCHEMA_VERSION": "2"}, "switches": []}
 {"request": "rpk upgrade connect", "command": "rpk connect upgrade", "values": {}, "switches": []}
-{"request": "describe transactions with everything, rpk", "command": "rpk topic describe", "values": {"TOPIC": "transactions"}, "switches": ["print-all"]}
+{"request": "describe the topic transactions with everything, rpk", "command": "rpk topic describe", "values": {"TOPIC": "transactions"}, "switches": ["print-all"]}
 {"request": "rpk acl for User:payer to write with transactional id pay-1", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "User:payer", "OPERATION": "write", "TRANSACTIONAL_ID": "pay-1"}, "switches": []}
 {"request": "dbt run-operation grant_select", "command": "dbt run-operation", "values": {"MACRO": "grant_select"}, "switches": []}
 {"request": "get the newest redpanda connect, no prompts", "command": "rpk connect upgrade", "values": {}, "switches": ["no-confirm"]}
@@ -917,7 +917,7 @@
 {"request": "rpk consume every topic matching ^iot-.*", "command": "rpk topic consume", "values": {"TOPIC": "^iot-.*"}, "switches": ["regex"]}
 {"request": "rpk disable all partitions of orders", "command": "rpk cluster partitions disable", "values": {"TOPIC": "orders"}, "switches": ["all"]}
 {"request": "results of the last redpanda self-test as json", "command": "rpk cluster self-test status", "values": {"FORMAT": "json"}, "switches": []}
-{"request": "how much disk does each redpanda broker use for topic data, sorted by size", "command": "rpk cluster logdirs describe", "values": {}, "switches": ["sort-by-size"]}
+{"request": "how much disk does each redpanda broker use for topic data, sorted by size", "command": "rpk cluster logdirs describe", "values": {"AGGREGATE_INTO": "broker"}, "switches": ["sort-by-size"]}
 {"request": "rpk delete the schema context .staging", "command": "rpk registry context delete", "values": {"CONTEXT": ".staging"}, "switches": []}
 {"request": "list everything in my dbt project", "command": "dbt list", "values": {}, "switches": []}
 {"request": "rpk unassign role interns", "command": "rpk security role unassign", "values": {"ROLE": "interns", "PRINCIPAL": "<principal>"}, "switches": []}
@@ -1290,7 +1290,7 @@
 {"request": "airflow list the core section and its values", "command": "airflow config list", "values": {"SECTION": "core"}, "switches": ["show-values"]}
 {"request": "curl headers only for http://example.com/old, following redirects", "command": "curl", "values": {"URL": "http://example.com/old"}, "switches": ["head", "location"]}
 {"request": "rpk select cloud cluster parcels-eu", "command": "rpk cloud cluster select", "values": {"NAME": "parcels-eu"}, "switches": []}
-{"request": "rpk start a remote debug bundle with 200MB of logs", "command": "rpk debug remote-bundle start", "values": {"LOGS_SIZE_LIMIT": "200MB"}, "switches": []}
+{"request": "rpk start a remote debug bundle and cap the logs at 200MB", "command": "rpk debug remote-bundle start", "values": {"LOGS_SIZE_LIMIT": "200MB"}, "switches": []}
 {"request": "helm upgrade web ./web-chart and keep the old values", "command": "helm upgrade", "values": {"RELEASE": "web", "CHART": "./web-chart"}, "switches": ["reuse-values"]}
 {"request": "airflow db status, can we connect", "command": "airflow db check", "values": {}, "switches": []}
 {"request": "rpk remove group sorters' offsets for topic parcels", "command": "rpk group offset-delete", "values": {"GROUP": "sorters", "TOPIC": "parcels"}, "switches": []}
@@ -1356,7 +1356,6 @@
 {"request": "helm upgrade nats ./nats in jobs namespace and reuse values", "command": "helm upgrade", "values": {"RELEASE": "nats", "CHART": "./nats", "NAMESPACE": "jobs"}, "switches": ["reuse-values"]}
 {"request": "rpk new password dummy8 for kiosk, SCRAM-SHA-512", "command": "rpk security user update", "values": {"USER_VALUE": "kiosk", "MECHANISM": "SCRAM-SHA-512", "NEW_PASSWORD": "dummy8"}, "switches": []}
 {"request": "backfill the harbor_tides dag from 2024-08-01 to 2024-08-31", "command": "airflow backfill create", "values": {"DAG_ID": "harbor_tides", "FROM_DATE": "2024-08-01", "TO_DATE": "2024-08-31"}, "switches": []}
-{"request": "rpk list mounts in progress", "command": "rpk cluster storage list-mount", "values": {}, "switches": []}
 {"request": "airflow running jobs of dag daily_sales", "command": "airflow dags list-jobs", "values": {"DAG_ID": "daily_sales", "STATE": "running"}, "switches": []}
 {"request": "rpk storage of topic meals", "command": "rpk topic describe-storage", "values": {"TOPIC": "meals"}, "switches": []}
 {"request": "curl json body {\"on\": true} to http://10.0.0.12/lamp", "command": "curl", "values": {"URL": "http://10.0.0.12/lamp", "JSON": "{\"on\": true}"}, "switches": []}
@@ -1431,7 +1430,7 @@
 {"request": "helm get values my-nginx", "command": "helm get values", "values": {"RELEASE_NAME": "my-nginx"}, "switches": []}
 {"request": "curl https://staging.example.com, don't check the tls certificate", "command": "curl", "values": {"URL": "https://staging.example.com"}, "switches": ["insecure"]}
 {"request": "helm status heron", "command": "helm status", "values": {"RELEASE_NAME": "heron"}, "switches": []}
-{"request": "curl https://sso.example.com/me using kerberos negotiate", "command": "curl", "values": {"URL": "https://sso.example.com/me"}, "switches": ["negotiate"]}
+{"request": "curl https://sso.example.com/me using kerberos negotiate", "command": "curl", "values": {"URL": "https://sso.example.com/me", "USER_VALUE": ":"}, "switches": ["negotiate"]}
 {"request": "helm deployed releases only", "command": "helm list", "values": {}, "switches": ["deployed"]}
 {"request": "airflow runs of exchange_rates", "command": "airflow dags list-runs", "values": {"DAG_ID": "exchange_rates"}, "switches": []}
 {"request": "download the bitnami/nginx chart with helm but don't install it", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "bitnami/nginx"}, "switches": []}
@@ -1478,7 +1477,7 @@
 {"request": "airflow inspect team growth", "command": "airflow teams inspect", "values": {"NAME": "growth"}, "switches": []}
 {"request": "curl https://example.com from interface eth1", "command": "curl", "values": {"URL": "https://example.com", "INTERFACE": "eth1"}, "switches": []}
 {"request": "airflow asset with uri s3://lake/orders, show it", "command": "airflow assets details", "values": {"URI": "s3://lake/orders"}, "switches": []}
-{"request": "rpk disk usage per topic on the brokers, topics meals and parcels", "command": "rpk cluster logdirs describe", "values": {"TOPICS": ["meals", "parcels"]}, "switches": []}
+{"request": "rpk disk usage per topic on the brokers, topics meals and parcels", "command": "rpk cluster logdirs describe", "values": {"TOPICS": ["meals", "parcels"], "AGGREGATE_INTO": "topic"}, "switches": []}
 {"request": "helm test harbor-ui", "command": "helm test", "values": {"RELEASE": "harbor-ui"}, "switches": []}
 {"request": "is billing-2.1.0.tgz signed properly? helm", "command": "helm verify", "values": {"PATH_VALUE": "billing-2.1.0.tgz"}, "switches": []}
 {"request": "curl https://api.example.org/slow-status only status code, 5 second timeout", "command": "curl", "values": {"URL": "https://api.example.org/slow-status", "MAX_TIME": "5", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"]}
@@ -1494,7 +1493,7 @@
 {"request": "rpk create profile west from profile east", "command": "rpk profile create", "values": {"NAME": "west", "FROM_PROFILE": "east"}, "switches": []}
 {"request": "curl http code of a url", "command": "curl", "values": {"URL": "<url>", "OUTPUT": "/dev/null", "WRITE_OUT": "%{http_code}"}, "switches": ["silent"]}
 {"request": "helm verify harbor-ui-0.2.0.tgz", "command": "helm verify", "values": {"PATH_VALUE": "harbor-ui-0.2.0.tgz"}, "switches": []}
-{"request": "airflow dag names in plain output", "command": "airflow dags list", "values": {"OUTPUT": "plain"}, "switches": []}
+{"request": "airflow dag names in plain output", "command": "airflow dags list", "values": {"COLUMNS_VALUE": "dag_id", "OUTPUT": "plain"}, "switches": []}
 {"request": "curl https://app.example.com/home using cookie file session.txt", "command": "curl", "values": {"URL": "https://app.example.com/home", "COOKIE": "session.txt"}, "switches": []}
 {"request": "helm search repo consul, output yaml", "command": "helm search repo", "values": {"KEYWORD": "consul", "OUTPUT": "yaml"}, "switches": []}
 {"request": "airflow clear task fit of ml_training, no confirmation", "command": "airflow tasks clear", "values": {"DAG_ID": "ml_training", "TASK_REGEX": "^fit$"}, "switches": ["yes"]}
@@ -1679,7 +1678,7 @@
 {"request": "airflow failed jobs, limit 20", "command": "airflow dags list-jobs", "values": {"LIMIT": "20", "STATE": "failed"}, "switches": []}
 {"request": "helm search repo with regex ^graf", "command": "helm search repo", "values": {"KEYWORD": "^graf"}, "switches": ["regexp"]}
 {"request": "pause", "command": null, "values": {}, "switches": []}
-{"request": "airflow config of section scheduler", "command": "airflow config list", "values": {"SECTION": "scheduler"}, "switches": []}
+{"request": "airflow list the config options of section scheduler", "command": "airflow config list", "values": {"SECTION": "scheduler"}, "switches": []}
 {"request": "curl https://dl.example.net/v2.deb, original name, into the directory pkgs", "command": "curl", "values": {"URL": "https://dl.example.net/v2.deb", "OUTPUT_DIR": "pkgs"}, "switches": ["remote-name"]}
 {"request": "helm plugin package ./my-plugin", "command": "helm plugin package", "values": {"PATH_VALUE": "./my-plugin"}, "switches": []}
 {"request": "helm upgrade metrics ./metrics with a server dry run", "command": "helm upgrade", "values": {"RELEASE": "metrics", "CHART": "./metrics", "DRY_RUN": "server"}, "switches": []}
@@ -1792,7 +1791,7 @@
 {"request": "curl post json {\"n\":2} to https://otters.example.org/add with user demo:dummy, verbose", "command": "curl", "values": {"URL": "https://otters.example.org/add", "JSON": "{\"n\":2}", "USER_VALUE": "demo:dummy"}, "switches": ["verbose"]}
 {"request": "curl https://news.example.com in norwegian, Accept-Language: no", "command": "curl", "values": {"URL": "https://news.example.com", "HEADER": "Accept-Language: no"}, "switches": []}
 {"request": "curl -L https://go.example.com/chat", "command": "curl", "values": {"URL": "https://go.example.com/chat"}, "switches": ["location"]}
-{"request": "curl aws sigv4 signed request aws:amz:eu-west-1:s3 to https://s3.example.com/b", "command": "curl", "values": {"URL": "https://s3.example.com/b", "AWS_SIGV4": "aws:amz:eu-west-1:s3"}, "switches": []}
+{"request": "curl aws sigv4 signed request aws:amz:eu-west-1:s3 to https://s3.example.com/b", "command": "curl", "values": {"URL": "https://s3.example.com/b", "AWS_SIGV4": "aws:amz:eu-west-1:s3", "USER_VALUE": "<access-key>:<secret-key>"}, "switches": []}
 {"request": "is dbt source toast up to date", "command": "dbt source freshness", "values": {"SELECT": "source:toast"}, "switches": []}
 {"request": "airflow get the json variable feature_flags", "command": "airflow variables get", "values": {"KEY": "feature_flags"}, "switches": ["json"]}
 {"request": "airflow puase ingest_clicks", "command": "airflow dags pause", "values": {"DAG_ID": "ingest_clicks"}, "switches": []}
@@ -2123,7 +2122,7 @@
 {"request": "airflow tasks lsit ingest_clicks", "command": "airflow tasks list", "values": {"DAG_ID": "ingest_clicks"}, "switches": []}
 {"request": "curl send file=@report.xlsx as form upload to http://localhost:8000/upload, verbose", "command": "curl", "values": {"URL": "http://localhost:8000/upload", "FORM": "file=@report.xlsx"}, "switches": ["verbose"]}
 {"request": "rpk names of the sasl users", "command": "rpk security user list", "values": {}, "switches": []}
-{"request": "curl the thing", "command": null, "values": {}, "switches": []}
+{"request": "curl the thing", "command": "curl", "values": {"URL": "<url>"}, "switches": []}
 {"request": "airflow tasks test solar_forecast predict 2024-09-09", "command": "airflow tasks test", "values": {"DAG_ID": "solar_forecast", "TASK_ID": "predict", "LOGICAL_DATE_OR_RUN_ID": "2024-09-09"}, "switches": []}
 {"request": "curl http://192.0.2.10/status", "command": "curl", "values": {"URL": "http://192.0.2.10/status"}, "switches": []}
 {"request": "helm rollback sensors 5 on context prod-eu", "command": "helm rollback", "values": {"RELEASE": "sensors", "REVISION": "5", "KUBE_CONTEXT": "prod-eu"}, "switches": []}
@@ -2418,7 +2417,6 @@
 {"request": "is helm release loki deployed or failed", "command": "helm status", "values": {"RELEASE_NAME": "loki"}, "switches": []}
 {"request": "airflow list config options with where they come from, include sources", "command": "airflow config list", "values": {}, "switches": ["include-sources"]}
 {"request": "helm definition of the chart hashicorp/vault at 0.27.0", "command": "helm show chart", "values": {"CHART": "hashicorp/vault", "VERSION": "0.27.0"}, "switches": []}
-{"request": "rpk start a remote bundle with the job id b-12", "command": "rpk debug remote-bundle start", "values": {"JOB_ID": "b-12"}, "switches": []}
 {"request": "airflow list dags from the local files", "command": "airflow dags list", "values": {}, "switches": ["local"]}
 {"request": "helm test my-nginx", "command": "helm test", "values": {"RELEASE": "my-nginx"}, "switches": []}
 {"request": "helm test heron", "command": "helm test", "values": {"RELEASE": "heron"}, "switches": []}
@@ -3020,7 +3018,7 @@
 {"request": "kubectl image of the pod quiet, jsonpath={.spec.containers[0].image}", "command": "kubectl get", "values": {"TYPE": "pod", "NAME": "quiet", "OUTPUT": "jsonpath={.spec.containers[0].image}"}, "switches": []}
 {"request": "describe pod api-0", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "api-0"}, "switches": []}
 {"request": "kubectl describe the node worker-3", "command": "kubectl describe", "values": {"TYPE": "node", "NAME_PREFIX": "worker-3"}, "switches": []}
-{"request": "why is the pod stuck failing? kubectl describe it", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "stuck"}, "switches": []}
+{"request": "why is the pod named stuck failing? kubectl describe it", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "stuck"}, "switches": []}
 {"request": "kubectl describe service gateway in namespace edge", "command": "kubectl describe", "values": {"TYPE": "service", "NAME_PREFIX": "gateway", "NAMESPACE": "edge"}, "switches": []}
 {"request": "kubectl describe all pods labelled tier=backend", "command": "kubectl describe", "values": {"TYPE": "pods", "SELECTOR": "tier=backend"}, "switches": []}
 {"request": "kubectl describe deployment payments", "command": "kubectl describe", "values": {"TYPE": "deployment", "NAME_PREFIX": "payments"}, "switches": []}
@@ -3687,7 +3685,7 @@
 {"request": "dbt build tag:hourly", "command": "dbt build", "values": {"SELECT": "tag:hourly"}, "switches": []}
 {"request": "dbt run all models except the tag slow", "command": "dbt run", "values": {"EXCLUDE": "tag:slow"}, "switches": []}
 {"request": "dbt run tag core and everything downstream", "command": "dbt run", "values": {"SELECT": "tag:core+"}, "switches": []}
-{"request": "dbt list the models with the tag happy", "command": "dbt list", "values": {"SELECT": "tag:happy"}, "switches": []}
+{"request": "dbt list the models with the tag happy", "command": "dbt list", "values": {"SELECT": "tag:happy", "RESOURCE_TYPES": "model"}, "switches": []}
 {"request": "dbt full refresh of orders", "command": "dbt run", "values": {"SELECT": "orders"}, "switches": ["full-refresh"]}
 {"request": "dbt run the model happy with a full refresh", "command": "dbt run", "values": {"SELECT": "happy"}, "switches": ["full-refresh"]}
 {"request": "dbt build everything, full refresh", "command": "dbt build", "values": {}, "switches": ["full-refresh"]}
@@ -3761,7 +3759,7 @@
 {"request": "snow stage list", "command": "snow stage list", "values": {}, "switches": []}
 {"request": "snow which stages are there", "command": "snow stage list", "values": {}, "switches": []}
 {"request": "snow list stages like raw%", "command": "snow stage list", "values": {"LIKE": "raw%"}, "switches": []}
-{"request": "snow stages in database sales", "command": "snow stage list", "values": {"DATABASE": "sales"}, "switches": []}
+{"request": "snow stages in database sales", "command": "snow stage list", "values": {"IN": ["database", "sales"]}, "switches": []}
 {"request": "snow list stages on the connection dev", "command": "snow stage list", "values": {"CONNECTION": "dev"}, "switches": []}
 {"request": "snow stage list json", "command": "snow stage list", "values": {"FORMAT": "JSON"}, "switches": []}
 {"request": "snow list the files in stage @uploads", "command": "snow stage list-files", "values": {"STAGE_NAME": "@uploads"}, "switches": []}
@@ -4186,7 +4184,7 @@
 {"request": "terraform show the output called endpoint", "command": "terraform output", "values": {"NAME": "endpoint"}, "switches": []}
 {"request": "what are the terraform outputs in envs/prod, chdir", "command": "terraform output", "values": {"CHDIR": "envs/prod"}, "switches": []}
 {"request": "terraform output subnet_ids json", "command": "terraform output", "values": {"NAME": "subnet_ids"}, "switches": ["json"]}
-{"request": "terraform output plain", "command": "terraform output", "values": {"NAME": "plain"}, "switches": []}
+{"request": "terraform output named plain", "command": "terraform output", "values": {"NAME": "plain"}, "switches": []}
 {"request": "terraform output from the state file old.tfstate", "command": "terraform output", "values": {"STATE": "old.tfstate"}, "switches": []}
 {"request": "terraform state list", "command": "terraform state list", "values": {}, "switches": []}
 {"request": "which resources are in the terraform state", "command": "terraform state list", "values": {}, "switches": []}
@@ -4283,7 +4281,7 @@
 {"request": "terraform dependency graph as dot", "command": "terraform graph", "values": {}, "switches": []}
 {"request": "terraform graph of the plan tfplan", "command": "terraform graph", "values": {"PLAN": "tfplan"}, "switches": []}
 {"request": "terraform graph type=plan-destroy", "command": "terraform graph", "values": {"TYPE": "plan-destroy"}, "switches": []}
-{"request": "terraform graph and highlight cycles, draw them", "command": "terraform graph", "values": {}, "switches": ["draw-cycles"]}
+{"request": "terraform graph and highlight cycles, draw them", "command": "terraform graph", "values": {"TYPE": "<type>"}, "switches": ["draw-cycles"]}
 {"request": "terraform console", "command": "terraform console", "values": {}, "switches": []}
 {"request": "open a terraform console to try expressions", "command": "terraform console", "values": {}, "switches": []}
 {"request": "terraform console with dev.tfvars", "command": "terraform console", "values": {"VAR_FILE": "dev.tfvars"}, "switches": []}
@@ -4387,7 +4385,7 @@
 {"request": "terraform output lb_dns", "command": "terraform output", "values": {"NAME": "lb_dns"}, "switches": []}
 {"request": "terraform value of the output called happy", "command": "terraform output", "values": {"NAME": "happy"}, "switches": []}
 {"request": "terraform output kubeconfig in raw form", "command": "terraform output", "values": {"NAME": "kubeconfig"}, "switches": ["raw"]}
-{"request": "terraform output summary as json", "command": "terraform output", "values": {"NAME": "summary"}, "switches": ["json"]}
+{"request": "terraform output named summary as json", "command": "terraform output", "values": {"NAME": "summary"}, "switches": ["json"]}
 {"request": "terraform outputs without color", "command": "terraform output", "values": {}, "switches": ["no-color"]}
 {"request": "terraform state list in ../shared, chdir", "command": "terraform state list", "values": {"CHDIR": "../shared"}, "switches": []}
 {"request": "terraform list only aws_iam_role.app from the state", "command": "terraform state list", "values": {"ADDRESS": "aws_iam_role.app"}, "switches": []}
@@ -4452,17 +4450,16 @@
 {"request": "rpk decommission broker 4", "command": "rpk cluster brokers decommission", "values": {"BROKER_ID": "4"}, "switches": []}
 {"request": "rpk look for deprecated properties in redpanda.yaml but don't change the file", "command": null, "values": {}, "switches": []}
 {"request": "rpk strip the deprecated properties out of redpanda.yaml", "command": "rpk cluster config lint", "values": {}, "switches": []}
-{"request": "airflow open the webserver", "command": null, "values": {}, "switches": []}
 {"request": "airflow start the api server on port 8081", "command": "airflow api-server", "values": {"PORT": "8081"}, "switches": []}
 {"request": "airflow open the ui in my browser", "command": null, "values": {}, "switches": []}
 {"request": "airflow bring up the web ui server as a daemon", "command": "airflow api-server", "values": {}, "switches": ["daemon"]}
 {"request": "airflow stop scheduling hourly_sync but keep its history", "command": "airflow dags pause", "values": {"DAG_ID": "hourly_sync"}, "switches": []}
-{"request": "airflow delete hourly_sync and all its records", "command": "airflow dags delete", "values": {"DAG_ID": "hourly_sync"}, "switches": []}
+{"request": "airflow delete the metadata of the dag hourly_sync", "command": "airflow dags delete", "values": {"DAG_ID": "hourly_sync"}, "switches": []}
 {"request": "airflow is a scheduler running? don't start one", "command": "airflow jobs check", "values": {"JOB_TYPE": "SchedulerJob"}, "switches": []}
 {"request": "airflow run a scheduler as a daemon", "command": "airflow scheduler", "values": {}, "switches": ["daemon"]}
 {"request": "airflow run payroll_monthly right now", "command": "airflow dags trigger", "values": {"DAG_ID": "payroll_monthly"}, "switches": []}
 {"request": "airflow what would db clean remove before 2024-01-01, dry run", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": ["dry-run"]}
-{"request": "airflow purge everything in the db from before 2024-01-01", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": []}
+{"request": "airflow clean the metadata db of records before 2024-01-01", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": []}
 {"request": "wipe the dbt target directory", "command": null, "values": {}, "switches": []}
 {"request": "dbt clean, delete all the folders in clean-targets", "command": "dbt clean", "values": {}, "switches": []}
 {"request": "dbt run everything upstream of dim_kitchens", "command": "dbt run", "values": {"EXCLUDE": "dim_kitchens", "SELECT": "+dim_kitchens"}, "switches": []}
@@ -4477,7 +4474,7 @@
 {"request": "helm take kiosk back to revision 4", "command": "helm rollback", "values": {"RELEASE": "kiosk", "REVISION": "4"}, "switches": []}
 {"request": "helm try out upgrading portal from ./portal as a dry run", "command": "helm upgrade", "values": {"RELEASE": "portal", "CHART": "./portal"}, "switches": ["dry-run"]}
 {"request": "helm upgrade portal from ./portal", "command": "helm upgrade", "values": {"RELEASE": "portal", "CHART": "./portal"}, "switches": []}
-{"request": "helm what would uninstalling ledger remove? dry run", "command": "helm uninstall", "values": {"RELEASE_NAME": "ledger"}, "switches": ["dry-run"]}
+{"request": "helm simulate uninstalling ledger, dry run", "command": "helm uninstall", "values": {"RELEASE_NAME": "ledger"}, "switches": ["dry-run"]}
 {"request": "helm uninstall ledger", "command": "helm uninstall", "values": {"RELEASE_NAME": "ledger"}, "switches": []}
 {"request": "helm which default values does bitnami/redis have", "command": "helm show values", "values": {"CHART": "bitnami/redis"}, "switches": []}
 {"request": "helm install bitnami/redis as session-cache", "command": "helm install", "values": {"NAME": "session-cache", "CHART": "bitnami/redis"}, "switches": []}

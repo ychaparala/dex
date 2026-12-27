@@ -98,6 +98,10 @@ def test_values_come_from_the_request() -> None:
     assert pilot.unsaid("1", "first 10") == ["1"]
     assert pilot.unsaid("orders", "read payments") == ["orders"]
     assert pilot.unsaid("HEAD", "undo the last commit") == []
+    assert pilot.unsaid("^Oslo$", "city is Oslo") == pilot.unsaid(":", "log in") == []
+    assert pilot.unsaid("-1", "logs since 10m") == []
+    assert pilot.unsaid("-1", "logs of api") == ["-1"]
+    assert pilot.unsaid("a.csv <join-condition>", "join a.csv") == []
     assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
     assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
 

@@ -82,7 +82,7 @@
 {"request": "kcat produce to topic light", "command": "kcat", "values": {"TOPIC": "light", "BROKERS": "<brokers>"}, "switches": ["P"]}
 {"request": "kcat produce to k1:9092", "command": "kcat", "values": {"TOPIC": "<topic>", "BROKERS": "k1:9092"}, "switches": ["P"]}
 {"request": "kcat send report.pdf to docs", "command": "kcat", "values": {"FILE_OR_TOPIC": "report.pdf", "TOPIC": "docs", "BROKERS": "<brokers>"}, "switches": ["P"]}
-{"request": "kcat produce to orders over ssl with prod.conf as config file", "command": "kcat", "values": {"TOPIC": "orders", "CONFIG_FILE": "prod.conf"}, "switches": ["P"]}
+{"request": "kcat produce to orders with prod.conf as config file", "command": "kcat", "values": {"TOPIC": "orders", "CONFIG_FILE": "prod.conf"}, "switches": ["P"]}
 {"request": "kcat produce to big on k1:9092, message.max.bytes=2000000", "command": "kcat", "values": {"TOPIC": "big", "BROKERS": "k1:9092", "PROP_VAL": "message.max.bytes=2000000"}, "switches": ["P"]}
 {"request": "kcat push replay.ndjson one line per message into orders-replay at localhost:9092 with lz4", "command": "kcat", "values": {"FILE_OR_TOPIC": "replay.ndjson", "TOPIC": "orders-replay", "BROKERS": "localhost:9092", "SNAPPY_GZIP_LZ4": "lz4"}, "switches": ["l", "P"]}
 {"request": "kcat pubilsh lines from names.txt to people on k1:9092 with key names", "command": "kcat", "values": {"FILE_OR_TOPIC": "names.txt", "TOPIC": "people", "BROKERS": "k1:9092", "K": "names"}, "switches": ["l", "P"]}
