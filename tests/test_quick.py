@@ -55,6 +55,10 @@ def test_score(
     info = {"params": flags, "help": "Run models"}
     tables["dbt"]["parser"] = {"dbt run": info, "dbt alias": dict(info, hidden=True)}
     assert quick.classify(row, "dbt alias", tables) == quick.EXACT
+    tables["dbt"]["commands"] = {"dbt": {"flags": [flags[1]]}}
+    info["params"] = [{"names": ["--select", "-s"], "switch": False}]
+    assert quick.classify(refresh, "dbt run -f", tables) == quick.EXACT
+    assert quick.classify(row, "dbt run -s orders", tables) == quick.EXTRA
     before, after = tmp_path / "old", tmp_path / "new"
     before.write_text(json.dumps(row) + "\nnull\n")
     after.write_text('null\n"dbt run"\n')

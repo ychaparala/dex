@@ -88,7 +88,12 @@ def compare(expected: Row, line: str, table: Row) -> str:
     """Match one accepted command using its own flags and collected parser aliases."""
     cmd = expected["command"]
     want = build_line(table, cmd, expected["values"], expected["switches"])
-    flags = {n: f for f in table["commands"][cmd]["flags"] for n in f["names"]}
+    commands = table["commands"]
+    root = commands.get(cmd.split()[0], {}).get("flags", [])
+    local = commands.get(cmd, {}).get("flags")
+    if local is None:
+        local = [dict(p, value=not p["switch"]) for p in table["parser"][cmd]["params"]]
+    flags = {n: f for f in (*root, *local) for n in f["names"]}
     args, got = parts(line, flags)
     target, needed = parts(want.text, flags)
     end = len(cmd.split())
