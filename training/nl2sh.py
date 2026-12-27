@@ -810,6 +810,19 @@ def value_type(shown: str) -> str | None:
     return next((k for k, names in TYPES.items() if re.fullmatch(f"(?i:{names})", word)), None)
 
 
+def read_value(shown: str) -> dict[str, Any]:
+    """What the syntax of a flag's value says: its type, choices, and whether it repeats."""
+    word = re.sub(r"\[=.*", "", shown)
+    items = re.split(r"\s*[|,]\s*", word.strip("[](){}"))
+    listed = word[:1] in {*"[({"} or ", " in word
+    fit = listed and (len(items) > 1 or word[0] == "{") and not word.isupper()
+    fit = fit and all(re.fullmatch(r"[\w.:+-]+", item) for item in items)
+    # pflag has another name for the types that take several
+    several = LIST.fullmatch(word) or "..." in word
+    repeats = True if several else False if re.fullmatch(SCALAR, word) else None
+    return {"type": value_type(shown), "choices": items if fit else [], "repeats": repeats}
+
+
 class Validators:
     """Offline checks against the real CLI parsers. Nothing here sends a request to a real service: aws gets fake
     credentials and a closed localhost endpoint; dbt/snow/airflow are parsed in-process without running a command;
@@ -999,12 +1012,15 @@ class Validators:
                 paths = paths + level
             shared = flags(paths[0])
             tree = dict(zip(paths, pool.map(flags, paths)))
+            # not cobra_parse: it would try again without the last word, which is the command here
+            whys = pool.map(lambda path: self.cobra_complete(exe, [*path.split()[1:], MADE_UP, "--"])[1], paths)
+            strict = {path for path, why in zip(paths, whys) if why.endswith(MADE_UP)}
         unknown = {**dict.fromkeys(("choices", "repeats", "default")), "help": "", "hidden": False}
         return {path: {"help": "", "hidden": False, "group": any(p.startswith(f"{path} ") for p in paths),
-                       "loose": status != "ok", "flags_only": True,
+                       "loose": path not in strict, "flags_only": True,
                        "passes": not self.cobra_complete(exe, [*path.split()[1:], "x", MADE_UP, "--"])[1],
                        "params": [{"names": [name], "dest": name, **unknown, **fact} for name, fact in tree[path].items()]}
-                for path, (status, _) in zip(paths, self.cobra_parse(exe, [p.split() for p in paths]))}
+                for path in paths}
 
     def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:

@@ -42,11 +42,14 @@ They count only in argparse's usage line, which lists every flag.
   gives one of them another meaning has its own record. `early` ones go before the command word
   (`docker --context x ps`), and a group's own flags after the group: `early: 2` in `docker compose --file x up`.
 - `flags_first` marks a command whose usage line shows its flags before its arguments. They are written there, because
-  `docker run nginx -d` would hand `-d` to the container. What another program gets goes last, after `--`.
+  `docker run nginx -d` would hand `-d` to the container. So are those of a CLI read from its help whose flags all have one
+  dash (terraform): Go's own flag parser stops at the first argument. What another program gets goes last, after `--`.
 - `same_as` marks an alias with a page of its own and names the command it stands for (`docker build`).
 - A value's name is in capitals and says what it is: a flag's long name (`NUM`, not `INT`), or the word in the usage
   line. `TOPICS` becomes `TOPIC` if another command calls it that. A name the shell uses, or that is taken, gets
   `_VALUE`. A switch is in lower case. A flag that works with and without a value gives one of each.
+- A switch that a usage line shows without brackets is `needed`, and `build_line` always writes it
+  (`terraform providers schema -json`).
 - `apart` lists what doesn't go together: `x` and `no-x`, and what the usage line or a flag's help says.
 - A command with subcommands has an entry only when it has a flag of its own.
 
@@ -57,7 +60,9 @@ They count only in argparse's usage line, which lists every flag.
    returns. A Cobra CLI gives commands, flags, their types and which are needed, through its hidden completion command.
    It says nothing about positionals.
 2. **The help**, for everything else: the usage line, the flag's value syntax, then explicit words such as
-   "(repeatable)" or "[required]".
+   "(repeatable)" or "[required]". Without a parser, a flag that a page only names, in its usage line or in a sentence
+   such as "-state and -backup are legacy options", has the facts of a page that lists it, and a `-plugin-dir` that shows
+   no value takes one.
 3. **The corrections**, which win.
 
 Where the parser and the help disagree, the parser counts, and `check` prints what the help reader got wrong.
@@ -133,8 +138,11 @@ or `false` in the corrections settles one. A destructive command covers its part
   together. "Made-up value refused" is printed when its message names the value the check invented; any other refusal
   or timeout fails the check.
 - What dex.safety flags is marked.
-- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check says
-  that there is no independent source.
+- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check never
+  says "ok", but that only the CLI's own help was checked.
+- Without a parser, a flag that a page lists, or names in its usage line or in a line `read` couldn't parse, has to be in
+  the table, and every usage line has to be read in full. This finds what the reader lost. It can't find what the help
+  words badly (a switch that takes a value), or options it only refers to ("all options of plan"): read those yourself.
 
 For a Cobra CLI, every probe is `<cli> __completeNoDesc <line> --not-a-flag --`. Cobra parses the flags and complains
 about the made-up one, and never runs the command. The same line without `__completeNoDesc` is **not** safe: a flag can

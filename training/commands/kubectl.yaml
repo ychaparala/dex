@@ -7,7 +7,9 @@ commands:
   kubectl attach: {options: {CONTAINER: {needed: false}}}
   kubectl create job: {apart: [[IMAGE, FROM]]}
   kubectl delete: {options: {NAME: {repeats: true}}}
-  kubectl get: {options: {NAME: {repeats: true}}}
+  kubectl get:
+    apart: [[TYPE, FILENAME, KUSTOMIZE]] # a file says which, and the usage line doesn't show it
+    options: {NAME: {repeats: true}}
   kubectl label: {options: {TYPE: {needed: true}, NAME: {repeats: true}}}
   kubectl logs: {apart: [[POD, SELECTOR]]}
   kubectl port-forward:
