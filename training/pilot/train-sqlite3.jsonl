@@ -148,3 +148,48 @@
 {"request": "sqlite3 open forum.db with csv output and semicolon ; separator", "command": "sqlite3", "values": {"FILENAME": "forum.db", "SEPARATOR": ";"}, "switches": ["csv"]}
 {"request": "sqlite3 open the db file \"my notes.db\"", "command": "sqlite3", "values": {"FILENAME": "my notes.db"}, "switches": []}
 {"request": "sqlite3 tables in calm.db matching t_%", "command": "sqlite3", "values": {"FILENAME": "calm.db", "SQL": ".tables t_%"}, "switches": []}
+{"request": "what tables are in app.db? it's a sqlite file", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".tables"}, "switches": []}
+{"request": "show me 10 rows of songs from music.db with sqlite", "command": "sqlite3", "values": {"FILENAME": "music.db", "SQL": "select * from songs limit 10"}, "switches": []}
+{"request": "how many notes are in notes.db, table notes, sqlite", "command": "sqlite3", "values": {"FILENAME": "notes.db", "SQL": "select count(*) from notes"}, "switches": []}
+{"request": "I'd like to look into the sqlite file prod.db without any risk of changing it", "command": "sqlite3", "values": {"FILENAME": "prod.db"}, "switches": ["readonly"]}
+{"request": "open bank.db in sqlite so that nothing can be written to it", "command": "sqlite3", "values": {"FILENAME": "bank.db"}, "switches": ["readonly"]}
+{"request": "count the rows of logs in live.db, sqlite, but make sure you can't modify the file", "command": "sqlite3", "values": {"FILENAME": "live.db", "SQL": "select count(*) from logs"}, "switches": ["readonly"]}
+{"request": "users from app.db with commas between the values and the column names on top, sqlite", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "select * from users"}, "switches": ["csv", "header"]}
+{"request": "give me the sqlite table orders in shop.db in a form that excel can open, commas as separators", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select * from orders"}, "switches": ["csv"]}
+{"request": "dump the rows of items (sqlite, stock.db) as comma separated text", "command": "sqlite3", "values": {"FILENAME": "stock.db", "SQL": "select * from items"}, "switches": ["csv"]}
+{"request": "i want the sqlite table posts of blog.db in a format javascript can parse, a list of objects", "command": "sqlite3", "values": {"FILENAME": "blog.db", "SQL": "select * from posts"}, "switches": ["json"]}
+{"request": "sqlite: show tasks from todo.db and put the field names above the columns", "command": "sqlite3", "values": {"FILENAME": "todo.db", "SQL": "select * from tasks"}, "switches": ["header"]}
+{"request": "the output of select * from books in lib.db has no titles, sqlite, i want to see what each column is called", "command": "sqlite3", "values": {"FILENAME": "lib.db", "SQL": "select * from books"}, "switches": ["header"]}
+{"request": "which columns does the table trips have in cars.db (sqlite)", "command": "sqlite3", "values": {"FILENAME": "cars.db", "SQL": ".schema trips"}, "switches": []}
+{"request": "print the table scores from game.db so i can paste it into a github readme, sqlite", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "select * from scores"}, "switches": ["markdown"]}
+{"request": "rows of players in game.db lined up under each other in neat columns, sqlite", "command": "sqlite3", "values": {"FILENAME": "game.db", "SQL": "select * from players"}, "switches": ["column"]}
+{"request": "how many different values does city have in the table shops, geo.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": "select count(distinct city) from shops"}, "switches": []}
+{"request": "the table people in crm.db has 40 columns, let sqlite stack the values vertically", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select * from people"}, "switches": ["line"]}
+{"request": "record 12 of patients in clinic.db, column id, sqlite, with the fields going downwards", "command": "sqlite3", "values": {"FILENAME": "clinic.db", "SQL": "select * from patients where id = 12"}, "switches": ["line"]}
+{"request": "run setup.sql on new.db with sqlite and stop as soon as something goes wrong", "command": "sqlite3", "values": {"FILENAME": "new.db", "SQL": ".read setup.sql"}, "switches": ["bail"]}
+{"request": "don't carry on after the first error when you run load.sql against etl.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "etl.db", "SQL": ".read load.sql"}, "switches": ["bail"]}
+{"request": "sqlite should print each statement of fix.sql before running it on app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read fix.sql"}, "switches": ["echo"]}
+{"request": "make a safe copy of the sqlite db shop.db called shop-old.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".backup shop-old.db"}, "switches": []}
+{"request": "write (none) where a value is missing, table contacts, sqlite file crm.db", "command": "sqlite3", "values": {"FILENAME": "crm.db", "SQL": "select * from contacts", "NULLVALUE": "(none)"}, "switches": []}
+{"request": "sqlite leaves empty spots for nulls. show me readings of lab.db with the word missing there", "command": "sqlite3", "values": {"FILENAME": "lab.db", "SQL": "select * from readings", "NULLVALUE": "missing"}, "switches": []}
+{"request": "put ; between the fields of the sqlite table prices in shop.db", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": "select * from prices", "SEPARATOR": ";"}, "switches": []}
+{"request": "devices from iot.db with a tab between the fields, sqlite", "command": "sqlite3", "values": {"FILENAME": "iot.db", "SQL": "select * from devices"}, "switches": ["tabs"]}
+{"request": "i need the sqlite table menu of cafe.db for a web page", "command": "sqlite3", "values": {"FILENAME": "cafe.db", "SQL": "select * from menu"}, "switches": ["html"]}
+{"request": "is the sqlite file old.db damaged? pragma integrity_check", "command": "sqlite3", "values": {"FILENAME": "old.db", "SQL": "pragma integrity_check"}, "switches": []}
+{"request": "How is everything in inventory.db defined? sqlite, I want all create statements.", "command": "sqlite3", "values": {"FILENAME": "inventory.db", "SQL": ".schema"}, "switches": []}
+{"request": "the whole sqlite db diary.db as sql text", "command": "sqlite3", "values": {"FILENAME": "diary.db", "SQL": ".dump"}, "switches": []}
+{"request": "just open test.db in sqlite", "command": "sqlite3", "values": {"FILENAME": "test.db"}, "switches": []}
+{"request": "import cities.csv as the table cities into geo.db with sqlite", "command": "sqlite3", "values": {"FILENAME": "geo.db", "SQL": ".import --csv cities.csv cities"}, "switches": []}
+{"request": "which users have active = 1? table users in site.db, sqlite", "command": "sqlite3", "values": {"FILENAME": "site.db", "SQL": "select * from users where active = 1"}, "switches": []}
+{"request": "the 5 most expensive items by price from stock.db, table items, using sqlite", "command": "sqlite3", "values": {"FILENAME": "stock.db", "SQL": "select * from items order by price desc limit 5"}, "switches": []}
+{"request": "delete from visits where year = 2019, sqlite file web.db", "command": "sqlite3", "values": {"FILENAME": "web.db", "SQL": "delete from visits where year = 2019"}, "switches": []}
+{"request": "what are the indexes in shop.db? sqlite", "command": "sqlite3", "values": {"FILENAME": "shop.db", "SQL": ".indexes"}, "switches": []}
+{"request": "in the sqlite db fleet.db, which different values of brand does cars have", "command": "sqlite3", "values": {"FILENAME": "fleet.db", "SQL": "select distinct brand from cars"}, "switches": []}
+{"request": "someone sent me weird.db. open it in sqlite but don't let scripts touch other files or run programs", "command": "sqlite3", "values": {"FILENAME": "weird.db"}, "switches": ["safe"]}
+{"request": "vacuum archive.db, the sqlite file got big", "command": "sqlite3", "values": {"FILENAME": "archive.db", "SQL": "vacuum"}, "switches": []}
+{"request": "read jobs from queue.db, sqlite, and don't show the field names even if my settings say so", "command": "sqlite3", "values": {"FILENAME": "queue.db", "SQL": "select * from jobs"}, "switches": ["noheader"]}
+{"request": "sqlite: birds.db, 7 rows of sightings, each value below the previous one", "command": "sqlite3", "values": {"FILENAME": "birds.db", "SQL": "select * from sightings limit 7"}, "switches": ["line"]}
+{"request": "sqlite3 wine.db, i only want to look, no writing", "command": "sqlite3", "values": {"FILENAME": "wine.db"}, "switches": ["readonly"]}
+{"request": "sqlite3 give me bottles from wine.db for a spreadsheet, comma separated, first line the field names", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from bottles"}, "switches": ["csv", "header"]}
+{"request": "sqlite3: run tidy.sql on wine.db, quit at the first failure", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": ".read tidy.sql"}, "switches": ["bail"]}
+{"request": "sqlite3 grapes from wine.db as an array of objects that my node script can load", "command": "sqlite3", "values": {"FILENAME": "wine.db", "SQL": "select * from grapes"}, "switches": ["json"]}

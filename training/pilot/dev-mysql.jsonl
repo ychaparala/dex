@@ -18,3 +18,8 @@
 {"request": "mysql most popular cake at bakery", "command": "mysql", "values": {"DATABASE": "bakery", "EXECUTE": "<execute>"}, "switches": []}
 {"request": "mysqldump bakery each hour", "command": null, "values": {}, "switches": []}
 {"request": "mysqldump bakery and mail it", "command": null, "values": {}, "switches": []}
+{"request": "the table recipes in the mysql db kitchen, 3 rows, each field on its own line", "command": "mysql", "values": {"DATABASE": "kitchen", "EXECUTE": "select * from recipes limit 3"}, "switches": ["vertical"]}
+{"request": "mysql db kitchen: every title from recipes, bare, nothing printed above them", "command": "mysql", "values": {"DATABASE": "kitchen", "EXECUTE": "select title from recipes"}, "switches": ["skip-column-names"]}
+{"request": "one broken table shouldn't end the backup of the mysql db kitchen", "command": "mysqldump", "values": {"DATABASE": "kitchen"}, "switches": ["force"]}
+{"request": "mysql db kitchen, i want the tables but nothing that's in them, to kitchen.sql", "command": "mysqldump", "values": {"DATABASE": "kitchen", "RESULT_FILE": "kitchen.sql"}, "switches": ["no-data"]}
+{"request": "back up the mysql db kitchen including its procedures", "command": "mysqldump", "values": {"DATABASE": "kitchen"}, "switches": ["routines"]}

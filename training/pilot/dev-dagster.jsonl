@@ -23,3 +23,8 @@
 {"request": "dagster scaffold project cakeshop", "command": "dagster project scaffold", "values": {"NAME": "cakeshop"}, "switches": []}
 {"request": "dagster pause run ab12cd", "command": null, "values": {}, "switches": []}
 {"request": "dagster chart the cake sales", "command": null, "values": {}, "switches": []}
+{"request": "try zoo.py in dagster on my machine", "command": "dagster dev", "values": {"PYTHON_FILE": "zoo.py"}, "switches": []}
+{"request": "build the asset animals from zoo.py with dagster", "command": "dagster asset materialize", "values": {"SELECT": "animals", "PYTHON_FILE": "zoo.py"}, "switches": []}
+{"request": "drop the dagster run zz01 without checking with me", "command": "dagster run delete", "values": {"RUN_ID": "zz01"}, "switches": ["force"]}
+{"request": "which sensors are on, dagster, module zoo", "command": "dagster sensor list", "values": {"MODULE_NAME": "zoo"}, "switches": ["running"]}
+{"request": "switch the dagster schedule feeding on", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "feeding"}, "switches": []}

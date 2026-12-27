@@ -237,3 +237,47 @@
 {"request": "dagster why", "command": null, "values": {}, "switches": []}
 {"request": "dagster clean up", "command": null, "values": {}, "switches": []}
 {"request": "materialize it again", "command": null, "values": {}, "switches": []}
+{"request": "start the local dagster ui for the module etl on port 3005", "command": "dagster dev", "values": {"PORT": "3005", "MODULE_NAME": "etl"}, "switches": []}
+{"request": "I want to try out defs.py in dagster on my laptop", "command": "dagster dev", "values": {"PYTHON_FILE": "defs.py"}, "switches": []}
+{"request": "compute the asset daily_sales now, module shop, dagster", "command": "dagster asset materialize", "values": {"SELECT": "daily_sales", "MODULE_NAME": "shop"}, "switches": []}
+{"request": "rebuild the asset orders for 2024-05-01 only, defs.py, with dagster", "command": "dagster asset materialize", "values": {"SELECT": "orders", "PARTITION": "2024-05-01", "PYTHON_FILE": "defs.py"}, "switches": []}
+{"request": "refresh the asset prices in module shop, dagster", "command": "dagster asset materialize", "values": {"SELECT": "prices", "MODULE_NAME": "shop"}, "switches": []}
+{"request": "forget everything dagster recorded about the asset old_sales, and don't ask if i'm sure", "command": "dagster asset wipe", "values": {"KEY": "old_sales"}, "switches": ["noprompt"]}
+{"request": "remove what dagster knows about the asset tmp_users", "command": "dagster asset wipe", "values": {"KEY": "tmp_users"}, "switches": []}
+{"request": "what assets do we define in defs.py? dagster", "command": "dagster asset list", "values": {"PYTHON_FILE": "defs.py"}, "switches": []}
+{"request": "hand the job sync over to the dagster run launcher", "command": "dagster job launch", "values": {"JOB": "sync"}, "switches": []}
+{"request": "catch up the dagster job daily_etl from 2024-03-01 to 2024-03-31 without stopping to ask me", "command": "dagster job backfill", "values": {"FROM": "2024-03-01", "TO": "2024-03-31", "JOB": "daily_etl"}, "switches": ["noprompt"]}
+{"request": "fill in 2024-06-01 and 2024-06-02 for the dagster job load, partitions 2024-06-01,2024-06-02", "command": "dagster job backfill", "values": {"PARTITIONS": "2024-06-01,2024-06-02", "JOB": "load"}, "switches": []}
+{"request": "which jobs does the module etl contain, dagster", "command": "dagster job list", "values": {"MODULE_NAME": "etl"}, "switches": []}
+{"request": "which settings do i have to fill in for the dagster job train in ml.py? leave out the optional ones", "command": "dagster job scaffold_config", "values": {"JOB": "train", "PYTHON_FILE": "ml.py"}, "switches": ["print-only-required"]}
+{"request": "what were the last 15 dagster runs", "command": "dagster run list", "values": {"LIMIT": "15"}, "switches": []}
+{"request": "throw away the dagster run 3fa85f64, i'm sure, no need to check with me", "command": "dagster run delete", "values": {"RUN_ID": "3fa85f64"}, "switches": ["force"]}
+{"request": "get rid of the dagster run 9c1b77aa", "command": "dagster run delete", "values": {"RUN_ID": "9c1b77aa"}, "switches": []}
+{"request": "clear the entire run history and event log of dagster, and skip the are-you-sure question", "command": "dagster run wipe", "values": {}, "switches": ["force"]}
+{"request": "which dagster schedules are switched on?", "command": "dagster schedule list", "values": {}, "switches": ["running"]}
+{"request": "Show me the dagster schedules that are currently off.", "command": "dagster schedule list", "values": {}, "switches": ["stopped"]}
+{"request": "what are the dagster schedules called? no other details", "command": "dagster schedule list", "values": {}, "switches": ["name"]}
+{"request": "switch on every schedule we have in dagster", "command": "dagster schedule start", "values": {}, "switches": ["start-all"]}
+{"request": "turn on the dagster schedule hourly_sync", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "hourly_sync"}, "switches": []}
+{"request": "switch the dagster schedule weekly_mail off", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "weekly_mail"}, "switches": []}
+{"request": "after the deploy: stop and start again all dagster schedules that were on", "command": "dagster schedule restart", "values": {}, "switches": ["restart-all-running"]}
+{"request": "why didn't the dagster schedule nightly fire, what do its logs say?", "command": "dagster schedule logs", "values": {"SCHEDULE_NAME": "nightly"}, "switches": []}
+{"request": "which dagster sensors are active right now", "command": "dagster sensor list", "values": {}, "switches": ["running"]}
+{"request": "sensors in dagster that are off?", "command": "dagster sensor list", "values": {}, "switches": ["stopped"]}
+{"request": "just the names of our dagster sensors", "command": "dagster sensor list", "values": {}, "switches": ["name"]}
+{"request": "turn on all of the sensors in dagster", "command": "dagster sensor start", "values": {}, "switches": ["start-all"]}
+{"request": "what would the dagster sensor new_files do? only try it, launch nothing", "command": "dagster sensor preview", "values": {"SENSOR_NAME": "new_files"}, "switches": []}
+{"request": "the dagster sensor s3_sensor should start over, throw away its cursor", "command": "dagster sensor cursor", "values": {"SENSOR_NAME": "s3_sensor"}, "switches": ["delete"]}
+{"request": "move the cursor of the dagster sensor inbox to 1700", "command": "dagster sensor cursor", "values": {"SENSOR_NAME": "inbox", "SET": "1700"}, "switches": []}
+{"request": "does defs.py load without errors in dagster?", "command": "dagster definitions validate", "values": {"PYTHON_FILE": "defs.py"}, "switches": []}
+{"request": "module etl won't load in dagster. validate it and give me the complete stack traces", "command": "dagster definitions validate", "values": {"MODULE_NAME": "etl"}, "switches": ["verbose"]}
+{"request": "what concurrency limits are set in dagster, for each and every key", "command": "dagster instance concurrency get", "values": {}, "switches": ["all"]}
+{"request": "no more than 4 ops at once on the dagster concurrency key database", "command": "dagster instance concurrency set", "values": {"KEY": "database", "LIMIT": "4"}, "switches": []}
+{"request": "i upgraded dagster, bring its database schema up to date", "command": "dagster instance migrate", "values": {}, "switches": []}
+{"request": "new dagster project called analytics, create-dagster, and don't run uv afterwards, i'll do that myself", "command": "create-dagster project", "values": {"PATH_VALUE": "analytics"}, "switches": ["no-uv-sync"]}
+{"request": "print the dagster job train from ml.py", "command": "dagster job print", "values": {"JOB": "train", "PYTHON_FILE": "ml.py"}, "switches": []}
+{"request": "make a dagster project named requests, i know that package exists on pypi", "command": "dagster project scaffold", "values": {"NAME": "requests"}, "switches": ["ignore-package-conflict"]}
+{"request": "export everything needed to debug the dagster run 77de01 into 77de01.gz", "command": "dagster debug export", "values": {"RUN_ID": "77de01", "OUTPUT_FILE": "77de01.gz"}, "switches": []}
+{"request": "the partition status of the asset events looks wrong, empty that cache in dagster without a question", "command": "dagster asset wipe-partitions-status-cache", "values": {"KEY": "events"}, "switches": ["noprompt"]}
+{"request": "dagster: what will fire by itself? list the schedules that are on", "command": "dagster schedule list", "values": {}, "switches": ["running"]}
+{"request": "dagster, erase asset stale_a and stale_b, i don't want to confirm", "command": "dagster asset wipe", "values": {"KEY": ["stale_a", "stale_b"]}, "switches": ["noprompt"]}

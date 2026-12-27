@@ -15,3 +15,8 @@
 {"request": "psql run undo.sql on bakery in a single transaction", "command": "psql", "values": {"DBNAME": "bakery", "FILE": "undo.sql"}, "switches": ["single-transaction"]}
 {"request": "psql best selling cake in bakery", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "<command>"}, "switches": []}
 {"request": "psql bakery and mysql bakery, sync them", "command": null, "values": {}, "switches": []}
+{"request": "how many rows does flights have, postgres db travel", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select count(*) from flights"}, "switches": []}
+{"request": "the flights table from the postgres db travel with commas between values, for a spreadsheet", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from flights"}, "switches": ["csv"]}
+{"request": "postgres db travel: seats without any heading or footer", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from seats"}, "switches": ["tuples-only"]}
+{"request": "run patch.sql on travel in postgres, either the whole thing or not at all", "command": "psql", "values": {"DBNAME": "travel", "FILE": "patch.sql"}, "switches": ["single-transaction"]}
+{"request": "gates is too wide, put its fields one below the other, postgres db travel", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from gates"}, "switches": ["expanded"]}

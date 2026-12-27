@@ -23,3 +23,8 @@
 {"request": "meltano search the hub for spotify", "command": "meltano hub list", "values": {"PATTERN": "spotify"}, "switches": []}
 {"request": "meltano show plugins, plugin list", "command": "meltano plugin list", "values": {}, "switches": []}
 {"request": "meltano make a dashboard of my songs", "command": null, "values": {}, "switches": []}
+{"request": "show what tap-zoo target-csv would do in meltano, but do nothing", "command": "meltano run", "values": {"BLOCKS": ["tap-zoo", "target-csv"]}, "switches": ["dry-run"]}
+{"request": "reload everything from tap-zoo into target-csv, ignoring earlier runs", "command": "meltano run", "values": {"BLOCKS": ["tap-zoo", "target-csv"]}, "switches": ["full-refresh"]}
+{"request": "reinstall tap-zoo in meltano, completely, not just an update", "command": "meltano install", "values": {"PLUGIN": "tap-zoo"}, "switches": ["clean"]}
+{"request": "add target-zoo to meltano without setting it up", "command": "meltano add", "values": {"PLUGIN": "target-zoo"}, "switches": ["no-install"]}
+{"request": "meltano, delete the state id zoo-dev and don't make me confirm", "command": "meltano state clear", "values": {"STATE_ID": "zoo-dev"}, "switches": ["force"]}

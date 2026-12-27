@@ -167,3 +167,49 @@
 {"request": "psql make it faster", "command": null, "values": {}, "switches": []}
 {"request": "show me the tables in the shop database", "command": null, "values": {}, "switches": []}
 {"request": "count the rows in orders", "command": null, "values": {}, "switches": []}
+{"request": "in the orders db on postgres, show me 20 rows of payments", "command": "psql", "values": {"DBNAME": "orders", "COMMAND": "select * from payments limit 20"}, "switches": []}
+{"request": "How many customers do we have? It's the postgres database shop, table customers.", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select count(*) from customers"}, "switches": []}
+{"request": "what columns does invoices have in the billing db (postgres)", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "\\d invoices"}, "switches": []}
+{"request": "which databases exist on this postgres server?", "command": "psql", "values": {}, "switches": ["list"]}
+{"request": "show me everything i could connect to on the postgres box pg1", "command": "psql", "values": {"HOST_VALUE": "pg1"}, "switches": ["list"]}
+{"request": "i need the invoices table from the postgres db billing as comma separated values", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select * from invoices"}, "switches": ["csv"]}
+{"request": "Can you get stock out of our postgres db depot in a form excel opens, with commas between the fields?", "command": "psql", "values": {"DBNAME": "depot", "COMMAND": "select * from stock"}, "switches": ["csv"]}
+{"request": "export the members table of the postgres db club, comma separated, into members.txt", "command": "psql", "values": {"DBNAME": "club", "COMMAND": "select * from members", "OUTPUT": "members.txt"}, "switches": ["csv"]}
+{"request": "just the data in users please, no header and no row count at the end, postgres db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from users"}, "switches": ["tuples-only"]}
+{"request": "how many rows are in sessions? postgres db web, print the number alone without the column title or the footer", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "select count(*) from sessions"}, "switches": ["tuples-only"]}
+{"request": "for a shell script i need the email of all users in the postgres db app, bare values, no title, no padding", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select email from users"}, "switches": ["no-align", "tuples-only"]}
+{"request": "the rows of devices don't fit my screen, can postgres show each column on its own line? db iot", "command": "psql", "values": {"DBNAME": "iot", "COMMAND": "select * from devices"}, "switches": ["expanded"]}
+{"request": "show order 551 from the table orders, one field per line, column is id, postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders where id = 551"}, "switches": ["expanded"]}
+{"request": "Postgres db hr: employees is really wide, stack the fields under each other. 5 rows are enough", "command": "psql", "values": {"DBNAME": "hr", "COMMAND": "select * from employees limit 5"}, "switches": ["expanded"]}
+{"request": "run migrate.sql on the postgres db app, all of it or nothing", "command": "psql", "values": {"DBNAME": "app", "FILE": "migrate.sql"}, "switches": ["single-transaction"]}
+{"request": "if anything in fix.sql fails i want none of it to stay, postgres db crm", "command": "psql", "values": {"DBNAME": "crm", "FILE": "fix.sql"}, "switches": ["single-transaction"]}
+{"request": "apply changes.sql to our postgres database ledger so that it can't end up half done", "command": "psql", "values": {"DBNAME": "ledger", "FILE": "changes.sql"}, "switches": ["single-transaction"]}
+{"request": "load seed.sql into the postgres db demo without the chatter, i only want to see query results", "command": "psql", "values": {"DBNAME": "demo", "FILE": "seed.sql"}, "switches": ["quiet"]}
+{"request": "don't read my startup file this time, just open the postgres db shop", "command": "psql", "values": {"DBNAME": "shop"}, "switches": ["no-psqlrc"]}
+{"request": "i want to say yes to each statement of cleanup.sql before it is run, postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "FILE": "cleanup.sql"}, "switches": ["single-step"]}
+{"request": "list the tables of shop on postgres and also show me the query it uses behind the scenes for that", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\dt"}, "switches": ["echo-hidden"]}
+{"request": "connect to postgres on db1 as anna, database sales", "command": "psql", "values": {"DBNAME": "sales", "HOST_VALUE": "db1", "USERNAME_VALUE": "anna"}, "switches": []}
+{"request": "which tables are there in the postgres db library", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "\\dt"}, "switches": []}
+{"request": "What views do we have in the bi database? postgres", "command": "psql", "values": {"DBNAME": "bi", "COMMAND": "\\dv"}, "switches": []}
+{"request": "who has an account on this postgres server, all roles", "command": "psql", "values": {"COMMAND": "\\du"}, "switches": []}
+{"request": "schemas in the postgres db wh?", "command": "psql", "values": {"DBNAME": "wh", "COMMAND": "\\dn"}, "switches": []}
+{"request": "print the table prices of the postgres db shop so i can paste it into a web page", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from prices"}, "switches": ["html"]}
+{"request": "keep a record of this whole postgres session in session.txt, i'll be working in the db shop", "command": "psql", "values": {"DBNAME": "shop", "LOG_FILE": "session.txt"}, "switches": []}
+{"request": "everything in stock where qty = 0, written to out.txt, from the postgres db depot", "command": "psql", "values": {"DBNAME": "depot", "COMMAND": "select * from stock where qty = 0", "OUTPUT": "out.txt"}, "switches": []}
+{"request": "open a postgres prompt on the db dev", "command": "psql", "values": {"DBNAME": "dev"}, "switches": []}
+{"request": "there's a second postgres on port 5433, run select now() in its db test", "command": "psql", "values": {"DBNAME": "test", "COMMAND": "select now()", "PORT": "5433"}, "switches": []}
+{"request": "when a statement in load.sql breaks, tell me which one it was. postgres db etl", "command": "psql", "values": {"DBNAME": "etl", "FILE": "load.sql"}, "switches": ["echo-errors"]}
+{"request": "run load.sql on the postgres db etl and print every line of it as you go", "command": "psql", "values": {"DBNAME": "etl", "FILE": "load.sql"}, "switches": ["echo-all"]}
+{"request": "prices from the postgres db shop with ; between the fields and without lining them up", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from prices", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "the padding in postgres output breaks my grep. give me the table hosts of the db infra without it", "command": "psql", "values": {"DBNAME": "infra", "COMMAND": "select * from hosts"}, "switches": ["no-align"]}
+{"request": "what indexes are in the shop db, its postgres", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\di"}, "switches": []}
+{"request": "count the orders with status open in the postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select count(*) from orders where status = 'open'"}, "switches": []}
+{"request": "the 10 newest events by created_at, postgres db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from events order by created_at desc limit 10"}, "switches": []}
+{"request": "delete from sessions where expired = true, that's in the postgres db web", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "delete from sessions where expired = true"}, "switches": []}
+{"request": "run report.sql against the postgres db bi and put what comes out into report.txt", "command": "psql", "values": {"DBNAME": "bi", "FILE": "report.sql", "OUTPUT": "report.txt"}, "switches": []}
+{"request": "what functions did we define in the postgres db calc?", "command": "psql", "values": {"DBNAME": "calc", "COMMAND": "\\df"}, "switches": []}
+{"request": "which different values of country are in users, postgres db crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "select distinct country from users"}, "switches": []}
+{"request": "postgres says it can't find the socket, connect to localhost on 5432 instead, db notes", "command": "psql", "values": {"DBNAME": "notes", "HOST_VALUE": "localhost", "PORT": "5432"}, "switches": []}
+{"request": "psql cities from geo, only the rows themselves, no heading", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "select * from cities"}, "switches": ["tuples-only"]}
+{"request": "psql run both.sql on pay and undo the lot if one statement goes wrong", "command": "psql", "values": {"DBNAME": "pay", "FILE": "both.sql"}, "switches": ["single-transaction"]}
+{"request": "psql, table people in db town, fields below each other instead of side by side", "command": "psql", "values": {"DBNAME": "town", "COMMAND": "select * from people"}, "switches": ["expanded"]}

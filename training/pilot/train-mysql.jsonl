@@ -196,3 +196,48 @@
 {"request": "mysqldump inventory with add-drop-trigger", "command": "mysqldump", "values": {"DATABASE": "inventory"}, "switches": ["add-drop-trigger"]}
 {"request": "mysqldump the table bold in db type to bold.sql", "command": "mysqldump", "values": {"DATABASE": "type", "TABLES": "bold", "RESULT_FILE": "bold.sql"}, "switches": []}
 {"request": "mysqldump forum on port 3308 host 127.0.0.1", "command": "mysqldump", "values": {"DATABASE": "forum", "PORT": "3308", "HOST_VALUE": "127.0.0.1"}, "switches": []}
+{"request": "show me the first 15 rows of customers in the mysql db shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from customers limit 15"}, "switches": []}
+{"request": "What tables are in crm? That's on mysql.", "command": "mysql", "values": {"DATABASE": "crm", "EXECUTE": "show tables"}, "switches": []}
+{"request": "how many invoices are there in the mysql database billing", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "select count(*) from invoices"}, "switches": []}
+{"request": "what does the table users look like in mysql, db app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "describe users"}, "switches": []}
+{"request": "which databases does the mysql server db2 have?", "command": "mysql", "values": {"EXECUTE": "show databases", "HOST_VALUE": "db2"}, "switches": []}
+{"request": "order 77 from the table orders, column id, mysql db shop, with every field on a line of its own", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders where id = 77"}, "switches": ["vertical"]}
+{"request": "products in the mysql db shop is too wide to read, list each row's fields downwards", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from products"}, "switches": ["vertical"]}
+{"request": "names from the table staff in mysql db hr without the column title above them. column is name", "command": "mysql", "values": {"DATABASE": "hr", "EXECUTE": "select name from staff"}, "switches": ["skip-column-names"]}
+{"request": "I only want the values of email from users, no heading, mysql db app", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select email from users"}, "switches": ["skip-column-names"]}
+{"request": "for a cron script: number of rows in queue, mysql db jobs, tabs instead of boxes and no title row", "command": "mysql", "values": {"DATABASE": "jobs", "EXECUTE": "select count(*) from queue"}, "switches": ["batch", "skip-column-names"]}
+{"request": "print the regions table of the mysql db geo with tabs between columns, no ascii boxes", "command": "mysql", "values": {"DATABASE": "geo", "EXECUTE": "select * from regions"}, "switches": ["batch"]}
+{"request": "turn the table prices from the mysql db shop into something i can put on a web page", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from prices"}, "switches": ["html"]}
+{"request": "back up the mysql db stock, and if one table gives an error carry on with the others", "command": "mysqldump", "values": {"DATABASE": "stock"}, "switches": ["force"]}
+{"request": "a view in the mysql db archive is broken, i know. dump whatever still works and don't give up there", "command": "mysqldump", "values": {"DATABASE": "archive"}, "switches": ["force"]}
+{"request": "open the mysql db shop but refuse updates and deletes that don't use a key", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": ["safe-updates"]}
+{"request": "I'm scared of forgetting a where clause. Open mysql on prod so that it won't let me update or delete whole tables.", "command": "mysql", "values": {"DATABASE": "prod"}, "switches": ["safe-updates"]}
+{"request": "run load.sql in the mysql db etl and tell me after each statement if mysql grumbled about something", "command": "mysql", "values": {"DATABASE": "etl", "EXECUTE": "source load.sql"}, "switches": ["show-warnings"]}
+{"request": "log in to the mysql server db1 as anna, database sales", "command": "mysql", "values": {"DATABASE": "sales", "HOST_VALUE": "db1", "USER_VALUE": "anna"}, "switches": []}
+{"request": "keep a copy of everything from this mysql session in work.txt, database shop", "command": "mysql", "values": {"DATABASE": "shop", "TEE": "work.txt"}, "switches": []}
+{"request": "the table visits is huge, print rows as they arrive and don't hold them all in memory. mysql db web", "command": "mysql", "values": {"DATABASE": "web", "EXECUTE": "select * from visits"}, "switches": ["quick"]}
+{"request": "mysql takes ages to start because it reads all table names for tab completion, open big without that", "command": "mysql", "values": {"DATABASE": "big"}, "switches": ["no-auto-rehash"]}
+{"request": "the line to our mysql server far1 is slow, squeeze the traffic. open the db wiki", "command": "mysql", "values": {"DATABASE": "wiki", "HOST_VALUE": "far1"}, "switches": ["compress"]}
+{"request": "what's running on the mysql server right now", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": []}
+{"request": "delete from carts where paid = 0 in the mysql db shop", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "delete from carts where paid = 0"}, "switches": []}
+{"request": "which orders are open? mysql db shop, table orders, column status", "command": "mysql", "values": {"DATABASE": "shop", "EXECUTE": "select * from orders where status = 'open'"}, "switches": []}
+{"request": "create database for mysql: make one called demo", "command": "mysql", "values": {"EXECUTE": "create database demo"}, "switches": []}
+{"request": "back up the mysql db shop to shop.sql", "command": "mysqldump", "values": {"DATABASE": "shop", "RESULT_FILE": "shop.sql"}, "switches": []}
+{"request": "I need a copy of the mysql database blog, tables only, none of the rows", "command": "mysqldump", "values": {"DATABASE": "blog"}, "switches": ["no-data"]}
+{"request": "only the structure of the mysql db crm, into crm.sql", "command": "mysqldump", "values": {"DATABASE": "crm", "RESULT_FILE": "crm.sql"}, "switches": ["no-data"]}
+{"request": "empty shell of the mysql db pay for the test team please, no actual records in it", "command": "mysqldump", "values": {"DATABASE": "pay"}, "switches": ["no-data"]}
+{"request": "dump just the rows of the mysql db shop, the tables already exist on the other side", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["no-create-info"]}
+{"request": "data only, leave out the create table statements, mysql db news", "command": "mysqldump", "values": {"DATABASE": "news"}, "switches": ["no-create-info"]}
+{"request": "take a consistent backup of the innodb db orders without locking people out, mysql, to orders.sql", "command": "mysqldump", "values": {"DATABASE": "orders", "RESULT_FILE": "orders.sql"}, "switches": ["single-transaction"]}
+{"request": "Users are working on the mysql db shop while I back it up, so I want one consistent snapshot of it.", "command": "mysqldump", "values": {"DATABASE": "shop"}, "switches": ["single-transaction"]}
+{"request": "back up the mysql db calc and don't forget the stored procedures and functions", "command": "mysqldump", "values": {"DATABASE": "calc"}, "switches": ["routines"]}
+{"request": "the scheduled jobs inside mysql should be in the backup of ops as well", "command": "mysqldump", "values": {"DATABASE": "ops"}, "switches": ["events"]}
+{"request": "back up everything on the mysql server into full.sql", "command": "mysqldump", "values": {"RESULT_FILE": "full.sql"}, "switches": ["all-databases"]}
+{"request": "a mysql backup of web without the table web.sessions", "command": "mysqldump", "values": {"DATABASE": "web", "IGNORE_TABLE": "web.sessions"}, "switches": []}
+{"request": "from the mysql db shop, back up only the table orders and only where year = 2024", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "orders", "WHERE": "year = 2024"}, "switches": []}
+{"request": "back up shop and crm from mysql in one go, and loading the file should create the two if they don't exist", "command": "mysqldump", "values": {"DATABASE": "shop", "TABLES": "crm"}, "switches": ["databases"]}
+{"request": "write the column names into every insert when you back up the mysql db lab", "command": "mysqldump", "values": {"DATABASE": "lab"}, "switches": ["complete-insert"]}
+{"request": "i want to diff two mysql backups of conf, so put the rows in primary key order", "command": "mysqldump", "values": {"DATABASE": "conf"}, "switches": ["order-by-primary"]}
+{"request": "mysql, select * from hosts in db infra, one field per line", "command": "mysql", "values": {"DATABASE": "infra", "EXECUTE": "select * from hosts"}, "switches": ["vertical"]}
+{"request": "mysqldump garden, i just need the table definitions", "command": "mysqldump", "values": {"DATABASE": "garden"}, "switches": ["no-data"]}
+{"request": "mysqldump bank while it's in use and keep the result consistent, no table locks", "command": "mysqldump", "values": {"DATABASE": "bank"}, "switches": ["single-transaction"]}

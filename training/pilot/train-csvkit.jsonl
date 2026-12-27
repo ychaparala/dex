@@ -357,3 +357,49 @@
 {"request": "sql2csv dump table guests of sqlite:///party.db", "command": "sql2csv", "values": {"DB": "sqlite:///party.db", "QUERY": "select * from guests"}, "switches": []}
 {"request": "sql2csv execute stock.sql on mysql://db1/inventory", "command": "sql2csv", "values": {"FILE": "stock.sql", "DB": "mysql://db1/inventory"}, "switches": []}
 {"request": "sql2csv run totals.sql on sqlite:///party.db, no header row", "command": "sql2csv", "values": {"FILE": "totals.sql", "DB": "sqlite:///party.db"}, "switches": ["no-header-row"]}
+{"request": "rows of orders.csv where status is anything but cancelled, csvkit", "command": "csvgrep", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "status", "REGEX": "^cancelled$"}, "switches": ["invert-match"]}
+{"request": "all people in staff.csv whose city isn't Rome, with csvkit", "command": "csvgrep", "values": {"FILE": "staff.csv", "COLUMNS_VALUE": "city", "REGEX": "^Rome$"}, "switches": ["invert-match"]}
+{"request": "drop the lines from log.csv where level is debug, use csvkit", "command": "csvgrep", "values": {"FILE": "log.csv", "COLUMNS_VALUE": "level", "REGEX": "^debug$"}, "switches": ["invert-match"]}
+{"request": "which rows of contacts.csv have gmail in either email or backup? csvkit", "command": "csvgrep", "values": {"FILE": "contacts.csv", "COLUMNS_VALUE": "email,backup", "MATCH": "gmail"}, "switches": ["any-match"]}
+{"request": "one of the columns home or work in phones.csv should contain 555, it doesn't matter which. csvkit", "command": "csvgrep", "values": {"FILE": "phones.csv", "COLUMNS_VALUE": "home,work", "MATCH": "555"}, "switches": ["any-match"]}
+{"request": "sort sales.csv by amount with the biggest first, csvkit", "command": "csvsort", "values": {"FILE": "sales.csv", "COLUMNS_VALUE": "amount"}, "switches": ["reverse"]}
+{"request": "newest on top please: events.csv by date, using csvkit", "command": "csvsort", "values": {"FILE": "events.csv", "COLUMNS_VALUE": "date"}, "switches": ["reverse"]}
+{"request": "order runners.csv by points from high to low with csvkit", "command": "csvsort", "values": {"FILE": "runners.csv", "COLUMNS_VALUE": "points"}, "switches": ["reverse"]}
+{"request": "sort names.csv by name and treat Anna and anna the same, csvkit", "command": "csvsort", "values": {"FILE": "names.csv", "COLUMNS_VALUE": "name"}, "switches": ["ignore-case"]}
+{"request": "sort books.csv by title with csvkit", "command": "csvsort", "values": {"FILE": "books.csv", "COLUMNS_VALUE": "title"}, "switches": []}
+{"request": "What columns does survey.csv have? I've got csvkit.", "command": "csvcut", "values": {"FILE": "survey.csv"}, "switches": ["names"]}
+{"request": "i forgot what the fields in export.csv are called, list them with csvkit", "command": "csvcut", "values": {"FILE": "export.csv"}, "switches": ["names"]}
+{"request": "which sheets are inside budget.xlsx? csvkit", "command": "in2csv", "values": {"FILE": "budget.xlsx"}, "switches": ["names"]}
+{"request": "only name and email from users.csv, csvkit", "command": "csvcut", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "name,email"}, "switches": []}
+{"request": "everything in users.csv except password_hash, using csvkit", "command": "csvcut", "values": {"FILE": "users.csv", "NOT_COLUMNS": "password_hash"}, "switches": []}
+{"request": "take notes out of tasks.csv, keep the other columns, csvkit", "command": "csvcut", "values": {"FILE": "tasks.csv", "NOT_COLUMNS": "notes"}, "switches": []}
+{"request": "join orders.csv and customers.csv on customer_id and keep the orders that have no customer, csvkit", "command": "csvjoin", "values": {"FILE": ["orders.csv", "customers.csv"], "COLUMNS_VALUE": "customer_id"}, "switches": ["left"]}
+{"request": "match a.csv with b.csv on id but don't lose rows from either file, csvkit", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "id"}, "switches": ["outer"]}
+{"request": "combine stock.csv and prices.csv on sku. every row of prices.csv must be in the result, matched or not. csvkit", "command": "csvjoin", "values": {"FILE": ["stock.csv", "prices.csv"], "COLUMNS_VALUE": "sku"}, "switches": ["right"]}
+{"request": "join users.csv and teams.csv on team, only where both have it, csvkit", "command": "csvjoin", "values": {"FILE": ["users.csv", "teams.csv"], "COLUMNS_VALUE": "team"}, "switches": []}
+{"request": "show people.csv as a readable table in the terminal, csvkit", "command": "csvlook", "values": {"FILE": "people.csv"}, "switches": []}
+{"request": "let me see just the first 10 rows of big.csv as a neat table, csvkit", "command": "csvlook", "values": {"FILE": "big.csv", "MAX_ROWS": "10"}, "switches": []}
+{"request": "which columns of patients.csv have missing values? csvkit", "command": "csvstat", "values": {"FILE": "patients.csv"}, "switches": ["nulls"]}
+{"request": "how many different values are in each column of visits.csv, csvkit", "command": "csvstat", "values": {"FILE": "visits.csv"}, "switches": ["unique"]}
+{"request": "the highest value of price in homes.csv, use csvkit", "command": "csvstat", "values": {"FILE": "homes.csv", "COLUMNS_VALUE": "price"}, "switches": ["max"]}
+{"request": "average of age in members.csv with csvkit", "command": "csvstat", "values": {"FILE": "members.csv", "COLUMNS_VALUE": "age"}, "switches": ["mean"]}
+{"request": "what are the most common values of country in users.csv? csvkit", "command": "csvstat", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "country"}, "switches": ["freq"]}
+{"request": "how many rows are in huge.csv, csvkit", "command": "csvstat", "values": {"FILE": "huge.csv"}, "switches": ["count"]}
+{"request": "Give me a statistical overview of every column in rents.csv. I use csvkit.", "command": "csvstat", "values": {"FILE": "rents.csv"}, "switches": []}
+{"request": "what kind of data is in each column of raw.csv, text or numbers or dates? csvkit", "command": "csvstat", "values": {"FILE": "raw.csv"}, "switches": ["type"]}
+{"request": "put jan.csv, feb.csv and mar.csv under each other with csvkit", "command": "csvstack", "values": {"FILE": ["jan.csv", "feb.csv", "mar.csv"]}, "switches": []}
+{"request": "stack north.csv and south.csv and add a column that says which file a row came from, csvkit", "command": "csvstack", "values": {"FILE": ["north.csv", "south.csv"]}, "switches": ["filenames"]}
+{"request": "turn items.csv into an array of objects, csvkit", "command": "csvjson", "values": {"FILE": "items.csv"}, "switches": []}
+{"request": "a separate object for each row of events.csv, one after the other and not wrapped in a list. csvkit json", "command": "csvjson", "values": {"FILE": "events.csv"}, "switches": ["stream"]}
+{"request": "data.csv has no title line, show it as a table with csvkit", "command": "csvlook", "values": {"FILE": "data.csv"}, "switches": ["no-header-row"]}
+{"request": "csvkit, print codes.csv without its first line of column names", "command": "csvformat", "values": {"FILE": "codes.csv"}, "switches": ["skip-header"]}
+{"request": "europe.csv uses ; between fields, show it as a table, csvkit", "command": "csvlook", "values": {"FILE": "europe.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "write list.csv with tabs instead of commas, csvkit", "command": "csvformat", "values": {"FILE": "list.csv"}, "switches": ["out-tabs"]}
+{"request": "the zip codes in addr.csv start with 0 and must keep that, show addr.csv as a table with csvkit", "command": "csvlook", "values": {"FILE": "addr.csv"}, "switches": ["no-leading-zeroes"]}
+{"request": "load new.csv into sqlite:///shop.db and throw away the table that's already there, csvkit", "command": "csvsql", "values": {"FILE": "new.csv", "DB": "sqlite:///shop.db"}, "switches": ["insert", "overwrite"]}
+{"request": "put day.csv into the database sqlite:///ops.db, make the table only when it isn't there yet. csvkit", "command": "csvsql", "values": {"FILE": "day.csv", "DB": "sqlite:///ops.db"}, "switches": ["insert", "create-if-not-exists"]}
+{"request": "what create table statement fits cars.csv? csvkit", "command": "csvsql", "values": {"FILE": "cars.csv"}, "switches": []}
+{"request": "check messy.csv for everything that could be wrong with it, csvkit", "command": "csvclean", "values": {"FILE": "messy.csv"}, "switches": ["enable-all-checks"]}
+{"request": "some rows of feed.csv have too few or too many cells, find them with csvkit", "command": "csvclean", "values": {"FILE": "feed.csv"}, "switches": ["length-mismatch"]}
+{"request": "csvgrep all of tickets.csv that's not closed, column state", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "state", "REGEX": "^closed$"}, "switches": ["invert-match"]}
+{"request": "csvlook wide.csv, 5 rows and number the lines", "command": "csvlook", "values": {"FILE": "wide.csv", "MAX_ROWS": "5"}, "switches": ["linenumbers"]}

@@ -32,3 +32,8 @@
 {"request": "sql2csv run menu.sql on sqlite:///bakery.db", "command": "sql2csv", "values": {"FILE": "menu.sql", "DB": "sqlite:///bakery.db"}, "switches": []}
 {"request": "csvkit rivers.csv on a map picture", "command": null, "values": {}, "switches": []}
 {"request": "csvkit watch cakes.csv for changes", "command": null, "values": {}, "switches": []}
+{"request": "animals.csv sorted by weight, heaviest first, csvkit", "command": "csvsort", "values": {"FILE": "animals.csv", "COLUMNS_VALUE": "weight"}, "switches": ["reverse"]}
+{"request": "animals.csv without the ones where type is bird, csvkit", "command": "csvgrep", "values": {"FILE": "animals.csv", "COLUMNS_VALUE": "type", "REGEX": "^bird$"}, "switches": ["invert-match"]}
+{"request": "what are the columns of animals.csv called, csvkit", "command": "csvcut", "values": {"FILE": "animals.csv"}, "switches": ["names"]}
+{"request": "animals.csv joined with keepers.csv on keeper, animals without a keeper stay in, csvkit", "command": "csvjoin", "values": {"FILE": ["animals.csv", "keepers.csv"], "COLUMNS_VALUE": "keeper"}, "switches": ["left"]}
+{"request": "where does animals.csv have gaps, which columns? csvkit", "command": "csvstat", "values": {"FILE": "animals.csv"}, "switches": ["nulls"]}

@@ -1,0 +1,5 @@
+{"request": "the pod zoo-0 died and came back, show me the logs from before", "command": "kubectl logs", "values": {"POD": "zoo-0"}, "switches": ["previous"]}
+{"request": "ingresses across the entire cluster", "command": "kubectl get", "values": {"TYPE": "ingresses"}, "switches": ["all-namespaces"]}
+{"request": "keep showing me live what the pod zoo-1 logs", "command": "kubectl logs", "values": {"POD": "zoo-1"}, "switches": ["follow"]}
+{"request": "delete the secret zoo-key from kubernetes, no error if it's missing", "command": "kubectl delete", "values": {"TYPE": "secret", "NAME": "zoo-key"}, "switches": ["ignore-not-found"]}
+{"request": "clear node zoo-n1 but leave the daemonset pods alone", "command": "kubectl drain", "values": {"NODE": "zoo-n1"}, "switches": ["ignore-daemonsets"]}

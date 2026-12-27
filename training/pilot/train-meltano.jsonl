@@ -283,3 +283,48 @@
 {"request": "meltano do it again", "command": null, "values": {}, "switches": []}
 {"request": "meltano tap", "command": null, "values": {}, "switches": []}
 {"request": "meltano fix the pipeline", "command": null, "values": {}, "switches": []}
+{"request": "load github into postgres with meltano, tap-github and target-postgres", "command": "meltano run", "values": {"BLOCKS": ["tap-github", "target-postgres"]}, "switches": []}
+{"request": "what would happen if i ran tap-stripe target-snowflake? don't move any data yet, meltano", "command": "meltano run", "values": {"BLOCKS": ["tap-stripe", "target-snowflake"]}, "switches": ["dry-run"]}
+{"request": "Check that tap-jira target-duckdb is a valid pipeline and explain it, without starting it.", "command": "meltano run", "values": {"BLOCKS": ["tap-jira", "target-duckdb"]}, "switches": ["dry-run"]}
+{"request": "just pretend: tap-slack target-jsonl in meltano", "command": "meltano run", "values": {"BLOCKS": ["tap-slack", "target-jsonl"]}, "switches": ["dry-run"]}
+{"request": "load tap-shopify into target-bigquery from scratch, forget where the last run stopped", "command": "meltano run", "values": {"BLOCKS": ["tap-shopify", "target-bigquery"]}, "switches": ["full-refresh"]}
+{"request": "fetch all the history again, tap-salesforce target-redshift, not only what's new", "command": "meltano run", "values": {"BLOCKS": ["tap-salesforce", "target-redshift"]}, "switches": ["full-refresh"]}
+{"request": "the bookmark of tap-gitlab is wrong. run tap-gitlab target-csv as if it had never run before, meltano", "command": "meltano run", "values": {"BLOCKS": ["tap-gitlab", "target-csv"]}, "switches": ["full-refresh"]}
+{"request": "run tap-zendesk target-postgres but don't remember how far it got", "command": "meltano run", "values": {"BLOCKS": ["tap-zendesk", "target-postgres"]}, "switches": ["no-state-update"]}
+{"request": "test run of tap-csv target-jsonl, the next run should start where the previous one did, so keep nothing about this one", "command": "meltano run", "values": {"BLOCKS": ["tap-csv", "target-jsonl"]}, "switches": ["no-state-update"]}
+{"request": "meltano says a run is already going but that one is dead. start tap-mysql target-s3 anyway", "command": "meltano run", "values": {"BLOCKS": ["tap-mysql", "target-s3"]}, "switches": ["force"]}
+{"request": "the columns of tap-postgres changed, look them up again before you run tap-postgres target-snowflake", "command": "meltano run", "values": {"BLOCKS": ["tap-postgres", "target-snowflake"]}, "switches": ["refresh-catalog"]}
+{"request": "stop tap-ga4 target-bigquery if it takes longer than 3600 seconds, meltano", "command": "meltano run", "values": {"BLOCKS": ["tap-ga4", "target-bigquery"], "TIMEOUT": "3600"}, "switches": []}
+{"request": "run the meltano job nightly in prod", "command": "meltano run", "values": {"BLOCKS": "nightly", "ENVIRONMENT": "prod"}, "switches": []}
+{"request": "extract with tap-notion and load with target-csv, only the entity pages, meltano el", "command": "meltano el", "values": {"EXTRACTOR": "tap-notion", "LOADER": "target-csv", "SELECT": "pages"}, "switches": []}
+{"request": "tap-hubspot to target-postgres with meltano el, everything but the entity emails", "command": "meltano el", "values": {"EXTRACTOR": "tap-hubspot", "LOADER": "target-postgres", "EXCLUDE": "emails"}, "switches": []}
+{"request": "my meltano project needs the extractor tap-github, put it in", "command": "meltano add", "values": {"PLUGIN": "tap-github", "PLUGIN_TYPE": "extractor"}, "switches": []}
+{"request": "put target-snowflake into the meltano project but don't set it up yet", "command": "meltano add", "values": {"PLUGIN": "target-snowflake"}, "switches": ["no-install"]}
+{"request": "i only want tap-jira written down in meltano.yml, don't download anything", "command": "meltano add", "values": {"PLUGIN": "tap-jira"}, "switches": ["no-install"]}
+{"request": "add tap-mysql to meltano, the variant from transferwise", "command": "meltano add", "values": {"PLUGIN": "tap-mysql", "VARIANT": "transferwise"}, "switches": []}
+{"request": "tap-csv is broken, wipe its environment and set it up fresh with meltano", "command": "meltano install", "values": {"PLUGIN": "tap-csv"}, "switches": ["clean"]}
+{"request": "the virtualenvs of all my meltano plugins are a mess, rebuild every one of them from zero", "command": "meltano install", "values": {}, "switches": ["clean"]}
+{"request": "I just cloned the meltano project, get all the plugins it needs.", "command": "meltano install", "values": {}, "switches": []}
+{"request": "set up only 2 meltano plugins at a time, my laptop is slow", "command": "meltano install", "values": {"PARALLELISM": "2"}, "switches": []}
+{"request": "meltano doesn't like my python for tap-old. set tap-old up regardless of the version it asks for", "command": "meltano install", "values": {"PLUGIN": "tap-old"}, "switches": ["force"]}
+{"request": "forget the progress of gitlab-dev in meltano and don't ask if i'm sure, it's a state id", "command": "meltano state clear", "values": {"STATE_ID": "gitlab-dev"}, "switches": ["force"]}
+{"request": "which state ids does meltano know?", "command": "meltano state list", "values": {}, "switches": []}
+{"request": "what did meltano remember for the state id github-prod", "command": "meltano state get", "values": {"STATE_ID": "github-prod"}, "switches": []}
+{"request": "give gitlab-prod the state of gitlab-dev in meltano, no questions asked", "command": "meltano state copy", "values": {"SRC_STATE_ID": "gitlab-dev", "DST_STATE_ID": "gitlab-prod"}, "switches": ["force"]}
+{"request": "set all options of target-csv back to the defaults, meltano, and don't ask me first", "command": "meltano config reset", "values": {"PLUGIN_NAME": "target-csv"}, "switches": ["yes"]}
+{"request": "how is tap-stripe configured in meltano? show its config", "command": "meltano config print", "values": {"PLUGIN_NAME": "tap-stripe"}, "switches": []}
+{"request": "which settings does tap-jira have in meltano, also the optional ones nobody touched", "command": "meltano config list", "values": {"PLUGIN_NAME": "tap-jira"}, "switches": ["all"]}
+{"request": "do the credentials of tap-github work? let meltano try the config", "command": "meltano config test", "values": {"PLUGIN_NAME": "tap-github"}, "switches": []}
+{"request": "set start_date of tap-stripe to 2024-01-01 in meltano", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-stripe", "SETTING_NAME": "start_date", "VALUE": "2024-01-01"}, "switches": []}
+{"request": "which fields does tap-github offer, and which ones are picked? show every one of them", "command": "meltano select", "values": {"EXTRACTOR": "tap-github"}, "switches": ["list", "all"]}
+{"request": "take the pattern users * back out of what tap-slack selects in meltano", "command": "meltano select", "values": {"EXTRACTOR": "tap-slack", "STREAMS_FILTER": "users", "PROPERTIES_FILTER": "*"}, "switches": ["rm"]}
+{"request": "tap-crm should never load contacts ssn, leave that field out of the selection. meltano", "command": "meltano select", "values": {"EXTRACTOR": "tap-crm", "STREAMS_FILTER": "contacts", "PROPERTIES_FILTER": "ssn"}, "switches": ["exclude"]}
+{"request": "what can i run with dbt-postgres in meltano? show what it supports", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "dbt-postgres"}, "switches": ["list-commands"]}
+{"request": "create a meltano project in etl and don't report anything about me to them", "command": "meltano init", "values": {"PROJECT_DIRECTORY": "etl"}, "switches": ["no-usage-stats"]}
+{"request": "start a meltano project in demo, the meltano.yml in there may be replaced", "command": "meltano init", "values": {"PROJECT_DIRECTORY": "demo"}, "switches": ["force"]}
+{"request": "show the last 100 lines of the meltano log 7f3a", "command": "meltano logs show", "values": {"LOG_ID": "7f3a", "TAIL": "100"}, "switches": []}
+{"request": "bring meltano up to date but leave the meltano package itself as it is", "command": "meltano upgrade all", "values": {}, "switches": ["skip-package"]}
+{"request": "run every test that my meltano project has, whichever plugin it belongs to", "command": "meltano test", "values": {}, "switches": ["all"]}
+{"request": "meltano, what's on a schedule?", "command": "meltano schedule list", "values": {}, "switches": []}
+{"request": "meltano, practice only: tap-asana target-postgres", "command": "meltano run", "values": {"BLOCKS": ["tap-asana", "target-postgres"]}, "switches": ["dry-run"]}
+{"request": "meltano, load tap-toast target-redshift again from the very beginning", "command": "meltano run", "values": {"BLOCKS": ["tap-toast", "target-redshift"]}, "switches": ["full-refresh"]}

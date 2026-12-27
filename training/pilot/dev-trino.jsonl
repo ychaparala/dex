@@ -11,3 +11,8 @@
 {"request": "trino open catalog delta, schema bronze", "command": "trino", "values": {"CATALOG": "delta", "SCHEMA": "bronze"}, "switches": []}
 {"request": "trino run cakes.sql with session query_priority=5", "command": "trino", "values": {"FILE": "cakes.sql", "SESSION": "query_priority=5"}, "switches": []}
 {"request": "trino install the postgres connector", "command": null, "values": {}, "switches": []}
+{"request": "how many rows are in hive.zoo.animals? trino", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.zoo.animals"}, "switches": []}
+{"request": "connect to trino on https://zoo.lan and ignore that its certificate is invalid", "command": "trino", "values": {"SERVER": "https://zoo.lan"}, "switches": ["insecure"]}
+{"request": "run feed.sql on trino even if parts of it go wrong", "command": "trino", "values": {"FILE": "feed.sql"}, "switches": ["ignore-errors"]}
+{"request": "what tables does hive.zoo hold on trino", "command": "trino", "values": {"EXECUTE": "show tables from hive.zoo"}, "switches": []}
+{"request": "sign in through the browser to trino at https://zoo.corp", "command": "trino", "values": {"SERVER": "https://zoo.corp"}, "switches": ["external-authentication"]}

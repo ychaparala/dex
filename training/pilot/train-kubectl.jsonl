@@ -1,1 +1,47 @@
 {"request": "put the label team=data on all pods in my namespace", "command": "kubectl label", "values": {"TYPE": "pods", "KEY_VAL": "team=data"}, "switches": ["all"]}
+{"request": "why did the pod api-0 crash? show what it logged before it restarted", "command": "kubectl logs", "values": {"POD": "api-0"}, "switches": ["previous"]}
+{"request": "the pod web-1 keeps restarting, i need the output of the run that died", "command": "kubectl logs", "values": {"POD": "web-1"}, "switches": ["previous"]}
+{"request": "logs of the crashed container before this one, pod worker-3 in the namespace jobs", "command": "kubectl logs", "values": {"POD": "worker-3", "NAMESPACE": "jobs"}, "switches": ["previous"]}
+{"request": "keep printing what the pod checkout-0 logs", "command": "kubectl logs", "values": {"POD": "checkout-0"}, "switches": ["follow"]}
+{"request": "last 100 log lines of the pod search-2", "command": "kubectl logs", "values": {"POD": "search-2", "TAIL": "100"}, "switches": []}
+{"request": "The pod mesh-0 has several containers. I want the logs of each of them.", "command": "kubectl logs", "values": {"POD": "mesh-0"}, "switches": ["all-containers"]}
+{"request": "what did the pod cron-9 log in the last 30 minutes, with the time on each line", "command": "kubectl logs", "values": {"POD": "cron-9", "SINCE": "30m"}, "switches": ["timestamps"]}
+{"request": "logs of the pods with app=cart, and say on each line which pod it came from", "command": "kubectl logs", "values": {"SELECTOR": "app=cart"}, "switches": ["prefix"]}
+{"request": "which pods run in the whole cluster, not just my namespace?", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["all-namespaces"]}
+{"request": "list the services of every team, all over the kubernetes cluster", "command": "kubectl get", "values": {"TYPE": "services"}, "switches": ["all-namespaces"]}
+{"request": "what deployments are there in kubernetes, no matter which namespace", "command": "kubectl get", "values": {"TYPE": "deployments"}, "switches": ["all-namespaces"]}
+{"request": "show the pods and keep updating when something changes", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["watch"]}
+{"request": "I want to see the pods in shop change state live, that's a namespace.", "command": "kubectl get", "values": {"TYPE": "pods", "NAMESPACE": "shop"}, "switches": ["watch"]}
+{"request": "which labels do my pods have", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["show-labels"]}
+{"request": "kubernetes nodes with their labels in an extra column", "command": "kubectl get", "values": {"TYPE": "nodes"}, "switches": ["show-labels"]}
+{"request": "pods, but without the title row, i want to count them with wc", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["no-headers"]}
+{"request": "wide list of pods in the namespace edge", "command": "kubectl get", "values": {"TYPE": "pods", "OUTPUT": "wide", "NAMESPACE": "edge"}, "switches": []}
+{"request": "the deployment web in full as yaml, from the cluster", "command": "kubectl get", "values": {"TYPE": "deployment", "NAME": "web", "OUTPUT": "yaml"}, "switches": []}
+{"request": "get rid of the pod stuck-1 right now, with 0 seconds to shut down cleanly", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "stuck-1", "GRACE_PERIOD": "0"}, "switches": ["force"]}
+{"request": "remove the configmap old from the cluster, and it's fine if it isn't there", "command": "kubectl delete", "values": {"TYPE": "configmap", "NAME": "old"}, "switches": ["ignore-not-found"]}
+{"request": "delete the namespace tmp in kubernetes but don't make me wait till it's gone", "command": "kubectl delete", "values": {"TYPE": "namespace", "NAME": "tmp"}, "switches": ["no-wait"]}
+{"request": "delete each and every one of the pods in the namespace lab", "command": "kubectl delete", "values": {"TYPE": "pods", "NAMESPACE": "lab"}, "switches": ["all"]}
+{"request": "delete the pod web-3 but let me confirm it first", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "web-3"}, "switches": ["interactive"]}
+{"request": "delete what's defined in job.yaml from the cluster", "command": "kubectl delete", "values": {"FILENAME": "job.yaml"}, "switches": []}
+{"request": "apply everything in k8s/, also the folders inside it, to the cluster", "command": "kubectl apply", "values": {"FILENAME": "k8s/"}, "switches": ["recursive"]}
+{"request": "let the kubernetes api server merge app.yaml instead of doing it on my machine", "command": "kubectl apply", "values": {"FILENAME": "app.yaml"}, "switches": ["server-side"]}
+{"request": "what would app.yaml change in the cluster if i applied it", "command": "kubectl diff", "values": {"FILENAME": "app.yaml"}, "switches": []}
+{"request": "empty node-4 for maintenance, daemonset pods can stay", "command": "kubectl drain", "values": {"NODE": "node-4"}, "switches": ["ignore-daemonsets"]}
+{"request": "drain the kubernetes node big-2, it's ok to lose the emptydir data of the pods", "command": "kubectl drain", "values": {"NODE": "big-2"}, "switches": ["delete-emptydir-data"]}
+{"request": "move everything off the node w7 except what daemonsets run, even pods that nothing would recreate", "command": "kubectl drain", "values": {"NODE": "w7"}, "switches": ["force", "ignore-daemonsets"]}
+{"request": "which container in the pod mesh-0 eats the memory?", "command": "kubectl top pod", "values": {"NAME": "mesh-0"}, "switches": ["containers"]}
+{"request": "cpu and memory of all pods in every namespace", "command": "kubectl top pod", "values": {}, "switches": ["all-namespaces"]}
+{"request": "open a bash prompt in the pod api-0 so i can type", "command": "kubectl exec", "values": {"POD": "api-0", "COMMAND": "bash"}, "switches": ["stdin", "tty"]}
+{"request": "i need to work in sh inside the pod db-0, namespace data", "command": "kubectl exec", "values": {"POD": "db-0", "COMMAND": "sh", "NAMESPACE": "data"}, "switches": ["stdin", "tty"]}
+{"request": "start a pod named probe from busybox with sh for me to type in, and remove it when i leave", "command": "kubectl run", "values": {"NAME": "probe", "COMMAND": "sh", "IMAGE": "busybox"}, "switches": ["rm", "stdin", "tty"]}
+{"request": "set the label tier=gold on the pod web-0, it has another tier now, replace that", "command": "kubectl label", "values": {"TYPE": "pod", "NAME": "web-0", "KEY_VAL": "tier=gold"}, "switches": ["overwrite"]}
+{"request": "work in the namespace payments from now on, for the kubernetes context i'm in", "command": "kubectl config set-context", "values": {"NAMESPACE": "payments"}, "switches": ["current"]}
+{"request": "is the rollout of the deployment web done? just tell me, don't wait for it", "command": "kubectl rollout status", "values": {"TYPE": "deployment", "NAME": "web"}, "switches": ["no-watch"]}
+{"request": "which kubectl do i have? don't ask the server", "command": "kubectl version", "values": {}, "switches": ["client"]}
+{"request": "give me 5 copies of the deployment web", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "web", "REPLICAS": "5"}, "switches": []}
+{"request": "Go back to the version before the last rollout of the deployment api.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "api"}, "switches": []}
+{"request": "reach the service grafana on my machine, 3000:80, service/grafana", "command": "kubectl port-forward", "values": {"TYPE_NAME": "service/grafana", "LOCAL_PORT_REMOTE_PORT": "3000:80"}, "switches": []}
+{"request": "show all fields of a pod's spec in kubernetes, pod.spec, also the nested ones", "command": "kubectl explain", "values": {"TYPE": "pod.spec"}, "switches": ["recursive"]}
+{"request": "which kubernetes resource types don't belong to a namespace?", "command": "kubectl api-resources", "values": {}, "switches": ["no-namespaced"]}
+{"request": "kubectl, pods everywhere, not only in default", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["all-namespaces"]}
+{"request": "kubectl what did the pod queue-1 say before its last crash", "command": "kubectl logs", "values": {"POD": "queue-1"}, "switches": ["previous"]}

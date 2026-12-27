@@ -176,3 +176,46 @@
 {"request": "kcat list with api.version.request=false, mq1:9092", "command": "kcat", "values": {"BROKERS": "mq1:9092", "PROP_VAL": "api.version.request=false"}, "switches": ["L"]}
 {"request": "kcat query wages:4:1680000000000 on mq1:9092", "command": "kcat", "values": {"BROKERS": "mq1:9092", "T_P_TS": "wages:4:1680000000000"}, "switches": ["Q"]}
 {"request": "kcat offset for forum partition 0 at 1695000000000, i.e. forum:0:1695000000000, mq2:9092", "command": "kcat", "values": {"BROKERS": "mq2:9092", "T_P_TS": "forum:0:1695000000000"}, "switches": ["Q"]}
+{"request": "read the topic orders from the beginning and quit when there is nothing left, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "k1:9092", "OFFSET": "beginning"}, "switches": ["e", "C"]}
+{"request": "What's in the topic payments right now? Print it all and then stop, using kcat on k1:9092.", "command": "kcat", "values": {"TOPIC": "payments", "BROKERS": "k1:9092"}, "switches": ["e", "C"]}
+{"request": "stay on the topic alerts and show me only what comes in from now on, k1:9092, kcat", "command": "kcat", "values": {"TOPIC": "alerts", "BROKERS": "k1:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "give me 5 messages of clicks via kcat, broker mq1:9092", "command": "kcat", "values": {"TOPIC": "clicks", "BROKERS": "mq1:9092", "CNT": "5"}, "switches": ["C"]}
+{"request": "which topics and brokers are there on k1:9092? use kcat", "command": "kcat", "values": {"BROKERS": "k1:9092"}, "switches": ["L"]}
+{"request": "how many partitions does the topic invoices have, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "invoices", "BROKERS": "k1:9092"}, "switches": ["L"]}
+{"request": "the topic list of k2:9092 in a form jq can read, with kcat", "command": "kcat", "values": {"BROKERS": "k2:9092"}, "switches": ["J", "L"]}
+{"request": "i'd like the messages of orders with their metadata, each as an object jq understands, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "k1:9092"}, "switches": ["J", "C"]}
+{"request": "write what i type to the topic test with kcat, broker localhost:9092", "command": "kcat", "values": {"TOPIC": "test", "BROKERS": "localhost:9092"}, "switches": ["P"]}
+{"request": "send every line of names.txt as its own message to people, kcat, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "names.txt", "TOPIC": "people", "BROKERS": "k1:9092"}, "switches": ["l", "P"]}
+{"request": "put the whole file photo.bin as one message on the topic images using kcat, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "photo.bin", "TOPIC": "images", "BROKERS": "k1:9092"}, "switches": ["P"]}
+{"request": "the lines in kv.txt look like key:value. send them to users with the part before : as the key, kcat, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "kv.txt", "TOPIC": "users", "BROKERS": "k1:9092", "DELIM_VALUE": ":"}, "switches": ["l", "P"]}
+{"request": "all messages i send to the topic cart should have the key u42, kcat on k1:9092", "command": "kcat", "values": {"TOPIC": "cart", "BROKERS": "k1:9092", "K": "u42"}, "switches": ["P"]}
+{"request": "send to orders and also echo on the screen what was sent, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "k1:9092"}, "switches": ["T", "P"]}
+{"request": "compress with gzip while sending to logs, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "logs", "BROKERS": "k1:9092", "SNAPPY_GZIP_LZ4": "gzip"}, "switches": ["P"]}
+{"request": "only partition 3 of events please, kcat, mq1:9092", "command": "kcat", "values": {"TOPIC": "events", "PARTITION": "3", "BROKERS": "mq1:9092"}, "switches": ["C"]}
+{"request": "the last 10 messages of audit, partition by partition, then stop. kcat with offset -10 on k1:9092", "command": "kcat", "values": {"TOPIC": "audit", "BROKERS": "k1:9092", "OFFSET": "-10"}, "switches": ["e", "C"]}
+{"request": "start reading billing at offset 1500, partition 0, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "billing", "PARTITION": "0", "BROKERS": "k1:9092", "OFFSET": "1500"}, "switches": ["C"]}
+{"request": "read orders and payments as a member of the consumer group etl, kcat, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": ["orders", "payments"], "GROUP_ID": "etl", "BROKERS": "k1:9092"}, "switches": []}
+{"request": "join the group billing-app and read invoices like it would, k1:9092, kcat", "command": "kcat", "values": {"FILE_OR_TOPIC": "invoices", "GROUP_ID": "billing-app", "BROKERS": "k1:9092"}, "switches": []}
+{"request": "kcat shows the broker settings i have in kafka.conf, use that file and read the topic orders", "command": "kcat", "values": {"TOPIC": "orders", "CONFIG_FILE": "kafka.conf"}, "switches": ["C"]}
+{"request": "our cluster k1:9093 speaks TLS only, security.protocol=SSL, read orders with kcat", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "k1:9093", "PROP_VAL": "security.protocol=SSL"}, "switches": ["C"]}
+{"request": "print key and value of users with a tab in between, format '%k\\t%s\\n', kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "users", "BROKERS": "k1:9092", "FMT": "%k\\t%s\\n"}, "switches": ["C"]}
+{"request": "show keys too when reading users, with : between key and message, k1:9092, kcat", "command": "kcat", "values": {"TOPIC": "users", "BROKERS": "k1:9092", "DELIM_VALUE": ":"}, "switches": ["C"]}
+{"request": "at which offset was the topic orders partition 0 at timestamp 1714521600000? orders:0:1714521600000, kcat, k1:9092", "command": "kcat", "values": {"BROKERS": "k1:9092", "T_P_TS": "orders:0:1714521600000"}, "switches": ["Q"]}
+{"request": "read trades with kcat and write each message out immediately, no buffering, i pipe it into another program. k1:9092", "command": "kcat", "values": {"TOPIC": "trades", "BROKERS": "k1:9092"}, "switches": ["u", "C"]}
+{"request": "no extra info lines, just the messages of quotes, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "quotes", "BROKERS": "k1:9092"}, "switches": ["q", "C"]}
+{"request": "kcat can't connect to k3:9092, list the topics and tell me more about what it does", "command": "kcat", "values": {"BROKERS": "k3:9092"}, "switches": ["v", "L"]}
+{"request": "small hiccups shouldn't end it: keep reading metrics even when a non-fatal error comes up, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "metrics", "BROKERS": "k1:9092"}, "switches": ["E", "C"]}
+{"request": "add the header source=web to what i send to signups, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "signups", "BROKERS": "k1:9092", "HEADER_VALUE": "source=web"}, "switches": ["P"]}
+{"request": "one message from the topic health is enough, with kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "health", "BROKERS": "k1:9092", "CNT": "1"}, "switches": ["C"]}
+{"request": "20 messages of audit counted from the beginning, kcat, broker k1:9092", "command": "kcat", "values": {"TOPIC": "audit", "BROKERS": "k1:9092", "CNT": "20", "OFFSET": "beginning"}, "switches": ["C"]}
+{"request": "don't wait for new messages: print what the topic rates has and exit. k1:9092, i have kcat", "command": "kcat", "values": {"TOPIC": "rates", "BROKERS": "k1:9092"}, "switches": ["e", "C"]}
+{"request": "is the broker k4:9092 alive and what does it serve? ask with kcat", "command": "kcat", "values": {"BROKERS": "k4:9092"}, "switches": ["L"]}
+{"request": "which kcat do i have here, version", "command": "kcat", "values": {}, "switches": ["V"]}
+{"request": "as json: 3 messages of deliveries, kcat, k1:9092", "command": "kcat", "values": {"TOPIC": "deliveries", "BROKERS": "k1:9092", "CNT": "3"}, "switches": ["J", "C"]}
+{"request": "i want to push messages to parcels with kcat but don't know the broker yet", "command": "kcat", "values": {"TOPIC": "parcels", "BROKERS": "<brokers>"}, "switches": ["P"]}
+{"request": "the messages in blob.txt are separated by ; not by newlines, send each one to jobs, kcat, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "blob.txt", "TOPIC": "jobs", "BROKERS": "k1:9092", "DELIM": ";"}, "switches": ["l", "P"]}
+{"request": "wait at most 5 seconds for the cluster when listing k1:9092 with kcat", "command": "kcat", "values": {"BROKERS": "k1:9092", "M": "5"}, "switches": ["L"]}
+{"request": "kcat show the topic sms live from now on, nothing older, k1:9092", "command": "kcat", "values": {"TOPIC": "sms", "BROKERS": "k1:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "kcat read rooms on k1:9092 and end once you've caught up", "command": "kcat", "values": {"TOPIC": "rooms", "BROKERS": "k1:9092"}, "switches": ["e", "C"]}
+{"request": "kcat k1:9092, what topics do we have", "command": "kcat", "values": {"BROKERS": "k1:9092"}, "switches": ["L"]}
+{"request": "kcat the lines of ids.txt, one message each, into ids-in, k1:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "ids.txt", "TOPIC": "ids-in", "BROKERS": "k1:9092"}, "switches": ["l", "P"]}
