@@ -175,10 +175,11 @@ def command(flags: list[dict[str, Any]], **more: Any) -> dict[str, Any]:
 
 
 GROUP_FLAG = {"names": ["-g", "--group"], "value": "string", "help": "(incompatible with -n)"}
+HEADER_FLAG = {"names": ["-H"], "value": "string", "help": "A header (repeatable)"}
 TREE = {
     "box": command([], group=True),
     "box topic": command([], group=True),
-    "box topic read": command([*onboard.read_page(COBRA)["flags"], GROUP_FLAG]),
+    "box topic read": command([*onboard.read_page(COBRA)["flags"], GROUP_FLAG, HEADER_FLAG]),
     "box topic delete": command([{"names": ["-v"], "value": None, "help": ""}]),
     "box topic broken": command([], failed="--help exited with 3"),
 }
@@ -203,6 +204,12 @@ TREE = {
             "box topic read -g a --num 5",
             "box topic read --group is incompatible with -n, says its help",
         ),
+        ("box topic read --pretty -hn5", None),
+        (
+            "box topic read -n 1 --num 2",
+            "box topic read --num is given twice, and its help doesn't say it repeats",
+        ),
+        ("box topic read -H a:1 -H b:2", None),
     ],
 )
 def test_help_errors_of_a_command(command: str, problem: str | None) -> None:
@@ -217,13 +224,15 @@ def table() -> dict[str, Any]:
             {
                 "action": "read",
                 "object": "topic",
+                "purpose": "Print the records of a topic.",
                 "base": 'box topic read "$TOPIC"',
-                "parts": [{"detail": "limit", "add": '-n "$N"'}, {"detail": "one", "add": "-n 1"}],
+                "parts": {"N": {"add": '-n "$N"'}, "pretty": {"add": "--pretty"}},
                 "values": {"TOPIC": "<topic>", "N": "10"},
             },
             {
                 "action": "delete",
                 "object": "topic",
+                "purpose": "Remove a topic.",
                 "base": 'box topic delete "$TOPIC"',
                 "destructive": True,
                 "values": {"TOPIC": "<topic>"},
@@ -233,13 +242,23 @@ def table() -> dict[str, Any]:
     }
 
 
-def test_variants_are_the_base_each_part_and_marked_pairs() -> None:
+def test_variants_are_the_base_each_part_and_the_pairs_not_kept_apart() -> None:
     entry = table()["entries"][0]
-    assert [v.details for v in onboard.variants(entry)] == [(), ("limit",), ("one",)]
-    entry["together"] = [["one", "limit"]]
-    *_, pair = onboard.variants(entry)
-    assert pair.command == 'box topic read "$TOPIC" -n "$N" -n 1'
-    assert pair.values == {"TOPIC": "<topic>", "N": "10"}
+    base = 'box topic read "$TOPIC"'
+    both = [base, f'{base} -n "$N"', f"{base} --pretty", f'{base} -n "$N" --pretty']
+    assert [v.command for v in onboard.variants(entry)] == both
+    assert [list(v.values) for v in onboard.variants(entry)][:2] == [["TOPIC"], ["TOPIC", "N"]]
+    entry["apart"] = [["pretty", "N"]]
+    assert [v.command for v in onboard.variants(entry)] == both[:3]
+
+
+def test_list_shows_no_command(box: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (box / "commands" / "box.yaml").write_text(json.dumps(table()))
+    assert onboard.list_entries("box") == 0
+    assert capsys.readouterr().out == (
+        "read topic: Print the records of a topic.\n  values: TOPIC, N\n  options: pretty\n"
+        "delete topic: Remove a topic.\n  values: TOPIC\n  options: \n"
+    )
 
 
 def errors_of(bad: Any, tool: str = "box") -> str:
@@ -251,20 +270,18 @@ def test_duplicate_keys() -> None:
     same = table()
     same["entries"][1]["action"] = "read"
     assert errors_of(same) == "2 entries are called read topic"
-    twice = table()
-    twice["entries"][0]["parts"][1]["detail"] = "limit"
-    assert "two parts are called limit" in errors_of(twice)
 
 
 def test_destructive_marks_both_ways() -> None:
     assert onboard.destructive_marks(table()) == ([], [])
     bad = table()
     del bad["entries"][1]["destructive"]
-    bad["entries"][0]["parts"][0]["destructive"] = True
+    bad["entries"][0]["parts"]["N"]["destructive"] = True
     unmarked, unflagged = onboard.destructive_marks(bad)
     assert len(unmarked) == 1
     assert 'box topic delete "$TOPIC"' in unmarked[0]
-    assert unflagged == ['box topic read "$TOPIC" -n "$N"']
+    limited = 'box topic read "$TOPIC" -n "$N"'
+    assert unflagged == [limited, f"{limited} --pretty"]
 
 
 @pytest.mark.parametrize(
@@ -278,11 +295,21 @@ def test_destructive_marks_both_ways() -> None:
         ({"values": {"TOPIC": "<topic>"}}, "a value never used: N"),
         ({"values": {"TOPIC": "orders", "N": "10"}}, "TOPIC=orders is a made-up default"),
         ({"values": {"TOPIC": "<a>$(id)", "N": "10"}}, "process substitution in TOPIC"),
-        ({"together": [["limit", "gone"]]}, "together must be lists of this entry's details"),
-        ({"together": ["limit"]}, "together must be lists of this entry's details"),
-        ({"parts": [{"add": "-n 1"}]}, "part: no detail"),
-        ({"parts": ["-n 1"]}, "part: not a mapping"),
-        ({"parts": None}, "parts must be a list"),
+        ({"purpose": ""}, "purpose must be text"),
+        ({"purpose": "Read.\n--num 5"}, "purpose must be one line"),
+        ({"parts": {True: {"add": "-v"}}}, "without a dash first: True"),
+        ({"parts": {"": {"add": "-v"}}}, "without a dash first: ''"),
+        ({"parts": {"--verbose": {"add": "-v"}}}, "without a dash first: '--verbose'"),
+        ({"apart": [["N", "gone"]]}, "apart must be lists of this entry's parts"),
+        ({"apart": [[{}]]}, "apart must be lists of this entry's parts"),
+        ({"apart": ["N"]}, "apart must be lists of this entry's parts"),
+        ({"parts": {"one": {}}}, "part one: no add"),
+        ({"parts": {"one": "-n 1"}}, "part one: not a mapping"),
+        ({"parts": {"one": {"add": "-n 1", "destructive": "no"}}}, "must be true or false"),
+        ({"parts": {"limit": {"add": '-n "$N"'}}}, "part limit must be called after the one value"),
+        ({"parts": {"N": {"add": "-n 1"}}}, "part N must be called after the one value"),
+        ({"parts": {"TOPIC": {"add": '-t "$TOPIC"'}}}, "part TOPIC must be called after the one"),
+        ({"parts": None}, "parts must be a mapping"),
         ({"base": " "}, "base must be text"),
         ({"base": 'box topic read "$TOPIC" | head'}, "a pipe, a redirect or a second command"),
         ({"base": 'box topic read "$TOPIC" > f'}, "a pipe, a redirect or a second command"),
@@ -345,7 +372,8 @@ case "$*" in
   --version) echo "box version 1.0" ;;
   "topic --help") printf 'Usage:\n  box topic\n\nCommands:\n  read  R\n  delete  D\n' ;;
   "secret --help") printf 'Usage:\n  box secret\n' ;;
-  "topic read --help") printf 'Usage:\n  box topic read\n\nFlags:\n  -n, --num int  Stop\n' ;;
+  "topic read --help") printf 'Usage:\n  box topic read\n\nFlags:\n  -n, --num int  Stop\n'
+    printf '  --pretty  Indent\n' ;;
   "topic delete --help") printf 'Usage:\n  box topic delete\n' ;;
   "lost --help") echo "boom"; exit 3 ;;
   --help) printf 'Usage:\n  box\n\nCommands:\n  topic  Topics\n  lost  Fails\n' ;;
@@ -383,7 +411,7 @@ def test_read_then_check_a_cli(box: Path, capsys: pytest.CaptureFixture[str]) ->
     good = {**table(), "hidden": ["box secret"], "left_out": left_out}
     # no parser for this CLI, so the operand after -- is only read, never run
     good["entries"][0]["base"] = 'box topic read -- "$TOPIC"'
-    good["entries"][0]["parts"] = []
+    good["entries"][0]["parts"] = {}
     good["entries"][0]["values"] = {"TOPIC": "<topic>"}
     drafted.write_text(json.dumps(good))
     assert onboard.check("box") == 1
@@ -469,3 +497,5 @@ def test_committed_tables(path: Path) -> None:
     committed = onboard.load(path)
     assert onboard.table_errors(committed, path.stem, VOCABULARY) == []
     assert onboard.destructive_marks(committed)[0] == []
+    # a reader of `list` must not see flags or variables
+    assert not [e for e in committed["entries"] if " -" in e["purpose"] or "$" in e["purpose"]]

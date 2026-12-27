@@ -39,7 +39,6 @@ objects:
   query: ad hoc SQL
   record: one message or row
   resource: a thing of any kind in a project
-  retention: how long data is kept
   seed: a data file loaded into a table
   snapshot: a table that keeps a row's history
   source: a table the project reads but doesn't build
