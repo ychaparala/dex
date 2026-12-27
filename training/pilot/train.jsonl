@@ -26,7 +26,7 @@
 {"request": "dbt ls", "command": "dbt list", "values": {}, "switches": []}
 {"request": "take the vendor_scd snapshot model", "command": "dbt snapshot", "values": {"SELECT": "vendor_scd"}, "switches": []}
 {"request": "dbt build with var country set to de", "command": "dbt build", "values": {"VARS": "{country: de}"}, "switches": []}
-{"request": "dbt clone all prod models into my schema, state ./prod-artifacts", "command": "dbt clone", "values": {"STATE": "./prod-artifacts"}, "switches": []}
+{"request": "dbt clone everything from prod into my schema, state ./prod-artifacts", "command": "dbt clone", "values": {"STATE": "./prod-artifacts"}, "switches": []}
 {"request": "rpk describe all topics matching ^iot-.*", "command": "rpk topic describe", "values": {"TOPIC": "^iot-.*"}, "switches": ["regex"]}
 {"request": "dbt add a package", "command": "dbt deps", "values": {"ADD_PACKAGE": "<add-package>"}, "switches": []}
 {"request": "rpk enable maintenance on node 5 and wait until it's drained", "command": "rpk cluster maintenance enable", "values": {"BROKER_ID": "5"}, "switches": ["wait"]}
@@ -44,7 +44,7 @@
 {"request": "rpk cluster setting cloud_storage_enabled => false please", "command": "rpk cluster config set", "values": {"KEY": "cloud_storage_enabled", "VALUE": "false"}, "switches": []}
 {"request": "would payment.proto be compatible with payments-value version 4? rpk", "command": "rpk registry schema check-compatibility", "values": {"SUBJECT": "payments-value", "SCHEMA": "payment.proto", "SCHEMA_VERSION": "4"}, "switches": []}
 {"request": "please permanently remove the redpanda topic called load-test-7", "command": "rpk topic delete", "values": {"TOPIC": "load-test-7"}, "switches": []}
-{"request": "my dbt build died halfway, run only the failed nodes again", "command": "dbt retry", "values": {}, "switches": []}
+{"request": "my dbt build died halfway, run the failed and skipped nodes again", "command": "dbt retry", "values": {}, "switches": []}
 {"request": "rpk health as json", "command": "rpk cluster health", "values": {"FORMAT": "json"}, "switches": []}
 {"request": "rpk logdirs for topics orders and payments", "command": "rpk cluster logdirs describe", "values": {"TOPICS": ["orders", "payments"]}, "switches": []}
 {"request": "rpk grafana dashboard for consumer-metrics", "command": "rpk generate grafana-dashboard", "values": {"DASHBOARD": "consumer-metrics"}, "switches": []}
@@ -58,7 +58,7 @@
 {"request": "dbt compile in ~/repos/lake", "command": "dbt compile", "values": {"PROJECT_DIR": "~/repos/lake"}, "switches": []}
 {"request": "dbt build the docs site", "command": "dbt docs generate", "values": {}, "switches": []}
 {"request": "rpk create a role", "command": "rpk security role create", "values": {"ROLE": "<role>"}, "switches": []}
-{"request": "rpk kubernetes plugin 25.3.5 please", "command": "rpk k8s install", "values": {"PLUGIN_VERSION": "25.3.5"}, "switches": []}
+{"request": "rpk install the kubernetes plugin 25.3.5 please", "command": "rpk k8s install", "values": {"PLUGIN_VERSION": "25.3.5"}, "switches": []}
 {"request": "dbt seed with full refresh", "command": "dbt seed", "values": {}, "switches": ["full-refresh"]}
 {"request": "are the source tables of my models fresh", "command": "dbt source freshness", "values": {}, "switches": []}
 {"request": "rpk is everything ok with the brokers", "command": "rpk cluster health", "values": {}, "switches": []}
@@ -135,7 +135,7 @@
 {"request": "turn select {{ var('x') }} from t into real sql with dbt", "command": "dbt compile", "values": {"INLINE": "select {{ var('x') }} from t"}, "switches": []}
 {"request": "dbt docs serve", "command": "dbt docs serve", "values": {}, "switches": []}
 {"request": "rpk change kafka_batch_max_bytes for the cluster", "command": "rpk cluster config set", "values": {"KEY": "kafka_batch_max_bytes", "VALUE": "<value>"}, "switches": []}
-{"request": "dbt clone", "command": "dbt clone", "values": {}, "switches": []}
+{"request": "dbt clone", "command": "dbt clone", "values": {"STATE": "<state>"}, "switches": []}
 {"request": "dbt init a project in ~/repos called tides", "command": "dbt init", "values": {"PROJECT_NAME": "tides", "PROJECT_DIR": "~/repos"}, "switches": []}
 {"request": "rpk list disabled partitions of orders", "command": "rpk cluster partitions list", "values": {"TOPIC": "orders"}, "switches": ["disabled-only"]}
 {"request": "dbt preview the query select 1 as id", "command": "dbt show", "values": {"INLINE": "select 1 as id"}, "switches": []}
@@ -183,7 +183,7 @@
 {"request": "rpk topic section of shadow link dr-west's config", "command": "rpk shadow describe", "values": {"LINK_NAME": "dr-west"}, "switches": ["print-topic"]}
 {"request": "rpk drop user etl_reader_old", "command": "rpk security user delete", "values": {"USER_VALUE": "etl_reader_old"}, "switches": []}
 {"request": "dbt build stg_payments and stg_refunds", "command": "dbt build", "values": {"SELECT": ["stg_payments", "stg_refunds"]}, "switches": []}
-{"request": "dbt list parents of mart_hr_headcount", "command": "dbt list", "values": {"SELECT": "+mart_hr_headcount"}, "switches": []}
+{"request": "dbt list mart_hr_headcount and its parents", "command": "dbt list", "values": {"SELECT": "+mart_hr_headcount"}, "switches": []}
 {"request": "rpk unassign analysts from alice", "command": "rpk security role unassign", "values": {"ROLE": "analysts", "PRINCIPAL": "alice"}, "switches": []}
 {"request": "rpk storage sizes for shipments, human readable", "command": "rpk topic describe-storage", "values": {"TOPIC": "shipments"}, "switches": ["human-readable", "print-size"]}
 {"request": "rpk bundle with logs since 2024-05-01 until 2024-05-03", "command": "rpk debug bundle", "values": {"LOGS_SINCE": "2024-05-01", "LOGS_UNTIL": "2024-05-03"}, "switches": []}
@@ -209,7 +209,7 @@
 {"request": "rpk delete the deny write acl for User:mallory on audit-log", "command": "rpk security acl delete", "values": {"DENY_PRINCIPAL": "User:mallory", "OPERATION": "write", "TOPIC": "audit-log"}, "switches": []}
 {"request": "build customers and test it, dbt", "command": "dbt build", "values": {"SELECT": "customers"}, "switches": []}
 {"request": "rpk dry run a quota producer_byte_rate=500000 on client-id-prefix=batch-", "command": "rpk cluster quotas alter", "values": {"ADD": "producer_byte_rate=500000", "NAME": "client-id-prefix=batch-"}, "switches": ["dry"]}
-{"request": "Could you run dbt's data tests for page_views on the qa target?", "command": "dbt test", "values": {"SELECT": "page_views", "TARGET": "qa"}, "switches": []}
+{"request": "Could you run dbt's data tests for page_views on the qa target?", "command": "dbt test", "values": {"SELECT": "page_views", "TARGET": "qa", "RESOURCE_TYPES": "test"}, "switches": []}
 {"request": "dbt which folder holds the config for profiles", "command": "dbt debug", "values": {}, "switches": ["config-dir"]}
 {"request": "dbt biuld inventory", "command": "dbt build", "values": {"SELECT": "inventory"}, "switches": []}
 {"request": "rpk turn data_transforms_enabled to true on the cluster", "command": "rpk cluster config set", "values": {"KEY": "data_transforms_enabled", "VALUE": "true"}, "switches": []}
@@ -277,18 +277,18 @@
 {"request": "dbt list everything as json", "command": "dbt list", "values": {"OUTPUT": "json"}, "switches": []}
 {"request": "add 3 partitions to the orders topic", "command": "rpk topic add-partitions", "values": {"TOPIC": "orders", "NUM": "3"}, "switches": []}
 {"request": "start a new dbt project called jaffle_shop", "command": "dbt init", "values": {"PROJECT_NAME": "jaffle_shop"}, "switches": []}
-{"request": "rpk lint the cluster config", "command": "rpk cluster config lint", "values": {}, "switches": []}
+{"request": "rpk cluster config lint, take the deprecated properties out of redpanda.yaml", "command": "rpk cluster config lint", "values": {}, "switches": []}
 {"request": "rename this rpk profile", "command": "rpk profile rename-to", "values": {"NAME": "<name>"}, "switches": []}
 {"request": "rpk produce to bids with gzip compression and key lot-88", "command": "rpk topic produce", "values": {"TOPIC": "bids", "COMPRESSION": "gzip", "KEY": "lot-88"}, "switches": []}
 {"request": "rpk show the config of my current profile", "command": "rpk profile print", "values": {}, "switches": []}
-{"request": "dbt docs for orders only", "command": "dbt docs generate", "values": {"SELECT": "orders"}, "switches": []}
+{"request": "dbt docs generate with only orders in the catalog", "command": "dbt docs generate", "values": {"SELECT": "orders"}, "switches": []}
 {"request": "dbt retry the failures and stop on the first one", "command": "dbt retry", "values": {}, "switches": ["fail-fast"]}
 {"request": "dbt what would tag:weekly include", "command": "dbt list", "values": {"SELECT": "tag:weekly"}, "switches": []}
 {"request": "dbt check freshness of source shopify", "command": "dbt source freshness", "values": {"SELECT": "source:shopify"}, "switches": []}
 {"request": "dbt compile everything but tag:slow", "command": "dbt compile", "values": {"EXCLUDE": "tag:slow"}, "switches": []}
 {"request": "dbt make a chart of revenue", "command": null, "values": {}, "switches": []}
 {"request": "remove the personal cloud authentication from rpk", "command": "rpk cloud auth delete", "values": {"NAME": "personal"}, "switches": []}
-{"request": "dbt docs generate everything except tag:internal", "command": "dbt docs generate", "values": {"EXCLUDE": "tag:internal"}, "switches": []}
+{"request": "dbt docs generate, leave tag:internal out of the catalog", "command": "dbt docs generate", "values": {"EXCLUDE": "tag:internal"}, "switches": []}
 {"request": "rpk create user alice", "command": "rpk security user create", "values": {"USER_VALUE": "alice"}, "switches": []}
 {"request": "dbt clone everything from artifacts/prod, 10 threads", "command": "dbt clone", "values": {"THREADS": "10", "STATE": "artifacts/prod"}, "switches": []}
 {"request": "rpk uninstall the check plugin", "command": "rpk check uninstall", "values": {}, "switches": []}
@@ -318,9 +318,9 @@
 {"request": "quick look at stg_flights rows through dbt", "command": "dbt show", "values": {"SELECT": "stg_flights"}, "switches": []}
 {"request": "rpk trim orders up to offset 5000", "command": "rpk topic trim-prefix", "values": {"TOPIC": "orders", "OFFSET": "5000"}, "switches": []}
 {"request": "do the usual with redpanda", "command": null, "values": {}, "switches": []}
-{"request": "wipe the dbt target directory", "command": "dbt clean", "values": {}, "switches": []}
+{"request": "wipe every folder in dbt's clean-targets", "command": "dbt clean", "values": {}, "switches": []}
 {"request": "rpk list loggers", "command": "rpk cluster loggers list", "values": {}, "switches": []}
-{"request": "rpk dry run deleting acls of User:etl", "command": "rpk security acl delete", "values": {"ALLOW_PRINCIPAL": "User:etl"}, "switches": ["dry"]}
+{"request": "rpk dry run deleting the allow acls of User:etl", "command": "rpk security acl delete", "values": {"ALLOW_PRINCIPAL": "User:etl"}, "switches": ["dry"]}
 {"request": "dbt source freshness", "command": "dbt source freshness", "values": {}, "switches": []}
 {"request": "rpk look up schema id 42", "command": "rpk registry schema get", "values": {"ID": "42"}, "switches": []}
 {"request": "put this redpanda node in development mode", "command": "rpk redpanda mode", "values": {"MODE": "development"}, "switches": []}
@@ -438,7 +438,7 @@
 {"request": "rpk mount payments as payments-restored", "command": "rpk cluster storage mount", "values": {"TOPIC": "payments", "TO": "payments-restored"}, "switches": []}
 {"request": "rpk describe all groups matching ^svc-.*", "command": "rpk group describe", "values": {"GROUP": "^svc-.*"}, "switches": ["regex"]}
 {"request": "dbt build quietly with 12 threads", "command": "dbt build", "values": {"THREADS": "12"}, "switches": ["quiet"]}
-{"request": "rpk set retention.ms=3600000 on every topic matching ^tmp- without asking for confirmation", "command": "rpk topic alter-config", "values": {"TOPIC": "^tmp-", "SET": "retention.ms=3600000"}, "switches": ["no-confirm", "regex"]}
+{"request": "rpk set retention.ms=3600000 on every topic matching ^tmp-.* without asking for confirmation", "command": "rpk topic alter-config", "values": {"TOPIC": "^tmp-.*", "SET": "retention.ms=3600000"}, "switches": ["no-confirm", "regex"]}
 {"request": "rpk list plugins", "command": "rpk plugin list", "values": {}, "switches": []}
 {"request": "redpanda stuff", "command": null, "values": {}, "switches": []}
 {"request": "rpk keep watching cluster health changes", "command": "rpk cluster health", "values": {}, "switches": ["watch"]}
@@ -463,7 +463,7 @@
 {"request": "dbt do your magic", "command": null, "values": {}, "switches": []}
 {"request": "rpk produce to user-events with headers env:dev and team:growth", "command": "rpk topic produce", "values": {"TOPIC": "user-events", "HEADER": ["env:dev", "team:growth"]}, "switches": []}
 {"request": "dbt compile orders and everything downstream", "command": "dbt compile", "values": {"SELECT": "orders+"}, "switches": []}
-{"request": "rpk remote bundle on the cluster, wait up to 10m for it, no prompt", "command": "rpk debug remote-bundle start", "values": {"WAIT_TIMEOUT": "10m"}, "switches": ["no-confirm", "wait"]}
+{"request": "rpk start a remote bundle on the cluster, wait up to 10m for it, no prompt", "command": "rpk debug remote-bundle start", "values": {"WAIT_TIMEOUT": "10m"}, "switches": ["no-confirm", "wait"]}
 {"request": "dbt upload seeds in the qa environment, target qa", "command": "dbt seed", "values": {"TARGET": "qa"}, "switches": []}
 {"request": "i need a new redpanda topic with 8 partitions", "command": "rpk topic create", "values": {"TOPIC": "<topic>", "PARTITIONS": "8"}, "switches": []}
 {"request": "rpk bootstrap node config with self 10.0.0.1 and ips 10.0.0.1,10.0.0.2,10.0.0.3", "command": "rpk redpanda config bootstrap", "values": {"IPS": "10.0.0.1,10.0.0.2,10.0.0.3", "SELF": "10.0.0.1"}, "switches": []}
@@ -474,7 +474,7 @@
 {"request": "dbt build fct_sales plus its parents", "command": "dbt build", "values": {"SELECT": "+fct_sales"}, "switches": []}
 {"request": "dbt deps", "command": "dbt deps", "values": {}, "switches": []}
 {"request": "dbt compile", "command": "dbt compile", "values": {}, "switches": []}
-{"request": "dbt delete the build artifacts", "command": "dbt clean", "values": {}, "switches": []}
+{"request": "dbt delete the build artifacts and the installed packages", "command": "dbt clean", "values": {}, "switches": []}
 {"request": "dbt serve docs from the ./warehouse project", "command": "dbt docs serve", "values": {"PROJECT_DIR": "./warehouse"}, "switches": []}
 {"request": "rpk list mount/unmount migrations that are planned", "command": "rpk cluster storage list-mount", "values": {"FILTER": "planned"}, "switches": []}
 {"request": "redpanda: details of topic page-views as json", "command": "rpk topic describe", "values": {"TOPIC": "page-views", "FORMAT": "json"}, "switches": []}
@@ -488,18 +488,18 @@
 {"request": "dbt list the file path of stg_payments", "command": "dbt list", "values": {"OUTPUT": "path", "SELECT": "stg_payments"}, "switches": []}
 {"request": "rpk check a topic's tiered storage", "command": "rpk topic describe-storage", "values": {"TOPIC": "<topic>"}, "switches": []}
 {"request": "rpk list topics that match ^iot-.*", "command": "rpk topic list", "values": {"TOPIC": "^iot-.*"}, "switches": ["regex"]}
-{"request": "rpk list every topic starting with web, regex ^web", "command": "rpk topic list", "values": {"TOPIC": "^web"}, "switches": ["regex"]}
+{"request": "rpk list every topic starting with web, regex ^web.*", "command": "rpk topic list", "values": {"TOPIC": "^web.*"}, "switches": ["regex"]}
 {"request": "rpk print the committed offsets of group payouts", "command": "rpk group describe", "values": {"GROUP": "payouts"}, "switches": ["print-commits"]}
 {"request": "dbt build churn_scores, turn warnings into errors", "command": "dbt build", "values": {"SELECT": "churn_scores"}, "switches": ["warn-error"]}
 {"request": "take redpanda connect off this machine", "command": "rpk connect uninstall", "values": {}, "switches": []}
 {"request": "test the dbt warehouse connection", "command": "dbt debug", "values": {}, "switches": ["connection"]}
 {"request": "dbt list seeds and snapshots", "command": "dbt list", "values": {"RESOURCE_TYPES": ["snapshot", "seed"]}, "switches": []}
-{"request": "rpk wait until the cluster is healthy again then exit", "command": "rpk cluster health", "values": {}, "switches": ["exit-when-healthy"]}
+{"request": "rpk wait until the cluster is healthy again then exit", "command": "rpk cluster health", "values": {}, "switches": ["exit-when-healthy", "watch"]}
 {"request": "rpk orders", "command": null, "values": {}, "switches": []}
 {"request": "rpk: read chat-messages partitions 0 and 2", "command": "rpk topic consume", "values": {"TOPIC": "chat-messages", "PARTITIONS": ["0", "2"]}, "switches": []}
 {"request": "rpk cluster info with cores, versions and disk space per broker", "command": "rpk cluster info", "values": {}, "switches": ["detailed"]}
 {"request": "rpk install redpanda connect", "command": "rpk connect install", "values": {}, "switches": []}
-{"request": "rpk analyze throughput for all topics matching ^web-", "command": "rpk topic analyze", "values": {"TOPIC": "^web-"}, "switches": ["regex"]}
+{"request": "rpk analyze throughput for all topics matching ^web-.*", "command": "rpk topic analyze", "values": {"TOPIC": "^web-.*"}, "switches": ["regex"]}
 {"request": "is the data in dim_stores valid? run its dbt tests", "command": "dbt test", "values": {"SELECT": "dim_stores"}, "switches": []}
 {"request": "dbt build and store the test failures", "command": "dbt build", "values": {}, "switches": ["store-failures"]}
 {"request": "which redpanda roles does alice have", "command": "rpk security role list", "values": {"PRINCIPAL": "alice"}, "switches": []}
@@ -530,7 +530,7 @@
 {"request": "dbt list source shopify and its children", "command": "dbt list", "values": {"SELECT": "source:shopify+"}, "switches": []}
 {"request": "rpk what compatibility do payments-value and refunds-value use", "command": "rpk registry compatibility-level get", "values": {"SUBJECT": ["payments-value", "refunds-value"]}, "switches": []}
 {"request": "remove the redpanda ai cli", "command": "rpk ai uninstall", "values": {}, "switches": []}
-{"request": "rpk rotate the API_KEY secret", "command": "rpk security secret update", "values": {"NAME": "API_KEY", "SCOPES": "<scopes>", "VALUE": "<value>"}, "switches": []}
+{"request": "rpk rotate the API_KEY secret and set its scopes", "command": "rpk security secret update", "values": {"NAME": "API_KEY", "SCOPES": "<scopes>", "VALUE": "<value>"}, "switches": []}
 {"request": "rpk what's the batch size and rate on clickstream", "command": "rpk topic analyze", "values": {"TOPIC": "clickstream"}, "switches": []}
 {"request": "rpk describe the storage of payments", "command": "rpk topic describe-storage", "values": {"TOPIC": "payments"}, "switches": []}
 {"request": "rpk produce to orders", "command": "rpk topic produce", "values": {"TOPIC": "orders"}, "switches": []}
@@ -570,7 +570,7 @@
 {"request": "rpk describe transactional ids pay-1 and pay-2 with their partitions", "command": "rpk cluster txn describe", "values": {"TXN_IDS": ["pay-1", "pay-2"]}, "switches": ["print-partitions"]}
 {"request": "take the customers_history snapshot with dbt", "command": "dbt snapshot", "values": {"SELECT": "customers_history"}, "switches": []}
 {"request": "which schemas point at the latest money-value in the redpanda registry", "command": "rpk registry schema references", "values": {"SUBJECT": "money-value", "SCHEMA_VERSION": "latest"}, "switches": []}
-{"request": "rpk print the last 3 records of each partition of payroll", "command": "rpk topic consume", "values": {"TOPIC": "payroll", "OFFSET": "-3"}, "switches": []}
+{"request": "rpk consume payroll from 3 records before the end of each partition and keep following", "command": "rpk topic consume", "values": {"TOPIC": "payroll", "OFFSET": "-3"}, "switches": []}
 {"request": "rpk list roles", "command": "rpk security role list", "values": {}, "switches": []}
 {"request": "dbt test singular tests only, test_type:singular", "command": "dbt test", "values": {"SELECT": "test_type:singular"}, "switches": []}
 {"request": "dbt list everything except tests", "command": "dbt list", "values": {"EXCLUDE_RESOURCE_TYPES": "test"}, "switches": []}
@@ -586,7 +586,7 @@
 {"request": "rpk show members of group search-indexer with instance ids", "command": "rpk group describe", "values": {"GROUP": "search-indexer"}, "switches": ["instance-ID"]}
 {"request": "rpk secrets with PG in the name", "command": "rpk security secret list", "values": {"NAME_CONTAINS": "PG"}, "switches": []}
 {"request": "rpk consume invoices from the beginning and stop after 100", "command": "rpk topic consume", "values": {"TOPIC": "invoices", "NUM": "100", "OFFSET": "start"}, "switches": []}
-{"request": "dbt what does fct_sales depend on", "command": "dbt list", "values": {"SELECT": "+fct_sales"}, "switches": []}
+{"request": "dbt list fct_sales and everything it depends on", "command": "dbt list", "values": {"SELECT": "+fct_sales"}, "switches": []}
 {"request": "sign out of every redpanda cloud organization", "command": "rpk cloud logout", "values": {}, "switches": ["all"]}
 {"request": "dbt snapshot in prod", "command": "dbt snapshot", "values": {"TARGET": "prod"}, "switches": []}
 {"request": "give payments 6 more partitions rpk", "command": "rpk topic add-partitions", "values": {"TOPIC": "payments", "NUM": "6"}, "switches": []}
@@ -707,7 +707,7 @@
 {"request": "dbt macro grant_select with args role: reporter", "command": "dbt run-operation", "values": {"MACRO": "grant_select", "ARGS": "{role: reporter}"}, "switches": []}
 {"request": "has page-views been offloaded to cloud storage? use rpk", "command": "rpk topic describe-storage", "values": {"TOPIC": "page-views"}, "switches": []}
 {"request": "rpk uninstall plugin byoc", "command": "rpk plugin uninstall", "values": {"NAME": "byoc"}, "switches": []}
-{"request": "local redpanda containers, kafka on ports 19092 and 29092", "command": "rpk container start", "values": {"KAFKA_PORTS": ["19092", "29092"]}, "switches": []}
+{"request": "start 2 local redpanda nodes in containers, kafka on ports 19092 and 29092", "command": "rpk container start", "values": {"KAFKA_PORTS": ["19092", "29092"], "NODES": "2"}, "switches": []}
 {"request": "dbt show shipments with var region set to apac", "command": "dbt show", "values": {"SELECT": "shipments", "VARS": "{region: apac}"}, "switches": []}
 {"request": "dbt run dim_products, treat warnings as errors", "command": "dbt run", "values": {"SELECT": "dim_products"}, "switches": ["warn-error"]}
 {"request": "rpk describe producers on orders partition 0", "command": "rpk cluster txn describe-producers", "values": {"PARTITIONS": "0", "TOPICS": "orders"}, "switches": []}
@@ -730,7 +730,7 @@
 {"request": "print the first 5 messages of topic crop-yields", "command": "rpk topic consume", "values": {"TOPIC": "crop-yields", "NUM": "5"}, "switches": []}
 {"request": "rpk plugins installed locally", "command": "rpk plugin list", "values": {}, "switches": ["local"]}
 {"request": "rpk open my current profile in an editor", "command": "rpk profile edit", "values": {}, "switches": []}
-{"request": "rpk trim topics from the file offsets.txt", "command": "rpk topic trim-prefix", "values": {"TOPIC": "<topic>", "FROM_FILE": "offsets.txt"}, "switches": []}
+{"request": "rpk trim topics from the file offsets.txt", "command": "rpk topic trim-prefix", "values": {"FROM_FILE": "offsets.txt"}, "switches": []}
 {"request": "rpk print globals", "command": "rpk profile print-globals", "values": {}, "switches": []}
 {"request": "remove the geo-tag redpanda transform, no confirm", "command": "rpk transform delete", "values": {"NAME": "geo-tag"}, "switches": ["no-confirm"]}
 {"request": "rpk connections idle for more than 60000 ms", "command": "rpk cluster connections list", "values": {"IDLE_MS": "60000"}, "switches": []}
@@ -773,7 +773,7 @@
 {"request": "rpk analyze sensor-readings with a 45 second timeout and all sections", "command": "rpk topic analyze", "values": {"TOPIC": "sensor-readings", "TIMEOUT": "45s"}, "switches": ["print-all"]}
 {"request": "rpk delete cloud auth acme-org", "command": "rpk cloud auth delete", "values": {"NAME": "acme-org"}, "switches": []}
 {"request": "dbt scaffold project energy_marts", "command": "dbt init", "values": {"PROJECT_NAME": "energy_marts"}, "switches": []}
-{"request": "dbt build models tagged nightly", "command": "dbt build", "values": {"SELECT": "tag:nightly"}, "switches": []}
+{"request": "dbt build everything tagged nightly", "command": "dbt build", "values": {"SELECT": "tag:nightly"}, "switches": []}
 {"request": "rpk metadata properties of the latest clicks-value schema", "command": "rpk registry schema get", "values": {"SUBJECT": "clicks-value", "SCHEMA_VERSION": "latest"}, "switches": ["print-metadata"]}
 {"request": "dbt ping the warehouse for target dr", "command": "dbt debug", "values": {"TARGET": "dr"}, "switches": ["connection"]}
 {"request": "run all dbt snapshots", "command": "dbt snapshot", "values": {}, "switches": []}
@@ -879,7 +879,7 @@
 {"request": "rpk allow User:reg to read the registry subject orders-value", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "User:reg", "OPERATION": "read", "REGISTRY_SUBJECT": "orders-value"}, "switches": []}
 {"request": "consume __transaction_state in rpk and print the control records too", "command": "rpk topic consume", "values": {"TOPIC": "__transaction_state"}, "switches": ["print-control-records"]}
 {"request": "rpk set auto_create_topics_enabled to true", "command": "rpk cluster config set", "values": {"KEY": "auto_create_topics_enabled", "VALUE": "true"}, "switches": []}
-{"request": "which dbt models are downstream of customers", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "customers+"}, "switches": []}
+{"request": "which dbt models are downstream of customers, customers itself included", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "customers+"}, "switches": []}
 {"request": "dbt seed and show a sample of the data", "command": "dbt seed", "values": {}, "switches": ["show"]}
 {"request": "dbt seed country_codes", "command": "dbt seed", "values": {"SELECT": "country_codes"}, "switches": []}
 {"request": "rpk delete shadow link dr-west", "command": "rpk shadow delete", "values": {"LINK_NAME": "dr-west"}, "switches": []}
@@ -983,7 +983,7 @@
 {"request": "dbt run the snapshots plan_history and rate_history", "command": "dbt snapshot", "values": {"SELECT": ["plan_history", "rate_history"]}, "switches": []}
 {"request": "dbt compile the test unique_orders_id", "command": "dbt compile", "values": {"SELECT": "unique_orders_id"}, "switches": []}
 {"request": "does dbt connect to the database", "command": "dbt debug", "values": {}, "switches": ["connection"]}
-{"request": "open transactions in redpanda as json", "command": "rpk cluster txn list", "values": {"FORMAT": "json"}, "switches": []}
+{"request": "all transactions in redpanda and their states as json", "command": "rpk cluster txn list", "values": {"FORMAT": "json"}, "switches": []}
 {"request": "rpk trim-prefix clickstream partitions 0 and 1 to offset 900", "command": "rpk topic trim-prefix", "values": {"TOPIC": "clickstream", "OFFSET": "900", "PARTITIONS": ["0", "1"]}, "switches": []}
 {"request": "dbt parse project ./warehouse", "command": "dbt parse", "values": {"PROJECT_DIR": "./warehouse"}, "switches": []}
 {"request": "generate the dbt documentation", "command": "dbt docs generate", "values": {}, "switches": []}
@@ -1061,7 +1061,7 @@
 {"request": "cancel redpanda remote debug bundle job 7f3a without confirmation", "command": "rpk debug remote-bundle cancel", "values": {"JOB_ID": "7f3a"}, "switches": ["no-confirm"]}
 {"request": "rpk allow svc-billing to read and write payments", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "svc-billing", "OPERATION": ["read", "write"], "TOPIC": "payments"}, "switches": []}
 {"request": "rpk run a local cluster but don't create a profile", "command": "rpk container start", "values": {}, "switches": ["no-profile"]}
-{"request": "dbt run orders, exclude its views tagged slow, 6 threads", "command": "dbt run", "values": {"EXCLUDE": "tag:slow", "SELECT": "orders", "THREADS": "6"}, "switches": []}
+{"request": "dbt run orders, exclude anything tagged slow, 6 threads", "command": "dbt run", "values": {"EXCLUDE": "tag:slow", "SELECT": "orders", "THREADS": "6"}, "switches": []}
 {"request": "rpk show me all groups in json", "command": "rpk group list", "values": {"FORMAT": "json"}, "switches": []}
 {"request": "which redpanda partitions are moving right now, human readable sizes", "command": "rpk cluster partitions move-status", "values": {}, "switches": ["human-readable"]}
 {"request": "dbt seed airports and airlines with full refresh", "command": "dbt seed", "values": {"SELECT": ["airports", "airlines"]}, "switches": ["full-refresh"]}
@@ -1094,7 +1094,7 @@
 {"request": "set retention.ms=604800000 on the orders topic", "command": "rpk topic alter-config", "values": {"TOPIC": "orders", "SET": "retention.ms=604800000"}, "switches": []}
 {"request": "rpk reset segment.bytes to the default on gps-pings by deleting it", "command": "rpk topic alter-config", "values": {"TOPIC": "gps-pings", "DELETE": "segment.bytes"}, "switches": []}
 {"request": "dbt run using profiles dir ./ci", "command": "dbt run", "values": {"PROFILES_DIR": "./ci"}, "switches": []}
-{"request": "list the models downstream of stg_orders", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "stg_orders+"}, "switches": []}
+{"request": "list the model stg_orders and the models downstream of it", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "stg_orders+"}, "switches": []}
 {"request": "dbt docs serve with profiles dir ./ci", "command": "dbt docs serve", "values": {"PROFILES_DIR": "./ci"}, "switches": []}
 {"request": "add a topic patient-intake to redpanda if it isn't there", "command": "rpk topic create", "values": {"TOPIC": "patient-intake"}, "switches": ["if-not-exists"]}
 {"request": "rpk collect a debug bundle", "command": "rpk debug bundle", "values": {}, "switches": []}
@@ -1207,7 +1207,7 @@
 {"request": "helm push harbor-ui-0.2.0.tgz to oci://registry.example.net/ui", "command": "helm push", "values": {"CHART": "harbor-ui-0.2.0.tgz", "REMOTE": "oci://registry.example.net/ui"}, "switches": []}
 {"request": "rpk secrets containing DB", "command": "rpk security secret list", "values": {"NAME_CONTAINS": "DB"}, "switches": []}
 {"request": "curl save the etag of https://files.example.com/a.bin in etag.txt", "command": "curl", "values": {"URL": "https://files.example.com/a.bin", "ETAG_SAVE": "etag.txt"}, "switches": []}
-{"request": "helm upgrade quotes ./quotes, update dependencies first", "command": "helm upgrade", "values": {"RELEASE": "quotes", "CHART": "./quotes"}, "switches": ["dependency-update"]}
+{"request": "helm upgrade quotes ./quotes, fetch missing dependencies first", "command": "helm upgrade", "values": {"RELEASE": "quotes", "CHART": "./quotes"}, "switches": ["dependency-update"]}
 {"request": "airflow import connections from conns.json", "command": "airflow connections import", "values": {"FILE": "conns.json"}, "switches": []}
 {"request": "airflow show config options with their values", "command": "airflow config list", "values": {}, "switches": ["show-values"]}
 {"request": "rpk consume parcels in rack eu-b", "command": "rpk topic consume", "values": {"TOPIC": "parcels", "RACK": "eu-b"}, "switches": []}
@@ -1254,7 +1254,7 @@
 {"request": "helm search repo heron", "command": "helm search repo", "values": {"KEYWORD": "heron"}, "switches": []}
 {"request": "airflow db reset without asking", "command": "airflow db reset", "values": {}, "switches": ["yes"]}
 {"request": "airflow next-execution weekly_report", "command": "airflow dags next-execution", "values": {"DAG_ID": "weekly_report"}, "switches": []}
-{"request": "helm install beta ./beta with development versions too", "command": "helm install", "values": {"NAME": "beta", "CHART": "./beta"}, "switches": ["devel"]}
+{"request": "helm install beta acme/beta with development versions too", "command": "helm install", "values": {"NAME": "beta", "CHART": "acme/beta"}, "switches": ["devel"]}
 {"request": "curl https://example.com through the proxy http://proxy.example.net:3128", "command": "curl", "values": {"URL": "https://example.com", "PROXY": "http://proxy.example.net:3128"}, "switches": []}
 {"request": "curl https://api.example.com/v1/keys with my oauth token", "command": "curl", "values": {"URL": "https://api.example.com/v1/keys", "OAUTH2_BEARER": "<oauth2-bearer>"}, "switches": []}
 {"request": "remove the airflow variable old_flag", "command": "airflow variables delete", "values": {"KEY": "old_flag"}, "switches": []}
@@ -1291,7 +1291,7 @@
 {"request": "airflow list the core section and its values", "command": "airflow config list", "values": {"SECTION": "core"}, "switches": ["show-values"]}
 {"request": "curl headers only for http://example.com/old, following redirects", "command": "curl", "values": {"URL": "http://example.com/old"}, "switches": ["head", "location"]}
 {"request": "rpk select cloud cluster parcels-eu", "command": "rpk cloud cluster select", "values": {"NAME": "parcels-eu"}, "switches": []}
-{"request": "rpk remote debug bundle with 200MB of logs", "command": "rpk debug remote-bundle start", "values": {"LOGS_SIZE_LIMIT": "200MB"}, "switches": []}
+{"request": "rpk start a remote debug bundle with 200MB of logs", "command": "rpk debug remote-bundle start", "values": {"LOGS_SIZE_LIMIT": "200MB"}, "switches": []}
 {"request": "helm upgrade web ./web-chart and keep the old values", "command": "helm upgrade", "values": {"RELEASE": "web", "CHART": "./web-chart"}, "switches": ["reuse-values"]}
 {"request": "airflow db status, can we connect", "command": "airflow db check", "values": {}, "switches": []}
 {"request": "rpk remove group sorters' offsets for topic parcels", "command": "rpk group offset-delete", "values": {"GROUP": "sorters", "TOPIC": "parcels"}, "switches": []}
@@ -1364,7 +1364,6 @@
 {"request": "rpk what's on partition 6 of parcels", "command": "rpk topic consume", "values": {"TOPIC": "parcels", "PARTITIONS": "6"}, "switches": []}
 {"request": "show me the body of https://blog.example.net/feed.xml", "command": "curl", "values": {"URL": "https://blog.example.net/feed.xml"}, "switches": []}
 {"request": "airflow trigger tax_filing at logical date 2024-04-15 with conf '{\"dry\": true}'", "command": "airflow dags trigger", "values": {"DAG_ID": "tax_filing", "CONF": "{\"dry\": true}", "LOGICAL_DATE": "2024-04-15"}, "switches": []}
-{"request": "helm template a chart", "command": "helm template", "values": {"NAME": "<name>", "CHART": "<chart>"}, "switches": []}
 {"request": "curl 'https://search.example.com/?q=tea&page=2'", "command": "curl", "values": {"URL": "https://search.example.com/?q=tea&page=2"}, "switches": []}
 {"request": "helm pull oci://registry.example.com/charts/orders into vendor/", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "oci://registry.example.com/charts/orders", "DESTINATION": "vendor/"}, "switches": []}
 {"request": "download the file https://data.example.edu/rain.nc", "command": "curl", "values": {"URL": "https://data.example.edu/rain.nc"}, "switches": ["remote-name"]}
@@ -1372,7 +1371,7 @@
 {"request": "helm list releases matching ^web", "command": "helm list", "values": {"FILTER": "^web"}, "switches": []}
 {"request": "rpk analyze meals, summary section", "command": "rpk topic analyze", "values": {"TOPIC": "meals"}, "switches": ["print-summary"]}
 {"request": "helm add the grafana repo", "command": "helm repo add", "values": {"NAME": "grafana", "URL": "<url>"}, "switches": []}
-{"request": "curl https://example.com/api tls 1.3 only please, tlsv1.3", "command": "curl", "values": {"URL": "https://example.com/api"}, "switches": ["tlsv1.3"]}
+{"request": "curl https://example.com/api with tls 1.3 or newer please, tlsv1.3", "command": "curl", "values": {"URL": "https://example.com/api"}, "switches": ["tlsv1.3"]}
 {"request": "helm template loki grafana/loki 5.41.0 in namespace logs", "command": "helm template", "values": {"NAME": "loki", "CHART": "grafana/loki", "VERSION": "5.41.0", "NAMESPACE": "logs"}, "switches": []}
 {"request": "helm history heron", "command": "helm history", "values": {"RELEASE_NAME": "heron"}, "switches": []}
 {"request": "helm search hub wordpress with the repo urls", "command": "helm search hub", "values": {"KEYWORD": "wordpress"}, "switches": ["list-repo-url"]}
@@ -1383,7 +1382,7 @@
 {"request": "dbt preview dim_kitchens but leave the log lines out, quiet", "command": "dbt show", "values": {"SELECT": "dim_kitchens"}, "switches": ["quiet"]}
 {"request": "take the airflow database back to 2.9.3", "command": "airflow db downgrade", "values": {"TO_VERSION": "2.9.3"}, "switches": []}
 {"request": "helm pull acme/heron", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "acme/heron"}, "switches": []}
-{"request": "airflow connections add", "command": "airflow connections add", "values": {"CONN_ID": "<conn-id>"}, "switches": []}
+{"request": "airflow connections add", "command": "airflow connections add", "values": {"CONN_ID": "<conn-id>", "CONN_TYPE": "<conn-type>"}, "switches": []}
 {"request": "render the billing chart locally with helm, chart ./charts/billing name billing", "command": "helm template", "values": {"NAME": "billing", "CHART": "./charts/billing"}, "switches": []}
 {"request": "dbt show me the rows of stg_meals, not the sql", "command": "dbt show", "values": {"SELECT": "stg_meals"}, "switches": []}
 {"request": "helm dependency update without refreshing the repos, chart ./api", "command": "helm dependency update", "values": {"CHART": "./api"}, "switches": ["skip-refresh"]}
@@ -1428,7 +1427,7 @@
 {"request": "version", "command": null, "values": {}, "switches": []}
 {"request": "rpk schemas referencing parcels-value version 2", "command": "rpk registry schema references", "values": {"SUBJECT": "parcels-value", "SCHEMA_VERSION": "2"}, "switches": []}
 {"request": "rpk describe shadow link north, security config", "command": "rpk shadow describe", "values": {"LINK_NAME": "north"}, "switches": ["print-security"]}
-{"request": "airflow which tasks failed in run manual_42 of ml_training", "command": "airflow tasks states-for-dag-run", "values": {"DAG_ID": "ml_training", "LOGICAL_DATE_OR_RUN_ID": "manual_42"}, "switches": []}
+{"request": "airflow state of every task in run manual_42 of ml_training", "command": "airflow tasks states-for-dag-run", "values": {"DAG_ID": "ml_training", "LOGICAL_DATE_OR_RUN_ID": "manual_42"}, "switches": []}
 {"request": "airflow test a task in weekly_report", "command": "airflow tasks test", "values": {"DAG_ID": "weekly_report", "TASK_ID": "<task-id>"}, "switches": []}
 {"request": "helm get values my-nginx", "command": "helm get values", "values": {"RELEASE_NAME": "my-nginx"}, "switches": []}
 {"request": "curl https://staging.example.com, don't check the tls certificate", "command": "curl", "values": {"URL": "https://staging.example.com"}, "switches": ["insecure"]}
@@ -1448,7 +1447,7 @@
 {"request": "the solar_forecast dag is paused, resume it", "command": "airflow dags unpause", "values": {"DAG_ID": "solar_forecast"}, "switches": []}
 {"request": "dbt snapshot staff_scd", "command": "dbt snapshot", "values": {"SELECT": "staff_scd"}, "switches": []}
 {"request": "helm lint . and its subcharts", "command": "helm lint", "values": {"PATH_VALUE": "."}, "switches": ["with-subcharts"]}
-{"request": "post the contents of @body.txt to https://paste.example.com with curl", "command": "curl", "values": {"URL": "https://paste.example.com", "DATA": "@body.txt"}, "switches": []}
+{"request": "post the contents of @body.txt to https://paste.example.com with curl", "command": "curl", "values": {"URL": "https://paste.example.com", "DATA_BINARY": "@body.txt"}, "switches": []}
 {"request": "upgrade release kiosk with chart ./kiosk-ui", "command": "helm upgrade", "values": {"RELEASE": "kiosk", "CHART": "./kiosk-ui"}, "switches": []}
 {"request": "airflow load pools file conf/pools.json", "command": "airflow pools import", "values": {"FILEPATH": "conf/pools.json"}, "switches": []}
 {"request": "helm repo remove nats and private", "command": "helm repo remove", "values": {"REPO": ["nats", "private"]}, "switches": []}
@@ -1499,7 +1498,7 @@
 {"request": "airflow dag names in plain output", "command": "airflow dags list", "values": {"OUTPUT": "plain"}, "switches": []}
 {"request": "curl https://app.example.com/home using cookie file session.txt", "command": "curl", "values": {"URL": "https://app.example.com/home", "COOKIE": "session.txt"}, "switches": []}
 {"request": "helm search repo consul, output yaml", "command": "helm search repo", "values": {"KEYWORD": "consul", "OUTPUT": "yaml"}, "switches": []}
-{"request": "airflow clear task fit of ml_training, no confirmation", "command": "airflow tasks clear", "values": {"DAG_ID": "ml_training", "TASK_REGEX": "fit"}, "switches": ["yes"]}
+{"request": "airflow clear task fit of ml_training, no confirmation", "command": "airflow tasks clear", "values": {"DAG_ID": "ml_training", "TASK_REGEX": "^fit$"}, "switches": ["yes"]}
 {"request": "curl -O https://dl.example.net/theme.zip", "command": "curl", "values": {"URL": "https://dl.example.net/theme.zip"}, "switches": ["remote-name"]}
 {"request": "curl https://tides.example.org/api/oslo", "command": "curl", "values": {"URL": "https://tides.example.org/api/oslo"}, "switches": []}
 {"request": "helm upgrade consul hashicorp/consul to 1.4.0 with values.yaml", "command": "helm upgrade", "values": {"RELEASE": "consul", "CHART": "hashicorp/consul", "VALUES": "values.yaml", "VERSION": "1.4.0"}, "switches": []}
@@ -1612,7 +1611,7 @@
 {"request": "rpk container start with admin port 9645", "command": "rpk container start", "values": {"ADMIN_PORTS": "9645"}, "switches": []}
 {"request": "airflow state of task extract in daily_sales on 2024-05-01", "command": "airflow tasks state", "values": {"DAG_ID": "daily_sales", "TASK_ID": "extract", "LOGICAL_DATE_OR_RUN_ID": "2024-05-01"}, "switches": []}
 {"request": "curl post json '{\"qty\": 3}' to https://shop.example.com/api/cart", "command": "curl", "values": {"URL": "https://shop.example.com/api/cart", "JSON": "{\"qty\": 3}"}, "switches": []}
-{"request": "dbt run everything upstream of dim_kitchens", "command": "dbt run", "values": {"SELECT": "+dim_kitchens"}, "switches": []}
+{"request": "dbt run dim_kitchens and everything upstream", "command": "dbt run", "values": {"SELECT": "+dim_kitchens"}, "switches": []}
 {"request": "helm registry login localhost:5000, password from stdin, user ada", "command": "helm registry login", "values": {"HOST_VALUE": "localhost:5000", "USERNAME": "ada"}, "switches": ["password-stdin"]}
 {"request": "curl https://rates.example.com/eur", "command": "curl", "values": {"URL": "https://rates.example.com/eur"}, "switches": []}
 {"request": "rpk finalize upgrade", "command": "rpk cluster upgrade finalize", "values": {}, "switches": []}
@@ -1661,7 +1660,7 @@
 {"request": "airflow triggerer with capacity 500", "command": "airflow triggerer", "values": {"CAPACITY": "500"}, "switches": []}
 {"request": "airflow partitions clear daily_sales key eu, dry run", "command": "airflow partitions clear", "values": {"DAG_ID": "daily_sales", "PARTITION_KEY": "eu"}, "switches": ["dry-run"]}
 {"request": "dbt build dim_kitchens with indirect selection eager", "command": "dbt build", "values": {"SELECT": "dim_kitchens", "INDIRECT_SELECTION": "eager"}, "switches": []}
-{"request": "airflow clear task predict in solar_forecast for 2024-09-09 to 2024-09-10", "command": "airflow tasks clear", "values": {"DAG_ID": "solar_forecast", "END_DATE": "2024-09-10", "START_DATE": "2024-09-09", "TASK_REGEX": "predict"}, "switches": []}
+{"request": "airflow clear task predict in solar_forecast for 2024-09-09 to 2024-09-10", "command": "airflow tasks clear", "values": {"DAG_ID": "solar_forecast", "END_DATE": "2024-09-10", "START_DATE": "2024-09-09", "TASK_REGEX": "^predict$"}, "switches": []}
 {"request": "helm upgrade rides ./rides in context prod-eu", "command": "helm upgrade", "values": {"RELEASE": "rides", "CHART": "./rides", "KUBE_CONTEXT": "prod-eu"}, "switches": []}
 {"request": "helm list the releases in ns jobs as json", "command": "helm list", "values": {"OUTPUT": "json", "NAMESPACE": "jobs"}, "switches": []}
 {"request": "curl a url", "command": "curl", "values": {"URL": "<url>"}, "switches": []}
@@ -1739,7 +1738,7 @@
 {"request": "helm install search-api ./search with replicas=4 in ns search", "command": "helm install", "values": {"NAME": "search-api", "CHART": "./search", "SET": "replicas=4", "NAMESPACE": "search"}, "switches": []}
 {"request": "rpk set logger rpc to info on node 2", "command": "rpk cluster loggers set", "values": {"LOGGERS": "rpc", "LEVEL": "info", "NODE_ID": "2"}, "switches": []}
 {"request": "airflow which secrets backends exist", "command": "airflow providers secrets", "values": {}, "switches": []}
-{"request": "rpk acls for role bakers", "command": "rpk security acl list", "values": {"ALLOW_ROLE": "bakers"}, "switches": []}
+{"request": "rpk allow acls for role bakers", "command": "rpk security acl list", "values": {"ALLOW_ROLE": "bakers"}, "switches": []}
 {"request": "curl https://maps.example.com using proxy.example.org:8000, verbose", "command": "curl", "values": {"URL": "https://maps.example.com", "PROXY": "proxy.example.org:8000"}, "switches": ["verbose"]}
 {"request": "helm get all computed values of web", "command": "helm get values", "values": {"RELEASE_NAME": "web"}, "switches": ["all"]}
 {"request": "airflow clear tasks", "command": "airflow tasks clear", "values": {"DAG_ID": "<dag-id>"}, "switches": []}
@@ -1775,7 +1774,7 @@
 {"request": "GET http://10.0.0.12:3000/api/items", "command": "curl", "values": {"URL": "http://10.0.0.12:3000/api/items"}, "switches": []}
 {"request": "helm rollback my-nginx", "command": "helm rollback", "values": {"RELEASE": "my-nginx"}, "switches": []}
 {"request": "run the airflow scheduler as a daemon", "command": "airflow scheduler", "values": {}, "switches": ["daemon"]}
-{"request": "rpk wait for a cluster restore from cloud storage", "command": "rpk cluster storage restore start", "values": {}, "switches": ["wait"]}
+{"request": "rpk start a cluster restore from cloud storage and wait until it is done", "command": "rpk cluster storage restore start", "values": {}, "switches": ["wait"]}
 {"request": "curl rety 2 times https://flaky.example.com/x", "command": "curl", "values": {"URL": "https://flaky.example.com/x", "RETRY": "2"}, "switches": []}
 {"request": "dbt build dim_kitchens with its upstream models", "command": "dbt build", "values": {"SELECT": "+dim_kitchens"}, "switches": []}
 {"request": "airflow task state notify etl_customers 2024-02-02", "command": "airflow tasks state", "values": {"DAG_ID": "etl_customers", "TASK_ID": "notify", "LOGICAL_DATE_OR_RUN_ID": "2024-02-02"}, "switches": []}
@@ -1858,11 +1857,11 @@
 {"request": "curl download https://dl.example.net/x.bin named x.bin and keep the server's file time", "command": "curl", "values": {"URL": "https://dl.example.net/x.bin", "OUTPUT": "x.bin"}, "switches": ["remote-time"]}
 {"request": "rpk compatibility level of meals-value", "command": "rpk registry compatibility-level get", "values": {"SUBJECT": "meals-value"}, "switches": []}
 {"request": "airflow variables get owner_email", "command": "airflow variables get", "values": {"KEY": "owner_email"}, "switches": []}
-{"request": "dbt build modified models only with state prod-run", "command": "dbt build", "values": {"SELECT": "state:modified", "STATE": "prod-run"}, "switches": []}
+{"request": "dbt build modified models only with state prod-run", "command": "dbt build", "values": {"SELECT": "state:modified", "STATE": "prod-run", "RESOURCE_TYPES": "model"}, "switches": []}
 {"request": "helm lint ./harbor-ui", "command": "helm lint", "values": {"PATH_VALUE": "./harbor-ui"}, "switches": []}
 {"request": "curl https://10.0.0.7:8443/info insecure", "command": "curl", "values": {"URL": "https://10.0.0.7:8443/info"}, "switches": ["insecure"]}
 {"request": "airflow size of a pool", "command": "airflow pools get", "values": {"NAME": "<name>"}, "switches": []}
-{"request": "airflow clear only the failed runs with partition key eu-west in ingest_clicks", "command": "airflow dags clear", "values": {"DAG_ID": "ingest_clicks", "PARTITION_KEY": "eu-west"}, "switches": ["only-failed"]}
+{"request": "airflow clear only the failed tasks of the runs with partition key eu-west in ingest_clicks", "command": "airflow dags clear", "values": {"DAG_ID": "ingest_clicks", "PARTITION_KEY": "eu-west"}, "switches": ["only-failed"]}
 {"request": "rpk make broker 3 leader of meals/1, meals/1:3", "command": "rpk cluster partitions transfer-leadership", "values": {"PARTITION": "meals/1:3"}, "switches": []}
 {"request": "helm template docs ./docs with api version networking.k8s.io/v1", "command": "helm template", "values": {"NAME": "docs", "CHART": "./docs", "API_VERSIONS": "networking.k8s.io/v1"}, "switches": []}
 {"request": "airflow provider triggers", "command": "airflow providers triggers", "values": {}, "switches": []}
@@ -1891,7 +1890,7 @@
 {"request": "curl https://shop.example.com with cookie session=abc", "command": "curl", "values": {"URL": "https://shop.example.com", "COOKIE": "session=abc"}, "switches": []}
 {"request": "curl http://localhost:8080/ready timing out after 1.5 seconds", "command": "curl", "values": {"URL": "http://localhost:8080/ready", "MAX_TIME": "1.5"}, "switches": []}
 {"request": "helm plugin list", "command": "helm plugin list", "values": {}, "switches": []}
-{"request": "airflow clear dump and its upstream tasks in backup_db", "command": "airflow tasks clear", "values": {"DAG_ID": "backup_db", "TASK_REGEX": "dump"}, "switches": ["upstream"]}
+{"request": "airflow clear dump and its upstream tasks in backup_db", "command": "airflow tasks clear", "values": {"DAG_ID": "backup_db", "TASK_REGEX": "^dump$"}, "switches": ["upstream"]}
 {"request": "curl https://intranet.example without the proxy for intranet.example", "command": "curl", "values": {"URL": "https://intranet.example", "NOPROXY": "intranet.example"}, "switches": []}
 {"request": "dbt add acme/dbt_meals@0.2.0 to packages", "command": "dbt deps", "values": {"ADD_PACKAGE": "acme/dbt_meals@0.2.0"}, "switches": []}
 {"request": "airflow jobs as yaml", "command": "airflow dags list-jobs", "values": {"OUTPUT": "yaml"}, "switches": []}
@@ -1921,7 +1920,7 @@
 {"request": "helm registry logout registry.example.com", "command": "helm registry logout", "values": {"HOST_VALUE": "registry.example.com"}, "switches": []}
 {"request": "airflow states of all tasks in the daily_sales run 2024-05-01", "command": "airflow tasks states-for-dag-run", "values": {"DAG_ID": "daily_sales", "LOGICAL_DATE_OR_RUN_ID": "2024-05-01"}, "switches": []}
 {"request": "curl https://otters.example.org/api with user agent otterbot and referer https://example.org", "command": "curl", "values": {"URL": "https://otters.example.org/api", "REFERER": "https://example.org", "USER_AGENT": "otterbot"}, "switches": []}
-{"request": "airflow rerun failed tasks in noise_map with their downstream tasks", "command": "airflow tasks clear", "values": {"DAG_ID": "noise_map"}, "switches": ["downstream", "only-failed"]}
+{"request": "airflow rerun the failed tasks in noise_map", "command": "airflow tasks clear", "values": {"DAG_ID": "noise_map"}, "switches": ["only-failed"]}
 {"request": "dbt compile with all the deprecations shown", "command": "dbt compile", "values": {}, "switches": ["show-all-deprecations"]}
 {"request": "helm staus vault", "command": "helm status", "values": {"RELEASE_NAME": "vault"}, "switches": []}
 {"request": "airflow unpause daily_sales", "command": "airflow dags unpause", "values": {"DAG_ID": "daily_sales"}, "switches": []}
@@ -1950,7 +1949,7 @@
 {"request": "airflow provider configs", "command": "airflow providers configs", "values": {}, "switches": []}
 {"request": "curl https://forum.example.com/inbox read cookies from c.txt and write them back to c.txt", "command": "curl", "values": {"URL": "https://forum.example.com/inbox", "COOKIE": "c.txt", "COOKIE_JAR": "c.txt"}, "switches": []}
 {"request": "curl https://vault.example.org/list with a username and password", "command": "curl", "values": {"URL": "https://vault.example.org/list", "USER_VALUE": "<user-value>"}, "switches": []}
-{"request": "airflow update the config with all recommendations too", "command": "airflow config update", "values": {}, "switches": ["all-recommendations"]}
+{"request": "airflow update the config with all recommendations too", "command": "airflow config update", "values": {}, "switches": ["all-recommendations", "fix"]}
 {"request": "import the file", "command": null, "values": {}, "switches": []}
 {"request": "helm upgrade --install postgres bitnami/postgresql in namespace db", "command": "helm upgrade", "values": {"RELEASE": "postgres", "CHART": "bitnami/postgresql", "NAMESPACE": "db"}, "switches": ["install"]}
 {"request": "rpk trim parcels up to 4400 without a prompt", "command": "rpk topic trim-prefix", "values": {"TOPIC": "parcels", "OFFSET": "4400"}, "switches": ["no-confirm"]}
@@ -2068,7 +2067,7 @@
 {"request": "helm search hub nginx", "command": "helm search hub", "values": {"KEYWORD": "nginx"}, "switches": []}
 {"request": "airflow what message queues do the providers support", "command": "airflow providers queues", "values": {}, "switches": []}
 {"request": "does https://cdn.example.net/style.css send caching headers? headers only", "command": "curl", "values": {"URL": "https://cdn.example.net/style.css"}, "switches": ["head"]}
-{"request": "rpk profile create from rpk.yaml at conf/redpanda.yaml called node1", "command": "rpk profile create", "values": {"NAME": "node1", "FROM_REDPANDA": "conf/redpanda.yaml"}, "switches": []}
+{"request": "rpk profile create from the redpanda.yaml at conf/redpanda.yaml called node1", "command": "rpk profile create", "values": {"NAME": "node1", "FROM_REDPANDA": "conf/redpanda.yaml"}, "switches": []}
 {"request": "helm print Chart.yaml of grafana/tempo", "command": "helm show chart", "values": {"CHART": "grafana/tempo"}, "switches": []}
 {"request": "helm rollback a release", "command": "helm rollback", "values": {"RELEASE": "<release>"}, "switches": []}
 {"request": "airflow db migrate", "command": "airflow db migrate", "values": {}, "switches": []}
@@ -2153,7 +2152,7 @@
 {"request": "check my airflow.cfg for airflow 3 problems", "command": "airflow config lint", "values": {}, "switches": []}
 {"request": "curl form photo=@o.jpg to https://otters.example.org/pics and header 'X-Api-Key: dummy'", "command": "curl", "values": {"URL": "https://otters.example.org/pics", "FORM": "photo=@o.jpg", "HEADER": "X-Api-Key: dummy"}, "switches": []}
 {"request": "airflow config list", "command": "airflow config list", "values": {}, "switches": []}
-{"request": "rerun the task transform and everything downstream in the etl_customers dag", "command": "airflow tasks clear", "values": {"DAG_ID": "etl_customers", "TASK_REGEX": "transform"}, "switches": ["downstream"]}
+{"request": "rerun the task transform and everything downstream in the etl_customers dag", "command": "airflow tasks clear", "values": {"DAG_ID": "etl_customers", "TASK_REGEX": "^transform$"}, "switches": ["downstream"]}
 {"request": "curl https://img.example.com/a.png with referer https://example.com/", "command": "curl", "values": {"URL": "https://img.example.com/a.png", "REFERER": "https://example.com/"}, "switches": []}
 {"request": "airflow trigger solar_forecast", "command": "airflow dags trigger", "values": {"DAG_ID": "solar_forecast"}, "switches": []}
 {"request": "rpk connections by user lena", "command": "rpk cluster connections list", "values": {"USER_VALUE": "lena"}, "switches": []}
@@ -2171,7 +2170,7 @@
 {"request": "helm install otter ./otter as kube user robot, impersonate", "command": "helm install", "values": {"NAME": "otter", "CHART": "./otter", "KUBE_AS_USER": "robot"}, "switches": []}
 {"request": "helm show values for chart minio in repo https://charts.example.com", "command": "helm show values", "values": {"CHART": "minio", "REPO": "https://charts.example.com"}, "switches": []}
 {"request": "rpk container start, always pull the image", "command": "rpk container start", "values": {}, "switches": ["pull"]}
-{"request": "curl post @data.xml to https://soap.example.com/svc with Content-Type: text/xml", "command": "curl", "values": {"URL": "https://soap.example.com/svc", "DATA": "@data.xml", "HEADER": "Content-Type: text/xml"}, "switches": []}
+{"request": "curl post @data.xml to https://soap.example.com/svc with Content-Type: text/xml", "command": "curl", "values": {"URL": "https://soap.example.com/svc", "DATA_BINARY": "@data.xml", "HEADER": "Content-Type: text/xml"}, "switches": []}
 {"request": "airflow test ingest_clicks dedupe, debugger on error, post mortem", "command": "airflow tasks test", "values": {"DAG_ID": "ingest_clicks", "TASK_ID": "dedupe"}, "switches": ["post-mortem"]}
 {"request": "curl let the socks5 proxy 10.0.0.5:1080 resolve hidden.example.org, hostname style", "command": "curl", "values": {"URL": "hidden.example.org", "SOCKS5_HOSTNAME": "10.0.0.5:1080"}, "switches": []}
 {"request": "airflow migrate the external db manager acme.db.Manager", "command": "airflow db-manager migrate", "values": {"IMPORT_PATH": "acme.db.Manager"}, "switches": []}
@@ -2216,7 +2215,7 @@
 {"request": "helm list in yaml for ns db", "command": "helm list", "values": {"OUTPUT": "yaml", "NAMESPACE": "db"}, "switches": []}
 {"request": "airflow config value of base_url in api", "command": "airflow config get-value", "values": {"SECTION": "api", "OPTION": "base_url"}, "switches": []}
 {"request": "airflow connections as yaml", "command": "airflow connections list", "values": {"OUTPUT": "yaml"}, "switches": []}
-{"request": "airflow add connection lake_pg", "command": "airflow connections add", "values": {"CONN_ID": "lake_pg"}, "switches": []}
+{"request": "airflow add connection lake_pg", "command": "airflow connections add", "values": {"CONN_ID": "lake_pg", "CONN_TYPE": "<conn-type>"}, "switches": []}
 {"request": "helm upgrade checkout ./checkout keeping only 5 revisions of history", "command": "helm upgrade", "values": {"RELEASE": "checkout", "CHART": "./checkout", "HISTORY_MAX": "5"}, "switches": []}
 {"request": "curl uplaod notes.md to https://dav.example.org/notes.md", "command": "curl", "values": {"URL": "https://dav.example.org/notes.md", "UPLOAD_FILE": "notes.md"}, "switches": []}
 {"request": "debug", "command": null, "values": {}, "switches": []}
@@ -2352,7 +2351,7 @@
 {"request": "helm run only the test named name=smoke on orders", "command": "helm test", "values": {"RELEASE": "orders", "FILTER": "name=smoke"}, "switches": []}
 {"request": "curl json to an api", "command": "curl", "values": {"URL": "<url>", "JSON": "<json>"}, "switches": []}
 {"request": "helm status web as json", "command": "helm status", "values": {"RELEASE_NAME": "web", "OUTPUT": "json"}, "switches": []}
-{"request": "rpk delete acls of role bakers on meals", "command": "rpk security acl delete", "values": {"ALLOW_ROLE": "bakers", "TOPIC": "meals"}, "switches": []}
+{"request": "rpk delete the allow acls of role bakers on meals", "command": "rpk security acl delete", "values": {"ALLOW_ROLE": "bakers", "TOPIC": "meals"}, "switches": []}
 {"request": "send form fields city=oslo and size=2 to https://rooms.example.com/search with curl", "command": "curl", "values": {"URL": "https://rooms.example.com/search", "DATA": ["city=oslo", "size=2"]}, "switches": []}
 {"request": "dbt compile dim_kitchens with json logs", "command": "dbt compile", "values": {"SELECT": "dim_kitchens", "LOG_FORMAT": "json"}, "switches": []}
 {"request": "rpk container cluster of 5 nodes with 20 retries", "command": "rpk container start", "values": {"NODES": "5", "RETRIES": "20"}, "switches": []}
@@ -2420,7 +2419,7 @@
 {"request": "is helm release loki deployed or failed", "command": "helm status", "values": {"RELEASE_NAME": "loki"}, "switches": []}
 {"request": "airflow list config options with where they come from, include sources", "command": "airflow config list", "values": {}, "switches": ["include-sources"]}
 {"request": "helm definition of the chart hashicorp/vault at 0.27.0", "command": "helm show chart", "values": {"CHART": "hashicorp/vault", "VERSION": "0.27.0"}, "switches": []}
-{"request": "rpk remote bundle for job id b-12", "command": "rpk debug remote-bundle start", "values": {"JOB_ID": "b-12"}, "switches": []}
+{"request": "rpk start a remote bundle with the job id b-12", "command": "rpk debug remote-bundle start", "values": {"JOB_ID": "b-12"}, "switches": []}
 {"request": "airflow list dags from the local files", "command": "airflow dags list", "values": {}, "switches": ["local"]}
 {"request": "helm test my-nginx", "command": "helm test", "values": {"RELEASE": "my-nginx"}, "switches": []}
 {"request": "helm test heron", "command": "helm test", "values": {"RELEASE": "heron"}, "switches": []}
@@ -2537,7 +2536,7 @@
 {"request": "airflow scheduler that stops after 10 runs", "command": "airflow scheduler", "values": {"NUM_RUNS": "10"}, "switches": []}
 {"request": "curl https://dl.example.net/model.onnx as model.onnx, limit the rate to 2M", "command": "curl", "values": {"URL": "https://dl.example.net/model.onnx", "LIMIT_RATE": "2M", "OUTPUT": "model.onnx"}, "switches": []}
 {"request": "helm install argo argo/argo-cd in ns argocd, create the namespace, version 6.7.3", "command": "helm install", "values": {"NAME": "argo", "CHART": "argo/argo-cd", "VERSION": "6.7.3", "NAMESPACE": "argocd"}, "switches": ["create-namespace"]}
-{"request": "airflow open the webserver", "command": "airflow api-server", "values": {}, "switches": []}
+{"request": "airflow start the webserver", "command": "airflow api-server", "values": {}, "switches": []}
 {"request": "airflow re-encrypt the connections and variables with the new fernet key", "command": "airflow rotate-fernet-key", "values": {}, "switches": []}
 {"request": "airflow drop archived tables", "command": "airflow db drop-archived", "values": {}, "switches": []}
 {"request": "check the content type of https://api.example.com/logo, headers only with curl", "command": "curl", "values": {"URL": "https://api.example.com/logo"}, "switches": ["head"]}
@@ -2784,7 +2783,7 @@
 {"request": "docker compose up detached", "command": "docker compose up", "values": {}, "switches": ["detach"]}
 {"request": "start the compose stack in the background, detach", "command": "docker compose up", "values": {}, "switches": ["detach"]}
 {"request": "docker compose up and build the images first", "command": "docker compose up", "values": {}, "switches": ["build"]}
-{"request": "docker compose up only db and cache", "command": "docker compose up", "values": {"SERVICE": ["db", "cache"]}, "switches": []}
+{"request": "docker compose up only db and cache", "command": "docker compose up", "values": {"SERVICE": ["db", "cache"]}, "switches": ["no-deps"]}
 {"request": "docker compose up the web service in detached mode", "command": "docker compose up", "values": {"SERVICE": "web"}, "switches": ["detach"]}
 {"request": "docker compose up with file compose.prod.yml", "command": "docker compose up", "values": {"FILE": "compose.prod.yml"}, "switches": []}
 {"request": "docker compose up -d using base.yml and dev.yml", "command": "docker compose up", "values": {"FILE": ["base.yml", "dev.yml"]}, "switches": ["detach"]}
@@ -2849,7 +2848,7 @@
 {"request": "docker compose run migrate without deps", "command": "docker compose run", "values": {"SERVICE": "migrate"}, "switches": ["no-deps"]}
 {"request": "docker compose run api env with MODE=test", "command": "docker compose run", "values": {"SERVICE": "api", "COMMAND": "env", "ENV_VALUE": "MODE=test"}, "switches": []}
 {"request": "docker compose run seed detached", "command": "docker compose run", "values": {"SERVICE": "seed"}, "switches": ["detach"]}
-{"request": "docker compose run a one-off command", "command": "docker compose run", "values": {"SERVICE": "<service>"}, "switches": []}
+{"request": "docker compose run a one-off command", "command": "docker compose run", "values": {"SERVICE": "<service>", "COMMAND": "<command>"}, "switches": []}
 {"request": "docker compose restart", "command": "docker compose restart", "values": {}, "switches": []}
 {"request": "docker compose restart web", "command": "docker compose restart", "values": {"SERVICE": "web"}, "switches": []}
 {"request": "docker compose restart the service gentle", "command": "docker compose restart", "values": {"SERVICE": "gentle"}, "switches": []}
@@ -2887,7 +2886,7 @@
 {"request": "docker compose version", "command": "docker compose version", "values": {}, "switches": []}
 {"request": "docker compose version short", "command": "docker compose version", "values": {}, "switches": ["short"]}
 {"request": "docker compose watch", "command": "docker compose watch", "values": {}, "switches": []}
-{"request": "docker compose watch web and rebuild on changes", "command": "docker compose watch", "values": {"SERVICE": "web"}, "switches": []}
+{"request": "docker compose watch the service web", "command": "docker compose watch", "values": {"SERVICE": "web"}, "switches": []}
 {"request": "docker compose push api", "command": "docker compose push", "values": {"SERVICE": "api"}, "switches": []}
 {"request": "docker compose push", "command": "docker compose push", "values": {}, "switches": []}
 {"request": "docker compose public port of web 80", "command": "docker compose port", "values": {"SERVICE": "web", "PRIVATE_PORT": "80"}, "switches": []}
@@ -3255,7 +3254,6 @@
 {"request": "kubectl label node worker-1 disk=ssd", "command": "kubectl label", "values": {"TYPE": "node", "NAME": "worker-1", "KEY_VAL": "disk=ssd"}, "switches": []}
 {"request": "kubectl overwrite the label tier=gold on namespace vip", "command": "kubectl label", "values": {"TYPE": "namespace", "NAME": "vip", "KEY_VAL": "tier=gold"}, "switches": ["overwrite"]}
 {"request": "kubectl remove the label canary from pod web-2, canary-", "command": "kubectl label", "values": {"TYPE": "pod", "NAME": "web-2", "KEY_VAL": "canary-"}, "switches": []}
-{"request": "kubectl label all pods team=core", "command": "kubectl label", "values": {"TYPE": "pods", "KEY_VAL": "team=core"}, "switches": ["all"]}
 {"request": "kubectl label the deployment plain with owner=ana and stage=beta", "command": "kubectl label", "values": {"TYPE": "deployment", "NAME": "plain", "KEY_VAL": ["owner=ana", "stage=beta"]}, "switches": []}
 {"request": "kubectl annotate deployment web note=reviewed", "command": "kubectl annotate", "values": {"TYPE": "deployment", "NAME": "web", "KEY_VAL": "note=reviewed"}, "switches": []}
 {"request": "kubectl annotate the service open with contact=ops, overwrite it", "command": "kubectl annotate", "values": {"TYPE": "service", "NAME": "open", "KEY_VAL": "contact=ops"}, "switches": ["overwrite"]}
@@ -3355,7 +3353,7 @@
 {"request": "kubectl rollout restart of the statefulset ledger", "command": "kubectl rollout restart", "values": {"RESOURCE": "statefulset/ledger"}, "switches": []}
 {"request": "kubectl restart deployment/portal in the web namespace", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment/portal", "NAMESPACE": "web"}, "switches": []}
 {"request": "kubectl kick the deployment lazy, restart it", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment/lazy"}, "switches": []}
-{"request": "kubectl restart a deployment", "command": "kubectl rollout restart", "values": {"RESOURCE": "<resource>"}, "switches": []}
+{"request": "kubectl rollout restart a resource", "command": "kubectl rollout restart", "values": {"RESOURCE": "<resource>"}, "switches": []}
 {"request": "kubectl restart daemonset/node-agent on context prod", "command": "kubectl rollout restart", "values": {"RESOURCE": "daemonset/node-agent", "CONTEXT": "prod"}, "switches": []}
 {"request": "kubectl port-forward pod/db-0 5432", "command": "kubectl port-forward", "values": {"TYPE_NAME": "pod/db-0", "LOCAL_PORT_REMOTE_PORT": "5432"}, "switches": []}
 {"request": "kubectl forward 8443:443 to service/lobby", "command": "kubectl port-forward", "values": {"TYPE_NAME": "service/lobby", "LOCAL_PORT_REMOTE_PORT": "8443:443"}, "switches": []}
@@ -3430,9 +3428,9 @@
 {"request": "airflow trigger dag sales with run id backfill_1", "command": "airflow dags trigger", "values": {"DAG_ID": "sales", "RUN_ID": "backfill_1"}, "switches": []}
 {"request": "airflow trigger the dag river with the run id special and conf {\"full\": true}", "command": "airflow dags trigger", "values": {"DAG_ID": "river", "CONF": "{\"full\": true}", "RUN_ID": "special"}, "switches": []}
 {"request": "airflow clear the run r-12 of dag garden", "command": "airflow dags clear", "values": {"DAG_ID": "garden", "RUN_ID": "r-12"}, "switches": []}
-{"request": "airflow dags clear sales, only failed ones", "command": "airflow dags clear", "values": {"DAG_ID": "sales"}, "switches": ["only-failed"]}
+{"request": "airflow dags clear sales run nightly_3, only the failed tasks", "command": "airflow dags clear", "values": {"DAG_ID": "sales", "RUN_ID": "nightly_3"}, "switches": ["only-failed"]}
 {"request": "airflow clear dag run manual_9 of sales without asking, yes", "command": "airflow dags clear", "values": {"DAG_ID": "sales", "RUN_ID": "manual_9"}, "switches": ["yes"]}
-{"request": "airflow clear only the task load of the dag sales", "command": "airflow tasks clear", "values": {"DAG_ID": "sales", "TASK_REGEX": "load"}, "switches": []}
+{"request": "airflow clear only the task load of the dag sales", "command": "airflow tasks clear", "values": {"DAG_ID": "sales", "TASK_REGEX": "^load$"}, "switches": []}
 {"request": "airflow write all my variables to backup/v.json, export", "command": "airflow variables export", "values": {"FILE": "backup/v.json"}, "switches": []}
 {"request": "airflow dump variables into a file", "command": "airflow variables export", "values": {"FILE": "<file>"}, "switches": []}
 {"request": "airflow read the variables in seed.yaml into the db, skip existing ones", "command": "airflow variables import", "values": {"FILE": "seed.yaml", "ACTION_ON_EXISTING_KEY": "skip"}, "switches": []}
@@ -3462,7 +3460,7 @@
 {"request": "airflow materialize the asset gold", "command": "airflow assets materialize", "values": {"NAME": "gold"}, "switches": []}
 {"request": "helm uninstall happy", "command": "helm uninstall", "values": {"RELEASE_NAME": "happy"}, "switches": []}
 {"request": "helm delete the release quiet", "command": "helm uninstall", "values": {"RELEASE_NAME": "quiet"}, "switches": []}
-{"request": "helm remove the old release", "command": "helm uninstall", "values": {"RELEASE_NAME": "old"}, "switches": []}
+{"request": "helm remove the release called old", "command": "helm uninstall", "values": {"RELEASE_NAME": "old"}, "switches": []}
 {"request": "helm status of the release bright", "command": "helm status", "values": {"RELEASE_NAME": "bright"}, "switches": []}
 {"request": "helm how is the release calm doing", "command": "helm status", "values": {"RELEASE_NAME": "calm"}, "switches": []}
 {"request": "helm history of the release steady", "command": "helm history", "values": {"RELEASE_NAME": "steady"}, "switches": []}
@@ -3486,7 +3484,6 @@
 {"request": "helm upgrade the release blue", "command": "helm upgrade", "values": {"RELEASE": "blue", "CHART": "<chart>"}, "switches": []}
 {"request": "helm template release market from ./shop", "command": "helm template", "values": {"NAME": "market", "CHART": "./shop"}, "switches": []}
 {"request": "helm render the chart bitnami/nginx as front, don't install", "command": "helm template", "values": {"NAME": "front", "CHART": "bitnami/nginx"}, "switches": []}
-{"request": "helm template ./edge", "command": "helm template", "values": {"NAME": "<name>", "CHART": "./edge"}, "switches": []}
 {"request": "helm get the values of the release happy", "command": "helm get values", "values": {"RELEASE_NAME": "happy"}, "switches": []}
 {"request": "helm values the installed release market runs with", "command": "helm get values", "values": {"RELEASE_NAME": "market"}, "switches": []}
 {"request": "helm default values of the chart bitnami/redis", "command": "helm show values", "values": {"CHART": "bitnami/redis"}, "switches": []}
@@ -3529,9 +3526,9 @@
 {"request": "helm plugin install https://git.example.com/helm-diff", "command": "helm plugin install", "values": {"PATH_URL": "https://git.example.com/helm-diff"}, "switches": []}
 {"request": "helm install the plugin in ./my-plugin", "command": "helm plugin install", "values": {"PATH_URL": "./my-plugin"}, "switches": []}
 {"request": "helm search repo kafka and fail on no result", "command": "helm search repo", "values": {"KEYWORD": "kafka"}, "switches": ["fail-on-no-result"]}
-{"request": "curl post the file order.json to https://api.example.com/orders", "command": "curl", "values": {"URL": "https://api.example.com/orders", "DATA": "@order.json"}, "switches": []}
+{"request": "curl post the file order.json to https://api.example.com/orders", "command": "curl", "values": {"URL": "https://api.example.com/orders", "DATA_BINARY": "@order.json"}, "switches": []}
 {"request": "curl post the text hello to https://echo.example.com", "command": "curl", "values": {"URL": "https://echo.example.com", "DATA": "hello"}, "switches": []}
-{"request": "curl send body.xml as the body to https://soap.example.com/in", "command": "curl", "values": {"URL": "https://soap.example.com/in", "DATA": "@body.xml"}, "switches": []}
+{"request": "curl send body.xml as the body to https://soap.example.com/in", "command": "curl", "values": {"URL": "https://soap.example.com/in", "DATA_BINARY": "@body.xml"}, "switches": []}
 {"request": "curl https://api.example.com/login with data user=sam&lang=en", "command": "curl", "values": {"URL": "https://api.example.com/login", "DATA": "user=sam&lang=en"}, "switches": []}
 {"request": "curl post {\"on\": true} as json to https://lights.example.com/hall", "command": "curl", "values": {"URL": "https://lights.example.com/hall", "JSON": "{\"on\": true}"}, "switches": []}
 {"request": "curl post the json file lamp.json to https://lights.example.com/hall, json", "command": "curl", "values": {"URL": "https://lights.example.com/hall", "JSON": "@lamp.json"}, "switches": []}
@@ -3543,10 +3540,10 @@
 {"request": "curl multipart form, cv from the file resume.pdf and email=ana@example.com, https://jobs.example.com", "command": "curl", "values": {"URL": "https://jobs.example.com", "FORM": ["cv=@resume.pdf", "email=ana@example.com"]}, "switches": []}
 {"request": "curl upload backup.tgz with put to https://store.example.com/b/", "command": "curl", "values": {"URL": "https://store.example.com/b/", "UPLOAD_FILE": "backup.tgz"}, "switches": []}
 {"request": "curl raw data @home to https://echo.example.com, no file", "command": "curl", "values": {"URL": "https://echo.example.com", "DATA_RAW": "@home"}, "switches": []}
-{"request": "curl post payload.txt with a Content-Type: text/plain header to https://api.example.com/t", "command": "curl", "values": {"URL": "https://api.example.com/t", "DATA": "@payload.txt", "HEADER": "Content-Type: text/plain"}, "switches": []}
+{"request": "curl post payload.txt with a Content-Type: text/plain header to https://api.example.com/t", "command": "curl", "values": {"URL": "https://api.example.com/t", "DATA_BINARY": "@payload.txt", "HEADER": "Content-Type: text/plain"}, "switches": []}
 {"request": "curl urlencoded data note=a & b to https://notes.example.com", "command": "curl", "values": {"URL": "https://notes.example.com", "DATA_URLENCODE": "note=a & b"}, "switches": []}
 {"request": "curl https://notes.example.com urlencode the field text=50% off", "command": "curl", "values": {"URL": "https://notes.example.com", "DATA_URLENCODE": "text=50% off"}, "switches": []}
-{"request": "curl https://api.example.com/graph with data from the file query.gql", "command": "curl", "values": {"URL": "https://api.example.com/graph", "DATA": "@query.gql"}, "switches": []}
+{"request": "curl https://api.example.com/graph with data from the file query.gql", "command": "curl", "values": {"URL": "https://api.example.com/graph", "DATA_BINARY": "@query.gql"}, "switches": []}
 {"request": "curl https://lib.example.org/find with url query author=le guin", "command": "curl", "values": {"URL": "https://lib.example.org/find", "URL_QUERY": "author=le guin"}, "switches": []}
 {"request": "curl https://lib.example.org/find with the query page=2 and size=50", "command": "curl", "values": {"URL": "https://lib.example.org/find", "URL_QUERY": ["page=2", "size=50"]}, "switches": []}
 {"request": "curl get https://lib.example.org/find with data q=fern in the query string", "command": "curl", "values": {"URL": "https://lib.example.org/find", "DATA": "q=fern"}, "switches": ["get"]}
@@ -3604,7 +3601,7 @@
 {"request": "curl https://stream.example.com/live without buffering, no buffer", "command": "curl", "values": {"URL": "https://stream.example.com/live"}, "switches": ["no-buffer"]}
 {"request": "curl https://d.example.com and print %{time_total}, write out", "command": "curl", "values": {"URL": "https://d.example.com", "WRITE_OUT": "%{time_total}"}, "switches": []}
 {"request": "curl delete https://api.example.com/items/7", "command": "curl", "values": {"URL": "https://api.example.com/items/7", "REQUEST": "DELETE"}, "switches": []}
-{"request": "curl PATCH https://api.example.com/items/7 with the file change.json", "command": "curl", "values": {"URL": "https://api.example.com/items/7", "DATA": "@change.json", "REQUEST": "PATCH"}, "switches": []}
+{"request": "curl PATCH https://api.example.com/items/7 with the file change.json", "command": "curl", "values": {"URL": "https://api.example.com/items/7", "DATA_BINARY": "@change.json", "REQUEST": "PATCH"}, "switches": []}
 {"request": "curl https://d.example.com/a verbose", "command": "curl", "values": {"URL": "https://d.example.com/a"}, "switches": ["verbose"]}
 {"request": "rpk read the topic happy", "command": "rpk topic consume", "values": {"TOPIC": "happy"}, "switches": []}
 {"request": "rpk consume the quiet topic from the start", "command": "rpk topic consume", "values": {"TOPIC": "quiet", "OFFSET": "start"}, "switches": []}
@@ -3632,14 +3629,14 @@
 {"request": "rpk topic describe river, summary only", "command": "rpk topic describe", "values": {"TOPIC": "river"}, "switches": ["print-summary"]}
 {"request": "rpk describe the topic river, all sections", "command": "rpk topic describe", "values": {"TOPIC": "river"}, "switches": ["print-all"]}
 {"request": "rpk partitions of river with the stable offsets", "command": "rpk topic describe", "values": {"TOPIC": "river"}, "switches": ["print-partitions", "stable"]}
-{"request": "rpk describe topics matching ^log- as a regex", "command": "rpk topic describe", "values": {"TOPIC": "^log-"}, "switches": ["regex"]}
+{"request": "rpk describe topics matching ^log-.* as a regex", "command": "rpk topic describe", "values": {"TOPIC": "^log-.*"}, "switches": ["regex"]}
 {"request": "rpk consume river partition 2", "command": "rpk topic consume", "values": {"TOPIC": "river", "PARTITIONS": "2"}, "switches": []}
 {"request": "rpk consume river partitions 0 and 3 from the end", "command": "rpk topic consume", "values": {"TOPIC": "river", "OFFSET": "end", "PARTITIONS": ["0", "3"]}, "switches": []}
 {"request": "rpk consume river, print only metadata", "command": "rpk topic consume", "values": {"TOPIC": "river"}, "switches": ["meta-only"]}
 {"request": "rpk consume river decoding with the schema registry", "command": "rpk topic consume", "values": {"TOPIC": "river"}, "switches": ["use-schema-registry"]}
 {"request": "rpk consume river, only committed records", "command": "rpk topic consume", "values": {"TOPIC": "river"}, "switches": ["read-committed"]}
 {"request": "rpk consume river with format '%v\\n'", "command": "rpk topic consume", "values": {"TOPIC": "river", "FORMAT": "%v\\n"}, "switches": []}
-{"request": "rpk consume topics matching ^log- regex", "command": "rpk topic consume", "values": {"TOPIC": "^log-"}, "switches": ["regex"]}
+{"request": "rpk consume topics matching ^log-.* regex", "command": "rpk topic consume", "values": {"TOPIC": "^log-.*"}, "switches": ["regex"]}
 {"request": "rpk consume river without pretty printing", "command": "rpk topic consume", "values": {"TOPIC": "river"}, "switches": ["no-pretty-print"]}
 {"request": "rpk storage of the topic garden", "command": "rpk topic describe-storage", "values": {"TOPIC": "garden"}, "switches": []}
 {"request": "rpk analyze the topic river", "command": "rpk topic analyze", "values": {"TOPIC": "river"}, "switches": []}
@@ -3681,10 +3678,10 @@
 {"request": "dbt build payments with its ancestors", "command": "dbt build", "values": {"SELECT": "+payments"}, "switches": []}
 {"request": "dbt build payments and whatever depends on it", "command": "dbt build", "values": {"SELECT": "payments+"}, "switches": []}
 {"request": "dbt run both directions of dim_city, parents and children", "command": "dbt run", "values": {"SELECT": "+dim_city+"}, "switches": []}
-{"request": "dbt test everything downstream of stg_events", "command": "dbt test", "values": {"SELECT": "stg_events+"}, "switches": []}
-{"request": "dbt list what feeds fct_revenue", "command": "dbt list", "values": {"SELECT": "+fct_revenue"}, "switches": []}
-{"request": "dbt list what fct_revenue feeds", "command": "dbt list", "values": {"SELECT": "fct_revenue+"}, "switches": []}
-{"request": "dbt run what stg_cards needs, one level up only", "command": "dbt run", "values": {"SELECT": "1+stg_cards"}, "switches": []}
+{"request": "dbt test stg_events and everything downstream of it", "command": "dbt test", "values": {"SELECT": "stg_events+"}, "switches": []}
+{"request": "dbt list fct_revenue and what feeds it", "command": "dbt list", "values": {"SELECT": "+fct_revenue"}, "switches": []}
+{"request": "dbt list fct_revenue and what it feeds", "command": "dbt list", "values": {"SELECT": "fct_revenue+"}, "switches": []}
+{"request": "dbt run stg_cards and what it needs, one level up only", "command": "dbt run", "values": {"SELECT": "1+stg_cards"}, "switches": []}
 {"request": "dbt run stg_cards and one level of children", "command": "dbt run", "values": {"SELECT": "stg_cards+1"}, "switches": []}
 {"request": "dbt run models with the tag nightly", "command": "dbt run", "values": {"SELECT": "tag:nightly"}, "switches": []}
 {"request": "dbt test everything with tag finance", "command": "dbt test", "values": {"SELECT": "tag:finance"}, "switches": []}
@@ -3781,13 +3778,13 @@
 {"request": "snow create a stage", "command": "snow stage create", "values": {"STAGE_NAME": "<stage-name>"}, "switches": []}
 {"request": "snow stage create temp7 with role loader", "command": "snow stage create", "values": {"STAGE_NAME": "temp7", "ROLE": "loader"}, "switches": []}
 {"request": "snow copy data.csv to @uploads", "command": "snow stage copy", "values": {"SOURCE_PATH": "data.csv", "DESTINATION_PATH": "@uploads"}, "switches": []}
-{"request": "snow upload ./dist to stage @code", "command": "snow stage copy", "values": {"SOURCE_PATH": "./dist", "DESTINATION_PATH": "@code"}, "switches": []}
+{"request": "snow upload the files directly in ./dist to stage @code", "command": "snow stage copy", "values": {"SOURCE_PATH": "./dist", "DESTINATION_PATH": "@code"}, "switches": []}
 {"request": "snow download @exports/daily.csv into ./out", "command": "snow stage copy", "values": {"SOURCE_PATH": "@exports/daily.csv", "DESTINATION_PATH": "./out"}, "switches": []}
 {"request": "snow stage copy app.py @code/app, overwrite it", "command": "snow stage copy", "values": {"SOURCE_PATH": "app.py", "DESTINATION_PATH": "@code/app"}, "switches": ["overwrite"]}
 {"request": "snow copy the folder models to @ml recursively", "command": "snow stage copy", "values": {"SOURCE_PATH": "models", "DESTINATION_PATH": "@ml"}, "switches": ["recursive"]}
 {"request": "snow copy big.parquet to @raw with parallel 8", "command": "snow stage copy", "values": {"SOURCE_PATH": "big.parquet", "DESTINATION_PATH": "@raw", "PARALLEL": "8"}, "switches": []}
 {"request": "snow copy logs.txt to @archive and auto compress it", "command": "snow stage copy", "values": {"SOURCE_PATH": "logs.txt", "DESTINATION_PATH": "@archive"}, "switches": ["auto-compress"]}
-{"request": "snow copy @a to @b", "command": "snow stage copy", "values": {"SOURCE_PATH": "@a", "DESTINATION_PATH": "@b"}, "switches": []}
+{"request": "snow sql copy files into @b from @a", "command": "snow sql", "values": {"QUERY": "copy files into @b from @a"}, "switches": []}
 {"request": "snow stage copy report.xlsx", "command": "snow stage copy", "values": {"SOURCE_PATH": "report.xlsx", "DESTINATION_PATH": "<destination-path>"}, "switches": []}
 {"request": "snow get all of @backup down to ./restore, recursive", "command": "snow stage copy", "values": {"SOURCE_PATH": "@backup", "DESTINATION_PATH": "./restore"}, "switches": ["recursive"]}
 {"request": "snow upload config.yml to @code/conf on connection dev", "command": "snow stage copy", "values": {"SOURCE_PATH": "config.yml", "DESTINATION_PATH": "@code/conf", "CONNECTION": "dev"}, "switches": []}
@@ -3837,7 +3834,7 @@
 {"request": "snow object create database name=sandbox if it doesn't exist, if not exists", "command": "snow object create", "values": {"OBJECT_TYPE": "database", "OBJECT_ATTRIBUTES": "name=sandbox"}, "switches": ["if-not-exists"]}
 {"request": "snow object create schema name=early and replace it", "command": "snow object create", "values": {"OBJECT_TYPE": "schema", "OBJECT_ATTRIBUTES": "name=early"}, "switches": ["replace"]}
 {"request": "snow object create role from json {\"name\":\"viewer\"}", "command": "snow object create", "values": {"OBJECT_TYPE": "role", "JSON": "{\"name\":\"viewer\"}"}, "switches": []}
-{"request": "snow object create table", "command": "snow object create", "values": {"OBJECT_TYPE": "table"}, "switches": []}
+{"request": "snow object create table", "command": "snow object create", "values": {"OBJECT_TYPE": "table", "OBJECT_ATTRIBUTES": "<object-attributes>"}, "switches": []}
 {"request": "snow logs of table orders", "command": "snow logs", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "orders"}, "switches": []}
 {"request": "snow logs for service api", "command": "snow logs", "values": {"OBJECT_TYPE": "service", "OBJECT_NAME": "api"}, "switches": []}
 {"request": "snow logs for procedure nightly_load refresh every 10 seconds", "command": "snow logs", "values": {"OBJECT_TYPE": "procedure", "OBJECT_NAME": "nightly_load", "REFRESH": "10"}, "switches": []}
@@ -3924,7 +3921,7 @@
 {"request": "snow delete the compute pool old", "command": "snow spcs compute-pool drop", "values": {"NAME": "old"}, "switches": []}
 {"request": "snow compute pool ml_pool set max nodes 5", "command": "snow spcs compute-pool set", "values": {"NAME": "ml_pool", "MAX_NODES": "5"}, "switches": []}
 {"request": "snow auto suspend compute pool web after 600 secs", "command": "snow spcs compute-pool set", "values": {"NAME": "web", "AUTO_SUSPEND_SECS": "600"}, "switches": []}
-{"request": "snow stop all services on compute pool web", "command": "snow spcs compute-pool stop-all", "values": {"NAME": "web"}, "switches": []}
+{"request": "snow delete all services on compute pool web", "command": "snow spcs compute-pool stop-all", "values": {"NAME": "web"}, "switches": []}
 {"request": "snow list services", "command": "snow spcs service list", "values": {}, "switches": []}
 {"request": "snow spcs service list", "command": "snow spcs service list", "values": {}, "switches": []}
 {"request": "snow services like api%", "command": "snow spcs service list", "values": {"LIKE": "api%"}, "switches": []}
@@ -4113,7 +4110,7 @@
 {"request": "terraform apply release.plan", "command": "terraform apply", "values": {"PLAN": "release.plan"}, "switches": []}
 {"request": "terraform apply with staging.tfvars", "command": "terraform apply", "values": {"VAR_FILE": "staging.tfvars"}, "switches": []}
 {"request": "terraform apply var image_tag=v42 and auto approve", "command": "terraform apply", "values": {"VAR": "image_tag=v42"}, "switches": ["auto-approve"]}
-{"request": "terraform apply only module.database", "command": "terraform apply", "values": {"TARGET": "module.database"}, "switches": []}
+{"request": "terraform apply module.database and its dependencies", "command": "terraform apply", "values": {"TARGET": "module.database"}, "switches": []}
 {"request": "terraform apply and replace aws_instance.bastion", "command": "terraform apply", "values": {"REPLACE": "aws_instance.bastion"}, "switches": []}
 {"request": "terraform apply in envs/prod, chdir there", "command": "terraform apply", "values": {"CHDIR": "envs/prod"}, "switches": []}
 {"request": "terraform apply refresh-only", "command": "terraform apply", "values": {}, "switches": ["refresh-only"]}
@@ -4124,7 +4121,7 @@
 {"request": "terraform apply, lock timeout 5m", "command": "terraform apply", "values": {"LOCK_TIMEOUT": "5m"}, "switches": []}
 {"request": "terraform apply count=3 region=us-east-1 as vars", "command": "terraform apply", "values": {"VAR": ["count=3", "region=us-east-1"]}, "switches": []}
 {"request": "roll out the terraform config with live.tfvars, no approval prompt", "command": "terraform apply", "values": {"VAR_FILE": "live.tfvars"}, "switches": ["auto-approve"]}
-{"request": "terraform apply just random_pet.name", "command": "terraform apply", "values": {"TARGET": "random_pet.name"}, "switches": []}
+{"request": "terraform apply random_pet.name and whatever it depends on", "command": "terraform apply", "values": {"TARGET": "random_pet.name"}, "switches": []}
 {"request": "terraform apply a saved plan", "command": "terraform apply", "values": {"PLAN": "<plan>"}, "switches": []}
 {"request": "terraform apply in destroy mode", "command": "terraform apply", "values": {}, "switches": ["destroy"]}
 {"request": "terraform apply with no color", "command": "terraform apply", "values": {}, "switches": ["no-color"]}
@@ -4134,7 +4131,7 @@
 {"request": "terraform destroy", "command": "terraform destroy", "values": {}, "switches": []}
 {"request": "tear down everything terraform made", "command": "terraform destroy", "values": {}, "switches": []}
 {"request": "terraform destroy without confirmation, auto approve", "command": "terraform destroy", "values": {}, "switches": ["auto-approve"]}
-{"request": "terraform destroy only aws_instance.test", "command": "terraform destroy", "values": {"TARGET": "aws_instance.test"}, "switches": []}
+{"request": "terraform destroy aws_instance.test and what depends on it", "command": "terraform destroy", "values": {"TARGET": "aws_instance.test"}, "switches": []}
 {"request": "terraform destroy the module.sandbox target", "command": "terraform destroy", "values": {"TARGET": "module.sandbox"}, "switches": []}
 {"request": "terraform destroy with dev.tfvars", "command": "terraform destroy", "values": {"VAR_FILE": "dev.tfvars"}, "switches": []}
 {"request": "terraform destroy var env=pr-12 auto-approve", "command": "terraform destroy", "values": {"VAR": "env=pr-12"}, "switches": ["auto-approve"]}
@@ -4142,9 +4139,9 @@
 {"request": "terraform destroy a target", "command": "terraform destroy", "values": {"TARGET": "<target>"}, "switches": []}
 {"request": "terraform destroy no refresh", "command": "terraform destroy", "values": {}, "switches": ["no-refresh"]}
 {"request": "terraform destroy with parallelism 2", "command": "terraform destroy", "values": {"PARALLELISM": "2"}, "switches": []}
-{"request": "terraform destroy aws_eip.a and aws_eip.b, nothing else", "command": "terraform destroy", "values": {"TARGET": ["aws_eip.a", "aws_eip.b"]}, "switches": []}
+{"request": "terraform destroy aws_eip.a and aws_eip.b, plus whatever depends on them", "command": "terraform destroy", "values": {"TARGET": ["aws_eip.a", "aws_eip.b"]}, "switches": []}
 {"request": "terraform destroy with a 30s lock timeout", "command": "terraform destroy", "values": {"LOCK_TIMEOUT": "30s"}, "switches": []}
-{"request": "terraform remove all managed infrastructure for team=red", "command": "terraform destroy", "values": {"VAR": "team=red"}, "switches": []}
+{"request": "terraform destroy everything with the variable team=red", "command": "terraform destroy", "values": {"VAR": "team=red"}, "switches": []}
 {"request": "terraform destroy without locking", "command": "terraform destroy", "values": {}, "switches": ["no-lock"]}
 {"request": "terraform init", "command": "terraform init", "values": {}, "switches": []}
 {"request": "initialise this terraform directory", "command": "terraform init", "values": {}, "switches": []}
@@ -4163,7 +4160,7 @@
 {"request": "terraform init json output", "command": "terraform init", "values": {}, "switches": ["json"]}
 {"request": "terraform init migrate state and force copy", "command": "terraform init", "values": {}, "switches": ["force-copy", "migrate-state"]}
 {"request": "terraform init no color", "command": "terraform init", "values": {}, "switches": ["no-color"]}
-{"request": "terraform download the providers for this config", "command": "terraform init", "values": {}, "switches": []}
+{"request": "terraform set up the backend, modules and providers for this config", "command": "terraform init", "values": {}, "switches": []}
 {"request": "terraform init with a backend config file", "command": "terraform init", "values": {"BACKEND_CONFIG": "<backend-config>"}, "switches": []}
 {"request": "terraform fmt", "command": "terraform fmt", "values": {}, "switches": []}
 {"request": "format my terraform files", "command": "terraform fmt", "values": {}, "switches": []}
@@ -4175,7 +4172,7 @@
 {"request": "terraform format modules/", "command": "terraform fmt", "values": {"TARGET": "modules/"}, "switches": []}
 {"request": "terraform fmt variables.tf and outputs.tf", "command": "terraform fmt", "values": {"TARGET": ["variables.tf", "outputs.tf"]}, "switches": []}
 {"request": "terraform fmt diff but don't write", "command": "terraform fmt", "values": {}, "switches": ["no-write", "diff"]}
-{"request": "terraform fmt stdin", "command": "terraform fmt", "values": {"TARGET": "<target>"}, "switches": []}
+{"request": "terraform fmt stdin", "command": "terraform fmt", "values": {"TARGET": "-"}, "switches": []}
 {"request": "terraform fmt the folder old recursively", "command": "terraform fmt", "values": {"TARGET": "old"}, "switches": ["recursive"]}
 {"request": "terraform validate", "command": "terraform validate", "values": {}, "switches": []}
 {"request": "is my terraform config valid", "command": "terraform validate", "values": {}, "switches": []}
@@ -4262,7 +4259,7 @@
 {"request": "terraform refresh", "command": "terraform refresh", "values": {}, "switches": []}
 {"request": "terraform refresh the state with prod.tfvars", "command": "terraform refresh", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
 {"request": "terraform sync the state with what really exists, refresh", "command": "terraform refresh", "values": {}, "switches": []}
-{"request": "terraform refresh only module.vpc", "command": "terraform refresh", "values": {"TARGET": "module.vpc"}, "switches": []}
+{"request": "terraform refresh module.vpc and its dependencies", "command": "terraform refresh", "values": {"TARGET": "module.vpc"}, "switches": []}
 {"request": "terraform refresh with var env=qa", "command": "terraform refresh", "values": {"VAR": "env=qa"}, "switches": []}
 {"request": "terraform taint aws_instance.web", "command": "terraform taint", "values": {"ADDRESS": "aws_instance.web"}, "switches": []}
 {"request": "terraform mark null_resource.setup as tainted", "command": "terraform taint", "values": {"ADDRESS": "null_resource.setup"}, "switches": []}
@@ -4319,7 +4316,7 @@
 {"request": "terraform show me the plan for prod.tfvars and save it as prod.plan", "command": "terraform plan", "values": {"VAR_FILE": "prod.tfvars", "OUT": "prod.plan"}, "switches": []}
 {"request": "terraform apply prod.plan", "command": "terraform apply", "values": {"PLAN": "prod.plan"}, "switches": []}
 {"request": "terraform apply prod.tfvars", "command": "terraform apply", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
-{"request": "terraform recreate aws_instance.web, apply with replace", "command": "terraform apply", "values": {"REPLACE": "aws_instance.web"}, "switches": []}
+{"request": "terraform apply everything and recreate aws_instance.web, replace", "command": "terraform apply", "values": {"REPLACE": "aws_instance.web"}, "switches": []}
 {"request": "terraform apply target module.queue with var env=dev", "command": "terraform apply", "values": {"VAR": "env=dev", "TARGET": "module.queue"}, "switches": []}
 {"request": "terraform apply with a variable", "command": "terraform apply", "values": {"VAR": "<var>"}, "switches": []}
 {"request": "terraform plan with a variable", "command": "terraform plan", "values": {"VAR": "<var>"}, "switches": []}
@@ -4365,13 +4362,13 @@
 {"request": "terraform apply shared.plan", "command": "terraform apply", "values": {"PLAN": "shared.plan"}, "switches": []}
 {"request": "terraform apply the plan saved in later.plan", "command": "terraform apply", "values": {"PLAN": "later.plan"}, "switches": []}
 {"request": "terraform apply in ../shared with chdir, auto-approve", "command": "terraform apply", "values": {"CHDIR": "../shared"}, "switches": ["auto-approve"]}
-{"request": "terraform apply to module.cache only and skip the prompt, auto approve", "command": "terraform apply", "values": {"TARGET": "module.cache"}, "switches": ["auto-approve"]}
+{"request": "terraform apply to module.cache and its dependencies and skip the prompt, auto approve", "command": "terraform apply", "values": {"TARGET": "module.cache"}, "switches": ["auto-approve"]}
 {"request": "terraform apply with a var file", "command": "terraform apply", "values": {"VAR_FILE": "<var-file>"}, "switches": []}
 {"request": "terraform apply demo.tfvars and extra.tfvars", "command": "terraform apply", "values": {"VAR_FILE": ["demo.tfvars", "extra.tfvars"]}, "switches": []}
 {"request": "terraform apply owner=ana, lock timeout 90s", "command": "terraform apply", "values": {"LOCK_TIMEOUT": "90s", "VAR": "owner=ana"}, "switches": []}
 {"request": "terraform push these changes live", "command": "terraform apply", "values": {}, "switches": []}
 {"request": "terraform apply compact warnings", "command": "terraform apply", "values": {}, "switches": ["compact-warnings"]}
-{"request": "terraform destroy just the bucket aws_s3_bucket.tmp", "command": "terraform destroy", "values": {"TARGET": "aws_s3_bucket.tmp"}, "switches": []}
+{"request": "terraform destroy the bucket aws_s3_bucket.tmp and its dependents", "command": "terraform destroy", "values": {"TARGET": "aws_s3_bucket.tmp"}, "switches": []}
 {"request": "terraform destroy demo.tfvars, auto-approve", "command": "terraform destroy", "values": {"VAR_FILE": "demo.tfvars"}, "switches": ["auto-approve"]}
 {"request": "terraform destroy in ../shared, chdir", "command": "terraform destroy", "values": {"CHDIR": "../shared"}, "switches": []}
 {"request": "terraform get rid of module.cache, destroy it", "command": "terraform destroy", "values": {"TARGET": "module.cache"}, "switches": []}

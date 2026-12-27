@@ -95,7 +95,7 @@
 {"request": "dbt clean in ~/repos/lake", "command": "dbt clean", "values": {"PROJECT_DIR": "~/repos/lake"}, "switches": []}
 {"request": "dbt init port_logistics", "command": "dbt init", "values": {"PROJECT_NAME": "port_logistics"}, "switches": []}
 {"request": "rpk bookings storage, local and cloud", "command": "rpk topic describe-storage", "values": {"TOPIC": "bookings"}, "switches": []}
-{"request": "clone the models from state prod_state into my schema", "command": "dbt clone", "values": {"STATE": "prod_state"}, "switches": []}
+{"request": "dbt clone everything from state prod_state into my schema", "command": "dbt clone", "values": {"STATE": "prod_state"}, "switches": []}
 {"request": "dbt retry on staging with 3 threads", "command": "dbt retry", "values": {"THREADS": "3", "TARGET": "staging"}, "switches": []}
 {"request": "delete consumer group harvest", "command": "rpk group delete", "values": {"GROUP": "harvest"}, "switches": []}
 {"request": "helm install payroll ./payroll, set config from a file, config=app.toml", "command": "helm install", "values": {"NAME": "payroll", "CHART": "./payroll", "SET_FILE": "config=app.toml"}, "switches": []}
@@ -111,7 +111,6 @@
 {"request": "helm repo remove bitnami", "command": "helm repo remove", "values": {"REPO": "bitnami"}, "switches": []}
 {"request": "helm repo index ./dist", "command": "helm repo index", "values": {"DIR": "./dist"}, "switches": []}
 {"request": "helm search repo minio, fail if there's no result", "command": "helm search repo", "values": {"KEYWORD": "minio"}, "switches": ["fail-on-no-result"]}
-{"request": "helm render ./quotes to yaml without installing", "command": "helm template", "values": {"NAME": "<name>", "CHART": "./quotes"}, "switches": []}
 {"request": "helm lint ./clinic, only warnings and errors", "command": "helm lint", "values": {"PATH_VALUE": "./clinic"}, "switches": ["quiet"]}
 {"request": "helm create chart", "command": "helm create", "values": {"NAME": "<name>"}, "switches": []}
 {"request": "helm package a chart", "command": "helm package", "values": {"CHART_PATH": "<chart-path>"}, "switches": []}
@@ -276,7 +275,7 @@
 {"request": "docker inspect the container tiny", "command": "docker inspect", "values": {"NAME_ID": "tiny"}, "switches": []}
 {"request": "docker stats of store, no stream", "command": "docker stats", "values": {"CONTAINER": "store"}, "switches": ["no-stream"]}
 {"request": "docker compose up in the background with a build, detach", "command": "docker compose up", "values": {}, "switches": ["build", "detach"]}
-{"request": "docker compose up queue only", "command": "docker compose up", "values": {"SERVICE": "queue"}, "switches": []}
+{"request": "docker compose up queue only", "command": "docker compose up", "values": {"SERVICE": "queue"}, "switches": ["no-deps"]}
 {"request": "docker compose up with infra.yml", "command": "docker compose up", "values": {"FILE": "infra.yml"}, "switches": []}
 {"request": "docker compose down and drop the volumes, project lab", "command": "docker compose down", "values": {"PROJECT_NAME": "lab"}, "switches": ["volumes"]}
 {"request": "docker compose logs of queue, follow", "command": "docker compose logs", "values": {"SERVICE": "queue"}, "switches": ["follow"]}
@@ -367,7 +366,7 @@
 {"request": "snow describe stage landing", "command": "snow stage describe", "values": {"NAME": "landing"}, "switches": []}
 {"request": "snow execute @landing/ddl.sql", "command": "snow stage execute", "values": {"STAGE_PATH": "@landing/ddl.sql"}, "switches": []}
 {"request": "snow list tables, objects", "command": "snow object list", "values": {"OBJECT_TYPE": "table"}, "switches": []}
-{"request": "snow object list pipe like in_%", "command": "snow object list", "values": {"OBJECT_TYPE": "pipe", "LIKE": "in_%"}, "switches": []}
+{"request": "snow object list stage like in_%", "command": "snow object list", "values": {"OBJECT_TYPE": "stage", "LIKE": "in_%"}, "switches": []}
 {"request": "snow describe the table prices", "command": "snow object describe", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "prices"}, "switches": []}
 {"request": "snow object drop table prices_old", "command": "snow object drop", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "prices_old"}, "switches": []}
 {"request": "snow object create database name=lab", "command": "snow object create", "values": {"OBJECT_TYPE": "database", "OBJECT_ATTRIBUTES": "name=lab"}, "switches": []}
@@ -408,7 +407,7 @@
 {"request": "terraform plan in infra/edge, chdir", "command": "terraform plan", "values": {"CHDIR": "infra/edge"}, "switches": []}
 {"request": "terraform apply week12.plan", "command": "terraform apply", "values": {"PLAN": "week12.plan"}, "switches": []}
 {"request": "terraform apply eu.tfvars without the approval question", "command": "terraform apply", "values": {"VAR_FILE": "eu.tfvars"}, "switches": ["auto-approve"]}
-{"request": "terraform apply only aws_route53_record.www", "command": "terraform apply", "values": {"TARGET": "aws_route53_record.www"}, "switches": []}
+{"request": "terraform apply aws_route53_record.www and what it depends on", "command": "terraform apply", "values": {"TARGET": "aws_route53_record.www"}, "switches": []}
 {"request": "terraform apply, replacing aws_instance.db", "command": "terraform apply", "values": {"REPLACE": "aws_instance.db"}, "switches": []}
 {"request": "terraform apply color=green", "command": "terraform apply", "values": {"VAR": "color=green"}, "switches": []}
 {"request": "terraform apply parallelism 3", "command": "terraform apply", "values": {"PARALLELISM": "3"}, "switches": []}
