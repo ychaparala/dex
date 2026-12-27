@@ -1,0 +1,9 @@
+{"request": "Take the reports release back to revision 4.", "command": "helm rollback", "values": {"RELEASE": "reports", "REVISION": "4"}, "switches": []}
+{"request": "Which values did the reports release use in revision 4?", "command": "helm get values", "values": {"RELEASE_NAME": "reports", "REVISION": "4"}, "switches": []}
+{"request": "Remove the install release from the cluster with Helm.", "command": "helm uninstall", "values": {"RELEASE_NAME": "install"}, "switches": []}
+{"request": "Install the chart bitnami/nginx as front with the values in front.yaml.", "command": "helm install", "values": {"NAME": "front", "CHART": "bitnami/nginx", "VALUES": "front.yaml"}, "switches": []}
+{"request": "Please check the chart in ./charts/worker, and treat warnings as errors too.", "command": "helm lint", "values": {"PATH_VALUE": "./charts/worker"}, "switches": ["strict"]}
+{"request": "Drop the jetstack repository from Helm.", "command": "helm repo remove", "values": {"REPO": "jetstack"}, "switches": []}
+{"request": "Which charts called postgresql do my Helm repositories have?", "command": "helm search repo", "values": {"KEYWORD": "postgresql"}, "switches": []}
+{"request": "Show what removing the bot release would do, Helm, without removing it.", "command": "helm uninstall", "values": {"RELEASE_NAME": "bot"}, "switches": ["dry-run"]}
+{"request": "Take the bot release down for real, Helm.", "command": "helm uninstall", "values": {"RELEASE_NAME": "bot"}, "switches": []}

@@ -220,3 +220,104 @@
 {"request": "duckdb on farm.db, looking only, no edits possible", "command": "duckdb", "values": {"FILENAME": "farm.db"}, "switches": ["readonly"]}
 {"request": "duckdb: animals from farm.db in the format github renders as a table", "command": "duckdb", "values": {"FILENAME": "farm.db", "COMMAND": "select * from animals"}, "switches": ["markdown"]}
 {"request": "duckdb count of crops in farm.db where year = 2023", "command": "duckdb", "values": {"FILENAME": "farm.db", "COMMAND": "select count(*) from crops where year = 2023"}, "switches": []}
+{"request": "Open the DuckDB file stats.duckdb.", "command": "duckdb", "values": {"FILENAME": "stats.duckdb"}, "switches": []}
+{"request": "I only want to peek at rides.parquet: 10 rows, DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'rides.parquet' limit 10"}, "switches": []}
+{"request": "How many rows does rides.parquet have? Use DuckDB.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'rides.parquet'"}, "switches": []}
+{"request": "What is the average of the column fare in rides.parquet, DuckDB?", "command": "duckdb", "values": {"COMMAND": "select avg(fare) from 'rides.parquet'"}, "switches": []}
+{"request": "Run weekly.sql on the DuckDB file stats.duckdb.", "command": "duckdb", "values": {"FILENAME": "stats.duckdb", "F": "weekly.sql"}, "switches": []}
+{"request": "Which version of DuckDB is on this machine?", "command": "duckdb", "values": {}, "switches": ["version"]}
+{"request": "Start the DuckDB web interface for stats.duckdb.", "command": "duckdb", "values": {"FILENAME": "stats.duckdb"}, "switches": ["ui"]}
+{"request": "What does the DuckDB function strftime do? Show its manual page.", "command": "duckdb", "values": {"MANUAL": "strftime"}, "switches": []}
+{"request": "Which tables does the DuckDB file fleet.duckdb have?", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "show tables"}, "switches": []}
+{"request": "Which columns does the trucks table have in the DuckDB file fleet.duckdb?", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "describe trucks"}, "switches": []}
+{"request": "Show me what's in the trucks table of the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "select * from trucks"}, "switches": []}
+{"request": "Give me statistics on each column of the trucks table, DuckDB file fleet.duckdb, summarize it.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "summarize trucks"}, "switches": []}
+{"request": "Which columns are in the file fuel.csv, and of which type? DuckDB.", "command": "duckdb", "values": {"COMMAND": "describe select * from 'fuel.csv'"}, "switches": []}
+{"request": "Read the file fuel.csv with DuckDB, all of it.", "command": "duckdb", "values": {"COMMAND": "select * from 'fuel.csv'"}, "switches": []}
+{"request": "Summarize the file fuel.csv with DuckDB: minimum, maximum and so on for each column.", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'fuel.csv'"}, "switches": []}
+{"request": "Count the lines of the file fuel.csv with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'fuel.csv'"}, "switches": []}
+{"request": "Run SELECT Driver, SUM(Liters) FROM 'fuel.csv' GROUP BY Driver in DuckDB.", "command": "duckdb", "values": {"COMMAND": "SELECT Driver, SUM(Liters) FROM 'fuel.csv' GROUP BY Driver"}, "switches": []}
+{"request": "DuckDB should run exactly this: SELECT * FROM read_json('Events.json') LIMIT 3", "command": "duckdb", "values": {"COMMAND": "SELECT * FROM read_json('Events.json') LIMIT 3"}, "switches": []}
+{"request": "Send FROM 'fuel.csv' SELECT Liters to DuckDB.", "command": "duckdb", "values": {"COMMAND": "FROM 'fuel.csv' SELECT Liters"}, "switches": []}
+{"request": "On the DuckDB file fleet.duckdb, execute UPDATE trucks SET Active = FALSE WHERE id = 3", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "UPDATE trucks SET Active = FALSE WHERE id = 3"}, "switches": []}
+{"request": "Run PRAGMA database_size on the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "PRAGMA database_size"}, "switches": []}
+{"request": "Please execute SHOW ALL TABLES in the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "SHOW ALL TABLES"}, "switches": []}
+{"request": "What does DuckDB say to SELECT Version() AS V? Run SELECT Version() AS V", "command": "duckdb", "values": {"COMMAND": "SELECT Version() AS V"}, "switches": []}
+{"request": "Open the DuckDB file fleet.duckdb without being able to change it, read-only.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb"}, "switches": ["readonly"]}
+{"request": "Open the DuckDB file fleet.duckdb to work in it.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb"}, "switches": []}
+{"request": "How many trucks have km = 0 in the DuckDB file fleet.duckdb? Only look.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "select count(*) from trucks where km = 0"}, "switches": []}
+{"request": "Delete the trucks that have km = 0 from the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "delete from trucks where km = 0"}, "switches": []}
+{"request": "Show the plan and don't run the query, DuckDB: explain select * from 'fuel.csv' where Liters > 90", "command": "duckdb", "values": {"COMMAND": "explain select * from 'fuel.csv' where Liters > 90"}, "switches": []}
+{"request": "Get the rows from DuckDB: select * from 'fuel.csv' where Liters > 90", "command": "duckdb", "values": {"COMMAND": "select * from 'fuel.csv' where Liters > 90"}, "switches": []}
+{"request": "Just print summary.sql nicely formatted with DuckDB, don't run it.", "command": "duckdb", "values": {"FORMAT_FILE": "summary.sql"}, "switches": []}
+{"request": "Run the queries in summary.sql with DuckDB.", "command": "duckdb", "values": {"F": "summary.sql"}, "switches": []}
+{"request": "Show drivers.csv as JSON with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": ["json"]}
+{"request": "Show drivers.csv with DuckDB as one JSON object per line.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": ["jsonlines"]}
+{"request": "Show drivers.csv as a Markdown table with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": ["markdown"]}
+{"request": "Print what's in drivers.parquet comma-separated, CSV, DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.parquet'"}, "switches": ["csv"]}
+{"request": "Show drivers.parquet as CSV with DuckDB and leave out the header.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.parquet'"}, "switches": ["csv", "noheader"]}
+{"request": "Show drivers.csv as an HTML table with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": ["html"]}
+{"request": "Show drivers.csv with DuckDB, one value on each line.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": ["line"]}
+{"request": "Show drivers.csv in DuckDB's usual form.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'"}, "switches": []}
+{"request": "Show drivers.csv with DuckDB and print missing where there's no value.", "command": "duckdb", "values": {"COMMAND": "select * from 'drivers.csv'", "NULLVALUE": "missing"}, "switches": []}
+{"request": "Run jobs.sql on the DuckDB file fleet.duckdb and give up at the first error.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "F": "jobs.sql"}, "switches": ["bail"]}
+{"request": "Run jobs.sql on the DuckDB file fleet.duckdb and print the commands before they run.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "F": "jobs.sql"}, "switches": ["echo"]}
+{"request": "Run jobs.sql on the DuckDB file fleet.duckdb and skip my init file.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "F": "jobs.sql"}, "switches": ["no-init"]}
+{"request": "Run setup.sql first and then stay in the DuckDB file fleet.duckdb, setup.sql as the init file.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "INIT": "setup.sql"}, "switches": []}
+{"request": "Remove the tires table from the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "drop table tires"}, "switches": []}
+{"request": "Take all rows out of the tires table, DuckDB file fleet.duckdb, but not the table itself.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "delete from tires"}, "switches": []}
+{"request": "Create the table tires from tires.csv in the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "create table tires as select * from 'tires.csv'"}, "switches": []}
+{"request": "Add the rows of tires.csv to the table tires in the DuckDB file fleet.duckdb.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "insert into tires select * from 'tires.csv'"}, "switches": []}
+{"request": "I have drivers.csv and need the same data as Parquet, in drivers.parquet. DuckDB should copy it.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'drivers.csv') to 'drivers.parquet'"}, "switches": []}
+{"request": "Excel can't read drivers.parquet. Write a drivers.csv from it with DuckDB.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'drivers.parquet') to 'drivers.csv'"}, "switches": []}
+{"request": "Write trucks to a file, DuckDB file fleet.duckdb: COPY trucks TO 'trucks.parquet'", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "COPY trucks TO 'trucks.parquet'"}, "switches": []}
+{"request": "Fill trucks from a file, DuckDB file fleet.duckdb: COPY trucks FROM 'trucks.parquet'", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "COPY trucks FROM 'trucks.parquet'"}, "switches": []}
+{"request": "In the DuckDB file fleet.duckdb, the table lorries is to be renamed to trucks.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "alter table lorries rename to trucks"}, "switches": []}
+{"request": "Our British office says lorries, so rename trucks to that, a table in fleet.duckdb, DuckDB.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "alter table trucks rename to lorries"}, "switches": []}
+{"request": "Convert rides.csv to Parquet with DuckDB and upload it to S3.", "command": null, "values": {}, "switches": []}
+{"request": "Copy rides.csv to the file rides.parquet with DuckDB.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'rides.csv') to 'rides.parquet'"}, "switches": []}
+{"request": "Count the rows of rides.csv with DuckDB and mail me the number.", "command": null, "values": {}, "switches": []}
+{"request": "Count the rows of rides.csv per city with DuckDB, the column is city.", "command": "duckdb", "values": {"COMMAND": "select city, count(*) from 'rides.csv' group by city"}, "switches": []}
+{"request": "Load rides.csv into the DuckDB file fleet.duckdb and then open the web interface.", "command": null, "values": {}, "switches": []}
+{"request": "Load rides.csv into the DuckDB file fleet.duckdb as a new table rides.", "command": "duckdb", "values": {"FILENAME": "fleet.duckdb", "COMMAND": "create table rides as select * from 'rides.csv'"}, "switches": []}
+{"request": "Draw a bar chart of rides.csv with DuckDB.", "command": null, "values": {}, "switches": []}
+{"request": "Use DuckDB on my data.", "command": null, "values": {}, "switches": []}
+{"request": "Refresh the DuckDB table rides every night.", "command": null, "values": {}, "switches": []}
+{"request": "Describe the summary table in the DuckDB file q1.duckdb.", "command": "duckdb", "values": {"FILENAME": "q1.duckdb", "COMMAND": "describe summary"}, "switches": []}
+{"request": "Read the sales.csv file with DuckDB, the 4 rows with the highest amount.", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.csv' order by amount desc limit 4"}, "switches": []}
+{"request": "Which different values does the column size have in shirts.csv? DuckDB.", "command": "duckdb", "values": {"COMMAND": "select distinct size from 'shirts.csv'"}, "switches": []}
+{"request": "Which rows of shirts.csv have the color red? DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'shirts.csv' where color = 'red'"}, "switches": []}
+{"request": "What do all shirts in shirts.csv cost together? Sum up price with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select sum(price) from 'shirts.csv'"}, "switches": []}
+{"request": "Get the name and the price from shirts.csv with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select name, price from 'shirts.csv'"}, "switches": []}
+{"request": "What is the lowest price for each size in shirts.csv, DuckDB?", "command": "duckdb", "values": {"COMMAND": "select size, min(price) from 'shirts.csv' group by size"}, "switches": []}
+{"request": "Read all files that match logs/*.json with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'logs/*.json'"}, "switches": []}
+{"request": "Read notes.txt with DuckDB, its columns are separated by ;, so read_csv('notes.txt', delim=';').", "command": "duckdb", "values": {"COMMAND": "select * from read_csv('notes.txt', delim=';')"}, "switches": []}
+{"request": "How many shirts in shirts.csv have no color, so color is null? DuckDB.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'shirts.csv' where color is null"}, "switches": []}
+{"request": "DuckDB, please run SUMMARIZE 'shirts.csv'", "command": "duckdb", "values": {"COMMAND": "SUMMARIZE 'shirts.csv'"}, "switches": []}
+{"request": "Run this on the DuckDB file q1.duckdb and keep my capitals: SELECT Month, Total FROM Summary ORDER BY Total DESC", "command": "duckdb", "values": {"FILENAME": "q1.duckdb", "COMMAND": "SELECT Month, Total FROM Summary ORDER BY Total DESC"}, "switches": []}
+{"request": "ALTER TABLE summary ADD COLUMN Note VARCHAR is what I want DuckDB to run on q1.duckdb.", "command": "duckdb", "values": {"FILENAME": "q1.duckdb", "COMMAND": "ALTER TABLE summary ADD COLUMN Note VARCHAR"}, "switches": []}
+{"request": "Join a.csv and b.csv on id with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'a.csv' join 'b.csv' using (id)"}, "switches": []}
+{"request": "Has the garage.db database any tables? DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "show tables"}, "switches": []}
+{"request": "Tell me the types of the columns in the parts table, garage.db, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "describe parts"}, "switches": []}
+{"request": "Pull 15 rows out of the parts table in garage.db with DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "select * from parts limit 15"}, "switches": []}
+{"request": "Profile the parts table in garage.db, summarize it with DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "summarize parts"}, "switches": []}
+{"request": "Export the parts table of garage.db to JSON on the screen, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "select * from parts"}, "switches": ["json"]}
+{"request": "Export the parts table of garage.db for my wiki, a Markdown table, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "select * from parts"}, "switches": ["markdown"]}
+{"request": "Export the parts table of garage.db with ; between the values, a list, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "select * from parts", "SEPARATOR": ";"}, "switches": ["list"]}
+{"request": "Save the parts table of garage.db to the file parts.parquet, DuckDB, a copy.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "copy parts to 'parts.parquet'"}, "switches": []}
+{"request": "Get the parts table of garage.db filled from the file parts.parquet, DuckDB, copy from it.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "copy parts from 'parts.parquet'"}, "switches": []}
+{"request": "DuckDB, plan only, garage.db: EXPLAIN SELECT Maker FROM parts", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "EXPLAIN SELECT Maker FROM parts"}, "switches": []}
+{"request": "DuckDB, run and measure it, garage.db: EXPLAIN ANALYZE SELECT Maker FROM parts", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "EXPLAIN ANALYZE SELECT Maker FROM parts"}, "switches": []}
+{"request": "DuckDB, the makers themselves, garage.db: SELECT DISTINCT Maker FROM parts", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "SELECT DISTINCT Maker FROM parts"}, "switches": []}
+{"request": "Which 6 orders in the orders.parquet file have the biggest total? DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.parquet' order by total desc limit 6"}, "switches": []}
+{"request": "How many orders per month are in the orders.parquet file? Group by month with DuckDB.", "command": "duckdb", "values": {"COMMAND": "select month, count(*) from 'orders.parquet' group by month"}, "switches": []}
+{"request": "Which months occur in the orders.parquet file? Only the different values of month, DuckDB.", "command": "duckdb", "values": {"COMMAND": "select distinct month from 'orders.parquet'"}, "switches": []}
+{"request": "Get the orders with month = 5 from the orders.parquet file, DuckDB.", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.parquet' where month = 5"}, "switches": []}
+{"request": "Let DuckDB describe it: DESCRIBE SELECT * FROM 'Trips.csv'", "command": "duckdb", "values": {"COMMAND": "DESCRIBE SELECT * FROM 'Trips.csv'"}, "switches": []}
+{"request": "Let DuckDB count: SELECT COUNT(*) AS N FROM 'Trips.csv' WHERE Km > 5", "command": "duckdb", "values": {"COMMAND": "SELECT COUNT(*) AS N FROM 'Trips.csv' WHERE Km > 5"}, "switches": []}
+{"request": ".tables in garage.db please, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": ".tables"}, "switches": []}
+{"request": ".schema parts in garage.db please, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": ".schema parts"}, "switches": []}
+{"request": "Rename the column nr to number in the table parts of garage.db, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "alter table parts rename column nr to number"}, "switches": []}
+{"request": "Correct the parts table in garage.db: set the maker to 'Bosch' where id = 9, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "update parts set maker = 'Bosch' where id = 9"}, "switches": []}
+{"request": "Read trips.json with DuckDB, 3 rows, one value per line.", "command": "duckdb", "values": {"COMMAND": "select * from 'trips.json' limit 3"}, "switches": ["line"]}
+{"request": "Which DuckDB extensions are there? They're in duckdb_extensions().", "command": "duckdb", "values": {"COMMAND": "select * from duckdb_extensions()"}, "switches": []}

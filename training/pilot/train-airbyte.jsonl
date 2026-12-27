@@ -1,0 +1,110 @@
+{"request": "install airbyte with values big.yaml on port 8700", "command": "abctl local install", "values": {"PORT": "8700", "VALUES": "big.yaml"}, "switches": []}
+{"request": "Which docker user does abctl use? Install Airbyte as dockerhub user kim with the email kim@example.com.", "command": "abctl local install", "values": {"DOCKER_EMAIL": "kim@example.com", "DOCKER_USERNAME": "kim"}, "switches": []}
+{"request": "Install Airbyte and don't launch a browser at the end.", "command": "abctl local install", "values": {}, "switches": ["no-browser"]}
+{"request": "Remove Airbyte from this machine but keep its data.", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "Show the login of Airbyte with debug output, verbose.", "command": "abctl local credentials", "values": {}, "switches": ["verbose"]}
+{"request": "restart the airbyte server deployment airbyte-abctl-server", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-server"}, "switches": []}
+{"request": "The server of my local Airbyte hangs, restart airbyte-abctl-server.", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-server"}, "switches": []}
+{"request": "Which version of abctl do I have?", "command": "abctl version", "values": {}, "switches": []}
+{"request": "Install Airbyte and create a connection from MySQL to Snowflake.", "command": null, "values": {}, "switches": []}
+{"request": "abctl verbose install", "command": "abctl local install", "values": {}, "switches": ["verbose"]}
+{"request": "install airbyte 1.5.1 (chart version) in low resource mode", "command": "abctl local install", "values": {"CHART_VERSION": "1.5.1"}, "switches": ["low-resource-mode"]}
+{"request": "which docker images does airbyte need", "command": "abctl images manifest", "values": {}, "switches": []}
+{"request": "Upgrade my local Airbyte to the chart version 1.8.1.", "command": "abctl local install", "values": {"CHART_VERSION": "1.8.1"}, "switches": []}
+{"request": "Is my abctl up to date? Show its version first.", "command": "abctl version", "values": {}, "switches": []}
+{"request": "Run Airbyte locally with authentication turned off, on port 7000.", "command": "abctl local install", "values": {"PORT": "7000"}, "switches": ["disable-auth"]}
+{"request": "airbyte on my small laptop: low resource mode", "command": "abctl local install", "values": {}, "switches": ["low-resource-mode"]}
+{"request": "airbyte cli version", "command": "abctl version", "values": {}, "switches": []}
+{"request": "Put the local Airbyte back with the data that is still there, on port 8000.", "command": "abctl local install", "values": {"PORT": "8000"}, "switches": []}
+{"request": "abctl low resource install on port 8200", "command": "abctl local install", "values": {"PORT": "8200"}, "switches": ["low-resource-mode"]}
+{"request": "Install Airbyte on the server with the host 10.0.0.5 and insecure cookies.", "command": "abctl local install", "values": {"HOST_VALUE": "10.0.0.5"}, "switches": ["insecure-cookies"]}
+{"request": "Install Airbyte with values.yaml and secrets.yaml, the second one as a secret.", "command": "abctl local install", "values": {"SECRET": "secrets.yaml", "VALUES": "values.yaml"}, "switches": []}
+{"request": "deployments of the local airbyte", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "install airbyte locally", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "Install Airbyte on our EKS cluster in AWS.", "command": null, "values": {}, "switches": []}
+{"request": "delete the local airbyte, data too", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "Give the local Airbyte the folders /a:/a and /b:/b when installing.", "command": "abctl local install", "values": {"VOLUME": ["/a:/a", "/b:/b"]}, "switches": []}
+{"request": "Use the private registry registry.acme.example with the Docker user ci when abctl installs Airbyte.", "command": "abctl local install", "values": {"DOCKER_SERVER": "registry.acme.example", "DOCKER_USERNAME": "ci"}, "switches": []}
+{"request": "Check whether Airbyte is up on this machine.", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "is my local airbyte running", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "Get rid of the local Airbyte cluster.", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "back up the airbyte database", "command": null, "values": {}, "switches": []}
+{"request": "local airbyte url and port", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "Mount /data/in into the local Airbyte as /in when you install it: /data/in:/in.", "command": "abctl local install", "values": {"VOLUME": "/data/in:/in"}, "switches": []}
+{"request": "restart the local airbyte's cron, airbyte-abctl-cron", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-cron"}, "switches": []}
+{"request": "Restart the worker airbyte-abctl-worker of my local Airbyte.", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-worker"}, "switches": []}
+{"request": "list my airbyte sources", "command": null, "values": {}, "switches": []}
+{"request": "abctl local install without a login", "command": "abctl local install", "values": {}, "switches": ["disable-auth"]}
+{"request": "Install Airbyte and show me every step in detail.", "command": "abctl local install", "values": {}, "switches": ["verbose"]}
+{"request": "abctl status", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "airbyte local install, chart version 1.7.0", "command": "abctl local install", "values": {"CHART_VERSION": "1.7.0"}, "switches": []}
+{"request": "airbyte local install, volume /srv/files:/files, port 8300", "command": "abctl local install", "values": {"PORT": "8300", "VOLUME": "/srv/files:/files"}, "switches": []}
+{"request": "List the images of the Airbyte chart version 1.7.0.", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.7.0"}, "switches": []}
+{"request": "update the local airbyte to the newest version with abctl", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "Show the status of the local Airbyte.", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "abctl on port 8800 with insecure cookies and without a browser", "command": "abctl local install", "values": {"PORT": "8800"}, "switches": ["insecure-cookies", "no-browser"]}
+{"request": "Write an Airbyte connector for our CRM.", "command": null, "values": {}, "switches": []}
+{"request": "Set up Airbyte on this machine with abctl.", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "airbyte vs fivetran", "command": null, "values": {}, "switches": []}
+{"request": "abctl image manifest with values.yaml", "command": "abctl images manifest", "values": {"VALUES": "values.yaml"}, "switches": []}
+{"request": "Set Airbyte up on port 8100 with abctl, no browser.", "command": "abctl local install", "values": {"PORT": "8100"}, "switches": ["no-browser"]}
+{"request": "The local Airbyte in detail: status, verbose.", "command": "abctl local status", "values": {}, "switches": ["verbose"]}
+{"request": "Which deployments does abctl run for Airbyte?", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "restart airbyte-abctl-workload-launcher in the local airbyte", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-workload-launcher"}, "switches": []}
+{"request": "Restart one deployment of the local Airbyte.", "command": "abctl local deployments", "values": {"RESTART": "<deployment>"}, "switches": []}
+{"request": "abctl local install --port 8111", "command": "abctl local install", "values": {"PORT": "8111"}, "switches": []}
+{"request": "Reset the password of my local Airbyte.", "command": "abctl local credentials", "values": {"PASSWORD": "<password>"}, "switches": []}
+{"request": "abctl: remove airbyte and wipe its volumes", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "switch the local airbyte to values-prod.yaml", "command": "abctl local install", "values": {"VALUES": "values-prod.yaml"}, "switches": []}
+{"request": "i forgot my local airbyte password, show it", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "Show the images that the chart in ./chart needs, with abctl.", "command": "abctl images manifest", "values": {"CHART": "./chart"}, "switches": []}
+{"request": "Which images would Airbyte use with conf/airbyte.yaml?", "command": "abctl images manifest", "values": {"VALUES": "conf/airbyte.yaml"}, "switches": []}
+{"request": "take airbyte off my laptop completely, stored data included", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "Uninstall Airbyte, I still need the data.", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "Install Airbyte from the chart folder ./chart.", "command": "abctl local install", "values": {"CHART": "./chart"}, "switches": []}
+{"request": "Trigger a sync of the Airbyte connection orders.", "command": null, "values": {}, "switches": []}
+{"request": "Shut the local Airbyte down but don't delete its data.", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "show the abctl credentials", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "What is the password of my local Airbyte?", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "Install Airbyte in low resource mode and don't open the browser.", "command": "abctl local install", "values": {}, "switches": ["low-resource-mode", "no-browser"]}
+{"request": "Put Airbyte on this box with the chart version 1.7.0 and values.yaml.", "command": "abctl local install", "values": {"CHART_VERSION": "1.7.0", "VALUES": "values.yaml"}, "switches": []}
+{"request": "abctl images manifest and pull each of them", "command": null, "values": {}, "switches": []}
+{"request": "airbyte login data", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "abctl install on port 8001", "command": "abctl local install", "values": {"PORT": "8001"}, "switches": []}
+{"request": "which airbyte images belong to chart version 1.8.1", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.8.1"}, "switches": []}
+{"request": "has the airbyte install finished", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "Show the logs of the last Airbyte sync.", "command": null, "values": {}, "switches": []}
+{"request": "Is there an Airbyte worker deployment? List the deployments.", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "Set the local Airbyte's email to ops@example.com and choose a new password.", "command": "abctl local credentials", "values": {"EMAIL": "ops@example.com", "PASSWORD": "<password>"}, "switches": []}
+{"request": "Where can I see if the Airbyte pods are fine? abctl deployments.", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "abctl uninstall and delete the data as well", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "On which port does the local Airbyte listen? Show its status.", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "install airbyte with the secret file secrets.yaml", "command": "abctl local install", "values": {"SECRET": "secrets.yaml"}, "switches": []}
+{"request": "abctl: restart airbyte-abctl-temporal", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-temporal"}, "switches": []}
+{"request": "Which email and password do I need for the local Airbyte?", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "Let ana@example.com be the login of my local Airbyte with a new password.", "command": "abctl local credentials", "values": {"EMAIL": "ana@example.com", "PASSWORD": "<password>"}, "switches": []}
+{"request": "Uninstall the local Airbyte with all its connections and data.", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "Change the port of the local Airbyte to 8500.", "command": "abctl local install", "values": {"PORT": "8500"}, "switches": []}
+{"request": "Print the image list of Airbyte so that I can mirror it.", "command": "abctl images manifest", "values": {}, "switches": []}
+{"request": "Install Airbyte with the hosts a.example.com and b.example.com.", "command": "abctl local install", "values": {"HOST_VALUE": ["a.example.com", "b.example.com"]}, "switches": []}
+{"request": "abctl version", "command": "abctl version", "values": {}, "switches": []}
+{"request": "uninstall the local airbyte", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "abctl install over plain http, so allow insecure cookies", "command": "abctl local install", "values": {}, "switches": ["insecure-cookies"]}
+{"request": "airbyte ui login", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "I want to try Airbyte on my computer.", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "airbyte install for a server: host etl.acme.example, no browser", "command": "abctl local install", "values": {"HOST_VALUE": "etl.acme.example"}, "switches": ["no-browser"]}
+{"request": "save the airbyte credentials to creds.txt", "command": null, "values": {}, "switches": []}
+{"request": "Install the Airbyte chart version 1.6.2 on port 8005.", "command": "abctl local install", "values": {"CHART_VERSION": "1.6.2", "PORT": "8005"}, "switches": []}
+{"request": "airbyte install with my values.yaml", "command": "abctl local install", "values": {"VALUES": "values.yaml"}, "switches": []}
+{"request": "set a new password for my local airbyte", "command": "abctl local credentials", "values": {"PASSWORD": "<password>"}, "switches": []}
+{"request": "list what abctl deployed", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "Is Airbyte installed here?", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "local airbyte with two secret files: db.yaml and s3.yaml", "command": "abctl local install", "values": {"SECRET": ["db.yaml", "s3.yaml"]}, "switches": []}
+{"request": "Install Airbyte with the Helm values in conf/airbyte.yaml, port 8080.", "command": "abctl local install", "values": {"PORT": "8080", "VALUES": "conf/airbyte.yaml"}, "switches": []}
+{"request": "Install Airbyte for the host airbyte.acme.example.", "command": "abctl local install", "values": {"HOST_VALUE": "airbyte.acme.example"}, "switches": []}
+{"request": "airbyte low resource, chart ./chart, values small.yaml", "command": "abctl local install", "values": {"CHART": "./chart", "VALUES": "small.yaml"}, "switches": ["low-resource-mode"]}
+{"request": "create an airbyte connection from postgres to bigquery", "command": null, "values": {}, "switches": []}
+{"request": "airbyte status with details", "command": "abctl local status", "values": {}, "switches": ["verbose"]}
+{"request": "images for an airbyte install without internet", "command": "abctl images manifest", "values": {}, "switches": []}
+{"request": "Clean this laptop of Airbyte and of everything it stored.", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "Stop the local Airbyte; I will install it again later with the same data.", "command": "abctl local uninstall", "values": {}, "switches": []}

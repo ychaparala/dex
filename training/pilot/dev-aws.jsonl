@@ -43,3 +43,13 @@
 {"request": "upload model.pkl to s3://ml/models/", "command": "aws s3 cp", "values": {"PATHS": ["model.pkl", "s3://ml/models/"]}, "switches": []}
 {"request": "list my s3 buckets", "command": "aws s3 ls", "values": {}, "switches": []}
 {"request": "which *.log files under s3://logs/old/ would be deleted if i removed only those, dry run", "command": "aws s3 rm", "values": {"S3URI": "s3://logs/old/", "EXCLUDE": "*", "INCLUDE": "*.log"}, "switches": ["dryrun", "recursive"]}
+{"request": "Show what a sync of s3://media to ./media would download, dryrun.", "command": "aws s3 sync", "values": {"PATHS": ["s3://media", "./media"]}, "switches": ["dryrun"]}
+{"request": "Bring ./media up to date with s3://media.", "command": "aws s3 sync", "values": {"PATHS": ["s3://media", "./media"]}, "switches": []}
+{"request": "Kick off the price_feed Glue job.", "command": "aws glue start-job-run", "values": {"JOB_NAME": "price_feed"}, "switches": []}
+{"request": "List the runs of the price_feed Glue job.", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "price_feed"}, "switches": []}
+{"request": "Which tables do we have in DynamoDB?", "command": "aws dynamodb list-tables", "values": {}, "switches": []}
+{"request": "Get the value of the api/maps secret from AWS.", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "api/maps"}, "switches": []}
+{"request": "Start the EC2 instance i-0dd44 and log in to it.", "command": null, "values": {}, "switches": []}
+{"request": "Turn off the EC2 instance i-0dd44, but don't terminate it.", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0dd44"}, "switches": []}
+{"request": "Which files does s3://audit/2023/ hold, how big are they in readable units?", "command": "aws s3 ls", "values": {"PATHS": "s3://audit/2023/"}, "switches": ["human-readable"]}
+{"request": "How is the shipments Lambda function configured?", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "shipments"}, "switches": []}

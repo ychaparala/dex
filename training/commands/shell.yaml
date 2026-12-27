@@ -1,0 +1,168 @@
+binaries: [grep, sed, cut, sort, tail, head, wc, tar, gzip, gunzip, ls, shasum, diff, mkdir, ln, chmod, cp, find, du, df,
+  ps, pgrep, pkill, kill, uptime, free]
+short: true # macOS knows -n, but not always --lines
+values: [--algorithm] # its help shows it as a switch
+switches: [--unified, --new-file, --check]
+# Kept: the options that GNU and macOS have with the same meaning. Only `ps --sort`, `uptime -p` and `free` are Linux's own.
+options:
+  FILE: {type: path}
+  FILE_VALUE: {type: path}
+  DIRECTORY: {type: path}
+commands:
+  chmod:
+    purpose: Change who can read, write or run files
+    usage: "[options] <mode> <file>..."
+    keep: [recursive, verbose]
+    options: {MODE: {help: "The new mode, such as +x, u+w or 644"}, FILE: {help: Files and folders}}
+  cp:
+    purpose: Copy files and folders
+    usage: "[options] <source>... <dest>"
+    keep: [recursive, no-clobber, interactive, p, force, verbose]
+    options:
+      SOURCE: {type: path, help: What to copy}
+      DEST: {type: path, help: The new file or the folder to copy into}
+      recursive: {help: Copy folders with everything in them}
+      p: {help: "Keep the mode, owner and times"}
+      interactive: {destructive: false}
+  cut:
+    purpose: Print chosen columns or characters of each line
+    usage: "[options] [<file>...]"
+    keep: [DELIMITER, FIELDS, CHARACTERS, BYTES, only-delimited]
+    apart: [[FIELDS, CHARACTERS, BYTES]]
+  df:
+    purpose: Show how full each disk is
+    keep: [human-readable, inodes, k]
+    options: {FILE: {help: "Files or folders whose disks to show; without one, all disks"}}
+  diff:
+    purpose: Compare two files or folders line by line
+    keep: [unified, recursive, brief, side-by-side, ignore-case, ignore-all-space, ignore-space-change, ignore-blank-lines, new-file,
+      report-identical-files, EXCLUDE]
+    options: {FILE: {help: The old file and then the new one, repeats: true}, unified: {help: "Show the lines around each change, as git does"}}
+  du:
+    purpose: Show how much space files and folders use
+    keep: [human-readable, summarize, MAX_DEPTH, all, total, k, m, one-file-system]
+    apart: [[summarize, MAX_DEPTH], [summarize, all]]
+    options: {FILE: {help: Files or folders to measure}, MAX_DEPTH: {type: int}}
+  find:
+    purpose: "Find files and folders by name, size, age or type"
+    usage: >-
+      [<path>...] [-maxdepth <levels>] [-mindepth <levels>] [-type <type>] [-name <pattern>] [-iname <pattern>] [-path <pattern>]
+      [-size <size>] [-mtime <days>] [-mmin <minutes>] [-newer <file>] [-user <name>] [-perm <mode>] [-empty] [-print0] [-ls] [-delete]
+    keep: [MAXDEPTH, MINDEPTH, TYPE, NAME, INAME, PATH_VALUE_VALUE, SIZE, MTIME, MMIN, NEWER, USER_VALUE, PERM, empty, print0, ls, delete]
+    options:
+      PATH_VALUE: {type: path, help: "Where to look; . is the current folder", needed: true}
+      MAXDEPTH: {type: int, help: How many levels to go down}
+      MINDEPTH: {type: int, help: Leave out what is above this level}
+      TYPE: {help: "f for files, d for folders, l for links"}
+      NAME: {help: "What the name looks like, such as *.log"}
+      INAME: {help: "Like NAME, in upper or lower case"}
+      PATH_VALUE_VALUE: {help: "What the whole path looks like, such as */tmp/*"}
+      SIZE: {help: "+100M is over 100 MB; with a minus in front, under it"}
+      MTIME: {help: "Days since the last change: +7 is more than 7 days ago; with a minus in front, less"}
+      MMIN: {help: "Minutes since the last change: +60 is more than an hour ago; with a minus in front, less"}
+      NEWER: {help: Changed later than this file}
+      USER_VALUE: {help: Belongs to this user}
+      PERM: {help: "Has this mode, such as 644"}
+      empty: {help: Empty files or folders}
+      print0: {help: End each name with a zero byte}
+      ls: {help: Show details as a long listing does}
+      delete: {help: Delete what is found, destructive: true}
+  free: {purpose: "Show how much memory is used and free (Linux)", keep: [human, mebi, gibi, total, SECONDS_VALUE, COUNT],
+    options: {SECONDS_VALUE: {type: int}, COUNT: {type: int}}}
+  grep:
+    purpose: Print the lines that match a pattern
+    usage: "[options] [<pattern>] [<file>...]"
+    keep: [ignore-case, invert-match, count, line-number, recursive, files-with-matches, files-without-match, word-regexp, line-regexp,
+      only-matching, extended-regexp, fixed-strings, quiet, no-messages, no-filename, with-filename, MAX_COUNT, AFTER_CONTEXT,
+      BEFORE_CONTEXT, CONTEXT, INCLUDE, EXCLUDE, EXCLUDE_DIR, REGEXP, FILE_VALUE]
+    apart: [[PATTERN, REGEXP], [PATTERN, FILE_VALUE]]
+    options:
+      PATTERN: {help: What to look for}
+      FILE: {help: "Files to look in, or folders with recursive"}
+      INCLUDE: {repeats: true, help: "Look only in files whose name matches this, such as *.py"}
+      EXCLUDE: {repeats: true}
+      EXCLUDE_DIR: {repeats: true}
+      REGEXP: {repeats: true, help: "A pattern; give it again for more than one"}
+      FILE_VALUE: {help: Read the patterns from this file}
+  gunzip: {purpose: Unpack gz files, keep: [keep, force, stdout, recursive, verbose, test]}
+  gzip:
+    purpose: Compress files into gz files
+    keep: [keep, force, stdout, decompress, list, recursive, test, verbose, fast, best]
+  head: {purpose: Print the first lines of a file, keep: [LINES_VALUE, BYTES], options: {LINES_VALUE: {type: int}, BYTES: {type: int}}}
+  kill:
+    purpose: Stop a process by its number
+    usage: "[options] <pid>..."
+    keep: [SIGNAL, LIST]
+    options: {PID: {help: The process number}, SIGNAL: {help: "The signal to send, such as KILL or HUP; TERM without one"}, LIST: {needed: false}}
+  ln:
+    purpose: Make a link to a file or folder
+    usage: "[options] <target> <link_name>"
+    keep: [symbolic, force, no-dereference, interactive, verbose]
+    options: {TARGET: {type: path, help: What the link points to}, LINK_NAME: {type: path, help: The link to make}, interactive: {destructive: false}}
+  ls:
+    purpose: List the files in a folder
+    keep: [all, almost-all, l, human-readable, t, S, reverse, recursive, directory, inode, "1", classify]
+    options:
+      FILE: {help: Folders or files to list}
+      l: {help: "Show mode, owner, size and date"}
+      t: {help: "Sort by date, newest first"}
+      S: {help: "Sort by size, largest first"}
+      "1": {help: One name on each line}
+  mkdir: {purpose: Make a folder, keep: [parents, MODE, verbose]}
+  pgrep:
+    purpose: Show the numbers of the processes with a name
+    usage: "[options] [<pattern>]"
+    keep: [list-name, full, exact, ignore-case, newest, oldest, inverse, EUID_VALUE, PARENT]
+    options: {PATTERN: {help: Part of the name of the process}}
+  pkill:
+    purpose: Stop the processes with a name
+    destructive: true
+    usage: "[options] [<pattern>]"
+    keep: [full, exact, ignore-case, newest, oldest, EUID_VALUE, PARENT]
+    options: {PATTERN: {help: Part of the name of the process}}
+  ps:
+    purpose: Show the running processes
+    usage: "[-A] [-a] [-x] [-f] [-l] [-u <user>] [-p <pid>] [-o <columns>] [--sort <column>]"
+    options:
+      A: {help: Show every process}
+      a: {help: Show those of all users that have a terminal}
+      x: {help: Show those without a terminal too}
+      f: {help: "Show the user, parent, start time and whole command"}
+      l: {help: Show the long form}
+      USER_VALUE: {help: Show those of this user}
+      PID: {help: Show this process}
+      COLUMNS_VALUE: {help: "What to show, such as pid,%cpu,%mem,comm"}
+      SORT: {help: "Sort by a column, such as %mem; a minus in front puts the largest first (Linux)"}
+  sed:
+    destructive: false # only IN_PLACE changes the file
+    purpose: "Change, delete or print lines of a file"
+    usage: "[options] <script> [<file>...]"
+    keep: [quiet, regexp-extended, IN_PLACE, EXPRESSION, FILE_VALUE]
+    apart: [[SCRIPT, EXPRESSION], [SCRIPT, FILE_VALUE]]
+    options:
+      SCRIPT: {help: "What to do, such as s/old/new/g, 5,10p or /^#/d"}
+      FILE: {help: Files to read}
+      quiet: {help: Print only what the script says with p}
+      IN_PLACE: {help: "Change the file itself, and keep the old one with this ending, such as .bak", destructive: true}
+      EXPRESSION: {repeats: true}
+      FILE_VALUE: {help: Read the script from this file}
+  shasum:
+    purpose: Print or check the SHA checksums of files
+    keep: [ALGORITHM, check]
+  sort:
+    purpose: Sort the lines of a file
+    keep: [numeric-sort, reverse, unique, human-numeric-sort, KEY, FIELD_SEPARATOR, ignore-case, OUTPUT, check, stable, general-numeric-sort,
+      month-sort, version-sort, ignore-leading-blanks, random-sort, merge]
+    options: {KEY: {repeats: true, help: "The column to sort by, such as 2, 3,3n or 2,2nr"}, OUTPUT: {help: "Write to this file, which can be the one it reads"}}
+  tail:
+    purpose: "Print the last lines of a file, or follow it"
+    keep: [LINES_VALUE, BYTES, follow, F]
+    options: {LINES_VALUE: {help: "How many lines from the end; +5 starts at line 5"}, F: {help: "Follow the file by its name, also when it is replaced"}}
+  tar:
+    purpose: "Make, list or unpack an archive"
+    keep: [create, extract, list, append, update, gzip, bzip2, xz, verbose, FILE_VALUE, DIRECTORY, EXCLUDE, STRIP_COMPONENTS, keep-old-files, to-stdout,
+      preserve-permissions]
+    options: {FILE_VALUE: {help: The archive}, FILE: {help: "What to pack, or what to take out of the archive"},
+      DIRECTORY: {help: "Go to this folder first, to pack from it or unpack into it"}, EXCLUDE: {repeats: true}, STRIP_COMPONENTS: {type: int}}
+  uptime: {purpose: "Show how long the machine has been running, and its load", keep: [pretty], options: {pretty: {help: Show only the time (Linux)}}}
+  wc: {purpose: "Count the lines, words or characters of files", keep: [lines, words, bytes, chars]}

@@ -1,0 +1,9 @@
+{"request": "Hold the museum_sync DAG so that Airflow doesn't schedule it.", "command": "airflow dags pause", "values": {"DAG_ID": "museum_sync"}, "switches": []}
+{"request": "The museum_sync DAG can go back on its normal schedule.", "command": "airflow dags unpause", "values": {"DAG_ID": "museum_sync"}, "switches": []}
+{"request": "Run the pause DAG in Airflow right away.", "command": "airflow dags trigger", "values": {"DAG_ID": "pause"}, "switches": []}
+{"request": "What steps does the DAG tax_filing consist of? List its tasks.", "command": "airflow tasks list", "values": {"DAG_ID": "tax_filing"}, "switches": []}
+{"request": "Please set the Airflow variable max_rows to 20000.", "command": "airflow variables set", "values": {"KEY": "max_rows", "VALUE": "20000"}, "switches": []}
+{"request": "Delete the partner_sftp connection from Airflow.", "command": "airflow connections delete", "values": {"CONN_ID": "partner_sftp"}, "switches": []}
+{"request": "Backfill the DAG hourly_kpis from 2024-06-01 to 2024-06-07 in Airflow.", "command": "airflow backfill create", "values": {"DAG_ID": "hourly_kpis", "FROM_DATE": "2024-06-01", "TO_DATE": "2024-06-07"}, "switches": []}
+{"request": "Only show what Airflow's database cleanup would delete from before 2022-06-01, dry run.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2022-06-01"}, "switches": ["dry-run"]}
+{"request": "Clean Airflow's database of everything from before 2022-06-01.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2022-06-01"}, "switches": []}

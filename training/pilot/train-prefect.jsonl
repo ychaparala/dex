@@ -1,0 +1,181 @@
+{"request": "Which Prefect profiles do I have?", "command": "prefect profile ls", "values": {}, "switches": []}
+{"request": "prefect version", "command": "prefect version", "values": {}, "switches": []}
+{"request": "serve flows/etl.py:main with prefect as local-etl", "command": "prefect flow serve", "values": {"ENTRYPOINT": "flows/etl.py:main", "NAME": "local-etl"}, "switches": []}
+{"request": "what would a prefect database upgrade do? dry run", "command": "prefect server database upgrade", "values": {}, "switches": ["dry-run"]}
+{"request": "Free all used slots of the Prefect limit for the tag database.", "command": "prefect concurrency-limit reset", "values": {"TAG": "database"}, "switches": []}
+{"request": "prefect worker for pool k8s, queue high only", "command": "prefect worker start", "values": {"POOL": "k8s", "WORK_QUEUE": "high"}, "switches": []}
+{"request": "log out of prefect cloud", "command": "prefect cloud logout", "values": {}, "switches": []}
+{"request": "start a prefect worker", "command": "prefect worker start", "values": {"POOL": "<work-pool>"}, "switches": []}
+{"request": "prefect work pool list as json", "command": "prefect work-pool ls", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "prefect config with the default values too", "command": "prefect config view", "values": {}, "switches": ["show-defaults"]}
+{"request": "count the prefect runs per flow", "command": null, "values": {}, "switches": []}
+{"request": "prefect: get the deployments as json and take the ids with jq", "command": null, "values": {}, "switches": []}
+{"request": "delete the prefect work queue slow from pool k8s", "command": "prefect work-queue delete", "values": {"NAME": "slow", "POOL": "k8s"}, "switches": []}
+{"request": "Which Prefect flow runs have the state Failed?", "command": "prefect flow-run ls", "values": {"STATE": "Failed"}, "switches": []}
+{"request": "Which deployments does the Prefect flow etl have?", "command": "prefect deployment ls", "values": {"FLOW_NAME": "etl"}, "switches": []}
+{"request": "run the prefect deployment etl/nightly", "command": "prefect deployment run", "values": {"NAME": "etl/nightly"}, "switches": []}
+{"request": "prefect deploy only the deployment nightly", "command": "prefect deploy", "values": {"NAME": "nightly"}, "switches": []}
+{"request": "Use the Prefect profile local from now on.", "command": "prefect profile use", "values": {"NAME": "local"}, "switches": []}
+{"request": "Show my Prefect settings and where each one comes from.", "command": "prefect config view", "values": {}, "switches": ["show-sources"]}
+{"request": "delete the prefect concurrency limit of the tag database", "command": "prefect concurrency-limit delete", "values": {"TAG": "database"}, "switches": []}
+{"request": "Create a Prefect work pool called local with the type process.", "command": "prefect work-pool create", "values": {"NAME": "local", "TYPE": "process"}, "switches": []}
+{"request": "Which queues does the Prefect pool k8s have?", "command": "prefect work-queue ls", "values": {"POOL": "k8s"}, "switches": []}
+{"request": "is prefect better than dagster", "command": null, "values": {}, "switches": []}
+{"request": "Show the work pools in Prefect with all details.", "command": "prefect work-pool ls", "values": {}, "switches": ["verbose"]}
+{"request": "show the prefect work pool k8s", "command": "prefect work-pool inspect", "values": {"NAME": "k8s"}, "switches": []}
+{"request": "prefect runs of flow etl that are in state Running", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "etl", "STATE": "Running"}, "switches": []}
+{"request": "Tell me on Slack when a Prefect flow fails.", "command": null, "values": {}, "switches": []}
+{"request": "delete the prefect variable region", "command": "prefect variable unset", "values": {"NAME": "region"}, "switches": []}
+{"request": "details of the prefect task run 77-ab", "command": "prefect task-run inspect", "values": {"ID": "77-ab"}, "switches": []}
+{"request": "Serve the Prefect flow ping.py:ping as pinger, every 60 seconds.", "command": "prefect flow serve", "values": {"ENTRYPOINT": "ping.py:ping", "NAME": "pinger", "INTERVAL": "60"}, "switches": []}
+{"request": "start a prefect worker on pool batch, take what is waiting once and exit", "command": "prefect worker start", "values": {"POOL": "batch"}, "switches": ["run-once"]}
+{"request": "prefect deploy etl.py:main to pool docker-pool, work queue high", "command": "prefect deploy", "values": {"FLOW": "etl.py:main", "POOL": "docker-pool", "WORK_QUEUE": "high"}, "switches": []}
+{"request": "Deploy all deployments of prefect.yaml with Prefect.", "command": "prefect deploy", "values": {}, "switches": ["all"]}
+{"request": "prefect work pools", "command": "prefect work-pool ls", "values": {}, "switches": []}
+{"request": "Is my Prefect configuration valid?", "command": "prefect config validate", "values": {}, "switches": []}
+{"request": "serve etl.py:main as nightly with prefect, cron '0 1 * * *'", "command": "prefect flow serve", "values": {"ENTRYPOINT": "etl.py:main", "NAME": "nightly", "CRON": "0 1 * * *"}, "switches": []}
+{"request": "pause schedule 4f-9 of prefect deployment etl/nightly", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "etl/nightly", "SCHEDULE_ID": "4f-9"}, "switches": []}
+{"request": "delete the prefect artifact daily-report", "command": "prefect artifact delete", "values": {"KEY": "daily-report"}, "switches": []}
+{"request": "Switch to the Prefect Cloud workspace acme/dev.", "command": "prefect cloud workspace set", "values": {"WORKSPACE": "acme/dev"}, "switches": []}
+{"request": "delete all prefect flow runs older than 30 days", "command": null, "values": {}, "switches": []}
+{"request": "register the blocks of prefect_aws in prefect", "command": "prefect block register", "values": {"MODULE": "prefect_aws"}, "switches": []}
+{"request": "Allow 5 Prefect task runs at once for the tag database.", "command": "prefect concurrency-limit create", "values": {"TAG": "database", "CONCURRENCY_LIMIT": "5"}, "switches": []}
+{"request": "prefect artifacts", "command": "prefect artifact ls", "values": {}, "switches": []}
+{"request": "prefect deployment run etl/nightly tagged manual", "command": "prefect deployment run", "values": {"NAME": "etl/nightly", "TAG": "manual"}, "switches": []}
+{"request": "run './sync.sh' and record it as a prefect flow run", "command": "prefect shell watch", "values": {"COMMAND": "./sync.sh"}, "switches": []}
+{"request": "create the prefect work pool docker-pool of type docker", "command": "prefect work-pool create", "values": {"NAME": "docker-pool", "TYPE": "docker"}, "switches": []}
+{"request": "Install Prefect.", "command": null, "values": {}, "switches": []}
+{"request": "Move my Airflow DAG to Prefect.", "command": null, "values": {}, "switches": []}
+{"request": "Delete the global concurrency limit api in Prefect.", "command": "prefect global-concurrency-limit delete", "values": {"NAME": "api"}, "switches": []}
+{"request": "Watch the Prefect run 9d-0 for 600 seconds at most.", "command": "prefect flow-run watch", "values": {"ID": "9d-0", "TIMEOUT": "600"}, "switches": []}
+{"request": "rename the prefect profile test to qa", "command": "prefect profile rename", "values": {"NAME": "test", "NEW_NAME": "qa"}, "switches": []}
+{"request": "Register the Prefect blocks defined in blocks.py.", "command": "prefect block register", "values": {"FILE": "blocks.py"}, "switches": []}
+{"request": "prefect flows", "command": "prefect flow ls", "values": {}, "switches": []}
+{"request": "Write Prefect's event stream to events.jsonl.", "command": "prefect events stream", "values": {"OUTPUT_FILE": "events.jsonl"}, "switches": []}
+{"request": "Create a global Prefect limit api with 10 slots.", "command": "prefect global-concurrency-limit create", "values": {"NAME": "api", "LIMIT": "10"}, "switches": []}
+{"request": "Retry the failed Prefect flow run 1a2b-3c.", "command": "prefect flow-run retry", "values": {"ID_OR_NAME": "1a2b-3c"}, "switches": []}
+{"request": "Run the Prefect deployment with the id 7c1e-aa.", "command": "prefect deployment run", "values": {"ID": "7c1e-aa"}, "switches": []}
+{"request": "prefect flow runs that failed yesterday and retry them all", "command": null, "values": {}, "switches": []}
+{"request": "global concurrency limits in prefect", "command": "prefect global-concurrency-limit ls", "values": {}, "switches": []}
+{"request": "prefect automations", "command": "prefect automation ls", "values": {}, "switches": []}
+{"request": "Pause every schedule of all Prefect deployments.", "command": "prefect deployment schedule pause", "values": {}, "switches": ["all"]}
+{"request": "prefect: deploy sync.py:sync as sync-5m every 300 seconds in the pool local", "command": "prefect deploy", "values": {"FLOW": "sync.py:sync", "NAME": "sync-5m", "POOL": "local", "INTERVAL": "300"}, "switches": []}
+{"request": "prefect profiles", "command": "prefect profile ls", "values": {}, "switches": []}
+{"request": "Start a local Prefect server on port 4300.", "command": "prefect server start", "values": {"PORT": "4300"}, "switches": []}
+{"request": "Show 5 crashed Prefect runs: state Crashed.", "command": "prefect flow-run ls", "values": {"LIMIT": "5", "STATE": "Crashed"}, "switches": []}
+{"request": "serve the command './sync.sh' as the prefect flow sync, cron '*/10 * * * *'", "command": "prefect shell serve", "values": {"COMMAND": "./sync.sh", "FLOW_NAME": "sync", "CRON_SCHEDULE": "*/10 * * * *"}, "switches": []}
+{"request": "unset PREFECT_API_URL in prefect", "command": "prefect config unset", "values": {"SETTING_NAMES": "PREFECT_API_URL"}, "switches": []}
+{"request": "start a prefect worker for the pool local", "command": "prefect worker start", "values": {"POOL": "local"}, "switches": []}
+{"request": "Deploy etl.py:main as nightly with Prefect, cron '30 2 * * *' in the timezone Europe/Berlin.", "command": "prefect deploy", "values": {"FLOW": "etl.py:main", "NAME": "nightly", "CRON": "30 2 * * *", "TIMEZONE": "Europe/Berlin"}, "switches": []}
+{"request": "Remove the Prefect deployment report/weekly.", "command": "prefect deployment delete", "values": {"NAME": "report/weekly"}, "switches": []}
+{"request": "Rotate the url of the Prefect Cloud webhook 9c1e.", "command": "prefect cloud webhook rotate", "values": {"WEBHOOK_ID": "9c1e"}, "switches": []}
+{"request": "raise the global prefect limit api to 20", "command": "prefect global-concurrency-limit update", "values": {"NAME": "api", "LIMIT": "20"}, "switches": []}
+{"request": "Which Prefect worker is the slowest?", "command": null, "values": {}, "switches": []}
+{"request": "Start a Prefect worker named w1 on the pool docker-pool.", "command": "prefect worker start", "values": {"NAME": "w1", "POOL": "docker-pool"}, "switches": []}
+{"request": "first 20 log lines of prefect run 9d-0", "command": "prefect flow-run logs", "values": {"ID": "9d-0", "NUM_LOGS": "20"}, "switches": ["head"]}
+{"request": "Turn the Prefect automation notify-failures back on.", "command": "prefect automation resume", "values": {"NAME": "notify-failures"}, "switches": []}
+{"request": "prefect worker of type process for the pool local", "command": "prefect worker start", "values": {"POOL": "local", "TYPE": "process"}, "switches": []}
+{"request": "Show the last 100 log lines of the Prefect run 1a2b-3c.", "command": "prefect flow-run logs", "values": {"ID": "1a2b-3c", "NUM_LOGS": "100"}, "switches": ["tail"]}
+{"request": "show the prefect profile staging", "command": "prefect profile inspect", "values": {"NAME": "staging"}, "switches": []}
+{"request": "Set PREFECT_LOGGING_LEVEL=DEBUG in my Prefect profile.", "command": "prefect config set", "values": {"SETTINGS": "PREFECT_LOGGING_LEVEL=DEBUG"}, "switches": []}
+{"request": "Run the Prefect deployment report/weekly at '2026-06-01 08:00'.", "command": "prefect deployment run", "values": {"NAME": "report/weekly", "START_AT": "2026-06-01 08:00"}, "switches": []}
+{"request": "watch the events in prefect", "command": "prefect events stream", "values": {}, "switches": []}
+{"request": "is the prefect server up", "command": "prefect server status", "values": {}, "switches": []}
+{"request": "new prefect kubernetes pool k8s, paused at first", "command": "prefect work-pool create", "values": {"NAME": "k8s", "TYPE": "kubernetes"}, "switches": ["paused"]}
+{"request": "Which block types does Prefect know?", "command": "prefect block type ls", "values": {}, "switches": []}
+{"request": "Show the logs of the Prefect task run 77-ab.", "command": "prefect task-run logs", "values": {"ID": "77-ab"}, "switches": []}
+{"request": "initialize a prefect project here", "command": "prefect init", "values": {}, "switches": []}
+{"request": "Delete the schedule 4f-9 from the Prefect deployment etl/nightly.", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "etl/nightly", "SCHEDULE_ID": "4f-9"}, "switches": []}
+{"request": "delete the prefect flow run 1a2b-3c", "command": "prefect flow-run delete", "values": {"ID": "1a2b-3c"}, "switches": []}
+{"request": "watch the prefect flow run 1a2b-3c", "command": "prefect flow-run watch", "values": {"ID": "1a2b-3c"}, "switches": []}
+{"request": "upgrade the prefect database", "command": "prefect server database upgrade", "values": {}, "switches": []}
+{"request": "Create the Prefect profile prod-eu from the profile prod.", "command": "prefect profile create", "values": {"NAME": "prod-eu", "FROM": "prod"}, "switches": []}
+{"request": "Start the Prefect server and a worker for the pool local.", "command": null, "values": {}, "switches": []}
+{"request": "Allow at most 10 concurrent runs in the Prefect work pool k8s.", "command": "prefect work-pool set-concurrency-limit", "values": {"NAME": "k8s", "CONCURRENCY_LIMIT": "10"}, "switches": []}
+{"request": "Write a Prefect flow that loads a CSV into Postgres.", "command": null, "values": {}, "switches": []}
+{"request": "Show 50 Prefect flows.", "command": "prefect flow ls", "values": {"LIMIT": "50"}, "switches": []}
+{"request": "logs of the prefect flow run 1a2b-3c", "command": "prefect flow-run logs", "values": {"ID": "1a2b-3c"}, "switches": []}
+{"request": "Set the Prefect variable region to eu.", "command": "prefect variable set", "values": {"NAME": "region", "VALUE": "eu"}, "switches": []}
+{"request": "create a prefect profile prod", "command": "prefect profile create", "values": {"NAME": "prod"}, "switches": []}
+{"request": "pause the prefect work pool k8s", "command": "prefect work-pool pause", "values": {"NAME": "k8s"}, "switches": []}
+{"request": "Show the Prefect deployment sync/hourly as json.", "command": "prefect deployment inspect", "values": {"NAME": "sync/hourly", "OUTPUT": "json"}, "switches": []}
+{"request": "Cancel a Prefect flow run.", "command": "prefect flow-run cancel", "values": {"ID": "<flow-run-id>"}, "switches": []}
+{"request": "prefect deployments", "command": "prefect deployment ls", "values": {}, "switches": []}
+{"request": "switch to the prefect profile staging", "command": "prefect profile use", "values": {"NAME": "staging"}, "switches": []}
+{"request": "prefect cloud workspaces", "command": "prefect cloud workspace ls", "values": {}, "switches": []}
+{"request": "Create a global concurrency limit named db with the limit 5 in Prefect.", "command": "prefect global-concurrency-limit create", "values": {"NAME": "db", "LIMIT": "5"}, "switches": []}
+{"request": "deploy flows/etl.py:main with prefect as nightly to the work pool docker-pool", "command": "prefect deploy", "values": {"FLOW": "flows/etl.py:main", "NAME": "nightly", "POOL": "docker-pool"}, "switches": []}
+{"request": "stop the prefect server", "command": "prefect server stop", "values": {}, "switches": []}
+{"request": "Cancel all Prefect runs that are late.", "command": null, "values": {}, "switches": []}
+{"request": "write the default job template for docker pools of prefect to base.json", "command": "prefect work-pool get-default-base-job-template", "values": {"TYPE": "docker", "FILE": "base.json"}, "switches": []}
+{"request": "stop taking new work in the prefect pool docker-pool for now", "command": "prefect work-pool pause", "values": {"NAME": "docker-pool"}, "switches": []}
+{"request": "Start a Prefect worker on the pool local that runs at most 3 flows at once.", "command": "prefect worker start", "values": {"POOL": "local", "LIMIT": "3"}, "switches": []}
+{"request": "Create a Prefect queue slow in the pool k8s that runs 2 flows at a time.", "command": "prefect work-queue create", "values": {"NAME": "slow", "LIMIT": "2", "POOL": "k8s"}, "switches": []}
+{"request": "overwrite the prefect variable region with us", "command": "prefect variable set", "values": {"NAME": "region", "VALUE": "us"}, "switches": ["overwrite"]}
+{"request": "What is the value of the Prefect variable region?", "command": "prefect variable get", "values": {"NAME": "region"}, "switches": []}
+{"request": "Serve the Prefect tasks in tasks.py:resize.", "command": "prefect task serve", "values": {"ENTRYPOINTS": "tasks.py:resize"}, "switches": []}
+{"request": "show the prefect deployment etl/nightly", "command": "prefect deployment inspect", "values": {"NAME": "etl/nightly"}, "switches": []}
+{"request": "Create the Prefect automations in automations.yaml.", "command": "prefect automation create", "values": {"FROM_FILE": "automations.yaml"}, "switches": []}
+{"request": "schedules of the prefect deployment etl/nightly", "command": "prefect deployment schedule ls", "values": {"DEPLOYMENT_NAME": "etl/nightly"}, "switches": []}
+{"request": "What will run in the Prefect pool k8s in the next 12 hours?", "command": "prefect work-pool preview", "values": {"NAME": "k8s", "HOURS": "12"}, "switches": []}
+{"request": "create the prefect work queue high in pool k8s with priority 1", "command": "prefect work-queue create", "values": {"NAME": "high", "POOL": "k8s", "PRIORITY": "1"}, "switches": []}
+{"request": "trigger prefect deployment sync/hourly with the run name manual-1", "command": "prefect deployment run", "values": {"NAME": "sync/hourly", "FLOW_RUN_NAME": "manual-1"}, "switches": []}
+{"request": "Use base.json as the job template of the Prefect pool docker-pool.", "command": "prefect work-pool update", "values": {"NAME": "docker-pool", "BASE_JOB_TEMPLATE": "base.json"}, "switches": []}
+{"request": "pause the prefect queue high of pool k8s", "command": "prefect work-queue pause", "values": {"NAME": "high", "POOL": "k8s"}, "switches": []}
+{"request": "remove the concurrency limit from the prefect work pool k8s", "command": "prefect work-pool clear-concurrency-limit", "values": {"NAME": "k8s"}, "switches": []}
+{"request": "add a schedule of every 900 seconds to the prefect deployment sync/hourly", "command": "prefect deployment schedule create", "values": {"NAME": "sync/hourly", "INTERVAL": "900"}, "switches": []}
+{"request": "prefect server in the background", "command": "prefect server start", "values": {}, "switches": ["background"]}
+{"request": "Run etl/backfill in Prefect with day=2026-05-01 and force=true.", "command": "prefect deployment run", "values": {"NAME": "etl/backfill", "PARAM": ["day=2026-05-01", "force=true"]}, "switches": []}
+{"request": "runs of the prefect flow etl", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "etl"}, "switches": []}
+{"request": "start prefect deployment etl/nightly with region=us", "command": "prefect deployment run", "values": {"NAME": "etl/nightly", "PARAM": "region=us"}, "switches": []}
+{"request": "Print the logs of the Prefect flow run 9d-0 with the newest first.", "command": "prefect flow-run logs", "values": {"ID": "9d-0"}, "switches": ["reverse"]}
+{"request": "show me why prefect run 5f-1 failed, the logs", "command": "prefect flow-run logs", "values": {"ID": "5f-1"}, "switches": []}
+{"request": "Deploy everything in ops/prefect.yaml with Prefect and don't prompt.", "command": "prefect deploy", "values": {"PREFECT_FILE": "ops/prefect.yaml"}, "switches": ["all", "no-prompt"]}
+{"request": "Are there late runs in Prefect? State Late, 10 at most.", "command": "prefect flow-run ls", "values": {"LIMIT": "10", "STATE": "Late"}, "switches": []}
+{"request": "pause the prefect automation notify-failures", "command": "prefect automation pause", "values": {"NAME": "notify-failures"}, "switches": []}
+{"request": "delete the prefect deployment etl/old", "command": "prefect deployment delete", "values": {"NAME": "etl/old"}, "switches": []}
+{"request": "Run the Prefect deployment etl/nightly at '0 5 * * *' from now on: add that cron schedule.", "command": "prefect deployment schedule create", "values": {"NAME": "etl/nightly", "CRON": "0 5 * * *"}, "switches": []}
+{"request": "Deploy report.py:build with Prefect, tags finance and daily.", "command": "prefect deploy", "values": {"FLOW": "report.py:build", "TAG": ["finance", "daily"]}, "switches": []}
+{"request": "Delete the Prefect profile old.", "command": "prefect profile delete", "values": {"NAME": "old"}, "switches": []}
+{"request": "prefect concurrency limits by tag", "command": "prefect concurrency-limit ls", "values": {}, "switches": []}
+{"request": "Set up a Prefect project called sales with the recipe docker.", "command": "prefect init", "values": {"NAME": "sales", "RECIPE": "docker"}, "switches": []}
+{"request": "Delete every Prefect deployment.", "command": "prefect deployment delete", "values": {}, "switches": ["all"]}
+{"request": "copy everything from the prefect profile local to the profile prod", "command": "prefect transfer", "values": {"FROM": "local", "TO": "prod"}, "switches": []}
+{"request": "prefect flow runs", "command": "prefect flow-run ls", "values": {}, "switches": []}
+{"request": "Which slots are taken in the Prefect limit for the tag database?", "command": "prefect concurrency-limit inspect", "values": {"TAG": "database"}, "switches": []}
+{"request": "Save the logs of the Prefect run 1a2b-3c to run.log.", "command": null, "values": {}, "switches": []}
+{"request": "cancel the prefect flow run 1a2b-3c", "command": "prefect flow-run cancel", "values": {"ID": "1a2b-3c"}, "switches": []}
+{"request": "The report flow in Prefect: list its runs, the flow is called report.", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "report"}, "switches": []}
+{"request": "prefect: rename the profile dev to local", "command": "prefect profile rename", "values": {"NAME": "dev", "NEW_NAME": "local"}, "switches": []}
+{"request": "prefect deploy with the parameter region=eu for etl.py:main", "command": "prefect deploy", "values": {"FLOW": "etl.py:main", "PARAM": "region=eu"}, "switches": []}
+{"request": "The nightly deployment etl/nightly should run now in Prefect.", "command": "prefect deployment run", "values": {"NAME": "etl/nightly"}, "switches": []}
+{"request": "Resume the Prefect work pool k8s.", "command": "prefect work-pool resume", "values": {"NAME": "k8s"}, "switches": []}
+{"request": "prefect cloud webhooks", "command": "prefect cloud webhook ls", "values": {}, "switches": []}
+{"request": "Resume the queue high in the Prefect pool k8s.", "command": "prefect work-queue resume", "values": {"NAME": "high", "POOL": "k8s"}, "switches": []}
+{"request": "prefect task runs with state Failed", "command": "prefect task-run ls", "values": {"STATE": "Failed"}, "switches": []}
+{"request": "Deploy load.py:load_orders with Prefect to the pool k8s with the cron '0 6 * * *'.", "command": "prefect deploy", "values": {"FLOW": "load.py:load_orders", "POOL": "k8s", "CRON": "0 6 * * *"}, "switches": []}
+{"request": "Stop the Prefect run 9d-0, it hangs.", "command": "prefect flow-run cancel", "values": {"ID": "9d-0"}, "switches": []}
+{"request": "resume schedule 4f-9 of the prefect deployment etl/nightly", "command": "prefect deployment schedule resume", "values": {"DEPLOYMENT_NAME": "etl/nightly", "SCHEDULE_ID": "4f-9"}, "switches": []}
+{"request": "delete the prefect work pool old-pool", "command": "prefect work-pool delete", "values": {"NAME": "old-pool"}, "switches": []}
+{"request": "Prefect says the variable bucket is missing; set it to acme-raw.", "command": "prefect variable set", "values": {"NAME": "bucket", "VALUE": "acme-raw"}, "switches": []}
+{"request": "Show the last 30 flow runs in Prefect.", "command": "prefect flow-run ls", "values": {"LIMIT": "30"}, "switches": []}
+{"request": "prefect server on port 8080 with log level DEBUG", "command": "prefect server start", "values": {"PORT": "8080", "LOG_LEVEL": "DEBUG"}, "switches": []}
+{"request": "Create the Prefect pool main, type process, and make it the default.", "command": "prefect work-pool create", "values": {"NAME": "main", "TYPE": "process"}, "switches": ["set-as-default"]}
+{"request": "Create a Prefect block of the type slack-webhook.", "command": "prefect block create", "values": {"BLOCK_TYPE_SLUG": "slack-webhook"}, "switches": []}
+{"request": "delete the prefect automation notify-failures", "command": "prefect automation delete", "values": {"NAME": "notify-failures"}, "switches": []}
+{"request": "Upgrade the Prefect database without asking me.", "command": "prefect server database upgrade", "values": {}, "switches": ["yes"]}
+{"request": "reset the prefect database", "command": "prefect server database reset", "values": {}, "switches": []}
+{"request": "Run the Prefect deployment etl/nightly and watch it until it is done.", "command": "prefect deployment run", "values": {"NAME": "etl/nightly"}, "switches": ["watch"]}
+{"request": "prefect blocks", "command": "prefect block ls", "values": {}, "switches": []}
+{"request": "open the prefect dashboard", "command": "prefect dashboard open", "values": {}, "switches": []}
+{"request": "What are the scheduled Prefect runs? State Scheduled.", "command": "prefect flow-run ls", "values": {"STATE": "Scheduled"}, "switches": []}
+{"request": "Deploy the Prefect flow in etl.py:run under the name hourly.", "command": "prefect deploy", "values": {"FLOW": "etl.py:run", "NAME": "hourly"}, "switches": []}
+{"request": "how do i make my prefect flow faster", "command": null, "values": {}, "switches": []}
+{"request": "Replace the schedules of the Prefect deployment etl/nightly with the cron '0 3 * * 1'.", "command": "prefect deployment schedule create", "values": {"NAME": "etl/nightly", "CRON": "0 3 * * 1"}, "switches": ["replace"]}
+{"request": "Wait until the Prefect server answers, 60 seconds at most.", "command": "prefect server status", "values": {"TIMEOUT": "60"}, "switches": ["wait"]}
+{"request": "prefect server without its scheduler", "command": "prefect server start", "values": {}, "switches": ["no-scheduler"]}
+{"request": "show the prefect block s3-bucket/raw", "command": "prefect block inspect", "values": {"SLUG": "s3-bucket/raw"}, "switches": []}
+{"request": "start the prefect server", "command": "prefect server start", "values": {}, "switches": []}
+{"request": "deploy etl.py:main with prefect, at most 1 run at a time", "command": "prefect deploy", "values": {"FLOW": "etl.py:main", "CONCURRENCY_LIMIT": "1"}, "switches": []}
+{"request": "upgrade prefect to the newest version", "command": null, "values": {}, "switches": []}
+{"request": "run a prefect deployment", "command": "prefect deployment run", "values": {"NAME": "<deployment>"}, "switches": []}

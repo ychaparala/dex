@@ -403,3 +403,82 @@
 {"request": "some rows of feed.csv have too few or too many cells, find them with csvkit", "command": "csvclean", "values": {"FILE": "feed.csv"}, "switches": ["length-mismatch"]}
 {"request": "csvgrep all of tickets.csv that's not closed, column state", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "state", "REGEX": "^closed$"}, "switches": ["invert-match"]}
 {"request": "csvlook wide.csv, 5 rows and number the lines", "command": "csvlook", "values": {"FILE": "wide.csv", "MAX_ROWS": "5"}, "switches": ["linenumbers"]}
+{"request": "Turn staff.xlsx into CSV with csvkit.", "command": "in2csv", "values": {"FILE": "staff.xlsx"}, "switches": []}
+{"request": "Print the table in staff.csv nicely in the terminal with csvkit.", "command": "csvlook", "values": {"FILE": "staff.csv"}, "switches": []}
+{"request": "Get the names of the columns in staff.csv with csvkit.", "command": "csvcut", "values": {"FILE": "staff.csv"}, "switches": ["names"]}
+{"request": "Sort staff.csv by the column hired with csvkit.", "command": "csvsort", "values": {"FILE": "staff.csv", "COLUMNS_VALUE": "hired"}, "switches": []}
+{"request": "My web app needs staff.csv as JSON, csvkit.", "command": "csvjson", "values": {"FILE": "staff.csv"}, "switches": []}
+{"request": "Get statistics for all columns of staff.csv with csvkit.", "command": "csvstat", "values": {"FILE": "staff.csv"}, "switches": []}
+{"request": "Keep only the columns name and city of guests.csv, csvkit.", "command": "csvcut", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "name,city"}, "switches": []}
+{"request": "Keep only the rows of guests.csv where the city contains Rome, csvkit.", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "city", "MATCH": "Rome"}, "switches": []}
+{"request": "Put the rows of guests.csv in order by city, csvkit.", "command": "csvsort", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "city"}, "switches": []}
+{"request": "How many rows are in guests.csv? Count them with csvkit.", "command": "csvstat", "values": {"FILE": "guests.csv"}, "switches": ["count"]}
+{"request": "Show guests.csv as a readable table, 5 rows at most, csvkit.", "command": "csvlook", "values": {"FILE": "guests.csv", "MAX_ROWS": "5"}, "switches": []}
+{"request": "Put jan.csv and feb.csv one below the other with csvkit.", "command": "csvstack", "values": {"FILE": ["jan.csv", "feb.csv"]}, "switches": []}
+{"request": "Join jan.csv and feb.csv side by side on the column id with csvkit.", "command": "csvjoin", "values": {"FILE": ["jan.csv", "feb.csv"], "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "Read the file rooms.csv into the database sqlite:///hotel.db with csvkit.", "command": "csvsql", "values": {"FILE": "rooms.csv", "DB": "sqlite:///hotel.db"}, "switches": ["insert"]}
+{"request": "Just print the create table statement for rooms.csv, sqlite, with csvkit.", "command": "csvsql", "values": {"FILE": "rooms.csv", "DIALECT": "sqlite"}, "switches": []}
+{"request": "Get the result of \"select * from rooms\" from sqlite:///hotel.db as CSV with csvkit.", "command": "sql2csv", "values": {"DB": "sqlite:///hotel.db", "QUERY": "select * from rooms"}, "switches": []}
+{"request": "Query the file rooms.csv itself with \"select floor, count(*) from rooms group by floor\", csvkit.", "command": "csvsql", "values": {"FILE": "rooms.csv", "QUERY": "select floor, count(*) from rooms group by floor"}, "switches": []}
+{"request": "What would the SQL table for beds.csv look like? Print it for postgresql and insert nothing, csvkit.", "command": "csvsql", "values": {"FILE": "beds.csv", "DIALECT": "postgresql"}, "switches": []}
+{"request": "Insert beds.csv into postgresql:///hotel with csvkit.", "command": "csvsql", "values": {"FILE": "beds.csv", "DB": "postgresql:///hotel"}, "switches": ["insert"]}
+{"request": "Which rows of beds.csv have the wrong length? Report the length mismatch with csvkit.", "command": "csvclean", "values": {"FILE": "beds.csv"}, "switches": ["length-mismatch"]}
+{"request": "Leave the rows with errors out of beds.csv, length mismatch, csvkit.", "command": "csvclean", "values": {"FILE": "beds.csv"}, "switches": ["length-mismatch", "omit-error-rows"]}
+{"request": "Run every check csvkit has on beds.csv.", "command": "csvclean", "values": {"FILE": "beds.csv"}, "switches": ["enable-all-checks"]}
+{"request": "Are there empty columns in beds.csv? Let csvkit check.", "command": "csvclean", "values": {"FILE": "beds.csv"}, "switches": ["empty-columns"]}
+{"request": "Fill up the rows of beds.csv that are too short, csvkit.", "command": "csvclean", "values": {"FILE": "beds.csv"}, "switches": ["fill-short-rows"]}
+{"request": "Drop the column phone from guests.csv and keep the rest, csvkit.", "command": "csvcut", "values": {"FILE": "guests.csv", "NOT_COLUMNS": "phone"}, "switches": []}
+{"request": "Get just the column phone from guests.csv, csvkit.", "command": "csvcut", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "phone"}, "switches": []}
+{"request": "Get the phone column of guests.csv and number the lines, csvkit.", "command": "csvcut", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "phone"}, "switches": ["linenumbers"]}
+{"request": "Find guests.csv rows in which the column email matches the regex @example\\.com$, csvkit.", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "email", "REGEX": "@example\\.com$"}, "switches": []}
+{"request": "Find guests.csv rows where the column email doesn't contain example, invert the match, csvkit.", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "email", "MATCH": "example"}, "switches": ["invert-match"]}
+{"request": "Find guests.csv rows where email or backup contains example, any match counts, csvkit.", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "email,backup", "MATCH": "example"}, "switches": ["any-match"]}
+{"request": "Find guests.csv rows whose email is one of the lines in vip.txt, csvkit.", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "email", "FILE_VALUE": "vip.txt"}, "switches": []}
+{"request": "Sort prices.csv by price with the highest first, csvkit.", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["reverse"]}
+{"request": "Cheapest things on top please: sort prices.csv by price, csvkit.", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": []}
+{"request": "Sort prices.csv by item and ignore upper and lower case, csvkit.", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "item"}, "switches": ["ignore-case"]}
+{"request": "What is the highest price in prices.csv? The maximum with csvkit.", "command": "csvstat", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["max"]}
+{"request": "How cheap does it get? The min of the column price, prices.csv, csvkit.", "command": "csvstat", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["min"]}
+{"request": "What do the prices in prices.csv add up to? Column price, the sum, csvkit.", "command": "csvstat", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["sum"]}
+{"request": "What is the price in the middle in prices.csv, the median, csvkit?", "command": "csvstat", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["median"]}
+{"request": "Which columns of prices.csv have empty values, nulls? Ask csvkit.", "command": "csvstat", "values": {"FILE": "prices.csv"}, "switches": ["nulls"]}
+{"request": "Which type does each column of prices.csv have, csvkit?", "command": "csvstat", "values": {"FILE": "prices.csv"}, "switches": ["type"]}
+{"request": "Which values come up most often in item, prices.csv? The frequency with csvkit.", "command": "csvstat", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "item"}, "switches": ["freq"]}
+{"request": "Join a.csv and b.csv on id with csvkit and keep all rows of both, outer.", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "id"}, "switches": ["outer"]}
+{"request": "Join a.csv and b.csv on id with csvkit and keep only the rows found in both.", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "Join a.csv and b.csv on code and keep every row of the left one, csvkit.", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "code"}, "switches": ["left"]}
+{"request": "Keep every row of the right one when csvkit joins a.csv with b.csv on code.", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "code"}, "switches": ["right"]}
+{"request": "poles.csv has ; between its fields. Print it with commas, csvkit.", "command": "csvformat", "values": {"FILE": "poles.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "poles2.csv has commas between its fields. Print it with ; as the delimiter for the output, csvkit.", "command": "csvformat", "values": {"FILE": "poles2.csv", "OUT_DELIMITER": ";"}, "switches": []}
+{"request": "poles.tsv has tabs. Make it a normal CSV with csvkit.", "command": "csvformat", "values": {"FILE": "poles.tsv"}, "switches": ["tabs"]}
+{"request": "Make poles.csv a file with tabs, so output tabs, csvkit.", "command": "csvformat", "values": {"FILE": "poles.csv"}, "switches": ["out-tabs"]}
+{"request": "Which sheets does budget.xlsx have? Names only, csvkit.", "command": "in2csv", "values": {"FILE": "budget.xlsx"}, "switches": ["names"]}
+{"request": "Give me the sheet May of budget.xlsx as CSV, csvkit.", "command": "in2csv", "values": {"FILE": "budget.xlsx", "SHEET": "May"}, "switches": []}
+{"request": "Give me the first sheet of budget.xlsx but skip 3 lines at the top, csvkit.", "command": "in2csv", "values": {"FILE": "budget.xlsx", "SKIP_LINES": "3"}, "switches": []}
+{"request": "Convert towns.csv to GeoJSON with the latitude in lat and the longitude in lng, csvkit.", "command": "csvjson", "values": {"FILE": "towns.csv", "LAT": "lat", "LON": "lng"}, "switches": []}
+{"request": "Convert towns.csv to JSON with an indent of 2, csvkit.", "command": "csvjson", "values": {"FILE": "towns.csv", "INDENT": "2"}, "switches": []}
+{"request": "Convert towns.csv to JSON, one object per line, a stream, csvkit.", "command": "csvjson", "values": {"FILE": "towns.csv"}, "switches": ["stream"]}
+{"request": "Convert towns.csv to a JSON object with the column zip as the key, csvkit.", "command": "csvjson", "values": {"FILE": "towns.csv", "KEY": "zip"}, "switches": []}
+{"request": "Stack q1.csv and q2.csv and note the filenames in a column, csvkit.", "command": "csvstack", "values": {"FILE": ["q1.csv", "q2.csv"]}, "switches": ["filenames"]}
+{"request": "Stack q1.csv and q2.csv and mark their rows with the groups first,second, csvkit.", "command": "csvstack", "values": {"FILE": ["q1.csv", "q2.csv"], "GROUPS_VALUE": "first,second"}, "switches": []}
+{"request": "Sort towns.csv by zip and turn it into JSON with csvkit in one go.", "command": null, "values": {}, "switches": []}
+{"request": "Sort towns.csv by zip as it is, without guessing types, csvkit.", "command": "csvsort", "values": {"FILE": "towns.csv", "COLUMNS_VALUE": "zip"}, "switches": ["no-inference"]}
+{"request": "Remove the double rows from towns.csv with csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Remove the empty rows when you cut towns.csv to its column zip, csvkit.", "command": "csvcut", "values": {"FILE": "towns.csv", "COLUMNS_VALUE": "zip"}, "switches": ["delete-empty-rows"]}
+{"request": "Convert each sheet of budget.xlsx and zip the files, csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Write out all sheets of budget.xlsx as CSV files, sheets -, csvkit.", "command": "in2csv", "values": {"FILE": "budget.xlsx", "WRITE_SHEETS": "-"}, "switches": []}
+{"request": "Clean my data up with csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Draw towns.csv on a map with csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Mail towns.csv to the office with csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Get the count column of tally.csv with csvkit.", "command": "csvcut", "values": {"FILE": "tally.csv", "COLUMNS_VALUE": "count"}, "switches": []}
+{"request": "Sort tally.csv by the names column with csvkit.", "command": "csvsort", "values": {"FILE": "tally.csv", "COLUMNS_VALUE": "names"}, "switches": []}
+{"request": "What is the mean of the max column in tally.csv, csvkit?", "command": "csvstat", "values": {"FILE": "tally.csv", "COLUMNS_VALUE": "max"}, "switches": ["mean"]}
+{"request": "Pull the email column out of clients.csv, csvkit.", "command": "csvcut", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "email"}, "switches": []}
+{"request": "Order clients.csv by the email column, csvkit.", "command": "csvsort", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "email"}, "switches": []}
+{"request": "How many different values does the email column of clients.csv have, unique ones, csvkit?", "command": "csvstat", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "email"}, "switches": ["unique"]}
+{"request": "Look for gmail in the email column of clients.csv, csvkit.", "command": "csvgrep", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "email", "MATCH": "gmail"}, "switches": []}
+{"request": "Read the 2023 sheet of plan.xls, csvkit.", "command": "in2csv", "values": {"FILE": "plan.xls", "SHEET": "2023"}, "switches": []}
+{"request": "Read plan.xls, csvkit, and don't let it guess types, no inference.", "command": "in2csv", "values": {"FILE": "plan.xls"}, "switches": ["no-inference"]}
+{"request": "How long is the longest text in the notes column of clients.csv? csvkit, len.", "command": "csvstat", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "notes"}, "switches": ["len"]}
+{"request": "What's the average of the age column of clients.csv, the mean, csvkit?", "command": "csvstat", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "age"}, "switches": ["mean"]}
+{"request": "Make the inbound table from clients.csv in sqlite:///crm.db, insert it, csvkit.", "command": "csvsql", "values": {"FILE": "clients.csv", "DB": "sqlite:///crm.db", "TABLES": "inbound"}, "switches": ["insert"]}

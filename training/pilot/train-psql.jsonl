@@ -213,3 +213,104 @@
 {"request": "psql cities from geo, only the rows themselves, no heading", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "select * from cities"}, "switches": ["tuples-only"]}
 {"request": "psql run both.sql on pay and undo the lot if one statement goes wrong", "command": "psql", "values": {"DBNAME": "pay", "FILE": "both.sql"}, "switches": ["single-transaction"]}
 {"request": "psql, table people in db town, fields below each other instead of side by side", "command": "psql", "values": {"DBNAME": "town", "COMMAND": "select * from people"}, "switches": ["expanded"]}
+{"request": "Open the Postgres database library on the host db1.example.com as the user lea.", "command": "psql", "values": {"DBNAME": "library", "HOST_VALUE": "db1.example.com", "USERNAME_VALUE": "lea"}, "switches": []}
+{"request": "Run the file fix_prices.sql against the Postgres database shop.", "command": "psql", "values": {"DBNAME": "shop", "FILE": "fix_prices.sql"}, "switches": []}
+{"request": "How many rows does the loans table have in the Postgres database library?", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "select count(*) from loans"}, "switches": []}
+{"request": "Show me the books with a price above 30 from the Postgres database library.", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "select * from books where price > 30"}, "switches": []}
+{"request": "Which Postgres databases are there on port 5440?", "command": "psql", "values": {"PORT": "5440"}, "switches": ["list"]}
+{"request": "Which version of psql do I have on this computer?", "command": "psql", "values": {}, "switches": ["version"]}
+{"request": "What tables does the Postgres database clinic contain?", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\dt"}, "switches": []}
+{"request": "What columns does the visits table have in the Postgres database clinic?", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\d visits"}, "switches": []}
+{"request": "Show me 5 rows of the visits table in the Postgres database clinic.", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "select * from visits limit 5"}, "switches": []}
+{"request": "Which indexes exist in the Postgres database clinic?", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\di"}, "switches": []}
+{"request": "Has anybody made views in clinic? List them, Postgres.", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\dv"}, "switches": []}
+{"request": "I'm looking for our functions, the ones stored in clinic on Postgres.", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\df"}, "switches": []}
+{"request": "Get the names of all schemas from Postgres, database clinic.", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\dn"}, "switches": []}
+{"request": "Which users and roles does Postgres know, asked in the database clinic?", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\du"}, "switches": []}
+{"request": "Please run \\dt in the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "\\dt"}, "switches": []}
+{"request": "Please run \\d+ songs in the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "\\d+ songs"}, "switches": []}
+{"request": "I'd like the output of \\l+ from the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "\\l+"}, "switches": []}
+{"request": "Do a \\dx in the Postgres database radio to see the extensions.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "\\dx"}, "switches": []}
+{"request": "In radio on Postgres, show me \\dt sales.* please.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "\\dt sales.*"}, "switches": []}
+{"request": "Run SELECT id, Title FROM Songs WHERE Year = 1999 on the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "SELECT id, Title FROM Songs WHERE Year = 1999"}, "switches": []}
+{"request": "Run UPDATE songs SET plays = plays + 1 WHERE id = 7 on the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "UPDATE songs SET plays = plays + 1 WHERE id = 7"}, "switches": []}
+{"request": "The Postgres database radio should execute this as typed: DELETE FROM Songs WHERE Plays = 0", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "DELETE FROM Songs WHERE Plays = 0"}, "switches": []}
+{"request": "The Postgres database radio should execute this as typed: INSERT INTO songs (id, title) VALUES (8, 'Blue')", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "INSERT INTO songs (id, title) VALUES (8, 'Blue')"}, "switches": []}
+{"request": "Send SELECT COUNT(*) AS Total FROM songs to the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "SELECT COUNT(*) AS Total FROM songs"}, "switches": []}
+{"request": "I typed SeLeCt max(plays) FROM songs, run exactly that in the Postgres database radio.", "command": "psql", "values": {"DBNAME": "radio", "COMMAND": "SeLeCt max(plays) FROM songs"}, "switches": []}
+{"request": "How would Postgres run \"select * from trips where fare > 9\"? EXPLAIN it only, database taxi: explain select * from trips where fare > 9", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "explain select * from trips where fare > 9"}, "switches": []}
+{"request": "Run \"select * from trips where fare > 9\" in the Postgres database taxi.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "select * from trips where fare > 9"}, "switches": []}
+{"request": "How many trips have a fare of 0 in the Postgres database taxi? Only count them.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "select count(*) from trips where fare = 0"}, "switches": []}
+{"request": "Delete the trips with a fare of 0 from the Postgres database taxi.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "delete from trips where fare = 0"}, "switches": []}
+{"request": "Check which drivers have active = false in the Postgres database taxi, change nothing.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "select * from drivers where active = false"}, "switches": []}
+{"request": "Set active = false for the driver with the id 12, table drivers, Postgres database taxi.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "update drivers set active = false where id = 12"}, "switches": []}
+{"request": "Remove the rides_old table from the Postgres database taxi altogether.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "drop table rides_old"}, "switches": []}
+{"request": "Empty the rides_old table in the Postgres database taxi, truncate it.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "truncate table rides_old"}, "switches": []}
+{"request": "Create the table zones (id int, name text) in the Postgres database taxi.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "create table zones (id int, name text)"}, "switches": []}
+{"request": "Create an index on trips (fare) in the Postgres database taxi.", "command": "psql", "values": {"DBNAME": "taxi", "COMMAND": "create index on trips (fare)"}, "switches": []}
+{"request": "Give me members from the Postgres database gym with commas, as CSV.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": ["csv"]}
+{"request": "Give me members from the Postgres database gym as an HTML table.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": ["html"]}
+{"request": "Give me members from the Postgres database gym with each column on its own line, expanded.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": ["expanded"]}
+{"request": "Give me members from the Postgres database gym without the header and the row count.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": ["tuples-only"]}
+{"request": "Give me members from the Postgres database gym without the padding that lines up the columns.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": ["no-align"]}
+{"request": "Give me members from the Postgres database gym.", "command": "psql", "values": {"DBNAME": "gym", "COMMAND": "select * from members"}, "switches": []}
+{"request": "Run load.sql on the Postgres database gym as one transaction, all or nothing.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql"}, "switches": ["single-transaction"]}
+{"request": "Run load.sql on the Postgres database gym and stop at the first error, ON_ERROR_STOP=1.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql", "SET": "ON_ERROR_STOP=1"}, "switches": []}
+{"request": "Run load.sql on the Postgres database gym and ask me before each command, step by step.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql"}, "switches": ["single-step"]}
+{"request": "Run load.sql on the Postgres database gym and ignore my .psqlrc.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql"}, "switches": ["no-psqlrc"]}
+{"request": "Run load.sql on the Postgres database gym and print every statement that is sent to the server.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql"}, "switches": ["echo-queries"]}
+{"request": "Run load.sql on the Postgres database gym quietly, no messages.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql"}, "switches": ["quiet"]}
+{"request": "Run load.sql on the Postgres database gym and write a log of the session to load.log.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql", "LOG_FILE": "load.log"}, "switches": []}
+{"request": "Run load.sql on the Postgres database gym and write the results to load.txt.", "command": "psql", "values": {"DBNAME": "gym", "FILE": "load.sql", "OUTPUT": "load.txt"}, "switches": []}
+{"request": "Connect to the Postgres database gym and never ask for a password.", "command": "psql", "values": {"DBNAME": "gym"}, "switches": ["no-password"]}
+{"request": "Log in to gym on Postgres with a password prompt.", "command": "psql", "values": {"DBNAME": "gym"}, "switches": ["password"]}
+{"request": "In the Postgres database hotel, rename the table guest to guests.", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "alter table guest rename to guests"}, "switches": []}
+{"request": "Undo that in hotel on Postgres: rename guests back to guest with alter table.", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "alter table guests rename to guest"}, "switches": []}
+{"request": "Copy rooms out of the Postgres database hotel into a file: \\copy rooms to 'rooms.csv' csv header", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "\\copy rooms to 'rooms.csv' csv header"}, "switches": []}
+{"request": "Fill rooms in the Postgres database hotel from a file: \\copy rooms from 'rooms.csv' csv header", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "\\copy rooms from 'rooms.csv' csv header"}, "switches": []}
+{"request": "The table hotel is in the Postgres database booking. Show all of it.", "command": "psql", "values": {"DBNAME": "booking", "COMMAND": "select * from hotel"}, "switches": []}
+{"request": "Print everything in booking, a table of the Postgres database hotel.", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "select * from booking"}, "switches": []}
+{"request": "Dump the Postgres database hotel and restore it as hotel2.", "command": null, "values": {}, "switches": []}
+{"request": "List the Postgres databases on the host db2.example.com.", "command": "psql", "values": {"HOST_VALUE": "db2.example.com"}, "switches": ["list"]}
+{"request": "Run a.sql on the Postgres database hotel, and if it works email me.", "command": null, "values": {}, "switches": []}
+{"request": "Run a.sql and then b.sql on the Postgres database hotel.", "command": "psql", "values": {"DBNAME": "hotel", "FILE": ["a.sql", "b.sql"]}, "switches": []}
+{"request": "Count the rows of rooms in the Postgres database hotel every 10 minutes.", "command": null, "values": {}, "switches": []}
+{"request": "Count the rows of rooms per floor in the Postgres database hotel, by the column floor.", "command": "psql", "values": {"DBNAME": "hotel", "COMMAND": "select floor, count(*) from rooms group by floor"}, "switches": []}
+{"request": "Tune Postgres for me.", "command": null, "values": {}, "switches": []}
+{"request": "Move the Postgres database hotel to another server.", "command": null, "values": {}, "switches": []}
+{"request": "Get the Postgres data.", "command": null, "values": {}, "switches": []}
+{"request": "Look into the select table of the Postgres database lab, with quotes: select * from \"select\"", "command": "psql", "values": {"DBNAME": "lab", "COMMAND": "select * from \"select\""}, "switches": []}
+{"request": "Show the default database's tables, default is the name of a Postgres database here.", "command": "psql", "values": {"DBNAME": "default", "COMMAND": "\\dt"}, "switches": []}
+{"request": "Which columns are in the version table of the Postgres database status?", "command": "psql", "values": {"DBNAME": "status", "COMMAND": "\\d version"}, "switches": []}
+{"request": "What are the 3 highest scores in results, Postgres database chess? Sort by score.", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "select * from results order by score desc limit 3"}, "switches": []}
+{"request": "What is the average rating of the players in the Postgres database chess?", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "select avg(rating) from players"}, "switches": []}
+{"request": "Which different countries occur in the column country of players, Postgres database chess?", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "select distinct country from players"}, "switches": []}
+{"request": "Find the players in the Postgres database chess whose name is like 'Mag%'.", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "select * from players where name like 'Mag%'"}, "switches": []}
+{"request": "Put a ; between the fields when you print players, Postgres database chess, not aligned.", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "select * from players", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "Set the variable min=2000 and run top.sql on the Postgres database chess.", "command": "psql", "values": {"DBNAME": "chess", "FILE": "top.sql", "SET": "min=2000"}, "switches": []}
+{"request": "Get in the Postgres database chess on db3.example.com, port 6432.", "command": "psql", "values": {"DBNAME": "chess", "HOST_VALUE": "db3.example.com", "PORT": "6432"}, "switches": []}
+{"request": "Add the column email text to the table players in the Postgres database chess.", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "alter table players add column email text"}, "switches": []}
+{"request": "VACUUM ANALYZE games; please, on the Postgres database chess, without the semicolon it's VACUUM ANALYZE games", "command": "psql", "values": {"DBNAME": "chess", "COMMAND": "VACUUM ANALYZE games"}, "switches": []}
+{"request": "Is there a payments table in the bakery database? Describe payments in Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "\\d payments"}, "switches": []}
+{"request": "What did people pay? Add up amount in the payments table of the bakery database, Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select sum(amount) from payments"}, "switches": []}
+{"request": "Fetch the payments table of the bakery database, newest paid_at first, Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select * from payments order by paid_at desc"}, "switches": []}
+{"request": "Look at the 12 largest payments by amount in the bakery database, Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select * from payments order by amount desc limit 12"}, "switches": []}
+{"request": "Export the ovens table of the bakery database to ovens.txt, Postgres, just as it's printed.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select * from ovens", "OUTPUT": "ovens.txt"}, "switches": []}
+{"request": "Export the ovens table of the bakery database to ovens.csv in CSV, Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select * from ovens", "OUTPUT": "ovens.csv"}, "switches": ["csv"]}
+{"request": "Let me into the bakery database, Postgres, and show the hidden queries behind the backslash commands.", "command": "psql", "values": {"DBNAME": "bakery"}, "switches": ["echo-hidden"]}
+{"request": "Let me into the bakery database, Postgres.", "command": "psql", "values": {"DBNAME": "bakery"}, "switches": []}
+{"request": "Let me into the bakery database as the user baker, Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "USERNAME_VALUE": "baker"}, "switches": []}
+{"request": "Let me into the bakery database, Postgres, with no .psqlrc.", "command": "psql", "values": {"DBNAME": "bakery"}, "switches": ["no-psqlrc"]}
+{"request": "Postgres: the staff database, connecting as the user admin.", "command": "psql", "values": {"DBNAME": "staff", "USERNAME_VALUE": "admin"}, "switches": []}
+{"request": "Postgres: the admin database, connecting as the user staff. Names are swapped here.", "command": "psql", "values": {"DBNAME": "admin", "USERNAME_VALUE": "staff"}, "switches": []}
+{"request": "What does \\dv+ say in the bakery database, Postgres?", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "\\dv+"}, "switches": []}
+{"request": "I wonder who has rights on orders, so do \\z orders in bakery on Postgres.", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "\\z orders"}, "switches": []}
+{"request": "Postgres, bakery: CREATE INDEX idx_day ON Orders (Day)", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "CREATE INDEX idx_day ON Orders (Day)"}, "switches": []}
+{"request": "Postgres, bakery: ALTER TABLE Orders DROP COLUMN Fax", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "ALTER TABLE Orders DROP COLUMN Fax"}, "switches": []}
+{"request": "Which orders are late? Postgres, bakery: SELECT o.id FROM Orders o JOIN Staff s ON s.id = o.staff_id WHERE o.Late", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "SELECT o.id FROM Orders o JOIN Staff s ON s.id = o.staff_id WHERE o.Late"}, "switches": []}
+{"request": "Which rows of the carts table are older than created_at < '2022-01-01'? Look in the store database, Postgres.", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "select * from carts where created_at < '2022-01-01'"}, "switches": []}
+{"request": "Purge the carts table in the store database of rows with created_at < '2022-01-01', delete them in Postgres.", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "delete from carts where created_at < '2022-01-01'"}, "switches": []}
+{"request": "Get rid of the promo view in the store database, Postgres.", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "drop view promo"}, "switches": []}
+{"request": "Read the settings of the list database, Postgres. They're in the table settings.", "command": "psql", "values": {"DBNAME": "list", "COMMAND": "select * from settings"}, "switches": []}
+{"request": "Set the sold column to true in the items table for sku = 'B7', the store database, Postgres.", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "update items set sold = true where sku = 'B7'"}, "switches": []}
+{"request": "Run the report.sql script in the csv database, Postgres.", "command": "psql", "values": {"DBNAME": "csv", "FILE": "report.sql"}, "switches": []}

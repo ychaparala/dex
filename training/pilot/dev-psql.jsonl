@@ -20,3 +20,13 @@
 {"request": "postgres db travel: seats without any heading or footer", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from seats"}, "switches": ["tuples-only"]}
 {"request": "run patch.sql on travel in postgres, either the whole thing or not at all", "command": "psql", "values": {"DBNAME": "travel", "FILE": "patch.sql"}, "switches": ["single-transaction"]}
 {"request": "gates is too wide, put its fields one below the other, postgres db travel", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from gates"}, "switches": ["expanded"]}
+{"request": "Which tables are there in the Postgres database museum?", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "\\dt"}, "switches": []}
+{"request": "Describe the paintings table of the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "\\d paintings"}, "switches": []}
+{"request": "Count what's in the paintings table of the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "select count(*) from paintings"}, "switches": []}
+{"request": "Get artists out of the Postgres database museum as CSV.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "select * from artists"}, "switches": ["csv"]}
+{"request": "Get artists out of the Postgres database museum, no headings and no footer.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "select * from artists"}, "switches": ["tuples-only"]}
+{"request": "Please send SELECT Name FROM Artists ORDER BY Born to the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "SELECT Name FROM Artists ORDER BY Born"}, "switches": []}
+{"request": "Show me \\df in the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "\\df"}, "switches": []}
+{"request": "Execute rooms.sql in one transaction on the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "FILE": "rooms.sql"}, "switches": ["single-transaction"]}
+{"request": "Delete old visitors from the Postgres database museum and vacuum it.", "command": null, "values": {}, "switches": []}
+{"request": "Remove the paintings with the status lost from the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "delete from paintings where status = 'lost'"}, "switches": []}

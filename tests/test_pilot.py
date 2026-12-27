@@ -152,6 +152,16 @@ def test_sql_keywords_need_no_request() -> None:
     assert pilot.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
 
 
+def test_the_words_of_a_filter_and_a_script_need_no_request() -> None:
+    asked = "jq: ids in users.json where age > 30"
+    assert pilot.unsaid(".[] | select(.age > 30) | .email", asked, "FILTER") == ["email"]
+    assert "select" in pilot.unsaid("select(.age)", asked, "TOPIC")
+    assert pilot.unsaid("s/foo/bar/g", "replace foo with bar in a.txt", "SCRIPT") == []
+    assert pilot.unsaid("10,20p", "print lines 10 to 20", "SCRIPT") == []
+    assert pilot.unsaid("s/foo/baz/", "replace foo with bar", "SCRIPT") == ["baz"]
+    assert pilot.unsaid("+100M", "files over 100 MB") == []
+
+
 def test_training_and_the_quick_check_ask_alike() -> None:
     sys.path.insert(0, str(TRAINING))
     import quick

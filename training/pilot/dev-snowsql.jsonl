@@ -1,0 +1,13 @@
+{"request": "snowsql show columns in table ORDERS", "command": "snowsql", "values": {"QUERY": "show columns in table ORDERS"}, "switches": []}
+{"request": "snowsql: download from the stage, get @OUT/kpi.csv file://./", "command": "snowsql", "values": {"QUERY": "get @OUT/kpi.csv file://./"}, "switches": []}
+{"request": "First 10 rows of CUSTOMERS through SnowSQL.", "command": "snowsql", "values": {"QUERY": "select * from CUSTOMERS limit 10"}, "switches": []}
+{"request": "Run merge.sql with SnowSQL on LOAD_WH, database DWH.", "command": "snowsql", "values": {"DBNAME": "DWH", "WAREHOUSE": "LOAD_WH", "FILENAME": "merge.sql"}, "switches": []}
+{"request": "snowsql explain select * from ORDERS", "command": "snowsql", "values": {"QUERY": "explain select * from ORDERS"}, "switches": []}
+{"request": "snowsql run load.sql with the variable day=2026-05-01", "command": "snowsql", "values": {"VARIABLE": "day=2026-05-01", "FILENAME": "load.sql"}, "switches": []}
+{"request": "snowsql or the snow cli, which one should I use", "command": null, "values": {}, "switches": []}
+{"request": "snowsql with an okta login: authenticator https://acme.okta.com, user KIM", "command": "snowsql", "values": {"USERNAME": "KIM", "AUTHENTICATOR": "https://acme.okta.com"}, "switches": []}
+{"request": "snowsql: list the files in the stage @LANDING, list @LANDING", "command": "snowsql", "values": {"QUERY": "list @LANDING"}, "switches": []}
+{"request": "run a sql file with snowsql", "command": "snowsql", "values": {"FILENAME": "<file>"}, "switches": []}
+{"request": "snowsql with the variable env=dev", "command": "snowsql", "values": {"VARIABLE": "env=dev"}, "switches": []}
+{"request": "Take select on table KPI away from the role ANALYST with SnowSQL: revoke select on table KPI from role ANALYST.", "command": "snowsql", "values": {"QUERY": "revoke select on table KPI from role ANALYST"}, "switches": []}
+{"request": "snowsql: create stage LANDING", "command": "snowsql", "values": {"QUERY": "create stage LANDING"}, "switches": []}

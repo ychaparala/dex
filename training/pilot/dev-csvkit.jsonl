@@ -37,3 +37,12 @@
 {"request": "what are the columns of animals.csv called, csvkit", "command": "csvcut", "values": {"FILE": "animals.csv"}, "switches": ["names"]}
 {"request": "animals.csv joined with keepers.csv on keeper, animals without a keeper stay in, csvkit", "command": "csvjoin", "values": {"FILE": ["animals.csv", "keepers.csv"], "COLUMNS_VALUE": "keeper"}, "switches": ["left"]}
 {"request": "where does animals.csv have gaps, which columns? csvkit", "command": "csvstat", "values": {"FILE": "animals.csv"}, "switches": ["nulls"]}
+{"request": "Which columns does birds.csv have? The names, csvkit.", "command": "csvcut", "values": {"FILE": "birds.csv"}, "switches": ["names"]}
+{"request": "Which birds in birds.csv have a color with blue in it? Column color, csvkit.", "command": "csvgrep", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "color", "MATCH": "blue"}, "switches": []}
+{"request": "Only the columns bird and color from birds.csv, csvkit.", "command": "csvcut", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "bird,color"}, "switches": []}
+{"request": "Sort birds.csv by weight, the heaviest first, so reverse, csvkit.", "command": "csvsort", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "weight"}, "switches": ["reverse"]}
+{"request": "Sort birds.csv by weight, csvkit.", "command": "csvsort", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "weight"}, "switches": []}
+{"request": "Load birds.csv into sqlite:///zoo.db with csvkit, insert the rows.", "command": "csvsql", "values": {"FILE": "birds.csv", "DB": "sqlite:///zoo.db"}, "switches": ["insert"]}
+{"request": "Get the sum of weight in birds.csv, csvkit.", "command": "csvstat", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "weight"}, "switches": ["sum"]}
+{"request": "Translate the header of birds.csv to French with csvkit.", "command": null, "values": {}, "switches": []}
+{"request": "Show the sheet June of birds.xlsx as CSV, csvkit.", "command": "in2csv", "values": {"FILE": "birds.xlsx", "SHEET": "June"}, "switches": []}

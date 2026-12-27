@@ -1,0 +1,9 @@
+{"request": "Run the int_trips model and all of its parents with dbt.", "command": "dbt run", "values": {"SELECT": "+int_trips"}, "switches": []}
+{"request": "Run int_trips in dbt, along with every model further downstream.", "command": "dbt run", "values": {"SELECT": "int_trips+"}, "switches": []}
+{"request": "Which dbt models carry the tag finance? List them.", "command": "dbt list", "values": {"RESOURCE_TYPES": "model", "SELECT": "tag:finance"}, "switches": []}
+{"request": "Show the first 8 rows of the state model in dbt.", "command": "dbt show", "values": {"LIMIT": "8", "SELECT": "state"}, "switches": []}
+{"request": "Please run the dbt snapshot named prices_history.", "command": "dbt snapshot", "values": {"SELECT": "prices_history"}, "switches": []}
+{"request": "Have dbt recreate the table of fct_visits completely.", "command": "dbt run", "values": {"SELECT": "fct_visits"}, "switches": ["full-refresh"]}
+{"request": "Check how fresh all my dbt sources are.", "command": "dbt source freshness", "values": {}, "switches": []}
+{"request": "Which dbt resources come with tag:gdpr? Don't build them, only show the list.", "command": "dbt list", "values": {"SELECT": "tag:gdpr"}, "switches": []}
+{"request": "Create and check all that is marked tag:gdpr in dbt.", "command": "dbt build", "values": {"SELECT": "tag:gdpr"}, "switches": []}

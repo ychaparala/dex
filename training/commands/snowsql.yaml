@@ -1,0 +1,10 @@
+# There is no SnowSQL for this machine, and its download needs Snowflake's client terms. Its page is a transcription of the
+# options on docs.snowflake.com/en/user-guide/snowsql-start (facts only), kept outside git.
+binaries: [snowsql]
+options:
+  VARIABLE: {type: key=value, repeats: true}
+  OPTION: {type: key=value, repeats: true}
+commands:
+  snowsql:
+    purpose: Run SQL on Snowflake or open its shell
+    options: {upgrade: {destructive: false}}

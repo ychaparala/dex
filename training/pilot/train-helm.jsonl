@@ -1,1 +1,96 @@
 {"request": "render the chart ./birds with helm, i don't care about a release name", "command": "helm template", "values": {"CHART": "./birds"}, "switches": []}
+{"request": "How is the billing release doing?", "command": "helm status", "values": {"RELEASE_NAME": "billing"}, "switches": []}
+{"request": "Which values did we set for the checkout release?", "command": "helm get values", "values": {"RELEASE_NAME": "checkout"}, "switches": []}
+{"request": "Show all values of the checkout release, the computed ones too.", "command": "helm get values", "values": {"RELEASE_NAME": "checkout"}, "switches": ["all"]}
+{"request": "Please install the chart bitnami/redis under the name cache.", "command": "helm install", "values": {"NAME": "cache", "CHART": "bitnami/redis"}, "switches": []}
+{"request": "Install ./charts/web as web in the namespace shop, and create the namespace if it's missing.", "command": "helm install", "values": {"NAME": "web", "CHART": "./charts/web", "NAMESPACE": "shop"}, "switches": ["create-namespace"]}
+{"request": "Upgrade the search release to the chart elastic/elasticsearch with the values in prod.yaml.", "command": "helm upgrade", "values": {"RELEASE": "search", "CHART": "elastic/elasticsearch", "VALUES": "prod.yaml"}, "switches": []}
+{"request": "Which Helm releases are in the namespace payments?", "command": "helm list", "values": {"NAMESPACE": "payments"}, "switches": []}
+{"request": "List the Helm releases of every namespace.", "command": "helm list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "I need the full history of the gateway release.", "command": "helm history", "values": {"RELEASE_NAME": "gateway"}, "switches": []}
+{"request": "Which versions of the chart grafana/loki can I get?", "command": "helm search repo", "values": {"KEYWORD": "grafana/loki"}, "switches": ["versions"]}
+{"request": "Look on Artifact Hub for a wordpress chart.", "command": "helm search hub", "values": {"KEYWORD": "wordpress"}, "switches": []}
+{"request": "Get the latest list of charts from all my Helm repositories.", "command": "helm repo update", "values": {}, "switches": []}
+{"request": "Render the chart ./charts/api locally with the values from test.yaml.", "command": "helm template", "values": {"CHART": "./charts/api", "VALUES": "test.yaml"}, "switches": []}
+{"request": "Check the chart in ./charts/api for mistakes.", "command": "helm lint", "values": {"PATH_VALUE": "./charts/api"}, "switches": []}
+{"request": "Pack ./charts/api into an archive in the folder dist.", "command": "helm package", "values": {"CHART_PATH": "./charts/api", "DESTINATION": "dist"}, "switches": []}
+{"request": "Start a new Helm chart named mailer.", "command": "helm create", "values": {"NAME": "mailer"}, "switches": []}
+{"request": "What can I configure in the chart bitnami/kafka? Show its default values.", "command": "helm show values", "values": {"CHART": "bitnami/kafka"}, "switches": []}
+{"request": "Please print the readme of the chart grafana/tempo.", "command": "helm show readme", "values": {"CHART": "grafana/tempo"}, "switches": []}
+{"request": "Download the chart bitnami/mysql and unpack it.", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "bitnami/mysql"}, "switches": ["untar"]}
+{"request": "Run the tests of the ledger release and show me the logs of the test pods.", "command": "helm test", "values": {"RELEASE": "ledger"}, "switches": ["logs"]}
+{"request": "What did Helm actually send to the cluster for the ledger release? Print the manifest.", "command": "helm get manifest", "values": {"RELEASE_NAME": "ledger"}, "switches": []}
+{"request": "Print the notes of the ledger release once more.", "command": "helm get notes", "values": {"RELEASE_NAME": "ledger"}, "switches": []}
+{"request": "Log in to the Helm registry ghcr.io as the user octo.", "command": "helm registry login", "values": {"HOST_VALUE": "ghcr.io", "USERNAME": "octo"}, "switches": []}
+{"request": "Push mailer-0.3.0.tgz to oci://registry.example.com/charts with Helm.", "command": "helm push", "values": {"CHART": "mailer-0.3.0.tgz", "REMOTE": "oci://registry.example.com/charts"}, "switches": []}
+{"request": "Set replicaCount=4 while you upgrade the release api with the chart ./charts/api.", "command": "helm upgrade", "values": {"RELEASE": "api", "CHART": "./charts/api", "SET": "replicaCount=4"}, "switches": []}
+{"request": "Which plugins does my Helm have?", "command": "helm plugin list", "values": {}, "switches": []}
+{"request": "Which Helm version is this? The short form is enough.", "command": "helm version", "values": {}, "switches": ["short"]}
+{"request": "Fetch the dependencies that ./charts/portal needs and update its lock file.", "command": "helm dependency update", "values": {"CHART": "./charts/portal"}, "switches": []}
+{"request": "Install version 15.2.0 of prometheus-community/prometheus as metrics.", "command": "helm install", "values": {"NAME": "metrics", "CHART": "prometheus-community/prometheus", "VERSION": "15.2.0"}, "switches": []}
+{"request": "Give the search upgrade up to 10m and wait until it's ready, Helm chart ./charts/search.", "command": "helm upgrade", "values": {"RELEASE": "search", "CHART": "./charts/search", "TIMEOUT": "10m"}, "switches": ["wait"]}
+{"request": "Add the Helm repository https://charts.example.org under the name acme.", "command": "helm repo add", "values": {"NAME": "acme", "URL": "https://charts.example.org"}, "switches": []}
+{"request": "Take the acme repository off my Helm list.", "command": "helm repo remove", "values": {"REPO": "acme"}, "switches": []}
+{"request": "Refresh only the acme repository in Helm.", "command": "helm repo update", "values": {"REPO": "acme"}, "switches": []}
+{"request": "Which chart repositories has Helm got?", "command": "helm repo list", "values": {}, "switches": []}
+{"request": "Uninstall the tracing release.", "command": "helm uninstall", "values": {"RELEASE_NAME": "tracing"}, "switches": []}
+{"request": "Uninstall the tracing release but remember its history.", "command": "helm uninstall", "values": {"RELEASE_NAME": "tracing"}, "switches": ["keep-history"]}
+{"request": "What would happen if I uninstalled the tracing release? Don't really do it.", "command": "helm uninstall", "values": {"RELEASE_NAME": "tracing"}, "switches": ["dry-run"]}
+{"request": "Install the Helm plugin from https://example.com/helm-diff.", "command": "helm plugin install", "values": {"PATH_URL": "https://example.com/helm-diff"}, "switches": []}
+{"request": "Update the diff plugin of Helm.", "command": "helm plugin update", "values": {"PLUGIN": "diff"}, "switches": []}
+{"request": "I no longer want the diff plugin in Helm, uninstall it.", "command": "helm plugin uninstall", "values": {"PLUGIN": "diff"}, "switches": []}
+{"request": "Put the orders release back to revision 7.", "command": "helm rollback", "values": {"RELEASE": "orders", "REVISION": "7"}, "switches": []}
+{"request": "What did the orders release look like at revision 7? Show the status.", "command": "helm status", "values": {"RELEASE_NAME": "orders", "REVISION": "7"}, "switches": []}
+{"request": "Go back one step with the orders release.", "command": "helm rollback", "values": {"RELEASE": "orders"}, "switches": []}
+{"request": "Upgrade the Helm release portal with ./portal, and install it if it isn't there yet.", "command": "helm upgrade", "values": {"RELEASE": "portal", "CHART": "./portal"}, "switches": ["install"]}
+{"request": "Install ./portal as portal and undo everything if it fails, Helm.", "command": "helm install", "values": {"NAME": "portal", "CHART": "./portal"}, "switches": ["rollback-on-failure"]}
+{"request": "While upgrading the release notes from ./notes, keep the values of the last release.", "command": "helm upgrade", "values": {"RELEASE": "notes", "CHART": "./notes"}, "switches": ["reuse-values"]}
+{"request": "Upgrade the release notes from ./notes, and go back to the values built into the chart.", "command": "helm upgrade", "values": {"RELEASE": "notes", "CHART": "./notes"}, "switches": ["reset-values"]}
+{"request": "Which Helm releases have failed?", "command": "helm list", "values": {}, "switches": ["failed"]}
+{"request": "Show just the Helm releases that are pending.", "command": "helm list", "values": {}, "switches": ["pending"]}
+{"request": "Log out of the Helm registry quay.io.", "command": "helm registry logout", "values": {"HOST_VALUE": "quay.io"}, "switches": []}
+{"request": "I want to sign in to quay.io with Helm.", "command": "helm registry login", "values": {"HOST_VALUE": "quay.io"}, "switches": []}
+{"request": "Is the status release healthy?", "command": "helm status", "values": {"RELEASE_NAME": "status"}, "switches": []}
+{"request": "Uninstall the upgrade release from the namespace tools.", "command": "helm uninstall", "values": {"RELEASE_NAME": "upgrade", "NAMESPACE": "tools"}, "switches": []}
+{"request": "What revisions does the list release have?", "command": "helm history", "values": {"RELEASE_NAME": "list"}, "switches": []}
+{"request": "Roll the test release back to revision 2 with Helm.", "command": "helm rollback", "values": {"RELEASE": "test", "REVISION": "2"}, "switches": []}
+{"request": "Show me the hooks of the repo release.", "command": "helm get hooks", "values": {"RELEASE_NAME": "repo"}, "switches": []}
+{"request": "Upgrade the Helm release web from ./web and then uninstall the release old-web.", "command": null, "values": {}, "switches": []}
+{"request": "Add the Helm repository https://charts.example.net as fruit and install fruit/apple from it.", "command": null, "values": {}, "switches": []}
+{"request": "helm values of the release mail as json", "command": "helm get values", "values": {"RELEASE_NAME": "mail", "OUTPUT": "json"}, "switches": []}
+{"request": "helm show me what installing ./charts/blog as blog would do, dont install", "command": "helm install", "values": {"NAME": "blog", "CHART": "./charts/blog"}, "switches": ["dry-run"]}
+{"request": "Clear the namespace chat of the Helm release bot, and don't complain if it doesn't exist.", "command": "helm uninstall", "values": {"RELEASE_NAME": "bot", "NAMESPACE": "chat"}, "switches": ["ignore-not-found"]}
+{"request": "Show the chart metadata of the inbox release that is running, app version and all.", "command": "helm get metadata", "values": {"RELEASE_NAME": "inbox"}, "switches": []}
+{"request": "Read the values file that the inbox release was given.", "command": "helm get values", "values": {"RELEASE_NAME": "inbox"}, "switches": []}
+{"request": "Check on the inbox release: is it deployed?", "command": "helm status", "values": {"RELEASE_NAME": "inbox"}, "switches": []}
+{"request": "Get everything Helm knows about the release inbox.", "command": "helm get all", "values": {"RELEASE_NAME": "inbox"}, "switches": []}
+{"request": "Show Chart.yaml of the chart bitnami/etcd.", "command": "helm show chart", "values": {"CHART": "bitnami/etcd"}, "switches": []}
+{"request": "Show the values bitnami/etcd comes with, Helm.", "command": "helm show values", "values": {"CHART": "bitnami/etcd"}, "switches": []}
+{"request": "Fetch bitnami/etcd as an archive, Helm, but install nothing.", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "bitnami/etcd"}, "switches": []}
+{"request": "Get bitnami/etcd running in my cluster as store.", "command": "helm install", "values": {"NAME": "store", "CHART": "bitnami/etcd"}, "switches": []}
+{"request": "Build the charts/ folder of ./shopfront again from Chart.lock.", "command": "helm dependency build", "values": {"CHART": "./shopfront"}, "switches": []}
+{"request": "Update the lock file of ./shopfront to the newest matching dependencies, Helm.", "command": "helm dependency update", "values": {"CHART": "./shopfront"}, "switches": []}
+{"request": "Which dependencies does ./shopfront list, and are they there?", "command": "helm dependency list", "values": {"CHART": "./shopfront"}, "switches": []}
+{"request": "Build an archive out of the chart ./shopfront.", "command": "helm package", "values": {"CHART_PATH": "./shopfront"}, "switches": []}
+{"request": "Verify that shopfront-1.0.0.tgz is signed and valid, Helm.", "command": "helm verify", "values": {"PATH_VALUE": "shopfront-1.0.0.tgz"}, "switches": []}
+{"request": "Test the installed release shopfront with Helm.", "command": "helm test", "values": {"RELEASE": "shopfront"}, "switches": []}
+{"request": "Check the source of the chart ./shopfront for errors.", "command": "helm lint", "values": {"PATH_VALUE": "./shopfront"}, "switches": []}
+{"request": "What would upgrading the forum release with ./forum change? Simulate it.", "command": "helm upgrade", "values": {"RELEASE": "forum", "CHART": "./forum"}, "switches": ["dry-run"]}
+{"request": "Upgrade the forum release with ./forum.", "command": "helm upgrade", "values": {"RELEASE": "forum", "CHART": "./forum"}, "switches": []}
+{"request": "Only print the YAML that ./forum turns into, without a cluster, Helm.", "command": "helm template", "values": {"CHART": "./forum"}, "switches": []}
+{"request": "Pretend to roll the forum release back to revision 3, change nothing.", "command": "helm rollback", "values": {"RELEASE": "forum", "REVISION": "3"}, "switches": ["dry-run"]}
+{"request": "The forum release has to return to revision 3 now.", "command": "helm rollback", "values": {"RELEASE": "forum", "REVISION": "3"}, "switches": []}
+{"request": "Install ./wiki as wiki with Helm and don't come back before all of it is ready.", "command": "helm install", "values": {"NAME": "wiki", "CHART": "./wiki"}, "switches": ["wait"]}
+{"request": "Install ./wiki as wiki but leave its hooks out, Helm.", "command": "helm install", "values": {"NAME": "wiki", "CHART": "./wiki"}, "switches": ["no-hooks"]}
+{"request": "Install ./wiki as wiki without its CRDs, Helm.", "command": "helm install", "values": {"NAME": "wiki", "CHART": "./wiki"}, "switches": ["skip-crds"]}
+{"request": "Upgrade the release forum from ./forum and run its tests afterwards.", "command": null, "values": {}, "switches": []}
+{"request": "Upgrade the release forum from ./forum and wait for its jobs as well.", "command": "helm upgrade", "values": {"RELEASE": "forum", "CHART": "./forum"}, "switches": ["wait-for-jobs"]}
+{"request": "Rename the Helm release forum to board.", "command": null, "values": {}, "switches": []}
+{"request": "Do something about the Helm release.", "command": null, "values": {}, "switches": []}
+{"request": "Render the invoices chart in ./invoices, Helm, only the manifests, nothing gets installed.", "command": "helm template", "values": {"CHART": "./invoices"}, "switches": []}
+{"request": "Install the invoices release from the chart ./invoices, Helm.", "command": "helm install", "values": {"NAME": "invoices", "CHART": "./invoices"}, "switches": []}
+{"request": "Try an upgrade of the invoices release with ./invoices, dry run, Helm.", "command": "helm upgrade", "values": {"RELEASE": "invoices", "CHART": "./invoices"}, "switches": ["dry-run"]}
+{"request": "Show the manifest of the invoices release, Helm.", "command": "helm get manifest", "values": {"RELEASE_NAME": "invoices"}, "switches": []}
+{"request": "What did Helm tell me after installing? Print the notes of the invoices release again.", "command": "helm get notes", "values": {"RELEASE_NAME": "invoices"}, "switches": []}
+{"request": "Which revisions did the invoices release go through, Helm?", "command": "helm history", "values": {"RELEASE_NAME": "invoices"}, "switches": []}
+{"request": "Uninstall the invoices release but keep its history, Helm.", "command": "helm uninstall", "values": {"RELEASE_NAME": "invoices"}, "switches": ["keep-history"]}

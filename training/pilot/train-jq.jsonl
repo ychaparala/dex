@@ -1,0 +1,181 @@
+{"request": "Make a list of the name fields in users.json with jq: map(.name).", "command": "jq", "values": {"FILTER": "map(.name)", "FILE": "users.json"}, "switches": []}
+{"request": "jq: every name in users.json", "command": "jq", "values": {"FILTER": ".[].name", "FILE": "users.json"}, "switches": []}
+{"request": "Print data.json with sorted keys, compact, by jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["compact-output", "sort-keys"]}
+{"request": "Show the last element of events.json using jq.", "command": "jq", "values": {"FILTER": "last", "FILE": "events.json"}, "switches": []}
+{"request": "jq instance ids of ec2.json, .Reservations[].Instances[].InstanceId", "command": "jq", "values": {"FILTER": ".Reservations[].Instances[].InstanceId", "FILE": "ec2.json"}, "switches": []}
+{"request": "Let jq give me the values of .config in job.json as a list: .config[].", "command": "jq", "values": {"FILTER": ".config[]", "FILE": "job.json"}, "switches": []}
+{"request": "jq sort users.json by age", "command": "jq", "values": {"FILTER": "sort_by(.age)", "FILE": "users.json"}, "switches": []}
+{"request": "jq all .error in results.jsonl that aren't null", "command": "jq", "values": {"FILTER": "select(.error != null) | .error", "FILE": "results.jsonl"}, "switches": []}
+{"request": "jq append \"eu\" to .regions of cfg.json", "command": "jq", "values": {"FILTER": ".regions += [\"eu\"]", "FILE": "cfg.json"}, "switches": []}
+{"request": "Show only the message of every record in app.jsonl with jq.", "command": "jq", "values": {"FILTER": ".message", "FILE": "app.jsonl"}, "switches": []}
+{"request": "Install jq.", "command": null, "values": {}, "switches": []}
+{"request": "Compare a.json and b.json with jq after sorting both, using diff.", "command": null, "values": {}, "switches": []}
+{"request": "The country codes in geo.json, sorted: jq on .[].code as a sorted list.", "command": "jq", "values": {"FILTER": "map(.code) | sort", "FILE": "geo.json"}, "switches": []}
+{"request": "Orders in orders.json that are \"open\" or \"late\", field status, using jq.", "command": "jq", "values": {"FILTER": ".[] | select(.status == \"open\" or .status == \"late\")", "FILE": "orders.json"}, "switches": []}
+{"request": "Run the jq program in clean.jq on data.json.", "command": "jq", "values": {"FILE": "data.json", "FROM_FILE": "clean.jq"}, "switches": []}
+{"request": "jq: does config.json have the key \"tls\"", "command": "jq", "values": {"FILTER": "has(\"tls\")", "FILE": "config.json"}, "switches": []}
+{"request": "jq: list with id and total only, from orders.json", "command": "jq", "values": {"FILTER": "map({id, total})", "FILE": "orders.json"}, "switches": []}
+{"request": "Filter users.json with jq: only those with country \"DE\".", "command": "jq", "values": {"FILTER": ".[] | select(.country == \"DE\")", "FILE": "users.json"}, "switches": []}
+{"request": "jq, lines of app.jsonl where level is \"error\"", "command": "jq", "values": {"FILTER": "select(.level == \"error\")", "FILE": "app.jsonl"}, "switches": []}
+{"request": "Which buckets are in buckets.json? jq .Buckets[].Name, raw.", "command": "jq", "values": {"FILTER": ".Buckets[].Name", "FILE": "buckets.json"}, "switches": ["raw-output"]}
+{"request": "Which fields in schema.avsc have the type \"long\"? Names only, with jq, from .fields.", "command": "jq", "values": {"FILTER": ".fields[] | select(.type == \"long\") | .name", "FILE": "schema.avsc"}, "switches": []}
+{"request": "jq, group events.jsonl by .type", "command": "jq", "values": {"FILTER": "group_by(.type)", "FILE": "events.jsonl"}, "switches": ["slurp"]}
+{"request": "Cat all the log files and filter them with jq.", "command": null, "values": {}, "switches": []}
+{"request": "Use jq to list the task ids in dag.json, .tasks[].task_id.", "command": "jq", "values": {"FILTER": ".tasks[].task_id", "FILE": "dag.json"}, "switches": []}
+{"request": "jq: notebook cells of eda.ipynb with cell_type \"code\"", "command": "jq", "values": {"FILTER": ".cells[] | select(.cell_type == \"code\")", "FILE": "eda.ipynb"}, "switches": []}
+{"request": "jq names in users.json that end with \"son\"", "command": "jq", "values": {"FILTER": ".[] | select(.name | endswith(\"son\"))", "FILE": "users.json"}, "switches": []}
+{"request": "jq or python for json, what is better", "command": null, "values": {}, "switches": []}
+{"request": "jq lines with .ms > 500 in requests.jsonl", "command": "jq", "values": {"FILTER": "select(.ms > 500)", "FILE": "requests.jsonl"}, "switches": []}
+{"request": "Split .path in req.json at \"/\" with jq.", "command": "jq", "values": {"FILTER": ".path | split(\"/\")", "FILE": "req.json"}, "switches": []}
+{"request": "jq with 4 spaces of indentation for data.json", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json", "INDENT": "4"}, "switches": []}
+{"request": "Add 1 to .count in state.json with jq: .count + 1.", "command": "jq", "values": {"FILTER": ".count + 1", "FILE": "state.json"}, "switches": []}
+{"request": "jq: print config.json with .port set to 8080", "command": "jq", "values": {"FILTER": ".port = 8080", "FILE": "config.json"}, "switches": []}
+{"request": "Which product in products.json has the lowest price? jq please.", "command": "jq", "values": {"FILTER": "min_by(.price)", "FILE": "products.json"}, "switches": []}
+{"request": "jq turn the string .n in x.json into a number", "command": "jq", "values": {"FILTER": ".n | tonumber", "FILE": "x.json"}, "switches": []}
+{"request": "Print every element of list.json on its own line with jq, compact.", "command": "jq", "values": {"FILTER": ".[]", "FILE": "list.json"}, "switches": ["compact-output"]}
+{"request": "Indent data.json with tabs using jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["tab"]}
+{"request": "jq images in pods.json: .items[].spec.containers[].image", "command": "jq", "values": {"FILTER": ".items[].spec.containers[].image", "FILE": "pods.json"}, "switches": []}
+{"request": "Show the nightly job's schedule from jobs.json with jq: .nightly.schedule.", "command": "jq", "values": {"FILTER": ".nightly.schedule", "FILE": "jobs.json"}, "switches": []}
+{"request": "jq group orders.json by customer", "command": "jq", "values": {"FILTER": "group_by(.customer)", "FILE": "orders.json"}, "switches": []}
+{"request": "Convert users.json to Excel with jq.", "command": null, "values": {}, "switches": []}
+{"request": "Give me the user with id 12 in dump.json, .data.users, with jq.", "command": "jq", "values": {"FILTER": ".data.users[] | select(.id == 12)", "FILE": "dump.json"}, "switches": []}
+{"request": "jq .hits.hits[]._source from search.json", "command": "jq", "values": {"FILTER": ".hits.hits[]._source", "FILE": "search.json"}, "switches": []}
+{"request": "Take .payload in msg.json with jq and parse it, it is a JSON string: fromjson.", "command": "jq", "values": {"FILTER": ".payload | fromjson", "FILE": "msg.json"}, "switches": []}
+{"request": "Sort the products of products.json by price, highest first, with jq: sort_by(.price) | reverse.", "command": "jq", "values": {"FILTER": "sort_by(.price) | reverse", "FILE": "products.json"}, "switches": []}
+{"request": "jq: does roles.json contain \"admin\"", "command": "jq", "values": {"FILTER": "contains([\"admin\"])", "FILE": "roles.json"}, "switches": []}
+{"request": "jq the schema fields from schema.avsc: .fields[].name", "command": "jq", "values": {"FILTER": ".fields[].name", "FILE": "schema.avsc"}, "switches": []}
+{"request": "jq my data", "command": null, "values": {}, "switches": []}
+{"request": "jq the names in users.json and sort them with sort -u", "command": null, "values": {}, "switches": []}
+{"request": "validate config.json with jq, empty", "command": "jq", "values": {"FILTER": "empty", "FILE": "config.json"}, "switches": []}
+{"request": "Give me the array index 0 and 1 of pairs.json with jq.", "command": "jq", "values": {"FILTER": ".[0], .[1]", "FILE": "pairs.json"}, "switches": []}
+{"request": "Which orders in orders.json have a total above 100? Give me their id with jq.", "command": "jq", "values": {"FILTER": ".[] | select(.total > 100) | .id", "FILE": "orders.json"}, "switches": []}
+{"request": "jq delete the first item of list.json: del(.[0])", "command": "jq", "values": {"FILTER": "del(.[0])", "FILE": "list.json"}, "switches": []}
+{"request": "jq .a and .b of x.json", "command": "jq", "values": {"FILTER": ".a, .b", "FILE": "x.json"}, "switches": []}
+{"request": "jq keys of the first object in rows.json", "command": "jq", "values": {"FILTER": "first | keys", "FILE": "rows.json"}, "switches": []}
+{"request": "jq outputs.json, .vpc_id.value raw", "command": "jq", "values": {"FILTER": ".vpc_id.value", "FILE": "outputs.json"}, "switches": ["raw-output"]}
+{"request": "Read secrets.json with jq and show just the keys, not the values.", "command": "jq", "values": {"FILTER": "keys", "FILE": "secrets.json"}, "switches": []}
+{"request": "Show the type of the top value in data.json with jq.", "command": "jq", "values": {"FILTER": "type", "FILE": "data.json"}, "switches": []}
+{"request": "Write the sorted users.json to sorted.json with jq.", "command": null, "values": {}, "switches": []}
+{"request": "Get .access_token from token.json with jq, unquoted.", "command": "jq", "values": {"FILTER": ".access_token", "FILE": "token.json"}, "switches": ["raw-output"]}
+{"request": "jq list the names of the scripts in package.json", "command": "jq", "values": {"FILTER": ".scripts | keys", "FILE": "package.json"}, "switches": []}
+{"request": "Get the resource addresses from plan.json with jq: .resource_changes[].address.", "command": "jq", "values": {"FILTER": ".resource_changes[].address", "FILE": "plan.json"}, "switches": []}
+{"request": "jq remove .debug from config.json", "command": "jq", "values": {"FILTER": "del(.debug)", "FILE": "config.json"}, "switches": []}
+{"request": "jq all emails in users.json, raw", "command": "jq", "values": {"FILTER": ".[].email", "FILE": "users.json"}, "switches": ["raw-output"]}
+{"request": "Format config.json with jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "config.json"}, "switches": []}
+{"request": "Users in users.json whose email matches \"@acme\" with jq's test.", "command": "jq", "values": {"FILTER": ".[] | select(.email | test(\"@acme\"))", "FILE": "users.json"}, "switches": []}
+{"request": "What are the values of .labels in pod.json? jq, .labels[].", "command": "jq", "values": {"FILTER": ".labels[]", "FILE": "pod.json"}, "switches": []}
+{"request": "how many records has app.jsonl? jq", "command": "jq", "values": {"FILTER": "length", "FILE": "app.jsonl"}, "switches": ["slurp"]}
+{"request": "Print the status field of every file: one.json, two.json, with jq.", "command": "jq", "values": {"FILTER": ".status", "FILE": ["one.json", "two.json"]}, "switches": []}
+{"request": "Rename nothing, just show .spec.replicas of deploy.json with jq.", "command": "jq", "values": {"FILTER": ".spec.replicas", "FILE": "deploy.json"}, "switches": []}
+{"request": "jq: replace \"http:\" by \"https:\" in .url of link.json", "command": "jq", "values": {"FILTER": ".url | sub(\"http:\"; \"https:\")", "FILE": "link.json"}, "switches": []}
+{"request": "The .ts of .[0] and of .[-1] in ticks.json, with jq.", "command": "jq", "values": {"FILTER": ".[0].ts, .[-1].ts", "FILE": "ticks.json"}, "switches": []}
+{"request": "Is data.json valid? Let jq read it without printing anything.", "command": "jq", "values": {"FILTER": "empty", "FILE": "data.json"}, "switches": []}
+{"request": "Explain my jq filter.", "command": null, "values": {}, "switches": []}
+{"request": "jq .rows | length of page1.json and page2.json", "command": "jq", "values": {"FILTER": ".rows | length", "FILE": ["page1.json", "page2.json"]}, "switches": []}
+{"request": "jq filter on a file", "command": "jq", "values": {"FILTER": "<filter>", "FILE": "<file>"}, "switches": []}
+{"request": "The jobs in state.json that are \"running\", by jq: select on .state.", "command": "jq", "values": {"FILTER": ".[] | select(.state == \"running\")", "FILE": "state.json"}, "switches": []}
+{"request": "jq show line objects of events.jsonl with user_id 42", "command": "jq", "values": {"FILTER": "select(.user_id == 42)", "FILE": "events.jsonl"}, "switches": []}
+{"request": "The user list in users.json, only the \"admin\" roles, compact lines, with jq.", "command": "jq", "values": {"FILTER": ".[] | select(.role == \"admin\")", "FILE": "users.json"}, "switches": ["compact-output"]}
+{"request": "jq: names of the users in users.json whose role is \"admin\"", "command": "jq", "values": {"FILTER": ".[] | select(.role == \"admin\") | .name", "FILE": "users.json"}, "switches": []}
+{"request": "Put the objects of app.jsonl into one array with jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "app.jsonl"}, "switches": ["slurp"]}
+{"request": "Build the object {\"a\": 1} with jq, without input.", "command": "jq", "values": {"FILTER": "{\"a\": 1}"}, "switches": ["null-input"]}
+{"request": "The error lines in worker.jsonl: with jq, records whose .status is 500.", "command": "jq", "values": {"FILTER": "select(.status == 500)", "FILE": "worker.jsonl"}, "switches": []}
+{"request": "Count the entries of the array .items in orders.json, with jq.", "command": "jq", "values": {"FILTER": ".items | length", "FILE": "orders.json"}, "switches": []}
+{"request": "jq table names in manifest.json: .nodes | keys", "command": "jq", "values": {"FILTER": ".nodes | keys", "FILE": "manifest.json"}, "switches": []}
+{"request": "jq count .data.users in dump.json", "command": "jq", "values": {"FILTER": ".data.users | length", "FILE": "dump.json"}, "switches": []}
+{"request": "jq: number of characters of .title in post.json", "command": "jq", "values": {"FILTER": ".title | length", "FILE": "post.json"}, "switches": []}
+{"request": "Turn orders.json into tsv lines of id and total with jq.", "command": "jq", "values": {"FILTER": ".[] | [.id, .total] | @tsv", "FILE": "orders.json"}, "switches": ["raw-output"]}
+{"request": "From dbt's run_results.json, list .results[].execution_time with jq.", "command": "jq", "values": {"FILTER": ".results[].execution_time", "FILE": "run_results.json"}, "switches": []}
+{"request": "jq .address.city of user.json", "command": "jq", "values": {"FILTER": ".address.city", "FILE": "user.json"}, "switches": []}
+{"request": "jq .token of login.json raw", "command": "jq", "values": {"FILTER": ".token", "FILE": "login.json"}, "switches": ["raw-output"]}
+{"request": "Which keys does the object .env in task.json have? Use jq.", "command": "jq", "values": {"FILTER": ".env | keys", "FILE": "task.json"}, "switches": []}
+{"request": "How many users in users.json are active? jq, the field is .active.", "command": "jq", "values": {"FILTER": "map(select(.active)) | length", "FILE": "users.json"}, "switches": []}
+{"request": "curl the api and give the answer to jq", "command": null, "values": {}, "switches": []}
+{"request": "jq: one user per email from users.json", "command": "jq", "values": {"FILTER": "unique_by(.email)", "FILE": "users.json"}, "switches": []}
+{"request": "jq: change .port to 8080 inside config.json itself", "command": null, "values": {}, "switches": []}
+{"request": "Combine first and last of person.json into one string with jq: \"\\(.first) \\(.last)\", raw.", "command": "jq", "values": {"FILTER": "\"\\(.first) \\(.last)\"", "FILE": "person.json"}, "switches": ["raw-output"]}
+{"request": "last 10 entries of log.json by jq, .[-10:]", "command": "jq", "values": {"FILTER": ".[-10:]", "FILE": "log.json"}, "switches": []}
+{"request": "Look up \"eu\" in regions.json with jq: .eu.", "command": "jq", "values": {"FILTER": ".eu", "FILE": "regions.json"}, "switches": []}
+{"request": "jq: orders in orders.json with status \"open\", as a list", "command": "jq", "values": {"FILTER": "map(select(.status == \"open\"))", "FILE": "orders.json"}, "switches": []}
+{"request": "Print the source of all cells in eda.ipynb with jq: .cells[].source.", "command": "jq", "values": {"FILTER": ".cells[].source", "FILE": "eda.ipynb"}, "switches": []}
+{"request": "Is .enabled true in config.json? Let jq set the exit status.", "command": "jq", "values": {"FILTER": ".enabled", "FILE": "config.json"}, "switches": ["exit-status"]}
+{"request": "jq three most expensive products in products.json: sort_by(.price) | reverse | .[:3]", "command": "jq", "values": {"FILTER": "sort_by(.price) | reverse | .[:3]", "FILE": "products.json"}, "switches": []}
+{"request": "jq, colors on: data.json", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["color-output"]}
+{"request": "jq users in users.json where age > 30", "command": "jq", "values": {"FILTER": ".[] | select(.age > 30)", "FILE": "users.json"}, "switches": []}
+{"request": "Sort orders.json by date with jq and reverse it.", "command": "jq", "values": {"FILTER": "sort_by(.date) | reverse", "FILE": "orders.json"}, "switches": []}
+{"request": "Both files a.json and b.json as one list, with jq and slurp.", "command": "jq", "values": {"FILTER": ".", "FILE": ["a.json", "b.json"]}, "switches": ["slurp"]}
+{"request": "jq unique countries in users.json, field country", "command": "jq", "values": {"FILTER": "map(.country) | unique", "FILE": "users.json"}, "switches": []}
+{"request": "Print .database.host from settings.json with jq, raw.", "command": "jq", "values": {"FILTER": ".database.host", "FILE": "settings.json"}, "switches": ["raw-output"]}
+{"request": "Load users.json into Postgres with jq.", "command": null, "values": {}, "switches": []}
+{"request": "Show data.json without colors through jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["monochrome-output"]}
+{"request": "Change .image to \"etl:v2\" in job.json with jq and show the result.", "command": "jq", "values": {"FILTER": ".image = \"etl:v2\"", "FILE": "job.json"}, "switches": []}
+{"request": "jq set .replicas to 3 in deploy.json, just print it", "command": "jq", "values": {"FILTER": ".replicas = 3", "FILE": "deploy.json"}, "switches": []}
+{"request": "jq: sort metrics.jsonl by .ts into one array", "command": "jq", "values": {"FILTER": "sort_by(.ts)", "FILE": "metrics.jsonl"}, "switches": ["slurp"]}
+{"request": "jq the max of .temp in weather.json", "command": "jq", "values": {"FILTER": "map(.temp) | max", "FILE": "weather.json"}, "switches": []}
+{"request": "Lowest temp in weather.json, by jq, as a number only: map(.temp) | min.", "command": "jq", "values": {"FILTER": "map(.temp) | min", "FILE": "weather.json"}, "switches": []}
+{"request": "jq the ports in svc.json, .spec.ports[].port", "command": "jq", "values": {"FILTER": ".spec.ports[].port", "FILE": "svc.json"}, "switches": []}
+{"request": "jq -f report.jq for orders.json, raw output", "command": "jq", "values": {"FILE": "orders.json", "FROM_FILE": "report.jq"}, "switches": ["raw-output"]}
+{"request": "Dependencies of package.json, only their names, with jq from .dependencies.", "command": "jq", "values": {"FILTER": ".dependencies | keys", "FILE": "package.json"}, "switches": []}
+{"request": "jq all .tags in posts.json, flattened and unique", "command": "jq", "values": {"FILTER": "map(.tags) | flatten | unique", "FILE": "posts.json"}, "switches": []}
+{"request": "jq to print data.json as ascii only", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["ascii-output"]}
+{"request": "Sum .bytes over all records in transfers.jsonl by jq.", "command": "jq", "values": {"FILTER": "map(.bytes) | add", "FILE": "transfers.jsonl"}, "switches": ["slurp"]}
+{"request": "flatten the nested array in nested.json, jq", "command": "jq", "values": {"FILTER": "flatten", "FILE": "nested.json"}, "switches": []}
+{"request": "jq .result of a.json and b.json", "command": "jq", "values": {"FILTER": ".result", "FILE": ["a.json", "b.json"]}, "switches": []}
+{"request": "Take the first record of metrics.jsonl with jq.", "command": "jq", "values": {"FILTER": "first", "FILE": "metrics.jsonl"}, "switches": ["slurp"]}
+{"request": "Remove empty names: jq on users.json, keep those where .name != \"\".", "command": "jq", "values": {"FILTER": "map(select(.name != \"\"))", "FILE": "users.json"}, "switches": []}
+{"request": "jq, .items[0].name of orders.json", "command": "jq", "values": {"FILTER": ".items[0].name", "FILE": "orders.json"}, "switches": []}
+{"request": "jq: show the name field of user.json", "command": "jq", "values": {"FILTER": ".name", "FILE": "user.json"}, "switches": []}
+{"request": "Pick the user in users.json whose id equals the jq variable id, which is 7 as JSON.", "command": "jq", "values": {"FILTER": ".[] | select(.id == $id)", "FILE": "users.json", "ARGJSON": ["id", "7"]}, "switches": []}
+{"request": "jq total over 50 and status \"paid\" in orders.json", "command": "jq", "values": {"FILTER": ".[] | select(.total > 50 and .status == \"paid\")", "FILE": "orders.json"}, "switches": []}
+{"request": "jq: join the arrays of a.json and b.json into one", "command": "jq", "values": {"FILTER": "add", "FILE": ["a.json", "b.json"]}, "switches": ["slurp"]}
+{"request": "Average price in products.json with jq: add / length.", "command": "jq", "values": {"FILTER": "map(.price) | add / length", "FILE": "products.json"}, "switches": []}
+{"request": "The admin users of team.json, their emails unquoted, via jq; field role \"admin\".", "command": "jq", "values": {"FILTER": ".[] | select(.role == \"admin\") | .email", "FILE": "team.json"}, "switches": ["raw-output"]}
+{"request": "Show config.json with .debug = true, using jq.", "command": "jq", "values": {"FILTER": ".debug = true", "FILE": "config.json"}, "switches": []}
+{"request": "jq: sum of .size for the files in files.json with .type \"log\"", "command": "jq", "values": {"FILTER": "map(select(.type == \"log\") | .size) | add", "FILE": "files.json"}, "switches": []}
+{"request": "jq .scripts.build from package.json", "command": "jq", "values": {"FILTER": ".scripts.build", "FILE": "package.json"}, "switches": []}
+{"request": "jq: keys and values of env.json as entries", "command": "jq", "values": {"FILTER": "to_entries", "FILE": "env.json"}, "switches": []}
+{"request": "Join the names in users.json with commas, by jq: join(\",\").", "command": "jq", "values": {"FILTER": "map(.name) | join(\",\")", "FILE": "users.json"}, "switches": []}
+{"request": "Remove the token of every user in users.json with jq.", "command": "jq", "values": {"FILTER": "map(del(.token))", "FILE": "users.json"}, "switches": []}
+{"request": "jq items in items.json whose name starts with \"tmp\"", "command": "jq", "values": {"FILTER": ".[] | select(.name | startswith(\"tmp\"))", "FILE": "items.json"}, "switches": []}
+{"request": "Url and ms of slow requests, .ms > 500, in requests.jsonl via jq.", "command": "jq", "values": {"FILTER": "select(.ms > 500) | {url, ms}", "FILE": "requests.jsonl"}, "switches": []}
+{"request": "jq sort the keys of config.json", "command": "jq", "values": {"FILTER": ".", "FILE": "config.json"}, "switches": ["sort-keys"]}
+{"request": "Which user in users.json has no email? jq, email null.", "command": "jq", "values": {"FILTER": ".[] | select(.email == null)", "FILE": "users.json"}, "switches": []}
+{"request": "Show .data.rows from result.json compactly with jq.", "command": "jq", "values": {"FILTER": ".data.rows", "FILE": "result.json"}, "switches": ["compact-output"]}
+{"request": "The nested config settings.json: .logging.level with jq, please, raw.", "command": "jq", "values": {"FILTER": ".logging.level", "FILE": "settings.json"}, "switches": ["raw-output"]}
+{"request": "jq names and values of .vars in vars.json as csv: to_entries, key and value", "command": "jq", "values": {"FILTER": ".vars | to_entries[] | [.key, .value] | @csv", "FILE": "vars.json"}, "switches": ["raw-output"]}
+{"request": "Use jq to delete .debug in config.json and save the file.", "command": null, "values": {}, "switches": []}
+{"request": "jq: is there any user with .admin in users.json", "command": "jq", "values": {"FILTER": "any(.[]; .admin)", "FILE": "users.json"}, "switches": []}
+{"request": "jq streams.json, only the entries with .lag > 0, name and lag", "command": "jq", "values": {"FILTER": ".[] | select(.lag > 0) | {name, lag}", "FILE": "streams.json"}, "switches": []}
+{"request": "jq columns of the table orders in schema.json: .orders.columns[].name", "command": "jq", "values": {"FILTER": ".orders.columns[].name", "FILE": "schema.json"}, "switches": []}
+{"request": "jq users.json to csv: name and email", "command": "jq", "values": {"FILTER": ".[] | [.name, .email] | @csv", "FILE": "users.json"}, "switches": ["raw-output"]}
+{"request": "Run totals.jq on sales.json with the jq variable year set to 2026.", "command": "jq", "values": {"FILE": "sales.json", "FROM_FILE": "totals.jq", "ARG": ["year", "2026"]}, "switches": []}
+{"request": "jq sort_by .count in words.json and show the last one", "command": "jq", "values": {"FILTER": "sort_by(.count) | last", "FILE": "words.json"}, "switches": []}
+{"request": "Sum the amount of all entries in payments.json, using jq.", "command": "jq", "values": {"FILTER": "map(.amount) | add", "FILE": "payments.json"}, "switches": []}
+{"request": "jq, how many events in events.jsonl have type \"click\"", "command": "jq", "values": {"FILTER": "map(select(.type == \"click\")) | length", "FILE": "events.jsonl"}, "switches": ["slurp"]}
+{"request": "jq uppercase the name in user.json: .name | ascii_upcase", "command": "jq", "values": {"FILTER": ".name | ascii_upcase", "FILE": "user.json"}, "switches": []}
+{"request": "Drop the field password from user.json with jq and print the result.", "command": "jq", "values": {"FILTER": "del(.password)", "FILE": "user.json"}, "switches": []}
+{"request": "Are all checks in checks.json passed? jq, .passed.", "command": "jq", "values": {"FILTER": "all(.[]; .passed)", "FILE": "checks.json"}, "switches": []}
+{"request": "jq models with status \"error\" in run_results.json, .results[], show .unique_id", "command": "jq", "values": {"FILTER": ".results[] | select(.status == \"error\") | .unique_id", "FILE": "run_results.json"}, "switches": []}
+{"request": "Reverse the array in list.json using jq.", "command": "jq", "values": {"FILTER": "reverse", "FILE": "list.json"}, "switches": []}
+{"request": "Without the .meta part, print doc.json by jq.", "command": "jq", "values": {"FILTER": "del(.meta)", "FILE": "doc.json"}, "switches": []}
+{"request": "jq read raw lines of names.txt as json strings", "command": "jq", "values": {"FILTER": ".", "FILE": "names.txt"}, "switches": ["raw-input"]}
+{"request": "Strip nothing, print .env.PATH from env.json raw with jq.", "command": "jq", "values": {"FILTER": ".env.PATH", "FILE": "env.json"}, "switches": ["raw-output"]}
+{"request": "Show how many .nodes manifest.json has, with jq.", "command": "jq", "values": {"FILTER": ".nodes | length", "FILE": "manifest.json"}, "switches": []}
+{"request": "Which products in products.json cost between 10 and 20? jq, field price.", "command": "jq", "values": {"FILTER": ".[] | select(.price >= 10 and .price <= 20)", "FILE": "products.json"}, "switches": []}
+{"request": "jq .[] | .a + .b for sums.json", "command": "jq", "values": {"FILTER": ".[] | .a + .b", "FILE": "sums.json"}, "switches": []}
+{"request": "first element of the array in list.json with jq", "command": "jq", "values": {"FILTER": "first", "FILE": "list.json"}, "switches": []}
+{"request": "jq element 3 of list.json, counted from 0", "command": "jq", "values": {"FILTER": ".[3]", "FILE": "list.json"}, "switches": []}
+{"request": "Merge a.json and b.json with jq, b wins: .[0] * .[1].", "command": "jq", "values": {"FILTER": ".[0] * .[1]", "FILE": ["a.json", "b.json"]}, "switches": ["slurp"]}
+{"request": "Show the emails of all users in dump.json (.data.users) with jq, raw.", "command": "jq", "values": {"FILTER": ".data.users[].email", "FILE": "dump.json"}, "switches": ["raw-output"]}
+{"request": "List the ids of all .items in orders.json with jq, one per line and without quotes.", "command": "jq", "values": {"FILTER": ".items[].id", "FILE": "orders.json"}, "switches": ["raw-output"]}
+{"request": "How many distinct user_id are in events.jsonl? jq.", "command": "jq", "values": {"FILTER": "map(.user_id) | unique | length", "FILE": "events.jsonl"}, "switches": ["slurp"]}
+{"request": "Show only name and age of each user in users.json with jq.", "command": "jq", "values": {"FILTER": ".[] | {name, age}", "FILE": "users.json"}, "switches": []}
+{"request": "jq on every json file below ./data, recursively", "command": null, "values": {}, "switches": []}
+{"request": "Print the pod names from pods.json with jq: .items[].metadata.name, raw.", "command": "jq", "values": {"FILTER": ".items[].metadata.name", "FILE": "pods.json"}, "switches": ["raw-output"]}
+{"request": "jq keys of config.json", "command": "jq", "values": {"FILTER": "keys", "FILE": "config.json"}, "switches": []}
+{"request": "jq, the version from package.json without the quotes", "command": "jq", "values": {"FILTER": ".version", "FILE": "package.json"}, "switches": ["raw-output"]}
+{"request": "Drop null values in obj.json with jq: with_entries(select(.value != null)).", "command": "jq", "values": {"FILTER": "with_entries(select(.value != null))", "FILE": "obj.json"}, "switches": []}
+{"request": "pretty print data.json with jq", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": []}
+{"request": "jq add the field env with the value \"prod\" to config.json", "command": "jq", "values": {"FILTER": ".env = \"prod\"", "FILE": "config.json"}, "switches": []}
+{"request": "jq count the errors in app.jsonl and mail the result", "command": null, "values": {}, "switches": []}
+{"request": "jq version", "command": "jq", "values": {}, "switches": ["version"]}

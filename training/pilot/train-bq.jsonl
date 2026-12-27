@@ -188,3 +188,85 @@
 {"request": "create dataset crm with description \"customer data\", bigquery", "command": "bq mk", "values": {"IDENTIFIER": "crm", "DESCRIPTION": "customer data"}, "switches": ["dataset"]}
 {"request": "load a csv with quoted newlines, notes.csv into crm.notes in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "crm.notes", "SOURCE": "notes.csv"}, "switches": ["allow_quoted_newlines"]}
 {"request": "bq get back tmp.events as it was at 1767225600000: copy tmp.events@1767225600000 to tmp.events_restored", "command": "bq cp", "values": {"SOURCE_TABLE": "tmp.events@1767225600000", "DESTINATION_TABLE": "tmp.events_restored"}, "switches": []}
+{"request": "Run \"SELECT COUNT(*) FROM shop.orders\" in BigQuery.", "command": "bq query", "values": {"SQL_QUERY": "SELECT COUNT(*) FROM shop.orders"}, "switches": []}
+{"request": "Which datasets are in my BigQuery project?", "command": "bq ls", "values": {}, "switches": []}
+{"request": "Which tables does the shop dataset have in BigQuery?", "command": "bq ls", "values": {"IDENTIFIER": "shop"}, "switches": []}
+{"request": "Fill shop.orders in BigQuery from gs://in/orders.csv, whose first 1 line is a header.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.orders", "SOURCE": "gs://in/orders.csv", "SKIP_LEADING_ROWS": "1"}, "switches": []}
+{"request": "I need the BigQuery table shop.orders as a file, gs://out/orders.csv.", "command": "bq extract", "values": {"SOURCE_TABLE": "shop.orders", "DESTINATION_URIS": "gs://out/orders.csv"}, "switches": []}
+{"request": "We want to keep our weather data in the EU. Make the dataset weather there in BigQuery.", "command": "bq mk", "values": {"IDENTIFIER": "weather", "LOCATION": "EU"}, "switches": ["dataset"]}
+{"request": "Create the BigQuery table weather.daily with the schema day:DATE,temp:FLOAT.", "command": "bq mk", "values": {"IDENTIFIER": "weather.daily", "SCHEMA": "day:DATE,temp:FLOAT"}, "switches": ["table"]}
+{"request": "Append the rows of new.json to weather.daily in BigQuery, insert them as a stream.", "command": "bq insert", "values": {"TABLE": "weather.daily", "FILE": "new.json"}, "switches": []}
+{"request": "Give weather.daily the description \"one row per day\" in BigQuery.", "command": "bq update", "values": {"IDENTIFIER": "weather.daily", "DESCRIPTION": "one row per day"}, "switches": []}
+{"request": "Which version of bq is this?", "command": "bq version", "values": {}, "switches": []}
+{"request": "Bring back shop.orders, somebody deleted it from BigQuery.", "command": "bq undelete", "values": {"IDENTIFIER": "shop.orders"}, "switches": []}
+{"request": "Use the parameter day:DATE:2024-05-01 in the BigQuery query \"select * from weather.daily where day = @day\".", "command": "bq query", "values": {"SQL_QUERY": "select * from weather.daily where day = @day", "PARAMETER": "day:DATE:2024-05-01"}, "switches": []}
+{"request": "Put the result of \"select 1 as x\" into the BigQuery table tmp.one.", "command": "bq query", "values": {"SQL_QUERY": "select 1 as x", "DESTINATION_TABLE": "tmp.one"}, "switches": []}
+{"request": "Show me 10 rows of shop.items in BigQuery without running a query.", "command": "bq head", "values": {"TABLE": "shop.items", "MAX_ROWS": "10"}, "switches": []}
+{"request": "Show me the columns of shop.items in BigQuery, just the schema.", "command": "bq show", "values": {"IDENTIFIER": "shop.items"}, "switches": ["schema"]}
+{"request": "Show me everything BigQuery knows about shop.items: size, dates, schema.", "command": "bq show", "values": {"IDENTIFIER": "shop.items"}, "switches": []}
+{"request": "Get the items that cost more than 50 from shop.items in BigQuery, by the column cost.", "command": "bq query", "values": {"SQL_QUERY": "select * from shop.items where cost > 50"}, "switches": []}
+{"request": "Which jobs ran in BigQuery recently?", "command": "bq ls", "values": {}, "switches": ["jobs"]}
+{"request": "Check the BigQuery job bq_77 and how it ended.", "command": "bq show", "values": {"IDENTIFIER": "bq_77"}, "switches": ["job"]}
+{"request": "Stop the BigQuery job bq_77.", "command": "bq cancel", "values": {"JOB_ID": "bq_77"}, "switches": []}
+{"request": "Wait until the BigQuery job bq_77 is done.", "command": "bq wait", "values": {"JOB_ID": "bq_77"}, "switches": []}
+{"request": "Drop the scratch dataset from BigQuery, it's empty.", "command": "bq rm", "values": {"IDENTIFIER": "scratch"}, "switches": ["dataset"]}
+{"request": "Drop the scratch dataset from BigQuery with all its tables, recursive.", "command": "bq rm", "values": {"IDENTIFIER": "scratch"}, "switches": ["dataset", "recursive"]}
+{"request": "Drop the table scratch.a from BigQuery.", "command": "bq rm", "values": {"IDENTIFIER": "scratch.a"}, "switches": ["table"]}
+{"request": "Drop the table scratch.a from BigQuery, no confirmation needed.", "command": "bq rm", "values": {"IDENTIFIER": "scratch.a"}, "switches": ["force", "table"]}
+{"request": "Empty the table scratch.a in BigQuery, the table itself should stay.", "command": "bq truncate", "values": {"IDENTIFIER": "scratch.a"}, "switches": []}
+{"request": "Update the schema of shop.items in BigQuery from schema.json.", "command": "bq update", "values": {"IDENTIFIER": "shop.items", "SCHEMA": "schema.json"}, "switches": []}
+{"request": "Give the shop dataset a new description in BigQuery, \"webshop data\".", "command": "bq update", "values": {"IDENTIFIER": "shop", "DESCRIPTION": "webshop data"}, "switches": []}
+{"request": "Put the label team:web on shop.items in BigQuery.", "command": "bq update", "values": {"IDENTIFIER": "shop.items", "SET_LABEL": "team:web"}, "switches": []}
+{"request": "Take the label team off shop.items in BigQuery.", "command": "bq update", "values": {"IDENTIFIER": "shop.items", "CLEAR_LABEL": "team"}, "switches": []}
+{"request": "Create a BigQuery view called rpt.top with \"select * from shop.items where cost > 900\".", "command": "bq mk", "values": {"IDENTIFIER": "rpt.top", "VIEW": "select * from shop.items where cost > 900"}, "switches": []}
+{"request": "Read the definition of the BigQuery view rpt.top.", "command": "bq show", "values": {"IDENTIFIER": "rpt.top"}, "switches": ["view"]}
+{"request": "Change the BigQuery view rpt.top to \"select * from shop.items where cost > 500\".", "command": "bq update", "values": {"IDENTIFIER": "rpt.top", "VIEW": "select * from shop.items where cost > 500"}, "switches": []}
+{"request": "How many bytes would \"select * from logs.web\" read in BigQuery? Don't run it, dry run.", "command": "bq query", "values": {"SQL_QUERY": "select * from logs.web"}, "switches": ["dry_run"]}
+{"request": "Run \"select * from logs.web\" in BigQuery.", "command": "bq query", "values": {"SQL_QUERY": "select * from logs.web"}, "switches": []}
+{"request": "Run \"select * from logs.web\" in BigQuery, but fail if it would bill more than 1000000 bytes.", "command": "bq query", "values": {"SQL_QUERY": "select * from logs.web", "MAXIMUM_BYTES_BILLED": "1000000"}, "switches": []}
+{"request": "Would truncating logs.web in BigQuery work? Dry run, leave the rows alone.", "command": "bq truncate", "values": {"IDENTIFIER": "logs.web"}, "switches": ["dry_run"]}
+{"request": "Remove every row from logs.web in BigQuery.", "command": "bq truncate", "values": {"IDENTIFIER": "logs.web"}, "switches": []}
+{"request": "Load b.csv into shop.b in BigQuery and replace what's in the table.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.b", "SOURCE": "b.csv"}, "switches": ["replace"]}
+{"request": "Load b.csv into shop.b in BigQuery.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.b", "SOURCE": "b.csv"}, "switches": []}
+{"request": "Load b.csv into shop.b and let BigQuery detect the schema by itself.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.b", "SOURCE": "b.csv"}, "switches": ["autodetect"]}
+{"request": "Load b.csv into shop.b in BigQuery, the fields are separated by ;.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.b", "SOURCE": "b.csv", "FIELD_DELIMITER": ";"}, "switches": []}
+{"request": "Load gs://in/p.parquet into shop.p in BigQuery, it's PARQUET.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.p", "SOURCE": "gs://in/p.parquet", "SOURCE_FORMAT": "PARQUET"}, "switches": []}
+{"request": "Load gs://in/bad.csv into shop.p in BigQuery and accept up to 20 bad lines.", "command": "bq load", "values": {"DESTINATION_TABLE": "shop.p", "SOURCE": "gs://in/bad.csv", "MAX_BAD_RECORDS": "20"}, "switches": []}
+{"request": "Export shop.p from BigQuery to gs://out/p.avro as AVRO.", "command": "bq extract", "values": {"SOURCE_TABLE": "shop.p", "DESTINATION_URIS": "gs://out/p.avro", "DESTINATION_FORMAT": "AVRO"}, "switches": []}
+{"request": "Export shop.p from BigQuery to gs://out/p.csv.gz, packed with GZIP.", "command": "bq extract", "values": {"SOURCE_TABLE": "shop.p", "DESTINATION_URIS": "gs://out/p.csv.gz", "COMPRESSION": "GZIP"}, "switches": []}
+{"request": "Export shop.p from BigQuery to gs://out/p.csv without the header line.", "command": "bq extract", "values": {"SOURCE_TABLE": "shop.p", "DESTINATION_URIS": "gs://out/p.csv"}, "switches": ["noprint_header"]}
+{"request": "Get \"select name from shop.staff\" from BigQuery as JSON.", "command": "bq query", "values": {"SQL_QUERY": "select name from shop.staff", "FORMAT": "json"}, "switches": []}
+{"request": "Get \"select name from shop.staff\" from BigQuery, all rows up to 5000.", "command": "bq query", "values": {"SQL_QUERY": "select name from shop.staff", "MAX_ROWS": "5000"}, "switches": []}
+{"request": "Get \"select name from shop.staff\" from BigQuery freshly computed, not out of the cache.", "command": "bq query", "values": {"SQL_QUERY": "select name from shop.staff"}, "switches": ["nouse_cache"]}
+{"request": "Copy shop.orders to backup.orders in BigQuery.", "command": "bq cp", "values": {"SOURCE_TABLE": "shop.orders", "DESTINATION_TABLE": "backup.orders"}, "switches": []}
+{"request": "Restore shop.orders from backup.orders in BigQuery and overwrite it without asking.", "command": "bq cp", "values": {"SOURCE_TABLE": "backup.orders", "DESTINATION_TABLE": "shop.orders"}, "switches": ["force"]}
+{"request": "Add the rows of shop.orders to the end of backup.orders in BigQuery.", "command": "bq cp", "values": {"SOURCE_TABLE": "shop.orders", "DESTINATION_TABLE": "backup.orders"}, "switches": ["append_table"]}
+{"request": "Let user:joe@example.com read shop.orders in BigQuery with the role roles/bigquery.dataViewer.", "command": "bq add-iam-policy-binding", "values": {"IDENTIFIER": "shop.orders", "MEMBER": "user:joe@example.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "user:joe@example.com shall lose the role roles/bigquery.dataViewer on the BigQuery table shop.orders.", "command": "bq remove-iam-policy-binding", "values": {"IDENTIFIER": "shop.orders", "MEMBER": "user:joe@example.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "Who may do what with the BigQuery table shop.orders?", "command": "bq get-iam-policy", "values": {"IDENTIFIER": "shop.orders"}, "switches": ["table"]}
+{"request": "Create the BigQuery dataset fresh and load a.csv into it as fresh.a.", "command": null, "values": {}, "switches": []}
+{"request": "Create the BigQuery dataset fresh unless it exists.", "command": "bq mk", "values": {"IDENTIFIER": "fresh"}, "switches": ["dataset", "force"]}
+{"request": "Copy shop.staff to backup.staff in BigQuery and then drop shop.staff.", "command": null, "values": {}, "switches": []}
+{"request": "Copy shop.staff to backup.staff in BigQuery, but not if backup.staff exists.", "command": "bq cp", "values": {"SOURCE_TABLE": "shop.staff", "DESTINATION_TABLE": "backup.staff"}, "switches": ["no_clobber"]}
+{"request": "Rename the BigQuery dataset shop to store.", "command": null, "values": {}, "switches": []}
+{"request": "Speed up BigQuery.", "command": null, "values": {}, "switches": []}
+{"request": "Email me shop.orders from BigQuery.", "command": null, "values": {}, "switches": []}
+{"request": "Ask BigQuery: SELECT Region, SUM(Amount) FROM shop.Sales GROUP BY Region", "command": "bq query", "values": {"SQL_QUERY": "SELECT Region, SUM(Amount) FROM shop.Sales GROUP BY Region"}, "switches": []}
+{"request": "Please send this to BigQuery as it is: DELETE FROM shop.carts WHERE Paid = FALSE", "command": "bq query", "values": {"SQL_QUERY": "DELETE FROM shop.carts WHERE Paid = FALSE"}, "switches": []}
+{"request": "List the models in the ml dataset of BigQuery.", "command": "bq ls", "values": {"IDENTIFIER": "ml"}, "switches": ["models"]}
+{"request": "Which routines are in the tools dataset, BigQuery?", "command": "bq ls", "values": {"IDENTIFIER": "tools"}, "switches": ["routines"]}
+{"request": "Which BigQuery projects can I use?", "command": "bq ls", "values": {}, "switches": ["projects"]}
+{"request": "Work in the project acme-lab and show its BigQuery datasets.", "command": "bq ls", "values": {"PROJECT_ID": "acme-lab"}, "switches": []}
+{"request": "Partition the new BigQuery table logs.hits by the field ts, schema ts:TIMESTAMP,url:STRING.", "command": "bq mk", "values": {"IDENTIFIER": "logs.hits", "SCHEMA": "ts:TIMESTAMP,url:STRING", "TIME_PARTITIONING_FIELD": "ts"}, "switches": ["table"]}
+{"request": "ml.churn is an outdated model in BigQuery. Get rid of it.", "command": "bq rm", "values": {"IDENTIFIER": "ml.churn"}, "switches": ["model"]}
+{"request": "Let new tables in the BigQuery dataset weather expire after 86400 seconds.", "command": "bq update", "values": {"IDENTIFIER": "weather", "DEFAULT_TABLE_EXPIRATION": "86400"}, "switches": []}
+{"request": "Show the properties of the query dataset in BigQuery, query is its name.", "command": "bq show", "values": {"IDENTIFIER": "query"}, "switches": []}
+{"request": "Read the settings of the finance dataset in BigQuery.", "command": "bq show", "values": {"IDENTIFIER": "finance"}, "switches": []}
+{"request": "Give me the list of what's inside the finance dataset, BigQuery, 200 results at most.", "command": "bq ls", "values": {"IDENTIFIER": "finance", "MAX_RESULTS": "200"}, "switches": []}
+{"request": "Set up the finance dataset, it's new in BigQuery.", "command": "bq mk", "values": {"IDENTIFIER": "finance"}, "switches": ["dataset"]}
+{"request": "Fetch a preview of the finance.ledger table, 8 rows, BigQuery, without a query.", "command": "bq head", "values": {"TABLE": "finance.ledger", "MAX_ROWS": "8"}, "switches": []}
+{"request": "Take a snapshot copy of the finance.ledger table as finance.ledger_may, BigQuery, no overwriting.", "command": "bq cp", "values": {"SOURCE_TABLE": "finance.ledger", "DESTINATION_TABLE": "finance.ledger_may"}, "switches": ["no_clobber"]}
+{"request": "Overwrite the finance.ledger table with finance.ledger_may, force it, BigQuery.", "command": "bq cp", "values": {"SOURCE_TABLE": "finance.ledger_may", "DESTINATION_TABLE": "finance.ledger"}, "switches": ["force"]}
+{"request": "Estimate it with a dry run, BigQuery: SELECT Account FROM finance.ledger WHERE Year = 2023", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2023"}, "switches": ["dry_run"]}
+{"request": "Execute it in BigQuery: SELECT Account FROM finance.ledger WHERE Year = 2023", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2023"}, "switches": []}
+{"request": "Execute it in BigQuery as a batch job: SELECT Account FROM finance.ledger WHERE Year = 2024", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2024"}, "switches": ["batch"]}

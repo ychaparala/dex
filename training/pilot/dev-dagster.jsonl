@@ -28,3 +28,12 @@
 {"request": "drop the dagster run zz01 without checking with me", "command": "dagster run delete", "values": {"RUN_ID": "zz01"}, "switches": ["force"]}
 {"request": "which sensors are on, dagster, module zoo", "command": "dagster sensor list", "values": {"MODULE_NAME": "zoo"}, "switches": ["running"]}
 {"request": "switch the dagster schedule feeding on", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "feeding"}, "switches": []}
+{"request": "Start the hourly_sync schedule in Dagster.", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "hourly_sync"}, "switches": []}
+{"request": "No more runs from the hourly_sync schedule please, turn it off in Dagster.", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "hourly_sync"}, "switches": []}
+{"request": "Check that the definitions in shop.py load, Dagster, validate only.", "command": "dagster definitions validate", "values": {"PYTHON_FILE": "shop.py"}, "switches": []}
+{"request": "Materialize orders in shop.py, Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "orders", "PYTHON_FILE": "shop.py"}, "switches": []}
+{"request": "91bd was a mistake. Delete that run from Dagster.", "command": "dagster run delete", "values": {"RUN_ID": "91bd"}, "switches": []}
+{"request": "Forget all materializations of the orders asset, so wipe it in Dagster.", "command": "dagster asset wipe", "values": {"KEY": "orders"}, "switches": []}
+{"request": "Open Dagster locally for shop.py.", "command": "dagster dev", "values": {"PYTHON_FILE": "shop.py"}, "switches": []}
+{"request": "Execute the job load in shop.py, Dagster, and clean up after it.", "command": null, "values": {}, "switches": []}
+{"request": "What jobs does shop.py have, Dagster?", "command": "dagster job list", "values": {"PYTHON_FILE": "shop.py"}, "switches": []}

@@ -1,0 +1,4 @@
+binaries: [clickhouse]
+only: [clickhouse client, clickhouse local]
+commands:
+  clickhouse: {keep: []} # it only lists its programs

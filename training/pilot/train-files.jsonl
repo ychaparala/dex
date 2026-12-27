@@ -1,0 +1,160 @@
+{"request": "Let me see 20 rows of harvest.parquet.", "command": "duckdb", "values": {"COMMAND": "select * from 'harvest.parquet' limit 20"}, "switches": []}
+{"request": "first 5 rows, riders.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'riders.csv' limit 5"}, "switches": []}
+{"request": "What does events.jsonl look like? Just 3 records.", "command": "duckdb", "values": {"COMMAND": "select * from 'events.jsonl' limit 3"}, "switches": []}
+{"request": "peek at trades.tsv, 15 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'trades.tsv' limit 15"}, "switches": []}
+{"request": "Print everything that's in menu.json.", "command": "duckdb", "values": {"COMMAND": "select * from 'menu.json'"}, "switches": []}
+{"request": "open data/2024/loans.parquet and show 50 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'data/2024/loans.parquet' limit 50"}, "switches": []}
+{"request": "I'd like a quick look at tides.csv, 8 rows will do.", "command": "duckdb", "values": {"COMMAND": "select * from 'tides.csv' limit 8"}, "switches": []}
+{"request": "contents of rates.csv please", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.csv'"}, "switches": []}
+{"request": "How many rows are there in harvest.parquet?", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'harvest.parquet'"}, "switches": []}
+{"request": "What columns does harvest.parquet have, and what are their types?", "command": "duckdb", "values": {"COMMAND": "describe select * from 'harvest.parquet'"}, "switches": []}
+{"request": "Give me an overview of the numbers in harvest.parquet, summarize every column.", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'harvest.parquet'"}, "switches": []}
+{"request": "Show me only the columns field and tons from harvest.parquet.", "command": "duckdb", "values": {"COMMAND": "select field, tons from 'harvest.parquet'"}, "switches": []}
+{"request": "row count riders.csv", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'riders.csv'"}, "switches": []}
+{"request": "schema of riders.csv", "command": "duckdb", "values": {"COMMAND": "describe select * from 'riders.csv'"}, "switches": []}
+{"request": "summarize riders.csv", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'riders.csv'"}, "switches": []}
+{"request": "riders.csv, just name and team", "command": "duckdb", "values": {"COMMAND": "select name, team from 'riders.csv'"}, "switches": []}
+{"request": "How many records does events.jsonl hold?", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'events.jsonl'"}, "switches": []}
+{"request": "Which fields are in events.jsonl? Describe them with their types.", "command": "duckdb", "values": {"COMMAND": "describe select * from 'events.jsonl'"}, "switches": []}
+{"request": "Which different values does kind have in events.jsonl?", "command": "duckdb", "values": {"COMMAND": "select distinct kind from 'events.jsonl'"}, "switches": []}
+{"request": "How many different users are in events.jsonl? The field is user_id.", "command": "duckdb", "values": {"COMMAND": "select count(distinct user_id) from 'events.jsonl'"}, "switches": []}
+{"request": "trades.tsv column names and types", "command": "duckdb", "values": {"COMMAND": "describe select * from 'trades.tsv'"}, "switches": []}
+{"request": "trades.tsv number of rows", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'trades.tsv'"}, "switches": []}
+{"request": "trades.tsv min, max and nulls of each column, summarize it", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'trades.tsv'"}, "switches": []}
+{"request": "Which rows in tenants.csv have the city Oslo?", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where city = 'Oslo'"}, "switches": []}
+{"request": "Skip Oslo: all rows of tenants.csv with another city, please.", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where city <> 'Oslo'"}, "switches": []}
+{"request": "Count the Oslo ones, city = 'Oslo', in tenants.csv.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'tenants.csv' where city = 'Oslo'"}, "switches": []}
+{"request": "Which tenants have no city in tenants.csv, so city is null?", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where city is null"}, "switches": []}
+{"request": "How many people live in each city, going by the rows of tenants.csv? Count per city.", "command": "duckdb", "values": {"COMMAND": "select city, count(*) from 'tenants.csv' group by city"}, "switches": []}
+{"request": "tenants.csv where rent > 900", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where rent > 900"}, "switches": []}
+{"request": "tenants.csv, rent between 500 and 900", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where rent between 500 and 900"}, "switches": []}
+{"request": "tenants.csv, rent > 900 and floor = 2", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where rent > 900 and floor = 2"}, "switches": []}
+{"request": "tenants.csv, floor = 1 or floor = 2", "command": "duckdb", "values": {"COMMAND": "select * from 'tenants.csv' where floor = 1 or floor = 2"}, "switches": []}
+{"request": "Sort movies.parquet by year.", "command": "duckdb", "values": {"COMMAND": "select * from 'movies.parquet' order by year"}, "switches": []}
+{"request": "Sort movies.parquet by year, but with the newest at the top, descending.", "command": "duckdb", "values": {"COMMAND": "select * from 'movies.parquet' order by year desc"}, "switches": []}
+{"request": "What are the 10 best movies in movies.parquet by rating?", "command": "duckdb", "values": {"COMMAND": "select * from 'movies.parquet' order by rating desc limit 10"}, "switches": []}
+{"request": "Give me the 10 lowest values of rating in movies.parquet, whole rows, worst first.", "command": "duckdb", "values": {"COMMAND": "select * from 'movies.parquet' order by rating limit 10"}, "switches": []}
+{"request": "top 3 of scores.json by points", "command": "duckdb", "values": {"COMMAND": "select * from 'scores.json' order by points desc limit 3"}, "switches": []}
+{"request": "scores.json ordered by points, smallest first", "command": "duckdb", "values": {"COMMAND": "select * from 'scores.json' order by points"}, "switches": []}
+{"request": "scores.json ordered by team and then points", "command": "duckdb", "values": {"COMMAND": "select * from 'scores.json' order by team, points"}, "switches": []}
+{"request": "What is the total of amount in fees.csv?", "command": "duckdb", "values": {"COMMAND": "select sum(amount) from 'fees.csv'"}, "switches": []}
+{"request": "What is the average amount in fees.csv?", "command": "duckdb", "values": {"COMMAND": "select avg(amount) from 'fees.csv'"}, "switches": []}
+{"request": "What is the largest amount anywhere in fees.csv, the maximum?", "command": "duckdb", "values": {"COMMAND": "select max(amount) from 'fees.csv'"}, "switches": []}
+{"request": "And the lowest amount somebody paid, the min over fees.csv?", "command": "duckdb", "values": {"COMMAND": "select min(amount) from 'fees.csv'"}, "switches": []}
+{"request": "Add up amount for each club in fees.csv.", "command": "duckdb", "values": {"COMMAND": "select club, sum(amount) from 'fees.csv' group by club"}, "switches": []}
+{"request": "harvest.parquet: sum of tons per farm", "command": "duckdb", "values": {"COMMAND": "select farm, sum(tons) from 'harvest.parquet' group by farm"}, "switches": []}
+{"request": "harvest.parquet: average tons per crop", "command": "duckdb", "values": {"COMMAND": "select crop, avg(tons) from 'harvest.parquet' group by crop"}, "switches": []}
+{"request": "harvest.parquet: highest tons per year", "command": "duckdb", "values": {"COMMAND": "select year, max(tons) from 'harvest.parquet' group by year"}, "switches": []}
+{"request": "harvest.parquet: number of rows per crop and year", "command": "duckdb", "values": {"COMMAND": "select crop, year, count(*) from 'harvest.parquet' group by crop, year"}, "switches": []}
+{"request": "harvest.parquet: tons, all of it added up", "command": "duckdb", "values": {"COMMAND": "select sum(tons) from 'harvest.parquet'"}, "switches": []}
+{"request": "Are there rows in calls.csv where duration is missing? Show them, null means missing.", "command": "duckdb", "values": {"COMMAND": "select * from 'calls.csv' where duration is null"}, "switches": []}
+{"request": "How many rows of calls.csv lack a duration, null that is? Only the number.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'calls.csv' where duration is null"}, "switches": []}
+{"request": "Leave out the rows of calls.csv in which duration is null.", "command": "duckdb", "values": {"COMMAND": "select * from 'calls.csv' where duration is not null"}, "switches": []}
+{"request": "distinct country in calls.csv", "command": "duckdb", "values": {"COMMAND": "select distinct country from 'calls.csv'"}, "switches": []}
+{"request": "number of distinct country values in calls.csv", "command": "duckdb", "values": {"COMMAND": "select count(distinct country) from 'calls.csv'"}, "switches": []}
+{"request": "distinct pairs of country and carrier in calls.csv", "command": "duckdb", "values": {"COMMAND": "select distinct country, carrier from 'calls.csv'"}, "switches": []}
+{"request": "calls.csv without its duplicate rows, distinct", "command": "duckdb", "values": {"COMMAND": "select distinct * from 'calls.csv'"}, "switches": []}
+{"request": "Convert tides.csv to Parquet, the new file is tides.parquet.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'tides.csv') to 'tides.parquet'"}, "switches": []}
+{"request": "I got tides.parquet from a colleague but need it as a CSV called tides.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'tides.parquet') to 'tides.csv'"}, "switches": []}
+{"request": "riders.parquet -> riders.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'riders.parquet') to 'riders.csv'"}, "switches": []}
+{"request": "make riders.parquet out of riders.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'riders.csv') to 'riders.parquet'"}, "switches": []}
+{"request": "Turn events.jsonl into events.parquet.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'events.jsonl') to 'events.parquet'"}, "switches": []}
+{"request": "We need the rows of events.parquet as JSON lines in a file named events.jsonl.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'events.parquet') to 'events.jsonl'"}, "switches": []}
+{"request": "Write a CSV, events.csv, from what is in events.jsonl.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'events.jsonl') to 'events.csv'"}, "switches": []}
+{"request": "trades.tsv to parquet, trades.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'trades.tsv') to 'trades.parquet'"}, "switches": []}
+{"request": "save menu.json as menu.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'menu.json') to 'menu.csv'"}, "switches": []}
+{"request": "save only the rows of menu.json with price < 10 as cheap.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'menu.json' where price < 10) to 'cheap.csv'"}, "switches": []}
+{"request": "Join orders.csv with clients.csv on client_id.", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.csv' join 'clients.csv' using (client_id)"}, "switches": []}
+{"request": "Join orders.csv with clients.csv on client_id and keep the orders that have no client, a left join.", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.csv' left join 'clients.csv' using (client_id)"}, "switches": []}
+{"request": "Put the rows of orders.csv and clients.csv together. They share a column, I forgot which.", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.csv' join 'clients.csv' using (<column>)"}, "switches": []}
+{"request": "match visits.parquet to pages.csv by page_id", "command": "duckdb", "values": {"COMMAND": "select * from 'visits.parquet' join 'pages.csv' using (page_id)"}, "switches": []}
+{"request": "visits.parquet left join pages.csv using page_id", "command": "duckdb", "values": {"COMMAND": "select * from 'visits.parquet' left join 'pages.csv' using (page_id)"}, "switches": []}
+{"request": "Total number of rows across logs/*.parquet?", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'logs/*.parquet'"}, "switches": []}
+{"request": "Read all the CSV files that match exports/*.csv as one table.", "command": "duckdb", "values": {"COMMAND": "select * from 'exports/*.csv'"}, "switches": []}
+{"request": "Combine exports/*.csv into a single file, all.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'exports/*.csv') to 'all.csv'"}, "switches": []}
+{"request": "What's the sum of bytes over all files logs/*.parquet, for each host?", "command": "duckdb", "values": {"COMMAND": "select host, sum(bytes) from 'logs/*.parquet' group by host"}, "switches": []}
+{"request": "sensor-*.csv, 10 rows from all of them", "command": "duckdb", "values": {"COMMAND": "select * from 'sensor-*.csv' limit 10"}, "switches": []}
+{"request": "sensor-*.csv, average of temp over all files", "command": "duckdb", "values": {"COMMAND": "select avg(temp) from 'sensor-*.csv'"}, "switches": []}
+{"request": "merge sensor-*.csv into sensors.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'sensor-*.csv') to 'sensors.parquet'"}, "switches": []}
+{"request": "which columns do the files sensor-*.csv have", "command": "duckdb", "values": {"COMMAND": "describe select * from 'sensor-*.csv'"}, "switches": []}
+{"request": "Count the rows of s3://lake/orders/2024.parquet.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 's3://lake/orders/2024.parquet'"}, "switches": []}
+{"request": "Show me 12 rows of s3://lake/orders/2024.parquet.", "command": "duckdb", "values": {"COMMAND": "select * from 's3://lake/orders/2024.parquet' limit 12"}, "switches": []}
+{"request": "What are the columns of s3://lake/orders/2024.parquet?", "command": "duckdb", "values": {"COMMAND": "describe select * from 's3://lake/orders/2024.parquet'"}, "switches": []}
+{"request": "What does each region sell in s3://lake/orders/2024.parquet? Sum total per region.", "command": "duckdb", "values": {"COMMAND": "select region, sum(total) from 's3://lake/orders/2024.parquet' group by region"}, "switches": []}
+{"request": "5 rows of https://data.example.org/air.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'https://data.example.org/air.csv' limit 5"}, "switches": []}
+{"request": "columns in https://data.example.org/air.csv", "command": "duckdb", "values": {"COMMAND": "describe select * from 'https://data.example.org/air.csv'"}, "switches": []}
+{"request": "average pm10 per station from https://data.example.org/air.csv", "command": "duckdb", "values": {"COMMAND": "select station, avg(pm10) from 'https://data.example.org/air.csv' group by station"}, "switches": []}
+{"request": "keep https://data.example.org/air.csv here as air.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'https://data.example.org/air.csv') to 'air.parquet'"}, "switches": []}
+{"request": "Draw a chart of tons per year from harvest.parquet.", "command": null, "values": {}, "switches": []}
+{"request": "List tons per year from harvest.parquet, added up and sorted by year.", "command": "duckdb", "values": {"COMMAND": "select year, sum(tons) from 'harvest.parquet' group by year order by year"}, "switches": []}
+{"request": "Email fees.csv to the treasurer.", "command": null, "values": {}, "switches": []}
+{"request": "Which clubs are in fees.csv? Each club once.", "command": "duckdb", "values": {"COMMAND": "select distinct club from 'fees.csv'"}, "switches": []}
+{"request": "Convert calls.csv to Parquet, then delete the CSV.", "command": null, "values": {}, "switches": []}
+{"request": "Convert calls.csv to Parquet as calls.parquet and leave the CSV alone.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'calls.csv') to 'calls.parquet'"}, "switches": []}
+{"request": "dedupe riders.csv, upload the result and tell the team", "command": null, "values": {}, "switches": []}
+{"request": "dedupe riders.csv into riders-clean.csv", "command": "duckdb", "values": {"COMMAND": "copy (select distinct * from 'riders.csv') to 'riders-clean.csv'"}, "switches": []}
+{"request": "How many orders are in our database?", "command": null, "values": {}, "switches": []}
+{"request": "How many orders are in the file orders.jsonl?", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'orders.jsonl'"}, "switches": []}
+{"request": "show the customers table of the shop database", "command": null, "values": {}, "switches": []}
+{"request": "make a nice report from tenants.csv for my boss", "command": null, "values": {}, "switches": []}
+{"request": "Tell me whenever a new row shows up in trades.tsv.", "command": null, "values": {}, "switches": []}
+{"request": "Print rates.csv as JSON.", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.csv'"}, "switches": ["json"]}
+{"request": "Print rates.csv as a Markdown table for the readme.", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.csv'"}, "switches": ["markdown"]}
+{"request": "Print the rows of rates.parquet comma-separated, as CSV.", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.parquet'"}, "switches": ["csv"]}
+{"request": "Print rates.csv with one value per line, I can't read wide tables.", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.csv'"}, "switches": ["line"]}
+{"request": "rates.csv as html table", "command": "duckdb", "values": {"COMMAND": "select * from 'rates.csv'"}, "switches": ["html"]}
+{"request": "Sort parcels.csv for me.", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.csv' order by <column>"}, "switches": []}
+{"request": "Sort parcels.csv by weight.", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.csv' order by weight"}, "switches": []}
+{"request": "total of a column in parcels.csv", "command": "duckdb", "values": {"COMMAND": "select sum(<column>) from 'parcels.csv'"}, "switches": []}
+{"request": "total weight in parcels.csv", "command": "duckdb", "values": {"COMMAND": "select sum(weight) from 'parcels.csv'"}, "switches": []}
+{"request": "count parcels.csv per group", "command": "duckdb", "values": {"COMMAND": "select <column>, count(*) from 'parcels.csv' group by <column>"}, "switches": []}
+{"request": "Which parcels in parcels.csv have a street with the word park in it?", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.csv' where street like '%park%'"}, "switches": []}
+{"request": "parcels.csv status = 'lost'", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.csv' where status = 'lost'"}, "switches": []}
+{"request": "The 7 heaviest parcels in parcels.csv, by weight, but only id and weight.", "command": "duckdb", "values": {"COMMAND": "select id, weight from 'parcels.csv' order by weight desc limit 7"}, "switches": []}
+{"request": "Who sent the most? Count the rows of parcels.csv per sender, most first.", "command": "duckdb", "values": {"COMMAND": "select sender, count(*) from 'parcels.csv' group by sender order by count(*) desc"}, "switches": []}
+{"request": "Which senders show up in parcels.csv? Every sender once, in order.", "command": "duckdb", "values": {"COMMAND": "select distinct sender from 'parcels.csv' order by sender"}, "switches": []}
+{"request": "median of weight in parcels.csv", "command": "duckdb", "values": {"COMMAND": "select median(weight) from 'parcels.csv'"}, "switches": []}
+{"request": "What's the sum and the average of weight in parcels.csv?", "command": "duckdb", "values": {"COMMAND": "select sum(weight), avg(weight) from 'parcels.csv'"}, "switches": []}
+{"request": "I want the rows of flights.parquet from the day 2024-07-04, the column is day.", "command": "duckdb", "values": {"COMMAND": "select * from 'flights.parquet' where day = '2024-07-04'"}, "switches": []}
+{"request": "flights.parquet after 2024-07-04, column day", "command": "duckdb", "values": {"COMMAND": "select * from 'flights.parquet' where day > '2024-07-04'"}, "switches": []}
+{"request": "On average, how late are the flights of each airline in flights.parquet? The columns are airline and delay.", "command": "duckdb", "values": {"COMMAND": "select airline, avg(delay) from 'flights.parquet' group by airline"}, "switches": []}
+{"request": "worst 5 by delay, flights.parquet", "command": "duckdb", "values": {"COMMAND": "select * from 'flights.parquet' order by delay desc limit 5"}, "switches": []}
+{"request": "Which airlines have an average delay above 30 in flights.parquet?", "command": "duckdb", "values": {"COMMAND": "select airline, avg(delay) from 'flights.parquet' group by airline having avg(delay) > 30"}, "switches": []}
+{"request": "Is flights.parquet empty? Count what's in it.", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'flights.parquet'"}, "switches": []}
+{"request": "Read the compressed file archive.csv.gz, 10 rows.", "command": "duckdb", "values": {"COMMAND": "select * from 'archive.csv.gz' limit 10"}, "switches": []}
+{"request": "count(*) of archive.csv.gz", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'archive.csv.gz'"}, "switches": []}
+{"request": "When was the earliest and when the latest reading in tides.csv? The column is read_at.", "command": "duckdb", "values": {"COMMAND": "select min(read_at), max(read_at) from 'tides.csv'"}, "switches": []}
+{"request": "The water in tides.csv: every row with level > 3.5, highest level first.", "command": "duckdb", "values": {"COMMAND": "select * from 'tides.csv' where level > 3.5 order by level desc"}, "switches": []}
+{"request": "tides.csv only harbour = 'Bergen' and level < 0", "command": "duckdb", "values": {"COMMAND": "select * from 'tides.csv' where harbour = 'Bergen' and level < 0"}, "switches": []}
+{"request": "Take only day and level from tides.csv and save them as levels.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select day, level from 'tides.csv') to 'levels.csv'"}, "switches": []}
+{"request": "Stack jan.csv on top of feb.csv, all rows of both.", "command": "duckdb", "values": {"COMMAND": "select * from 'jan.csv' union all select * from 'feb.csv'"}, "switches": []}
+{"request": "Which rows of jan.csv aren't in feb.csv? Except those.", "command": "duckdb", "values": {"COMMAND": "select * from 'jan.csv' except select * from 'feb.csv'"}, "switches": []}
+{"request": "How many of the users in users.json are active = true?", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'users.json' where active = true"}, "switches": []}
+{"request": "users.json, name and email, sorted by name", "command": "duckdb", "values": {"COMMAND": "select name, email from 'users.json' order by name"}, "switches": []}
+{"request": "users.json count per plan", "command": "duckdb", "values": {"COMMAND": "select plan, count(*) from 'users.json' group by plan"}, "switches": []}
+{"request": "Do we have users without an email in users.json? List the ones where email is null.", "command": "duckdb", "values": {"COMMAND": "select * from 'users.json' where email is null"}, "switches": []}
+{"request": "Who is the oldest in users.json? One row, the highest age.", "command": "duckdb", "values": {"COMMAND": "select * from 'users.json' order by age desc limit 1"}, "switches": []}
+{"request": "My manager wants to know the total revenue per product in ./reports/q3.parquet.", "command": "duckdb", "values": {"COMMAND": "select product, sum(revenue) from './reports/q3.parquet' group by product"}, "switches": []}
+{"request": "./reports/q3.parquet 25 rows", "command": "duckdb", "values": {"COMMAND": "select * from './reports/q3.parquet' limit 25"}, "switches": []}
+{"request": "From ./reports/q3.parquet I need the 4 products with the most revenue, summed up.", "command": "duckdb", "values": {"COMMAND": "select product, sum(revenue) from './reports/q3.parquet' group by product order by sum(revenue) desc limit 4"}, "switches": []}
+{"request": "How is /data/survey.tsv built up? Give me the types of its columns.", "command": "duckdb", "values": {"COMMAND": "describe select * from '/data/survey.tsv'"}, "switches": []}
+{"request": "/data/survey.tsv answer = 'yes'", "command": "duckdb", "values": {"COMMAND": "select * from '/data/survey.tsv' where answer = 'yes'"}, "switches": []}
+{"request": "Get basic statistics on /data/survey.tsv, summarize the lot.", "command": "duckdb", "values": {"COMMAND": "summarize select * from '/data/survey.tsv'"}, "switches": []}
+{"request": "count of each answer in /data/survey.tsv, column answer", "command": "duckdb", "values": {"COMMAND": "select answer, count(*) from '/data/survey.tsv' group by answer"}, "switches": []}
+{"request": "The cheapest 5 hotels in hotels.json by price.", "command": "duckdb", "values": {"COMMAND": "select * from 'hotels.json' order by price limit 5"}, "switches": []}
+{"request": "The dearest 5 hotels in hotels.json by price, so descending.", "command": "duckdb", "values": {"COMMAND": "select * from 'hotels.json' order by price desc limit 5"}, "switches": []}
+{"request": "hotels.json stars >= 4", "command": "duckdb", "values": {"COMMAND": "select * from 'hotels.json' where stars >= 4"}, "switches": []}
+{"request": "hotels.json average price by stars", "command": "duckdb", "values": {"COMMAND": "select stars, avg(price) from 'hotels.json' group by stars"}, "switches": []}
+{"request": "what's inside clicks.jsonl, 30 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'clicks.jsonl' limit 30"}, "switches": []}
+{"request": "clicks.jsonl fields + types", "command": "duckdb", "values": {"COMMAND": "describe select * from 'clicks.jsonl'"}, "switches": []}
+{"request": "clicks.jsonl clicks per page, just count the rows", "command": "duckdb", "values": {"COMMAND": "select page, count(*) from 'clicks.jsonl' group by page"}, "switches": []}
+{"request": "most visited: the 10 page values with the most rows in clicks.jsonl", "command": "duckdb", "values": {"COMMAND": "select page, count(*) from 'clicks.jsonl' group by page order by count(*) desc limit 10"}, "switches": []}
+{"request": "Which rows of stock.tsv have a quantity of 0?", "command": "duckdb", "values": {"COMMAND": "select * from 'stock.tsv' where quantity = 0"}, "switches": []}
+{"request": "Sum up quantity for every warehouse in stock.tsv.", "command": "duckdb", "values": {"COMMAND": "select warehouse, sum(quantity) from 'stock.tsv' group by warehouse"}, "switches": []}
+{"request": "Show stock.tsv from the largest quantity down to the smallest.", "command": "duckdb", "values": {"COMMAND": "select * from 'stock.tsv' order by quantity desc"}, "switches": []}
+{"request": "Only item and quantity of stock.tsv, 40 rows.", "command": "duckdb", "values": {"COMMAND": "select item, quantity from 'stock.tsv' limit 40"}, "switches": []}
+{"request": "Copy https://data.example.org/roads.parquet to a local file roads.csv.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'https://data.example.org/roads.parquet') to 'roads.csv'"}, "switches": []}
+{"request": "Write roads.csv to s3://maps/roads.parquet.", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'roads.csv') to 's3://maps/roads.parquet'"}, "switches": []}
+{"request": "Join staff.parquet and teams.json on team_id and give me 10 rows.", "command": "duckdb", "values": {"COMMAND": "select * from 'staff.parquet' join 'teams.json' using (team_id) limit 10"}, "switches": []}
+{"request": "The rows of staff.parquet hired before 2020-01-01, the column is hired.", "command": "duckdb", "values": {"COMMAND": "select * from 'staff.parquet' where hired < '2020-01-01'"}, "switches": []}
+{"request": "How much do we pay in total? Add up salary in staff.parquet.", "command": "duckdb", "values": {"COMMAND": "select sum(salary) from 'staff.parquet'"}, "switches": []}

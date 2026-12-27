@@ -1,0 +1,21 @@
+binaries: [pyspark, spark-sql, spark-shell]
+values: [--packages, --exclude-packages, --repositories, --driver-java-options, --driver-library-path, --driver-class-path]
+options:
+  CONF: {repeats: true}
+  HIVECONF: {type: key=value, repeats: true}
+  HIVEVAR: {repeats: true}
+  DEFINE: {repeats: true}
+commands:
+  pyspark:
+    purpose: Open the Python shell of Spark
+  spark-shell:
+    purpose: Open the Scala shell of Spark
+    usage: "[options] [-i <file>]"
+    options: {I: {type: path, help: Run this file first}}
+  spark-sql:
+    purpose: Run SQL with Spark or open its SQL shell
+    apart: [[QUOTED_QUERY_STRING, F]]
+    options:
+      QUOTED_QUERY_STRING: {help: SQL to run}
+      F: {help: File with the SQL to run}
+      I: {help: File to run before the shell opens}

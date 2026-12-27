@@ -40,3 +40,14 @@
 {"request": "stage all new, changed and deleted files of the repo", "command": "git add", "values": {}, "switches": ["all"]}
 {"request": "this cherry-pick is a mess, back to where i was before it", "command": "git cherry-pick", "values": {}, "switches": ["abort"]}
 {"request": "i squashed my commits, replace the branch report-fix on origin unless it has something i haven't seen", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "report-fix"}, "switches": ["force-with-lease"]}
+{"request": "Only tell me which untracked files Git would clean up.", "command": "git clean", "values": {}, "switches": ["dry-run"]}
+{"request": "Clean up the untracked files, and the ignored ones as well, with force.", "command": "git clean", "values": {}, "switches": ["force", "x"]}
+{"request": "Rename the branch lab to playground.", "command": "git branch", "values": {"BRANCH_NAME": ["lab", "playground"]}, "switches": ["move"]}
+{"request": "One of my remotes is lab. Its new name should be playground.", "command": "git remote rename", "values": {"OLD": "lab", "NEW": "playground"}, "switches": []}
+{"request": "Start a new branch from here: the invoices branch, and switch to it.", "command": "git switch", "values": {"CREATE": "invoices"}, "switches": []}
+{"request": "The invoices branch exists already, take me there.", "command": "git switch", "values": {"BRANCH": "invoices"}, "switches": []}
+{"request": "Download everything new from the remote upstream without merging it.", "command": "git fetch", "values": {"REPOSITORY": "upstream"}, "switches": []}
+{"request": "Cancel the rebase that's going on.", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "Which files differ between v1.0 and v1.1? Names only.", "command": "git diff", "values": {"COMMIT": ["v1.0", "v1.1"]}, "switches": ["name-only"]}
+{"request": "Commit my work as \"Tidy up\" and push it to origin.", "command": null, "values": {}, "switches": []}
+{"request": "Remove the folder tmp and everything in it from Git, on disk too.", "command": "git rm", "values": {"PATHSPEC": "tmp"}, "switches": ["r"]}

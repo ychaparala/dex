@@ -1,0 +1,60 @@
+{"request": "Analyze the Spark table sales.orders: analyze table sales.orders compute statistics, with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "analyze table sales.orders compute statistics"}, "switches": []}
+{"request": "Open PySpark on YARN with 3 executors.", "command": "pyspark", "values": {"MASTER": "yarn", "NUM_EXECUTORS": "3"}, "switches": []}
+{"request": "Count the rows of sales.orders with Spark SQL.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "select count(*) from sales.orders"}, "switches": []}
+{"request": "The nightly script nightly.sql with Spark SQL in the queue etl, on yarn.", "command": "spark-sql", "values": {"F": "nightly.sql", "MASTER": "yarn", "QUEUE": "etl"}, "switches": []}
+{"request": "Start the Spark history server.", "command": null, "values": {}, "switches": []}
+{"request": "pyspark with 2 cores per executor", "command": "pyspark", "values": {"EXECUTOR_CORES": "2"}, "switches": []}
+{"request": "spark-sql drop table sales.tmp_orders", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "drop table sales.tmp_orders"}, "switches": []}
+{"request": "Create the database lab with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "create database lab"}, "switches": []}
+{"request": "Run nb.sql with spark-sql and replace the variable env by dev: env=dev as define.", "command": "spark-sql", "values": {"DEFINE": "env=dev", "F": "nb.sql"}, "switches": []}
+{"request": "spark-sql optimize sales.orders", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "optimize sales.orders"}, "switches": []}
+{"request": "stop all running spark sessions", "command": null, "values": {}, "switches": []}
+{"request": "Connect PySpark to the Spark Connect server sc://spark1:15002.", "command": "pyspark", "values": {"REMOTE": "sc://spark1:15002"}, "switches": []}
+{"request": "pyspark, 10 executors with 4g each on yarn", "command": "pyspark", "values": {"MASTER": "yarn", "EXECUTOR_MEMORY": "4g", "NUM_EXECUTORS": "10"}, "switches": []}
+{"request": "spark-sql refresh table sales.orders", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "refresh table sales.orders"}, "switches": []}
+{"request": "Which version of PySpark is this?", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "Open spark-shell on YARN.", "command": "spark-shell", "values": {"MASTER": "yarn"}, "switches": []}
+{"request": "start the scala shell of spark", "command": "spark-shell", "values": {}, "switches": []}
+{"request": "pyspark with the package org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.6.0", "command": "pyspark", "values": {"PACKAGES": "org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.6.0"}, "switches": []}
+{"request": "pyspark: open jupyter with it", "command": null, "values": {}, "switches": []}
+{"request": "Give PySpark the helper module utils.zip.", "command": "pyspark", "values": {"PY_FILES": "utils.zip"}, "switches": []}
+{"request": "Open the Spark Scala shell with 5 executors of 8g on yarn.", "command": "spark-shell", "values": {"MASTER": "yarn", "EXECUTOR_MEMORY": "8g", "NUM_EXECUTORS": "5"}, "switches": []}
+{"request": "Show the databases with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show databases"}, "switches": []}
+{"request": "pyspark with 8g driver memory", "command": "pyspark", "values": {"DRIVER_MEMORY": "8g"}, "switches": []}
+{"request": "Run spark-shell against spark://spark1:7077 with 12 cores in total.", "command": "spark-shell", "values": {"MASTER": "spark://spark1:7077", "TOTAL_EXECUTOR_CORES": "12"}, "switches": []}
+{"request": "spark-shell with 6g driver memory and local[2]", "command": "spark-shell", "values": {"MASTER": "local[2]", "DRIVER_MEMORY": "6g"}, "switches": []}
+{"request": "Run load.sql with spark-sql and the hive variable day=2026-05-01.", "command": "spark-sql", "values": {"F": "load.sql", "HIVEVAR": "day=2026-05-01"}, "switches": []}
+{"request": "spark-sql run report.sql", "command": "spark-sql", "values": {"F": "report.sql"}, "switches": []}
+{"request": "Start PySpark locally with 4 cores: local[4].", "command": "pyspark", "values": {"MASTER": "local[4]"}, "switches": []}
+{"request": "A Scala shell of Spark with the jar etl.jar, please.", "command": "spark-shell", "values": {"JARS": "etl.jar"}, "switches": []}
+{"request": "Open spark-sql with the script init.sql run first.", "command": "spark-sql", "values": {"I": "init.sql"}, "switches": []}
+{"request": "Describe the table sales.orders with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "describe table sales.orders"}, "switches": []}
+{"request": "Show the partitions of sales.orders in Spark SQL.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show partitions sales.orders"}, "switches": []}
+{"request": "Truncate the Spark table stage.orders with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "truncate table stage.orders"}, "switches": []}
+{"request": "Write a PySpark job that joins two tables.", "command": null, "values": {}, "switches": []}
+{"request": "Start the PySpark shell with the jar libs/postgresql.jar.", "command": "pyspark", "values": {"JARS": "libs/postgresql.jar"}, "switches": []}
+{"request": "spark-shell with spark.sql.adaptive.enabled=false", "command": "spark-shell", "values": {"CONF": "spark.sql.adaptive.enabled=false"}, "switches": []}
+{"request": "start pyspark", "command": "pyspark", "values": {}, "switches": []}
+{"request": "The sales catalog in spark-sql: show databases in sales.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show databases in sales"}, "switches": []}
+{"request": "spark-shell, 3 cores on this machine: local[3]", "command": "spark-shell", "values": {"MASTER": "local[3]"}, "switches": []}
+{"request": "Open PySpark with two jars, a.jar,b.jar.", "command": "pyspark", "values": {"JARS": "a.jar,b.jar"}, "switches": []}
+{"request": "Repair the partitions of the table logs with Spark SQL: msck repair table logs.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "msck repair table logs"}, "switches": []}
+{"request": "spark-sql explain select * from sales.orders", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "explain select * from sales.orders"}, "switches": []}
+{"request": "spark-sql result of report.sql into out.csv", "command": null, "values": {}, "switches": []}
+{"request": "pyspark in the queue adhoc on yarn", "command": "pyspark", "values": {"MASTER": "yarn", "QUEUE": "adhoc"}, "switches": []}
+{"request": "spark-sql show create table sales.orders", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show create table sales.orders"}, "switches": []}
+{"request": "spark-sql: how many rows has lake.raw.events", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "select count(*) from lake.raw.events"}, "switches": []}
+{"request": "Start spark-shell with the package io.delta:delta-spark_2.12:3.2.0.", "command": "spark-shell", "values": {"PACKAGES": "io.delta:delta-spark_2.12:3.2.0"}, "switches": []}
+{"request": "Run a query with spark-sql.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "<query>"}, "switches": []}
+{"request": "spark-sql silent: select max(ts) from events", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "select max(ts) from events"}, "switches": ["silent"]}
+{"request": "spark-sql delete from sales.orders where id = 7", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "delete from sales.orders where id = 7"}, "switches": []}
+{"request": "spark-sql with delta: package io.delta:delta-spark_2.12:3.2.0", "command": "spark-sql", "values": {"PACKAGES": "io.delta:delta-spark_2.12:3.2.0"}, "switches": []}
+{"request": "spark-shell, first run the file init.scala", "command": "spark-shell", "values": {"I": "init.scala"}, "switches": []}
+{"request": "spark-sql in the database sales: select * from orders limit 10", "command": "spark-sql", "values": {"DATABASE": "sales", "QUOTED_QUERY_STRING": "select * from orders limit 10"}, "switches": []}
+{"request": "Open PySpark on the cluster spark://spark1:7077.", "command": "pyspark", "values": {"MASTER": "spark://spark1:7077"}, "switches": []}
+{"request": "spark-sql on local[8] with 16g driver memory, file big.sql", "command": "spark-sql", "values": {"F": "big.sql", "MASTER": "local[8]", "DRIVER_MEMORY": "16g"}, "switches": []}
+{"request": "Open a Python shell for Spark.", "command": "pyspark", "values": {}, "switches": []}
+{"request": "pyspark on yarn", "command": "pyspark", "values": {"MASTER": "yarn"}, "switches": []}
+{"request": "Start PySpark with the settings in dev.conf.", "command": "pyspark", "values": {"PROPERTIES_FILE": "dev.conf"}, "switches": []}
+{"request": "spark-sql print each statement, verbose, while running etl.sql", "command": "spark-sql", "values": {"F": "etl.sql"}, "switches": ["verbose"]}
+{"request": "spark-sql: show tables in sales", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show tables in sales"}, "switches": []}

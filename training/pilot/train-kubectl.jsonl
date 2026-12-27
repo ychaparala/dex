@@ -45,3 +45,101 @@
 {"request": "which kubernetes resource types don't belong to a namespace?", "command": "kubectl api-resources", "values": {}, "switches": ["no-namespaced"]}
 {"request": "kubectl, pods everywhere, not only in default", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["all-namespaces"]}
 {"request": "kubectl what did the pod queue-1 say before its last crash", "command": "kubectl logs", "values": {"POD": "queue-1"}, "switches": ["previous"]}
+{"request": "Which pods are running in the namespace orders?", "command": "kubectl get", "values": {"TYPE": "pods", "NAMESPACE": "orders"}, "switches": []}
+{"request": "Please show me the services in this cluster, from all namespaces.", "command": "kubectl get", "values": {"TYPE": "services"}, "switches": ["all-namespaces"]}
+{"request": "Get the YAML of the api deployment.", "command": "kubectl get", "values": {"TYPE": "deployment", "NAME": "api", "OUTPUT": "yaml"}, "switches": []}
+{"request": "Create whatever is defined in k8s/app.yaml, or update it if it exists.", "command": "kubectl apply", "values": {"FILENAME": "k8s/app.yaml"}, "switches": []}
+{"request": "Forward my local port 5433 to port 5432 of the pod pg-0.", "command": "kubectl port-forward", "values": {"TYPE_NAME": "pg-0", "LOCAL_PORT_REMOTE_PORT": "5433:5432"}, "switches": []}
+{"request": "Open a shell, sh, in the web-7 pod.", "command": "kubectl exec", "values": {"POD": "web-7", "COMMAND": "sh"}, "switches": ["stdin", "tty"]}
+{"request": "Run ls /data in the pod web-7.", "command": "kubectl exec", "values": {"POD": "web-7", "COMMAND": ["ls", "/data"]}, "switches": []}
+{"request": "Scale the deployment checkout to 5 replicas.", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "checkout", "REPLICAS": "5"}, "switches": []}
+{"request": "Restart the pods of the checkout deployment one after another.", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment/checkout"}, "switches": []}
+{"request": "Make a namespace called sandbox in the cluster.", "command": "kubectl create namespace", "values": {"NAME": "sandbox"}, "switches": []}
+{"request": "Which nodes does the cluster have, with their IP addresses, wide?", "command": "kubectl get", "values": {"TYPE": "nodes", "OUTPUT": "wide"}, "switches": []}
+{"request": "How much memory and CPU do the pods in media use, namespace media?", "command": "kubectl top pod", "values": {"NAMESPACE": "media"}, "switches": []}
+{"request": "Wait until the pod loader is ready, condition=Ready.", "command": "kubectl wait", "values": {"RESOURCE_GROUP_RESOURCE_NAME": "pod/loader", "FOR": "condition=Ready"}, "switches": []}
+{"request": "What fields can a CronJob have in its spec? Explain cronjob.spec.", "command": "kubectl explain", "values": {"TYPE": "cronjob.spec"}, "switches": []}
+{"request": "Copy /var/log/app.log out of the pod web-7 to ./app.log.", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "web-7:/var/log/app.log", "FILE_SPEC_DEST": "./app.log"}, "switches": []}
+{"request": "Set the image of the container nginx in the deployment front to nginx:1.27.", "command": "kubectl set image", "values": {"TYPE": "deployment", "NAME": "front", "CONTAINER_NAME_CONTAINER_IMAGE": "nginx=nginx:1.27"}, "switches": []}
+{"request": "Create a config map named limits with the entry MAX=20.", "command": "kubectl create configmap", "values": {"NAME": "limits", "FROM_LITERAL": "MAX=20"}, "switches": []}
+{"request": "Give the deployment front between 2 and 8 pods depending on load, 70% CPU.", "command": "kubectl autoscale", "values": {"TYPE": "deployment", "NAME": "front", "CPU": "70%", "MAX": "8", "MIN": "2"}, "switches": []}
+{"request": "Make a service on port 80 that sends traffic to port 8080 of the deployment front.", "command": "kubectl expose", "values": {"TYPE": "deployment", "NAME": "front", "PORT": "80", "TARGET_PORT": "8080"}, "switches": []}
+{"request": "Set LOG_LEVEL=debug as an environment variable on the deployment front.", "command": "kubectl set env", "values": {"RESOURCE_NAME": "deployment/front", "KEY_VAL": "LOG_LEVEL=debug"}, "switches": []}
+{"request": "Show the events and details of the crashy pod.", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "crashy"}, "switches": []}
+{"request": "Read what the crashy pod prints.", "command": "kubectl logs", "values": {"POD": "crashy"}, "switches": []}
+{"request": "Is the crashy pod up? List it.", "command": "kubectl get", "values": {"TYPE": "pod", "NAME": "crashy"}, "switches": []}
+{"request": "Go into the crashy pod with bash.", "command": "kubectl exec", "values": {"POD": "crashy", "COMMAND": "bash"}, "switches": ["stdin", "tty"]}
+{"request": "Read what happened in the cluster lately, all namespaces.", "command": "kubectl events", "values": {}, "switches": ["all-namespaces"]}
+{"request": "Check whether I'm allowed to create deployments in the cluster.", "command": "kubectl auth can-i", "values": {"VERB": "create", "TYPE": "deployments"}, "switches": []}
+{"request": "Check who the cluster thinks I am.", "command": "kubectl auth whoami", "values": {}, "switches": []}
+{"request": "Read out which kinds of resources this cluster has.", "command": "kubectl api-resources", "values": {}, "switches": []}
+{"request": "Switch to the frankfurt context.", "command": "kubectl config use-context", "values": {"CONTEXT_NAME": "frankfurt"}, "switches": []}
+{"request": "Change the default namespace of the frankfurt context to billing, I don't want to switch.", "command": "kubectl config set-context", "values": {"NAME": "frankfurt", "NAMESPACE": "billing"}, "switches": []}
+{"request": "Tell me which cluster context my kubectl commands go to at the moment.", "command": "kubectl config current-context", "values": {}, "switches": []}
+{"request": "Show me all the contexts in my kubeconfig.", "command": "kubectl config get-contexts", "values": {}, "switches": []}
+{"request": "Remove the frankfurt context from my kubeconfig.", "command": "kubectl config delete-context", "values": {"NAME": "frankfurt"}, "switches": []}
+{"request": "From now on kubectl should use the namespace billing in the current context.", "command": "kubectl config set-context", "values": {"NAMESPACE": "billing"}, "switches": ["current"]}
+{"request": "Print the kubeconfig, but only the part for the current context.", "command": "kubectl config view", "values": {}, "switches": ["minify"]}
+{"request": "Pause the rollout of the mailer deployment.", "command": "kubectl rollout pause", "values": {"RESOURCE": "deployment/mailer"}, "switches": []}
+{"request": "Continue the paused rollout, it's the deployment mailer.", "command": "kubectl rollout resume", "values": {"RESOURCE": "deployment/mailer"}, "switches": []}
+{"request": "Has the mailer deployment finished rolling out?", "command": "kubectl rollout status", "values": {"TYPE": "deployment", "NAME": "mailer"}, "switches": []}
+{"request": "Which revisions of the mailer deployment are there?", "command": "kubectl rollout history", "values": {"TYPE": "deployment", "NAME": "mailer"}, "switches": []}
+{"request": "Bring back the previous version of the mailer deployment.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "mailer"}, "switches": []}
+{"request": "Don't let new pods land on the node-4 node, the ones there may stay.", "command": "kubectl cordon", "values": {"NODE": "node-4"}, "switches": []}
+{"request": "Move all pods off the node node-4 for maintenance, daemon sets can be ignored.", "command": "kubectl drain", "values": {"NODE": "node-4"}, "switches": ["ignore-daemonsets"]}
+{"request": "Pods may be scheduled on node-4 again.", "command": "kubectl uncordon", "values": {"NODE": "node-4"}, "switches": []}
+{"request": "Delete the pod stuck-1.", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "stuck-1"}, "switches": []}
+{"request": "Kill the pod stuck-1 at once with force, grace period 0.", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "stuck-1", "GRACE_PERIOD": "0"}, "switches": ["force"]}
+{"request": "Delete the pod stuck-1, and return right away instead of waiting.", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "stuck-1"}, "switches": ["no-wait"]}
+{"request": "Delete the pod stuck-1, if it exists at all.", "command": "kubectl delete", "values": {"TYPE": "pod", "NAME": "stuck-1"}, "switches": ["ignore-not-found"]}
+{"request": "Logs of the pod shop-2, all of its containers.", "command": "kubectl logs", "values": {"POD": "shop-2"}, "switches": ["all-containers"]}
+{"request": "Logs of the pod shop-2, only the container proxy.", "command": "kubectl logs", "values": {"POD": "shop-2", "CONTAINER": "proxy"}, "switches": []}
+{"request": "Logs of the pod shop-2 from before it crashed.", "command": "kubectl logs", "values": {"POD": "shop-2"}, "switches": ["previous"]}
+{"request": "Logs of the pod shop-2, and keep them coming.", "command": "kubectl logs", "values": {"POD": "shop-2"}, "switches": ["follow"]}
+{"request": "Show how the live objects differ from ingress.yaml, change nothing in the cluster.", "command": "kubectl diff", "values": {"FILENAME": "ingress.yaml"}, "switches": []}
+{"request": "Apply ingress.yaml.", "command": "kubectl apply", "values": {"FILENAME": "ingress.yaml"}, "switches": []}
+{"request": "Let the server check ingress.yaml as if I applied it, dry run on the server.", "command": "kubectl apply", "values": {"DRY_RUN": "server", "FILENAME": "ingress.yaml"}, "switches": []}
+{"request": "Which jobs with the label run=old would be deleted? Dry run on the client only.", "command": "kubectl delete", "values": {"TYPE": "jobs", "DRY_RUN": "client", "SELECTOR": "run=old"}, "switches": []}
+{"request": "Which jobs have the label run=old?", "command": "kubectl get", "values": {"TYPE": "jobs", "SELECTOR": "run=old"}, "switches": []}
+{"request": "Delete the jobs that have the label run=old.", "command": "kubectl delete", "values": {"TYPE": "jobs", "SELECTOR": "run=old"}, "switches": []}
+{"request": "Only write the YAML for a deployment tea with the image tea:2, client dry run, don't create it.", "command": "kubectl create deployment", "values": {"NAME": "tea", "DRY_RUN": "client", "IMAGE": "tea:2", "OUTPUT": "yaml"}, "switches": []}
+{"request": "Create a deployment tea with the image tea:2.", "command": "kubectl create deployment", "values": {"NAME": "tea", "IMAGE": "tea:2"}, "switches": []}
+{"request": "Copy ./seed.sql into the pod db-0 at /tmp/seed.sql.", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "./seed.sql", "FILE_SPEC_DEST": "db-0:/tmp/seed.sql"}, "switches": []}
+{"request": "Get /tmp/result.csv from the pod db-0 and save it here as ./result.csv.", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "db-0:/tmp/result.csv", "FILE_SPEC_DEST": "./result.csv"}, "switches": []}
+{"request": "Call the context minikube local from now on.", "command": "kubectl config rename-context", "values": {"CONTEXT_NAME": "minikube", "NEW_NAME": "local"}, "switches": []}
+{"request": "The context called local should be named minikube again.", "command": "kubectl config rename-context", "values": {"CONTEXT_NAME": "local", "NEW_NAME": "minikube"}, "switches": []}
+{"request": "Put the label tier=back on the pod cart-1.", "command": "kubectl label", "values": {"TYPE": "pod", "NAME": "cart-1", "KEY_VAL": "tier=back"}, "switches": []}
+{"request": "Take the label tier off the pod cart-1 again, tier-.", "command": "kubectl label", "values": {"TYPE": "pod", "NAME": "cart-1", "KEY_VAL": "tier-"}, "switches": []}
+{"request": "Attach the note owner=lea to the pod cart-1 as an annotation.", "command": "kubectl annotate", "values": {"TYPE": "pod", "NAME": "cart-1", "KEY_VAL": "owner=lea"}, "switches": []}
+{"request": "Which pods are on the node worker-3, in any namespace? Filter by spec.nodeName=worker-3.", "command": "kubectl get", "values": {"TYPE": "pods", "FIELD_SELECTOR": "spec.nodeName=worker-3"}, "switches": ["all-namespaces"]}
+{"request": "List the pods with their labels.", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["show-labels"]}
+{"request": "List the pods and keep watching for changes.", "command": "kubectl get", "values": {"TYPE": "pods"}, "switches": ["watch"]}
+{"request": "List the pods, sorted by .metadata.creationTimestamp.", "command": "kubectl get", "values": {"TYPE": "pods", "SORT_BY": ".metadata.creationTimestamp"}, "switches": []}
+{"request": "Create a secret db-login from the file login.txt.", "command": "kubectl create secret generic", "values": {"NAME": "db-login", "FROM_FILE": "login.txt"}, "switches": []}
+{"request": "Show the secret db-login as YAML.", "command": "kubectl get", "values": {"TYPE": "secret", "NAME": "db-login", "OUTPUT": "yaml"}, "switches": []}
+{"request": "Edit the secret db-login by hand.", "command": "kubectl edit", "values": {"RESOURCE_NAME": "secret/db-login"}, "switches": []}
+{"request": "Start cronjob/report once now, as the job report-now.", "command": "kubectl create job", "values": {"NAME": "report-now", "FROM": "cronjob/report"}, "switches": []}
+{"request": "Create a cron job report with the image report:3 on the schedule \"0 5 * * *\".", "command": "kubectl create cronjob", "values": {"NAME": "report", "IMAGE": "report:3", "SCHEDULE": "0 5 * * *"}, "switches": []}
+{"request": "Scale the deployment queue to 0 and then delete its volume claims.", "command": null, "values": {}, "switches": []}
+{"request": "Scale the deployment queue to 0.", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "queue", "REPLICAS": "0"}, "switches": []}
+{"request": "Restart the deployment queue and show me its logs when it's back.", "command": null, "values": {}, "switches": []}
+{"request": "Restart all deployments in the namespace queue.", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment", "NAMESPACE": "queue"}, "switches": []}
+{"request": "Create the namespace lab and switch to it.", "command": null, "values": {}, "switches": []}
+{"request": "Create the namespace lab.", "command": "kubectl create namespace", "values": {"NAME": "lab"}, "switches": []}
+{"request": "Rename the pod cart-1 to cart-2.", "command": null, "values": {}, "switches": []}
+{"request": "Do the usual with my cluster.", "command": null, "values": {}, "switches": []}
+{"request": "Make the pods cheaper.", "command": null, "values": {}, "switches": []}
+{"request": "Describe the delete pod, it's really called that.", "command": "kubectl describe", "values": {"TYPE": "pod", "NAME_PREFIX": "delete"}, "switches": []}
+{"request": "Show the logs of the logs deployment.", "command": "kubectl logs", "values": {"POD": "deployment/logs"}, "switches": []}
+{"request": "Scale the get deployment down to 1.", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "get", "REPLICAS": "1"}, "switches": []}
+{"request": "Undo the last rollout of the all deployment, named all, in the namespace prod.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "all", "NAMESPACE": "prod"}, "switches": []}
+{"request": "Read the settings stored in the feature-flags configmap, as YAML, kubectl.", "command": "kubectl get", "values": {"TYPE": "configmap", "NAME": "feature-flags", "OUTPUT": "yaml"}, "switches": []}
+{"request": "Change the feature-flags configmap in my editor, kubectl.", "command": "kubectl edit", "values": {"RESOURCE_NAME": "configmap/feature-flags"}, "switches": []}
+{"request": "Build the feature-flags config map from flags.env, a plain file, kubectl.", "command": "kubectl create configmap", "values": {"NAME": "feature-flags", "FROM_FILE": "flags.env"}, "switches": []}
+{"request": "Throw the feature-flags configmap away, kubectl.", "command": "kubectl delete", "values": {"TYPE": "configmap", "NAME": "feature-flags"}, "switches": []}
+{"request": "How many replicas of the search deployment are up? Get it, kubectl.", "command": "kubectl get", "values": {"TYPE": "deployment", "NAME": "search"}, "switches": []}
+{"request": "Explain what's going on with the search deployment, describe it, kubectl.", "command": "kubectl describe", "values": {"TYPE": "deployment", "NAME_PREFIX": "search"}, "switches": []}
+{"request": "How much CPU does the search-0 pod use? kubectl.", "command": "kubectl top pod", "values": {"NAME": "search-0"}, "switches": []}
+{"request": "Update the search deployment to search:9, that's for its container app, kubectl.", "command": "kubectl set image", "values": {"TYPE": "deployment", "NAME": "search", "CONTAINER_NAME_CONTAINER_IMAGE": "app=search:9"}, "switches": []}
+{"request": "Bring the search deployment back to revision 2, kubectl.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "search", "TO_REVISION": "2"}, "switches": []}
+{"request": "Show me only revision 2 of the search deployment's history, kubectl.", "command": "kubectl rollout history", "values": {"TYPE": "deployment", "NAME": "search", "REVISION": "2"}, "switches": []}
