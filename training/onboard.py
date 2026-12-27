@@ -365,9 +365,9 @@ def read_usage(form: str, flags: Mapping[str, Any]) -> dict[str, Any]:
             out["flags_first"] |= bool(settled and not found)
             parts = usage_words(inner)
             if inner == "--" and words[at:]:  # another program's words
-                facts: dict[str, Any] = {"type": None, "needed": words[at][0] != "[" or None}
-                facts |= {"repeats": True, "together": True, "raw": True, "write": "-- {}"}
-                found[named(words[at].strip("[].…"))] = facts
+                facts = {"repeats": True, "together": True, "raw": True, "write": "-- {}"}
+                must = not (bracketed or words[at][0] == "[") or None
+                found[named(words[at].strip("[].…"))] = {"type": None, "needed": must, **facts}
                 return
             if "|" in parts and not re.match(r"[a-z]+ \w", inner):  # not [chart URL | repo/name]
                 walk(parts, optional)

@@ -285,7 +285,7 @@ TYPES = {
     "path": "path|file(?:name|path)?|dir(?:ectory|path)?",
 }
 SCALAR = r"(?:string|u?int\d*|float\d+|duration|bool)"
-LIST = re.compile(rf"({SCALAR})(?:s|Array|Slice)|stringTo\w+|\w+Slice")  # pflag's lists
+LIST = re.compile(rf"({SCALAR})(?:s|Array|Slice)|stringTo\w+|\w+Slice|list|map")  # pflag's lists, and docker's
 # What a value of a type looks like. text and path take anything.
 VALID = {
     "int": r"-?\d+",

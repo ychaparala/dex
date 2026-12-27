@@ -243,6 +243,7 @@ def test_a_value_that_ends_in_a_colon_is_not_lost() -> None:
         ("NAME KEY_1=VAL_1 ... KEY_N=VAL_N", {"NAME": (True, None), "KEY_VAL": (True, True)}),
         ("(TYPE[.VERSION][.GROUP]/NAME)", {"TYPE_NAME": (True, None)}),
         ("POD -- COMMAND [args...]", {"POD": (True, None), "COMMAND": (True, True)}),
+        ("POD [ -- COMMAND [args...] ]", {"POD": (True, None), "COMMAND": (None, True)}),
         # argparse lists its flags, so its brackets do mean optional
         ("[-h] [--to TO] file [file ...]", {"FILE": (True, True)}),
         ("[-h] section option [extra]",
