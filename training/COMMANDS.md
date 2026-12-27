@@ -1,82 +1,150 @@
-# Drafting a command table
+# Command tables
 
-`commands/<tool>.yaml` lists what a CLI can do as short entries: one real command each, and the values that can change
-in it. dex will look a command up by its action and object, then change a few things in it, so the table is written once
-per CLI and no combination is written out. A person or an agent drafts it by judgement; `onboard.py check` finds the
-mistakes. No code here calls an AI service.
+A command table lists everything a CLI can do: each command, what it is for, and each argument and flag that a request
+can set. `onboard.py` generates it from the CLI's own parser and help. Nobody writes or reviews the options one by one,
+and no code here calls an AI service.
 
-```yaml
-- action: read                                # a word from vocabulary.yaml
-  object: topic                               # a word from vocabulary.yaml
-  purpose: Print a topic's records.            # when someone wants this: one line, without flags
-  base: rpk topic consume "$TOPIC"            # runs as it is
-  values: {TOPIC: <topic>, N: "10", GROUP: <group>, PARTITION_IDS: <partition-ids>}   # every $VAR
-  parts:                                      # optional; they go after the base, in this order
-    N: {add: -n "$N"}                         # takes a value: called after it, and added when a request gives it
-    GROUP: {add: -g "$GROUP"}
-    PARTITION_IDS: {add: -p "$PARTITION_IDS"}
-    key-value: {add: -f '%k\t%v\n'}           # takes none: has a short name
-  apart:                                      # any two parts can be used together, except two of one group here
-  - [GROUP, PARTITION_IDS]
+```sh
+python onboard.py read rpk       # the CLI's help and parser, as data -> $NL2SH_CACHE/help/rpk.json
+python onboard.py generate rpk   # the table -> $NL2SH_CACHE/tables/rpk.json, and what a person should look at
+python onboard.py check rpk      # the table against what the CLI says of itself, and dex.safety
+python onboard.py list rpk       # the table for a reader: no flags, no command lines
 ```
 
-What a request gives replaces the value in `values`. A value in the base that no request gives stays as it is there. For
-a part, the value in `values` is only an example for the check.
+## One record for every argument
 
-Mark a base or a part that deletes, overwrites or resets something with `destructive: true`. A destructive base covers
-all its parts. Every `delete` and `reset` needs the mark.
+Every positional argument, flag with a value and switch is the same record (`rpk topic consume`, two of them):
 
-## Steps
+```json
+"TOPIC": {"kind": "positional", "write": "{}", "order": 1, "type": "text", "assumed": true, "needed": true, "repeats": true},
+"NUM": {"kind": "value", "write": "--num {}", "type": "int", "needed": null, "repeats": false,
+        "help": "Quit after consuming this number of records (0 is unbounded)"}
+```
 
-1. Run `python onboard.py read <tool>`. It writes the CLI's commands, flags, value types and one-line help to
-   `$NL2SH_CACHE/help/<tool>.json`, and prints every page that failed and every line it saw but could not read. Look at those before you go on. The
-   file is not committed: the help text belongs to the vendor.
-   If plain `--help` shows only some flags, start the table with `help:` and the words after `--help` that show them all
-   (curl: `help: all`).
-2. Read that file and the templates in `tools/<tool>.yaml`. The templates show what people ask for.
-3. Write one entry for each thing a user would ask for. Templates that differ only by a flag are one entry with parts.
-4. Pick the action and object from `vocabulary.yaml`. Look at how the other tables name the same thing, and add a word
-   only when none fits. Two entries can't share an action and object: when they would, they are one entry with parts,
-   or they act on different things. Reuse the names of other tables too (`TARGET`, `json`).
-5. Keep to common flags and one spelling of each. Name the variables as the templates do. Use a `<placeholder>` unless
-   the value is a conventional one (TOOL_SPEC.md, "vars"). A secret comes from the environment (`$API_TOKEN`) and has
-   no entry under `values`.
-   Give each value a name that says what it does, since a reader may see only the names: `MODEL_AND_DOWNSTREAM`.
-6. A default nobody asked for belongs in the base only when the command needs one, as a value the user can edit
-   (`NUM: "3"`). Leave the flag out when the CLI does well without it. Add no default that is unsafe or that changes
-   what was asked: a limit on `rpk topic consume` would stop a command that keeps reading.
-7. Put parts that don't make sense at once in one `apart` group: `--select a` and `--select b`. The check rejects a pair
-   when a flag's own help line says it is incompatible or mutually exclusive with the other, and a flag given twice
-   unless its help says it repeats. It finds no other conflict.
-8. Write each `purpose` in plain words, true to the CLI's help. Where two entries are close, say in both what sets them
-   apart. Run `python onboard.py list <tool>` and see whether you can pick the right entry from that alone: it
-   prints the entries without their commands and flags.
-9. Mark what is destructive by what the command does, not by what the check says. When dex.safety flags a command that
-   you think is harmless, mark it anyway and say so in the pull request.
-10. If the CLI runs a command its help doesn't list (`dbt ls`), name it under `hidden` and run `read` again: it is added
-    when its own `--help` answers. It must sit directly under a command that has subcommands.
-11. Put every command you leave out under `left_out`, by its longest shared prefix, with the reason in a few words.
-12. Run `python onboard.py check <tool>` until it says ok, then read what it prints. It lists the templates the table
-    can't rebuild and the commands you marked destructive that dex.safety misses. Both need a reason in the pull
-    request.
+| Field | Meaning |
+|---|---|
+| `kind` | `positional`, `value` (a flag with a value) or `switch` (a flag without one) |
+| `write` | how it is written; `{}` is where the value goes |
+| `type` | always one of `text`, `int`, `float`, `bool` (a switch), `choice`, `duration`, `datetime`, `path`, `url`, `key=value` |
+| `assumed` | `true` when no source gives the type; it is `text` then and takes any value |
+| `choices` | the values it takes, when they are listed |
+| `needed`, `repeats` | `true`, `false`, or `null` when no source says |
+| `order` | the place of a positional |
+| `help`, `default` | the CLI's own words |
+| `destructive`, `early` | see below |
+
+`null` means unknown. The table never turns a guess into a fact, and `generate`, `check` and `list` count what is
+unknown or assumed. The name of an argument is not evidence of its type. **Brackets are not evidence that an argument is optional**: rpk and helm put them around arguments they need.
+They count only in argparse's usage line, which lists every flag.
+
+- The key of an entry is the CLI's own command path. `options` holds the flags that every command takes; a command that
+  gives one of them another meaning has its own record. `early` ones go before the command word
+  (`docker --context x ps`).
+- A value's name is in capitals and says what it is: a flag's long name (`NUM`, not `INT`), or the word in the usage
+  line. `TOPICS` becomes `TOPIC` if another command calls it that. A name the shell uses, or that is taken, gets
+  `_VALUE`. A switch is in lower case. A flag that works with and without a value gives one of each.
+- `apart` lists what doesn't go together: `x` and `no-x`, and what the usage line or a flag's help says.
+- A command with subcommands has an entry only when it has a flag of its own.
+
+## Where the facts come from
+
+1. **The CLI's own parser**, asked without running a command. A Click or argparse CLI that `PARSERS` in `nl2sh.py` can
+   load gives commands, types, choices, needed and repeats; a type without a name is learned from what its conversion
+   returns. A Cobra CLI gives commands, flags, their types and which are needed, through its hidden completion command.
+   It says nothing about positionals.
+2. **The help**, for everything else: the usage line, the flag's value syntax, then explicit words such as
+   "(repeatable)" or "[required]".
+3. **The corrections**, which win.
+
+Where the parser and the help disagree, the parser counts, and `check` prints what the help reader got wrong.
+
+`generate` and `check` fail when a page shows signs of subcommands that weren't read, or when a help page failed.
+
+## From a request to a line
+
+`build_line(table, command, values, switches)` returns the final line. Whatever reads the request only has to name the
+command, the values and the switches. "show 10 records from orders and payments as group etl" is:
+
+```python
+build_line(
+    table, "rpk topic consume", {"TOPIC": ["orders", "payments"], "NUM": "10", "GROUP": "etl"}
+).text
+```
+
+```sh
+TOPIC=orders TOPIC_2=payments GROUP=etl NUM=10 && rpk topic consume "$TOPIC" "$TOPIC_2" --group "$GROUP" --num "$NUM"
+```
+
+It sets the order, the quoting (dex's own `render.py`) and one variable for each repeated value. A needed value that is
+missing, or a positional before one that is given, becomes a `<placeholder>`. A name the command doesn't have, a value
+outside the choices or of the wrong type, two values where one is known to fit, and parts kept `apart` raise a
+`ValueError` that says so. When `needed` is unknown and no value is given, the line leaves it out without a word, so
+settle those that matter in the corrections. `check` builds its lines with the same function.
+
+## Corrections
+
+`commands/<tool>.yaml` holds what the CLI can't say, and only that. A tool that needs none has no file. Every field is
+optional:
+
+```yaml
+help: all                    # words after --help that show all flags (curl)
+left_out:
+  rpk oxla: not released yet # a command or a group, and why
+options:                     # a record, on every command that has it
+  empty: {destructive: true}
+commands:
+  rpk topic consume:
+    purpose: ...             # when two commands sound alike
+    destructive: false
+    apart: [[GROUP, OFFSET]]
+    options:                 # of this command: help, destructive, needed, repeats
+      TOPIC: {repeats: true}
+  rpk topic list:
+    arguments:               # one the CLI takes but doesn't show: its place and help, and needed and repeats
+      TOPIC: {order: 1, help: Topics to list, repeats: true, needed: false}
+```
+
+`generate` fails on a correction that names something the CLI no longer has.
+
+## What is destructive
+
+`generate` marks a command or part when dex.safety flags it, or when its name or description has a word such as delete,
+remove, purge, reset, trim, drop or overwrite. When only the description says so, it also prints it. A description that
+only mentions deleted things or says "not", weaker words (force, replace, move, failover, writing a file), and warnings
+in the command's longer help (irreversible, overwrite, data loss) are printed and **not** marked. `destructive: true`
+or `false` in the corrections settles one. A destructive command covers its parts. What dex.safety flags, and any
+`delete` or `reset`, can't be unmarked.
 
 ## What the check establishes
 
-- Every command and flag is in the CLI's collected help, a flag that takes a value has one, and one that takes none has
-  none. This holds for the base, the base with each part, and each two parts not kept `apart`.
-- For a CLI in `OFFLINE_PARSERS` (`nl2sh.py`), those commands also pass the CLI's own parser, which doesn't run them.
-  For any other CLI there is only the comparison with its help: no drafted command is passed to it. The check prints
-  which of the two a tool got.
-- Each base and part is plain words of one command: no substitution, pipe, redirect or second command.
-- No two entries have the same action and object. A part adds the one value it is called after, or none.
-- Every command dex.safety flags, and every `delete` and `reset`, is marked destructive.
-- Every command found in the help is in the table or left out with a reason.
+- **What the reader missed.** A table made from the help alone is compared with the CLI's own parser: missing and extra
+  commands and flags, and wrong or unknown kinds, types, choices and needs. This is the independent comparison, and it
+  is printed as "the reader". These don't fail the check, because the table takes the facts from the parser.
+- **What is wrong with the table.** The table is compared with the same parser facts, which finds a stale or damaged
+  table and a wrong correction. It is not independent. A difference fails the check.
+- **That the parser takes the lines.** The CLI's parser gets each part alone, and for each command all parts that go
+  together. "Made-up value refused" is printed when its message names the value the check invented; any other refusal
+  or timeout fails the check.
+- What dex.safety flags is marked.
+- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check says
+  that there is no independent source.
 
-## What the review has to catch
+For a Cobra CLI, every probe is `<cli> __completeNoDesc <line> --not-a-flag --`. Cobra parses the flags and complains
+about the made-up one, and never runs the command. The same line without `__completeNoDesc` is **not** safe: a flag can
+take the made-up one as its value, and some commands (`rpk container start`) accept unknown flags. Subcommands are
+listed through `help`, because a command's own completion can call a server.
 
-- Whether a command does what its action, object and purpose say, and whether an unmarked one destroys something.
-- Parts that conflict and are not kept `apart`, when the flag's own help line doesn't say so, and any three parts
-  together.
-- Values: whether a flag accepts the value it gets, when the CLI has no parser here.
-- Commands the reader can't see: ones the help shows only in running text (`pip cache dir`), and a command that has
-  subcommands and also runs by itself. Read the failed and unparsed lines `read` prints.
+The check can't see how many positionals a Cobra CLI needs or their types, what a flag that repeats does with several
+values, a needed flag that the CLI only checks when it runs, a flag that its author hid, or what a flag means. The lines
+of commands that accept unknown flags aren't tried; the check names them.
+
+## What a person still has to know
+
+- What is unknown: for a CLI read from its help only, that is most `needed` fields and the `repeats` of positionals.
+- Conflicts and needed flags that the help mentions only in running text, or not at all. Several flags without brackets
+  in a usage line may be alternatives, so they stay unknown.
+- Arguments the usage line doesn't show, and destruction in words the lists above don't have.
+- The lines `read` prints as failed or unparsed.
+
+The tables aren't committed. They are the vendors' text under several licences, and the same help and corrections always
+give the same bytes, so anyone with the pinned CLI can make them again.

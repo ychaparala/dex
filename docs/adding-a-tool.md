@@ -1,6 +1,6 @@
 # Adding a tool
 
-Teaching dex a new CLI is mostly data: its config, its command table and, for now, its templates. Code changes are
+Teaching dex a new CLI is mostly data: its config, corrections to its generated command table and, for now, its templates. Code changes are
 needed only when the tool has local context worth reading or destructive verbs the denylist doesn't know.
 
 1. **Scaffold the config.** From `training/`:
@@ -12,17 +12,20 @@ needed only when the tool has local context worth reading or destructive verbs t
    This writes `training/tools/flyte.yaml`. Pin the CLI under `versions:` and run
    `uv run --with pyyaml python nl2sh.py setup-envs --only flyte`. Without a pin, the CLI on your PATH is used.
 
-2. **Build the command table.** Read the CLI's real help, draft the table from it, and check it:
+2. **Generate the command table.** Read the CLI's real help, turn it into the table, and check that:
 
    ```sh
-   uv run --with pyyaml python onboard.py read flyte    # commands, flags and one-line help, as data
-   # draft training/commands/flyte.yaml: training/COMMANDS.md says how
-   uv run --with pyyaml python onboard.py check flyte   # against the help, and the CLI's own parser where there is one
+   uv run --with pyyaml python onboard.py read flyte      # commands, flags and one-line help, as data
+   uv run --with pyyaml python onboard.py generate flyte  # the table, and a list of what a person should look at
+   uv run --with pyyaml python onboard.py check flyte     # against the CLI's own parser and dex.safety
    ```
 
-   The table lists each command once, with its optional parts. The check fails on a command or flag the CLI doesn't
-   have, two entries for the same thing, a command that dex.safety flags or a `delete` or `reset` that isn't marked
-   destructive, or a command that is neither in the table nor left out with a reason. dex doesn't read these tables yet: requests still come from the templates below.
+   The table has every command and flag that the CLI's parser or help shows, and the check lists what is missing or
+   wrong. Every value has one of these types: `text`, `int`, `float`, `bool`, `choice`, `duration`, `datetime`, `path`,
+   `url`, `key=value`. A type that no source gives is `text`, marked as assumed. What the help can't say, such as a command that destroys
+   something without saying so, goes in a short `training/commands/flyte.yaml`;
+   [training/COMMANDS.md](../training/COMMANDS.md) says how. Many tools need none. dex doesn't read these tables yet:
+   requests still come from the templates below.
 
 3. **Write the templates.** Each template is one line of bash with values as `$VAR`, four to six request
    phrasings, the doc page or source file it follows, and `destructive: true` where it deletes, drops, stops or

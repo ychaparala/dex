@@ -1,111 +1,16 @@
-tool: curl
-version: "8.14.1"
 help: all  # curl --help alone shows a dozen of its flags
-entries:
-- action: read
-  object: url
-  purpose: Request an address and print the response. To save it under its own name, use read file.
-  base: curl -sS "$URL"
-  values: {URL: <url>, USER_NAME: <user-name>, QUERY: <query>, MAX_SECONDS: "30", RETRIES: "5", OUT_FILE: <out-file>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    USER_NAME: {add: -u "$USER_NAME"}
-    json: {add: "-H 'Accept: application/json'"}
-    QUERY: {add: -G --data-urlencode "q=$QUERY"}
-    follow-redirects: {add: -L}
-    include-headers: {add: -i}
-    verbose: {add: -v}
-    MAX_SECONDS: {add: --connect-timeout 5 --max-time "$MAX_SECONDS"}
-    RETRIES: {add: --fail --retry "$RETRIES" --retry-delay 2 --retry-all-errors}
-    OUT_FILE: {add: -o "$OUT_FILE", destructive: true}  # overwrites the file
-  apart:
-  - [bearer, USER_NAME]
-  - [include-headers, OUT_FILE]  # the headers would go into the file
-- action: describe
-  object: url
-  purpose: Print only the response headers of an address, not its content.
-  base: curl -sSI "$URL"
-  values: {URL: <url>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    follow-redirects: {add: -L}
-- action: check
-  object: url
-  purpose: Print only the HTTP status code of an address, to see whether it answers.
-  base: curl -s -o /dev/null -w '%{http_code}\n' "$URL"
-  values: {URL: <url>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    follow-redirects: {add: -L}
-- action: analyze
-  object: url
-  purpose: Measure how long an address takes to connect and to answer in full.
-  base: "curl -s -o /dev/null -w 'connect: %{time_connect}s total: %{time_total}s\\n' \"$URL\""
-  values: {URL: <url>}
-- action: write
-  object: url
-  purpose: Send a POST request, with JSON given inline or in a file. For a form upload, use write form.
-  base: curl -sS -X POST "$URL"
-  values: {URL: <url>, JSON: <json>, FILE: <file>, USER_NAME: <user-name>}
-  parts:
-    JSON: {add: --json "$JSON"}
-    FILE: {add: "-H 'Content-Type: application/json' -d @\"$FILE\""}
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    USER_NAME: {add: -u "$USER_NAME"}
-    fail: {add: --fail-with-body}
-  apart:
-  - [JSON, FILE]
-  - [bearer, USER_NAME]
-- action: change
-  object: url
-  purpose: Send a PUT request with JSON, to replace what is at an address. To upload a file as it is, use write file.
-  base: curl -sS -X PUT "$URL"
-  values: {URL: <url>, JSON: <json>, FILE: <file>, USER_NAME: <user-name>}
-  parts:
-    JSON: {add: --json "$JSON"}
-    FILE: {add: "-H 'Content-Type: application/json' -d @\"$FILE\""}
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    USER_NAME: {add: -u "$USER_NAME"}
-  apart:
-  - [JSON, FILE]
-  - [bearer, USER_NAME]
-- action: delete
-  object: url
-  purpose: Send a DELETE request, to remove what is at an address.
-  base: curl -sS -X DELETE "$URL"
-  destructive: true
-  values: {URL: <url>, USER_NAME: <user-name>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-    USER_NAME: {add: -u "$USER_NAME"}
-  apart:
-  - [bearer, USER_NAME]
-- action: read
-  object: file
-  purpose: Download a file and save it here under the name it has in the address.
-  base: curl -sSLO "$URL"
-  destructive: true  # -O overwrites a file of that name
-  values: {URL: <url>}
-  parts:
-    resume: {add: -C -}
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-- action: write
-  object: file
-  purpose: Upload a file as it is with a PUT request, for example to a presigned address.
-  base: curl -sS --fail -T "$FILE" "$URL"
-  values: {FILE: <file>, URL: <url>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-- action: write
-  object: form
-  purpose: Upload a file as a form field, the way a web page does (multipart).
-  base: curl -sS -F "file=@$FILE" "$URL"
-  values: {FILE: <file>, URL: <url>}
-  parts:
-    bearer: {add: '-H "Authorization: Bearer $API_TOKEN"'}
-- action: describe
-  object: version
-  purpose: Which version of curl is installed.
-  base: curl --version
-  values: {}
-left_out: {}
+options:
+  OUTPUT: {destructive: true, repeats: true}  # overwrites the file; one for each address
+  remote-name: {destructive: true}
+  remote-name-all: {destructive: true}
+  REQUEST: {destructive: true}  # it may be DELETE
+  # curl's manual says so, its help doesn't
+  HEADER: {repeats: true}
+  DATA: {repeats: true}
+  DATA_URLENCODE: {repeats: true}
+  FORM: {repeats: true}
+  URL_QUERY: {repeats: true}
+commands:
+  curl:
+    purpose: Request an address and print the response, or send data or a file to it.
+    apart: [[OAUTH2_BEARER, USER_VALUE], [JSON, DATA]]

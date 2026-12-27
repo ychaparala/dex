@@ -1,10 +1,13 @@
-"""The help reader and the command-table checks, on short saved samples and the committed tables."""
+"""The help reader and the table generator, on short samples, and the committed corrections."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
+import sys
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +25,7 @@ def _onboard() -> Any:
 
 
 onboard = _onboard()
-VOCABULARY = onboard.load(onboard.VOCABULARY)
-TABLES = sorted(onboard.COMMANDS.glob("*.yaml"))
+CORRECTIONS = sorted(onboard.COMMANDS.glob("*.yaml"))
 
 COBRA = """Read records.
 
@@ -157,212 +159,464 @@ def test_reads_flags_that_no_heading_introduces() -> None:
     assert page["unparsed"] == []
 
 
-def test_a_secret_may_come_from_the_environment() -> None:
-    secret = table()
-    secret["entries"][0]["base"] += ' --token "$API_TOKEN"'
-    assert errors_of(secret) == ""
+def test_reads_negated_flags_equals_signs_and_no_flag_from_prose() -> None:
+    page = onboard.read_page(
+        "Both flags accept values in these formats:\n    -dur  a duration\n\nOptions (all):\n"
+        "  --[no-]color  Color\n  --wait, --no-wait  Wait\n  --out=FILE  Where\n"
+    )
+    assert [f["names"] for f in page["flags"]] == [
+        ["--color"],
+        ["--no-color"],
+        ["--wait"],
+        ["--no-wait"],
+        ["--out"],
+    ]
+    assert page["flags"][-1]["equals"] is True
+    assert page["unparsed"] == ["-dur  a duration"]
 
 
-def test_templates_are_rebuilt_word_for_word() -> None:
-    names = [{"name": "TOPIC", "default": "<topic>"}, {"name": "N", "default": 10}]
-    same = {"id": "same", "body": 'box topic read "$TOPIC"  -n "$N"', "vars": names}
-    other = {"id": "other", "body": 'box topic read -n "$N" "$TOPIC"', "vars": names}
-    assert onboard.not_rebuilt(table(), [same, other]) == ["other"]
+def test_usage_forms_and_the_first_paragraph() -> None:
+    wrapped = "usage: box run [-h] [--to TO]\n               dag_id\n\nRun one\nthing.\n"
+    assert onboard.usage_forms(wrapped) == ["box run [-h] [--to TO] dag_id"]
+    assert onboard.about(wrapped) == "Run one thing."
+    assert onboard.usage_forms("Usage:\n  box topic [flags]\n  box topic [command]\n") == [
+        "box topic [flags]",
+        "box topic [command]",
+    ]
+    assert onboard.usage_forms("Usage: box <url>\n -d, --data <data>  Send\n") == ["box <url>"]
+
+
+GROUPED = """Usage: box [-h] GROUP_OR_COMMAND ...
+
+Positional Arguments:
+  GROUP_OR_COMMAND
+
+    Groups
+      jobs              Manage jobs
+
+    Commands:
+      info              Show what is
+                        set up
+      version           Show the version
+
+Options:
+  -o, --output (table, json, yaml)
+                        Output format (default: table)
+  --state queued, running, failed
+                        Which ones
+"""
+
+
+def test_reads_argparse_subcommands_in_titled_groups() -> None:
+    page = onboard.read_page(GROUPED)
+    assert page["commands"] == {
+        "jobs": "Manage jobs",
+        "info": "Show what is set up",
+        "version": "Show the version",
+    }
+    assert [f["names"] for f in page["flags"]] == [["-o", "--output"], ["--state"]]
+    assert page["unparsed"] == []
+
+
+def test_a_value_that_ends_in_a_colon_is_not_lost() -> None:
+    page = onboard.read_page("Flags:\n  --prefix string   A prefix\n  --principal User:   Who\n")
+    assert [(f["value"], f["help"]) for f in page["flags"]] == [
+        ("string", "A prefix"),
+        ("User:", "Who"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("usage", "expected"),
+    [
+        ("[flags]", {}),
+        ("[options...] <url>", {"URL": (True, None)}),
+        ("TOPICS... [flags]", {"TOPICS": (True, True)}),
+        ("[TOPICS...] --num [#] [flags]", {"TOPICS": (None, True)}),  # brackets prove nothing
+        ("[KEY=VALUE]+", {"KEY_VALUE": (None, True)}),
+        ("[BROKER ID] --num ... [flags]", {"BROKER_ID": (None, None)}),
+        ("<src>... <dst>", {"SRC": (True, True), "DST": (True, None)}),
+        ("[REPO1 [REPO2 ...]] [flags]", {"REPO": (None, True)}),
+        ("[PATH] [...] [flags]", {"PATH": (None, True)}),
+        ("[chart URL | repo/name]", {"CHART_URL_REPO_NAME": (None, None)}),
+        # argparse lists its flags, so its brackets do mean optional
+        ("[-h] [--to TO] file [file ...]", {"FILE": (True, True)}),
+        ("[-h] section option [extra]",
+         {"SECTION": (True, False), "OPTION": (True, False), "EXTRA": (False, False)}),
+    ],
+)  # fmt: skip
+def test_arguments_come_from_the_usage_line(usage: str, expected: dict[str, Any]) -> None:
+    flags = {"--num": {"value": "int"}, "--to": {"value": "TO"}}
+    read = onboard.read_usage(usage, flags)
+    found = {name: (a["needed"], a["repeats"]) for name, a in read["arguments"].items()}
+    assert (found, read["unread"]) == (expected, [])
+
+
+def test_a_placeholder_after_an_unknown_flag_is_reported_and_no_argument() -> None:
+    read = onboard.read_usage("[USER] -p [PASS]", {})
+    assert list(read["arguments"]) == ["USER"]
+    assert read["unread"] == ["-p [PASS]: it lists no flag -p"]
+
+
+@pytest.mark.parametrize(
+    ("value", "text", "usage", "expected"),
+    [
+        ("int", "", "", ("int", None, False, None)),
+        ("strings", "", "", ("text", None, True, None)),
+        ("string", "A header (repeatable)", "", ("text", None, True, None)),
+        ("string", "A version (0, 1...)", "", ("text", None, False, None)),  # prose
+        ("int", "How many (default 5)", "", ("int", False, False, None)),
+        ("int", "[required]", "", ("int", True, False, None)),
+        ("int", "", "--x [#]", ("int", True, False, None)),
+        ("int", "", "--x [#] --y [#]", ("int", None, False, None)),  # may be alternatives
+        ("X", "", "[-h] [--x X]", (None, False, None, None)),
+        ("[a|b]", "", "", (None, None, None, ["a", "b"])),
+        ("(a, b)", "", "", (None, None, None, ["a", "b"])),
+        ("{a}", "", "", (None, None, None, ["a"])),
+    ],
+)
+def test_flag_facts_are_unknown_unless_stated(
+    value: str, text: str, usage: str, expected: tuple[Any, ...]
+) -> None:
+    flags = {n: flag(n, text, value) for n in ("--x", "--y")}
+    facts = onboard.flag_facts(flags["--x"], onboard.read_usage(usage, flags))
+    assert (facts["type"], facts["needed"], facts["repeats"], facts["choices"] or None) == expected
 
 
 def command(flags: list[dict[str, Any]], **more: Any) -> dict[str, Any]:
     return {"flags": flags, "unparsed": [], "group": False, **more}
 
 
-GROUP_FLAG = {"names": ["-g", "--group"], "value": "string", "help": "(incompatible with -n)"}
-HEADER_FLAG = {"names": ["-H"], "value": "string", "help": "A header (repeatable)"}
-TREE = {
-    "box": command([], group=True),
-    "box topic": command([], group=True),
-    "box topic read": command([*onboard.read_page(COBRA)["flags"], GROUP_FLAG, HEADER_FLAG]),
-    "box topic delete": command([{"names": ["-v"], "value": None, "help": ""}]),
-    "box topic broken": command([], failed="--help exited with 3"),
-}
+def flag(names: str, text: str = "", value: str | None = None) -> dict[str, Any]:
+    return {"names": names.split(), "value": value, "help": text}
 
 
-@pytest.mark.parametrize(
-    ("command", "problem"),
-    [
-        ('box topic read "$TOPIC" -n "$N" --pretty', None),
-        ("box topic read -hn5", None),
-        ("box topic read --num=5 -- --anything", None),
-        ("box topic read --bogus", "box topic read has no flag --bogus"),
-        ("box topic read -hz", "box topic read has no flag -hz"),
-        ("box topic read -n", "box topic read -n needs a value"),
-        ("box topic raed", "box topic has no command raed"),
-        ("bax topic", "bax is not this CLI"),
-        ("box topic -- delete", "box topic has no command --"),
-        ("box topic read --help=5", "box topic read --help takes no value"),
-        ("box topic broken", "box topic broken: --help exited with 3"),
-        ("box topic read -g a", None),
-        (
-            "box topic read -g a --num 5",
-            "box topic read --group is incompatible with -n, says its help",
-        ),
-        ("box topic read --pretty -hn5", None),
-        (
-            "box topic read -n 1 --num 2",
-            "box topic read --num is given twice, and its help doesn't say it repeats",
-        ),
-        ("box topic read -H a:1 -H b:2", None),
-    ],
-)
-def test_help_errors_of_a_command(command: str, problem: str | None) -> None:
-    assert onboard.help_error(command, TREE) == problem
-
-
-def table() -> dict[str, Any]:
+def saved() -> dict[str, Any]:
+    """What `read` keeps of a small CLI, in cobra's style."""
+    every = [flag("--profile", "Profile to use", "string"), flag("-v --verbose", "Say more")]
+    read = [
+        flag("-n --num", "Stop after this many (default 5)", "int"),
+        flag("-g --group", "Read as this group (incompatible with -p)", "string"),
+        flag("-p --partitions", "Only these", "int32Slice"),
+        flag("--pretty", "Indent", 'string[="true"]'),
+        flag("--follow", "Go on, see --num (default true)"),
+        flag("--cache", "Use the cache"),
+        flag("--no-cache", "Use the cache"),
+        flag("--out-file", "Write the records to a file", "string"),
+    ]
+    pages = {
+        "box": ("The box CLI", "box [flags]", [flag("--version", "Print the version")]),
+        "box topic": ("Work with topics", "box topic [flags]", []),
+        "box topic read": ("Read records", "box topic read TOPICS... [flags]", read),
+        "box topic delete": ("Delete topics", "box topic delete [TOPICS...] [flags]", []),
+        "box topic edit": ("Set or remove a config", "box topic edit [TOPIC] [flags]", []),
+    }
     return {
-        "tool": "box",
         "version": "1.0",
-        "entries": [
-            {
-                "action": "read",
-                "object": "topic",
-                "purpose": "Print the records of a topic.",
-                "base": 'box topic read "$TOPIC"',
-                "parts": {"N": {"add": '-n "$N"'}, "pretty": {"add": "--pretty"}},
-                "values": {"TOPIC": "<topic>", "N": "10"},
-            },
-            {
-                "action": "delete",
-                "object": "topic",
-                "purpose": "Remove a topic.",
-                "base": 'box topic delete "$TOPIC"',
-                "destructive": True,
-                "values": {"TOPIC": "<topic>"},
-            },
-        ],
-        "left_out": {},
+        "commands": {
+            name: {
+                "help": text,
+                "usage": [usage],
+                "flags": [*flags, flag("-h --help", f"Help for {name}"), *every],
+                "unparsed": [],
+                "group": name in ("box", "box topic"),
+            }
+            for name, (text, usage, flags) in pages.items()
+        },
     }
 
 
-def test_variants_are_the_base_each_part_and_the_pairs_not_kept_apart() -> None:
-    entry = table()["entries"][0]
-    base = 'box topic read "$TOPIC"'
-    both = [base, f'{base} -n "$N"', f"{base} --pretty", f'{base} -n "$N" --pretty']
-    assert [v.command for v in onboard.variants(entry)] == both
-    assert [list(v.values) for v in onboard.variants(entry)][:2] == [["TOPIC"], ["TOPIC", "N"]]
-    entry["apart"] = [["pretty", "N"]]
-    assert [v.command for v in onboard.variants(entry)] == both[:3]
+def generated(fixes: dict[str, Any] | None = None, help_: dict[str, Any] | None = None) -> Any:
+    fixes = fixes or {}
+    assert onboard.fix_errors(fixes) == []
+    return onboard.generate("box", help_ or saved(), fixes)
 
 
-def test_list_shows_no_command(box: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (box / "commands" / "box.yaml").write_text(json.dumps(table()))
-    assert onboard.list_entries("box") == 0
-    assert capsys.readouterr().out == (
-        "read topic: Print the records of a topic.\n  values: TOPIC, N\n  options: pretty\n"
-        "delete topic: Remove a topic.\n  values: TOPIC\n  options: \n"
+def test_generates_one_entry_for_each_command_with_its_flags_as_parts() -> None:
+    table, errors, gaps, notes = generated()
+    assert (errors, gaps) == ([], [])
+    assert list(table["options"]) == ["PROFILE", "verbose"]
+    entries = table["entries"]
+    assert list(entries) == ["box", "box topic delete", "box topic edit", "box topic read"]
+    assert list(entries["box"]["parts"]) == ["version"]
+    assert entries["box topic delete"]["destructive"] is True
+    assert entries["box topic read"]["purpose"] == "Read records"
+    parts = entries["box topic read"]["parts"]
+    assert {name: part["write"] for name, part in parts.items()} == {
+        "TOPIC": "{}",
+        "NUM": "--num {}",
+        "GROUP": "--group {}",
+        "PARTITIONS": "--partitions {}",
+        "pretty": "--pretty",
+        "PRETTY": "--pretty={}",
+        "follow": "--follow",
+        "no-follow": "--follow=false",
+        "cache": "--cache",
+        "no-cache": "--no-cache",
+        "OUT_FILE": "--out-file {}",
+    }
+    assert [name for name, part in parts.items() if part.get("repeats")] == ["TOPIC", "PARTITIONS"]
+    assert parts["follow"]["help"] == "Go on, see NUM (default true)"
+    assert parts["no-cache"]["help"] == "Turns off cache."
+    assert entries["box topic read"]["apart"] == [
+        ["cache", "no-cache"],
+        ["GROUP", "PARTITIONS"],
+        ["pretty", "PRETTY"],
+        ["follow", "no-follow"],
+    ]
+    assert notes["no entry, only subcommands and no flag of its own"] == ["box topic"]
+
+
+def test_builds_a_line_from_a_command_values_and_switches() -> None:
+    values = {"NUM": "10", "GROUP": "my group", "TOPIC": ["orders", "it's"]}
+    line = onboard.build_line(generated().table, "box topic read", values, ["cache", "verbose"])
+    assert line.text == (
+        "TOPIC=orders TOPIC_2=\"it's\" NUM=10 GROUP='my group' && "
+        'box topic read "$TOPIC" "$TOPIC_2" --verbose --num "$NUM" --group "$GROUP" --cache'
+    )
+    assert line.destructive is False
+    bare = onboard.build_line(generated().table, "box topic read", {"PARTITIONS": "1,2"})
+    assert bare.text == (
+        'TOPIC=<topic> PARTITIONS=1,2 && box topic read "$TOPIC" --partitions "$PARTITIONS"'
     )
 
 
-def errors_of(bad: Any, tool: str = "box") -> str:
-    return "\n".join(onboard.table_errors(bad, tool, VOCABULARY))
-
-
-def test_duplicate_keys() -> None:
-    assert errors_of(table()) == ""
-    same = table()
-    same["entries"][1]["action"] = "read"
-    assert errors_of(same) == "2 entries are called read topic"
-
-
-def test_destructive_marks_both_ways() -> None:
-    assert onboard.destructive_marks(table()) == ([], [])
-    bad = table()
-    del bad["entries"][1]["destructive"]
-    bad["entries"][0]["parts"]["N"]["destructive"] = True
-    unmarked, unflagged = onboard.destructive_marks(bad)
-    assert len(unmarked) == 1
-    assert 'box topic delete "$TOPIC"' in unmarked[0]
-    limited = 'box topic read "$TOPIC" -n "$N"'
-    assert unflagged == [limited, f"{limited} --pretty"]
+def test_an_argument_before_a_given_one_becomes_a_placeholder() -> None:
+    changed = saved()
+    changed["commands"]["box topic edit"]["usage"] = ["box topic edit [TOPIC] [KEY] [flags]"]
+    line = onboard.build_line(generated(help_=changed).table, "box topic edit", {"KEY": "k"})
+    assert line.text == 'TOPIC=<topic> KEY=k && box topic edit "$TOPIC" "$KEY"'
 
 
 @pytest.mark.parametrize(
-    ("change", "problem"),
+    ("command", "values", "switches", "problem"),
     [
-        ({"destuctive": True}, "unknown field destuctive"),
-        ({"destructive": "false"}, "destructive must be true or false"),
-        ({"action": "delete"}, "a delete must be marked destructive"),
-        ({"action": "reset", "destructive": False}, "a reset must be marked destructive"),
-        ({"object": "tpic"}, "object 'tpic' is not in vocabulary.yaml"),
-        ({"values": {"TOPIC": "<topic>"}}, "a value never used: N"),
-        ({"values": {"TOPIC": "orders", "N": "10"}}, "TOPIC=orders is a made-up default"),
-        ({"values": {"TOPIC": "<a>$(id)", "N": "10"}}, "process substitution in TOPIC"),
-        ({"purpose": ""}, "purpose must be text"),
-        ({"purpose": "Read.\n--num 5"}, "purpose must be one line"),
-        ({"parts": {True: {"add": "-v"}}}, "without a dash first: True"),
-        ({"parts": {"": {"add": "-v"}}}, "without a dash first: ''"),
-        ({"parts": {"--verbose": {"add": "-v"}}}, "without a dash first: '--verbose'"),
-        ({"apart": [["N", "gone"]]}, "apart must be lists of this entry's parts"),
-        ({"apart": [[{}]]}, "apart must be lists of this entry's parts"),
-        ({"apart": ["N"]}, "apart must be lists of this entry's parts"),
-        ({"parts": {"one": {}}}, "part one: no add"),
-        ({"parts": {"one": "-n 1"}}, "part one: not a mapping"),
-        ({"parts": {"one": {"add": "-n 1", "destructive": "no"}}}, "must be true or false"),
-        ({"parts": {"limit": {"add": '-n "$N"'}}}, "part limit must be called after the one value"),
-        ({"parts": {"N": {"add": "-n 1"}}}, "part N must be called after the one value"),
-        ({"parts": {"TOPIC": {"add": '-t "$TOPIC"'}}}, "part TOPIC must be called after the one"),
-        ({"parts": None}, "parts must be a mapping"),
-        ({"base": " "}, "base must be text"),
-        ({"base": 'box topic read "$TOPIC" | head'}, "a pipe, a redirect or a second command"),
-        ({"base": 'box topic read "$TOPIC" > f'}, "a pipe, a redirect or a second command"),
-        ({"base": 'box topic read "$TOPIC" & id'}, "a pipe, a redirect or a second command"),
-        ({"base": 'box topic read "$TOPIC"; id'}, "a pipe, a redirect or a second command"),
-        ({"base": 'box topic read "$TOPIC" "$(id)"'}, "a command or process substitution"),
-        ({"base": 'box topic read "$TOPIC" `id`'}, "a command or process substitution"),
-        ({"base": 'box topic read "$TOPIC" <(id)'}, "a command or process substitution"),
-        ({"base": 'box topic read "$TOPIC'}, "an unmatched quote"),
+        ("box topic raed", {}, [], "no command 'box topic raed'"),
+        ("box topic read", {"COUNT": "1"}, [], "has no value 'COUNT'"),
+        ("box topic read", {}, ["fast"], "has no switch 'fast'"),
+        ("box topic read", {}, ["NUM"], "has no switch 'NUM'"),
+        ("box topic read", {"cache": "1"}, [], "has no value 'cache'"),
+        ("box topic read", {"NUM": "ten"}, [], "NUM must be int, not 'ten'"),
+        ("box topic read", {"NUM": ["1", "2"]}, [], "NUM takes one value"),
+        ("box topic read", {"TOPIC": []}, [], "TOPIC takes one value"),
+        ("box topic read", {"TOPIC": "--all"}, [], "TOPIC can't start with a dash"),
+        ("box topic read", {}, ["cache", "no-cache"], "cache and no-cache don't go together"),
+        ("box topic read", {"LEVEL": "c"}, [], "LEVEL must be one of a, b, not 'c'"),
+        ("box topic edit", {"TOPIC": ["a", "b"]}, [], "TOPIC takes one value, as far as known"),
     ],
 )
-def test_entry_errors(change: dict[str, Any], problem: str) -> None:
-    bad = table()
-    bad["entries"][0].update(change)
-    bad["entries"][1]["action"] = "erase"  # one bad entry doesn't hide the next
-    assert problem in errors_of(bad)
-    assert "action 'erase' is not in vocabulary.yaml" in errors_of(bad)
+def test_a_line_that_cannot_be_built_says_why(
+    command: str, values: dict[str, Any], switches: list[str], problem: str
+) -> None:
+    changed = saved()
+    changed["commands"]["box topic read"]["flags"].append(flag("--level", "", "[a|b]"))
+    with pytest.raises(ValueError, match=re.escape(problem)):
+        onboard.build_line(generated(help_=changed).table, command, values, switches)
 
 
-@pytest.mark.parametrize(
-    ("bad", "problem"),
-    [
-        (None, "the table is not a mapping"),
-        ({}, "no entries"),
-        ({**table(), "tool": "bax"}, "the table says it is for bax, not box"),
-        ({**table(), "version": 1.0}, "version must be text"),
-        ({**table(), "entries": []}, "the table has no entries"),
-        ({**table(), "entries": ["box"]}, "entry 1 (None): not a mapping"),
-        ({**table(), "left_out": {"box lost": ""}}, "left_out gives no reason for box lost"),
-        ({**table(), "left_out": {"box lost": None}}, "left_out gives no reason for box lost"),
-        ({**table(), "help": "-c run"}, "help takes simple words, not '-c'"),
-        ({**table(), "help": ["all"]}, "help must be text"),
-        ({**table(), "hidden": [123]}, "hidden must list command names as text"),
-        ({**table(), "hidden": [""]}, "hidden must list command names as text"),
-        ({**table(), "hidden": ["box topic --run"]}, "hidden takes simple words, not '--run'"),
-        ({**table(), "hidden": ["box $(id)"]}, "hidden takes simple words, not '$(id)'"),
-    ],
-)
-def test_table_errors(bad: Any, problem: str) -> None:
-    assert problem in errors_of(bad)
+def stated(names: str, **more: Any) -> dict[str, Any]:
+    """One parameter as nl2sh.Validators.parameters gives it."""
+    empty = {"type": "text", "choices": [], "needed": False, "repeats": False, "default": None}
+    rest = {"switch": False, "words": 1, "help": "", "hidden": False, "dest": "x"}
+    return {"names": names.split(), **empty, **rest, **more}
 
 
-def test_coverage_needs_a_reason_for_every_command_left_out() -> None:
-    whole = {**table(), "left_out": {"box topic broken": "its help fails"}}
-    assert onboard.coverage(whole, TREE)[0] == []
-    whole["entries"].pop()
-    assert onboard.coverage(whole, TREE)[0] == [
-        "neither in the table nor under left_out: box topic delete"
+def test_the_parser_object_wins_over_the_help_and_differences_are_reported() -> None:
+    both = saved()
+    params = [
+        stated("", dest="topics", needed=True, repeats=True),
+        stated("-n --num", type="int", needed=True, repeats=True),
+        stated("--level", choices=["a", "b"], help="How deep"),
+        stated("--secret", hidden=True),
     ]
-    whole["left_out"] |= {"box topic": "too broad", "box topic delete": "on purpose"}
-    errors, lines = onboard.coverage(whole, TREE)
-    assert errors == ["left_out names box topic, but it leaves no command out"]
-    assert lines[0] == "  commands: 3 in the CLI, 1 in the table, 2 left out"
+    page = {"help": "Read", "group": False, "hidden": False}
+    both["parser"] = {
+        name: {**page, "group": both["commands"][name]["group"], "params": []}
+        for name in both["commands"]
+    }
+    both["parser"]["box topic read"]["params"] = params
+    both["parser"] |= {"box new": {**page, "params": []}, "box old": {**page, "hidden": True}}
+    table = generated(help_=both).table
+    parts = table["entries"]["box topic read"]["parts"]
+    assert (parts["NUM"]["type"], parts["NUM"]["needed"], parts["NUM"]["repeats"]) == (
+        "int", True, True,
+    )  # fmt: skip
+    assert parts["LEVEL"]["choices"] == ["a", "b"]
+    assert "SECRET" not in parts
+    assert "box new" in table["entries"]
+    assert "box old" not in table["entries"]
+    reader = onboard.generate("box", {**both, "parser": None}, {}).table
+    found = onboard.differences(onboard.parser_facts(both["parser"]), reader)
+    assert found["wrong needed --num: False, not True"] == ["box topic read"]
+    assert found["missing flag --level"] == ["box topic read"]
+    assert found["missing command"] == ["box new"]
+    assert not any("secret" in what for what in found)
+
+
+@pytest.mark.parametrize("walk", ["of_argparse(p, ['box'])", "of_click(c, ['box'])"])
+def test_parameter_script_reads_a_parser_object(walk: str) -> None:
+    if "click" in walk:
+        pytest.importorskip("click")
+        imp = (
+            "import click\n@click.group()\ndef c(): pass\n@c.command()\n"
+            "@click.option('--kind', type=click.Choice(['a', 'b']), multiple=True)\n"
+            "@click.option('--on/--off')\n@click.argument('path')\n"
+            "def run(**_): raise SystemExit('ran')\n"
+        )
+    else:
+        imp = (
+            "import argparse\np = argparse.ArgumentParser()\n"
+            "r = p.add_subparsers().add_parser('run', help='Run')\n"
+            "r.add_argument('path')\nr.add_argument('--on', action='store_true')\n"
+            "r.add_argument('--kind', choices={'b', 'a'}, action='append')\n"
+        )
+    script = onboard.nl2sh.PARAMETER_SCRIPT.format(imp=imp, walk=walk)
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+    out = json.loads(done.stdout)
+    assert out["box"]["group"] is True
+    params = {(p["names"] or [p["dest"]])[0]: p for p in out["box run"]["params"]}
+    assert (params["path"]["needed"], params["path"]["repeats"]) == (True, False)
+    assert params["--on"]["switch"] is True
+    kind = params["--kind"]
+    assert (kind["choices"], kind["repeats"], kind["needed"]) == (["a", "b"], True, False)
+
+
+@pytest.mark.parametrize(
+    ("usage", "gap"),
+    [
+        ("box topic edit [-h] GROUP_OR_COMMAND ...", "its usage line asks for a subcommand"),
+        ("box topic edit [-h] {add,drop} ...", "its usage line asks for a subcommand"),
+        ("box topic edit [command]", "its usage line asks for a subcommand"),
+        ("box topic edit {json,yaml}", None),
+    ],
+)
+def test_subcommands_that_were_not_read_are_a_gap(usage: str, gap: str | None) -> None:
+    changed = saved()
+    changed["commands"]["box topic edit"]["usage"] = [usage]
+    gaps = generated(help_=changed).gaps
+    assert [g.split(",")[0] for g in gaps] == ([f"box topic edit: {gap}"] if gap else [])
+
+
+def test_a_group_without_commands_is_a_gap() -> None:
+    changed = saved()
+    changed["commands"]["box topic edit"]["group"] = True
+    gap = "box topic edit: it has a list of subcommands, but none was read"
+    assert generated(help_=changed).gaps == [gap]
+
+
+def test_a_correction_adds_a_missing_argument() -> None:
+    more = {"order": 1, "help": "Which cluster", "needed": True}
+    fixes = {"commands": {"box topic edit": {"arguments": {"CLUSTER": more}}}}
+    table = generated(fixes).table
+    line = onboard.build_line(table, "box topic edit", {"TOPIC": "t"})
+    assert line.body == 'box topic edit "$CLUSTER" "$TOPIC"'
+    fixes["commands"]["box topic edit"]["arguments"] = {"TOPIC": more}
+    assert "has TOPIC already" in generated(fixes).errors[0]
+
+
+def test_a_command_that_redefines_a_shared_flag_keeps_its_own() -> None:
+    changed = saved()
+    changed["commands"]["box topic edit"]["flags"][-2] = flag("--profile", "Another")
+    table = generated(help_=changed).table
+    assert "PROFILE" in table["options"]
+    assert "profile" in table["entries"]["box topic edit"]["parts"]
+
+
+def test_a_cli_that_takes_its_own_flags_before_the_command() -> None:
+    docker = saved()
+    docker["commands"]["box"]["usage"] = ["box [OPTIONS] COMMAND"]
+    docker["commands"]["box"]["flags"].append(flag("--context", "Which one", "string"))
+    table = generated(help_=docker).table
+    chosen = onboard.example_line(table, "box topic read", ("CONTEXT", "verbose"))
+    assert chosen.body == 'box --context "$CONTEXT" topic read "$TOPIC" --verbose'
+
+
+def test_names_that_are_reserved_or_taken_get_a_suffix() -> None:
+    odd = saved()
+    odd["commands"]["box topic edit"]["flags"] += [
+        flag("--topic", "Same as the argument", "string"),
+        flag("--user", "Who", "string"),
+        flag("--$(id);x", "Hostile"),
+    ]
+    parts = generated(help_=odd).table["entries"]["box topic edit"]["parts"]
+    assert {"TOPIC", "TOPIC_VALUE", "USER_VALUE"} <= parts.keys()
+    assert parts["$(id);x"]["write"] == "'--$(id);x'"
+
+
+def test_marks_destructive_words_and_lists_the_uncertain_ones() -> None:
+    table, _, _, notes = generated()
+    entries = table["entries"]
+    assert entries["box topic edit"]["destructive"] is True
+    assert notes["marked destructive for 'remove': Set or remove a config"] == ["box topic edit"]
+    assert "destructive" not in entries["box topic read"]["parts"]["OUT_FILE"]
+    assert notes["not marked, but says 'Write': Write the records to a file"] == [
+        "box topic read [OUT_FILE]"
+    ]
+
+
+def test_corrections_override_what_is_generated() -> None:
+    table, errors, _, notes = generated(
+        {
+            "options": {"OUT_FILE": {"destructive": True}},
+            "commands": {
+                "box topic edit": {"purpose": "Change a config.", "destructive": False},
+                "box topic read": {"apart": [["NUM", "follow"]], "options": {"NUM": {"help": "N"}}},
+            },
+            "left_out": {"box topic delete": "on purpose"},
+        }
+    )
+    assert errors == []
+    edit, read = table["entries"]["box topic edit"], table["entries"]["box topic read"]
+    assert (edit["purpose"], edit["destructive"]) == ("Change a config.", False)
+    assert read["parts"]["NUM"]["help"] == "N"
+    assert read["parts"]["OUT_FILE"]["destructive"] is True
+    assert ["NUM", "follow"] in read["apart"]
+    assert "box topic delete" not in table["entries"]
+    assert not [note for note in notes if "marked" in note]
+
+
+def test_a_correction_that_names_nothing_is_an_error() -> None:
+    fixes = {
+        "options": {"GONE": {"repeats": True}},
+        "commands": {
+            "box gone": {"purpose": "Gone."},
+            "box topic read": {"apart": [["NUM", "LOST"]], "options": {"OLD": {"help": "Old"}}},
+        },
+        "left_out": {"box lost": "gone"},
+    }
+    assert generated(fixes).errors == [
+        "left_out names box lost, but it leaves no command out",
+        "options names GONE, but no command has it",
+        "commands names box gone, but the table has no such command",
+        "box topic read has no option OLD",
+        "box topic read has no option LOST",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("fixes", "problem"),
+    [
+        (None, "not a mapping"),
+        ({"hidden": ["box x"]}, "unknown field hidden"),
+        ({"help": "-c run"}, "help takes simple words, not '-c'"),
+        ({"help": ["all"]}, "help must be one line of text"),
+        ({"left_out": {"box": None}}, "left_out gives no reason for box"),
+        ({"commands": {"box x": None}}, "box x: not a mapping"),
+        ({"commands": {"box x": {"destructive": "false"}}}, "destructive must be true or false"),
+        ({"commands": {"box x": {"purpose": "a\nb"}}}, "purpose must be one line of text"),
+        ({"commands": {"box x": {"apart": ["N"]}}}, "apart must be lists"),
+        ({"commands": {"box x": {"apart": [["N", {}]]}}}, "apart must be lists"),
+        ({"commands": {"box x": {"apart": [["N", ""]]}}}, "apart must be lists"),
+        ({"commands": {"box x": {"arguments": {"N": {"help": "n"}}}}}, "needs its order and help"),
+        ({"commands": {"box x": {"arguments": {"n": {}}}}}, "name is in capitals"),
+        ({"options": {"N": {"needed": "yes"}}}, "options, N: needed must be true or false"),
+        ({"commands": {"box delete": {"destructive": False}}}, "stays marked destructive"),
+        ({"commands": {"box x": {"options": {"N": {"add": "-n"}}}}}, "box x, N: unknown field add"),
+        ({"options": {"N": {"destructive": 1}}}, "options, N: destructive must be true or false"),
+    ],
+)
+def test_fix_errors(fixes: Any, problem: str) -> None:
+    assert problem in "\n".join(onboard.fix_errors(fixes))
 
 
 # Writes down how it was called, so a test can prove that nothing drafted was passed to it.
@@ -371,9 +625,8 @@ echo "$*" >> "${0}.log"
 case "$*" in
   --version) echo "box version 1.0" ;;
   "topic --help") printf 'Usage:\n  box topic\n\nCommands:\n  read  R\n  delete  D\n' ;;
-  "secret --help") printf 'Usage:\n  box secret\n' ;;
-  "topic read --help") printf 'Usage:\n  box topic read\n\nFlags:\n  -n, --num int  Stop\n'
-    printf '  --pretty  Indent\n' ;;
+  "topic read --help") printf 'Usage:\n  box topic read TOPIC\n\nFlags:\n  -n, --num int  Stop\n'
+    echo "  --pretty  Indent like $HOME/box.yaml" ;;
   "topic delete --help") printf 'Usage:\n  box topic delete\n' ;;
   "lost --help") echo "boom"; exit 3 ;;
   --help) printf 'Usage:\n  box\n\nCommands:\n  topic  Topics\n  lost  Fails\n' ;;
@@ -382,9 +635,12 @@ esac
 """
 
 
+LEFT_OUT = json.dumps({"left_out": {"box lost": "fails"}})
+
+
 @pytest.fixture
 def box(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A folder with the fake CLI, its config and room for its table."""
+    """A folder with the fake CLI, its config and room for its corrections."""
     exe = tmp_path / "box"
     exe.write_text(FAKE_CLI)
     exe.chmod(0o755)
@@ -392,78 +648,233 @@ def box(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(onboard.nl2sh, "CACHE", tmp_path / "cache")
     monkeypatch.setattr(onboard.nl2sh, "TOOLS", tmp_path)
     monkeypatch.setattr(onboard, "COMMANDS", tmp_path / "commands")
-    template = {"id": "box.gone", "body": "box gone"}
-    (tmp_path / "box.yaml").write_text(json.dumps({"binaries": ["box"], "templates": [template]}))
+    (tmp_path / "box.yaml").write_text(json.dumps({"binaries": ["box"]}))
     (tmp_path / "commands").mkdir()
     return tmp_path
 
 
-def test_read_then_check_a_cli(box: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    drafted = box / "commands" / "box.yaml"
-    assert onboard.read("box") == 0
-    assert "failed: box lost: --help exited with 3" in capsys.readouterr().out
-
-    drafted.write_text(json.dumps(table()))
-    assert onboard.check("box") == 1
-    assert "neither in the table nor under left_out: box lost" in capsys.readouterr().err
-
-    left_out = {"box lost": "its help fails", "box secret": "a hidden command"}
-    good = {**table(), "hidden": ["box secret"], "left_out": left_out}
-    # no parser for this CLI, so the operand after -- is only read, never run
-    good["entries"][0]["base"] = 'box topic read -- "$TOPIC"'
-    good["entries"][0]["parts"] = {}
-    good["entries"][0]["values"] = {"TOPIC": "<topic>"}
-    drafted.write_text(json.dumps(good))
-    assert onboard.check("box") == 1
-    assert "hidden command box secret has no help" in capsys.readouterr().err
-    assert onboard.read("box") == 0
+def test_read_generate_check_and_list_a_cli(box: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    written = []
+    for _ in range(2):
+        (box / "commands" / "box.yaml").unlink(missing_ok=True)
+        assert onboard.read("box") == 0
+        assert "failed: box lost: --help exited with 3" in capsys.readouterr().out
+        assert onboard.write_table("box") == 1  # a page that failed is a gap
+        assert "box lost: --help exited with 3" in capsys.readouterr().err
+        assert onboard.check("box") == 1
+        assert "incomplete: box lost: --help exited with 3" in capsys.readouterr().err
+        (box / "commands" / "box.yaml").write_text(LEFT_OUT)
+        assert onboard.write_table("box") == 0
+        kept = [onboard.cache_file(kind, "box").read_bytes() for kind in ("help", "tables")]
+        written.append(kept)
+    assert written[0] == written[1]
+    assert b"$HOME/box.yaml" in written[0][1]
     assert onboard.check("box") == 0
-    out = capsys.readouterr().out
-    assert "checked against: the CLI's help only, not a parser" in out
-    assert "commands whose help failed: 1" in out
-    assert "templates rebuilt: 0 of 1; not: box.gone" in out
-
+    assert "no independent source for this CLI" in capsys.readouterr().out
+    assert onboard.list_entries("box") == 0
+    assert capsys.readouterr().out == (
+        "box topic delete: D\n"
+        "box topic read: R\n"
+        "  TOPIC (text?, needed, repeats?)\n"
+        "  NUM (int, needed?): Stop\n"
+        "  pretty: Indent like $HOME/box.yaml\n"
+        "of 2 values, 1 assumed text; unknown: 1 needed, 1 repeats (shown with a ?)."
+        " A name in lower case is a switch.\n"
+    )
+    # only help and the version were ever asked for
     calls = set((box / "box.log").read_text().splitlines())
     assert all(call == "--version" or call.endswith("--help") for call in calls)
-    assert not any("topic>" in call or "example" in call for call in calls)
+    assert not any("example" in call or "topic>" in call for call in calls)
+
+
+def test_a_bad_correction_stops_read_before_the_cli_runs(box: Path) -> None:
+    (box / "commands" / "box.yaml").write_text(json.dumps({"help": "-c id"}))
+    with pytest.raises(SystemExit, match="help takes simple words"):
+        onboard.read("box")
+    assert not (box / "box.log").exists()
+
+
+def test_a_correction_that_names_nothing_stops_generate(
+    box: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert onboard.read("box") == 0
+    (box / "commands" / "box.yaml").write_text(json.dumps({"left_out": {"box gone": "x"}}))
+    assert onboard.write_table("box") == 1
+    assert "left_out names box gone" in capsys.readouterr().err
+    assert not onboard.cache_file("tables", "box").exists()
+
+
+# A Cobra CLI: `help` completes command names, a needed flag is listed alone until it is given, and
+# flags are parsed but the command never runs.
+FAKE_COBRA = r"""#!/bin/sh
+echo "$*" >> "${0}.log"
+refuse() { echo ":0"; echo "[Debug] [Error] Error while parsing flags from args [$1]: $2"; exit 0; }
+case "$*" in
+  --version) echo "box version 1.0" ;;
+  "--help"|"topic --help") name=${1%--help}
+    if [ "$name" ]; then below="  read  R\n  make  M"; else below="  topic  Topics"; fi
+    printf "Usage:\n  box${name:+ $name}\n\nAvailable Commands:\n$below\n\n"
+    echo 'Use "box [command] --help" for more information about a command.' ;;
+  "topic read --help") printf 'Usage:\n  box topic read TOPIC\n\nFlags:\n  -n, --num int  Stop\n'
+    printf '      --odd Weird   Its own type\n      --all   All\n' ;;
+  "topic make --help") printf 'Usage:\n  box topic make\n\nFlags:\n      --size int   Size\n' ;;
+  "__completeNoDesc help ") echo topic; echo ":4" ;;
+  "__completeNoDesc help topic ") echo read; echo make; echo ":4" ;;
+  "__completeNoDesc help "*) echo ":4" ;;
+  *--num=~*|*--size=~*) refuse x 'invalid argument "~" for "--n" flag: strconv.ParseInt: bad' ;;
+  *--all=~*) refuse x 'invalid argument "~" for "--all" flag: strconv.ParseBool: bad' ;;
+  "__completeNoDesc "*--not-a-flag" --") refuse x "unknown flag: --not-a-flag" ;;
+  "__completeNoDesc topic read "*--) printf -- '--num\n--odd\n--all\n--new\n--help\n:4\n' ;;
+  "__completeNoDesc topic make --size=0 --") printf -- '--size\n--help\n:4\n' ;;
+  "__completeNoDesc topic make --") printf -- '--size\n:4\n' ;;
+  "__completeNoDesc "*--) printf -- '--help\n:4\n' ;;
+  *) echo "ACTED" ;;
+esac
+"""
+
+
+def test_check_compares_the_reader_and_the_table_with_the_cli_itself(
+    box: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (box / "box").write_text(FAKE_COBRA)
+    assert onboard.read("box") == 0
+    assert onboard.write_table("box") == 0
+    assert onboard.check("box") == 0
+    out = capsys.readouterr().out
+    # what the help reader missed, and what only the CLI's completion says
+    assert "the reader: missing flag --new: box topic read" in out
+    assert "the reader: needed unknown, it is True: box topic make --size" in out
+    assert "the reader: type unknown, it is text: box topic read --odd" in out
+    saved = json.loads(onboard.cache_file("help", "box").read_text())
+    table = onboard.generate("box", saved, {}).table
+    assert table["entries"]["box topic make"]["parts"]["SIZE"]["needed"] is True
+
+    entries = table["entries"]
+    read = entries["box topic read"]["parts"]
+    del entries["box topic make"], read["NEW"]
+    read["ODD"]["type"] = "int"
+    read["NUM"] |= {"kind": "switch", "write": "--num"}
+    val = onboard.nl2sh.Validators(None, True)
+    saved["left_out"] = []
+    errors, _ = onboard.examine(table, saved, str(box / "box"), val)
+    assert errors == [
+        "missing command: box topic make",
+        "missing flag --new: box topic read",
+        "wrong kind --num: switch, not value: box topic read",
+        "wrong type --odd: int, not text: box topic read",
+    ]
+    log = (box / "box.log").read_text()
+    calls = [c for c in log.splitlines() if c != "--version" and not c.endswith("--help")]
+    # Cobra completes a word only after `help`, and everything else ends in a bare --
+    assert all(c.startswith(("__completeNoDesc help ", "__completeNoDesc -")) or c.endswith(" --")
+               for c in calls)  # fmt: skip
+    assert calls
+
+
+def test_a_flag_that_takes_the_made_up_one_as_its_value_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    val = onboard.nl2sh.Validators(None, True)
+    monkeypatch.setattr(val, "_help", lambda *_: (0, "--config\n:4\nCompletion ended\n"))
+    assert val.cobra_parse("/env/box", [["box", "--name"]]) == [("fail", "a flag lacks its value")]
+
+
+def test_the_same_context_gives_the_same_line_in_any_order() -> None:
+    values = {"NUM": "10", "TOPIC": ["b", "a"], "GROUP": "g", "PROFILE": "p"}
+    switches = ["cache", "verbose", "follow"]
+    table = generated().table
+    lines = {
+        onboard.build_line(table, "box topic read", dict(v), s).text
+        for v in permutations(values.items())
+        for s in permutations(switches)
+    }
+    assert len(lines) == 1
+    assert "TOPIC=b TOPIC_2=a" in lines.pop()
 
 
 @pytest.mark.parametrize(
-    ("draft", "problem"),
+    ("word", "type_", "good", "bad"),
     [
-        ({"hidden": ["box lost"]}, "box lost: --help exited with 3"),
-        ({"hidden": ["box topic read x"]}, "it is not under a command with subcommands"),
-        ({"help": "-c id"}, "help takes simple words"),
-        ({"hidden": ["box -c id"]}, "hidden takes simple words"),
+        ("int32", "int", "5", "five"),
+        ("num", "int", "5", "5.5"),
+        ("<seconds>", "float", "2.5", "soon"),
+        ("duration", "duration", "1m30s", "90"),
+        ("stringToString", "key=value", "a=b", "a"),
+        ("datetime", "datetime", "2026-01-02T03:04:05", "yesterday"),
+        ("<url>", "url", "https://example.com", "two words"),
+        ("[a|b]", "choice", "a", "c"),
+        ("FILENAME", "path", "any thing", None),
+        ("WaitStrategy", "text", "any thing", None),
     ],
 )
-def test_a_draft_cannot_steer_read(
-    box: Path, capsys: pytest.CaptureFixture[str], draft: dict[str, Any], problem: str
+def test_every_value_has_a_type_from_the_list(
+    word: str, type_: str, good: str, bad: str | None
 ) -> None:
-    (box / "commands" / "box.yaml").write_text(json.dumps(draft))
-    try:
-        assert onboard.read("box") == 1
-        assert problem in capsys.readouterr().err
-    except SystemExit as stopped:
-        assert problem in str(stopped)
-        assert not (box / "box.log").exists()
-    else:
-        assert "x --help" not in (box / "box.log").read_text()
+    one = saved()
+    one["commands"]["box topic edit"]["flags"].append(flag("--x", "", word))
+    table = generated(help_=one).table
+    part = table["entries"]["box topic edit"]["parts"]["X"]
+    assert part["type"] == type_
+    assert part.get("assumed", False) is (word == "WaitStrategy")
+    onboard.build_line(table, "box topic edit", {"X": good})
+    if bad:
+        with pytest.raises(ValueError, match="X must be"):
+            onboard.build_line(table, "box topic edit", {"X": bad})
 
 
-def test_check_says_whether_the_parser_ran(
-    box: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr(onboard.nl2sh, "OFFLINE_PARSERS", {"box"})
-    monkeypatch.setattr(onboard, "parser_errors", lambda *_: [])
-    drafted = box / "commands" / "box.yaml"
-    drafted.write_text(json.dumps(table()))
-    assert onboard.read("box") == 0
-    assert onboard.check("box") == 1  # box lost is not left out
-    assert "its own parser did not run, because earlier checks failed" in capsys.readouterr().out
-    drafted.write_text(json.dumps({**table(), "left_out": {"box lost": "its help fails"}}))
-    assert onboard.check("box") == 0
-    assert "checked against: the CLI's help and its own parser\n" in capsys.readouterr().out
+def test_a_flag_that_repeats_its_name_states_no_type() -> None:
+    usage = onboard.read_usage("", {})
+    assert onboard.flag_facts(flag("--date", "", "DATE"), usage)["type"] is None
+    assert onboard.flag_facts(flag("--duration", "", "duration"), usage)["type"] == "duration"
+
+
+def test_reads_the_options_of_a_manual() -> None:
+    text = "    -a, --all\n\t    See --none.\n    --out <file>\n    -h, --help <subject>\n"
+    facts = onboard.manual_facts("box", text)["box"]
+    assert {name: fact["kind"] for name, fact in facts.items()} == {
+        "--all": "switch",
+        "--out": "value",
+    }
+
+
+def one_parser(answers: dict[str, tuple[str, str | None]]) -> tuple[dict[str, Any], Any]:
+    """A table with one command for each answer, and a parser that gives these answers."""
+    record = {"kind": "value", "write": "--n {}", "type": "text", "needed": True, "repeats": None}
+    entries = {name: {"purpose": "", "parts": {"N": dict(record)}} for name in answers}
+    val = onboard.nl2sh.Validators(None, True)
+    val.parse_all = lambda _, argvs: [answers[" ".join(argv[:2])] for argv in argvs]
+    return {"root": "box", "options": {}, "apart": [], "entries": entries}, val
+
+
+def test_only_a_refused_made_up_value_is_excused() -> None:
+    made_up = onboard.nl2sh.dummy_for("<n>")
+    choice = f"argument COMMAND: invalid choice: '{made_up}' (choose from x, y)"
+    table, val = one_parser(
+        {
+            "box a": ("ok", None),
+            "box b": ("fail", "unknown flag: --b"),
+            "box c": ("fail", f'invalid argument "{made_up}" for "-n" flag'),
+            "box d": ("skipped", "timed out"),
+            "box e": ("skipped", f"Invalid value for '--s': cannot load '{made_up}'"),
+            "box f": ("fail", choice),
+            "box g": ("fail", f"The directory '{made_up}' does not exist!"),
+        }
+    )
+    _, errors, excused = onboard.refusals(table, [], "/env/bin/box", val)
+    assert list(errors) == ["unknown flag: --b", "timed out", choice]
+    assert [bodies[0][:5] for bodies in excused.values()] == ["box c", "box e", "box g"]
+
+
+def test_a_skip_says_why(monkeypatch: pytest.MonkeyPatch) -> None:
+    val = onboard.nl2sh.Validators(None, True)
+    out = json.dumps(["OK", "FAIL no\nargs", "FAIL bad flag"])
+    done = subprocess.CompletedProcess([], 0, f"noise\n{out}\n", "")
+    monkeypatch.setattr(onboard.nl2sh.subprocess, "run", lambda *_, **__: done)
+    assert val.parse_all("/env/bin/dbt", [["dbt"]] * 3) == [
+        ("ok", None),
+        ("skipped", "FAIL no args"),
+        ("fail", "bad flag"),
+    ]
 
 
 def test_parsers_do_not_inherit_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -472,30 +883,33 @@ def test_parsers_do_not_inherit_the_environment(monkeypatch: pytest.MonkeyPatch)
 
     def run(*_: Any, env: dict[str, str], **__: Any) -> Any:
         given.append(env)
-        return subprocess.CompletedProcess([], 0, "OK\n", "")
+        return subprocess.CompletedProcess([], 0, '["OK"]\n', "")
 
     monkeypatch.setattr(onboard.nl2sh.subprocess, "run", run)
     val = onboard.nl2sh.Validators(None, True)
     assert val.bash_syntax("true") is None
-    assert val.airflow("/env/bin/airflow", ["airflow", "version"]) == ("ok", None)
-    assert val.click_like("dbt", "/env/bin/dbt", ["dbt", "run"]) == ("ok", None)
+    assert val.parse_all("/env/bin/airflow", [["airflow", "version"]]) == [("ok", None)]
+    assert val.parse_all("/env/bin/dbt", [["dbt", "run"]]) == [("ok", None)]
     assert len(given) == 3
     assert not any("MY_TOKEN" in env for env in given)
 
 
-def test_a_draft_never_reaches_bash(box: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_generated_command_never_reaches_bash(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(onboard.nl2sh, "words_of", lambda *_: pytest.fail("ran bash eval"))
-    monkeypatch.setattr(onboard.nl2sh, "HELP_PARSE_BINS", {"box"})
-    val = onboard.nl2sh.Validators(None, True)
-    every = [v for e in table()["entries"] for v in onboard.variants(e)]
-    (box / "box").write_text(FAKE_CLI.replace('read --help")', 'read --help"*)'))
-    assert onboard.parser_errors(every[:1], str(box / "box"), val) == []
+    table, val = one_parser({"box a": ("ok", None)})
+    table["entries"]["box a"]["parts"]["N"]["write"] = "'--$(id)' {}"
+    val.parse_all = lambda _, argvs: [("ok", None) for argv in argvs if argv == []]
+    assert list(onboard.refusals(table, [], "/env/bin/box", val)[1]) == ["it can't be split safely"]
 
 
-@pytest.mark.parametrize("path", TABLES, ids=lambda p: p.stem)
-def test_committed_tables(path: Path) -> None:
-    committed = onboard.load(path)
-    assert onboard.table_errors(committed, path.stem, VOCABULARY) == []
-    assert onboard.destructive_marks(committed)[0] == []
+@pytest.mark.parametrize("path", CORRECTIONS, ids=lambda p: p.stem)
+def test_committed_corrections(path: Path) -> None:
+    fixes = onboard.load(path)
+    assert onboard.fix_errors(fixes) == []
     # a reader of `list` must not see flags or variables
-    assert not [e for e in committed["entries"] if " -" in e["purpose"] or "$" in e["purpose"]]
+    commands = fixes.get("commands", {}).values()
+    texts = [c.get("purpose", "") for c in commands]
+    options = [fixes.get("options", {})]
+    options += [c.get(kind, {}) for c in commands for kind in ("options", "arguments")]
+    texts += [o.get("help", "") for group in options for o in group.values()]
+    assert not [text for text in texts if " -" in text or "$" in text]
