@@ -1100,8 +1100,8 @@
 {"request": "Check the Airbyte status and restart Docker if it's down", "tool": "airbyte", "kind": "impossible", "command": null, "values": {}, "switches": []}
 {"request": "What remotes are set up in rclone?", "tool": "rclone", "kind": "clear", "command": "rclone listremotes", "values": {}, "switches": []}
 {"request": "Delete the file gdrive:old/report.pdf with rclone", "tool": "rclone", "kind": "clear", "command": "rclone deletefile", "values": {"REMOTE_PATH": "gdrive:old/report.pdf"}, "switches": []}
-{"request": "Show b2:archive as a tree using rclone", "tool": "rclone", "kind": "clear", "command": "rclone tree", "values": {"REMOTE_PATH": "b2:archive"}, "switches": []}
-{"request": "What would rclone delete from b2:tmp? Only a dry run please", "tool": "rclone", "kind": "clear", "command": "rclone delete", "values": {"REMOTE_PATH": "b2:tmp"}, "switches": ["dry-run"]}
+{"request": "Copy the photos folder to gdrive:backup with rclone", "tool": "rclone", "kind": "clear", "command": "rclone copy", "values": {"SOURCE_PATH": "photos", "DEST_PATH": "gdrive:backup"}, "switches": []}
+{"request": "Try out an rclone sync of docs to dropbox:docs without changing anything", "tool": "rclone", "kind": "clear", "command": "rclone sync", "values": {"SOURCE_PATH": "docs", "DEST_PATH": "dropbox:docs"}, "switches": ["dry-run"]}
 {"request": "list the files in b2:archive with rclone", "tool": "rclone", "kind": "clear", "command": "rclone ls", "values": {"REMOTE_PATH": "b2:archive"}, "switches": []}
 {"request": "Show the top-level directories of gdrive: with rclone", "tool": "rclone", "kind": "clear", "command": "rclone lsd", "values": {"REMOTE_PATH": "gdrive:"}, "switches": []}
 {"request": "How big is s3:logs in total? use rclone", "tool": "rclone", "kind": "clear", "command": "rclone size", "values": {"REMOTE_PATH": "s3:logs"}, "switches": []}
@@ -1109,15 +1109,15 @@
 {"request": "Do music and gdrive:music match? Check with rclone", "tool": "rclone", "kind": "clear", "command": "rclone check", "values": {"SOURCE_PATH": "music", "DEST_PATH": "gdrive:music"}, "switches": []}
 {"request": "Mount gdrive: at /mnt/drive with rclone", "tool": "rclone", "kind": "clear", "command": "rclone mount", "values": {"REMOTE_PATH": "gdrive:", "PATH_TO_MOUNTPOINT": "/mnt/drive"}, "switches": []}
 {"request": "Where does rclone keep its config file?", "tool": "rclone", "kind": "clear", "command": "rclone config file", "values": {}, "switches": []}
-{"request": "I need a public link to gdrive:plan.pdf, use rclone", "tool": "rclone", "kind": "clear", "command": "rclone link", "values": {"REMOTE_PATH": "gdrive:plan.pdf"}, "switches": []}
-{"request": "MD5 checksums of the files in s3:logs with rclone", "tool": "rclone", "kind": "clear", "command": "rclone md5sum", "values": {"REMOTE_PATH": "s3:logs"}, "switches": []}
+{"request": "Make s3:site an exact mirror of public using rclone", "tool": "rclone", "kind": "clear", "command": "rclone sync", "values": {"SOURCE_PATH": "public", "DEST_PATH": "s3:site"}, "switches": []}
+{"request": "rclone: move inbox to gdrive:inbox", "tool": "rclone", "kind": "clear", "command": "rclone move", "values": {"SOURCE_PATH": "inbox", "DEST_PATH": "gdrive:inbox"}, "switches": []}
 {"request": "Make the directory gdrive:reports with rclone", "tool": "rclone", "kind": "clear", "command": "rclone mkdir", "values": {"REMOTE_PATH": "gdrive:reports"}, "switches": []}
 {"request": "Print gdrive:notes/todo.txt with rclone", "tool": "rclone", "kind": "clear", "command": "rclone cat", "values": {"REMOTE_PATH": "gdrive:notes/todo.txt"}, "switches": []}
 {"request": "How much space is left on gdrive:? Ask rclone", "tool": "rclone", "kind": "clear", "command": "rclone about", "values": {"REMOTE": "gdrive:"}, "switches": []}
 {"request": "Remove the folder b2:old and everything in it with rclone", "tool": "rclone", "kind": "clear", "command": "rclone purge", "values": {"REMOTE_PATH": "b2:old"}, "switches": []}
-{"request": "rclone ls on b2:archive but skip *.tmp", "tool": "rclone", "kind": "clear", "command": "rclone ls", "values": {"EXCLUDE": "*.tmp", "REMOTE_PATH": "b2:archive"}, "switches": []}
+{"request": "rclone copy src to s3:code but skip *.tmp", "tool": "rclone", "kind": "clear", "command": "rclone copy", "values": {"EXCLUDE": "*.tmp", "SOURCE_PATH": "src", "DEST_PATH": "s3:code"}, "switches": []}
 {"request": "How do I list what's in an rclone remote?", "tool": "rclone", "kind": "missing", "command": "rclone ls", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": [], "accepted": [{"command": "rclone lsd", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}, {"command": "rclone lsf", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}, {"command": "rclone lsl", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}]}
-{"request": "Make a directory on a remote with rclone", "tool": "rclone", "kind": "missing", "command": "rclone mkdir", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}
+{"request": "Copy my photos folder to a remote with rclone", "tool": "rclone", "kind": "missing", "command": "rclone copy", "values": {"SOURCE_PATH": "photos", "DEST_PATH": "<dest-path>"}, "switches": []}
 {"request": "How do I check the total size of a remote with rclone?", "tool": "rclone", "kind": "missing", "command": "rclone size", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}
 {"request": "rclone is too slow, fix it", "tool": "rclone", "kind": "unclear", "command": null, "values": {}, "switches": []}
 {"request": "back things up with rclone", "tool": "rclone", "kind": "unclear", "command": null, "values": {}, "switches": []}
