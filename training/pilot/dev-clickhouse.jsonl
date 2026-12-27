@@ -1,0 +1,13 @@
+{"request": "Run the file schema.sql in ClickHouse.", "command": "clickhouse client", "values": {"QUERIES_FILE": "schema.sql"}, "switches": []}
+{"request": "load sales.csv into the clickhouse table sales", "command": null, "values": {}, "switches": []}
+{"request": "Print select * from users as Pretty from ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "select * from users", "FORMAT": "Pretty"}, "switches": []}
+{"request": "Show the ClickHouse settings: show settings like 'max_threads'.", "command": "clickhouse client", "values": {"QUERY": "show settings like 'max_threads'"}, "switches": []}
+{"request": "Add the column country String to the ClickHouse table users.", "command": "clickhouse client", "values": {"QUERY": "alter table users add column country String"}, "switches": []}
+{"request": "clickhouse query log, 10 rows of system.query_log", "command": "clickhouse client", "values": {"QUERY": "select * from system.query_log limit 10"}, "switches": []}
+{"request": "clickhouse: revoke select on db.* from bob", "command": "clickhouse client", "values": {"QUERY": "revoke select on db.* from bob"}, "switches": []}
+{"request": "clickhouse local with the query in stats.sql", "command": "clickhouse local", "values": {"QUERIES_FILE": "stats.sql"}, "switches": []}
+{"request": "clickhouse local: top 5 of trips.parquet by fare", "command": "clickhouse local", "values": {"QUERY": "select * from 'trips.parquet' order by fare desc limit 5"}, "switches": []}
+{"request": "clickhouse local, distinct user_id in events.jsonl, how many", "command": "clickhouse local", "values": {"QUERY": "select count(distinct user_id) from 'events.jsonl'"}, "switches": []}
+{"request": "clickhouse local, 20 rows of data.tsv", "command": "clickhouse local", "values": {"QUERY": "select * from 'data.tsv' limit 20"}, "switches": []}
+{"request": "Delete the rows of the ClickHouse table events where user_id = 7: alter table events delete where user_id = 7.", "command": "clickhouse client", "values": {"QUERY": "alter table events delete where user_id = 7"}, "switches": []}
+{"request": "Use clickhouse-local on people.csv and show name and age where age > 30.", "command": "clickhouse local", "values": {"QUERY": "select name, age from 'people.csv' where age > 30"}, "switches": []}

@@ -1,0 +1,39 @@
+{"request": "Create a Databricks cluster called adhoc with Spark 15.4.x-scala2.12, node type i3.xlarge and 4 workers.", "command": "databricks clusters create", "values": {"SPARK_VERSION": "15.4.x-scala2.12", "CLUSTER_NAME": "adhoc", "NODE_TYPE_ID": "i3.xlarge", "NUM_WORKERS": "4"}, "switches": []}
+{"request": "Show the grants on the catalog finance in Unity Catalog.", "command": "databricks grants get", "values": {"SECURABLE_TYPE": "catalog", "FULL_NAME": "finance"}, "switches": []}
+{"request": "Cancel all runs that are active in the whole Databricks workspace and delete their jobs.", "command": null, "values": {}, "switches": []}
+{"request": "full refresh of databricks pipeline dd-55", "command": "databricks pipelines start-update", "values": {"PIPELINE_ID": "dd-55"}, "switches": ["full-refresh"]}
+{"request": "Deploy the asset bundle to prod with the variable region=eu.", "command": "databricks bundle deploy", "values": {"TARGET": "prod", "VAR": "region=eu"}, "switches": []}
+{"request": "databricks: trigger job 660 and return right away", "command": "databricks jobs run-now", "values": {"JOB_ID": "660"}, "switches": ["no-wait"]}
+{"request": "Submit submit.json to Databricks as a one-off run and don't wait for the result.", "command": "databricks jobs submit", "values": {"JSON": "@submit.json"}, "switches": ["no-wait"]}
+{"request": "Refresh only the table orders of the pipeline sales_dlt in the Databricks bundle.", "command": "databricks bundle run", "values": {"KEY": "sales_dlt", "REFRESH": "orders"}, "switches": []}
+{"request": "Databricks repo 5120, which commit is it on?", "command": "databricks repos get", "values": {"REPO_ID_OR_PATH": "5120"}, "switches": []}
+{"request": "Run the Databricks bundle pipeline sales_dlt and refresh all of its tables.", "command": "databricks bundle run", "values": {"KEY": "sales_dlt"}, "switches": ["refresh-all"]}
+{"request": "Which files are in the Databricks file system under dbfs:/FileStore?", "command": "databricks fs ls", "values": {"DIR_PATH": "dbfs:/FileStore"}, "switches": []}
+{"request": "remove dbfs:/mnt/raw/2019 with all files below", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/mnt/raw/2019"}, "switches": ["recursive"]}
+{"request": "show databricks warehouse 8baced1ff014912d", "command": "databricks warehouses get", "values": {"ID": "8baced1ff014912d"}, "switches": []}
+{"request": "deploy the databricks bundle, but fail if one of its jobs is running", "command": "databricks bundle deploy", "values": {}, "switches": ["fail-on-active-runs"]}
+{"request": "databricks login for the profile prod", "command": "databricks auth login", "values": {"PROFILE": "prod"}, "switches": []}
+{"request": "Count the files in dbfs:/mnt/raw.", "command": null, "values": {}, "switches": []}
+{"request": "stop a databricks sql warehouse", "command": "databricks warehouses stop", "values": {"ID": "<warehouse-id>"}, "switches": []}
+{"request": "who has access to databricks pipeline 9f2c-77", "command": "databricks pipelines get-permissions", "values": {"PIPELINE_ID": "9f2c-77"}, "switches": []}
+{"request": "Upload the local folder exports to dbfs:/exports with everything below it.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "exports", "TARGET_PATH": "dbfs:/exports"}, "switches": ["recursive"]}
+{"request": "all databricks metastores", "command": "databricks metastores list", "values": {}, "switches": []}
+{"request": "terminate a databricks cluster", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "Stop the Databricks pipeline sales and don't wait.", "command": "databricks pipelines stop", "values": {"KEY_PIPELINE_ID": "sales"}, "switches": ["no-wait"]}
+{"request": "first 10 databricks clusters", "command": "databricks clusters list", "values": {"LIMIT": "10"}, "switches": []}
+{"request": "databricks clusters in json", "command": "databricks clusters list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Remove the pipeline 31-aa from Databricks.", "command": "databricks pipelines delete", "values": {"PIPELINE_ID": "31-aa"}, "switches": []}
+{"request": "Delete the Unity Catalog catalog demo even though it isn't empty.", "command": "databricks catalogs delete", "values": {"NAME": "demo"}, "switches": ["force"]}
+{"request": "databricks runtime versions i can use, as json", "command": "databricks clusters spark-versions", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "Show me every job in the Databricks workspace.", "command": "databricks jobs list", "values": {}, "switches": []}
+{"request": "rerun what failed in databricks run 808 and the tasks that depend on it", "command": "databricks jobs repair-run", "values": {"RUN_ID": "808"}, "switches": ["rerun-all-failed-tasks", "rerun-dependent-tasks"]}
+{"request": "grants of the databricks volume main.raw.files", "command": "databricks grants get", "values": {"SECURABLE_TYPE": "volume", "FULL_NAME": "main.raw.files"}, "switches": []}
+{"request": "list databricks jobs together with their tasks", "command": "databricks jobs list", "values": {}, "switches": ["expand-tasks"]}
+{"request": "print dbfs:/tmp/readme.txt", "command": "databricks fs cat", "values": {"FILE_PATH": "dbfs:/tmp/readme.txt"}, "switches": []}
+{"request": "volumes in databricks main.raw", "command": "databricks volumes list", "values": {"CATALOG_NAME": "main", "SCHEMA_NAME": "raw"}, "switches": []}
+{"request": "service principals in databricks", "command": "databricks service-principals list", "values": {}, "switches": []}
+{"request": "Let the Databricks warehouse 11aa22bb33cc44dd stop after 20 idle minutes.", "command": "databricks warehouses edit", "values": {"ID": "11aa22bb33cc44dd", "AUTO_STOP_MINS": "20"}, "switches": []}
+{"request": "what does databricks job 5520 look like, use my prod profile", "command": "databricks jobs get", "values": {"JOB_ID": "5520", "PROFILE": "prod"}, "switches": []}
+{"request": "Copy model.pkl to dbfs:/models/model.pkl and replace what is there.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "model.pkl", "TARGET_PATH": "dbfs:/models/model.pkl"}, "switches": ["overwrite"]}
+{"request": "show the settings of one databricks job", "command": "databricks jobs get", "values": {"JOB_ID": "<job-id>"}, "switches": []}
+{"request": "The sales catalog on Databricks, which schemas are in it?", "command": "databricks schemas list", "values": {"CATALOG_NAME": "sales"}, "switches": []}

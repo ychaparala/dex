@@ -1,0 +1,31 @@
+{"request": "switch confluent to kafka cluster lkc-55k", "command": "confluent kafka cluster use", "values": {"ID": "lkc-55k"}, "switches": []}
+{"request": "What does the Confluent context prod point to?", "command": "confluent context describe", "values": {"CONTEXT": "prod"}, "switches": []}
+{"request": "Put clicks-value on Confluent in the mode readonly.", "command": "confluent schema-registry subject update", "values": {"SUBJECT": "clicks-value", "MODE": "readonly"}, "switches": []}
+{"request": "confluent flink compute pools", "command": "confluent flink compute-pool list", "values": {}, "switches": []}
+{"request": "Pause the Confluent schema exporter to-eu.", "command": "confluent schema-registry exporter pause", "values": {"NAME": "to-eu"}, "switches": []}
+{"request": "show the confluent cluster I'm using", "command": "confluent kafka cluster describe", "values": {}, "switches": []}
+{"request": "Delete the Confluent topic invoices in the environment env-abc123.", "command": "confluent kafka topic delete", "values": {"TOPIC": "invoices", "ENVIRONMENT": "env-abc123"}, "switches": []}
+{"request": "Send messages with keys to the Confluent topic users, key and value split by a colon: ':'.", "command": "confluent kafka topic produce", "values": {"TOPIC": "users", "DELIMITER": ":"}, "switches": ["parse-key"]}
+{"request": "list my confluent environments", "command": "confluent environment list", "values": {}, "switches": []}
+{"request": "Which environments do we have in Confluent Cloud?", "command": "confluent environment list", "values": {}, "switches": []}
+{"request": "Create a Confluent service account etl-bot, description 'runs the etl'.", "command": "confluent iam service-account create", "values": {"NAME": "etl-bot", "DESCRIPTION": "runs the etl"}, "switches": []}
+{"request": "Is tableflow on for the Confluent topic orders?", "command": "confluent tableflow topic describe", "values": {"NAME": "orders"}, "switches": []}
+{"request": "confluent kafka clusters, yaml", "command": "confluent kafka cluster list", "values": {"OUTPUT": "yaml"}, "switches": []}
+{"request": "set the offsets of confluent connector lcc-123 from offsets.json", "command": "confluent connect offset update", "values": {"ID": "lcc-123", "CONFIG_FILE": "offsets.json"}, "switches": []}
+{"request": "read the confluent topic orders", "command": "confluent kafka topic consume", "values": {"TOPIC": "orders"}, "switches": []}
+{"request": "confluent topics as json", "command": "confluent kafka topic list", "values": {"OUTPUT": "json"}, "switches": []}
+{"request": "pipe data.jsonl into the confluent topic events", "command": null, "values": {}, "switches": []}
+{"request": "Delete all versions of the Confluent schema old-value.", "command": "confluent schema-registry schema delete", "values": {"SUBJECT": "old-value", "VERSION": "all"}, "switches": []}
+{"request": "confluent: api key for flink region aws.us-east-1", "command": null, "values": {}, "switches": []}
+{"request": "Create the connector that config/pg-source.json describes on Confluent.", "command": "confluent connect cluster create", "values": {"CONFIG_FILE": "config/pg-source.json"}, "switches": []}
+{"request": "The production cluster on Confluent is lkc-prod1; describe it as JSON.", "command": "confluent kafka cluster describe", "values": {"ID": "lkc-prod1", "OUTPUT": "json"}, "switches": []}
+{"request": "I need a Confluent API key for the Schema Registry lsrc-12.", "command": "confluent api-key create", "values": {"RESOURCE": "lsrc-12"}, "switches": []}
+{"request": "confluent login with the organization 1234-ab", "command": "confluent login", "values": {"ORGANIZATION": "1234-ab"}, "switches": []}
+{"request": "configuration of the confluent topic orders", "command": "confluent kafka topic configuration list", "values": {"TOPIC": "orders"}, "switches": []}
+{"request": "make our confluent consumers faster", "command": null, "values": {}, "switches": []}
+{"request": "delete confluent topic orders_old", "command": "confluent kafka topic delete", "values": {"TOPIC": "orders_old"}, "switches": []}
+{"request": "list confluent api keys", "command": "confluent api-key list", "values": {}, "switches": []}
+{"request": "Destroy the local Confluent installation's data.", "command": "confluent local destroy", "values": {}, "switches": []}
+{"request": "create confluent service account reporting", "command": "confluent iam service-account create", "values": {"NAME": "reporting"}, "switches": []}
+{"request": "Read the audit topic on Confluent with the settings from consumer.properties.", "command": "confluent kafka topic consume", "values": {"TOPIC": "audit", "CONFIG_FILE": "consumer.properties"}, "switches": []}
+{"request": "Start Confluent's local Kafka with 3 brokers.", "command": "confluent local kafka start", "values": {"BROKERS": "3"}, "switches": []}

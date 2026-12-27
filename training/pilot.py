@@ -32,8 +32,9 @@ ft = nl2sh.finetune_module()
 
 # Words of a value that a request may say in another way.
 SAID = {
-    "1": "one|single|last|latest|most recent", "2": "two|both", "3": "three", "10": "ten",
-    "20": "twenty", "modified": "changed",
+    "1": "one|single|first line|first field|first match|last|latest|most recent",
+    "2": "two|both", "3": "three", "7": "week", "10": "ten",
+    "20": "twenty", "60": "hour", "modified": "changed",
     "http_code": "code|status", "dev": "code|status|end up",
     "null": "code|status|end up",
     "SchedulerJob": "scheduler", "TriggererJob": "triggerer",
@@ -124,13 +125,32 @@ def read_answer(text: str, tables: Row) -> Row | None:
     return {"command": command, "values": single, "switches": switches}
 
 
+# the same for a jq or yq filter
+FILTER = set(
+    re.findall(
+        r"\w+",
+        """
+        length keys select map sort sort_by group_by unique unique_by min max min_by max_by add del
+        has contains test startswith endswith not and or empty join split tostring tonumber type
+        first last limit flatten reverse any all to_entries from_entries with_entries key value null
+        true false if then else end env index inside ascii_downcase ascii_upcase ltrimstr gsub sub
+        input inputs csv tsv json style tag line
+        """,
+    )
+)
+
+
 def unsaid(value: str, request: str, name: str = "") -> list[str]:
     """The words of a value that the request doesn't have, besides SQL's own in a query."""
     known = SYNTAX | (SQL if QUERY.fullmatch(name) and STATEMENT.match(value) else set())
+    known = known | (FILTER if name == "FILTER" else set())
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
+    units += " " + re.sub(r"(?i)(\d+) ([kmgt])b\b", r"\1\2", request)  # 100 MB is 100M
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
     value = re.sub(r"<[a-z0-9-]+>", "", value)  # a placeholder within a value
+    if name == "SCRIPT":  # sed's own letters: s/old/new/g, 5,10p
+        value = re.sub(r"^s(?=\W)|(?<=\W)g$|[pd]$", "", value)
     for word in [value] if value in SAID else re.findall(r"\w[\w.-]*", value):
         whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]

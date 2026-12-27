@@ -1,0 +1,13 @@
+{"request": "Get s3:acme/db.dump into the current folder with rclone.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:acme/db.dump", "DEST_PATH": "."}, "switches": []}
+{"request": "Mount gdrive: at /mnt/gdrive with rclone, in the background.", "command": "rclone mount", "values": {"REMOTE_PATH": "gdrive:", "PATH_TO_MOUNTPOINT": "/mnt/gdrive"}, "switches": ["daemon"]}
+{"request": "rclone check /data against b2:data by downloading the content", "command": "rclone check", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "b2:data"}, "switches": ["download"]}
+{"request": "rclone sync s3:a to s3:b and then delete s3:a", "command": null, "values": {}, "switches": []}
+{"request": "Rename the folder gdrive:2025 to gdrive:archive-2025 using rclone.", "command": "rclone moveto", "values": {"SOURCE_PATH": "gdrive:2025", "DEST_PATH": "gdrive:archive-2025"}, "switches": []}
+{"request": "rclone, store the file model.bin as s3:ml/model-v2.bin and show progress", "command": "rclone copyto", "values": {"SOURCE_PATH": "model.bin", "DEST_PATH": "s3:ml/model-v2.bin"}, "switches": ["progress"]}
+{"request": "rclone: upload /logs/old to b2:logs and delete the local files after that", "command": "rclone move", "values": {"SOURCE_PATH": "/logs/old", "DEST_PATH": "b2:logs"}, "switches": []}
+{"request": "download https://example.com/data.zip straight to s3:raw/data.zip with rclone", "command": "rclone copyurl", "values": {"URL": "https://example.com/data.zip", "DEST_PATH": "s3:raw/data.zip"}, "switches": []}
+{"request": "show the settings of the rclone remote gdrive", "command": "rclone config show", "values": {"REMOTE": "gdrive"}, "switches": []}
+{"request": "sync with rclone", "command": "rclone sync", "values": {"SOURCE_PATH": "<source>", "DEST_PATH": "<destination>"}, "switches": []}
+{"request": "copy report.pdf to gdrive:archive/june.pdf with rclone, so under a new name", "command": "rclone copyto", "values": {"SOURCE_PATH": "report.pdf", "DEST_PATH": "gdrive:archive/june.pdf"}, "switches": []}
+{"request": "Sync /data to b2:data with rclone, but stop if more than 100 files would be deleted.", "command": "rclone sync", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "b2:data", "MAX_DELETE": "100"}, "switches": []}
+{"request": "how much space is left on gdrive:, rclone", "command": "rclone about", "values": {"REMOTE": "gdrive:"}, "switches": []}

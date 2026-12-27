@@ -1,0 +1,60 @@
+{"request": "Load the backup hr.dump into the Postgres database hr_test.", "command": "pg_restore", "values": {"FILE": "hr.dump", "DBNAME": "hr_test"}, "switches": []}
+{"request": "pg_restore the index idx_orders from shop.dump into shop", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop", "INDEX": "idx_orders"}, "switches": []}
+{"request": "Dump the Postgres database crm from db.acme.example, port 6432, user ro, to crm.sql.", "command": "pg_dump", "values": {"DBNAME": "crm", "FILE": "crm.sql", "HOST_VALUE": "db.acme.example", "PORT": "6432", "USERNAME": "ro"}, "switches": []}
+{"request": "Restore crm.dump into crm on the host pg2 as the user admin with pg_restore.", "command": "pg_restore", "values": {"FILE": "crm.dump", "DBNAME": "crm", "HOST_VALUE": "pg2", "USERNAME": "admin"}, "switches": []}
+{"request": "pg_dump shop and pipe it through gzip", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump with a create database statement for app", "command": "pg_dump", "values": {"DBNAME": "app"}, "switches": ["create"]}
+{"request": "postgres roles without their passwords to roles.sql", "command": "pg_dumpall", "values": {"FILE": "roles.sql"}, "switches": ["roles-only", "no-role-passwords"]}
+{"request": "Bring just the schema mart back from dwh.dump into the Postgres database dwh.", "command": "pg_restore", "values": {"FILE": "dwh.dump", "DBNAME": "dwh", "SCHEMA": "mart"}, "switches": []}
+{"request": "Restore a Postgres backup.", "command": "pg_restore", "values": {"FILE": "<file>", "DBNAME": "<database>"}, "switches": []}
+{"request": "pg_restore shop.dump to shop and stop at the first error", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop"}, "switches": ["exit-on-error"]}
+{"request": "schedule a nightly pg_dump", "command": null, "values": {}, "switches": []}
+{"request": "Dump the Postgres database app without owners and without grants.", "command": "pg_dump", "values": {"DBNAME": "app"}, "switches": ["no-owner", "no-privileges"]}
+{"request": "back up dwh with pg_dump but skip the table events", "command": "pg_dump", "values": {"DBNAME": "dwh", "EXCLUDE_TABLE": "events"}, "switches": []}
+{"request": "restore shop.dump into the postgres database shop", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop"}, "switches": []}
+{"request": "Write the Postgres database app as insert statements to app.sql.", "command": "pg_dump", "values": {"DBNAME": "app", "FILE": "app.sql"}, "switches": ["inserts"]}
+{"request": "Show the ddl of the Postgres table orders in shop.", "command": "pg_dump", "values": {"DBNAME": "shop", "TABLE": "orders"}, "switches": ["schema-only"]}
+{"request": "compress the pg_dump of app with level 9 to app.sql.gz", "command": "pg_dump", "values": {"DBNAME": "app", "FILE": "app.sql.gz", "COMPRESS": "9"}, "switches": []}
+{"request": "pg_dump tables orders and customers from shop into two.sql", "command": "pg_dump", "values": {"DBNAME": "shop", "FILE": "two.sql", "TABLE": ["orders", "customers"]}, "switches": []}
+{"request": "dump the postgres database shop and restore it into shop_test", "command": null, "values": {}, "switches": []}
+{"request": "Dump the Postgres database dwh, keep the table audit_log but without its rows.", "command": "pg_dump", "values": {"DBNAME": "dwh", "EXCLUDE_TABLE_DATA": "audit_log"}, "switches": []}
+{"request": "The staging database staging in Postgres, dump it to staging.dump in custom format.", "command": "pg_dump", "values": {"DBNAME": "staging", "FILE": "staging.dump", "FORMAT": "custom"}, "switches": []}
+{"request": "Export the Postgres data of the table rates from ref to rates.sql.", "command": "pg_dump", "values": {"DBNAME": "ref", "FILE": "rates.sql", "TABLE": "rates"}, "switches": ["data-only"]}
+{"request": "postgres dump of shop, data only, to data.sql", "command": "pg_dump", "values": {"DBNAME": "shop", "FILE": "data.sql"}, "switches": ["data-only"]}
+{"request": "Dump a Postgres database.", "command": "pg_dump", "values": {"DBNAME": "<database>"}, "switches": []}
+{"request": "ddl of the postgres schema mart in dwh to mart.sql", "command": "pg_dump", "values": {"DBNAME": "dwh", "FILE": "mart.sql", "SCHEMA": "mart"}, "switches": ["schema-only"]}
+{"request": "Dump every Postgres database except scratch.", "command": "pg_dumpall", "values": {"EXCLUDE_DATABASE": "scratch"}, "switches": []}
+{"request": "back up all postgres databases to all.sql", "command": "pg_dumpall", "values": {"FILE": "all.sql"}, "switches": []}
+{"request": "Export only the schema of the Postgres database shop, no data.", "command": "pg_dump", "values": {"DBNAME": "shop"}, "switches": ["schema-only"]}
+{"request": "Ask me for the password while dumping the Postgres database hr.", "command": "pg_dump", "values": {"DBNAME": "hr"}, "switches": ["password"]}
+{"request": "List the contents of the Postgres backup hr.dump without restoring it.", "command": "pg_restore", "values": {"FILE": "hr.dump"}, "switches": ["list"]}
+{"request": "Save the Postgres roles to roles.sql.", "command": "pg_dumpall", "values": {"FILE": "roles.sql"}, "switches": ["roles-only"]}
+{"request": "Restore dwh.dump into dwh: clean the old objects, if they exist.", "command": "pg_restore", "values": {"FILE": "dwh.dump", "DBNAME": "dwh"}, "switches": ["clean", "if-exists"]}
+{"request": "Restore app.dump into app without owners and grants, Postgres.", "command": "pg_restore", "values": {"FILE": "app.dump", "DBNAME": "app"}, "switches": ["no-owner", "no-privileges"]}
+{"request": "Restore yesterday's state of the Postgres table orders without a backup.", "command": null, "values": {}, "switches": []}
+{"request": "Save the Postgres schema sales of the database dwh to sales.sql.", "command": "pg_dump", "values": {"DBNAME": "dwh", "FILE": "sales.sql", "SCHEMA": "sales"}, "switches": []}
+{"request": "pg_dump rows of the table rates in ref as inserts with column names", "command": "pg_dump", "values": {"DBNAME": "ref", "TABLE": "rates"}, "switches": ["column-inserts", "data-only"]}
+{"request": "dump the postgres database shop", "command": "pg_dump", "values": {"DBNAME": "shop"}, "switches": []}
+{"request": "pg_restore what list.txt names, out of dwh.dump, into dwh", "command": "pg_restore", "values": {"FILE": "dwh.dump", "DBNAME": "dwh", "USE_LIST": "list.txt"}, "switches": []}
+{"request": "nightly pg_dump of hr that must never ask for a password", "command": "pg_dump", "values": {"DBNAME": "hr"}, "switches": ["no-password"]}
+{"request": "Put drop statements before each create in the Postgres dump of app: clean and if exists.", "command": "pg_dump", "values": {"DBNAME": "app"}, "switches": ["clean", "if-exists"]}
+{"request": "Which tablespaces does the Postgres server have? Dump only those.", "command": "pg_dumpall", "values": {}, "switches": ["tablespaces-only"]}
+{"request": "pg_restore only the table orders from shop.dump to shop", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop", "TABLE": "orders"}, "switches": []}
+{"request": "Copy the Postgres dump shop.dump to s3.", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump app as a tar file app.tar", "command": "pg_dump", "values": {"DBNAME": "app", "FILE": "app.tar", "FORMAT": "tar"}, "switches": []}
+{"request": "pg_restore shop.dump into shop and drop the existing objects first", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop"}, "switches": ["clean"]}
+{"request": "Restore from app.tar into app, it is a tar format dump of Postgres.", "command": "pg_restore", "values": {"FILE": "app.tar", "DBNAME": "app", "FORMAT": "tar"}, "switches": []}
+{"request": "Take a backup of the Postgres database hr, everything except the schema tmp.", "command": "pg_dump", "values": {"DBNAME": "hr", "EXCLUDE_SCHEMA": "tmp"}, "switches": []}
+{"request": "Restore the data only from hr.dump to the Postgres database hr.", "command": "pg_restore", "values": {"FILE": "hr.dump", "DBNAME": "hr"}, "switches": ["data-only"]}
+{"request": "pg_dumpall schema only as the user postgres", "command": "pg_dumpall", "values": {"USERNAME": "postgres"}, "switches": ["schema-only"]}
+{"request": "pg_restore table definitions only, hr.dump into hr_dev", "command": "pg_restore", "values": {"FILE": "hr.dump", "DBNAME": "hr_dev"}, "switches": ["schema-only"]}
+{"request": "what is inside shop.dump? pg_restore, list", "command": "pg_restore", "values": {"FILE": "shop.dump"}, "switches": ["list"]}
+{"request": "pg_dump hr verbose, custom format, file hr.dump", "command": "pg_dump", "values": {"DBNAME": "hr", "FILE": "hr.dump", "FORMAT": "custom"}, "switches": ["verbose"]}
+{"request": "pg_dumpall only roles and tablespaces, the globals", "command": "pg_dumpall", "values": {}, "switches": ["globals-only"]}
+{"request": "Dump just the table orders of the database shop with pg_dump.", "command": "pg_dump", "values": {"DBNAME": "shop", "TABLE": "orders"}, "switches": []}
+{"request": "pg_restore app.dump, create the database, connect to postgres first", "command": "pg_restore", "values": {"FILE": "app.dump", "DBNAME": "postgres"}, "switches": ["create"]}
+{"request": "Back up the Postgres database shop to shop.sql.", "command": "pg_dump", "values": {"DBNAME": "shop", "FILE": "shop.sql"}, "switches": []}
+{"request": "pg_dump of shop in the custom format to shop.dump", "command": "pg_dump", "values": {"DBNAME": "shop", "FILE": "shop.dump", "FORMAT": "custom"}, "switches": []}
+{"request": "Back up the database dwh on the host pg1 as the user backup with pg_dump.", "command": "pg_dump", "values": {"DBNAME": "dwh", "HOST_VALUE": "pg1", "USERNAME": "backup"}, "switches": []}
+{"request": "pg_restore with 8 jobs: dump/ into dwh", "command": "pg_restore", "values": {"FILE": "dump/", "DBNAME": "dwh", "JOBS": "8"}, "switches": []}
+{"request": "pg_dump version", "command": "pg_dump", "values": {}, "switches": ["version"]}

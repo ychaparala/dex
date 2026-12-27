@@ -1,0 +1,6 @@
+{"request": "dg scaffold component CsvLoader", "command": "dg scaffold component", "values": {"NAME": "CsvLoader"}, "switches": []}
+{"request": "Run dg dev on port 3333.", "command": "dg dev", "values": {"PORT": "3333"}, "switches": []}
+{"request": "Check the yaml in defs/sales with dg.", "command": "dg check yaml", "values": {"PATHS": "defs/sales"}, "switches": []}
+{"request": "List all definitions with dg as JSON.", "command": "dg list defs", "values": {}, "switches": ["json"]}
+{"request": "Create a job file jobs/etl.py with dg.", "command": "dg scaffold defs dagster.job", "values": {"DEFS_PATH": "jobs/etl.py"}, "switches": []}
+{"request": "Get the run 7f3a from Dagster Plus with dg.", "command": "dg api run get", "values": {"RUN_ID": "7f3a"}, "switches": []}

@@ -1,0 +1,130 @@
+{"request": "Install SnowSQL on this machine.", "command": null, "values": {}, "switches": []}
+{"request": "Compare: SnowSQL count of ORDERS on the connection staging.", "command": "snowsql", "values": {"QUERY": "select count(*) from ORDERS", "CONNECTION": "staging"}, "switches": []}
+{"request": "Get select * from KPI as csv out of SnowSQL: output_format=csv.", "command": "snowsql", "values": {"OPTION": "output_format=csv", "QUERY": "select * from KPI"}, "switches": []}
+{"request": "Start SnowSQL as ANA on the account acme-prod with the role ANALYST.", "command": "snowsql", "values": {"ACCOUNTNAME": "acme-prod", "USERNAME": "ANA", "ROLENAME": "ANALYST"}, "switches": []}
+{"request": "snowsql show tables in schema RAW.SALES", "command": "snowsql", "values": {"QUERY": "show tables in schema RAW.SALES"}, "switches": []}
+{"request": "move the table ORDERS with snowsql to another account", "command": null, "values": {}, "switches": []}
+{"request": "snowsql: grant select on table KPI to role ANALYST", "command": "snowsql", "values": {"QUERY": "grant select on table KPI to role ANALYST"}, "switches": []}
+{"request": "Test the SnowSQL connection to ab12345 only.", "command": "snowsql", "values": {"ACCOUNTNAME": "ab12345"}, "switches": ["probe-connection"]}
+{"request": "Run checks.sql with SnowSQL without the timing line: timing=false.", "command": "snowsql", "values": {"OPTION": "timing=false", "FILENAME": "checks.sql"}, "switches": []}
+{"request": "snowsql: comment on table ORDERS is 'raw'", "command": "snowsql", "values": {"QUERY": "comment on table ORDERS is 'raw'"}, "switches": []}
+{"request": "snowsql run cleanup.sql on staging, connection staging, role SYSADMIN", "command": "snowsql", "values": {"ROLENAME": "SYSADMIN", "FILENAME": "cleanup.sql", "CONNECTION": "staging"}, "switches": []}
+{"request": "snowsql: insert into LOG values (1)", "command": "snowsql", "values": {"QUERY": "insert into LOG values (1)"}, "switches": []}
+{"request": "SnowSQL session on acme-dev, warehouse DEV_WH.", "command": "snowsql", "values": {"ACCOUNTNAME": "acme-dev", "WAREHOUSE": "DEV_WH"}, "switches": []}
+{"request": "snowsql top 20 of ORDERS by AMOUNT desc", "command": "snowsql", "values": {"QUERY": "select * from ORDERS order by AMOUNT desc limit 20"}, "switches": []}
+{"request": "snowsql, sample: select * from EVENTS sample (100 rows)", "command": "snowsql", "values": {"QUERY": "select * from EVENTS sample (100 rows)"}, "switches": []}
+{"request": "snowsql distinct COUNTRY from CUSTOMERS", "command": "snowsql", "values": {"QUERY": "select distinct COUNTRY from CUSTOMERS"}, "switches": []}
+{"request": "Drop the warehouse OLD_WH using SnowSQL.", "command": "snowsql", "values": {"QUERY": "drop warehouse OLD_WH"}, "switches": []}
+{"request": "Quiet SnowSQL output: run select 1 with friendly=false and timing=false.", "command": "snowsql", "values": {"OPTION": ["friendly=false", "timing=false"], "QUERY": "select 1"}, "switches": []}
+{"request": "Copy the table KPI out to @OUT with SnowSQL: copy into @OUT from KPI.", "command": "snowsql", "values": {"QUERY": "copy into @OUT from KPI"}, "switches": []}
+{"request": "snowsql: avg(AMOUNT) from ORDERS", "command": "snowsql", "values": {"QUERY": "select avg(AMOUNT) from ORDERS"}, "switches": []}
+{"request": "Refresh the materialized pipe P1 with SnowSQL: alter pipe P1 refresh.", "command": "snowsql", "values": {"QUERY": "alter pipe P1 refresh"}, "switches": []}
+{"request": "Bring the dropped schema MART back using SnowSQL: undrop schema MART.", "command": "snowsql", "values": {"QUERY": "undrop schema MART"}, "switches": []}
+{"request": "Open a SnowSQL session with the connection prod.", "command": "snowsql", "values": {"CONNECTION": "prod"}, "switches": []}
+{"request": "Show the rows of JOBS with STATUS = 'FAILED' in SnowSQL.", "command": "snowsql", "values": {"QUERY": "select * from JOBS where STATUS = 'FAILED'"}, "switches": []}
+{"request": "snowsql show transactions", "command": "snowsql", "values": {"QUERY": "show transactions"}, "switches": []}
+{"request": "Drop the task NIGHTLY with SnowSQL.", "command": "snowsql", "values": {"QUERY": "drop task NIGHTLY"}, "switches": []}
+{"request": "Which account am I on? SnowSQL: select current_account().", "command": "snowsql", "values": {"QUERY": "select current_account()"}, "switches": []}
+{"request": "Create the database SANDBOX using SnowSQL.", "command": "snowsql", "values": {"QUERY": "create database SANDBOX"}, "switches": []}
+{"request": "Count the rows of ORDERS with SnowSQL.", "command": "snowsql", "values": {"QUERY": "select count(*) from ORDERS"}, "switches": []}
+{"request": "snowsql, user KIM, database OPS, role OPS_ADMIN", "command": "snowsql", "values": {"USERNAME": "KIM", "DBNAME": "OPS", "ROLENAME": "OPS_ADMIN"}, "switches": []}
+{"request": "snowsql, how many rows with STATUS = 'FAILED' does JOBS have", "command": "snowsql", "values": {"QUERY": "select count(*) from JOBS where STATUS = 'FAILED'"}, "switches": []}
+{"request": "Keep my SnowSQL session alive while I'm away.", "command": "snowsql", "values": {}, "switches": ["client-session-keep-alive"]}
+{"request": "snowsql login to the account ab12345.eu-west-1 as ANA", "command": "snowsql", "values": {"ACCOUNTNAME": "ab12345.eu-west-1", "USERNAME": "ANA"}, "switches": []}
+{"request": "snowsql with the warehouse LOAD_WH and the database RAW", "command": "snowsql", "values": {"DBNAME": "RAW", "WAREHOUSE": "LOAD_WH"}, "switches": []}
+{"request": "snowsql drop view V_OLD", "command": "snowsql", "values": {"QUERY": "drop view V_OLD"}, "switches": []}
+{"request": "snowsql log level DEBUG while running etl.sql: log_level=DEBUG", "command": "snowsql", "values": {"OPTION": "log_level=DEBUG", "FILENAME": "etl.sql"}, "switches": []}
+{"request": "snowsql show databases on the connection prod", "command": "snowsql", "values": {"QUERY": "show databases", "CONNECTION": "prod"}, "switches": []}
+{"request": "The nightly export is export.sql; run it with SnowSQL on the connection etl.", "command": "snowsql", "values": {"FILENAME": "export.sql", "CONNECTION": "etl"}, "switches": []}
+{"request": "Run the nightly script nightly.sql with SnowSQL as the user ETL on acme-prod.", "command": "snowsql", "values": {"ACCOUNTNAME": "acme-prod", "USERNAME": "ETL", "FILENAME": "nightly.sql"}, "switches": []}
+{"request": "Stop SnowSQL's etl.sql at the first error: exit_on_error=true.", "command": "snowsql", "values": {"OPTION": "exit_on_error=true", "FILENAME": "etl.sql"}, "switches": []}
+{"request": "Print SHOW SCHEMAS as json from SnowSQL, output_format=json.", "command": "snowsql", "values": {"OPTION": "output_format=json", "QUERY": "SHOW SCHEMAS"}, "switches": []}
+{"request": "List the staged files of the table ORDERS with SnowSQL: list @%ORDERS.", "command": "snowsql", "values": {"QUERY": "list @%ORDERS"}, "switches": []}
+{"request": "which version of snowsql do i have", "command": "snowsql", "values": {}, "switches": ["version"]}
+{"request": "snowsql, select count(*) from KPI, without the header: header=false", "command": "snowsql", "values": {"OPTION": "header=false", "QUERY": "select count(*) from KPI"}, "switches": []}
+{"request": "Start SnowSQL without updating itself.", "command": "snowsql", "values": {}, "switches": ["noup"]}
+{"request": "snowsql: show stages", "command": "snowsql", "values": {"QUERY": "show stages"}, "switches": []}
+{"request": "Load the table ORDERS from the stage with SnowSQL: copy into ORDERS from @LANDING.", "command": "snowsql", "values": {"QUERY": "copy into ORDERS from @LANDING"}, "switches": []}
+{"request": "snowsql with the config file ./snow.cnf", "command": "snowsql", "values": {"CONFIG": "./snow.cnf"}, "switches": []}
+{"request": "write a snowsql script that merges two tables", "command": null, "values": {}, "switches": []}
+{"request": "snowsql: rename the table A to B, alter table A rename to B", "command": "snowsql", "values": {"QUERY": "alter table A rename to B"}, "switches": []}
+{"request": "Ask SnowSQL for the current role: select current_role().", "command": "snowsql", "values": {"QUERY": "select current_role()"}, "switches": []}
+{"request": "Sum AMOUNT per REGION in SALES with SnowSQL, group by REGION.", "command": "snowsql", "values": {"QUERY": "select REGION, sum(AMOUNT) from SALES group by REGION"}, "switches": []}
+{"request": "Log in with SnowSQL using the key file rsa_key.p8 for the user ETL.", "command": "snowsql", "values": {"USERNAME": "ETL", "PRIVATE_KEY_PATH": "rsa_key.p8"}, "switches": []}
+{"request": "snowsql: truncate table STAGE_ORDERS in the database RAW", "command": "snowsql", "values": {"DBNAME": "RAW", "QUERY": "truncate table STAGE_ORDERS"}, "switches": []}
+{"request": "Execute the task NIGHTLY with SnowSQL: execute task NIGHTLY.", "command": "snowsql", "values": {"QUERY": "execute task NIGHTLY"}, "switches": []}
+{"request": "Use SnowSQL to drop the table TMP_LOAD.", "command": "snowsql", "values": {"QUERY": "drop table TMP_LOAD"}, "switches": []}
+{"request": "Which views has the schema MART? SnowSQL: show views in schema MART.", "command": "snowsql", "values": {"QUERY": "show views in schema MART"}, "switches": []}
+{"request": "SnowSQL on the connection dev, please.", "command": "snowsql", "values": {"CONNECTION": "dev"}, "switches": []}
+{"request": "snowsql update USERS set ACTIVE = false where ID = 3", "command": "snowsql", "values": {"QUERY": "update USERS set ACTIVE = false where ID = 3"}, "switches": []}
+{"request": "remove the files of a stage with snowsql: remove @LANDING/old", "command": "snowsql", "values": {"QUERY": "remove @LANDING/old"}, "switches": []}
+{"request": "Resume the warehouse BI_WH with SnowSQL: alter warehouse BI_WH resume.", "command": "snowsql", "values": {"QUERY": "alter warehouse BI_WH resume"}, "switches": []}
+{"request": "snowsql, describe table ORDERS", "command": "snowsql", "values": {"QUERY": "describe table ORDERS"}, "switches": []}
+{"request": "Create the schema MART in the database DWH with SnowSQL.", "command": "snowsql", "values": {"DBNAME": "DWH", "QUERY": "create schema MART"}, "switches": []}
+{"request": "snowsql query select 1 as the role SYSADMIN", "command": "snowsql", "values": {"ROLENAME": "SYSADMIN", "QUERY": "select 1"}, "switches": []}
+{"request": "Undrop the table ORDERS with SnowSQL.", "command": "snowsql", "values": {"QUERY": "undrop table ORDERS"}, "switches": []}
+{"request": "Highest AMOUNT in ORDERS, asked with SnowSQL: max(AMOUNT).", "command": "snowsql", "values": {"QUERY": "select max(AMOUNT) from ORDERS"}, "switches": []}
+{"request": "snowsql results into excel", "command": null, "values": {}, "switches": []}
+{"request": "Run all the SQL files in the folder sql with SnowSQL.", "command": null, "values": {}, "switches": []}
+{"request": "snowsql: show grants to role ANALYST", "command": "snowsql", "values": {"QUERY": "show grants to role ANALYST"}, "switches": []}
+{"request": "run a query with snowsql", "command": "snowsql", "values": {"QUERY": "<query>"}, "switches": []}
+{"request": "run etl.sql with snowsql", "command": "snowsql", "values": {"FILENAME": "etl.sql"}, "switches": []}
+{"request": "run select current_version() with snowsql", "command": "snowsql", "values": {"QUERY": "select current_version()"}, "switches": []}
+{"request": "Use SnowSQL in the database SALES, schema PUBLIC.", "command": "snowsql", "values": {"DBNAME": "SALES", "SCHEMANAME": "PUBLIC"}, "switches": []}
+{"request": "snowsql: grant role LOADER to user ETL", "command": "snowsql", "values": {"QUERY": "grant role LOADER to user ETL"}, "switches": []}
+{"request": "Sign in to SnowSQL as KIM with an MFA code; ask me for it.", "command": "snowsql", "values": {"USERNAME": "KIM"}, "switches": ["mfa-prompt"]}
+{"request": "snowsql: write the result of select * from KPI to kpi.csv with output_file=kpi.csv and output_format=csv", "command": "snowsql", "values": {"OPTION": ["output_file=kpi.csv", "output_format=csv"], "QUERY": "select * from KPI"}, "switches": []}
+{"request": "Show the file formats in SnowSQL.", "command": "snowsql", "values": {"QUERY": "show file formats"}, "switches": []}
+{"request": "Which roles are there? Ask SnowSQL with show roles.", "command": "snowsql", "values": {"QUERY": "show roles"}, "switches": []}
+{"request": "snowsql, upgrade to the newest version", "command": "snowsql", "values": {}, "switches": ["upgrade"]}
+{"request": "snowsql: drop user KIM", "command": "snowsql", "values": {"QUERY": "drop user KIM"}, "switches": []}
+{"request": "Clone PROD into DEV with SnowSQL: create database DEV clone PROD.", "command": "snowsql", "values": {"QUERY": "create database DEV clone PROD"}, "switches": []}
+{"request": "Count the rows of every table with SnowSQL.", "command": null, "values": {}, "switches": []}
+{"request": "connect to snowflake with snowsql", "command": "snowsql", "values": {}, "switches": []}
+{"request": "snowsql, run init.sql and then stay in the prompt", "command": null, "values": {}, "switches": []}
+{"request": "Make LOAD_WH bigger with SnowSQL: alter warehouse LOAD_WH set warehouse_size = 'LARGE'.", "command": "snowsql", "values": {"QUERY": "alter warehouse LOAD_WH set warehouse_size = 'LARGE'"}, "switches": []}
+{"request": "snowsql alter session set timezone = 'UTC'", "command": "snowsql", "values": {"QUERY": "alter session set timezone = 'UTC'"}, "switches": []}
+{"request": "snowsql: swap the tables, alter table A swap with B", "command": "snowsql", "values": {"QUERY": "alter table A swap with B"}, "switches": []}
+{"request": "Pause the task NIGHTLY by SnowSQL: alter task NIGHTLY suspend.", "command": "snowsql", "values": {"QUERY": "alter task NIGHTLY suspend"}, "switches": []}
+{"request": "snowsql count ORDERS where DAY = '2026-05-01'", "command": "snowsql", "values": {"QUERY": "select count(*) from ORDERS where DAY = '2026-05-01'"}, "switches": []}
+{"request": "snowsql: show tasks in the database OPS", "command": "snowsql", "values": {"DBNAME": "OPS", "QUERY": "show tasks"}, "switches": []}
+{"request": "snowsql report.sql with the warehouse BI_WH", "command": "snowsql", "values": {"WAREHOUSE": "BI_WH", "FILENAME": "report.sql"}, "switches": []}
+{"request": "Write what report.sql returns in SnowSQL to report.csv, with output_file=report.csv.", "command": "snowsql", "values": {"OPTION": "output_file=report.csv", "FILENAME": "report.sql"}, "switches": []}
+{"request": "Drop the schema OLD in the database RAW with SnowSQL.", "command": "snowsql", "values": {"DBNAME": "RAW", "QUERY": "drop schema OLD"}, "switches": []}
+{"request": "Run 'select * from EVENTS limit 5' in SnowSQL on the warehouse XS_WH.", "command": "snowsql", "values": {"WAREHOUSE": "XS_WH", "QUERY": "select * from EVENTS limit 5"}, "switches": []}
+{"request": "snowsql: show parameters", "command": "snowsql", "values": {"QUERY": "show parameters"}, "switches": []}
+{"request": "Pipe query.sql into SnowSQL.", "command": null, "values": {}, "switches": []}
+{"request": "snowsql describe view V_KPI", "command": "snowsql", "values": {"QUERY": "describe view V_KPI"}, "switches": []}
+{"request": "snowsql: call the procedure REFRESH(), call REFRESH()", "command": "snowsql", "values": {"QUERY": "call REFRESH()"}, "switches": []}
+{"request": "Abort the query 01b2-aa in SnowSQL: select system$cancel_query('01b2-aa').", "command": "snowsql", "values": {"QUERY": "select system$cancel_query('01b2-aa')"}, "switches": []}
+{"request": "Upload sales.csv to the stage @LANDING with SnowSQL: put file://sales.csv @LANDING.", "command": "snowsql", "values": {"QUERY": "put file://sales.csv @LANDING"}, "switches": []}
+{"request": "The sales database SALES in SnowSQL: count CUSTOMERS there.", "command": "snowsql", "values": {"DBNAME": "SALES", "QUERY": "select count(*) from CUSTOMERS"}, "switches": []}
+{"request": "Get the ddl of ORDERS in SnowSQL: select get_ddl('table', 'ORDERS').", "command": "snowsql", "values": {"QUERY": "select get_ddl('table', 'ORDERS')"}, "switches": []}
+{"request": "snowsql show warehouses as the role SYSADMIN on prod, connection prod", "command": "snowsql", "values": {"ROLENAME": "SYSADMIN", "QUERY": "show warehouses", "CONNECTION": "prod"}, "switches": []}
+{"request": "snowsql file daily.sql on the connection prod", "command": "snowsql", "values": {"FILENAME": "daily.sql", "CONNECTION": "prod"}, "switches": []}
+{"request": "snowsql: export.sql as csv, output_format=csv", "command": "snowsql", "values": {"OPTION": "output_format=csv", "FILENAME": "export.sql"}, "switches": []}
+{"request": "SnowSQL, please run backfill.sql with start=2026-01-01 and end=2026-02-01.", "command": "snowsql", "values": {"VARIABLE": ["start=2026-01-01", "end=2026-02-01"], "FILENAME": "backfill.sql"}, "switches": []}
+{"request": "snowsql run setup.sql in one transaction", "command": "snowsql", "values": {"FILENAME": "setup.sql"}, "switches": ["single-transaction"]}
+{"request": "Remove the stage OLD_STAGE with SnowSQL: drop stage OLD_STAGE.", "command": "snowsql", "values": {"QUERY": "drop stage OLD_STAGE"}, "switches": []}
+{"request": "snowsql: suspend the warehouse LOAD_WH, alter warehouse LOAD_WH suspend", "command": "snowsql", "values": {"QUERY": "alter warehouse LOAD_WH suspend"}, "switches": []}
+{"request": "snowsql: show pipes", "command": "snowsql", "values": {"QUERY": "show pipes"}, "switches": []}
+{"request": "snowsql script that needs an answer from me before each step", "command": null, "values": {}, "switches": []}
+{"request": "Create the role LOADER with SnowSQL.", "command": "snowsql", "values": {"QUERY": "create role LOADER"}, "switches": []}
+{"request": "snowsql show users, connection admin", "command": "snowsql", "values": {"QUERY": "show users", "CONNECTION": "admin"}, "switches": []}
+{"request": "Show the warehouses with SnowSQL.", "command": "snowsql", "values": {"QUERY": "show warehouses"}, "switches": []}
+{"request": "Tag the SnowSQL query select 1 with nightly.", "command": "snowsql", "values": {"QUERY": "select 1", "QUERY_TAGS": "nightly"}, "switches": []}
+{"request": "snowsql, run seed.sql as user ETL with the key etl.p8", "command": "snowsql", "values": {"USERNAME": "ETL", "FILENAME": "seed.sql", "PRIVATE_KEY_PATH": "etl.p8"}, "switches": []}
+{"request": "Run copy.sql in SnowSQL with table=ORDERS and stage=LANDING.", "command": "snowsql", "values": {"VARIABLE": ["table=ORDERS", "stage=LANDING"], "FILENAME": "copy.sql"}, "switches": []}
+{"request": "Send the SnowSQL result of select 1 to jq.", "command": null, "values": {}, "switches": []}
+{"request": "snowsql: create table T2 as select * from T1", "command": "snowsql", "values": {"QUERY": "create table T2 as select * from T1"}, "switches": []}
+{"request": "snowsql on host acme.snowflakecomputing.com, port 443", "command": "snowsql", "values": {"HOST_VALUE": "acme.snowflakecomputing.com", "PORT": "443"}, "switches": []}
+{"request": "Run grants.sql with SnowSQL as the role SECURITYADMIN.", "command": "snowsql", "values": {"ROLENAME": "SECURITYADMIN", "FILENAME": "grants.sql"}, "switches": []}
+{"request": "Run load.sql with SnowSQL in the database RAW, schema SALES.", "command": "snowsql", "values": {"DBNAME": "RAW", "SCHEMANAME": "SALES", "FILENAME": "load.sql"}, "switches": []}
+{"request": "Execute the script migrations/007.sql using SnowSQL.", "command": "snowsql", "values": {"FILENAME": "migrations/007.sql"}, "switches": []}
+{"request": "save my snowflake password for snowsql", "command": null, "values": {}, "switches": []}
+{"request": "snowsql on acme-prod as ETL: count the rows of FACT_ORDERS", "command": "snowsql", "values": {"ACCOUNTNAME": "acme-prod", "USERNAME": "ETL", "QUERY": "select count(*) from FACT_ORDERS"}, "switches": []}
+{"request": "Show the locks with SnowSQL.", "command": "snowsql", "values": {"QUERY": "show locks"}, "switches": []}
+{"request": "Delete the rows of USERS where ID = 7 using SnowSQL.", "command": "snowsql", "values": {"QUERY": "delete from USERS where ID = 7"}, "switches": []}
+{"request": "Which procedures exist? SnowSQL show procedures.", "command": "snowsql", "values": {"QUERY": "show procedures"}, "switches": []}
+{"request": "snowsql: show tables", "command": "snowsql", "values": {"QUERY": "show tables"}, "switches": []}
+{"request": "snowsql sign in through my browser: authenticator externalbrowser", "command": "snowsql", "values": {"AUTHENTICATOR": "externalbrowser"}, "switches": []}

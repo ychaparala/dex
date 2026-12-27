@@ -1,0 +1,18 @@
+{"request": "point prefect at http://127.0.0.1:4200/api: PREFECT_API_URL=http://127.0.0.1:4200/api", "command": "prefect config set", "values": {"SETTINGS": "PREFECT_API_URL=http://127.0.0.1:4200/api"}, "switches": []}
+{"request": "prefect variables", "command": "prefect variable ls", "values": {}, "switches": []}
+{"request": "run the prefect deployment etl/nightly in '2 hours'", "command": "prefect deployment run", "values": {"NAME": "etl/nightly", "START_IN": "2 hours"}, "switches": []}
+{"request": "work queues in prefect", "command": "prefect work-queue ls", "values": {}, "switches": []}
+{"request": "Drop and recreate all tables of the Prefect server, I am sure, so answer yes.", "command": "prefect server database reset", "values": {}, "switches": ["yes"]}
+{"request": "remove all schedules of prefect deployment sync/hourly", "command": "prefect deployment schedule clear", "values": {"DEPLOYMENT_NAME": "sync/hourly"}, "switches": []}
+{"request": "show the prefect flow run 1a2b-3c", "command": "prefect flow-run inspect", "values": {"ID": "1a2b-3c"}, "switches": []}
+{"request": "delete the prefect block s3-bucket/old", "command": "prefect block delete", "values": {"SLUG": "s3-bucket/old"}, "switches": []}
+{"request": "Open the Prefect flow run 1a2b-3c in the browser.", "command": "prefect flow-run inspect", "values": {"ID": "1a2b-3c"}, "switches": ["web"]}
+{"request": "deploy my prefect flow", "command": "prefect deploy", "values": {}, "switches": []}
+{"request": "prefect deployment ls piped to grep nightly", "command": null, "values": {}, "switches": []}
+{"request": "Log in to Prefect Cloud and pick the workspace acme/prod.", "command": "prefect cloud login", "values": {"WORKSPACE": "acme/prod"}, "switches": []}
+{"request": "Limit the Prefect queue high in pool k8s to 4 runs.", "command": "prefect work-queue set-concurrency-limit", "values": {"NAME": "high", "LIMIT": "4", "POOL": "k8s"}, "switches": []}
+{"request": "Show the Prefect artifact daily-report.", "command": "prefect artifact inspect", "values": {"KEY": "daily-report"}, "switches": []}
+{"request": "Stop the Prefect server that runs in the background.", "command": "prefect server stop", "values": {}, "switches": []}
+{"request": "log in to prefect cloud", "command": "prefect cloud login", "values": {}, "switches": []}
+{"request": "prefect settings", "command": "prefect config view", "values": {}, "switches": []}
+{"request": "Start the Prefect server on host 0.0.0.0 without the web UI.", "command": "prefect server start", "values": {"HOST_VALUE": "0.0.0.0"}, "switches": ["no-ui"]}

@@ -1,0 +1,18 @@
+{"request": "jq: message of the records in app.jsonl with level \"error\", raw", "command": "jq", "values": {"FILTER": "select(.level == \"error\") | .message", "FILE": "app.jsonl"}, "switches": ["raw-output"]}
+{"request": "jq name and price of the products in products.json, tsv", "command": "jq", "values": {"FILTER": ".[] | [.name, .price] | @tsv", "FILE": "products.json"}, "switches": ["raw-output"]}
+{"request": "jq with the variable name set to ana: users in users.json with that .name", "command": "jq", "values": {"FILTER": ".[] | select(.name == $name)", "FILE": "users.json", "ARG": ["name", "ana"]}, "switches": []}
+{"request": "Only the ids from events.jsonl where type is \"click\", with jq.", "command": "jq", "values": {"FILTER": "select(.type == \"click\") | .id", "FILE": "events.jsonl"}, "switches": []}
+{"request": "Take elements 2 to 5 of list.json with jq: .[2:5].", "command": "jq", "values": {"FILTER": ".[2:5]", "FILE": "list.json"}, "switches": []}
+{"request": "show the \"content-type\" key of headers.json, jq", "command": "jq", "values": {"FILTER": ".\"content-type\"", "FILE": "headers.json"}, "switches": []}
+{"request": "jq: everything in users.json except role \"guest\"", "command": "jq", "values": {"FILTER": ".[] | select(.role != \"guest\")", "FILE": "users.json"}, "switches": []}
+{"request": "jq turn pairs.json back into an object, from_entries", "command": "jq", "values": {"FILTER": "from_entries", "FILE": "pairs.json"}, "switches": []}
+{"request": "Show 5 elements of big.json with jq, the first 5: .[:5].", "command": "jq", "values": {"FILTER": ".[:5]", "FILE": "big.json"}, "switches": []}
+{"request": "jq: the entry with the highest price in products.json", "command": "jq", "values": {"FILTER": "max_by(.price)", "FILE": "products.json"}, "switches": []}
+{"request": "kubectl get pods as json, names with jq", "command": null, "values": {}, "switches": []}
+{"request": "Minify data.json with jq.", "command": "jq", "values": {"FILTER": ".", "FILE": "data.json"}, "switches": ["compact-output"]}
+{"request": "jq .meta.next of page.json, exit status if it is null", "command": "jq", "values": {"FILTER": ".meta.next", "FILE": "page.json"}, "switches": ["exit-status"]}
+{"request": "jq users in users.json without role \"admin\", names only, raw", "command": "jq", "values": {"FILTER": ".[] | select(.role != \"admin\") | .name", "FILE": "users.json"}, "switches": ["raw-output"]}
+{"request": "jq: how many items are in list.json", "command": "jq", "values": {"FILTER": "length", "FILE": "list.json"}, "switches": []}
+{"request": "jq: turn list.json into json lines", "command": "jq", "values": {"FILTER": ".[]", "FILE": "list.json"}, "switches": ["compact-output"]}
+{"request": "Find the entries of hosts.json whose hostname contains \"prod\", with jq.", "command": "jq", "values": {"FILTER": ".[] | select(.hostname | contains(\"prod\"))", "FILE": "hosts.json"}, "switches": []}
+{"request": "Get the version out of package.json with jq.", "command": "jq", "values": {"FILTER": ".version", "FILE": "package.json"}, "switches": []}
