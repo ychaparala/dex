@@ -1,0 +1,13 @@
+options:
+  INIT: {destructive: true} # it runs what is in the file
+commands:
+  sqlite3:
+    purpose: Run SQL on an SQLite file, or open its prompt
+    usage: "[OPTIONS] [FILENAME] [SQL]"
+    options:
+      FILENAME: {help: The database file}
+      SQL: {help: The SQL to run}
+      header: {help: Print the column names first}
+      noheader: {help: Don't print the column names}
+      MAXSIZE: {type: int}
+      MMAP: {type: int}

@@ -1,0 +1,28 @@
+binaries: [bq]
+version: version
+help: "help {}"
+list: --help
+left_out: {bq init: it signs in, bq help: only prints help, bq shell: starts an interactive session}
+commands: # its help shows the arguments of these only in examples
+  bq cancel: {usage: "[--flags] <job_id>"}
+  bq cp: {usage: "[--flags] <source_table> <destination_table>"}
+  bq head: {usage: "[--flags] <table>"}
+  bq insert: {usage: "[--flags] <table> [<file>]"}
+  bq ls: {usage: "[--flags] [<identifier>]"}
+  bq mk: {usage: "[--flags] [<identifier>] [<schema>]"}
+  bq partition: {usage: "[--flags] <source_table_prefix> <destination_partitioned_table>"}
+  bq rm: {usage: "[--flags] <identifier>"}
+  bq show: {usage: "[--flags] [<identifier>]"}
+  bq truncate: {usage: "[--flags] <identifier>"}
+  bq undelete: {usage: "[--flags] <identifier>"}
+  bq update: {usage: "[--flags] [<identifier>] [<schema>]"}
+  bq wait: {usage: "[--flags] [<job_id>] [<secs>]"}
+options: # these only mention removing something
+  BI_RESERVATION_SIZE: {destructive: false}
+  CLUSTERING_FIELDS: {destructive: false}
+  DEFAULT_PARTITION_EXPIRATION: {destructive: false}
+  DEFAULT_TABLE_EXPIRATION: {destructive: false}
+  EXPIRATION: {destructive: false}
+  PLAN: {destructive: false}
+  TIMESTAMP: {destructive: false}
+  TIMESTAMP_TARGET_PRECISION: {destructive: false}

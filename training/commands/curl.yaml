@@ -1,4 +1,4 @@
-help: all  # curl --help alone shows a dozen of its flags
+help: "{} --help all"  # curl --help alone shows a dozen of its flags
 options:
   OUTPUT: {destructive: true, repeats: true}  # overwrites the file; one for each address
   remote-name: {destructive: true}
