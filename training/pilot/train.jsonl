@@ -4429,3 +4429,173 @@
 {"request": "copy the file over", "command": null, "values": {}, "switches": []}
 {"request": "switch to the other one", "command": null, "values": {}, "switches": []}
 {"request": "delete the old one", "command": null, "values": {}, "switches": []}
+{"request": "snow stop all services on compute pool web", "command": null, "values": {}, "switches": []}
+{"request": "snow get rid of all services on compute pool batch, delete them", "command": "snow spcs compute-pool stop-all", "values": {"NAME": "batch"}, "switches": []}
+{"request": "stop the services on my snowflake compute pool analytics, they should stay there", "command": null, "values": {}, "switches": []}
+{"request": "snow delete every service running on compute pool analytics_dev", "command": "snow spcs compute-pool stop-all", "values": {"NAME": "analytics_dev"}, "switches": []}
+{"request": "snow stop the service billing_api for now", "command": "snow spcs service suspend", "values": {"NAME": "billing_api"}, "switches": []}
+{"request": "snow pause compute pool gpu_small but keep it", "command": "snow spcs compute-pool suspend", "values": {"NAME": "gpu_small"}, "switches": []}
+{"request": "snow drop compute pool gpu_small, we don't need it anymore", "command": "snow spcs compute-pool drop", "values": {"NAME": "gpu_small"}, "switches": []}
+{"request": "snow dry run of the project NIGHTLY_LOAD", "command": "snow project dry-run", "values": {"IDENTIFIER": "NIGHTLY_LOAD"}, "switches": []}
+{"request": "snow execute the project NIGHTLY_LOAD", "command": "snow project execute", "values": {"IDENTIFIER": "NIGHTLY_LOAD"}, "switches": []}
+{"request": "snow what files are in stage @exports", "command": "snow stage list-files", "values": {"STAGE_NAME": "@exports"}, "switches": []}
+{"request": "snow remove old.csv from stage @exports", "command": "snow stage remove", "values": {"STAGE_NAME": "@exports", "FILE_NAME": "old.csv"}, "switches": []}
+{"request": "rpk wait for a cluster restore from cloud storage", "command": null, "values": {}, "switches": []}
+{"request": "rpk kick off a restore of the cluster from cloud storage", "command": "rpk cluster storage restore start", "values": {}, "switches": []}
+{"request": "rpk block until the cluster restore that is already running has finished", "command": null, "values": {}, "switches": []}
+{"request": "rpk is the cluster restore from cloud storage finished yet", "command": "rpk cluster storage restore status", "values": {}, "switches": []}
+{"request": "rpk stop the local containers but keep their data", "command": "rpk container stop", "values": {}, "switches": []}
+{"request": "rpk wipe the local container cluster and its data", "command": "rpk container purge", "values": {}, "switches": []}
+{"request": "rpk where is group checkout on each partition? don't move it", "command": "rpk group describe", "values": {"GROUP": "checkout"}, "switches": []}
+{"request": "rpk move group checkout to the end of its topics", "command": "rpk group seek", "values": {"GROUP": "checkout", "TO": "end"}, "switches": []}
+{"request": "rpk would orders.avro be compatible with the latest version of subject orders-value", "command": "rpk registry schema check-compatibility", "values": {"SUBJECT": "orders-value", "SCHEMA": "orders.avro", "SCHEMA_VERSION": "latest"}, "switches": []}
+{"request": "rpk register orders.avro under subject orders-value", "command": "rpk registry schema create", "values": {"SUBJECT": "orders-value", "SCHEMA": "orders.avro"}, "switches": []}
+{"request": "rpk decommission broker 4", "command": "rpk cluster brokers decommission", "values": {"BROKER_ID": "4"}, "switches": []}
+{"request": "rpk look for deprecated properties in redpanda.yaml but don't change the file", "command": null, "values": {}, "switches": []}
+{"request": "rpk strip the deprecated properties out of redpanda.yaml", "command": "rpk cluster config lint", "values": {}, "switches": []}
+{"request": "airflow open the webserver", "command": null, "values": {}, "switches": []}
+{"request": "airflow start the api server on port 8081", "command": "airflow api-server", "values": {"PORT": "8081"}, "switches": []}
+{"request": "airflow open the ui in my browser", "command": null, "values": {}, "switches": []}
+{"request": "airflow bring up the web ui server as a daemon", "command": "airflow api-server", "values": {}, "switches": ["daemon"]}
+{"request": "airflow stop scheduling hourly_sync but keep its history", "command": "airflow dags pause", "values": {"DAG_ID": "hourly_sync"}, "switches": []}
+{"request": "airflow delete hourly_sync and all its records", "command": "airflow dags delete", "values": {"DAG_ID": "hourly_sync"}, "switches": []}
+{"request": "airflow is a scheduler running? don't start one", "command": "airflow jobs check", "values": {"JOB_TYPE": "SchedulerJob"}, "switches": []}
+{"request": "airflow run a scheduler as a daemon", "command": "airflow scheduler", "values": {}, "switches": ["daemon"]}
+{"request": "airflow run payroll_monthly right now", "command": "airflow dags trigger", "values": {"DAG_ID": "payroll_monthly"}, "switches": []}
+{"request": "airflow what would db clean remove before 2024-01-01, dry run", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": ["dry-run"]}
+{"request": "airflow purge everything in the db from before 2024-01-01", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": []}
+{"request": "wipe the dbt target directory", "command": null, "values": {}, "switches": []}
+{"request": "dbt clean, delete all the folders in clean-targets", "command": "dbt clean", "values": {}, "switches": []}
+{"request": "dbt run everything upstream of dim_kitchens", "command": "dbt run", "values": {"EXCLUDE": "dim_kitchens", "SELECT": "+dim_kitchens"}, "switches": []}
+{"request": "dbt run dim_ovens together with everything upstream of it", "command": "dbt run", "values": {"SELECT": "+dim_ovens"}, "switches": []}
+{"request": "dbt list parents of mart_hr_headcount", "command": "dbt list", "values": {"EXCLUDE": "mart_hr_headcount", "SELECT": "+mart_hr_headcount"}, "switches": []}
+{"request": "dbt build mart_hr_headcount and all its parents", "command": "dbt build", "values": {"SELECT": "+mart_hr_headcount"}, "switches": []}
+{"request": "dbt check that the project parses, without touching the warehouse", "command": "dbt parse", "values": {}, "switches": []}
+{"request": "dbt run all the models in the project", "command": "dbt run", "values": {}, "switches": []}
+{"request": "dbt rebuild fct_churn from scratch with a full refresh", "command": "dbt run", "values": {"SELECT": "fct_churn"}, "switches": ["full-refresh"]}
+{"request": "helm render ./search as release search, install nothing", "command": "helm template", "values": {"NAME": "search", "CHART": "./search"}, "switches": []}
+{"request": "helm install ./search as release search", "command": "helm install", "values": {"NAME": "search", "CHART": "./search"}, "switches": []}
+{"request": "helm take kiosk back to revision 4", "command": "helm rollback", "values": {"RELEASE": "kiosk", "REVISION": "4"}, "switches": []}
+{"request": "helm try out upgrading portal from ./portal as a dry run", "command": "helm upgrade", "values": {"RELEASE": "portal", "CHART": "./portal"}, "switches": ["dry-run"]}
+{"request": "helm upgrade portal from ./portal", "command": "helm upgrade", "values": {"RELEASE": "portal", "CHART": "./portal"}, "switches": []}
+{"request": "helm what would uninstalling ledger remove? dry run", "command": "helm uninstall", "values": {"RELEASE_NAME": "ledger"}, "switches": ["dry-run"]}
+{"request": "helm uninstall ledger", "command": "helm uninstall", "values": {"RELEASE_NAME": "ledger"}, "switches": []}
+{"request": "helm which default values does bitnami/redis have", "command": "helm show values", "values": {"CHART": "bitnami/redis"}, "switches": []}
+{"request": "helm install bitnami/redis as session-cache", "command": "helm install", "values": {"NAME": "session-cache", "CHART": "bitnami/redis"}, "switches": []}
+{"request": "kubectl stop the deployment thumbs without deleting it, scale it to 0", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "thumbs", "REPLICAS": "0"}, "switches": []}
+{"request": "kubectl delete the deployment thumbs", "command": "kubectl delete", "values": {"TYPE": "deployment", "NAME": "thumbs"}, "switches": []}
+{"request": "kubectl wait for the rollout of deployment ledger-api to finish", "command": "kubectl rollout status", "values": {"TYPE": "deployment", "NAME": "ledger-api"}, "switches": []}
+{"request": "kubectl start a new rollout of deployment/ledger-api, restart it", "command": "kubectl rollout restart", "values": {"RESOURCE": "deployment/ledger-api"}, "switches": []}
+{"request": "kubectl apply ingress.yaml now", "command": "kubectl apply", "values": {"FILENAME": "ingress.yaml"}, "switches": []}
+{"request": "kubectl no new pods on worker-5 please, leave the running ones alone", "command": "kubectl cordon", "values": {"NODE": "worker-5"}, "switches": []}
+{"request": "kubectl drain worker-5, evict its pods", "command": "kubectl drain", "values": {"NODE": "worker-5"}, "switches": []}
+{"request": "kubectl pause all the pods in namespace shop", "command": null, "values": {}, "switches": []}
+{"request": "kubectl delete all the pods in namespace shop", "command": "kubectl delete", "values": {"TYPE": "pods", "NAMESPACE": "shop"}, "switches": ["all"]}
+{"request": "docker remove the stopped container mailer", "command": "docker rm", "values": {"CONTAINER": "mailer"}, "switches": []}
+{"request": "docker compose stop everything but keep the containers", "command": "docker compose stop", "values": {}, "switches": []}
+{"request": "docker compose take everything down, volumes too", "command": "docker compose down", "values": {}, "switches": ["volumes"]}
+{"request": "docker how much disk space could I get back", "command": "docker system df", "values": {}, "switches": []}
+{"request": "docker free up disk space, clear out unused data", "command": "docker system prune", "values": {}, "switches": []}
+{"request": "docker wait until the container job-7 exits", "command": "docker wait", "values": {"CONTAINER": "job-7"}, "switches": []}
+{"request": "docker start the container job-7", "command": "docker start", "values": {"CONTAINER": "job-7"}, "switches": []}
+{"request": "docker compose check the compose file quietly, start nothing", "command": "docker compose config", "values": {}, "switches": ["quiet"]}
+{"request": "docker compose start everything in the background", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "terraform destroy aws_eip.a and aws_eip.b, nothing else", "command": null, "values": {}, "switches": []}
+{"request": "terraform destroy aws_eip.c and everything that depends on it", "command": "terraform destroy", "values": {"TARGET": "aws_eip.c"}, "switches": []}
+{"request": "terraform remove all managed infrastructure for team=red", "command": null, "values": {}, "switches": []}
+{"request": "terraform destroy everything, with team=blue as a variable", "command": "terraform destroy", "values": {"VAR": "team=blue"}, "switches": []}
+{"request": "terraform what would a destroy take away? don't destroy anything", "command": "terraform plan", "values": {}, "switches": ["destroy"]}
+{"request": "terraform destroy everything in envs/demo", "command": "terraform destroy", "values": {"CHDIR": "envs/demo"}, "switches": []}
+{"request": "terraform show me aws_db_instance.main as it is in the state", "command": "terraform state show", "values": {"ADDRESS": "aws_db_instance.main"}, "switches": []}
+{"request": "terraform which files need formatting? don't rewrite them", "command": "terraform fmt", "values": {}, "switches": ["check"]}
+{"request": "terraform format the files here and in the subdirectories", "command": "terraform fmt", "values": {}, "switches": ["recursive"]}
+{"request": "terraform what has drifted? leave the state alone", "command": "terraform plan", "values": {}, "switches": ["refresh-only"]}
+{"request": "terraform write the drift to the state, refresh only", "command": "terraform apply", "values": {}, "switches": ["refresh-only"]}
+{"request": "curl does https://api.example.com/v1/users/9 exist? headers only", "command": "curl", "values": {"URL": "https://api.example.com/v1/users/9"}, "switches": ["head"]}
+{"request": "curl DELETE https://api.example.com/v1/users/9", "command": "curl", "values": {"URL": "https://api.example.com/v1/users/9", "REQUEST": "DELETE"}, "switches": []}
+{"request": "curl where does https://go.example.com/x redirect? just the headers, don't follow it", "command": "curl", "values": {"URL": "https://go.example.com/x"}, "switches": ["head"]}
+{"request": "curl https://go.example.com/x and follow the redirects", "command": "curl", "values": {"URL": "https://go.example.com/x"}, "switches": ["location"]}
+{"request": "curl show me https://files.example.com/notes.txt", "command": "curl", "values": {"URL": "https://files.example.com/notes.txt"}, "switches": []}
+{"request": "curl upload my notes.txt to https://files.example.com/notes.txt", "command": "curl", "values": {"URL": "https://files.example.com/notes.txt", "UPLOAD_FILE": "notes.txt"}, "switches": []}
+{"request": "curl only the file names in ftp://ftp.example.org/in/", "command": "curl", "values": {"URL": "ftp://ftp.example.org/in/"}, "switches": ["list-only"]}
+{"request": "curl put scan.pdf into ftp://ftp.example.org/in/", "command": "curl", "values": {"URL": "ftp://ftp.example.org/in/", "UPLOAD_FILE": "scan.pdf"}, "switches": []}
+{"request": "snow build the docker image in ./app and push it to the image repository", "command": null, "values": {}, "switches": []}
+{"request": "snow redeploy the streamlit app every time I save a file", "command": null, "values": {}, "switches": []}
+{"request": "snow post the logs of service etl_runner to our slack channel", "command": null, "values": {}, "switches": []}
+{"request": "snow upload report.csv to @docs and then delete my local copy", "command": null, "values": {}, "switches": []}
+{"request": "snow roll the streamlit app sales_board back to last week's version", "command": null, "values": {}, "switches": []}
+{"request": "snow deploy the snowpark functions and then deploy the streamlit app", "command": null, "values": {}, "switches": []}
+{"request": "snow add a new warehouse to my snowflake.yml", "command": null, "values": {}, "switches": []}
+{"request": "rpk copy every record of orders into orders-backup", "command": null, "values": {}, "switches": []}
+{"request": "rpk shrink the topic clicks from 12 partitions to 6", "command": null, "values": {}, "switches": []}
+{"request": "rpk delete only the records with key user-42 from profiles", "command": null, "values": {}, "switches": []}
+{"request": "rpk e-mail me when the lag of group billing goes over 1000", "command": null, "values": {}, "switches": []}
+{"request": "rpk create the topic refunds and then produce refunds.json to it", "command": null, "values": {}, "switches": []}
+{"request": "rpk stop redpanda on this machine and start it again", "command": null, "values": {}, "switches": []}
+{"request": "airflow change the schedule of daily_sales to hourly", "command": null, "values": {}, "switches": []}
+{"request": "airflow send me an e-mail when payroll_monthly fails", "command": null, "values": {}, "switches": []}
+{"request": "airflow trigger ingest_clicks and when it is done trigger ml_training", "command": null, "values": {}, "switches": []}
+{"request": "airflow print the logs of the task load in etl_customers", "command": null, "values": {}, "switches": []}
+{"request": "airflow copy the connection lake_pg to lake_pg_test", "command": null, "values": {}, "switches": []}
+{"request": "airflow cancel the run manual_17 of backup_db that is running now", "command": null, "values": {}, "switches": []}
+{"request": "dbt run the models every morning at 6", "command": null, "values": {}, "switches": []}
+{"request": "dbt rename the model stg_orders to stg_sales everywhere", "command": null, "values": {}, "switches": []}
+{"request": "dbt drop the tables of models I have deleted from the project", "command": null, "values": {}, "switches": []}
+{"request": "dbt post the failed tests to slack", "command": null, "values": {}, "switches": []}
+{"request": "dbt install the packages and then build everything", "command": null, "values": {}, "switches": []}
+{"request": "dbt undo the last run and bring back the old tables", "command": null, "values": {}, "switches": []}
+{"request": "dbt compare the rows of fct_sales in dev with the ones in prod", "command": null, "values": {}, "switches": []}
+{"request": "helm rename the release web to storefront", "command": null, "values": {}, "switches": []}
+{"request": "helm uninstall every release in namespace staging", "command": null, "values": {}, "switches": []}
+{"request": "helm show the values that changed between revision 3 and 5 of portal", "command": null, "values": {}, "switches": []}
+{"request": "helm move the release grafana from the old cluster to the new one", "command": null, "values": {}, "switches": []}
+{"request": "helm upgrade all my releases to the newest chart versions", "command": null, "values": {}, "switches": []}
+{"request": "helm mail the release notes of kiosk to the team", "command": null, "values": {}, "switches": []}
+{"request": "kubectl rename the deployment cart to basket", "command": null, "values": {}, "switches": []}
+{"request": "kubectl delete the pods that are older than 3 days", "command": null, "values": {}, "switches": []}
+{"request": "kubectl move the pod api-0 to node worker-2", "command": null, "values": {}, "switches": []}
+{"request": "kubectl scale web to 5 and then restart api", "command": null, "values": {}, "switches": []}
+{"request": "kubectl copy the secret db-pass from namespace dev to namespace prod", "command": null, "values": {}, "switches": []}
+{"request": "kubectl send a slack message when a pod crashes", "command": null, "values": {}, "switches": []}
+{"request": "docker publish port 8080 on the container web that is already running", "command": null, "values": {}, "switches": []}
+{"request": "docker restart the container web every night at 3", "command": null, "values": {}, "switches": []}
+{"request": "docker e-mail me when the container db goes down", "command": null, "values": {}, "switches": []}
+{"request": "docker move the container db with its data to another server", "command": null, "values": {}, "switches": []}
+{"request": "docker cpu use of the container api yesterday", "command": null, "values": {}, "switches": []}
+{"request": "docker bring back the volume pgdata that I deleted", "command": null, "values": {}, "switches": []}
+{"request": "docker stop the container web and then prune all images", "command": null, "values": {}, "switches": []}
+{"request": "terraform undo my last apply", "command": null, "values": {}, "switches": []}
+{"request": "terraform destroy everything except aws_db_instance.main", "command": null, "values": {}, "switches": []}
+{"request": "terraform what will this plan cost per month", "command": null, "values": {}, "switches": []}
+{"request": "terraform apply the config every friday evening", "command": null, "values": {}, "switches": []}
+{"request": "terraform switch to the workspace staging and then apply", "command": null, "values": {}, "switches": []}
+{"request": "terraform send the plan to my team by e-mail", "command": null, "values": {}, "switches": []}
+{"request": "terraform rename the variable region to aws_region in all files", "command": null, "values": {}, "switches": []}
+{"request": "curl download https://example.com with every page it links to", "command": null, "values": {}, "switches": []}
+{"request": "curl download https://dl.example.net/site.zip and unzip it", "command": null, "values": {}, "switches": []}
+{"request": "curl text me when https://status.example.com goes down", "command": null, "values": {}, "switches": []}
+{"request": "curl only the price field from the json at https://api.example.com/items/3", "command": null, "values": {}, "switches": []}
+{"request": "curl fill in the search box on https://example.org and click go", "command": null, "values": {}, "switches": []}
+{"request": "curl save https://example.com/report as a pdf", "command": null, "values": {}, "switches": []}
+{"request": "snow upload ./site with all its subfolders to @web_assets, recursive", "command": "snow stage copy", "values": {"SOURCE_PATH": "./site", "DESTINATION_PATH": "@web_assets"}, "switches": ["recursive"]}
+{"request": "rpk give the topic clicks 6 more partitions", "command": "rpk topic add-partitions", "values": {"TOPIC": "clicks", "NUM": "6"}, "switches": []}
+{"request": "rpk put group billing-copy where group billing is", "command": "rpk group seek", "values": {"GROUP": "billing-copy", "TO_GROUP": "billing"}, "switches": []}
+{"request": "rpk start the cluster restore and wait until it has finished", "command": "rpk cluster storage restore start", "values": {}, "switches": ["wait"]}
+{"request": "airflow pause every dag whose id matches ^tmp_.*, regex", "command": "airflow dags pause", "values": {"DAG_ID": "^tmp_.*"}, "switches": ["treat-dag-id-as-regex"]}
+{"request": "airflow which runs of daily_sales failed", "command": "airflow dags list-runs", "values": {"DAG_ID": "daily_sales", "STATE": "failed"}, "switches": []}
+{"request": "airflow trigger ml_training and call the run retrain_5", "command": "airflow dags trigger", "values": {"DAG_ID": "ml_training", "RUN_ID": "retrain_5"}, "switches": []}
+{"request": "dbt run and test the model fct_trips", "command": "dbt build", "values": {"SELECT": "fct_trips"}, "switches": []}
+{"request": "dbt test everything and keep the failing rows in the warehouse, store failures", "command": "dbt test", "values": {}, "switches": ["store-failures"]}
+{"request": "helm upgrade storefront from ./storefront, or install it if it isn't there", "command": "helm upgrade", "values": {"RELEASE": "storefront", "CHART": "./storefront"}, "switches": ["install"]}
+{"request": "helm upgrade search from ./search and roll back on failure", "command": "helm upgrade", "values": {"RELEASE": "search", "CHART": "./search"}, "switches": ["rollback-on-failure"]}
+{"request": "helm uninstall the releases blue and green", "command": "helm uninstall", "values": {"RELEASE_NAME": ["blue", "green"]}, "switches": []}
+{"request": "kubectl run busybox every night as a cronjob called sweep, schedule 0 3 * * *", "command": "kubectl create cronjob", "values": {"NAME": "sweep", "IMAGE": "busybox", "SCHEDULE": "0 3 * * *"}, "switches": []}
+{"request": "kubectl which pods use the most cpu right now", "command": "kubectl top pod", "values": {"SORT_BY": "cpu"}, "switches": []}
+{"request": "kubectl delete the pods with label app=scratch", "command": "kubectl delete", "values": {"TYPE": "pods", "SELECTOR": "app=scratch"}, "switches": []}
+{"request": "docker build . as registry.example.com/shop:2 and push it, buildx", "command": "docker buildx build", "values": {"PATH_VALUE": ".", "TAG": "registry.example.com/shop:2"}, "switches": ["push"]}
+{"request": "docker have the container web restart by itself, restart policy always", "command": "docker update", "values": {"CONTAINER": "web", "RESTART": "always"}, "switches": []}
+{"request": "terraform rename aws_instance.web to aws_instance.site in the state", "command": "terraform state mv", "values": {"SOURCE": "aws_instance.web", "DESTINATION": "aws_instance.site"}, "switches": []}
+{"request": "terraform plan and save it to friday.tfplan", "command": "terraform plan", "values": {"OUT": "friday.tfplan"}, "switches": []}
+{"request": "curl e-mail note.txt from me@example.com to ana@example.com through smtp://mail.example.com", "command": "curl", "values": {"URL": "smtp://mail.example.com", "MAIL_FROM": "me@example.com", "MAIL_RCPT": "ana@example.com", "UPLOAD_FILE": "note.txt"}, "switches": []}
+{"request": "curl https://status.example.com and retry 8 times, 10 seconds apart", "command": "curl", "values": {"URL": "https://status.example.com", "RETRY": "8", "RETRY_DELAY": "10"}, "switches": []}
+{"request": "curl download https://dl.example.net/list.csv only if it is newer than my list.csv, same name", "command": "curl", "values": {"URL": "https://dl.example.net/list.csv", "TIME_COND": "list.csv"}, "switches": ["remote-name"]}

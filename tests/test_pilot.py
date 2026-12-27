@@ -122,5 +122,5 @@ def test_dev_rows_are_not_trained_on() -> None:
         {json.loads(line)["request"] for line in (pilot.ROWS / f"{name}.jsonl").open()}
         for name in ("train", "dev")
     )
-    assert len(dev) == 449
+    assert len(dev) == 464
     assert not train & dev

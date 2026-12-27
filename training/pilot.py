@@ -4,7 +4,8 @@
     python pilot.py TABLES train.jsonl  # check pilot/*.jsonl, write what finetune.py reads
 
 An answer is one line: ``rpk topic consume TOPIC=orders NUM=10 print-control-records``, or ``?``
-for an unclear request. TABLES is the folder with the command tables onboard.py generates.
+for a request that is unclear or that no single command can do. TABLES is the folder with
+the command tables onboard.py generates.
 """
 
 from __future__ import annotations

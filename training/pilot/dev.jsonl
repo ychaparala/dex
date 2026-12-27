@@ -447,3 +447,18 @@
 {"request": "terraform draw the dependency graph", "command": "terraform graph", "values": {}, "switches": []}
 {"request": "terraform console with eu.tfvars", "command": "terraform console", "values": {"VAR_FILE": "eu.tfvars"}, "switches": []}
 {"request": "terraform test tests/cdn.tftest.hcl only", "command": "terraform test", "values": {"FILTER": "tests/cdn.tftest.hcl"}, "switches": []}
+{"request": "snow drop the service billing_api for good", "command": "snow spcs service drop", "values": {"NAME": "billing_api"}, "switches": []}
+{"request": "rpk how far along is the decommissioning of broker 4", "command": "rpk cluster brokers decommission-status", "values": {"BROKER_ID": "4"}, "switches": []}
+{"request": "airflow when does payroll_monthly run next", "command": "airflow dags next-execution", "values": {"DAG_ID": "payroll_monthly"}, "switches": []}
+{"request": "dbt print the sql of fct_churn without building it", "command": "dbt compile", "values": {"SELECT": "fct_churn"}, "switches": []}
+{"request": "helm which revisions does kiosk have", "command": "helm history", "values": {"RELEASE_NAME": "kiosk"}, "switches": []}
+{"request": "kubectl what would change if I applied ingress.yaml", "command": "kubectl diff", "values": {"FILENAME": "ingress.yaml"}, "switches": []}
+{"request": "docker stop the container mailer but don't remove it", "command": "docker stop", "values": {"CONTAINER": "mailer"}, "switches": []}
+{"request": "terraform take aws_db_instance.main out of the state", "command": "terraform state rm", "values": {"ADDRESS": "aws_db_instance.main"}, "switches": []}
+{"request": "rpk rename the topic payments to payments-v1", "command": null, "values": {}, "switches": []}
+{"request": "airflow rename the dag etl_old to etl_new", "command": null, "values": {}, "switches": []}
+{"request": "helm upgrade search from ./search and then run its tests", "command": null, "values": {}, "switches": []}
+{"request": "kubectl how much cpu did the pods use last week", "command": null, "values": {}, "switches": []}
+{"request": "curl take a screenshot of https://example.com", "command": null, "values": {}, "switches": []}
+{"request": "snow deploy the streamlit app in ./board and open it in the browser", "command": "snow streamlit deploy", "values": {"PROJECT": "./board"}, "switches": ["open"]}
+{"request": "docker compose stop and remove the service worker", "command": "docker compose rm", "values": {"SERVICE": "worker"}, "switches": ["stop"]}
