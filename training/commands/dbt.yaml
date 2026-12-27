@@ -53,13 +53,13 @@ entries:
     DEFER_TO_STATE_DIR: {add: --defer --defer-state "$DEFER_TO_STATE_DIR"}
     TARGET: {add: --target "$TARGET"}
     full-refresh: {add: --full-refresh, destructive: true}
-    empty: {add: --empty, destructive: true}  # rebuilds the models with no rows
+    empty: {add: --empty, destructive: true}  # rebuilds the models from refs and sources cut to no rows
     fail-fast: {add: --fail-fast}
   apart:
   - [MODEL, MODEL_AND_DOWNSTREAM, MODIFIED_SINCE_STATE_DIR]
 - action: run
   object: test
-  purpose: Run the data tests on tables that are already built, without building anything.
+  purpose: Run the project's data tests and unit tests, without building the models first.
   base: dbt test
   values: {MODEL: <model>, SOURCE: <source>, TARGET: <target>}
   parts:

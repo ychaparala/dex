@@ -13,13 +13,16 @@ entries:
   object: topic
   purpose: >-
     How one topic is set up, a summary and its settings. The option configs shows only the settings, partitions only
-    the partitions, json everything. For the records in it, use read topic.
+    the partitions, json always everything. For the records in it, use read topic.
   base: rpk topic describe "$TOPIC"
   values: {TOPIC: <topic>}
   parts:
     partitions: {add: --print-partitions}
     configs: {add: --print-configs}
     json: {add: --format json}
+  apart:  # json prints every section
+  - [partitions, json]
+  - [configs, json]
 - action: describe
   object: topic-storage
   purpose: How much of a topic is on local disk and in cloud storage, and whether the upload keeps up.
@@ -87,12 +90,13 @@ entries:
 - action: read
   object: topic
   purpose: >-
-    Print a topic's records and stop after N (0 never stops). It begins at the oldest unless POSITION says start, end,
-    an offset or a time. With GROUP it reads as that consumer group, from the group's saved position if it has one, and
-    saves the new position as it reads (it commits offsets).
-  base: rpk topic consume "$TOPIC" -n "$N"
+    Print a topic's records and keep going until stopped, or stop after N if N is given. It begins at the oldest unless
+    POSITION says start, end, an offset or a time. With GROUP it reads as that consumer group, from the group's saved
+    position if it has one, and saves the new position as it reads (it commits offsets).
+  base: rpk topic consume "$TOPIC"
   values: {TOPIC: <topic>, N: "10", POSITION: <position>, GROUP: <group>, PARTITION_IDS: <partition-ids>}
   parts:
+    N: {add: -n "$N"}
     POSITION: {add: -o "$POSITION"}
     key-value: {add: -f '%k\t%v\n'}
     GROUP: {add: -g "$GROUP"}
@@ -127,12 +131,15 @@ entries:
     summary: {add: --print-summary}
     lag-per-topic: {add: --print-lag-per-topic}
     json: {add: --format json}
-# POSITION is start, end or a timestamp. Without TOPIC, this moves the group on every topic it has committed.
+  apart:  # rpk obeys only one: json, else lag-per-topic, else summary
+  - [summary, lag-per-topic, json]
+# POSITION is start, end or a timestamp.
 - action: change
   object: offset
   purpose: >-
     Move a consumer group's saved position back or forward, to the start, the end or a time, so that it later reads
-    from there. It prints no records; to read some as a group, use read topic.
+    from there. Without TOPIC it moves the group on every topic it has committed. It prints no records; to read some as
+    a group, use read topic.
   base: rpk group seek "$GROUP" --to "$POSITION"
   destructive: true
   values: {GROUP: <group>, POSITION: <position>, TOPIC: <topic>}

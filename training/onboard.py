@@ -277,8 +277,13 @@ def entry_errors(entry: Any, vocabulary: dict[str, dict[str, str]]) -> list[str]
             errors.append(f"{field} {entry[field]!r} is not in vocabulary.yaml")
     if entry["action"] in ("delete", "reset") and not entry.get("destructive"):
         errors.append(f"a {entry['action']} must be marked destructive")
+    if len(entry["purpose"].splitlines()) > 1:
+        errors.append("purpose must be one line")
     values, used, unset = entry["values"], set(nl2sh.VAR_REF.findall(entry["base"])), set()
     for name, part in parts.items():
+        # YAML reads a part called on as True
+        if not isinstance(name, str) or not re.fullmatch(r"\w[\w-]*", name):
+            errors.append(f"a part's name must be one word of text, without a dash first: {name!r}")
         own = values.keys() & set(nl2sh.VAR_REF.findall(part["add"]))
         if own != values.keys() & {name} or name in used:
             errors.append(f"part {name} must be called after the one value it adds, or add none")

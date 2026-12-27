@@ -8,11 +8,12 @@ mistakes. No code here calls an AI service.
 ```yaml
 - action: read                                # a word from vocabulary.yaml
   object: topic                               # a word from vocabulary.yaml
-  purpose: Print a topic's records and stop after N.   # when someone wants this, without flags
-  base: rpk topic consume "$TOPIC" -n "$N"    # runs as it is
+  purpose: Print a topic's records.            # when someone wants this: one line, without flags
+  base: rpk topic consume "$TOPIC"            # runs as it is
   values: {TOPIC: <topic>, N: "10", GROUP: <group>, PARTITION_IDS: <partition-ids>}   # every $VAR
   parts:                                      # optional; they go after the base, in this order
-    GROUP: {add: -g "$GROUP"}                 # takes a value: called after it, and added when a request gives it
+    N: {add: -n "$N"}                         # takes a value: called after it, and added when a request gives it
+    GROUP: {add: -g "$GROUP"}
     PARTITION_IDS: {add: -p "$PARTITION_IDS"}
     key-value: {add: -f '%k\t%v\n'}           # takes none: has a short name
   apart:                                      # any two parts can be used together, except two of one group here
@@ -41,8 +42,9 @@ all its parts. Every `delete` and `reset` needs the mark.
    the value is a conventional one (TOOL_SPEC.md, "vars"). A secret comes from the environment (`$API_TOKEN`) and has
    no entry under `values`.
    Give each value a name that says what it does, since a reader may see only the names: `MODEL_AND_DOWNSTREAM`.
-6. A default nobody asked for belongs in the base, as a value the user can edit (`N: "10"`). Leave the flag out when the
-   CLI already does the same without it. Add no default that changes what was asked or that is unsafe.
+6. A default nobody asked for belongs in the base only when the command needs one, as a value the user can edit
+   (`NUM: "3"`). Leave the flag out when the CLI does well without it. Add no default that is unsafe or that changes
+   what was asked: a limit on `rpk topic consume` would stop a command that keeps reading.
 7. Put parts that don't make sense at once in one `apart` group: `--select a` and `--select b`. The check rejects a pair
    when a flag's own help line says it is incompatible or mutually exclusive with the other, and a flag given twice
    unless its help says it repeats. It finds no other conflict.
