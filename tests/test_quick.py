@@ -49,6 +49,7 @@ def test_score(
     parts = quick.parts("dbt run --select orders --full-refresh -s users", names)
     assert parts == quick.parts("dbt run -f -s=orders --select=users", names)
     assert parts != quick.parts("dbt run -f -s users -s orders", names)
+    assert parts == quick.parts("dbt run -fs orders -susers", names)
     assert quick.parts("dbt run a b", names) != quick.parts("dbt run b a", names)
     tables["dbt"]["options"]["full-refresh"] = {"kind": "switch", "write": "--full-refresh"}
     refresh = dict(row, switches=["full-refresh"])
@@ -63,6 +64,13 @@ def test_score(
     info["params"] = [{"names": ["--select", "-s"], "switch": False}]
     assert quick.classify(refresh, "dbt run -f", tables) == quick.EXACT
     assert quick.classify(row, "dbt run -s orders", tables) == quick.EXTRA
+    name = {"kind": "positional", "write": "{}", "early": 2, "repeats": None, "type": "text"}
+    tables["dbt"]["entries"]["dbt show info"] = {"parts": {"NAME": name}}
+    tables["dbt"]["commands"]["dbt show info"] = {"flags": []}
+    shown = {"command": "dbt show info", "values": {"NAME": "a"}, "switches": []}
+    assert quick.classify(shown, "dbt show a info", tables) == quick.EXACT
+    assert quick.classify(shown, "dbt show b info", tables) == quick.VALUE
+    assert quick.classify(shown, "dbt show info", tables) == quick.VALUE
     before, after = tmp_path / "old", tmp_path / "new"
     before.write_text(json.dumps(row) + "\nnull\n")
     after.write_text('null\n"dbt run"\n')

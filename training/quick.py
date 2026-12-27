@@ -76,6 +76,14 @@ def parts(line: str, flags: Row) -> tuple[list[str], Row]:
         if word == "--":
             args.extend(argv)
             break
+        while name not in flags and word[:2] in flags:  # -xzf is -x -z -f, and -n5 is -n 5
+            flag, rest = flags[word[:2]], word[2:]
+            if flag["value"]:
+                name, sep, value = word[:2], "=", rest
+            else:
+                options[flag["names"][0]].append(None)
+                word = "-" + rest
+                name, sep, value = word.partition("=")
         if name in flags:
             flag = flags[name]
             argument = value if sep else next(argv, None) if flag["value"] else None
@@ -100,6 +108,10 @@ def compare(expected: Row, line: str, table: Row) -> str:
     args, got = parts(line, flags)
     target, needed = parts(want.text, flags)
     end = len(cmd.split())
+    for name, part in table["entries"][cmd]["parts"].items():
+        if part["kind"] == "positional" and part.get("early") and name in expected["values"]:
+            for words in (args, target):  # dlt pipeline NAME info: move NAME after the command
+                words[end:end] = [words.pop(part["early"])] if len(words) > end else []
     actual = " ".join(args[:end])
     if actual != cmd:
         parser = table["parser"] or {}
