@@ -1,0 +1,19 @@
+{"request": "run \"select * from sales.orders\" in bigquery without the cache", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders"}, "switches": ["nouse_cache"]}
+{"request": "append \"select * from raw.clicks\" to the table web.clicks, bigquery", "command": "bq query", "values": {"SQL_QUERY": "select * from raw.clicks", "DESTINATION_TABLE": "web.clicks"}, "switches": ["append_table"]}
+{"request": "bq columns of crm.users", "command": "bq show", "values": {"IDENTIFIER": "crm.users"}, "switches": ["schema"]}
+{"request": "max of order_date in sales.orders in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select max(order_date) from sales.orders"}, "switches": []}
+{"request": "bq rename the dataset sales to sales_old", "command": null, "values": {}, "switches": []}
+{"request": "run \"select 1\" in bigquery without status updates", "command": "bq query", "values": {"SQL_QUERY": "select 1"}, "switches": ["quiet"]}
+{"request": "create the view reports.big as \"select * from sales.orders where total > 100\", bigquery", "command": "bq mk", "values": {"IDENTIFIER": "reports.big", "VIEW": "select * from sales.orders where total > 100"}, "switches": []}
+{"request": "bigquery datasets labelled team:data, filter labels.team:data", "command": "bq ls", "values": {"FILTER": "labels.team:data"}, "switches": []}
+{"request": "update bigquery dataset sales from access.json, source file", "command": "bq update", "values": {"IDENTIFIER": "sales", "SOURCE": "access.json"}, "switches": []}
+{"request": "bq create table dev.users as select * from crm.users", "command": "bq query", "values": {"SQL_QUERY": "create table dev.users as select * from crm.users"}, "switches": []}
+{"request": "create bigquery table web.hits with schema ts:TIMESTAMP, one partition per HOUR", "command": "bq mk", "values": {"IDENTIFIER": "web.hits", "SCHEMA": "ts:TIMESTAMP", "TIME_PARTITIONING_TYPE": "HOUR"}, "switches": ["table"]}
+{"request": "is \"select * from crm.users\" valid in bigquery, don't run it", "command": "bq query", "values": {"SQL_QUERY": "select * from crm.users"}, "switches": ["dry_run"]}
+{"request": "duplicate crm.users as crm.users_bak in bigquery", "command": "bq cp", "values": {"SOURCE_TABLE": "crm.users", "DESTINATION_TABLE": "crm.users_bak"}, "switches": []}
+{"request": "load a file into a table in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "<destination-table>", "SOURCE": "<source>"}, "switches": []}
+{"request": "create bigquery dataset logs in US", "command": "bq mk", "values": {"IDENTIFIER": "logs", "LOCATION": "US"}, "switches": ["dataset"]}
+{"request": "bigquery load users.csv to crm.users", "command": "bq load", "values": {"DESTINATION_TABLE": "crm.users", "SOURCE": "users.csv"}, "switches": []}
+{"request": "bq head crm.users, only the fields id,name", "command": "bq head", "values": {"TABLE": "crm.users", "SELECTED_FIELDS": "id,name"}, "switches": []}
+{"request": "change the description of the dataset crm to \"customers\", bigquery", "command": "bq update", "values": {"IDENTIFIER": "crm", "DESCRIPTION": "customers"}, "switches": []}
+{"request": "bq models in the dataset ml", "command": "bq ls", "values": {"IDENTIFIER": "ml"}, "switches": ["models"]}

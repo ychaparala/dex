@@ -1,0 +1,5 @@
+{"request": "upload zoo.csv to @animals in snowflake and replace the one that is there", "command": "snow stage copy", "values": {"SOURCE_PATH": "zoo.csv", "DESTINATION_PATH": "@animals"}, "switches": ["overwrite"]}
+{"request": "copy zoo/ and all folders inside it to the snowflake stage @animals", "command": "snow stage copy", "values": {"SOURCE_PATH": "zoo/", "DESTINATION_PATH": "@animals"}, "switches": ["recursive"]}
+{"request": "get the streamlit app zoo onto snowflake, there is an older one, overwrite it", "command": "snow streamlit deploy", "values": {"ENTITY_ID": "zoo"}, "switches": ["replace"]}
+{"request": "run zoo.sql on snowflake, only results, no other output", "command": "snow sql", "values": {"FILENAME": "zoo.sql"}, "switches": ["silent"]}
+{"request": "what is on the snowflake stage @animals", "command": "snow stage list-files", "values": {"STAGE_NAME": "@animals"}, "switches": []}

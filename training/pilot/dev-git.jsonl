@@ -1,0 +1,42 @@
+{"request": "unstage utils.py but keep my edits", "command": "git restore", "values": {"FILE": "utils.py"}, "switches": ["staged"]}
+{"request": "create branch feature/export and switch to it", "command": "git switch", "values": {"CREATE": "feature/export"}, "switches": []}
+{"request": "last 5 commits", "command": "git log", "values": {"MAX_COUNT": "5"}, "switches": []}
+{"request": "git blame app.py lines 10,20", "command": "git blame", "values": {"FILE": "app.py", "RANGE": "10,20"}, "switches": []}
+{"request": "git push -u origin reports", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "reports"}, "switches": ["set-upstream"]}
+{"request": "git remove the remote old", "command": "git remote remove", "values": {"NAME": "old"}, "switches": []}
+{"request": "git format-patch since main into the folder patches", "command": "git format-patch", "values": {"SINCE": "main", "OUTPUT_DIRECTORY": "patches"}, "switches": []}
+{"request": "every branch, local and on the remotes", "command": "git branch", "values": {}, "switches": ["all"]}
+{"request": "conflicts are resolved, carry on with the rebase", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "show git status and how many stashes i have", "command": "git status", "values": {}, "switches": ["show-stash"]}
+{"request": "git reset hard", "command": "git reset", "values": {}, "switches": ["hard"]}
+{"request": "git describe HEAD including lightweight tags", "command": "git describe", "values": {"COMMIT_ISH": "HEAD"}, "switches": ["tags"]}
+{"request": "bring the work from develop into my branch", "command": "git merge", "values": {"COMMIT": "develop"}, "switches": []}
+{"request": "git status in the stable format meant for scripts", "command": "git status", "values": {}, "switches": ["porcelain"]}
+{"request": "git push tag v1.3 to origin", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "v1.3"}, "switches": []}
+{"request": "git squash the last 3 commits into one and push", "command": null, "values": {}, "switches": []}
+{"request": "what will the next commit change in app.py", "command": "git diff", "values": {"PATH_VALUE": "app.py"}, "switches": ["staged"]}
+{"request": "git restore everything in the current folder", "command": "git restore", "values": {"FILE": "."}, "switches": []}
+{"request": "git log as a graph of all branches, one line each", "command": "git log", "values": {}, "switches": ["oneline", "graph", "all"]}
+{"request": "get me out of this rebase, back to where i was", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "git show the last commit", "command": "git show", "values": {"OBJECT": "HEAD"}, "switches": []}
+{"request": "what did commit 9f8e7d6 change", "command": "git show", "values": {"OBJECT": "9f8e7d6"}, "switches": []}
+{"request": "git status of the src folder only", "command": "git status", "values": {"PATHSPEC": "src"}, "switches": []}
+{"request": "git delete untracked files and folders", "command": "git clean", "values": {}, "switches": ["force", "d"]}
+{"request": "show the commit history", "command": "git log", "values": {}, "switches": []}
+{"request": "take their version of schema.sql in the conflict, git checkout theirs", "command": "git checkout", "values": {"FILE": "schema.sql"}, "switches": ["theirs"]}
+{"request": "bring back my last stash and drop it", "command": "git stash pop", "values": {}, "switches": []}
+{"request": "publish the branch loader-v2 on origin and remember it as its upstream", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "loader-v2"}, "switches": ["set-upstream"]}
+{"request": "git remote show origin", "command": "git remote show", "values": {"NAME": "origin"}, "switches": []}
+{"request": "stop tracking .env but keep the file", "command": "git rm", "values": {"PATHSPEC": ".env"}, "switches": ["cached"]}
+{"request": "throw away all my local commits and edits and go to where origin/main is", "command": "git reset", "values": {"COMMIT": "origin/main"}, "switches": ["hard"]}
+{"request": "reverse what a1b2c3d did without touching the history", "command": "git revert", "values": {"COMMIT": "a1b2c3d"}, "switches": []}
+{"request": "the branch poc never got merged, delete it anyway", "command": "git branch", "values": {"BRANCH_NAME": "poc"}, "switches": ["D"]}
+{"request": "git switch to main", "command": "git switch", "values": {"BRANCH": "main"}, "switches": []}
+{"request": "git bisect mark this commit good", "command": "git bisect good", "values": {}, "switches": []}
+{"request": "git add everything", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "git push without running hooks", "command": "git push", "values": {}, "switches": ["no-verify"]}
+{"request": "git log last 10 commits on one line each", "command": "git log", "values": {"MAX_COUNT": "10"}, "switches": ["oneline"]}
+{"request": "git fetch tags", "command": "git fetch", "values": {}, "switches": ["tags"]}
+{"request": "stage all new, changed and deleted files of the repo", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "this cherry-pick is a mess, back to where i was before it", "command": "git cherry-pick", "values": {}, "switches": ["abort"]}
+{"request": "i squashed my commits, replace the branch report-fix on origin unless it has something i haven't seen", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "report-fix"}, "switches": ["force-with-lease"]}

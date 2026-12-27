@@ -1,0 +1,446 @@
+{"request": "aws newest log streams of /ecs/api first, by LastEventTime descending", "command": "aws logs describe-log-streams", "values": {"LOG_GROUP_NAME": "/ecs/api", "ORDER_BY": "LastEventTime"}, "switches": ["descending"]}
+{"request": "aws sign out of sso", "command": "aws sso logout", "values": {}, "switches": []}
+{"request": "aws s3 make bucket team-logs in eu-central-1", "command": "aws s3 mb", "values": {"S3URI": "s3://team-logs", "REGION": "eu-central-1"}, "switches": []}
+{"request": "list s3://raw-data/2026/", "command": "aws s3 ls", "values": {"PATHS": "s3://raw-data/2026/"}, "switches": []}
+{"request": "aws buckets with the profile analytics", "command": "aws s3 ls", "values": {"PROFILE": "analytics"}, "switches": []}
+{"request": "mwaa raise prod-airflow to max workers 20", "command": "aws mwaa update-environment", "values": {"NAME": "prod-airflow", "MAX_WORKERS": "20"}, "switches": []}
+{"request": "ec2 instance i-0abc123 details", "command": "aws ec2 describe-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "aws streams in log group /ecs/web", "command": "aws logs describe-log-streams", "values": {"LOG_GROUP_NAME": "/ecs/web"}, "switches": []}
+{"request": "which step functions state machines are there", "command": "aws stepfunctions list-state-machines", "values": {}, "switches": []}
+{"request": "aws s3 ls", "command": "aws s3 ls", "values": {}, "switches": []}
+{"request": "aws s3 presign s3://reports/june.pdf for 3600 seconds", "command": "aws s3 presign", "values": {"S3URI": "s3://reports/june.pdf", "EXPIRES_IN": "3600"}, "switches": []}
+{"request": "aws dynamodb put the item in item.json into users", "command": "aws dynamodb put-item", "values": {"TABLE_NAME": "users", "ITEM": "file://item.json"}, "switches": []}
+{"request": "dynamodb query orders where pk = :p, values {\":p\":{\"S\":\"c1\"}}", "command": "aws dynamodb query", "values": {"TABLE_NAME": "orders", "KEY_CONDITION_EXPRESSION": "pk = :p", "EXPRESSION_ATTRIBUTE_VALUES": "{\":p\":{\"S\":\"c1\"}}"}, "switches": []}
+{"request": "aws describe i-0aaa111 and i-0bbb222", "command": "aws ec2 describe-instances", "values": {"INSTANCE_IDS": ["i-0aaa111", "i-0bbb222"]}, "switches": []}
+{"request": "aws events in log stream web/1 of group /ecs/api", "command": "aws logs get-log-events", "values": {"LOG_GROUP_NAME": "/ecs/api", "LOG_STREAM_NAME": "web/1"}, "switches": []}
+{"request": "keep showing new log lines of /aws/lambda/loader", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/loader"}, "switches": ["follow"]}
+{"request": "aws create the s3 bucket team-reports", "command": "aws s3 mb", "values": {"S3URI": "s3://team-reports"}, "switches": []}
+{"request": "aws athena run \"select 1\" in the workgroup analysts", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select 1", "WORK_GROUP": "analysts"}, "switches": []}
+{"request": "aws reboot i-0abc123", "command": "aws ec2 reboot-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "delete the bucket media-old with s3api", "command": "aws s3api delete-bucket", "values": {"BUCKET": "media-old"}, "switches": []}
+{"request": "aws s3 ls s3://lake in region eu-west-1", "command": "aws s3 ls", "values": {"PATHS": "s3://lake", "REGION": "eu-west-1"}, "switches": []}
+{"request": "aws mwaa airflow version and status of prod-airflow", "command": "aws mwaa get-environment", "values": {"NAME": "prod-airflow"}, "switches": []}
+{"request": "aws emr protect j-ABC123 from termination", "command": "aws emr modify-cluster-attributes", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": ["termination-protected"]}
+{"request": "aws caller identity with profile prod", "command": "aws sts get-caller-identity", "values": {"PROFILE": "prod"}, "switches": []}
+{"request": "aws ec2 instances in eu-west-1", "command": "aws ec2 describe-instances", "values": {"REGION": "eu-west-1"}, "switches": []}
+{"request": "cloudwatch log group /ecs/api, the last 30m and then live", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/api", "SINCE": "30m"}, "switches": ["follow"]}
+{"request": "glue job bookmark of orders-etl", "command": "aws glue get-job-bookmark", "values": {"JOB_NAME": "orders-etl"}, "switches": []}
+{"request": "start the glue crawler shop-raw", "command": "aws glue start-crawler", "values": {"NAME": "shop-raw"}, "switches": []}
+{"request": "aws msk nodes of arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc", "command": "aws kafka list-nodes", "values": {"CLUSTER_ARN": "arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc"}, "switches": []}
+{"request": "step functions runs of arn:aws:states:eu-west-1:123456789012:stateMachine:etl", "command": "aws stepfunctions list-executions", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:etl"}, "switches": []}
+{"request": "remove s3://inbox/dup.csv", "command": "aws s3 rm", "values": {"S3URI": "s3://inbox/dup.csv"}, "switches": []}
+{"request": "aws redshift-data my recent statements", "command": "aws redshift-data list-statements", "values": {}, "switches": []}
+{"request": "ec2 instances with tag:env prod", "command": "aws ec2 describe-instances", "values": {"FILTERS": "Name=tag:env,Values=prod"}, "switches": []}
+{"request": "glue partitions of sales orders", "command": "aws glue get-partitions", "values": {"DATABASE_NAME": "sales", "TABLE_NAME": "orders"}, "switches": []}
+{"request": "aws s3 sync data to s3://lake/data excluding *.tmp", "command": "aws s3 sync", "values": {"PATHS": ["data", "s3://lake/data"], "EXCLUDE": "*.tmp"}, "switches": []}
+{"request": "reset the bookmark of orders-etl so it reads everything again in glue", "command": "aws glue reset-job-bookmark", "values": {"JOB_NAME": "orders-etl"}, "switches": []}
+{"request": "aws upload new code fn.zip for lambda billing", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "billing", "ZIP_FILE": "fileb://fn.zip"}, "switches": []}
+{"request": "run the glue job load-carts", "command": "aws glue start-job-run", "values": {"JOB_NAME": "load-carts"}, "switches": []}
+{"request": "aws kinesis get records from an iterator", "command": "aws kinesis get-records", "values": {"SHARD_ITERATOR": "<shard-iterator>"}, "switches": []}
+{"request": "aws call the lambda resize", "command": "aws lambda invoke", "values": {"OUTFILE": "<outfile>", "FUNCTION_NAME": "resize"}, "switches": []}
+{"request": "aws the bucket", "command": null, "values": {}, "switches": []}
+{"request": "aws redshift data run \"select count(*) from orders\" on cluster dw, database analytics, user etl", "command": "aws redshift-data execute-statement", "values": {"SQL": "select count(*) from orders", "CLUSTER_IDENTIFIER": "dw", "DB_USER": "etl", "DATABASE": "analytics"}, "switches": []}
+{"request": "aws s3 rb s3://team-old", "command": "aws s3 rb", "values": {"S3URI": "s3://team-old"}, "switches": []}
+{"request": "aws force stop the hanging instance i-0aaa111", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0aaa111"}, "switches": ["force"]}
+{"request": "kinesis on-demand stream events, StreamMode=ON_DEMAND", "command": "aws kinesis create-stream", "values": {"STREAM_NAME": "events", "STREAM_MODE_DETAILS": "StreamMode=ON_DEMAND"}, "switches": []}
+{"request": "aws athena stop q-77", "command": "aws athena stop-query-execution", "values": {"QUERY_EXECUTION_ID": "q-77"}, "switches": []}
+{"request": "aws shut down i-0abc123 and i-0def456 but don't delete them", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": ["i-0abc123", "i-0def456"]}, "switches": []}
+{"request": "aws publish a version of lambda loader", "command": "aws lambda publish-version", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "aws can i reach the bucket lake, head-bucket", "command": "aws s3api head-bucket", "values": {"BUCKET": "lake"}, "switches": []}
+{"request": "aws versions of the secret app/token", "command": "aws secretsmanager list-secret-version-ids", "values": {"SECRET_ID": "app/token"}, "switches": []}
+{"request": "s3 sync dist to s3://web excluding .git/* and *.log", "command": "aws s3 sync", "values": {"PATHS": ["dist", "s3://web"], "EXCLUDE": [".git/*", "*.log"]}, "switches": []}
+{"request": "cancel step s-XYZ on j-ABC123 in emr", "command": "aws emr cancel-steps", "values": {"CLUSTER_ID": "j-ABC123", "STEP_IDS": "s-XYZ"}, "switches": []}
+{"request": "mwaa web login token for prod-airflow", "command": "aws mwaa create-web-login-token", "values": {"NAME": "prod-airflow"}, "switches": []}
+{"request": "aws show the iam role etl", "command": "aws iam get-role", "values": {"ROLE_NAME": "etl"}, "switches": []}
+{"request": "aws wait until the dynamodb table orders exists", "command": "aws dynamodb wait table-exists", "values": {"TABLE_NAME": "orders"}, "switches": []}
+{"request": "aws list my profiles", "command": "aws configure list-profiles", "values": {}, "switches": []}
+{"request": "upload data.parquet to s3://lake/raw/data.parquet", "command": "aws s3 cp", "values": {"PATHS": ["data.parquet", "s3://lake/raw/data.parquet"]}, "switches": []}
+{"request": "mwaa environments", "command": "aws mwaa list-environments", "values": {}, "switches": []}
+{"request": "athena settings of the workgroup primary", "command": "aws athena get-work-group", "values": {"WORK_GROUP": "primary"}, "switches": []}
+{"request": "keep clicks for 168 hours in kinesis", "command": "aws kinesis increase-stream-retention-period", "values": {"STREAM_NAME": "clicks", "RETENTION_PERIOD_HOURS": "168"}, "switches": []}
+{"request": "aws assume arn:aws:iam::123456789012:role/admin as session ops for 3600 seconds", "command": "aws sts assume-role", "values": {"ROLE_ARN": "arn:aws:iam::123456789012:role/admin", "ROLE_SESSION_NAME": "ops", "DURATION_SECONDS": "3600"}, "switches": []}
+{"request": "show the definition of arn:aws:states:eu-west-1:123456789012:stateMachine:etl in step functions", "command": "aws stepfunctions describe-state-machine", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:etl"}, "switches": []}
+{"request": "copy s3://a-bucket/x.csv to s3://b-bucket/x.csv", "command": "aws s3 cp", "values": {"PATHS": ["s3://a-bucket/x.csv", "s3://b-bucket/x.csv"]}, "switches": []}
+{"request": "aws delete version abc123 of a.csv in bucket lake", "command": "aws s3api delete-object", "values": {"BUCKET": "lake", "KEY": "a.csv", "VERSION_ID": "abc123"}, "switches": []}
+{"request": "move s3://in/a.csv to s3://done/a.csv", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/a.csv", "s3://done/a.csv"]}, "switches": []}
+{"request": "aws athena cancel query q-123", "command": "aws athena stop-query-execution", "values": {"QUERY_EXECUTION_ID": "q-123"}, "switches": []}
+{"request": "shut down the emr cluster j-DEF456", "command": "aws emr terminate-clusters", "values": {"CLUSTER_IDS": "j-DEF456"}, "switches": []}
+{"request": "aws hibernate i-0aaa111", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0aaa111"}, "switches": ["hibernate"]}
+{"request": "aws logs /aws/glue/jobs/error, only lines with ERROR", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/glue/jobs/error", "FILTER_PATTERN": "ERROR"}, "switches": []}
+{"request": "what's in my s3 bucket lake", "command": "aws s3 ls", "values": {"PATHS": "s3://lake"}, "switches": []}
+{"request": "upload secret.csv to s3://vault/ encrypted with aws:kms", "command": "aws s3 cp", "values": {"PATHS": ["secret.csv", "s3://vault/"], "SSE": "aws:kms"}, "switches": []}
+{"request": "how big is s3://logs-archive in total, in KiB, MiB or GiB", "command": "aws s3 ls", "values": {"PATHS": "s3://logs-archive"}, "switches": ["recursive", "human-readable", "summarize"]}
+{"request": "aws delete the secret old/key right now without recovery", "command": "aws secretsmanager delete-secret", "values": {"SECRET_ID": "old/key"}, "switches": ["force-delete-without-recovery"]}
+{"request": "emr serverless FAILED job runs of app1", "command": "aws emr-serverless list-job-runs", "values": {"APPLICATION_ID": "app1", "STATES": "FAILED"}, "switches": []}
+{"request": "msk clusters", "command": "aws kafka list-clusters-v2", "values": {}, "switches": []}
+{"request": "aws s3 dry run moving s3://in/ to s3://done/ recursively", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/", "s3://done/"]}, "switches": ["dryrun", "recursive"]}
+{"request": "show the job orders-etl in glue", "command": "aws glue get-job", "values": {"JOB_NAME": "orders-etl"}, "switches": []}
+{"request": "aws random password without punctuation", "command": "aws secretsmanager get-random-password", "values": {}, "switches": ["exclude-punctuation"]}
+{"request": "aws make s3://lake/raw/ and load it into redshift", "command": null, "values": {}, "switches": []}
+{"request": "redshift-data tables in database dev, workgroup wg1", "command": "aws redshift-data list-tables", "values": {"DATABASE": "dev", "WORKGROUP_NAME": "wg1"}, "switches": []}
+{"request": "aws dynamodb all items of settings", "command": "aws dynamodb scan", "values": {"TABLE_NAME": "settings"}, "switches": []}
+{"request": "aws scan the dynamodb table users", "command": "aws dynamodb scan", "values": {"TABLE_NAME": "users"}, "switches": []}
+{"request": "aws athena did q-77 finish", "command": "aws athena get-query-execution", "values": {"QUERY_EXECUTION_ID": "q-77"}, "switches": []}
+{"request": "aws sso login profile prod", "command": "aws sso login", "values": {"PROFILE": "prod"}, "switches": []}
+{"request": "start application app1 in emr serverless", "command": "aws emr-serverless start-application", "values": {"APPLICATION_ID": "app1"}, "switches": []}
+{"request": "aws glue state of the crawler raw-crawler", "command": "aws glue get-crawler", "values": {"NAME": "raw-crawler"}, "switches": []}
+{"request": "aws results of logs insights query q-123", "command": "aws logs get-query-results", "values": {"QUERY_ID": "q-123"}, "switches": []}
+{"request": "how is execution arn:aws:states:eu-west-1:123456789012:execution:etl:run1 going in step functions", "command": "aws stepfunctions describe-execution", "values": {"EXECUTION_ARN": "arn:aws:states:eu-west-1:123456789012:execution:etl:run1"}, "switches": []}
+{"request": "new s3 bucket called sandbox", "command": "aws s3 mb", "values": {"S3URI": "s3://sandbox"}, "switches": []}
+{"request": "aws subnets in vpc-0a1b", "command": "aws ec2 describe-subnets", "values": {"FILTERS": "Name=vpc-id,Values=vpc-0a1b"}, "switches": []}
+{"request": "delete the s3 bucket scratch even though it still has files in it", "command": "aws s3 rb", "values": {"S3URI": "s3://scratch"}, "switches": ["force"]}
+{"request": "aws secrets manager show the value of db/main", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "invoke loader asynchronously, invocation type Event, response to /dev/null in lambda", "command": "aws lambda invoke", "values": {"OUTFILE": "/dev/null", "FUNCTION_NAME": "loader", "INVOCATION_TYPE": "Event"}, "switches": []}
+{"request": "mwaa environments in eu-west-1", "command": "aws mwaa list-environments", "values": {"REGION": "eu-west-1"}, "switches": []}
+{"request": "call the lambda function resize and put its answer in answer.json", "command": "aws lambda invoke", "values": {"OUTFILE": "answer.json", "FUNCTION_NAME": "resize"}, "switches": []}
+{"request": "aws athena workgroups", "command": "aws athena list-work-groups", "values": {}, "switches": []}
+{"request": "aws kinesis create stream clicks with 2 shards", "command": "aws kinesis create-stream", "values": {"STREAM_NAME": "clicks", "SHARD_COUNT": "2"}, "switches": []}
+{"request": "aws s3api metadata of report.csv in bucket reports, head object", "command": "aws s3api head-object", "values": {"BUCKET": "reports", "KEY": "report.csv"}, "switches": []}
+{"request": "aws merge all csv files in s3://lake/raw/ into one", "command": null, "values": {}, "switches": []}
+{"request": "did the last run of orders-etl succeed, 1 item in glue", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "orders-etl", "MAX_ITEMS": "1"}, "switches": []}
+{"request": "s3 sync s3://a-bucket to s3://b-bucket", "command": "aws s3 sync", "values": {"PATHS": ["s3://a-bucket", "s3://b-bucket"]}, "switches": []}
+{"request": "delete crawler old-crawler in glue", "command": "aws glue delete-crawler", "values": {"NAME": "old-crawler"}, "switches": []}
+{"request": "show s3://lake/gold/", "command": "aws s3 ls", "values": {"PATHS": "s3://lake/gold/"}, "switches": []}
+{"request": "aws read the secret app/token", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "app/token"}, "switches": []}
+{"request": "upload t.csv to s3://lake/ and tag nothing, just copy it", "command": "aws s3 cp", "values": {"PATHS": ["t.csv", "s3://lake/"]}, "switches": []}
+{"request": "aws delete the secret old/key with a recovery window of 7 days", "command": "aws secretsmanager delete-secret", "values": {"SECRET_ID": "old/key", "RECOVERY_WINDOW_IN_DAYS": "7"}, "switches": []}
+{"request": "aws delete the dynamodb table tmp", "command": "aws dynamodb delete-table", "values": {"TABLE_NAME": "tmp"}, "switches": []}
+{"request": "copy report.csv to s3://reports/", "command": "aws s3 cp", "values": {"PATHS": ["report.csv", "s3://reports/"]}, "switches": []}
+{"request": "aws mwaa delete the environment dev-airflow", "command": "aws mwaa delete-environment", "values": {"NAME": "dev-airflow"}, "switches": []}
+{"request": "aws ec2 instances as a table in us-west-2", "command": "aws ec2 describe-instances", "values": {"OUTPUT": "table", "REGION": "us-west-2"}, "switches": []}
+{"request": "aws when was the secret app/token last changed, describe", "command": "aws secretsmanager describe-secret", "values": {"SECRET_ID": "app/token"}, "switches": []}
+{"request": "aws my own customer managed iam policies, scope Local", "command": "aws iam list-policies", "values": {"SCOPE": "Local"}, "switches": []}
+{"request": "aws delete log group /etl/old", "command": "aws logs delete-log-group", "values": {"LOG_GROUP_NAME": "/etl/old"}, "switches": []}
+{"request": "list objects v2 in bucket lake with prefix raw/, s3api", "command": "aws s3api list-objects-v2", "values": {"BUCKET": "lake", "PREFIX": "raw/"}, "switches": []}
+{"request": "last 3 runs of clean-users in glue", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "clean-users", "MAX_ITEMS": "3"}, "switches": []}
+{"request": "aws preview deleting s3://inbox/old/ recursively, don't delete yet", "command": "aws s3 rm", "values": {"S3URI": "s3://inbox/old/"}, "switches": ["dryrun", "recursive"]}
+{"request": "aws s3 sync dist to s3://web with exact timestamps", "command": "aws s3 sync", "values": {"PATHS": ["dist", "s3://web"]}, "switches": ["exact-timestamps"]}
+{"request": "aws glue is crawler zone-raw still running", "command": "aws glue get-crawler", "values": {"NAME": "zone-raw"}, "switches": []}
+{"request": "aws show my current configuration", "command": "aws configure list", "values": {}, "switches": []}
+{"request": "aws set my default region to eu-west-1", "command": "aws configure set", "values": {"VARNAME": "region", "VALUE": "eu-west-1"}, "switches": []}
+{"request": "aws grab the whole prefix s3://lake/2026/ into data/", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/2026/", "data/"]}, "switches": ["recursive"]}
+{"request": "aws list dynamodb tables", "command": "aws dynamodb list-tables", "values": {}, "switches": []}
+{"request": "aws put the bucket policy in policy.json on lake", "command": "aws s3api put-bucket-policy", "values": {"BUCKET": "lake", "POLICY": "file://policy.json"}, "switches": []}
+{"request": "aws list log groups", "command": "aws logs describe-log-groups", "values": {}, "switches": []}
+{"request": "drop the table tmp_orders in database sales in athena", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "drop table tmp_orders", "QUERY_EXECUTION_CONTEXT": "Database=sales"}, "switches": []}
+{"request": "msk clusters named main", "command": "aws kafka list-clusters-v2", "values": {"CLUSTER_NAME_FILTER": "main"}, "switches": []}
+{"request": "aws athena results of query q-123", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "q-123"}, "switches": []}
+{"request": "aws logs of /aws/lambda/loader from the last 1h", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/loader", "SINCE": "1h"}, "switches": []}
+{"request": "aws rotate the secret db/main", "command": "aws secretsmanager rotate-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "aws log streams of /ecs/api, latest event last, by LastEventTime", "command": "aws logs describe-log-streams", "values": {"LOG_GROUP_NAME": "/ecs/api", "ORDER_BY": "LastEventTime"}, "switches": []}
+{"request": "aws s3 sync notebooks/ to s3://ml/notebooks/", "command": "aws s3 sync", "values": {"PATHS": ["notebooks/", "s3://ml/notebooks/"]}, "switches": []}
+{"request": "stop arn:aws:states:eu-west-1:123456789012:execution:etl:run1 in step functions", "command": "aws stepfunctions stop-execution", "values": {"EXECUTION_ARN": "arn:aws:states:eu-west-1:123456789012:execution:etl:run1"}, "switches": []}
+{"request": "emr clusters created after 2026-01-01", "command": "aws emr list-clusters", "values": {"CREATED_AFTER": "2026-01-01"}, "switches": []}
+{"request": "aws tail the log group /aws/lambda/loader", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/loader"}, "switches": []}
+{"request": "aws configure list for profile dev", "command": "aws configure list", "values": {"PROFILE": "dev"}, "switches": []}
+{"request": "turn s3://docs/draft.md into s3://docs/final.md", "command": "aws s3 mv", "values": {"PATHS": ["s3://docs/draft.md", "s3://docs/final.md"]}, "switches": []}
+{"request": "aws cloudwatch log groups in us-east-1", "command": "aws logs describe-log-groups", "values": {"REGION": "us-east-1"}, "switches": []}
+{"request": "aws keep logs of /etl/daily for 30 days", "command": "aws logs put-retention-policy", "values": {"LOG_GROUP_NAME": "/etl/daily", "RETENTION_IN_DAYS": "30"}, "switches": []}
+{"request": "aws restart the lambda loader every hour", "command": null, "values": {}, "switches": []}
+{"request": "aws glue start the workflow nightly", "command": "aws glue start-workflow-run", "values": {"NAME": "nightly"}, "switches": []}
+{"request": "get rid of the bucket s3://old-demo and all files in it", "command": "aws s3 rb", "values": {"S3URI": "s3://old-demo"}, "switches": ["force"]}
+{"request": "list roles in iam", "command": "aws iam list-roles", "values": {}, "switches": []}
+{"request": "aws list lambda functions", "command": "aws lambda list-functions", "values": {}, "switches": []}
+{"request": "aws athena tables of sales in AwsDataCatalog", "command": "aws athena list-table-metadata", "values": {"CATALOG_NAME": "AwsDataCatalog", "DATABASE_NAME": "sales"}, "switches": []}
+{"request": "which instances are stopped in ec2", "command": "aws ec2 describe-instances", "values": {"FILTERS": "Name=instance-state-name,Values=stopped"}, "switches": []}
+{"request": "aws logs /ecs/web since 1d", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/web", "SINCE": "1d"}, "switches": []}
+{"request": "glue triggers", "command": "aws glue get-triggers", "values": {}, "switches": []}
+{"request": "aws glue create a database called gold", "command": "aws glue create-database", "values": {"DATABASE_INPUT": "Name=gold"}, "switches": []}
+{"request": "aws kinesis is the stream clicks active", "command": "aws kinesis describe-stream-summary", "values": {"STREAM_NAME": "clicks"}, "switches": []}
+{"request": "glue connections with the password hidden", "command": "aws glue get-connections", "values": {}, "switches": ["hide-password"]}
+{"request": "aws s3 move local out.csv to s3://lake/, removing it here", "command": "aws s3 mv", "values": {"PATHS": ["out.csv", "s3://lake/"]}, "switches": []}
+{"request": "aws emr steps of j-ABC123", "command": "aws emr list-steps", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": []}
+{"request": "which secrets are in aws secrets manager", "command": "aws secretsmanager list-secrets", "values": {}, "switches": []}
+{"request": "glue status of run jr_123 of orders-etl", "command": "aws glue get-job-run", "values": {"JOB_NAME": "orders-etl", "RUN_ID": "jr_123"}, "switches": []}
+{"request": "move dump.gz to s3://backups/", "command": "aws s3 mv", "values": {"PATHS": ["dump.gz", "s3://backups/"]}, "switches": []}
+{"request": "aws step functions delete arn:aws:states:eu-west-1:123456789012:stateMachine:old", "command": "aws stepfunctions delete-state-machine", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:old"}, "switches": []}
+{"request": "s3 sync ./site to s3://web", "command": "aws s3 sync", "values": {"PATHS": ["./site", "s3://web"]}, "switches": []}
+{"request": "aws is versioning on for bucket lake", "command": "aws s3api get-bucket-versioning", "values": {"BUCKET": "lake"}, "switches": []}
+{"request": "athena recent query ids in workgroup analysts", "command": "aws athena list-query-executions", "values": {"WORK_GROUP": "analysts"}, "switches": []}
+{"request": "aws glue drop the table tmp from database sales", "command": "aws glue delete-table", "values": {"DATABASE_NAME": "sales", "NAME": "tmp"}, "switches": []}
+{"request": "dry run sync of ./site to s3://web", "command": "aws s3 sync", "values": {"PATHS": ["./site", "s3://web"]}, "switches": ["dryrun"]}
+{"request": "aws kick off the glue job hourly", "command": "aws glue start-job-run", "values": {"JOB_NAME": "hourly"}, "switches": []}
+{"request": "aws set region us-east-1 for the profile dev", "command": "aws configure set", "values": {"VARNAME": "region", "VALUE": "us-east-1", "PROFILE": "dev"}, "switches": []}
+{"request": "which kinesis streams are there", "command": "aws kinesis list-streams", "values": {}, "switches": []}
+{"request": "aws glue list crawlers", "command": "aws glue list-crawlers", "values": {}, "switches": []}
+{"request": "aws details of vpc-0c3d", "command": "aws ec2 describe-vpcs", "values": {"VPC_IDS": "vpc-0c3d"}, "switches": []}
+{"request": "list streams in kinesis", "command": "aws kinesis list-streams", "values": {}, "switches": []}
+{"request": "aws bucket policy of lake", "command": "aws s3api get-bucket-policy", "values": {"BUCKET": "lake"}, "switches": []}
+{"request": "which emr clusters are up right now", "command": "aws emr list-clusters", "values": {}, "switches": ["active"]}
+{"request": "aws redshift-data schemas in database dev, cluster dw", "command": "aws redshift-data list-schemas", "values": {"CLUSTER_IDENTIFIER": "dw", "DATABASE": "dev"}, "switches": []}
+{"request": "aws turn on i-0aaa111", "command": "aws ec2 start-instances", "values": {"INSTANCE_IDS": "i-0aaa111"}, "switches": []}
+{"request": "aws bring back the deleted secret old/key", "command": "aws secretsmanager restore-secret", "values": {"SECRET_ID": "old/key"}, "switches": []}
+{"request": "dynamodb count the items in users, select COUNT", "command": "aws dynamodb scan", "values": {"TABLE_NAME": "users", "SELECT": "COUNT"}, "switches": []}
+{"request": "lambda functions in us-east-1", "command": "aws lambda list-functions", "values": {"REGION": "us-east-1"}, "switches": []}
+{"request": "aws glue all jobs with their definitions", "command": "aws glue get-jobs", "values": {}, "switches": []}
+{"request": "am i allowed to terminate the ec2 instance i-0abc123, only check", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": ["dry-run"]}
+{"request": "athena count rows in sales.orders", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select count(*) from sales.orders"}, "switches": []}
+{"request": "aws dynamodb read the key in key.json from orders", "command": "aws dynamodb get-item", "values": {"TABLE_NAME": "orders", "KEY": "file://key.json"}, "switches": []}
+{"request": "aws aliases of lambda billing", "command": "aws lambda list-aliases", "values": {"FUNCTION_NAME": "billing"}, "switches": []}
+{"request": "aws emr CORE instances of j-ABC123", "command": "aws emr list-instances", "values": {"CLUSTER_ID": "j-ABC123", "INSTANCE_GROUP_TYPES": "CORE"}, "switches": []}
+{"request": "dynamodb first 10 items of users", "command": "aws dynamodb scan", "values": {"TABLE_NAME": "users", "MAX_ITEMS": "10"}, "switches": []}
+{"request": "aws how much memory does lambda billing have, configuration", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "billing"}, "switches": []}
+{"request": "run \"select count(*) from carts\" in athena, database shop", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select count(*) from carts", "QUERY_EXECUTION_CONTEXT": "Database=shop"}, "switches": []}
+{"request": "emr FAILED steps of j-ABC123", "command": "aws emr list-steps", "values": {"CLUSTER_ID": "j-ABC123", "STEP_STATES": "FAILED"}, "switches": []}
+{"request": "sync s3://lake/raw to ./raw", "command": "aws s3 sync", "values": {"PATHS": ["s3://lake/raw", "./raw"]}, "switches": []}
+{"request": "msk bootstrap brokers of arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc", "command": "aws kafka get-bootstrap-brokers", "values": {"CLUSTER_ARN": "arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc"}, "switches": []}
+{"request": "aws sts whoami", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "aws glue", "command": null, "values": {}, "switches": []}
+{"request": "aws s3 sync build/ to s3://web and delete what's gone locally", "command": "aws s3 sync", "values": {"PATHS": ["build/", "s3://web"]}, "switches": ["delete"]}
+{"request": "which tables are in the glue database shop", "command": "aws glue get-tables", "values": {"DATABASE_NAME": "shop"}, "switches": []}
+{"request": "aws s3 sync exports/ to s3://exports with profile data", "command": "aws s3 sync", "values": {"PATHS": ["exports/", "s3://exports"], "PROFILE": "data"}, "switches": []}
+{"request": "wipe the prefix s3://inbox/old/", "command": "aws s3 rm", "values": {"S3URI": "s3://inbox/old/"}, "switches": ["recursive"]}
+{"request": "aws wait until lambda loader is updated", "command": "aws lambda wait function-updated-v2", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "aws where do my credentials come from, configure list", "command": "aws configure list", "values": {}, "switches": []}
+{"request": "empty the bucket s3://scratch but keep the bucket", "command": "aws s3 rm", "values": {"S3URI": "s3://scratch"}, "switches": ["recursive"]}
+{"request": "aws s3 cp s3://lake/a.json to ./a.json", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/a.json", "./a.json"]}, "switches": []}
+{"request": "aws suspend versioning on bucket media, Status=Suspended", "command": "aws s3api put-bucket-versioning", "values": {"BUCKET": "media", "VERSIONING_CONFIGURATION": "Status=Suspended"}, "switches": []}
+{"request": "remove s3://reports/old.pdf", "command": "aws s3 rm", "values": {"S3URI": "s3://reports/old.pdf"}, "switches": []}
+{"request": "aws configuration of the lambda loader", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "aws dynamodb get the item with key {\"id\":{\"S\":\"42\"}} from users", "command": "aws dynamodb get-item", "values": {"TABLE_NAME": "users", "KEY": "{\"id\":{\"S\":\"42\"}}"}, "switches": []}
+{"request": "empty s3://scratch-data/run1/ completely", "command": "aws s3 rm", "values": {"S3URI": "s3://scratch-data/run1/"}, "switches": ["recursive"]}
+{"request": "abort the athena query q-55", "command": "aws athena stop-query-execution", "values": {"QUERY_EXECUTION_ID": "q-55"}, "switches": []}
+{"request": "aws restart i-0bbb222", "command": "aws ec2 reboot-instances", "values": {"INSTANCE_IDS": "i-0bbb222"}, "switches": []}
+{"request": "delete s3://lake/tmp/a.csv", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/tmp/a.csv"}, "switches": []}
+{"request": "s3 presigned url for s3://reports/june.pdf", "command": "aws s3 presign", "values": {"S3URI": "s3://reports/june.pdf"}, "switches": []}
+{"request": "read the key in key.json from the dynamodb table orders and make sure i see the latest write", "command": "aws dynamodb get-item", "values": {"TABLE_NAME": "orders", "KEY": "file://key.json"}, "switches": ["consistent-read"]}
+{"request": "aws check whether i may invoke lambda loader without running it, DryRun, response in out.json", "command": "aws lambda invoke", "values": {"OUTFILE": "out.json", "FUNCTION_NAME": "loader", "INVOCATION_TYPE": "DryRun"}, "switches": []}
+{"request": "aws point lambda billing at the image 123456789012.dkr.ecr.eu-west-1.amazonaws.com/billing:v2", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "billing", "IMAGE_URI": "123456789012.dkr.ecr.eu-west-1.amazonaws.com/billing:v2"}, "switches": []}
+{"request": "glue partitions of orders in sales where year='2026'", "command": "aws glue get-partitions", "values": {"DATABASE_NAME": "sales", "TABLE_NAME": "orders", "EXPRESSION": "year='2026'"}, "switches": []}
+{"request": "step functions FAILED executions of arn:aws:states:eu-west-1:123456789012:stateMachine:etl", "command": "aws stepfunctions list-executions", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:etl", "STATUS_FILTER": "FAILED"}, "switches": []}
+{"request": "what would copying the folder out/ to s3://lake/out/ upload, don't do it yet", "command": "aws s3 cp", "values": {"PATHS": ["out/", "s3://lake/out/"]}, "switches": ["dryrun", "recursive"]}
+{"request": "aws kinesis put the file event.json on stream clicks with partition key k1", "command": "aws kinesis put-record", "values": {"STREAM_NAME": "clicks", "DATA": "fileb://event.json", "PARTITION_KEY": "k1"}, "switches": []}
+{"request": "emr clusters that ended with an error", "command": "aws emr list-clusters", "values": {}, "switches": ["failed"]}
+{"request": "what region does my aws cli use", "command": "aws configure get", "values": {"VARNAME": "region"}, "switches": []}
+{"request": "athena results of q-123 as text", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "q-123", "OUTPUT": "text"}, "switches": []}
+{"request": "kinesis cut the retention of clicks to 24 hours", "command": "aws kinesis decrease-stream-retention-period", "values": {"STREAM_NAME": "clicks", "RETENTION_PERIOD_HOURS": "24"}, "switches": []}
+{"request": "aws s3 upload app.js to s3://web/ with cache control max-age=3600", "command": "aws s3 cp", "values": {"PATHS": ["app.js", "s3://web/"], "CACHE_CONTROL": "max-age=3600"}, "switches": []}
+{"request": "athena first 20 rows of the result of q-77", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "q-77", "MAX_ITEMS": "20"}, "switches": []}
+{"request": "aws sts get-caller-identity", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "how many items does the dynamodb table carts have, describe it", "command": "aws dynamodb describe-table", "values": {"TABLE_NAME": "carts"}, "switches": []}
+{"request": "host s3://web as a website with index document index.html", "command": "aws s3 website", "values": {"S3URI": "s3://web", "INDEX_DOCUMENT": "index.html"}, "switches": []}
+{"request": "athena query \"select max(day) from orders\" in database sales, results to s3://athena-out/", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select max(day) from orders", "QUERY_EXECUTION_CONTEXT": "Database=sales", "RESULT_CONFIGURATION": "OutputLocation=s3://athena-out/"}, "switches": []}
+{"request": "athena \"show tables\" in database crm", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "show tables", "QUERY_EXECUTION_CONTEXT": "Database=crm"}, "switches": []}
+{"request": "aws remove the lambda function called test", "command": "aws lambda delete-function", "values": {"FUNCTION_NAME": "test"}, "switches": []}
+{"request": "aws glue start trigger daily", "command": "aws glue start-trigger", "values": {"NAME": "daily"}, "switches": []}
+{"request": "aws policies attached to role etl", "command": "aws iam list-attached-role-policies", "values": {"ROLE_NAME": "etl"}, "switches": []}
+{"request": "aws raise lambda billing to 1024 MB and a timeout of 120", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "billing", "TIMEOUT": "120", "MEMORY_SIZE": "1024"}, "switches": []}
+{"request": "aws who may call lambda loader, its policy", "command": "aws lambda get-policy", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "which steps ran on the emr cluster j-DEF456", "command": "aws emr list-steps", "values": {"CLUSTER_ID": "j-DEF456"}, "switches": []}
+{"request": "aws kinesis scale clicks to 4 shards with UNIFORM_SCALING", "command": "aws kinesis update-shard-count", "values": {"STREAM_NAME": "clicks", "TARGET_SHARD_COUNT": "4", "SCALING_TYPE": "UNIFORM_SCALING"}, "switches": []}
+{"request": "emr details of step s-9 on j-ABC123", "command": "aws emr describe-step", "values": {"CLUSTER_ID": "j-ABC123", "STEP_ID": "s-9"}, "switches": []}
+{"request": "aws ec2 terminate i-0abc123", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "did the glue job load-carts work, show its runs", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "load-carts"}, "switches": []}
+{"request": "aws create log group /etl/daily", "command": "aws logs create-log-group", "values": {"LOG_GROUP_NAME": "/etl/daily"}, "switches": []}
+{"request": "the last 2h of the cloudwatch log group /ecs/worker", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/worker", "SINCE": "2h"}, "switches": []}
+{"request": "list s3://test", "command": "aws s3 ls", "values": {"PATHS": "s3://test"}, "switches": []}
+{"request": "aws turn on versioning for bucket lake, Status=Enabled", "command": "aws s3api put-bucket-versioning", "values": {"BUCKET": "lake", "VERSIONING_CONFIGURATION": "Status=Enabled"}, "switches": []}
+{"request": "aws find \"OutOfMemory\" in log group /emr/steps", "command": "aws logs filter-log-events", "values": {"LOG_GROUP_NAME": "/emr/steps", "FILTER_PATTERN": "OutOfMemory"}, "switches": []}
+{"request": "dynamodb key schema of orders", "command": "aws dynamodb describe-table", "values": {"TABLE_NAME": "orders"}, "switches": []}
+{"request": "glue schema of table orders in sales", "command": "aws glue get-table", "values": {"DATABASE_NAME": "sales", "NAME": "orders"}, "switches": []}
+{"request": "s3api get-object raw/a.json from bucket lake into a.json", "command": "aws s3api get-object", "values": {"OUTFILE": "a.json", "BUCKET": "lake", "KEY": "raw/a.json"}, "switches": []}
+{"request": "aws lambda run loader with the payload file event.json, output to out.json", "command": "aws lambda invoke", "values": {"OUTFILE": "out.json", "FUNCTION_NAME": "loader", "PAYLOAD": "fileb://event.json"}, "switches": []}
+{"request": "make a kinesis stream carts with 2 shards", "command": "aws kinesis create-stream", "values": {"STREAM_NAME": "carts", "SHARD_COUNT": "2"}, "switches": []}
+{"request": "delete database scratch in glue", "command": "aws glue delete-database", "values": {"NAME": "scratch"}, "switches": []}
+{"request": "kinesis iterator for shardId-000000000000 of clicks from TRIM_HORIZON", "command": "aws kinesis get-shard-iterator", "values": {"STREAM_NAME": "clicks", "SHARD_ID": "shardId-000000000000", "SHARD_ITERATOR_TYPE": "TRIM_HORIZON"}, "switches": []}
+{"request": "s3api the first 5 objects of bucket media", "command": "aws s3api list-objects-v2", "values": {"BUCKET": "media", "MAX_ITEMS": "5"}, "switches": []}
+{"request": "list my buckets", "command": null, "values": {}, "switches": []}
+{"request": "glue status of run wr_1 of the workflow nightly", "command": "aws glue get-workflow-run", "values": {"NAME": "nightly", "RUN_ID": "wr_1"}, "switches": []}
+{"request": "aws copy the glue job orders-etl to another account", "command": null, "values": {}, "switches": []}
+{"request": "aws which profiles are configured", "command": "aws configure list-profiles", "values": {}, "switches": []}
+{"request": "aws athena run the query in report.sql", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "file://report.sql"}, "switches": []}
+{"request": "aws create a secret api/key from the file key.txt", "command": "aws secretsmanager create-secret", "values": {"NAME": "api/key", "SECRET_STRING": "file://key.txt"}, "switches": []}
+{"request": "copy the folder out/ to s3://lake/out/", "command": "aws s3 cp", "values": {"PATHS": ["out/", "s3://lake/out/"]}, "switches": ["recursive"]}
+{"request": "emr instances of j-ABC123", "command": "aws emr list-instances", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": []}
+{"request": "aws tags on the bucket lake", "command": "aws s3api get-bucket-tagging", "values": {"BUCKET": "lake"}, "switches": []}
+{"request": "share a temporary link to s3://out/data.zip valid 600 seconds", "command": "aws s3 presign", "values": {"S3URI": "s3://out/data.zip", "EXPIRES_IN": "600"}, "switches": []}
+{"request": "aws athena saved queries", "command": "aws athena list-named-queries", "values": {}, "switches": []}
+{"request": "kinesis summary of stream clicks", "command": "aws kinesis describe-stream-summary", "values": {"STREAM_NAME": "clicks"}, "switches": []}
+{"request": "download link for s3://docs/invoice.pdf", "command": "aws s3 presign", "values": {"S3URI": "s3://docs/invoice.pdf"}, "switches": []}
+{"request": "aws does the object raw/a.json exist in bucket lake, head-object", "command": "aws s3api head-object", "values": {"BUCKET": "lake", "KEY": "raw/a.json"}, "switches": []}
+{"request": "aws emr serverless status of job run r1 in app1", "command": "aws emr-serverless get-job-run", "values": {"APPLICATION_ID": "app1", "JOB_RUN_ID": "r1"}, "switches": []}
+{"request": "start the ec2 machine i-0ccc333", "command": "aws ec2 start-instances", "values": {"INSTANCE_IDS": "i-0ccc333"}, "switches": []}
+{"request": "aws dynamodb tables in eu-west-1", "command": "aws dynamodb list-tables", "values": {"REGION": "eu-west-1"}, "switches": []}
+{"request": "stop the glue crawler shop-raw", "command": "aws glue stop-crawler", "values": {"NAME": "shop-raw"}, "switches": []}
+{"request": "files in s3://lake/bronze/ with sizes like 3.2 MiB instead of bytes", "command": "aws s3 ls", "values": {"PATHS": "s3://lake/bronze/"}, "switches": ["human-readable"]}
+{"request": "aws start the state machine arn:aws:states:eu-west-1:123456789012:stateMachine:etl", "command": "aws stepfunctions start-execution", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:etl"}, "switches": []}
+{"request": "what would an exact mirror of build/ to s3://web upload and remove, just show me", "command": "aws s3 sync", "values": {"PATHS": ["build/", "s3://web"]}, "switches": ["dryrun", "delete"]}
+{"request": "aws emr serverless applications", "command": "aws emr-serverless list-applications", "values": {}, "switches": []}
+{"request": "emr serverless job runs of app1", "command": "aws emr-serverless list-job-runs", "values": {"APPLICATION_ID": "app1"}, "switches": []}
+{"request": "aws remove the log stream web/1 from /ecs/web", "command": "aws logs delete-log-stream", "values": {"LOG_GROUP_NAME": "/ecs/web", "LOG_STREAM_NAME": "web/1"}, "switches": []}
+{"request": "permanently delete the ec2 machine i-0ccc333", "command": "aws ec2 terminate-instances", "values": {"INSTANCE_IDS": "i-0ccc333"}, "switches": []}
+{"request": "sign me in to aws with sso, profile data", "command": "aws sso login", "values": {"PROFILE": "data"}, "switches": []}
+{"request": "aws versions of the lambda loader", "command": "aws lambda list-versions-by-function", "values": {"FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "run version 7 of billing, output o.json in lambda", "command": "aws lambda invoke", "values": {"OUTFILE": "o.json", "FUNCTION_NAME": "billing", "QUALIFIER": "7"}, "switches": []}
+{"request": "aws s3api list buckets", "command": "aws s3api list-buckets", "values": {}, "switches": []}
+{"request": "iam policy arn:aws:iam::123456789012:policy/lake-read", "command": "aws iam get-policy", "values": {"POLICY_ARN": "arn:aws:iam::123456789012:policy/lake-read"}, "switches": []}
+{"request": "emr ssh into j-ABC123 with key ~/keys/emr.pem", "command": "aws emr ssh", "values": {"CLUSTER_ID": "j-ABC123", "KEY_PAIR_FILE": "~/keys/emr.pem"}, "switches": []}
+{"request": "aws glue connections", "command": "aws glue get-connections", "values": {}, "switches": []}
+{"request": "remove everything under s3://lake/tmp/ except *.keep", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/tmp/", "EXCLUDE": "*.keep"}, "switches": ["recursive"]}
+{"request": "aws redshift-data status of statement st-1", "command": "aws redshift-data describe-statement", "values": {"ID": "st-1"}, "switches": []}
+{"request": "delete the bucket old-data", "command": null, "values": {}, "switches": []}
+{"request": "emr shut down clusters j-A1 and j-B2", "command": "aws emr terminate-clusters", "values": {"CLUSTER_IDS": ["j-A1", "j-B2"]}, "switches": []}
+{"request": "glue runs of the job orders-etl", "command": "aws glue get-job-runs", "values": {"JOB_NAME": "orders-etl"}, "switches": []}
+{"request": "aws watch /ecs/web logs live", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/web"}, "switches": ["follow"]}
+{"request": "put the whole folder reports in s3://team-share/reports/", "command": "aws s3 cp", "values": {"PATHS": ["reports", "s3://team-share/reports/"]}, "switches": ["recursive"]}
+{"request": "aws configure get region for profile prod", "command": "aws configure get", "values": {"VARNAME": "region", "PROFILE": "prod"}, "switches": []}
+{"request": "aws list the objects in s3://final/", "command": "aws s3 ls", "values": {"PATHS": "s3://final/"}, "switches": []}
+{"request": "aws who am i", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "aws", "command": null, "values": {}, "switches": []}
+{"request": "aws mwaa show the environment prod-airflow", "command": "aws mwaa get-environment", "values": {"NAME": "prod-airflow"}, "switches": []}
+{"request": "delete object tmp/x.csv from bucket media with s3api", "command": "aws s3api delete-object", "values": {"BUCKET": "media", "KEY": "tmp/x.csv"}, "switches": []}
+{"request": "athena databases in catalog AwsDataCatalog", "command": "aws athena list-databases", "values": {"CATALOG_NAME": "AwsDataCatalog"}, "switches": []}
+{"request": "aws glue show the database crm", "command": "aws glue get-database", "values": {"NAME": "crm"}, "switches": []}
+{"request": "aws reserve 5 concurrent executions for lambda loader", "command": "aws lambda put-function-concurrency", "values": {"FUNCTION_NAME": "loader", "RESERVED_CONCURRENT_EXECUTIONS": "5"}, "switches": []}
+{"request": "sync data to s3://lake/data and only compare file sizes, not times", "command": "aws s3 sync", "values": {"PATHS": ["data", "s3://lake/data"]}, "switches": ["size-only"]}
+{"request": "aws sso login without a browser on this machine, use the device code", "command": "aws sso login", "values": {}, "switches": ["use-device-code"]}
+{"request": "glue databases", "command": "aws glue get-databases", "values": {}, "switches": []}
+{"request": "aws which region is bucket lake in", "command": "aws s3api get-bucket-location", "values": {"BUCKET": "lake"}, "switches": []}
+{"request": "aws logs", "command": null, "values": {}, "switches": []}
+{"request": "aws set the retention of /ecs/web to 14 days", "command": "aws logs put-retention-policy", "values": {"LOG_GROUP_NAME": "/ecs/web", "RETENTION_IN_DAYS": "14"}, "switches": []}
+{"request": "aws list ec2 instances", "command": "aws ec2 describe-instances", "values": {}, "switches": []}
+{"request": "aws dynamodb batch write batch.json", "command": "aws dynamodb batch-write-item", "values": {"REQUEST_ITEMS": "file://batch.json"}, "switches": []}
+{"request": "pls list s3://logs/2026/03/ with everything below it", "command": "aws s3 ls", "values": {"PATHS": "s3://logs/2026/03/"}, "switches": ["recursive"]}
+{"request": "dynamodb local tables at endpoint http://localhost:8000", "command": "aws dynamodb list-tables", "values": {"ENDPOINT_URL": "http://localhost:8000"}, "switches": []}
+{"request": "aws block nothing, just show the versioning state of bucket media", "command": "aws s3api get-bucket-versioning", "values": {"BUCKET": "media"}, "switches": []}
+{"request": "aws temporary session token for 900 seconds", "command": "aws sts get-session-token", "values": {"DURATION_SECONDS": "900"}, "switches": []}
+{"request": "aws put a new value from new.txt into the secret api/key", "command": "aws secretsmanager put-secret-value", "values": {"SECRET_ID": "api/key", "SECRET_STRING": "file://new.txt"}, "switches": []}
+{"request": "athena columns of table orders in sales, AwsDataCatalog", "command": "aws athena get-table-metadata", "values": {"CATALOG_NAME": "AwsDataCatalog", "DATABASE_NAME": "sales", "TABLE_NAME": "orders"}, "switches": []}
+{"request": "save s3://team-share/plan.xlsx in my current folder", "command": "aws s3 cp", "values": {"PATHS": ["s3://team-share/plan.xlsx", "."]}, "switches": []}
+{"request": "a link to s3://docs/plan.pdf that works for 600 seconds", "command": "aws s3 presign", "values": {"S3URI": "s3://docs/plan.pdf", "EXPIRES_IN": "600"}, "switches": []}
+{"request": "upload report.csv to the bucket reports", "command": null, "values": {}, "switches": []}
+{"request": "fetch s3://conf/settings.json", "command": "aws s3 cp", "values": {"PATHS": ["s3://conf/settings.json", "."]}, "switches": []}
+{"request": "aws kinesis shards of clicks", "command": "aws kinesis list-shards", "values": {"STREAM_NAME": "clicks"}, "switches": []}
+{"request": "upload the folder site/ to s3://web/ without the *.map files", "command": "aws s3 cp", "values": {"PATHS": ["site/", "s3://web/"], "EXCLUDE": "*.map"}, "switches": ["recursive"]}
+{"request": "aws rules of security group sg-0a1b2c", "command": "aws ec2 describe-security-groups", "values": {"GROUP_IDS": "sg-0a1b2c"}, "switches": []}
+{"request": "describe the cluster arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc in msk", "command": "aws kafka describe-cluster", "values": {"CLUSTER_ARN": "arn:aws:kafka:eu-west-1:123456789012:cluster/main/abc"}, "switches": []}
+{"request": "emr clusters that are already shut down", "command": "aws emr list-clusters", "values": {}, "switches": ["terminated"]}
+{"request": "what's the value of the secret shop/db in secrets manager", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "shop/db"}, "switches": []}
+{"request": "aws give lambda loader 512 MB memory", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "loader", "MEMORY_SIZE": "512"}, "switches": []}
+{"request": "athena status of query q-123", "command": "aws athena get-query-execution", "values": {"QUERY_EXECUTION_ID": "q-123"}, "switches": []}
+{"request": "upload big.tar to s3://cold/ as DEEP_ARCHIVE", "command": "aws s3 cp", "values": {"PATHS": ["big.tar", "s3://cold/"], "STORAGE_CLASS": "DEEP_ARCHIVE"}, "switches": []}
+{"request": "which mwaa environments run airflow for us", "command": "aws mwaa list-environments", "values": {}, "switches": []}
+{"request": "pause the trigger daily, stop it in glue", "command": "aws glue stop-trigger", "values": {"NAME": "daily"}, "switches": []}
+{"request": "which files are in s3://team-share/2026/ and everything below", "command": "aws s3 ls", "values": {"PATHS": "s3://team-share/2026/"}, "switches": ["recursive"]}
+{"request": "stop i-0abc123 in ec2", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "aws search /ecs/api for \"timeout\" in cloudwatch logs", "command": "aws logs filter-log-events", "values": {"LOG_GROUP_NAME": "/ecs/api", "FILTER_PATTERN": "timeout"}, "switches": []}
+{"request": "aws s3 presign s3://docs/a.pdf for 86400 seconds", "command": "aws s3 presign", "values": {"S3URI": "s3://docs/a.pdf", "EXPIRES_IN": "86400"}, "switches": []}
+{"request": "start orders-etl with 10 workers of type G.1X in glue", "command": "aws glue start-job-run", "values": {"JOB_NAME": "orders-etl", "WORKER_TYPE": "G.1X", "NUMBER_OF_WORKERS": "10"}, "switches": []}
+{"request": "move s3://inbox/ok.csv into s3://done/", "command": "aws s3 mv", "values": {"PATHS": ["s3://inbox/ok.csv", "s3://done/"]}, "switches": []}
+{"request": "which lambda functions exist in eu-central-1", "command": "aws lambda list-functions", "values": {"REGION": "eu-central-1"}, "switches": []}
+{"request": "remove termination protection from j-ABC123 in emr", "command": "aws emr modify-cluster-attributes", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": ["no-termination-protected"]}
+{"request": "aws describe the dynamodb table users", "command": "aws dynamodb describe-table", "values": {"TABLE_NAME": "users"}, "switches": []}
+{"request": "which aws profiles do i have set up", "command": "aws configure list-profiles", "values": {}, "switches": []}
+{"request": "aws emr terminate cluster j-ABC123", "command": "aws emr terminate-clusters", "values": {"CLUSTER_IDS": "j-ABC123"}, "switches": []}
+{"request": "total size of s3://media, aws", "command": "aws s3 ls", "values": {"PATHS": "s3://media"}, "switches": ["recursive", "summarize"]}
+{"request": "aws status checks of i-0abc123", "command": "aws ec2 describe-instance-status", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "glue job names", "command": "aws glue list-jobs", "values": {}, "switches": []}
+{"request": "redshift-data databases on workgroup wg1, database dev", "command": "aws redshift-data list-databases", "values": {"DATABASE": "dev", "WORKGROUP_NAME": "wg1"}, "switches": []}
+{"request": "describe cluster j-ABC123 in emr", "command": "aws emr describe-cluster", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": []}
+{"request": "delete stream old-clicks in kinesis", "command": "aws kinesis delete-stream", "values": {"STREAM_NAME": "old-clicks"}, "switches": []}
+{"request": "aws glue start orders-etl with arguments {\"--day\":\"2026-01-31\"}", "command": "aws glue start-job-run", "values": {"JOB_NAME": "orders-etl", "ARGUMENTS": "{\"--day\":\"2026-01-31\"}"}, "switches": []}
+{"request": "show user alice in iam", "command": "aws iam get-user", "values": {"USER_NAME": "alice"}, "switches": []}
+{"request": "which aws account am i using", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "is the athena query q-55 done", "command": "aws athena get-query-execution", "values": {"QUERY_EXECUTION_ID": "q-55"}, "switches": []}
+{"request": "run the crawler raw-crawler in glue", "command": "aws glue start-crawler", "values": {"NAME": "raw-crawler"}, "switches": []}
+{"request": "aws lifecycle rules of bucket logs", "command": "aws s3api get-bucket-lifecycle-configuration", "values": {"BUCKET": "logs"}, "switches": []}
+{"request": "make s3://web an exact mirror of build/, extra files there go away", "command": "aws s3 sync", "values": {"PATHS": ["build/", "s3://web"]}, "switches": ["delete"]}
+{"request": "cancel run r1 of app1 in emr serverless", "command": "aws emr-serverless cancel-job-run", "values": {"APPLICATION_ID": "app1", "JOB_RUN_ID": "r1"}, "switches": []}
+{"request": "aws turn off i-0aaa111 for the weekend", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0aaa111"}, "switches": []}
+{"request": "aws show me what lambda loader logged in the last 10m, group /aws/lambda/loader", "command": "aws logs tail", "values": {"GROUP_NAME": "/aws/lambda/loader", "SINCE": "10m"}, "switches": []}
+{"request": "aws identity as text", "command": "aws sts get-caller-identity", "values": {"OUTPUT": "text"}, "switches": []}
+{"request": "how did run jr_9 of clean-users go in glue", "command": "aws glue get-job-run", "values": {"JOB_NAME": "clean-users", "RUN_ID": "jr_9"}, "switches": []}
+{"request": "s3 sync s3://a-bucket in us-east-1 to s3://b-bucket in eu-west-1", "command": "aws s3 sync", "values": {"PATHS": ["s3://a-bucket", "s3://b-bucket"], "SOURCE_REGION": "us-east-1", "REGION": "eu-west-1"}, "switches": []}
+{"request": "aws invoke thumbnail, save the response as r.json", "command": "aws lambda invoke", "values": {"OUTFILE": "r.json", "FUNCTION_NAME": "thumbnail"}, "switches": []}
+{"request": "aws deploy loader.zip to the lambda loader", "command": "aws lambda update-function-code", "values": {"FUNCTION_NAME": "loader", "ZIP_FILE": "fileb://loader.zip"}, "switches": []}
+{"request": "aws random password of length 24", "command": "aws secretsmanager get-random-password", "values": {"PASSWORD_LENGTH": "24"}, "switches": []}
+{"request": "aws set the lifecycle of bucket logs from the file rules.json", "command": "aws s3api put-bucket-lifecycle-configuration", "values": {"BUCKET": "logs", "LIFECYCLE_CONFIGURATION": "file://rules.json"}, "switches": []}
+{"request": "aws s3 remove the empty bucket demo", "command": "aws s3 rb", "values": {"S3URI": "s3://demo"}, "switches": []}
+{"request": "aws step functions redrive the failed execution arn:aws:states:eu-west-1:123456789012:execution:etl:run1", "command": "aws stepfunctions redrive-execution", "values": {"EXECUTION_ARN": "arn:aws:states:eu-west-1:123456789012:execution:etl:run1"}, "switches": []}
+{"request": "aws fix the permissions", "command": null, "values": {}, "switches": []}
+{"request": "every object under s3://raw-data/orders/, however deep", "command": "aws s3 ls", "values": {"PATHS": "s3://raw-data/orders/"}, "switches": ["recursive"]}
+{"request": "aws step functions history of arn:aws:states:eu-west-1:123456789012:execution:etl:run1", "command": "aws stepfunctions get-execution-history", "values": {"EXECUTION_ARN": "arn:aws:states:eu-west-1:123456789012:execution:etl:run1"}, "switches": []}
+{"request": "aws rename the bucket reports to reports-old", "command": null, "values": {}, "switches": []}
+{"request": "aws emr add the steps in steps.json to j-ABC123", "command": "aws emr add-steps", "values": {"CLUSTER_ID": "j-ABC123", "STEPS": "file://steps.json"}, "switches": []}
+{"request": "aws s3 upload logo.png to s3://web/ in eu-west-1", "command": "aws s3 cp", "values": {"PATHS": ["logo.png", "s3://web/"], "REGION": "eu-west-1"}, "switches": []}
+{"request": "stop crawler raw-crawler in glue", "command": "aws glue stop-crawler", "values": {"NAME": "raw-crawler"}, "switches": []}
+{"request": "upload photos/ to s3://media/photos/ with all subfolders", "command": "aws s3 cp", "values": {"PATHS": ["photos/", "s3://media/photos/"]}, "switches": ["recursive"]}
+{"request": "aws s3 cp dump.sql to s3://backups/ with profile prod", "command": "aws s3 cp", "values": {"PATHS": ["dump.sql", "s3://backups/"], "PROFILE": "prod"}, "switches": []}
+{"request": "keep s3://web in step with public/", "command": "aws s3 sync", "values": {"PATHS": ["public/", "s3://web"]}, "switches": []}
+{"request": "aws iam users", "command": "aws iam list-users", "values": {}, "switches": []}
+{"request": "run \"select 1\" in workgroup wg1 database dev, redshift-data", "command": "aws redshift-data execute-statement", "values": {"SQL": "select 1", "DATABASE": "dev", "WORKGROUP_NAME": "wg1"}, "switches": []}
+{"request": "aws iam show my own user", "command": "aws iam get-user", "values": {}, "switches": []}
+{"request": "emr clusters that are WAITING", "command": "aws emr list-clusters", "values": {"CLUSTER_STATES": "WAITING"}, "switches": []}
+{"request": "aws assume role arn:aws:iam::123456789012:role/etl with session name debug", "command": "aws sts assume-role", "values": {"ROLE_ARN": "arn:aws:iam::123456789012:role/etl", "ROLE_SESSION_NAME": "debug"}, "switches": []}
+{"request": "all crawlers with details in glue", "command": "aws glue get-crawlers", "values": {}, "switches": []}
+{"request": "wait until j-ABC123 is running in emr", "command": "aws emr wait cluster-running", "values": {"CLUSTER_ID": "j-ABC123"}, "switches": []}
+{"request": "aws sign in through sso with the profile dev", "command": "aws sso login", "values": {"PROFILE": "dev"}, "switches": []}
+{"request": "aws s3 upload a file to a bucket", "command": "aws s3 cp", "values": {"PATHS": ["<file>", "<s3uri>"]}, "switches": []}
+{"request": "upload old.csv to s3://lake/ in storage class STANDARD_IA", "command": "aws s3 cp", "values": {"PATHS": ["old.csv", "s3://lake/"], "STORAGE_CLASS": "STANDARD_IA"}, "switches": []}
+{"request": "aws glue cancel runs jr_1 and jr_2 of clean-users", "command": "aws glue batch-stop-job-run", "values": {"JOB_NAME": "clean-users", "JOB_RUN_IDS": ["jr_1", "jr_2"]}, "switches": []}
+{"request": "which settings does the lambda function resize have", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "resize"}, "switches": []}
+{"request": "aws emr serverless delete application app1", "command": "aws emr-serverless delete-application", "values": {"APPLICATION_ID": "app1"}, "switches": []}
+{"request": "shut down the ec2 machine i-0ccc333 but keep it", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0ccc333"}, "switches": []}
+{"request": "run msck repair table orders in database sales in athena", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "msck repair table orders", "QUERY_EXECUTION_CONTEXT": "Database=sales"}, "switches": []}
+{"request": "aws tags of the object a.csv in bucket lake", "command": "aws s3api get-object-tagging", "values": {"BUCKET": "lake", "KEY": "a.csv"}, "switches": []}
+{"request": "copy everything in s3://lake/raw/ to s3://archive/raw/", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/raw/", "s3://archive/raw/"]}, "switches": ["recursive"]}
+{"request": "aws mwaa cli token for prod-airflow", "command": "aws mwaa create-cli-token", "values": {"NAME": "prod-airflow"}, "switches": []}
+{"request": "folders at the top of s3://lake", "command": "aws s3 ls", "values": {"PATHS": "s3://lake"}, "switches": []}
+{"request": "aws create bucket media-new with s3api", "command": "aws s3api create-bucket", "values": {"BUCKET": "media-new"}, "switches": []}
+{"request": "list what's in s3://raw-data", "command": "aws s3 ls", "values": {"PATHS": "s3://raw-data"}, "switches": []}
+{"request": "s3 buckets, using the aws profile staging", "command": "aws s3 ls", "values": {"PROFILE": "staging"}, "switches": []}
+{"request": "aws start it", "command": null, "values": {}, "switches": []}
+{"request": "show me new cloudwatch log lines of /ecs/worker as they come in", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/worker"}, "switches": ["follow"]}
+{"request": "aws log groups with prefix /ecs", "command": "aws logs describe-log-groups", "values": {"LOG_GROUP_NAME_PREFIX": "/ecs"}, "switches": []}
+{"request": "put invoice.pdf in s3://docs/", "command": "aws s3 cp", "values": {"PATHS": ["invoice.pdf", "s3://docs/"]}, "switches": []}
+{"request": "aws what region is configured", "command": "aws configure get", "values": {"VARNAME": "region"}, "switches": []}
+{"request": "show what a sync of public to s3://web would do, change nothing", "command": "aws s3 sync", "values": {"PATHS": ["public", "s3://web"]}, "switches": ["dryrun"]}
+{"request": "aws athena run \"select * from orders limit 10\"", "command": "aws athena start-query-execution", "values": {"QUERY_STRING": "select * from orders limit 10"}, "switches": []}
+{"request": "invoke billing with fileb://in.json and write out.json, lambda", "command": "aws lambda invoke", "values": {"OUTFILE": "out.json", "FUNCTION_NAME": "billing", "PAYLOAD": "fileb://in.json"}, "switches": []}
+{"request": "aws sso logout", "command": "aws sso logout", "values": {}, "switches": []}
+{"request": "get s3://ml/models/model.pkl into ./models/", "command": "aws s3 cp", "values": {"PATHS": ["s3://ml/models/model.pkl", "./models/"]}, "switches": []}
+{"request": "aws how many objects are under s3://lake/silver/, with a summary", "command": "aws s3 ls", "values": {"PATHS": "s3://lake/silver/"}, "switches": ["recursive", "summarize"]}
+{"request": "aws s3", "command": null, "values": {}, "switches": []}
+{"request": "aws logs tail /ecs/web in short format", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/web", "FORMAT": "short"}, "switches": []}
+{"request": "aws security groups", "command": "aws ec2 describe-security-groups", "values": {}, "switches": []}
+{"request": "athena data catalogs", "command": "aws athena list-data-catalogs", "values": {}, "switches": []}
+{"request": "aws configure set output to json for profile dev", "command": "aws configure set", "values": {"VARNAME": "output", "VALUE": "json", "PROFILE": "dev"}, "switches": []}
+{"request": "delete the lambda function resize-old", "command": "aws lambda delete-function", "values": {"FUNCTION_NAME": "resize-old"}, "switches": []}
+{"request": "aws start instance i-0abc123", "command": "aws ec2 start-instances", "values": {"INSTANCE_IDS": "i-0abc123"}, "switches": []}
+{"request": "aws follow /ecs/web and show only WARN", "command": "aws logs tail", "values": {"GROUP_NAME": "/ecs/web", "FILTER_PATTERN": "WARN"}, "switches": ["follow"]}
+{"request": "aws invoke lambda loader and write the answer to out.json", "command": "aws lambda invoke", "values": {"OUTFILE": "out.json", "FUNCTION_NAME": "loader"}, "switches": []}
+{"request": "aws which secrets start with app, filter Key=name,Values=app", "command": "aws secretsmanager list-secrets", "values": {"FILTERS": "Key=name,Values=app"}, "switches": []}
+{"request": "aws all versions of objects with prefix raw/ in bucket lake", "command": "aws s3api list-object-versions", "values": {"BUCKET": "lake", "PREFIX": "raw/"}, "switches": []}
+{"request": "aws who am i under the profile dev", "command": "aws sts get-caller-identity", "values": {"PROFILE": "dev"}, "switches": []}
+{"request": "what did the athena query q-55 return", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "q-55"}, "switches": []}
+{"request": "aws configure sso", "command": "aws configure sso", "values": {}, "switches": []}
+{"request": "print s3://conf/app.yaml to the terminal, aws s3 cp to -", "command": "aws s3 cp", "values": {"PATHS": ["s3://conf/app.yaml", "-"]}, "switches": []}
+{"request": "aws list secrets", "command": "aws secretsmanager list-secrets", "values": {}, "switches": []}
+{"request": "which dynamodb tables are there", "command": "aws dynamodb list-tables", "values": {}, "switches": []}
+{"request": "aws am i logged in, check my identity", "command": "aws sts get-caller-identity", "values": {}, "switches": []}
+{"request": "copy a.txt to s3://drop/ using endpoint http://localhost:9000", "command": "aws s3 cp", "values": {"PATHS": ["a.txt", "s3://drop/"], "ENDPOINT_URL": "http://localhost:9000"}, "switches": []}
+{"request": "only copy new and changed files from out to s3://lake/out, aws sync", "command": "aws s3 sync", "values": {"PATHS": ["out", "s3://lake/out"]}, "switches": []}
+{"request": "aws glue stop run jr_123 of job orders-etl", "command": "aws glue batch-stop-job-run", "values": {"JOB_NAME": "orders-etl", "JOB_RUN_IDS": "jr_123"}, "switches": []}
+{"request": "upload index.html to s3://web/ with content type text/html", "command": "aws s3 cp", "values": {"PATHS": ["index.html", "s3://web/"], "CONTENT_TYPE": "text/html"}, "switches": []}
+{"request": "aws list step functions state machines", "command": "aws stepfunctions list-state-machines", "values": {}, "switches": []}
+{"request": "aws emr serverless show application app1", "command": "aws emr-serverless get-application", "values": {"APPLICATION_ID": "app1"}, "switches": []}
+{"request": "rename s3://lake/old.csv to s3://lake/new.csv", "command": "aws s3 mv", "values": {"PATHS": ["s3://lake/old.csv", "s3://lake/new.csv"]}, "switches": []}
+{"request": "delete the item {\"id\":{\"S\":\"42\"}} from users, dynamodb", "command": "aws dynamodb delete-item", "values": {"TABLE_NAME": "users", "KEY": "{\"id\":{\"S\":\"42\"}}"}, "switches": []}
+{"request": "aws s3 what would be deleted under s3://lake/tmp/, dry run", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/tmp/"}, "switches": ["dryrun", "recursive"]}
+{"request": "aws glue delete the job old-etl", "command": "aws glue delete-job", "values": {"JOB_NAME": "old-etl"}, "switches": []}
+{"request": "start arn:aws:states:eu-west-1:123456789012:stateMachine:etl with input {\"day\":\"2026-01-31\"}, step functions", "command": "aws stepfunctions start-execution", "values": {"STATE_MACHINE_ARN": "arn:aws:states:eu-west-1:123456789012:stateMachine:etl", "INPUT": "{\"day\":\"2026-01-31\"}"}, "switches": []}
+{"request": "aws subnets", "command": "aws ec2 describe-subnets", "values": {}, "switches": []}
+{"request": "aws running ec2 instances", "command": "aws ec2 describe-instances", "values": {"FILTERS": "Name=instance-state-name,Values=running"}, "switches": []}
+{"request": "aws send backup.tar.gz to s3://backups/daily/", "command": "aws s3 cp", "values": {"PATHS": ["backup.tar.gz", "s3://backups/daily/"]}, "switches": []}
+{"request": "glue columns of users in the database crm", "command": "aws glue get-table", "values": {"DATABASE_NAME": "crm", "NAME": "users"}, "switches": []}
+{"request": "upload page.html to s3://web/ with acl public-read", "command": "aws s3 cp", "values": {"PATHS": ["page.html", "s3://web/"], "ACL": "public-read"}, "switches": []}
+{"request": "aws describe the secret db/main without its value", "command": "aws secretsmanager describe-secret", "values": {"SECRET_ID": "db/main"}, "switches": []}
+{"request": "move everything in s3://in/today/ to s3://done/today/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/today/", "s3://done/today/"]}, "switches": ["recursive"]}
+{"request": "s3 sync build/ to s3://web without deleting anything", "command": "aws s3 sync", "values": {"PATHS": ["build/", "s3://web"]}, "switches": []}
+{"request": "upload only the *.gz files of the folder logs/ to s3://logs/", "command": "aws s3 cp", "values": {"PATHS": ["logs/", "s3://logs/"], "EXCLUDE": "*", "INCLUDE": "*.gz"}, "switches": ["recursive"]}
+{"request": "download just the *.csv files under s3://lake/raw/ to ./raw", "command": "aws s3 cp", "values": {"PATHS": ["s3://lake/raw/", "./raw"], "EXCLUDE": "*", "INCLUDE": "*.csv"}, "switches": ["recursive"]}
+{"request": "aws s3 sync data to s3://lake/data, only *.parquet", "command": "aws s3 sync", "values": {"PATHS": ["data", "s3://lake/data"], "EXCLUDE": "*", "INCLUDE": "*.parquet"}, "switches": []}
+{"request": "sync photos to s3://media/photos, nothing but *.jpg and *.png", "command": "aws s3 sync", "values": {"PATHS": ["photos", "s3://media/photos"], "EXCLUDE": "*", "INCLUDE": ["*.jpg", "*.png"]}, "switches": []}
+{"request": "delete only the *.tmp files under s3://lake/stage/", "command": "aws s3 rm", "values": {"S3URI": "s3://lake/stage/", "EXCLUDE": "*", "INCLUDE": "*.tmp"}, "switches": ["recursive"]}
+{"request": "move the *.json files, and no others, from s3://in/ to s3://done/", "command": "aws s3 mv", "values": {"PATHS": ["s3://in/", "s3://done/"], "EXCLUDE": "*", "INCLUDE": "*.json"}, "switches": ["recursive"]}
+{"request": "aws switch the lambda loader to the runtime python3.13", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "loader", "RUNTIME": "python3.13"}, "switches": []}

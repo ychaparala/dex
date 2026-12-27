@@ -1,0 +1,9 @@
+left_out:
+  docker bake: the same as docker buildx bake
+  docker builder: an old name of docker buildx
+  docker help: only prints help
+commands:
+  docker cp:
+    options:
+      CONTAINER_SRC_PATH: {help: "What to copy, a local path or CONTAINER:PATH"}
+      DEST_PATH: {help: "Where to, a local path or CONTAINER:PATH"}

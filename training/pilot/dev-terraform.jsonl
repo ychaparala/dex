@@ -1,0 +1,5 @@
+{"request": "put zoo.tfvars into effect with terraform and don't stop for a yes", "command": "terraform apply", "values": {"VAR_FILE": "zoo.tfvars"}, "switches": ["auto-approve"]}
+{"request": "bare value of the output zoo_ip from terraform, no quotation marks", "command": "terraform output", "values": {"NAME": "zoo_ip"}, "switches": ["raw"]}
+{"request": "use the terraform workspace zoo, create it when it's missing", "command": "terraform workspace select", "values": {"NAME": "zoo"}, "switches": ["or-create"]}
+{"request": "are the .tf files here and in every subfolder formatted? change nothing", "command": "terraform fmt", "values": {}, "switches": ["check", "recursive"]}
+{"request": "what would disappear if i removed all of this with terraform? don't do it", "command": "terraform plan", "values": {}, "switches": ["destroy"]}

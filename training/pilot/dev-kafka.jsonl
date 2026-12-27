@@ -1,0 +1,28 @@
+{"request": "let User:web create kafka topics on the cluster", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:web", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "Create"}, "switches": ["add", "cluster"]}
+{"request": "kafka create topic events if it doesn't exist", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "events"}, "switches": ["create", "if-not-exists"]}
+{"request": "create kafka topic orders on localhost:9092", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092", "TOPIC": "orders"}, "switches": ["create"]}
+{"request": "kafka allow User:alice to read orders", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:alice", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "Read", "TOPIC": "orders"}, "switches": ["add"]}
+{"request": "kafka log dirs on localhost:9092", "command": "kafka-log-dirs.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092"}, "switches": ["describe"]}
+{"request": "consume orders in kafka", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": []}
+{"request": "kafka shift group billing back by -100 on orders", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": "billing", "SHIFT_BY": "-100", "TOPIC": "orders"}, "switches": ["execute", "reset-offsets"]}
+{"request": "kafka-console-consumer inventory localhost:9092", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092", "TOPIC": "inventory"}, "switches": []}
+{"request": "kafka what may User:etl do, list acls by principal", "command": "kafka-acls.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "PRINCIPAL": "User:etl"}, "switches": ["list"]}
+{"request": "kafka make group mailer start over from the beginning on all its topics", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": "mailer"}, "switches": ["all-topics", "execute", "reset-offsets", "to-earliest"]}
+{"request": "kafka allow User:tx to write with transactional id pay-tx", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:tx", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "Write", "TRANSACTIONAL_ID": "pay-tx"}, "switches": ["add"]}
+{"request": "kafka partition reassignments in progress on localhost:9092", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092"}, "switches": ["list"]}
+{"request": "verify the kafka reassignment in plan.json", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "REASSIGNMENT_JSON_FILE": "plan.json"}, "switches": ["verify"]}
+{"request": "acls on kafka topic orders", "command": "kafka-acls.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": ["list"]}
+{"request": "kafka produce to orders on localhost:9092", "command": "kafka-console-producer.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092", "TOPIC": "orders"}, "switches": []}
+{"request": "who's consuming in the kafka group reports", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": "reports"}, "switches": ["describe", "members"]}
+{"request": "kafka topics without the internal ones", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>"}, "switches": ["exclude-internal", "list"]}
+{"request": "offsets of partitions 0,1 of the kafka topic payments", "command": "kafka-get-offsets.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "PARTITIONS": "0,1", "TOPIC": "payments"}, "switches": []}
+{"request": "listen to the kafka topic news", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "news"}, "switches": []}
+{"request": "kafka delete the message with key 42 from orders", "command": null, "values": {}, "switches": []}
+{"request": "config of kafka consumer group etl", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": "etl"}, "switches": ["describe"]}
+{"request": "kafka consume topic payments on kafka1:9092", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "kafka1:9092", "TOPIC": "payments"}, "switches": []}
+{"request": "generate a kafka cluster id", "command": "kafka-storage.sh random-uuid", "values": {}, "switches": []}
+{"request": "skip 1 message for kafka group billing on orders:3, shift by 1", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": "billing", "SHIFT_BY": "1", "TOPIC": "orders:3"}, "switches": ["execute", "reset-offsets"]}
+{"request": "show me all kafka topic names on b1:9092,b2:9092", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "b1:9092,b2:9092"}, "switches": ["list"]}
+{"request": "config overrides of orders in kafka", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": ["describe"]}
+{"request": "lag of kafka groups a1 and b2", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "GROUP": ["a1", "b2"]}, "switches": ["describe"]}
+{"request": "kafka read only committed messages of ledger, read_committed", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "ISOLATION_LEVEL": "read_committed", "TOPIC": "ledger"}, "switches": []}

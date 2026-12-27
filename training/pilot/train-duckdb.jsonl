@@ -1,0 +1,222 @@
+{"request": "duckdb -c \"select 42\"", "command": "duckdb", "values": {"COMMAND": "select 42"}, "switches": []}
+{"request": "duckdb select * from 'sales.parquet' limit 10", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet' limit 10"}, "switches": []}
+{"request": "run select count(*) from 'events/*.parquet' with duckdb", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'events/*.parquet'"}, "switches": []}
+{"request": "duckdb shop.duckdb select * from orders where total > 100", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "select * from orders where total > 100"}, "switches": []}
+{"request": "duckdb: select city, avg(temp) from 'weather.csv' group by city", "command": "duckdb", "values": {"COMMAND": "select city, avg(temp) from 'weather.csv' group by city"}, "switches": []}
+{"request": "use duckdb to run select distinct country from read_csv('users.csv')", "command": "duckdb", "values": {"COMMAND": "select distinct country from read_csv('users.csv')"}, "switches": []}
+{"request": "duckdb on lake.db: create table trips as select * from 'trips.parquet'", "command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "create table trips as select * from 'trips.parquet'"}, "switches": []}
+{"request": "duckdb copy (select * from 'a.csv') to 'a.parquet' (format parquet)", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'a.csv') to 'a.parquet' (format parquet)"}, "switches": []}
+{"request": "duckdb describe select * from 'orders.parquet'", "command": "duckdb", "values": {"COMMAND": "describe select * from 'orders.parquet'"}, "switches": []}
+{"request": "duckdb summarize select * from 'orders.csv'", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'orders.csv'"}, "switches": []}
+{"request": "duckdb select version()", "command": "duckdb", "values": {"COMMAND": "select version()"}, "switches": []}
+{"request": "duckdb from 'log.json' limit 5", "command": "duckdb", "values": {"COMMAND": "from 'log.json' limit 5"}, "switches": []}
+{"request": "duckdb show tables on warehouse.duckdb", "command": "duckdb", "values": {"FILENAME": "warehouse.duckdb", "COMMAND": "show tables"}, "switches": []}
+{"request": "duckdb select * from read_json('events.ndjson') limit 3 as json", "command": "duckdb", "values": {"COMMAND": "select * from read_json('events.ndjson') limit 3"}, "switches": ["json"]}
+{"request": "duckdb select region, sum(amount) from 'sales.csv' group by region order by region as csv", "command": "duckdb", "values": {"COMMAND": "select region, sum(amount) from 'sales.csv' group by region order by region"}, "switches": ["csv"]}
+{"request": "duckdb select * from parquet_schema('big.parquet')", "command": "duckdb", "values": {"COMMAND": "select * from parquet_schema('big.parquet')"}, "switches": []}
+{"request": "duckdb select num_rows from parquet_file_metadata('big.parquet')", "command": "duckdb", "values": {"COMMAND": "select num_rows from parquet_file_metadata('big.parquet')"}, "switches": []}
+{"request": "duckdb on crm.db insert into notes values (1, 'call back')", "command": "duckdb", "values": {"FILENAME": "crm.db", "COMMAND": "insert into notes values (1, 'call back')"}, "switches": []}
+{"request": "duckdb crm.db update contacts set city = 'Oslo' where id = 7", "command": "duckdb", "values": {"FILENAME": "crm.db", "COMMAND": "update contacts set city = 'Oslo' where id = 7"}, "switches": []}
+{"request": "duckdb explain select * from 'sales.parquet' where region = 'north'", "command": "duckdb", "values": {"COMMAND": "explain select * from 'sales.parquet' where region = 'north'"}, "switches": []}
+{"request": "duckdb select a.id, b.name from 'a.csv' a join 'b.csv' b on a.id = b.id", "command": "duckdb", "values": {"COMMAND": "select a.id, b.name from 'a.csv' a join 'b.csv' b on a.id = b.id"}, "switches": []}
+{"request": "duckdb readonly prod.duckdb select count(*) from jobs", "command": "duckdb", "values": {"FILENAME": "prod.duckdb", "COMMAND": "select count(*) from jobs"}, "switches": ["readonly"]}
+{"request": "duckdb install httpfs", "command": "duckdb", "values": {"COMMAND": "install httpfs"}, "switches": []}
+{"request": "duckdb pragma database_list on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "pragma database_list"}, "switches": []}
+{"request": "duckdb checkpoint lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "checkpoint"}, "switches": []}
+{"request": "duckdb select max(price) from 'cars.csv' where brand = 'Volvo'", "command": "duckdb", "values": {"COMMAND": "select max(price) from 'cars.csv' where brand = 'Volvo'"}, "switches": []}
+{"request": "duckdb select * from range(5) in markdown", "command": "duckdb", "values": {"COMMAND": "select * from range(5)"}, "switches": ["markdown"]}
+{"request": "can duckdb run \"select hour, count(*) from 'clicks.parquet' group by hour\" for me", "command": "duckdb", "values": {"COMMAND": "select hour, count(*) from 'clicks.parquet' group by hour"}, "switches": []}
+{"request": "duckdb export database 'backup' from shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "export database 'backup'"}, "switches": []}
+{"request": "duckdb create view recent as select * from orders where year = 2024, file shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "create view recent as select * from orders where year = 2024"}, "switches": []}
+{"request": "duckdb shop.duckdb drop table old_orders", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "drop table old_orders"}, "switches": []}
+{"request": "duckdb delete from carts where id = 9 in shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "delete from carts where id = 9"}, "switches": []}
+{"request": "duckdb select name from people where age between 20 and 30, db census.duckdb, line mode", "command": "duckdb", "values": {"FILENAME": "census.duckdb", "COMMAND": "select name from people where age between 20 and 30"}, "switches": ["line"]}
+{"request": "duckdb select * from 's3://lake/raw/day.parquet' limit 1", "command": "duckdb", "values": {"COMMAND": "select * from 's3://lake/raw/day.parquet' limit 1"}, "switches": []}
+{"request": "duckdb first 10 rows of sales.parquet", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet' limit 10"}, "switches": []}
+{"request": "show me 20 rows of data/users.csv with duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'data/users.csv' limit 20"}, "switches": []}
+{"request": "duckdb count the rows in events.parquet", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'events.parquet'"}, "switches": []}
+{"request": "how many rows does trips.csv have, duckdb", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'trips.csv'"}, "switches": []}
+{"request": "duckdb what columns are in orders.parquet, describe it", "command": "duckdb", "values": {"COMMAND": "describe select * from 'orders.parquet'"}, "switches": []}
+{"request": "duckdb describe weather.csv", "command": "duckdb", "values": {"COMMAND": "describe select * from 'weather.csv'"}, "switches": []}
+{"request": "duckdb summarize weather.csv", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'weather.csv'"}, "switches": []}
+{"request": "duckdb schema of big.parquet", "command": "duckdb", "values": {"COMMAND": "describe select * from 'big.parquet'"}, "switches": []}
+{"request": "duckdb list the tables in shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "show tables"}, "switches": []}
+{"request": "what tables are in lake.db, duckdb", "command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "show tables"}, "switches": []}
+{"request": "duckdb describe orders in shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "describe orders"}, "switches": []}
+{"request": "duckdb rows of sales.csv where region is north", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.csv' where region = 'north'"}, "switches": []}
+{"request": "duckdb read everything in log.json", "command": "duckdb", "values": {"COMMAND": "select * from 'log.json'"}, "switches": []}
+{"request": "duckdb convert orders.csv to orders.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'orders.csv') to 'orders.parquet' (format parquet)"}, "switches": []}
+{"request": "turn trips.parquet into trips.csv with duckdb", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'trips.parquet') to 'trips.csv' (format csv)"}, "switches": []}
+{"request": "duckdb csv to parquet, raw/users.csv -> clean/users.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'raw/users.csv') to 'clean/users.parquet' (format parquet)"}, "switches": []}
+{"request": "duckdb convert log.json into log.parquet pls", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'log.json') to 'log.parquet' (format parquet)"}, "switches": []}
+{"request": "duckdb distinct values of city in stores.csv", "command": "duckdb", "values": {"COMMAND": "select distinct city from 'stores.csv'"}, "switches": []}
+{"request": "duckdb average of price in cars.parquet", "command": "duckdb", "values": {"COMMAND": "select avg(price) from 'cars.parquet'"}, "switches": []}
+{"request": "duckdb total of the column amount in payments.csv", "command": "duckdb", "values": {"COMMAND": "select sum(amount) from 'payments.csv'"}, "switches": []}
+{"request": "duckdb top 5 rows of scores.csv by points", "command": "duckdb", "values": {"COMMAND": "select * from 'scores.csv' order by points desc limit 5"}, "switches": []}
+{"request": "duckdb count rows per country in users.csv, column country", "command": "duckdb", "values": {"COMMAND": "select country, count(*) from 'users.csv' group by country"}, "switches": []}
+{"request": "duckdb only the columns id and email from users.csv", "command": "duckdb", "values": {"COMMAND": "select id, email from 'users.csv'"}, "switches": []}
+{"request": "duckdb 5 rows from the table brave in world.duckdb", "command": "duckdb", "values": {"FILENAME": "world.duckdb", "COMMAND": "select * from brave limit 5"}, "switches": []}
+{"request": "duckdb how many orders are in shop.duckdb with status paid", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "select count(*) from orders where status = 'paid'"}, "switches": []}
+{"request": "duckdb all parquet files in logs/, count the rows, logs/*.parquet", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'logs/*.parquet'"}, "switches": []}
+{"request": "duckdb peek at the file part-0001.parquet, 3 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'part-0001.parquet' limit 3"}, "switches": []}
+{"request": "duckdb rows in sensors.csv with temp above 30, as csv", "command": "duckdb", "values": {"COMMAND": "select * from 'sensors.csv' where temp > 30"}, "switches": ["csv"]}
+{"request": "duckdb min and max of day in clicks.parquet", "command": "duckdb", "values": {"COMMAND": "select min(day), max(day) from 'clicks.parquet'"}, "switches": []}
+{"request": "duckdb 15 rows of the csv sun.csv in markdown", "command": "duckdb", "values": {"COMMAND": "select * from 'sun.csv' limit 15"}, "switches": ["markdown"]}
+{"request": "duckdb show sales.parquet as json, 2 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet' limit 2"}, "switches": ["json"]}
+{"request": "duckdb parquet file metrics.parquet, rows where name is cpu", "command": "duckdb", "values": {"COMMAND": "select * from 'metrics.parquet' where name = 'cpu'"}, "switches": []}
+{"request": "duckdb load users.csv as the table users in app.duckdb, create table", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "create table users as select * from 'users.csv'"}, "switches": []}
+{"request": "duckdb how mnay lines in access.csv, count", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'access.csv'"}, "switches": []}
+{"request": "duckdb sort games.csv by year", "command": "duckdb", "values": {"COMMAND": "select * from 'games.csv' order by year"}, "switches": []}
+{"request": "duckdb rows of parts.csv with weight null", "command": "duckdb", "values": {"COMMAND": "select * from 'parts.csv' where weight is null"}, "switches": []}
+{"request": "duckdb drop the table tmp from app.duckdb", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "drop table tmp"}, "switches": []}
+{"request": "duckdb delete sessions where expired is true in web.duckdb", "command": "duckdb", "values": {"FILENAME": "web.duckdb", "COMMAND": "delete from sessions where expired = true"}, "switches": []}
+{"request": "duckdb query sales.parquet", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet'"}, "switches": []}
+{"request": "duckdb join orders.csv and customers.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'orders.csv' o join 'customers.csv' c on <join-condition>"}, "switches": []}
+{"request": "duckdb run a query on shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "COMMAND": "<command>"}, "switches": []}
+{"request": "duckdb", "command": "duckdb", "values": {}, "switches": []}
+{"request": "duckdb shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": []}
+{"request": "open lake.db in duckdb", "command": "duckdb", "values": {"FILENAME": "lake.db"}, "switches": []}
+{"request": "duckdb open prod.duckdb read only", "command": "duckdb", "values": {"FILENAME": "prod.duckdb"}, "switches": ["readonly"]}
+{"request": "open warehouse.duckdb readonly, duckdb", "command": "duckdb", "values": {"FILENAME": "warehouse.duckdb"}, "switches": ["readonly"]}
+{"request": "duckdb version", "command": "duckdb", "values": {}, "switches": ["version"]}
+{"request": "what duckdb version do i have", "command": "duckdb", "values": {}, "switches": ["version"]}
+{"request": "duckdb open the ui", "command": "duckdb", "values": {}, "switches": ["ui"]}
+{"request": "start the duckdb ui on shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["ui"]}
+{"request": "duckdb web interface for lake.db, ui", "command": "duckdb", "values": {"FILENAME": "lake.db"}, "switches": ["ui"]}
+{"request": "duckdb run etl.sql", "command": "duckdb", "values": {"F": "etl.sql"}, "switches": []}
+{"request": "duckdb run etl.sql on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "F": "etl.sql"}, "switches": []}
+{"request": "execute scripts/build.sql in duckdb against shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "F": "scripts/build.sql"}, "switches": []}
+{"request": "duckdb -f report.sql as csv", "command": "duckdb", "values": {"F": "report.sql"}, "switches": ["csv"]}
+{"request": "duckdb run report.sql on shop.duckdb and print json", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "F": "report.sql"}, "switches": ["json"]}
+{"request": "duckdb run load.sql on lake.db, stop at the first error", "command": "duckdb", "values": {"FILENAME": "lake.db", "F": "load.sql"}, "switches": ["bail"]}
+{"request": "duckdb run load.sql on lake.db echoing each command", "command": "duckdb", "values": {"FILENAME": "lake.db", "F": "load.sql"}, "switches": ["echo"]}
+{"request": "duckdb run table.sql as markdown", "command": "duckdb", "values": {"F": "table.sql"}, "switches": ["markdown"]}
+{"request": "duckdb run list.sql, csv without header", "command": "duckdb", "values": {"F": "list.sql"}, "switches": ["csv", "noheader"]}
+{"request": "duckdb run list.sql, jsonlines", "command": "duckdb", "values": {"F": "list.sql"}, "switches": ["jsonlines"]}
+{"request": "duckdb run page.sql as html", "command": "duckdb", "values": {"F": "page.sql"}, "switches": ["html"]}
+{"request": "duckdb open shop.duckdb with init file my.duckdbrc", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "INIT": "my.duckdbrc"}, "switches": []}
+{"request": "duckdb open shop.duckdb without the init file", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["no-init"]}
+{"request": "duckdb open with unsigned extensions allowed", "command": "duckdb", "values": {}, "switches": ["unsigned"]}
+{"request": "duckdb open unknown.duckdb in safe mode", "command": "duckdb", "values": {"FILENAME": "unknown.duckdb"}, "switches": ["safe"]}
+{"request": "duckdb open shop.duckdb in box mode", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["box"]}
+{"request": "duckdb open shop.duckdb in line mode", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["line"]}
+{"request": "duckdb open shop.duckdb with table output", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["table"]}
+{"request": "duckdb open shop.duckdb, list mode, separator ;", "command": "duckdb", "values": {"FILENAME": "shop.duckdb", "SEPARATOR": ";"}, "switches": ["list"]}
+{"request": "duckdb open crm.duckdb and print nulls as n/a", "command": "duckdb", "values": {"FILENAME": "crm.duckdb", "NULLVALUE": "n/a"}, "switches": []}
+{"request": "duckdb open crm.duckdb, first run \"set threads = 4\"", "command": "duckdb", "values": {"FILENAME": "crm.duckdb", "CMD": "set threads = 4"}, "switches": []}
+{"request": "duckdb open lake.db and run \"load httpfs\" on startup", "command": "duckdb", "values": {"FILENAME": "lake.db", "CMD": "load httpfs"}, "switches": []}
+{"request": "duckdb open new.duckdb with storage version v1.2.0", "command": "duckdb", "values": {"FILENAME": "new.duckdb", "STORAGE_VERSION": "v1.2.0"}, "switches": []}
+{"request": "duckdb format the sql in messy.sql", "command": "duckdb", "values": {"FORMAT_FILE": "messy.sql"}, "switches": []}
+{"request": "duckdb pretty format query.sql, format-file", "command": "duckdb", "values": {"FORMAT_FILE": "query.sql"}, "switches": []}
+{"request": "duckdb manual page for the function strftime", "command": "duckdb", "values": {"MANUAL": "strftime"}, "switches": []}
+{"request": "duckdb manual for list_transform", "command": "duckdb", "values": {"MANUAL": "list_transform"}, "switches": []}
+{"request": "duckdb open with dark mode colors", "command": "duckdb", "values": {}, "switches": ["dark-mode"]}
+{"request": "duckdb light mode, open shop.duckdb", "command": "duckdb", "values": {"FILENAME": "shop.duckdb"}, "switches": ["light-mode"]}
+{"request": "duckdb open a database file", "command": "duckdb", "values": {"FILENAME": "<filename>"}, "switches": []}
+{"request": "duckdb run a sql file on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "F": "<f>"}, "switches": []}
+{"request": "duckdb in memory session with csv output", "command": "duckdb", "values": {}, "switches": ["csv"]}
+{"request": "duckdb open :memory:", "command": "duckdb", "values": {"FILENAME": ":memory:"}, "switches": []}
+{"request": "duckdb open old.db in ascii mode", "command": "duckdb", "values": {"FILENAME": "old.db"}, "switches": ["ascii"]}
+{"request": "duckdb select * from 'x.csv' in list mode with : as separator", "command": "duckdb", "values": {"COMMAND": "select * from 'x.csv'", "SEPARATOR": ":"}, "switches": ["list"]}
+{"request": "duckdb preview clean.csv, 5 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'clean.csv' limit 5"}, "switches": []}
+{"request": "duckdb convert clean.csv to clean.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'clean.csv') to 'clean.parquet' (format parquet)"}, "switches": []}
+{"request": "duckdb open store.duckdb only for reading", "command": "duckdb", "values": {"FILENAME": "store.duckdb"}, "switches": ["readonly"]}
+{"request": "duckdb open store.duckdb", "command": "duckdb", "values": {"FILENAME": "store.duckdb"}, "switches": []}
+{"request": "duckdb see the row 42 of users, column id, in app.duckdb", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "select * from users where id = 42"}, "switches": []}
+{"request": "duckdb delete the row 42 of users, column id, in app.duckdb", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "delete from users where id = 42"}, "switches": []}
+{"request": "duckdb look at old_logs in ops.duckdb, 10 rows", "command": "duckdb", "values": {"FILENAME": "ops.duckdb", "COMMAND": "select * from old_logs limit 10"}, "switches": []}
+{"request": "duckdb drop table old_logs in ops.duckdb", "command": "duckdb", "values": {"FILENAME": "ops.duckdb", "COMMAND": "drop table old_logs"}, "switches": []}
+{"request": "duckdb format fix.sql but dont run it", "command": "duckdb", "values": {"FORMAT_FILE": "fix.sql"}, "switches": []}
+{"request": "duckdb run fix.sql", "command": "duckdb", "values": {"F": "fix.sql"}, "switches": []}
+{"request": "duckdb plan for select * from 'sales.csv', only explain", "command": "duckdb", "values": {"COMMAND": "explain select * from 'sales.csv'"}, "switches": []}
+{"request": "duckdb run select * from 'sales.csv'", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.csv'"}, "switches": []}
+{"request": "duckdb stats per column of night.csv, summarize", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'night.csv'"}, "switches": []}
+{"request": "duckdb types per column of night.csv, describe", "command": "duckdb", "values": {"COMMAND": "describe select * from 'night.csv'"}, "switches": []}
+{"request": "duckdb run start.sql and exit, on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "F": "start.sql"}, "switches": []}
+{"request": "duckdb use start.sql as the init file and stay in the shell on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db", "INIT": "start.sql"}, "switches": []}
+{"request": "duckdb plot sales.csv as a line chart", "command": null, "values": {}, "switches": []}
+{"request": "duckdb run etl.sql every hour", "command": null, "values": {}, "switches": []}
+{"request": "duckdb convert orders.csv to parquet and delete the csv", "command": null, "values": {}, "switches": []}
+{"request": "duckdb send the result of report.sql to anna by mail", "command": null, "values": {}, "switches": []}
+{"request": "duckdb run a.sql on every .duckdb file in this folder", "command": null, "values": {}, "switches": []}
+{"request": "duckdb upgrade itself to the newest version", "command": null, "values": {}, "switches": []}
+{"request": "duckdb convert the line.csv file to chart.parquet", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'line.csv') to 'chart.parquet' (format parquet)"}, "switches": []}
+{"request": "duckdb run hour.sql on every.duckdb", "command": "duckdb", "values": {"FILENAME": "every.duckdb", "F": "hour.sql"}, "switches": []}
+{"request": "duckdb make the file better", "command": null, "values": {}, "switches": []}
+{"request": "duckdb do the usual", "command": null, "values": {}, "switches": []}
+{"request": "hey duckdb how many rows in parcels.parquet", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'parcels.parquet'"}, "switches": []}
+{"request": "duckdb i just want to see the top of wages.csv, 10 rows", "command": "duckdb", "values": {"COMMAND": "select * from 'wages.csv' limit 10"}, "switches": []}
+{"request": "duckdb wages.csv where pay > 4000, columns name and pay", "command": "duckdb", "values": {"COMMAND": "select name, pay from 'wages.csv' where pay > 4000"}, "switches": []}
+{"request": "duckdb run \"select count(*) from 'a.parquet'\"", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'a.parquet'"}, "switches": []}
+{"request": "duckdb select year, count(*) from 'films.csv' group by year having count(*) > 10", "command": "duckdb", "values": {"COMMAND": "select year, count(*) from 'films.csv' group by year having count(*) > 10"}, "switches": []}
+{"request": "duckdb select unnest(tags) from 'posts.json' limit 9", "command": "duckdb", "values": {"COMMAND": "select unnest(tags) from 'posts.json' limit 9"}, "switches": []}
+{"request": "duckdb alter table users add column age int, app.duckdb", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "COMMAND": "alter table users add column age int"}, "switches": []}
+{"request": "duckdb select * from read_csv('dump.txt', delim=';') limit 5", "command": "duckdb", "values": {"COMMAND": "select * from read_csv('dump.txt', delim=';') limit 5"}, "switches": []}
+{"request": "duckdb attach 'other.db'; show all tables;", "command": "duckdb", "values": {"COMMAND": "attach 'other.db'; show all tables;"}, "switches": []}
+{"request": "duckdb describe parcels in post.duckdb, box output", "command": "duckdb", "values": {"FILENAME": "post.duckdb", "COMMAND": "describe parcels"}, "switches": ["box"]}
+{"request": "duckdb biggest file size: max of size in files.parquet", "command": "duckdb", "values": {"COMMAND": "select max(size) from 'files.parquet'"}, "switches": []}
+{"request": "duckdb count posts per author in posts.parquet", "command": "duckdb", "values": {"COMMAND": "select author, count(*) from 'posts.parquet' group by author"}, "switches": []}
+{"request": "duckdb data.json to csv as data.csv", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'data.json') to 'data.csv' (format csv)"}, "switches": []}
+{"request": "duckdb the 4 oldest films by year, films.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'films.csv' order by year limit 4"}, "switches": []}
+{"request": "duckdb parcels.parquet where city = 'Bergen'", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.parquet' where city = 'Bergen'"}, "switches": []}
+{"request": "duckdb show me calm.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'calm.csv'"}, "switches": []}
+{"request": "duckdb describe 2024/01/clicks.parquet", "command": "duckdb", "values": {"COMMAND": "describe select * from '2024/01/clicks.parquet'"}, "switches": []}
+{"request": "duckdb summarize the table wages in hr.duckdb", "command": "duckdb", "values": {"FILENAME": "hr.duckdb", "COMMAND": "summarize wages"}, "switches": []}
+{"request": "duckdb run clean.sql then exit, results in line mode", "command": "duckdb", "values": {"F": "clean.sql"}, "switches": ["line"]}
+{"request": "duckdb run weekly.sql on hr.duckdb readonly", "command": "duckdb", "values": {"FILENAME": "hr.duckdb", "F": "weekly.sql"}, "switches": ["readonly"]}
+{"request": "duckdb run weekly.sql in column mode with a header", "command": "duckdb", "values": {"F": "weekly.sql"}, "switches": ["column", "header"]}
+{"request": "duckdb run weekly.sql on hr.duckdb with quote output", "command": "duckdb", "values": {"FILENAME": "hr.duckdb", "F": "weekly.sql"}, "switches": ["quote"]}
+{"request": "duckdb run null.sql, csv, nullvalue NA", "command": "duckdb", "values": {"F": "null.sql", "NULLVALUE": "NA"}, "switches": ["csv"]}
+{"request": "duckdb open hr.duckdb and force batch mode", "command": "duckdb", "values": {"FILENAME": "hr.duckdb"}, "switches": ["batch"]}
+{"request": "duckdb open hr.duckdb, print the commands before they execute", "command": "duckdb", "values": {"FILENAME": "hr.duckdb"}, "switches": ["echo"]}
+{"request": "duckdb select * from pay as csv with ; separator, hr.duckdb", "command": "duckdb", "values": {"FILENAME": "hr.duckdb", "COMMAND": "select * from pay", "SEPARATOR": ";"}, "switches": ["csv"]}
+{"request": "duckdb open hr.duckdb, force interactive", "command": "duckdb", "values": {"FILENAME": "hr.duckdb"}, "switches": ["interactive"]}
+{"request": "duckdb help", "command": "duckdb", "values": {}, "switches": ["h"]}
+{"request": "duckdb start without reading my init file", "command": "duckdb", "values": {}, "switches": ["no-init"]}
+{"request": "duckdb average pay per team in wages.csv", "command": "duckdb", "values": {"COMMAND": "select team, avg(pay) from 'wages.csv' group by team"}, "switches": []}
+{"request": "duckdb is there a row with id 77 in parcels.csv", "command": "duckdb", "values": {"COMMAND": "select * from 'parcels.csv' where id = 77"}, "switches": []}
+{"request": "duckdb delete all rows from cache in run.duckdb, delete from cache", "command": "duckdb", "values": {"FILENAME": "run.duckdb", "COMMAND": "delete from cache"}, "switches": []}
+{"request": "show me the first 10 rows of sales.parquet using duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'sales.parquet' limit 10"}, "switches": []}
+{"request": "can duckdb tell me the row count of trips.csv", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'trips.csv'"}, "switches": []}
+{"request": "What columns are in users.parquet, and which types? duckdb please", "command": "duckdb", "values": {"COMMAND": "describe select * from 'users.parquet'"}, "switches": []}
+{"request": "i want a quick statistical overview of orders.csv, summarize it in duckdb", "command": "duckdb", "values": {"COMMAND": "summarize select * from 'orders.csv'"}, "switches": []}
+{"request": "convert big.csv to big.parquet with duckdb", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'big.csv') to 'big.parquet' (format parquet)"}, "switches": []}
+{"request": "which tables are in lake.db? duckdb file", "command": "duckdb", "values": {"FILENAME": "lake.db", "COMMAND": "show tables"}, "switches": []}
+{"request": "i just want to look at lake.db in duckdb, make sure i can't change it", "command": "duckdb", "values": {"FILENAME": "lake.db"}, "switches": ["readonly"]}
+{"request": "someone else is using wh.duckdb, open it without write access", "command": "duckdb", "values": {"FILENAME": "wh.duckdb"}, "switches": ["readonly"]}
+{"request": "count the rows of events in prod.db with duckdb, but nothing in the file may be modified", "command": "duckdb", "values": {"FILENAME": "prod.db", "COMMAND": "select count(*) from events"}, "switches": ["readonly"]}
+{"request": "duckdb rows of stores.parquet with commas between the values, for excel", "command": "duckdb", "values": {"COMMAND": "select * from 'stores.parquet'"}, "switches": ["csv"]}
+{"request": "5 rows of users.parquet as plain comma separated text, use duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'users.parquet' limit 5"}, "switches": ["csv"]}
+{"request": "read items.csv with duckdb and print it as an array of objects for my web app", "command": "duckdb", "values": {"COMMAND": "select * from 'items.csv'"}, "switches": ["json"]}
+{"request": "duckdb: every row of logs.parquet as its own object on its own line, for streaming", "command": "duckdb", "values": {"COMMAND": "select * from 'logs.parquet'"}, "switches": ["jsonlines"]}
+{"request": "I need the first 6 rows of plan.csv as a table for our github wiki. duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'plan.csv' limit 6"}, "switches": ["markdown"]}
+{"request": "the file survey.parquet has 80 columns, let duckdb print the values below each other, 1 row is enough", "command": "duckdb", "values": {"COMMAND": "select * from 'survey.parquet' limit 1"}, "switches": ["line"]}
+{"request": "one row of patients.csv with the fields listed downwards, duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'patients.csv' limit 1"}, "switches": ["line"]}
+{"request": "get the ids out of hits.parquet with duckdb, column id, no title above them and commas if there's more than one", "command": "duckdb", "values": {"COMMAND": "select id from 'hits.parquet'"}, "switches": ["csv", "noheader"]}
+{"request": "just the number of rows in clicks.parquet, duckdb, comma style output and no heading, it goes into a script", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'clicks.parquet'"}, "switches": ["csv", "noheader"]}
+{"request": "run build.sql on wh.db with duckdb and stop at the first thing that fails", "command": "duckdb", "values": {"FILENAME": "wh.db", "F": "build.sql"}, "switches": ["bail"]}
+{"request": "run nightly.sql in duckdb, database etl.db", "command": "duckdb", "values": {"FILENAME": "etl.db", "F": "nightly.sql"}, "switches": []}
+{"request": "duckdb should give up on load.sql as soon as one statement breaks", "command": "duckdb", "values": {"F": "load.sql"}, "switches": ["bail"]}
+{"request": "something in my duckdb startup file is broken, give me a session that ignores it", "command": "duckdb", "values": {}, "switches": ["no-init"]}
+{"request": "i'd rather click around in the browser than type, open lake.db with duckdb there", "command": "duckdb", "values": {"FILENAME": "lake.db"}, "switches": ["ui"]}
+{"request": "show n/a where a value is missing in people.csv, duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'people.csv'", "NULLVALUE": "n/a"}, "switches": []}
+{"request": "print prices.parquet as a table for a web page, via duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'prices.parquet'"}, "switches": ["html"]}
+{"request": "open strange.db in duckdb but keep it away from other files and the network", "command": "duckdb", "values": {"FILENAME": "strange.db"}, "switches": ["safe"]}
+{"request": "rows of rides.parquet where city is Berlin, duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'rides.parquet' where city = 'Berlin'"}, "switches": []}
+{"request": "the 3 highest values of temp in weather.csv, whole rows, use duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'weather.csv' order by temp desc limit 3"}, "switches": []}
+{"request": "Which different values of country does users.csv contain? I'd use duckdb.", "command": "duckdb", "values": {"COMMAND": "select distinct country from 'users.csv'"}, "switches": []}
+{"request": "average of price in homes.csv, duckdb", "command": "duckdb", "values": {"COMMAND": "select avg(price) from 'homes.csv'"}, "switches": []}
+{"request": "all the parquet files in logs/*.parquet together, how many rows? duckdb", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'logs/*.parquet'"}, "switches": []}
+{"request": "make a csv out of report.parquet, name it report.csv, with duckdb", "command": "duckdb", "values": {"COMMAND": "copy (select * from 'report.parquet') to 'report.csv' (format csv)"}, "switches": []}
+{"request": "print each command of steps.sql before duckdb runs it, database lab.db", "command": "duckdb", "values": {"FILENAME": "lab.db", "F": "steps.sql"}, "switches": ["echo"]}
+{"request": "use ; between the fields, table stock in shop.db, duckdb, no boxes", "command": "duckdb", "values": {"FILENAME": "shop.db", "COMMAND": "select * from stock", "SEPARATOR": ";"}, "switches": ["list"]}
+{"request": "sum of amount per region from sales.csv using duckdb, columns region and amount", "command": "duckdb", "values": {"COMMAND": "select region, sum(amount) from 'sales.csv' group by region"}, "switches": []}
+{"request": "what does the table orders in shop.db look like, duckdb", "command": "duckdb", "values": {"FILENAME": "shop.db", "COMMAND": "describe orders"}, "switches": []}
+{"request": "open a scratch duckdb, nothing saved", "command": "duckdb", "values": {}, "switches": []}
+{"request": "how do i use the duckdb function list_filter? show its docs", "command": "duckdb", "values": {"MANUAL": "list_filter"}, "switches": []}
+{"request": "json file posts.json: show 4 rows with duckdb", "command": "duckdb", "values": {"COMMAND": "select * from 'posts.json' limit 4"}, "switches": []}
+{"request": "from the duckdb file crm.db i need contacts with a comma between fields, so numbers can open it", "command": "duckdb", "values": {"FILENAME": "crm.db", "COMMAND": "select * from contacts"}, "switches": ["csv"]}
+{"request": "duckdb, 2 rows of wide.parquet, fields under each other", "command": "duckdb", "values": {"COMMAND": "select * from 'wide.parquet' limit 2"}, "switches": ["line"]}
+{"request": "duckdb on farm.db, looking only, no edits possible", "command": "duckdb", "values": {"FILENAME": "farm.db"}, "switches": ["readonly"]}
+{"request": "duckdb: animals from farm.db in the format github renders as a table", "command": "duckdb", "values": {"FILENAME": "farm.db", "COMMAND": "select * from animals"}, "switches": ["markdown"]}
+{"request": "duckdb count of crops in farm.db where year = 2023", "command": "duckdb", "values": {"FILENAME": "farm.db", "COMMAND": "select count(*) from crops where year = 2023"}, "switches": []}

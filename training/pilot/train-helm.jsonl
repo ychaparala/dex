@@ -1,0 +1,1 @@
+{"request": "render the chart ./birds with helm, i don't care about a release name", "command": "helm template", "values": {"CHART": "./birds"}, "switches": []}

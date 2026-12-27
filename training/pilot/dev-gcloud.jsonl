@@ -1,0 +1,32 @@
+{"request": "gcloud storage move gs://in/a.csv to gs://done/a.csv", "command": "gcloud storage mv", "values": {"SOURCE": "gs://in/a.csv", "DESTINATION": "gs://done/a.csv"}, "switches": []}
+{"request": "download gs://reports/june.csv here", "command": "gcloud storage cp", "values": {"SOURCE": "gs://reports/june.csv", "DESTINATION": "."}, "switches": []}
+{"request": "the dataproc cluster etl in us-east1 needs 6 workers", "command": "gcloud dataproc clusters update", "values": {"CLUSTER": "etl", "REGION": "us-east1", "NUM_WORKERS": "6"}, "switches": []}
+{"request": "gcloud describe dataproc job j-55 in europe-west1", "command": "gcloud dataproc jobs describe", "values": {"JOB": "j-55", "REGION": "europe-west1"}, "switches": []}
+{"request": "set lifecycle rules.json on gs://logs", "command": "gcloud storage buckets update", "values": {"URL": "gs://logs", "LIFECYCLE_FILE": "rules.json"}, "switches": []}
+{"request": "gcloud cancel dataflow job job-123 in europe-west1", "command": "gcloud dataflow jobs cancel", "values": {"JOB_ID": "job-123", "REGION": "europe-west1"}, "switches": []}
+{"request": "abort the dataflow job job-77 now", "command": "gcloud dataflow jobs cancel", "values": {"JOB_ID": "job-77"}, "switches": []}
+{"request": "which python packages does the composer environment prod in us-east1 have", "command": "gcloud composer environments list-packages", "values": {"ENVIRONMENT": "prod", "LOCATION": "us-east1"}, "switches": []}
+{"request": "gcloud docker credentials for us-docker.pkg.dev", "command": "gcloud auth configure-docker", "values": {"REGISTRIES": "us-docker.pkg.dev"}, "switches": []}
+{"request": "work in the google cloud project demo-project from now on", "command": "gcloud config set", "values": {"SECTION_PROPERTY": "project", "VALUE": "demo-project"}, "switches": []}
+{"request": "how many bytes are in gs://docs altogether", "command": "gcloud storage du", "values": {"URL": "gs://docs"}, "switches": ["summarize"]}
+{"request": "gcloud first 10 buckets", "command": "gcloud storage buckets list", "values": {"LIMIT": "10"}, "switches": []}
+{"request": "turn gs://docs/draft.md into gs://docs/final.md", "command": "gcloud storage mv", "values": {"SOURCE": "gs://docs/draft.md", "DESTINATION": "gs://docs/final.md"}, "switches": []}
+{"request": "gcloud create gs://secure with uniform bucket level access", "command": "gcloud storage buckets create", "values": {"URL": "gs://secure"}, "switches": ["uniform-bucket-level-access"]}
+{"request": "copy the folder gs://lake/raw to gs://archive/", "command": "gcloud storage cp", "values": {"SOURCE": "gs://lake/raw", "DESTINATION": "gs://archive/"}, "switches": ["recursive"]}
+{"request": "gcloud submit etl.py to dataproc cluster main in europe-west1", "command": "gcloud dataproc jobs submit pyspark", "values": {"PY_FILE": "etl.py", "CLUSTER": "main", "REGION": "europe-west1"}, "switches": []}
+{"request": "gcloud composer operations in europe-west1", "command": "gcloud composer operations list", "values": {"LOCATIONS": "europe-west1"}, "switches": []}
+{"request": "dataproc workflow templates in europe-west1", "command": "gcloud dataproc workflow-templates list", "values": {"REGION": "europe-west1"}, "switches": []}
+{"request": "gcloud create dataproc cluster etl in us-central1 with 5 workers", "command": "gcloud dataproc clusters create", "values": {"CLUSTER": "etl", "REGION": "us-central1", "NUM_WORKERS": "5"}, "switches": []}
+{"request": "gcloud create the bucket gs://team-logs in europe-west1", "command": "gcloud storage buckets create", "values": {"URL": "gs://team-logs", "LOCATION": "europe-west1"}, "switches": []}
+{"request": "gcloud dataproc spark job class com.acme.Etl jars gs://code/etl.jar on cluster main in europe-west1", "command": "gcloud dataproc jobs submit spark", "values": {"CLASS": "com.acme.Etl", "CLUSTER": "main", "JARS": "gs://code/etl.jar", "REGION": "europe-west1"}, "switches": []}
+{"request": "bring back the google cloud project demo-project that i deleted", "command": "gcloud projects undelete", "values": {"PROJECT_ID_OR_NUMBER": "demo-project"}, "switches": []}
+{"request": "gcloud state of the dataproc cluster batch in us-central1", "command": "gcloud dataproc clusters describe", "values": {"CLUSTER": "batch", "REGION": "us-central1"}, "switches": []}
+{"request": "give group:data@example.com roles/storage.admin on gs://docs", "command": "gcloud storage buckets add-iam-policy-binding", "values": {"URL": "gs://docs", "MEMBER": "group:data@example.com", "ROLE": "roles/storage.admin"}, "switches": []}
+{"request": "which google account is gcloud using", "command": "gcloud config get", "values": {"SECTION_PROPERTY": "account"}, "switches": []}
+{"request": "gcloud storage cp a.csv and b.csv to gs://lake/", "command": "gcloud storage cp", "values": {"SOURCE": ["a.csv", "b.csv"], "DESTINATION": "gs://lake/"}, "switches": []}
+{"request": "gcloud projects with filter labels.env=dev", "command": "gcloud projects list", "values": {"FILTER": "labels.env=dev"}, "switches": []}
+{"request": "list gs://raw-data/2026/", "command": "gcloud storage ls", "values": {"PATH_VALUE": "gs://raw-data/2026/"}, "switches": []}
+{"request": "composer set requirements.txt as the pypi packages of dev in us-central1", "command": "gcloud composer environments update", "values": {"ENVIRONMENT": "dev", "LOCATION": "us-central1", "UPDATE_PYPI_PACKAGES_FROM_FILE": "requirements.txt"}, "switches": []}
+{"request": "upload the folder out to gs://lake/", "command": "gcloud storage cp", "values": {"SOURCE": "out", "DESTINATION": "gs://lake/"}, "switches": ["recursive"]}
+{"request": "gcloud bring the stopped dataproc cluster batch back up, us-central1", "command": "gcloud dataproc clusters start", "values": {"CLUSTER": "batch", "REGION": "us-central1"}, "switches": []}
+{"request": "gcloud start the dataproc cluster etl and submit etl.py to it", "command": null, "values": {}, "switches": []}

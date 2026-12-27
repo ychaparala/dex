@@ -1,0 +1,176 @@
+{"request": "trino --execute \"select * from orders limit 10\" --catalog hive --schema sales", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "select * from orders limit 10", "SCHEMA": "sales"}, "switches": []}
+{"request": "trino run select count(*) from hive.web.visits", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.web.visits"}, "switches": []}
+{"request": "trino select 1 on server trino.example.com:8080", "command": "trino", "values": {"EXECUTE": "select 1", "SERVER": "trino.example.com:8080"}, "switches": []}
+{"request": "use trino to run select region, sum(amount) from sales group by region, catalog iceberg schema mart", "command": "trino", "values": {"CATALOG": "iceberg", "EXECUTE": "select region, sum(amount) from sales group by region", "SCHEMA": "mart"}, "switches": []}
+{"request": "trino: select * from system.runtime.nodes", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.nodes"}, "switches": []}
+{"request": "trino select query_id, state from system.runtime.queries on http://coord:8080", "command": "trino", "values": {"EXECUTE": "select query_id, state from system.runtime.queries", "SERVER": "http://coord:8080"}, "switches": []}
+{"request": "trino show session", "command": "trino", "values": {"EXECUTE": "show session"}, "switches": []}
+{"request": "trino show functions as json", "command": "trino", "values": {"EXECUTE": "show functions", "OUTPUT_FORMAT": "JSON"}, "switches": []}
+{"request": "trino show create table hive.sales.orders", "command": "trino", "values": {"EXECUTE": "show create table hive.sales.orders"}, "switches": []}
+{"request": "trino show stats for hive.sales.orders", "command": "trino", "values": {"EXECUTE": "show stats for hive.sales.orders"}, "switches": []}
+{"request": "trino explain select * from hive.sales.orders where id = 7", "command": "trino", "values": {"EXECUTE": "explain select * from hive.sales.orders where id = 7"}, "switches": []}
+{"request": "trino as user anna select distinct country from hive.web.visits", "command": "trino", "values": {"EXECUTE": "select distinct country from hive.web.visits", "USER_VALUE": "anna"}, "switches": []}
+{"request": "trino select max(price) from products, catalog mysql, schema shop, csv", "command": "trino", "values": {"CATALOG": "mysql", "EXECUTE": "select max(price) from products", "OUTPUT_FORMAT": "CSV", "SCHEMA": "shop"}, "switches": []}
+{"request": "trino create schema hive.scratch", "command": "trino", "values": {"EXECUTE": "create schema hive.scratch"}, "switches": []}
+{"request": "trino create table hive.scratch.top as select * from hive.sales.orders limit 100", "command": "trino", "values": {"EXECUTE": "create table hive.scratch.top as select * from hive.sales.orders limit 100"}, "switches": []}
+{"request": "trino insert into notes values (1, 'call back') catalog memory schema default", "command": "trino", "values": {"CATALOG": "memory", "EXECUTE": "insert into notes values (1, 'call back')", "SCHEMA": "default"}, "switches": []}
+{"request": "trino analyze hive.sales.orders", "command": "trino", "values": {"EXECUTE": "analyze hive.sales.orders"}, "switches": []}
+{"request": "trino select name from tpch.tiny.nation, output tsv", "command": "trino", "values": {"EXECUTE": "select name from tpch.tiny.nation", "OUTPUT_FORMAT": "TSV"}, "switches": []}
+{"request": "trino select * from tpch.sf1.customer where nationkey = 3 limit 20 aligned", "command": "trino", "values": {"EXECUTE": "select * from tpch.sf1.customer where nationkey = 3 limit 20", "OUTPUT_FORMAT": "ALIGNED"}, "switches": []}
+{"request": "trino select id from iceberg.lake.events where day = date '2024-05-01'", "command": "trino", "values": {"EXECUTE": "select id from iceberg.lake.events where day = date '2024-05-01'"}, "switches": []}
+{"request": "trino drop table hive.scratch.top", "command": "trino", "values": {"EXECUTE": "drop table hive.scratch.top"}, "switches": []}
+{"request": "trino delete from iceberg.lake.events where id = 9", "command": "trino", "values": {"EXECUTE": "delete from iceberg.lake.events where id = 9"}, "switches": []}
+{"request": "trino drop schema hive.scratch", "command": "trino", "values": {"EXECUTE": "drop schema hive.scratch"}, "switches": []}
+{"request": "trino run select current_user as root on coord:8443", "command": "trino", "values": {"EXECUTE": "select current_user", "SERVER": "coord:8443", "USER_VALUE": "root"}, "switches": []}
+{"request": "trino select state, count(*) from jobs group by state in postgresql.public, i.e. catalog postgresql schema public", "command": "trino", "values": {"CATALOG": "postgresql", "EXECUTE": "select state, count(*) from jobs group by state", "SCHEMA": "public"}, "switches": []}
+{"request": "trino select avg(latency) from pings with session query_max_run_time=10m, catalog hive schema ops", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "select avg(latency) from pings", "SCHEMA": "ops", "SESSION": "query_max_run_time=10m"}, "switches": []}
+{"request": "trino list the catalogs", "command": "trino", "values": {"EXECUTE": "show catalogs"}, "switches": []}
+{"request": "which catalogs does trino have on coord:8080", "command": "trino", "values": {"EXECUTE": "show catalogs", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino schemas in hive", "command": "trino", "values": {"EXECUTE": "show schemas from hive"}, "switches": []}
+{"request": "trino list schemas of the catalog iceberg", "command": "trino", "values": {"EXECUTE": "show schemas from iceberg"}, "switches": []}
+{"request": "trino list tables in hive.sales", "command": "trino", "values": {"EXECUTE": "show tables from hive.sales"}, "switches": []}
+{"request": "trino what tables are in iceberg.lake", "command": "trino", "values": {"EXECUTE": "show tables from iceberg.lake"}, "switches": []}
+{"request": "trino describe hive.sales.orders", "command": "trino", "values": {"EXECUTE": "describe hive.sales.orders"}, "switches": []}
+{"request": "trino columns of iceberg.lake.events", "command": "trino", "values": {"EXECUTE": "describe iceberg.lake.events"}, "switches": []}
+{"request": "trino first 10 rows of hive.sales.orders", "command": "trino", "values": {"EXECUTE": "select * from hive.sales.orders limit 10"}, "switches": []}
+{"request": "trino how many rows in hive.web.visits", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.web.visits"}, "switches": []}
+{"request": "trino count iceberg.lake.events please, server coord:8080", "command": "trino", "values": {"EXECUTE": "select count(*) from iceberg.lake.events", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino 5 rows of tpch.tiny.nation", "command": "trino", "values": {"EXECUTE": "select * from tpch.tiny.nation limit 5"}, "switches": []}
+{"request": "trino rows from hive.sales.orders where status is paid", "command": "trino", "values": {"EXECUTE": "select * from hive.sales.orders where status = 'paid'"}, "switches": []}
+{"request": "trino visits where country is Norway in hive.web.visits, 50 rows max", "command": "trino", "values": {"EXECUTE": "select * from hive.web.visits where country = 'Norway' limit 50"}, "switches": []}
+{"request": "trino distinct city in hive.crm.stores", "command": "trino", "values": {"EXECUTE": "select distinct city from hive.crm.stores"}, "switches": []}
+{"request": "trino sum of amount in mysql.billing.payments", "command": "trino", "values": {"EXECUTE": "select sum(amount) from mysql.billing.payments"}, "switches": []}
+{"request": "trino show tables, catalog hive and schema sales", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "show tables", "SCHEMA": "sales"}, "switches": []}
+{"request": "trino describe orders in catalog hive, schema sales", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "describe orders", "SCHEMA": "sales"}, "switches": []}
+{"request": "trino 20 rows of the table brave, catalog memory, schema default, as json", "command": "trino", "values": {"CATALOG": "memory", "EXECUTE": "select * from brave limit 20", "OUTPUT_FORMAT": "JSON", "SCHEMA": "default"}, "switches": []}
+{"request": "trino count per status in hive.ops.jobs", "command": "trino", "values": {"EXECUTE": "select status, count(*) from hive.ops.jobs group by status"}, "switches": []}
+{"request": "trino top 3 of hive.game.players by score", "command": "trino", "values": {"EXECUTE": "select * from hive.game.players order by score desc limit 3"}, "switches": []}
+{"request": "trino payments over 500 in amount from mysql.billing.payments", "command": "trino", "values": {"EXECUTE": "select * from mysql.billing.payments where amount > 500"}, "switches": []}
+{"request": "trino everything in memory.default.settings", "command": "trino", "values": {"EXECUTE": "select * from memory.default.settings"}, "switches": []}
+{"request": "trino scheams in mysql", "command": "trino", "values": {"EXECUTE": "show schemas from mysql"}, "switches": []}
+{"request": "trino list the tables of hive.sales in markdown", "command": "trino", "values": {"EXECUTE": "show tables from hive.sales", "OUTPUT_FORMAT": "MARKDOWN"}, "switches": []}
+{"request": "trino drop the table hive.scratch.tmp", "command": "trino", "values": {"EXECUTE": "drop table hive.scratch.tmp"}, "switches": []}
+{"request": "trino run a query on hive", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "trino which customers churned, catalog hive schema crm", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "<execute>", "SCHEMA": "crm"}, "switches": []}
+{"request": "trino", "command": "trino", "values": {}, "switches": []}
+{"request": "trino connect to trino.example.com:8080", "command": "trino", "values": {"SERVER": "trino.example.com:8080"}, "switches": []}
+{"request": "open trino on http://localhost:8081", "command": "trino", "values": {"SERVER": "http://localhost:8081"}, "switches": []}
+{"request": "trino shell with catalog hive", "command": "trino", "values": {"CATALOG": "hive"}, "switches": []}
+{"request": "trino open catalog iceberg schema lake", "command": "trino", "values": {"CATALOG": "iceberg", "SCHEMA": "lake"}, "switches": []}
+{"request": "trino connect to https://trino.example.com as anna and prompt for the password", "command": "trino", "values": {"SERVER": "https://trino.example.com", "USER_VALUE": "anna"}, "switches": ["password"]}
+{"request": "trino https://coord:8443 user etl, ask password", "command": "trino", "values": {"SERVER": "https://coord:8443", "USER_VALUE": "etl"}, "switches": ["password"]}
+{"request": "trino run report.sql", "command": "trino", "values": {"FILE": "report.sql"}, "switches": []}
+{"request": "trino run daily.sql on coord:8080, catalog hive, schema sales", "command": "trino", "values": {"CATALOG": "hive", "FILE": "daily.sql", "SCHEMA": "sales", "SERVER": "coord:8080"}, "switches": []}
+{"request": "execute sql/build.sql with trino in iceberg.mart, catalog iceberg schema mart", "command": "trino", "values": {"CATALOG": "iceberg", "FILE": "sql/build.sql", "SCHEMA": "mart"}, "switches": []}
+{"request": "trino run list.sql and give me json", "command": "trino", "values": {"FILE": "list.sql", "OUTPUT_FORMAT": "JSON"}, "switches": []}
+{"request": "trino run list.sql with output format csv_header", "command": "trino", "values": {"FILE": "list.sql", "OUTPUT_FORMAT": "CSV_HEADER"}, "switches": []}
+{"request": "trino list.sql unquoted, output format CSV_UNQUOTED", "command": "trino", "values": {"FILE": "list.sql", "OUTPUT_FORMAT": "CSV_UNQUOTED"}, "switches": []}
+{"request": "trino list.sql, vertical output", "command": "trino", "values": {"FILE": "list.sql", "OUTPUT_FORMAT": "VERTICAL"}, "switches": []}
+{"request": "trino run many.sql, keep going when a statement fails, ignore errors", "command": "trino", "values": {"FILE": "many.sql"}, "switches": ["ignore-errors"]}
+{"request": "trino run many.sql with progress", "command": "trino", "values": {"FILE": "many.sql"}, "switches": ["progress"]}
+{"request": "trino run many.sql without the progress display", "command": "trino", "values": {"FILE": "many.sql"}, "switches": ["no-progress"]}
+{"request": "trino version", "command": "trino", "values": {}, "switches": ["version"]}
+{"request": "what is the version of my trino cli", "command": "trino", "values": {}, "switches": ["version"]}
+{"request": "trino log in with external authentication at https://trino.example.com", "command": "trino", "values": {"SERVER": "https://trino.example.com"}, "switches": ["external-authentication"]}
+{"request": "trino connect to https://coord:8443 but skip the certificate check, insecure", "command": "trino", "values": {"SERVER": "https://coord:8443"}, "switches": ["insecure"]}
+{"request": "trino debug output, server coord:8080", "command": "trino", "values": {"SERVER": "coord:8080"}, "switches": ["debug"]}
+{"request": "trino open with timezone Europe/Oslo", "command": "trino", "values": {"TIMEZONE": "Europe/Oslo"}, "switches": []}
+{"request": "trino run etl.sql with session join_distribution_type=BROADCAST", "command": "trino", "values": {"FILE": "etl.sql", "SESSION": "join_distribution_type=BROADCAST"}, "switches": []}
+{"request": "trino run etl.sql, sessions query_max_memory=20GB and task_concurrency=8", "command": "trino", "values": {"FILE": "etl.sql", "SESSION": ["query_max_memory=20GB", "task_concurrency=8"]}, "switches": []}
+{"request": "trino run etl.sql as source nightly-etl", "command": "trino", "values": {"FILE": "etl.sql", "SOURCE": "nightly-etl"}, "switches": []}
+{"request": "trino run etl.sql with client tags etl,nightly", "command": "trino", "values": {"CLIENT_TAGS": "etl,nightly", "FILE": "etl.sql"}, "switches": []}
+{"request": "trino connect to coord:8080 and impersonate bob, session user bob", "command": "trino", "values": {"SERVER": "coord:8080", "SESSION_USER": "bob"}, "switches": []}
+{"request": "trino through the http proxy proxy.local:3128 to coord:8080", "command": "trino", "values": {"HTTP_PROXY": "proxy.local:3128", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino over socks proxy localhost:1080, server coord:8080", "command": "trino", "values": {"SERVER": "coord:8080", "SOCKS_PROXY": "localhost:1080"}, "switches": []}
+{"request": "trino client request timeout 5m on coord:8080", "command": "trino", "values": {"CLIENT_REQUEST_TIMEOUT": "5m", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino open with pager less", "command": "trino", "values": {"PAGER_VALUE": "less"}, "switches": []}
+{"request": "trino keep the history in trino_hist, history file", "command": "trino", "values": {"HISTORY_FILE": "trino_hist"}, "switches": []}
+{"request": "trino open with the vi editing mode", "command": "trino", "values": {"EDITING_MODE": "VI"}, "switches": []}
+{"request": "trino connect to coord:8080 with extra header X-Team=data", "command": "trino", "values": {"EXTRA_HEADER": "X-Team=data", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino extra credential dbuser=anna when connecting to coord:8080", "command": "trino", "values": {"EXTRA_CREDENTIAL": "dbuser=anna", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino without auto suggestions", "command": "trino", "values": {}, "switches": ["disable-auto-suggestion"]}
+{"request": "trino run a sql file", "command": "trino", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "trino connect to my server", "command": "trino", "values": {"SERVER": "<server>"}, "switches": []}
+{"request": "trino log in with an access token on https://trino.example.com", "command": "trino", "values": {"ACCESS_TOKEN": "<access-token>", "SERVER": "https://trino.example.com"}, "switches": []}
+{"request": "trino interactive output as markdown, output format interactive", "command": "trino", "values": {"OUTPUT_FORMAT_INTERACTIVE": "MARKDOWN"}, "switches": []}
+{"request": "trino look at 10 rows of hive.sales.old", "command": "trino", "values": {"EXECUTE": "select * from hive.sales.old limit 10"}, "switches": []}
+{"request": "trino drop table hive.sales.old", "command": "trino", "values": {"EXECUTE": "drop table hive.sales.old"}, "switches": []}
+{"request": "trino how many rows of hive.web.sessions have expired true", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.web.sessions where expired = true"}, "switches": []}
+{"request": "trino delete the rows of hive.web.sessions where expired is true", "command": "trino", "values": {"EXECUTE": "delete from hive.web.sessions where expired = true"}, "switches": []}
+{"request": "trino the plan of select * from hive.web.visits, explain only", "command": "trino", "values": {"EXECUTE": "explain select * from hive.web.visits"}, "switches": []}
+{"request": "trino run select * from hive.web.visits", "command": "trino", "values": {"EXECUTE": "select * from hive.web.visits"}, "switches": []}
+{"request": "trino show the schemas of the catalog light", "command": "trino", "values": {"EXECUTE": "show schemas from light"}, "switches": []}
+{"request": "trino open the shell in the catalog light", "command": "trino", "values": {"CATALOG": "light"}, "switches": []}
+{"request": "trino definition of hive.crm.stores, show create table", "command": "trino", "values": {"EXECUTE": "show create table hive.crm.stores"}, "switches": []}
+{"request": "trino rows of hive.crm.stores, 5 of them", "command": "trino", "values": {"EXECUTE": "select * from hive.crm.stores limit 5"}, "switches": []}
+{"request": "trino run stop.sql and stop at errors as usual", "command": "trino", "values": {"FILE": "stop.sql"}, "switches": []}
+{"request": "trino run stop.sql and ignore errors", "command": "trino", "values": {"FILE": "stop.sql"}, "switches": ["ignore-errors"]}
+{"request": "trino add a new worker node", "command": null, "values": {}, "switches": []}
+{"request": "trino run daily.sql every day at 7", "command": null, "values": {}, "switches": []}
+{"request": "trino restart the coordinator", "command": null, "values": {}, "switches": []}
+{"request": "trino save the result of report.sql as an excel file", "command": null, "values": {}, "switches": []}
+{"request": "trino run daily.sql on both coord1 and coord2", "command": null, "values": {}, "switches": []}
+{"request": "trino show the cluster nodes, select * from system.runtime.nodes on coord1", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.nodes", "SERVER": "coord1"}, "switches": []}
+{"request": "trino run excel.sql as csv", "command": "trino", "values": {"FILE": "excel.sql", "OUTPUT_FORMAT": "CSV"}, "switches": []}
+{"request": "trino do something with the sales", "command": null, "values": {}, "switches": []}
+{"request": "trino on coord:8080 can you count rows in hive.post.parcels", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.post.parcels", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino \"select url from hive.web.pages where hits > 1000 order by hits desc\" csv_header output", "command": "trino", "values": {"EXECUTE": "select url from hive.web.pages where hits > 1000 order by hits desc", "OUTPUT_FORMAT": "CSV_HEADER"}, "switches": []}
+{"request": "trino show catalogs like 'h%'", "command": "trino", "values": {"EXECUTE": "show catalogs like 'h%'"}, "switches": []}
+{"request": "trino show columns from iceberg.mart.wages", "command": "trino", "values": {"EXECUTE": "show columns from iceberg.mart.wages"}, "switches": []}
+{"request": "hey trino, which tables live in delta.silver", "command": "trino", "values": {"EXECUTE": "show tables from delta.silver"}, "switches": []}
+{"request": "trino alter table hive.scratch.top rename to hive.scratch.best", "command": "trino", "values": {"EXECUTE": "alter table hive.scratch.top rename to hive.scratch.best"}, "switches": []}
+{"request": "trino lowest pay in iceberg.mart.wages", "command": "trino", "values": {"EXECUTE": "select min(pay) from iceberg.mart.wages"}, "switches": []}
+{"request": "trino call system.runtime.kill_query('20240501_1')", "command": "trino", "values": {"EXECUTE": "call system.runtime.kill_query('20240501_1')"}, "switches": []}
+{"request": "trino run hourly.sql against https://trino.example.com, user etl with a password prompt", "command": "trino", "values": {"FILE": "hourly.sql", "SERVER": "https://trino.example.com", "USER_VALUE": "etl"}, "switches": ["password"]}
+{"request": "trino run wide.sql aligned", "command": "trino", "values": {"FILE": "wide.sql", "OUTPUT_FORMAT": "ALIGNED"}, "switches": []}
+{"request": "trino use the catalog calm and list its schemas", "command": "trino", "values": {"EXECUTE": "show schemas from calm"}, "switches": []}
+{"request": "trino show me 12 rows from delta.silver.clicks", "command": "trino", "values": {"EXECUTE": "select * from delta.silver.clicks limit 12"}, "switches": []}
+{"request": "trino run etl.sql with trace token abc123", "command": "trino", "values": {"FILE": "etl.sql", "TRACE_TOKEN": "abc123"}, "switches": []}
+{"request": "trino session properties, show session like 'query%'", "command": "trino", "values": {"EXECUTE": "show session like 'query%'"}, "switches": []}
+{"request": "trino run audit.sql in catalog system on coord:8080", "command": "trino", "values": {"CATALOG": "system", "FILE": "audit.sql", "SERVER": "coord:8080"}, "switches": []}
+{"request": "trino run audit.sql with resource estimate EXECUTION_TIME=1h", "command": "trino", "values": {"FILE": "audit.sql", "RESOURCE_ESTIMATE": "EXECUTION_TIME=1h"}, "switches": []}
+{"request": "which catalogs can i query on our trino?", "command": "trino", "values": {"EXECUTE": "show catalogs"}, "switches": []}
+{"request": "show me 10 rows of hive.sales.orders on trino", "command": "trino", "values": {"EXECUTE": "select * from hive.sales.orders limit 10"}, "switches": []}
+{"request": "how many rows does iceberg.web.visits have, asking trino", "command": "trino", "values": {"EXECUTE": "select count(*) from iceberg.web.visits"}, "switches": []}
+{"request": "What tables are in hive.crm? It's trino.", "command": "trino", "values": {"EXECUTE": "show tables from hive.crm"}, "switches": []}
+{"request": "what schemas does the hive catalog have in trino", "command": "trino", "values": {"EXECUTE": "show schemas from hive"}, "switches": []}
+{"request": "describe the columns of hive.hr.staff, trino", "command": "trino", "values": {"EXECUTE": "describe hive.hr.staff"}, "switches": []}
+{"request": "our trino at https://trino.lab:8443 has a self signed certificate, connect and don't complain about it", "command": "trino", "values": {"SERVER": "https://trino.lab:8443"}, "switches": ["insecure"]}
+{"request": "the certificate of https://coord1:8443 is expired but i trust it, run select 1 there with trino", "command": "trino", "values": {"EXECUTE": "select 1", "SERVER": "https://coord1:8443"}, "switches": ["insecure"]}
+{"request": "don't check the tls certificate, open trino on https://dev.trino.lan", "command": "trino", "values": {"SERVER": "https://dev.trino.lan"}, "switches": ["insecure"]}
+{"request": "run all.sql through trino and carry on when a statement fails", "command": "trino", "values": {"FILE": "all.sql"}, "switches": ["ignore-errors"]}
+{"request": "some statements in old.sql will break on trino, that's fine, do the rest", "command": "trino", "values": {"FILE": "old.sql"}, "switches": ["ignore-errors"]}
+{"request": "one bad query in batch.sql shouldn't stop the others, trino at coord:8080", "command": "trino", "values": {"FILE": "batch.sql", "SERVER": "coord:8080"}, "switches": ["ignore-errors"]}
+{"request": "log in to trino at https://trino.corp as anna, and let me type my secret when asked", "command": "trino", "values": {"SERVER": "https://trino.corp", "USER_VALUE": "anna"}, "switches": ["password"]}
+{"request": "I sign in to trino with my company login in the browser. The server is https://sso.trino.corp", "command": "trino", "values": {"SERVER": "https://sso.trino.corp"}, "switches": ["external-authentication"]}
+{"request": "we use single sign-on for trino, open https://trino.acme.io that way", "command": "trino", "values": {"SERVER": "https://trino.acme.io"}, "switches": ["external-authentication"]}
+{"request": "run report.sql on trino and let me see how far along it is", "command": "trino", "values": {"FILE": "report.sql"}, "switches": ["progress"]}
+{"request": "select count(*) from hive.web.hits on trino, it takes ages so show how it's advancing", "command": "trino", "values": {"EXECUTE": "select count(*) from hive.web.hits"}, "switches": ["progress"]}
+{"request": "no status bar please when you run nightly.sql on trino, it messes up the cron mail", "command": "trino", "values": {"FILE": "nightly.sql"}, "switches": ["no-progress"]}
+{"request": "trust the certificates that my operating system trusts, trino server https://trino.bank", "command": "trino", "values": {"SERVER": "https://trino.bank"}, "switches": ["use-system-truststore"]}
+{"request": "i'm admin but want to see what bob sees, run select * from hive.hr.pay on trino as if i were bob", "command": "trino", "values": {"EXECUTE": "select * from hive.hr.pay", "SESSION_USER": "bob"}, "switches": []}
+{"request": "results come over the lan, so don't squeeze them on the way, trino server coord:8080", "command": "trino", "values": {"SERVER": "coord:8080"}, "switches": ["disable-compression"]}
+{"request": "stop trino from proposing how my line ends while i type, server coord:8080", "command": "trino", "values": {"SERVER": "coord:8080"}, "switches": ["disable-auto-suggestion"]}
+{"request": "something is off with trino on coord2:8080, connect and give me all the details for troubleshooting", "command": "trino", "values": {"SERVER": "coord2:8080"}, "switches": ["debug"]}
+{"request": "hive.sales.stores from trino as csv", "command": "trino", "values": {"EXECUTE": "select * from hive.sales.stores", "OUTPUT_FORMAT": "CSV"}, "switches": []}
+{"request": "I want 5 rows of hive.ops.jobs from trino as json", "command": "trino", "values": {"EXECUTE": "select * from hive.ops.jobs limit 5", "OUTPUT_FORMAT": "JSON"}, "switches": []}
+{"request": "paste-ready markdown of hive.docs.pages, 3 rows, trino", "command": "trino", "values": {"EXECUTE": "select * from hive.docs.pages limit 3", "OUTPUT_FORMAT": "MARKDOWN"}, "switches": []}
+{"request": "hive.crm.leads from trino, csv with the header please (csv header)", "command": "trino", "values": {"EXECUTE": "select * from hive.crm.leads", "OUTPUT_FORMAT": "CSV_HEADER"}, "switches": []}
+{"request": "give trino at most 10 minutes to answer, server coord:8080", "command": "trino", "values": {"CLIENT_REQUEST_TIMEOUT": "10m", "SERVER": "coord:8080"}, "switches": []}
+{"request": "on trino use hive and web unless i say otherwise, then run select * from visits limit 5", "command": "trino", "values": {"CATALOG": "hive", "EXECUTE": "select * from visits limit 5", "SCHEMA": "web"}, "switches": []}
+{"request": "get me a trino prompt where i can leave out the hive.sales part, so hive catalog and sales schema", "command": "trino", "values": {"CATALOG": "hive", "SCHEMA": "sales"}, "switches": []}
+{"request": "connect to trino at coord:8080 as sam", "command": "trino", "values": {"SERVER": "coord:8080", "USER_VALUE": "sam"}, "switches": []}
+{"request": "use the time zone Europe/Paris when trino runs select now()", "command": "trino", "values": {"EXECUTE": "select now()", "TIMEZONE": "Europe/Paris"}, "switches": []}
+{"request": "which nodes does the trino cluster coord1 have? select * from system.runtime.nodes", "command": "trino", "values": {"EXECUTE": "select * from system.runtime.nodes", "SERVER": "coord1"}, "switches": []}
+{"request": "i have to go through the web proxy proxy1:3128 to reach trino at coord:8080", "command": "trino", "values": {"HTTP_PROXY": "proxy1:3128", "SERVER": "coord:8080"}, "switches": []}
+{"request": "run queries.sql on trino", "command": "trino", "values": {"FILE": "queries.sql"}, "switches": []}
+{"request": "which different values of brand are in hive.cars.models, trino", "command": "trino", "values": {"EXECUTE": "select distinct brand from hive.cars.models"}, "switches": []}
+{"request": "in trino, how was the view hive.bi.daily created? show create view", "command": "trino", "values": {"EXECUTE": "show create view hive.bi.daily"}, "switches": []}
+{"request": "orders above 100 in amount: hive.shop.orders on trino", "command": "trino", "values": {"EXECUTE": "select * from hive.shop.orders where amount > 100"}, "switches": []}
+{"request": "delete from iceberg.tmp.runs where day = 3, on trino", "command": "trino", "values": {"EXECUTE": "delete from iceberg.tmp.runs where day = 3"}, "switches": []}
+{"request": "for this trino query turn on the session setting join_distribution_type=BROADCAST: select 1", "command": "trino", "values": {"EXECUTE": "select 1", "SESSION": "join_distribution_type=BROADCAST"}, "switches": []}
+{"request": "label my trino queries with the tag etl, file load.sql", "command": "trino", "values": {"CLIENT_TAGS": "etl", "FILE": "load.sql"}, "switches": []}
+{"request": "the 8 latest rows of hive.log.events by ts, trino", "command": "trino", "values": {"EXECUTE": "select * from hive.log.events order by ts desc limit 8"}, "switches": []}
+{"request": "trino, run many.sql, a failing statement must not end it", "command": "trino", "values": {"FILE": "many.sql"}, "switches": ["ignore-errors"]}
+{"request": "trino on https://t1.lan, skip the certificate check", "command": "trino", "values": {"SERVER": "https://t1.lan"}, "switches": ["insecure"]}
+{"request": "trino export.sql on coord:8080, i'd like to watch how far it got", "command": "trino", "values": {"FILE": "export.sql", "SERVER": "coord:8080"}, "switches": ["progress"]}

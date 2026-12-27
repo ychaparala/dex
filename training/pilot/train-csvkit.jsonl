@@ -1,0 +1,405 @@
+{"request": "csvcut -n people.csv", "command": "csvcut", "values": {"FILE": "people.csv"}, "switches": ["names"]}
+{"request": "csvcut column names of sales.csv", "command": "csvcut", "values": {"FILE": "sales.csv"}, "switches": ["names"]}
+{"request": "what columns does orders.csv have, csvkit", "command": "csvcut", "values": {"FILE": "orders.csv"}, "switches": ["names"]}
+{"request": "csvcut the columns id and email from users.csv", "command": "csvcut", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "id,email"}, "switches": []}
+{"request": "csvcut columns 1 and 3 of data.csv", "command": "csvcut", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "1,3"}, "switches": []}
+{"request": "csvcut -c name,city contacts.csv", "command": "csvcut", "values": {"FILE": "contacts.csv", "COLUMNS_VALUE": "name,city"}, "switches": []}
+{"request": "csvkit keep only the column price from products.csv", "command": "csvcut", "values": {"FILE": "products.csv", "COLUMNS_VALUE": "price"}, "switches": []}
+{"request": "csvcut columns 2-5 of wide.csv", "command": "csvcut", "values": {"FILE": "wide.csv", "COLUMNS_VALUE": "2-5"}, "switches": []}
+{"request": "csvcut everything except the column notes in tickets.csv", "command": "csvcut", "values": {"FILE": "tickets.csv", "NOT_COLUMNS": "notes"}, "switches": []}
+{"request": "csvcut drop columns password and token from the output of accounts.csv", "command": "csvcut", "values": {"FILE": "accounts.csv", "NOT_COLUMNS": "password,token"}, "switches": []}
+{"request": "csvcut -C ssn staff.csv", "command": "csvcut", "values": {"FILE": "staff.csv", "NOT_COLUMNS": "ssn"}, "switches": []}
+{"request": "csvcut id from semi.csv, the delimiter is ;", "command": "csvcut", "values": {"FILE": "semi.csv", "DELIMITER": ";", "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "csvcut columns name and age from a tab separated file people.tsv, tabs", "command": "csvcut", "values": {"FILE": "people.tsv", "COLUMNS_VALUE": "name,age"}, "switches": ["tabs"]}
+{"request": "csvcut the first column of raw.csv that has no header row, column 1", "command": "csvcut", "values": {"FILE": "raw.csv", "COLUMNS_VALUE": "1"}, "switches": ["no-header-row"]}
+{"request": "csvcut id,total from orders.csv with line numbers, linenumbers", "command": "csvcut", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "id,total"}, "switches": ["linenumbers"]}
+{"request": "csvcut name from old.csv in latin1 encoding", "command": "csvcut", "values": {"FILE": "old.csv", "COLUMNS_VALUE": "name", "ENCODING": "latin1"}, "switches": []}
+{"request": "csvcut phone from contacts.csv and leave out rows that end up empty, delete-empty-rows", "command": "csvcut", "values": {"FILE": "contacts.csv", "COLUMNS_VALUE": "phone"}, "switches": ["delete-empty-rows"]}
+{"request": "csvcut columns 0 and 2 of data.csv counting from zero", "command": "csvcut", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "0,2"}, "switches": ["zero"]}
+{"request": "csvcut skip the first 3 lines of export.csv and take column amount", "command": "csvcut", "values": {"FILE": "export.csv", "SKIP_LINES": "3", "COLUMNS_VALUE": "amount"}, "switches": []}
+{"request": "csvcut some columns of data.csv", "command": "csvcut", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "<columns-value>"}, "switches": []}
+{"request": "csvcut show me the header names of night.csv", "command": "csvcut", "values": {"FILE": "night.csv"}, "switches": ["names"]}
+{"request": "list the columns of weather.csv with their numbers, csvcut", "command": "csvcut", "values": {"FILE": "weather.csv"}, "switches": ["names"]}
+{"request": "csvcut date,temp and rain out of weather.csv", "command": "csvcut", "values": {"FILE": "weather.csv", "COLUMNS_VALUE": "date,temp,rain"}, "switches": []}
+{"request": "csvcut version", "command": "csvcut", "values": {}, "switches": ["version"]}
+{"request": "csvlook people.csv", "command": "csvlook", "values": {"FILE": "people.csv"}, "switches": []}
+{"request": "csvkit show sales.csv as a nice table", "command": "csvlook", "values": {"FILE": "sales.csv"}, "switches": []}
+{"request": "pretty print orders.csv in the terminal with csvlook", "command": "csvlook", "values": {"FILE": "orders.csv"}, "switches": []}
+{"request": "csvlook the first 10 rows of orders.csv, max rows 10", "command": "csvlook", "values": {"FILE": "orders.csv", "MAX_ROWS": "10"}, "switches": []}
+{"request": "csvlook wide.csv, only 5 columns max", "command": "csvlook", "values": {"FILE": "wide.csv", "MAX_COLUMNS": "5"}, "switches": []}
+{"request": "csvlook notes.csv with max column width 30", "command": "csvlook", "values": {"FILE": "notes.csv", "MAX_COLUMN_WIDTH": "30"}, "switches": []}
+{"request": "csvlook prices.csv with 2 decimals at most, max precision 2", "command": "csvlook", "values": {"FILE": "prices.csv", "MAX_PRECISION": "2"}, "switches": []}
+{"request": "csvlook semi.csv delimiter ;", "command": "csvlook", "values": {"FILE": "semi.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "csvlook data.tsv, its tab separated", "command": "csvlook", "values": {"FILE": "data.tsv"}, "switches": ["tabs"]}
+{"request": "csvlook codes.csv without type inference", "command": "csvlook", "values": {"FILE": "codes.csv"}, "switches": ["no-inference"]}
+{"request": "csvlook raw.csv, no header row in it", "command": "csvlook", "values": {"FILE": "raw.csv"}, "switches": ["no-header-row"]}
+{"request": "csvlook orders.csv with line numbers", "command": "csvlook", "values": {"FILE": "orders.csv"}, "switches": ["linenumbers"]}
+{"request": "csvlook calm.csv 20 rows and 8 columns max", "command": "csvlook", "values": {"FILE": "calm.csv", "MAX_ROWS": "20", "MAX_COLUMNS": "8"}, "switches": []}
+{"request": "csvlook survey.csv but keep blanks as they are", "command": "csvlook", "values": {"FILE": "survey.csv"}, "switches": ["blanks"]}
+{"request": "csvlook de.csv with locale de_DE", "command": "csvlook", "values": {"FILE": "de.csv", "LOCALE": "de_DE"}, "switches": []}
+{"request": "csvlook zip.csv, dont strip leading zeroes", "command": "csvlook", "values": {"FILE": "zip.csv"}, "switches": ["no-leading-zeroes"]}
+{"request": "csvlook a csv file", "command": "csvlook", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "csvlook out/report.csv", "command": "csvlook", "values": {"FILE": "out/report.csv"}, "switches": []}
+{"request": "render happy.csv as a markdown table with csvlook", "command": "csvlook", "values": {"FILE": "happy.csv"}, "switches": []}
+{"request": "csvstat sales.csv", "command": "csvstat", "values": {"FILE": "sales.csv"}, "switches": []}
+{"request": "csvkit stats for the file orders.csv", "command": "csvstat", "values": {"FILE": "orders.csv"}, "switches": []}
+{"request": "summary statistics of every column in weather.csv, csvstat", "command": "csvstat", "values": {"FILE": "weather.csv"}, "switches": []}
+{"request": "csvstat only the column price in products.csv", "command": "csvstat", "values": {"FILE": "products.csv", "COLUMNS_VALUE": "price"}, "switches": []}
+{"request": "csvstat mean of amount in payments.csv", "command": "csvstat", "values": {"FILE": "payments.csv", "COLUMNS_VALUE": "amount"}, "switches": ["mean"]}
+{"request": "csvstat median of column age in people.csv", "command": "csvstat", "values": {"FILE": "people.csv", "COLUMNS_VALUE": "age"}, "switches": ["median"]}
+{"request": "csvstat max of temp in weather.csv", "command": "csvstat", "values": {"FILE": "weather.csv", "COLUMNS_VALUE": "temp"}, "switches": ["max"]}
+{"request": "csvstat min values of all columns in data.csv", "command": "csvstat", "values": {"FILE": "data.csv"}, "switches": ["min"]}
+{"request": "csvstat sum of total in orders.csv", "command": "csvstat", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "total"}, "switches": ["sum"]}
+{"request": "csvstat how many rows in events.csv, count", "command": "csvstat", "values": {"FILE": "events.csv"}, "switches": ["count"]}
+{"request": "row count of trips.csv with csvstat", "command": "csvstat", "values": {"FILE": "trips.csv"}, "switches": ["count"]}
+{"request": "csvstat unique values count per column in users.csv", "command": "csvstat", "values": {"FILE": "users.csv"}, "switches": ["unique"]}
+{"request": "csvstat which columns in survey.csv contain nulls", "command": "csvstat", "values": {"FILE": "survey.csv"}, "switches": ["nulls"]}
+{"request": "csvstat data types of export.csv, type", "command": "csvstat", "values": {"FILE": "export.csv"}, "switches": ["type"]}
+{"request": "csvstat standard deviation of score in runs.csv, stdev", "command": "csvstat", "values": {"FILE": "runs.csv", "COLUMNS_VALUE": "score"}, "switches": ["stdev"]}
+{"request": "csvstat most frequent values of city in stores.csv, freq", "command": "csvstat", "values": {"FILE": "stores.csv", "COLUMNS_VALUE": "city"}, "switches": ["freq"]}
+{"request": "csvstat top 10 frequent values for country in visits.csv, freq count 10", "command": "csvstat", "values": {"FILE": "visits.csv", "COLUMNS_VALUE": "country", "FREQ_COUNT": "10"}, "switches": ["freq"]}
+{"request": "csvstat of prices.csv as json", "command": "csvstat", "values": {"FILE": "prices.csv"}, "switches": ["json"]}
+{"request": "csvstat prices.csv, results as csv", "command": "csvstat", "values": {"FILE": "prices.csv"}, "switches": ["csv"]}
+{"request": "csvstat longest value lengths in names.csv, len", "command": "csvstat", "values": {"FILE": "names.csv"}, "switches": ["len"]}
+{"request": "csvstat non null counts for survey.csv, non-nulls", "command": "csvstat", "values": {"FILE": "survey.csv"}, "switches": ["non-nulls"]}
+{"request": "csvstat column names in sun.csv", "command": "csvstat", "values": {"FILE": "sun.csv"}, "switches": ["names"]}
+{"request": "csvstat numbers without the thousands grouping separator, sales.csv", "command": "csvstat", "values": {"FILE": "sales.csv"}, "switches": ["no-grouping-separator"]}
+{"request": "csvstat semi.csv with ; delimiter", "command": "csvstat", "values": {"FILE": "semi.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "csvstat as json indented by 2, sales.csv", "command": "csvstat", "values": {"FILE": "sales.csv", "INDENT": "2"}, "switches": ["json"]}
+{"request": "csvstat decimal format %.2f for sales.csv", "command": "csvstat", "values": {"FILE": "sales.csv", "DECIMAL_FORMAT": "%.2f"}, "switches": []}
+{"request": "csvstat columns 2 and 4 of data.csv", "command": "csvstat", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "2,4"}, "switches": []}
+{"request": "csvstat a file", "command": "csvstat", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "csvgrep rows of people.csv where city is Oslo", "command": "csvgrep", "values": {"FILE": "people.csv", "COLUMNS_VALUE": "city", "REGEX": "^Oslo$"}, "switches": []}
+{"request": "csvgrep -c status -m paid orders.csv", "command": "csvgrep", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "status", "MATCH": "paid"}, "switches": []}
+{"request": "csvkit filter users.csv to rows with country Norway", "command": "csvgrep", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "country", "REGEX": "^Norway$"}, "switches": []}
+{"request": "csvgrep email matching the regex @example\\.com$ in users.csv", "command": "csvgrep", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "email", "REGEX": "@example\\.com$"}, "switches": []}
+{"request": "csvgrep rows in log.csv whose level matches ^(ERROR|WARN)", "command": "csvgrep", "values": {"FILE": "log.csv", "COLUMNS_VALUE": "level", "REGEX": "^(ERROR|WARN)"}, "switches": []}
+{"request": "csvgrep orders.csv for status not equal cancelled, invert", "command": "csvgrep", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "status", "REGEX": "^cancelled$"}, "switches": ["invert-match"]}
+{"request": "csvgrep products.csv column sku against the lines in skus.txt", "command": "csvgrep", "values": {"FILE": "products.csv", "COLUMNS_VALUE": "sku", "FILE_VALUE": "skus.txt"}, "switches": []}
+{"request": "csvgrep any of the columns home and work contains 555 in phones.csv, any match", "command": "csvgrep", "values": {"FILE": "phones.csv", "COLUMNS_VALUE": "home,work", "MATCH": "555"}, "switches": ["any-match"]}
+{"request": "csvgrep column 3 of data.csv for foo", "command": "csvgrep", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "3", "MATCH": "foo"}, "switches": []}
+{"request": "csvgrep people.tsv tab separated, name Anna", "command": "csvgrep", "values": {"FILE": "people.tsv", "COLUMNS_VALUE": "name", "REGEX": "^Anna$"}, "switches": ["tabs"]}
+{"request": "csvgrep semi.csv with delimiter ; for id 77", "command": "csvgrep", "values": {"FILE": "semi.csv", "COLUMNS_VALUE": "id", "DELIMITER": ";", "REGEX": "^77$"}, "switches": []}
+{"request": "csvgrep names of the columns in log.csv", "command": "csvgrep", "values": {"FILE": "log.csv"}, "switches": ["names"]}
+{"request": "csvgrep rows of tickets.csv where owner is anna, line numbers too", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "owner", "REGEX": "^anna$"}, "switches": ["linenumbers"]}
+{"request": "csvgrep date starting with 2024-05 in events.csv, regex ^2024-05", "command": "csvgrep", "values": {"FILE": "events.csv", "COLUMNS_VALUE": "date", "REGEX": "^2024-05"}, "switches": []}
+{"request": "csvgrep leave out the users listed in banned.txt, column user, comments.csv, invert match", "command": "csvgrep", "values": {"FILE": "comments.csv", "COLUMNS_VALUE": "user", "FILE_VALUE": "banned.txt"}, "switches": ["invert-match"]}
+{"request": "csvgrep rows where kind is light, lamps.csv", "command": "csvgrep", "values": {"FILE": "lamps.csv", "COLUMNS_VALUE": "kind", "REGEX": "^light$"}, "switches": []}
+{"request": "csvgrep for spam in inbox.csv", "command": "csvgrep", "values": {"FILE": "inbox.csv", "COLUMNS_VALUE": "<columns-value>", "MATCH": "spam"}, "switches": []}
+{"request": "csvgrep column 1 of raw.csv, no header, value x9", "command": "csvgrep", "values": {"FILE": "raw.csv", "COLUMNS_VALUE": "1", "REGEX": "^x9$"}, "switches": ["no-header-row"]}
+{"request": "csvgrep rows with an empty phone, regex ^$, contacts.csv", "command": "csvgrep", "values": {"FILE": "contacts.csv", "COLUMNS_VALUE": "phone", "REGEX": "^$"}, "switches": []}
+{"request": "csvgrep serach title for \"le guin\" in books.csv", "command": "csvgrep", "values": {"FILE": "books.csv", "COLUMNS_VALUE": "title", "MATCH": "le guin"}, "switches": []}
+{"request": "csvsort people.csv by age", "command": "csvsort", "values": {"FILE": "people.csv", "COLUMNS_VALUE": "age"}, "switches": []}
+{"request": "csvsort -c total -r orders.csv", "command": "csvsort", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "total"}, "switches": ["reverse"]}
+{"request": "csvkit sort sales.csv by region and then month", "command": "csvsort", "values": {"FILE": "sales.csv", "COLUMNS_VALUE": "region,month"}, "switches": []}
+{"request": "csvsort scores.csv by points, highest first, reverse", "command": "csvsort", "values": {"FILE": "scores.csv", "COLUMNS_VALUE": "points"}, "switches": ["reverse"]}
+{"request": "csvsort names.csv by last ignoring case", "command": "csvsort", "values": {"FILE": "names.csv", "COLUMNS_VALUE": "last"}, "switches": ["ignore-case"]}
+{"request": "csvsort data.csv on column 2", "command": "csvsort", "values": {"FILE": "data.csv", "COLUMNS_VALUE": "2"}, "switches": []}
+{"request": "csvsort semi.csv by id with ; as delimiter", "command": "csvsort", "values": {"FILE": "semi.csv", "DELIMITER": ";", "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "csvsort log.tsv by time, tabs", "command": "csvsort", "values": {"FILE": "log.tsv", "COLUMNS_VALUE": "time"}, "switches": ["tabs"]}
+{"request": "csvsort codes.csv by code as text, no inference", "command": "csvsort", "values": {"FILE": "codes.csv", "COLUMNS_VALUE": "code"}, "switches": ["no-inference"]}
+{"request": "csvsort column names of sales.csv", "command": "csvsort", "values": {"FILE": "sales.csv"}, "switches": ["names"]}
+{"request": "csvsort events.csv by date descending", "command": "csvsort", "values": {"FILE": "events.csv", "COLUMNS_VALUE": "date"}, "switches": ["reverse"]}
+{"request": "csvsort events.csv by day where dates look like %d.%m.%Y", "command": "csvsort", "values": {"FILE": "events.csv", "DATE_FORMAT": "%d.%m.%Y", "COLUMNS_VALUE": "day"}, "switches": []}
+{"request": "csvsort raw.csv by column 1, it has no header row", "command": "csvsort", "values": {"FILE": "raw.csv", "COLUMNS_VALUE": "1"}, "switches": ["no-header-row"]}
+{"request": "sort brave.csv by the column rank using csvsort", "command": "csvsort", "values": {"FILE": "brave.csv", "COLUMNS_VALUE": "rank"}, "switches": []}
+{"request": "csvsort wages.csv by pay, line numbers", "command": "csvsort", "values": {"FILE": "wages.csv", "COLUMNS_VALUE": "pay"}, "switches": ["linenumbers"]}
+{"request": "csvsort all of films.csv", "command": "csvsort", "values": {"FILE": "films.csv"}, "switches": []}
+{"request": "csvjoin users.csv and orders.csv on user_id", "command": "csvjoin", "values": {"FILE": ["users.csv", "orders.csv"], "COLUMNS_VALUE": "user_id"}, "switches": []}
+{"request": "csvjoin -c id a.csv b.csv", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "csvkit left join customers.csv with payments.csv on customer", "command": "csvjoin", "values": {"FILE": ["customers.csv", "payments.csv"], "COLUMNS_VALUE": "customer"}, "switches": ["left"]}
+{"request": "csvjoin full outer join of jan.csv and feb.csv on sku", "command": "csvjoin", "values": {"FILE": ["jan.csv", "feb.csv"], "COLUMNS_VALUE": "sku"}, "switches": ["outer"]}
+{"request": "csvjoin right join staff.csv teams.csv by team", "command": "csvjoin", "values": {"FILE": ["staff.csv", "teams.csv"], "COLUMNS_VALUE": "team"}, "switches": ["right"]}
+{"request": "csvjoin orders.csv column cust_id with customers.csv column id, cust_id,id", "command": "csvjoin", "values": {"FILE": ["orders.csv", "customers.csv"], "COLUMNS_VALUE": "cust_id,id"}, "switches": []}
+{"request": "csvjoin a.csv b.csv c.csv on key", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv", "c.csv"], "COLUMNS_VALUE": "key"}, "switches": []}
+{"request": "csvjoin left.csv and right.csv side by side, row by row without a column", "command": "csvjoin", "values": {"FILE": ["left.csv", "right.csv"]}, "switches": []}
+{"request": "csvjoin zips.csv and cities.csv on zip, no type inference", "command": "csvjoin", "values": {"FILE": ["zips.csv", "cities.csv"], "COLUMNS_VALUE": "zip"}, "switches": ["no-inference"]}
+{"request": "csvjoin two files on id", "command": "csvjoin", "values": {"FILE": ["<file-1>", "<file-2>"], "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "csvjoin parcels.csv with routes.csv on route, left", "command": "csvjoin", "values": {"FILE": ["parcels.csv", "routes.csv"], "COLUMNS_VALUE": "route"}, "switches": ["left"]}
+{"request": "csvjoin x.tsv and y.tsv on name, tab delimited, tabs", "command": "csvjoin", "values": {"FILE": ["x.tsv", "y.tsv"], "COLUMNS_VALUE": "name"}, "switches": ["tabs"]}
+{"request": "csvjoin sun.csv moon.csv on day outer", "command": "csvjoin", "values": {"FILE": ["sun.csv", "moon.csv"], "COLUMNS_VALUE": "day"}, "switches": ["outer"]}
+{"request": "csvstack jan.csv feb.csv mar.csv", "command": "csvstack", "values": {"FILE": ["jan.csv", "feb.csv", "mar.csv"]}, "switches": []}
+{"request": "csvkit put a.csv and b.csv under each other", "command": "csvstack", "values": {"FILE": ["a.csv", "b.csv"]}, "switches": []}
+{"request": "csvstack 2023.csv and 2024.csv and add a year column with groups 2023,2024, group name year", "command": "csvstack", "values": {"FILE": ["2023.csv", "2024.csv"], "GROUPS_VALUE": "2023,2024", "GROUP_NAME": "year"}, "switches": []}
+{"request": "csvstack north.csv south.csv, use the filenames as the group", "command": "csvstack", "values": {"FILE": ["north.csv", "south.csv"]}, "switches": ["filenames"]}
+{"request": "csvstack x.csv y.csv with groups x,y", "command": "csvstack", "values": {"FILE": ["x.csv", "y.csv"], "GROUPS_VALUE": "x,y"}, "switches": []}
+{"request": "csvstack logs/a.csv logs/b.csv without headers, no header row", "command": "csvstack", "values": {"FILE": ["logs/a.csv", "logs/b.csv"]}, "switches": ["no-header-row"]}
+{"request": "csvstack p1.tsv p2.tsv tabs", "command": "csvstack", "values": {"FILE": ["p1.tsv", "p2.tsv"]}, "switches": ["tabs"]}
+{"request": "csvstack red.csv and blue.csv with filenames in a column named color, group name color", "command": "csvstack", "values": {"FILE": ["red.csv", "blue.csv"], "GROUP_NAME": "color"}, "switches": ["filenames"]}
+{"request": "combine the rows of store1.csv, store2.csv and store3.csv, csvstack", "command": "csvstack", "values": {"FILE": ["store1.csv", "store2.csv", "store3.csv"]}, "switches": []}
+{"request": "csvstack semi1.csv semi2.csv, delimiter ;", "command": "csvstack", "values": {"FILE": ["semi1.csv", "semi2.csv"], "DELIMITER": ";"}, "switches": []}
+{"request": "csvstack a couple of files", "command": "csvstack", "values": {"FILE": ["<file-1>", "<file-2>"]}, "switches": []}
+{"request": "csvjson people.csv", "command": "csvjson", "values": {"FILE": "people.csv"}, "switches": []}
+{"request": "convert orders.csv to json with csvkit", "command": "csvjson", "values": {"FILE": "orders.csv"}, "switches": []}
+{"request": "csvjson users.csv indented by 4", "command": "csvjson", "values": {"FILE": "users.csv", "INDENT": "4"}, "switches": []}
+{"request": "csvjson users.csv keyed by id", "command": "csvjson", "values": {"FILE": "users.csv", "KEY": "id"}, "switches": []}
+{"request": "csvjson events.csv as newline separated objects, stream", "command": "csvjson", "values": {"FILE": "events.csv"}, "switches": ["stream"]}
+{"request": "csvjson stores.csv to geojson, lat latitude and lon longitude", "command": "csvjson", "values": {"FILE": "stores.csv", "LAT": "latitude", "LON": "longitude"}, "switches": []}
+{"request": "csvjson places.csv geojson with columns lat and lng, key name", "command": "csvjson", "values": {"FILE": "places.csv", "KEY": "name", "LAT": "lat", "LON": "lng"}, "switches": []}
+{"request": "csvjson stops.csv with lat y lon x and crs EPSG:4326", "command": "csvjson", "values": {"FILE": "stops.csv", "LAT": "y", "LON": "x", "CRS": "EPSG:4326"}, "switches": []}
+{"request": "csvjson codes.csv keep everything as text, no inference", "command": "csvjson", "values": {"FILE": "codes.csv"}, "switches": ["no-inference"]}
+{"request": "csvjson semi.csv, ; delimited", "command": "csvjson", "values": {"FILE": "semi.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "csvjson data.tsv tabs", "command": "csvjson", "values": {"FILE": "data.tsv"}, "switches": ["tabs"]}
+{"request": "csvjson survey.csv, treat n/a as is, blanks", "command": "csvjson", "values": {"FILE": "survey.csv"}, "switches": ["blanks"]}
+{"request": "csvjson light.csv with 2 spaces indentation", "command": "csvjson", "values": {"FILE": "light.csv", "INDENT": "2"}, "switches": []}
+{"request": "csvjson stores.csv lat latitude lon longitude without the bounding box", "command": "csvjson", "values": {"FILE": "stores.csv", "LAT": "latitude", "LON": "longitude"}, "switches": ["no-bbox"]}
+{"request": "csvjson null value - in readings.csv", "command": "csvjson", "values": {"FILE": "readings.csv", "NULL_VALUE": "-"}, "switches": []}
+{"request": "turn books.csv into json lines, csvjson stream", "command": "csvjson", "values": {"FILE": "books.csv"}, "switches": ["stream"]}
+{"request": "in2csv report.xlsx", "command": "in2csv", "values": {"FILE": "report.xlsx"}, "switches": []}
+{"request": "convert budget.xlsx to csv with csvkit", "command": "in2csv", "values": {"FILE": "budget.xlsx"}, "switches": []}
+{"request": "in2csv sheet Q2 of budget.xlsx", "command": "in2csv", "values": {"FILE": "budget.xlsx", "SHEET": "Q2"}, "switches": []}
+{"request": "in2csv sheet names in budget.xlsx", "command": "in2csv", "values": {"FILE": "budget.xlsx"}, "switches": ["names"]}
+{"request": "which sheets are in old.xls, in2csv", "command": "in2csv", "values": {"FILE": "old.xls"}, "switches": ["names"]}
+{"request": "in2csv users.json", "command": "in2csv", "values": {"FILE": "users.json"}, "switches": []}
+{"request": "in2csv log.ndjson", "command": "in2csv", "values": {"FILE": "log.ndjson"}, "switches": []}
+{"request": "in2csv api.json, the list is under the key results", "command": "in2csv", "values": {"FILE": "api.json", "KEY": "results"}, "switches": []}
+{"request": "in2csv export.txt which is ndjson, format ndjson", "command": "in2csv", "values": {"FILE": "export.txt", "FORMAT": "ndjson"}, "switches": []}
+{"request": "in2csv fixed width file people.txt with schema schema.csv, format fixed", "command": "in2csv", "values": {"FILE": "people.txt", "FORMAT": "fixed", "SCHEMA": "schema.csv"}, "switches": []}
+{"request": "in2csv parcels.dbf", "command": "in2csv", "values": {"FILE": "parcels.dbf"}, "switches": []}
+{"request": "in2csv map.geojson", "command": "in2csv", "values": {"FILE": "map.geojson"}, "switches": []}
+{"request": "in2csv write every sheet of budget.xlsx to files, write sheets -", "command": "in2csv", "values": {"FILE": "budget.xlsx", "WRITE_SHEETS": "-"}, "switches": []}
+{"request": "in2csv write the sheets Jan,Feb of budget.xlsx to files named after the sheets", "command": "in2csv", "values": {"FILE": "budget.xlsx", "WRITE_SHEETS": "Jan,Feb"}, "switches": ["use-sheet-names"]}
+{"request": "in2csv old.xls with xls encoding cp1252", "command": "in2csv", "values": {"FILE": "old.xls", "ENCODING_XLS": "cp1252"}, "switches": []}
+{"request": "in2csv broken.xlsx ignoring its sheet dimensions, reset dimensions", "command": "in2csv", "values": {"FILE": "broken.xlsx"}, "switches": ["reset-dimensions"]}
+{"request": "in2csv codes.xlsx, no type inference", "command": "in2csv", "values": {"FILE": "codes.xlsx"}, "switches": ["no-inference"]}
+{"request": "in2csv report.xlsx and skip the first 4 lines", "command": "in2csv", "values": {"FILE": "report.xlsx", "SKIP_LINES": "4"}, "switches": []}
+{"request": "in2csv an excel file", "command": "in2csv", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "excel file water.xlsx to csv, sheet Rain, csvkit", "command": "in2csv", "values": {"FILE": "water.xlsx", "SHEET": "Rain"}, "switches": []}
+{"request": "in2csv raw.xlsx without a header row", "command": "in2csv", "values": {"FILE": "raw.xlsx"}, "switches": ["no-header-row"]}
+{"request": "csvformat data.csv with ; as the output delimiter", "command": "csvformat", "values": {"FILE": "data.csv", "OUT_DELIMITER": ";"}, "switches": []}
+{"request": "csvformat data.csv to tabs", "command": "csvformat", "values": {"FILE": "data.csv"}, "switches": ["out-tabs"]}
+{"request": "csvkit convert users.csv to tsv", "command": "csvformat", "values": {"FILE": "users.csv"}, "switches": ["out-tabs"]}
+{"request": "csvformat -D : list.csv", "command": "csvformat", "values": {"FILE": "list.csv", "OUT_DELIMITER": ":"}, "switches": []}
+{"request": "csvformat semi.csv from ; to ,", "command": "csvformat", "values": {"FILE": "semi.csv", "DELIMITER": ";", "OUT_DELIMITER": ","}, "switches": []}
+{"request": "csvformat names.csv, quote everything, out quoting 1", "command": "csvformat", "values": {"FILE": "names.csv", "OUT_QUOTING": "1"}, "switches": []}
+{"request": "csvformat names.csv without a header, skip header", "command": "csvformat", "values": {"FILE": "names.csv"}, "switches": ["skip-header"]}
+{"request": "csvformat data.csv with ' as the output quote character", "command": "csvformat", "values": {"FILE": "data.csv", "OUT_QUOTECHAR": "'"}, "switches": []}
+{"request": "csvformat data.tsv from tabs to commas, tabs in", "command": "csvformat", "values": {"FILE": "data.tsv"}, "switches": ["tabs"]}
+{"request": "csvformat data.csv with ascii delimited output, out-asv", "command": "csvformat", "values": {"FILE": "data.csv"}, "switches": ["out-asv"]}
+{"request": "csvformat rise.csv and add a bom", "command": "csvformat", "values": {"FILE": "rise.csv"}, "switches": ["add-bom"]}
+{"request": "csvformat old.csv from latin1", "command": "csvformat", "values": {"FILE": "old.csv", "ENCODING": "latin1"}, "switches": []}
+{"request": "csvclean data.csv, enable all checks", "command": "csvclean", "values": {"FILE": "data.csv"}, "switches": ["enable-all-checks"]}
+{"request": "csvkit check export.csv for every kind of error", "command": "csvclean", "values": {"FILE": "export.csv"}, "switches": ["enable-all-checks"]}
+{"request": "csvclean report rows with the wrong length in orders.csv", "command": "csvclean", "values": {"FILE": "orders.csv"}, "switches": ["length-mismatch"]}
+{"request": "csvclean find empty columns in survey.csv", "command": "csvclean", "values": {"FILE": "survey.csv"}, "switches": ["empty-columns"]}
+{"request": "csvclean fill the short rows of ragged.csv", "command": "csvclean", "values": {"FILE": "ragged.csv"}, "switches": ["fill-short-rows"]}
+{"request": "csvclean fill short rows in ragged.csv with NA", "command": "csvclean", "values": {"FILE": "ragged.csv", "FILLVALUE": "NA"}, "switches": ["fill-short-rows"]}
+{"request": "csvclean join short rows in notes.csv", "command": "csvclean", "values": {"FILE": "notes.csv"}, "switches": ["join-short-rows"]}
+{"request": "csvclean join the short rows in notes.csv, separator /", "command": "csvclean", "values": {"FILE": "notes.csv", "SEPARATOR": "/"}, "switches": ["join-short-rows"]}
+{"request": "csvclean normalize the spaces in the header of messy.csv", "command": "csvclean", "values": {"FILE": "messy.csv"}, "switches": ["header-normalize-space"]}
+{"request": "csvclean all checks on bad.csv and omit the error rows", "command": "csvclean", "values": {"FILE": "bad.csv"}, "switches": ["enable-all-checks", "omit-error-rows"]}
+{"request": "csvclean all checks for semi.csv with ; delimiter", "command": "csvclean", "values": {"FILE": "semi.csv", "DELIMITER": ";"}, "switches": ["enable-all-checks"]}
+{"request": "csvclean length mismatch for x.csv with the label batch7", "command": "csvclean", "values": {"FILE": "x.csv", "LABEL": "batch7"}, "switches": ["length-mismatch"]}
+{"request": "csvsql generate the create table for users.csv", "command": "csvsql", "values": {"FILE": "users.csv"}, "switches": []}
+{"request": "csvsql create table statement for orders.csv in postgresql", "command": "csvsql", "values": {"FILE": "orders.csv", "DIALECT": "postgresql"}, "switches": []}
+{"request": "csvsql mysql schema for products.csv", "command": "csvsql", "values": {"FILE": "products.csv", "DIALECT": "mysql"}, "switches": []}
+{"request": "csvkit sqlite create statement for wages.csv, table name pay", "command": "csvsql", "values": {"FILE": "wages.csv", "DIALECT": "sqlite", "TABLES": "pay"}, "switches": []}
+{"request": "csvsql --query \"select * from sales where amount > 100\" sales.csv", "command": "csvsql", "values": {"FILE": "sales.csv", "QUERY": "select * from sales where amount > 100"}, "switches": []}
+{"request": "csvsql run select city, count(*) from users group by city on users.csv", "command": "csvsql", "values": {"FILE": "users.csv", "QUERY": "select city, count(*) from users group by city"}, "switches": []}
+{"request": "csvsql query select u.name, o.total from users u join orders o on u.id = o.user_id with users.csv and orders.csv", "command": "csvsql", "values": {"FILE": ["users.csv", "orders.csv"], "QUERY": "select u.name, o.total from users u join orders o on u.id = o.user_id"}, "switches": []}
+{"request": "csvsql count the rows of trips.csv, table trips", "command": "csvsql", "values": {"FILE": "trips.csv", "QUERY": "select count(*) from trips"}, "switches": []}
+{"request": "csvsql insert users.csv into sqlite:///app.db", "command": "csvsql", "values": {"FILE": "users.csv", "DB": "sqlite:///app.db"}, "switches": ["insert"]}
+{"request": "csvkit load prices.csv into the db sqlite:///shop.db as table prices", "command": "csvsql", "values": {"FILE": "prices.csv", "DB": "sqlite:///shop.db", "TABLES": "prices"}, "switches": ["insert"]}
+{"request": "csvsql insert orders.csv into postgresql:///shop", "command": "csvsql", "values": {"FILE": "orders.csv", "DB": "postgresql:///shop"}, "switches": ["insert"]}
+{"request": "csvsql insert more.csv into the existing table orders of sqlite:///shop.db, dont create it", "command": "csvsql", "values": {"FILE": "more.csv", "DB": "sqlite:///shop.db", "TABLES": "orders"}, "switches": ["insert", "no-create"]}
+{"request": "csvsql insert tags.csv into sqlite:///blog.db, create if not exists", "command": "csvsql", "values": {"FILE": "tags.csv", "DB": "sqlite:///blog.db"}, "switches": ["insert", "create-if-not-exists"]}
+{"request": "csvsql insert daily.csv into sqlite:///ops.db and overwrite the table", "command": "csvsql", "values": {"FILE": "daily.csv", "DB": "sqlite:///ops.db"}, "switches": ["insert", "overwrite"]}
+{"request": "csvsql insert big.csv into postgresql:///lake in chunks of 1000", "command": "csvsql", "values": {"FILE": "big.csv", "DB": "postgresql:///lake", "CHUNK_SIZE": "1000"}, "switches": ["insert"]}
+{"request": "csvsql insert geo.csv into postgresql:///maps, schema raw", "command": "csvsql", "values": {"FILE": "geo.csv", "DB": "postgresql:///maps", "DB_SCHEMA": "raw"}, "switches": ["insert"]}
+{"request": "csvsql schema for loose.csv without constraints", "command": "csvsql", "values": {"FILE": "loose.csv"}, "switches": ["no-constraints"]}
+{"request": "csvsql create table for users.csv with a unique constraint on email", "command": "csvsql", "values": {"FILE": "users.csv", "UNIQUE_CONSTRAINT": "email"}, "switches": []}
+{"request": "csvsql insert users.csv into my database", "command": "csvsql", "values": {"FILE": "users.csv", "DB": "<db>"}, "switches": ["insert"]}
+{"request": "csvsql oracle ddl for staff.csv", "command": "csvsql", "values": {"FILE": "staff.csv", "DIALECT": "oracle"}, "switches": []}
+{"request": "csvsql all text columns for codes.csv, no inference", "command": "csvsql", "values": {"FILE": "codes.csv"}, "switches": ["no-inference"]}
+{"request": "csvsql run a query on sales.csv", "command": "csvsql", "values": {"FILE": "sales.csv", "QUERY": "<query>"}, "switches": []}
+{"request": "csvsql 5 rows of table brave from brave.csv", "command": "csvsql", "values": {"FILE": "brave.csv", "QUERY": "select * from brave limit 5"}, "switches": []}
+{"request": "csvsql insert logs.csv in sqlite:///ops.db and after the insert run \"analyze\"", "command": "csvsql", "values": {"FILE": "logs.csv", "DB": "sqlite:///ops.db", "AFTER_INSERT": "analyze"}, "switches": ["insert"]}
+{"request": "sql2csv --db sqlite:///app.db --query \"select * from users\"", "command": "sql2csv", "values": {"DB": "sqlite:///app.db", "QUERY": "select * from users"}, "switches": []}
+{"request": "sql2csv select id, total from orders on postgresql:///shop", "command": "sql2csv", "values": {"DB": "postgresql:///shop", "QUERY": "select id, total from orders"}, "switches": []}
+{"request": "sql2csv run report.sql against sqlite:///sales.db", "command": "sql2csv", "values": {"FILE": "report.sql", "DB": "sqlite:///sales.db"}, "switches": []}
+{"request": "csvkit export the table wages from sqlite:///hr.db as csv", "command": "sql2csv", "values": {"DB": "sqlite:///hr.db", "QUERY": "select * from wages"}, "switches": []}
+{"request": "sql2csv first 50 rows of events from sqlite:///ops.db", "command": "sql2csv", "values": {"DB": "sqlite:///ops.db", "QUERY": "select * from events limit 50"}, "switches": []}
+{"request": "sql2csv users where city is Oslo, sqlite:///app.db", "command": "sql2csv", "values": {"DB": "sqlite:///app.db", "QUERY": "select * from users where city = 'Oslo'"}, "switches": []}
+{"request": "sql2csv select name from pets on sqlite:///vet.db without the header row", "command": "sql2csv", "values": {"DB": "sqlite:///vet.db", "QUERY": "select name from pets"}, "switches": ["no-header-row"]}
+{"request": "sql2csv query my db", "command": "sql2csv", "values": {"DB": "<db>", "QUERY": "<query>"}, "switches": []}
+{"request": "sql2csv run daily.sql on postgresql://anna@db.example.com/sales", "command": "sql2csv", "values": {"FILE": "daily.sql", "DB": "postgresql://anna@db.example.com/sales"}, "switches": []}
+{"request": "sql2csv select * from jobs from mysql://localhost/queue, line numbers", "command": "sql2csv", "values": {"DB": "mysql://localhost/queue", "QUERY": "select * from jobs"}, "switches": ["linenumbers"]}
+{"request": "sql2csv count of rows in visits, sqlite:///web.db", "command": "sql2csv", "values": {"DB": "sqlite:///web.db", "QUERY": "select count(*) from visits"}, "switches": []}
+{"request": "sql2csv run latin.sql in latin1 encoding on sqlite:///app.db", "command": "sql2csv", "values": {"FILE": "latin.sql", "DB": "sqlite:///app.db", "ENCODING": "latin1"}, "switches": []}
+{"request": "csvcut only the column token of keys.csv", "command": "csvcut", "values": {"FILE": "keys.csv", "COLUMNS_VALUE": "token"}, "switches": []}
+{"request": "csvcut all columns but token of keys.csv", "command": "csvcut", "values": {"FILE": "keys.csv", "NOT_COLUMNS": "token"}, "switches": []}
+{"request": "csvgrep rows of parts.csv with state broken", "command": "csvgrep", "values": {"FILE": "parts.csv", "COLUMNS_VALUE": "state", "REGEX": "^broken$"}, "switches": []}
+{"request": "csvgrep rows of parts.csv where state isnt broken, invert match", "command": "csvgrep", "values": {"FILE": "parts.csv", "COLUMNS_VALUE": "state", "REGEX": "^broken$"}, "switches": ["invert-match"]}
+{"request": "csvjoin old.csv new.csv next to each other on id", "command": "csvjoin", "values": {"FILE": ["old.csv", "new.csv"], "COLUMNS_VALUE": "id"}, "switches": []}
+{"request": "csvstack old.csv new.csv below each other", "command": "csvstack", "values": {"FILE": ["old.csv", "new.csv"]}, "switches": []}
+{"request": "csvsql show the create table for load.csv, dont insert anything", "command": "csvsql", "values": {"FILE": "load.csv"}, "switches": []}
+{"request": "csvsql insert load.csv into sqlite:///x.db", "command": "csvsql", "values": {"FILE": "load.csv", "DB": "sqlite:///x.db"}, "switches": ["insert"]}
+{"request": "csvsort list.csv by rank from low to high", "command": "csvsort", "values": {"FILE": "list.csv", "COLUMNS_VALUE": "rank"}, "switches": []}
+{"request": "csvsort list.csv by rank from high to low, reverse", "command": "csvsort", "values": {"FILE": "list.csv", "COLUMNS_VALUE": "rank"}, "switches": ["reverse"]}
+{"request": "csvkit tab separated input tab.tsv as a table, csvlook", "command": "csvlook", "values": {"FILE": "tab.tsv"}, "switches": ["tabs"]}
+{"request": "csvformat tab.csv into tab separated output", "command": "csvformat", "values": {"FILE": "tab.csv"}, "switches": ["out-tabs"]}
+{"request": "csvstat row count of lots.csv", "command": "csvstat", "values": {"FILE": "lots.csv"}, "switches": ["count"]}
+{"request": "csvstat unique counts of lots.csv", "command": "csvstat", "values": {"FILE": "lots.csv"}, "switches": ["unique"]}
+{"request": "csvsql insert a.csv into sqlite:///keep.db but keep the table if it exists, create if not exists", "command": "csvsql", "values": {"FILE": "a.csv", "DB": "sqlite:///keep.db"}, "switches": ["insert", "create-if-not-exists"]}
+{"request": "csvsql insert a.csv into sqlite:///keep.db, replace the old table, overwrite", "command": "csvsql", "values": {"FILE": "a.csv", "DB": "sqlite:///keep.db"}, "switches": ["insert", "overwrite"]}
+{"request": "in2csv list the sheets of plan.xlsx", "command": "in2csv", "values": {"FILE": "plan.xlsx"}, "switches": ["names"]}
+{"request": "in2csv the sheet called list from plan.xlsx", "command": "in2csv", "values": {"FILE": "plan.xlsx", "SHEET": "list"}, "switches": []}
+{"request": "csvkit make a bar chart of sales.csv", "command": null, "values": {}, "switches": []}
+{"request": "csvkit email report.csv to anna@example.com", "command": null, "values": {}, "switches": []}
+{"request": "csvkit turn data.csv into an excel file", "command": null, "values": {}, "switches": []}
+{"request": "csvsort big.csv in place and delete the original", "command": null, "values": {}, "switches": []}
+{"request": "csvkit translate the column names of data.csv to french", "command": null, "values": {}, "switches": []}
+{"request": "csvkit guess the missing ages in people.csv", "command": null, "values": {}, "switches": []}
+{"request": "csvkit upload users.csv to s3", "command": null, "values": {}, "switches": []}
+{"request": "csvsql distinct rows of users.csv with select distinct * from users", "command": "csvsql", "values": {"FILE": "users.csv", "QUERY": "select distinct * from users"}, "switches": []}
+{"request": "csvkit turn chart.xlsx into csv", "command": "in2csv", "values": {"FILE": "chart.xlsx"}, "switches": []}
+{"request": "csvstat how many different values in the column email of mail.csv, unique", "command": "csvstat", "values": {"FILE": "mail.csv", "COLUMNS_VALUE": "email"}, "switches": ["unique"]}
+{"request": "csvkit fix it", "command": null, "values": {}, "switches": []}
+{"request": "csvkit data.csv", "command": null, "values": {}, "switches": []}
+{"request": "csv", "command": null, "values": {}, "switches": []}
+{"request": "do the csv thing again", "command": null, "values": {}, "switches": []}
+{"request": "need just sku and qty out of stock.csv, csvcut", "command": "csvcut", "values": {"FILE": "stock.csv", "COLUMNS_VALUE": "sku,qty"}, "switches": []}
+{"request": "csvcut can you give me fields 4,7 and 9 of telemetry.csv", "command": "csvcut", "values": {"FILE": "telemetry.csv", "COLUMNS_VALUE": "4,7,9"}, "switches": []}
+{"request": "csvkit headers of parcels.csv please", "command": "csvcut", "values": {"FILE": "parcels.csv"}, "switches": ["names"]}
+{"request": "csvcut colums author and likes from posts.csv", "command": "csvcut", "values": {"FILE": "posts.csv", "COLUMNS_VALUE": "author,likes"}, "switches": []}
+{"request": "csvcut remove the column internal_id from what i see of posts.csv", "command": "csvcut", "values": {"FILE": "posts.csv", "NOT_COLUMNS": "internal_id"}, "switches": []}
+{"request": "csvcut \"First Name\" from guests.csv", "command": "csvcut", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "First Name"}, "switches": []}
+{"request": "csvcut ts and value from sensor.csv, strip the blanks after the delimiter, skipinitialspace", "command": "csvcut", "values": {"FILE": "sensor.csv", "COLUMNS_VALUE": "ts,value"}, "switches": ["skipinitialspace"]}
+{"request": "csvcut mail from q.csv with quotechar '", "command": "csvcut", "values": {"FILE": "q.csv", "QUOTECHAR": "'", "COLUMNS_VALUE": "mail"}, "switches": []}
+{"request": "csvcut the column body from huge.csv, max field size 500000", "command": "csvcut", "values": {"FILE": "huge.csv", "MAXFIELDSIZE": "500000", "COLUMNS_VALUE": "body"}, "switches": []}
+{"request": "csvlook stock.csv please, only 15 rows", "command": "csvlook", "values": {"FILE": "stock.csv", "MAX_ROWS": "15"}, "switches": []}
+{"request": "let me see parcels.csv as a table, csvlook", "command": "csvlook", "values": {"FILE": "parcels.csv"}, "switches": []}
+{"request": "csvlook posts.csv, cut columns at 20 characters wide, max column width 20", "command": "csvlook", "values": {"FILE": "posts.csv", "MAX_COLUMN_WIDTH": "20"}, "switches": []}
+{"request": "csvlook rates.csv max precision 4 and no ellipsis on numbers", "command": "csvlook", "values": {"FILE": "rates.csv", "MAX_PRECISION": "4"}, "switches": ["no-number-ellipsis"]}
+{"request": "csvlook latin.csv encoding iso-8859-1", "command": "csvlook", "values": {"FILE": "latin.csv", "ENCODING": "iso-8859-1"}, "switches": []}
+{"request": "csvlook pipes.csv, columns are split by :", "command": "csvlook", "values": {"FILE": "pipes.csv", "DELIMITER": ":"}, "switches": []}
+{"request": "csvstat quick numbers for stock.csv", "command": "csvstat", "values": {"FILE": "stock.csv"}, "switches": []}
+{"request": "csvstat average of likes in posts.csv, mean", "command": "csvstat", "values": {"FILE": "posts.csv", "COLUMNS_VALUE": "likes"}, "switches": ["mean"]}
+{"request": "csvstat biggest qty in stock.csv, max", "command": "csvstat", "values": {"FILE": "stock.csv", "COLUMNS_VALUE": "qty"}, "switches": ["max"]}
+{"request": "csvstat smallest price in products.csv, min", "command": "csvstat", "values": {"FILE": "products.csv", "COLUMNS_VALUE": "price"}, "switches": ["min"]}
+{"request": "csvstat how many distinct authors, column author, posts.csv unique", "command": "csvstat", "values": {"FILE": "posts.csv", "COLUMNS_VALUE": "author"}, "switches": ["unique"]}
+{"request": "csvstat total weight in parcels.csv, sum of weight", "command": "csvstat", "values": {"FILE": "parcels.csv", "COLUMNS_VALUE": "weight"}, "switches": ["sum"]}
+{"request": "csvstat most decimal places in rates.csv, max-precision", "command": "csvstat", "values": {"FILE": "rates.csv"}, "switches": ["max-precision"]}
+{"request": "csvstat telemetry.tsv, tabs, only column rpm", "command": "csvstat", "values": {"FILE": "telemetry.tsv", "COLUMNS_VALUE": "rpm"}, "switches": ["tabs"]}
+{"request": "csvstat for raw2.csv, it has no header row", "command": "csvstat", "values": {"FILE": "raw2.csv"}, "switches": ["no-header-row"]}
+{"request": "csvgrep parcels.csv for city Bergen", "command": "csvgrep", "values": {"FILE": "parcels.csv", "COLUMNS_VALUE": "city", "REGEX": "^Bergen$"}, "switches": []}
+{"request": "csvgrep all posts by bob: column author in posts.csv", "command": "csvgrep", "values": {"FILE": "posts.csv", "COLUMNS_VALUE": "author", "REGEX": "^bob$"}, "switches": []}
+{"request": "csvgrep stock.csv where qty is exactly 0, regex ^0$", "command": "csvgrep", "values": {"FILE": "stock.csv", "COLUMNS_VALUE": "qty", "REGEX": "^0$"}, "switches": []}
+{"request": "csvgrep numbers starting with +47 in the phone column of guests.csv, match +47", "command": "csvgrep", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "phone", "REGEX": "^[+]47"}, "switches": []}
+{"request": "csvgrep only ids listed in ids.txt, column id, parcels.csv", "command": "csvgrep", "values": {"FILE": "parcels.csv", "COLUMNS_VALUE": "id", "FILE_VALUE": "ids.txt"}, "switches": []}
+{"request": "csvgrep telemetry.csv column status for FAIL, print line numbers", "command": "csvgrep", "values": {"FILE": "telemetry.csv", "COLUMNS_VALUE": "status", "MATCH": "FAIL"}, "switches": ["linenumbers"]}
+{"request": "csvgrep columns 1-4 of mix.csv for x, any match", "command": "csvgrep", "values": {"FILE": "mix.csv", "COLUMNS_VALUE": "1-4", "MATCH": "x"}, "switches": ["any-match"]}
+{"request": "csvgrep throw out the test rows, column env, value test, invert match, runs.csv", "command": "csvgrep", "values": {"FILE": "runs.csv", "COLUMNS_VALUE": "env", "REGEX": "^test$"}, "switches": ["invert-match"]}
+{"request": "csvgrep rows of cars.csv with brand Volvo or Saab, regex Volvo|Saab", "command": "csvgrep", "values": {"FILE": "cars.csv", "COLUMNS_VALUE": "brand", "REGEX": "Volvo|Saab"}, "switches": []}
+{"request": "csvgrep find \"out of stock\" in column note of stock.csv", "command": "csvgrep", "values": {"FILE": "stock.csv", "COLUMNS_VALUE": "note", "MATCH": "out of stock"}, "switches": []}
+{"request": "csvgrep cat.csv, where column mood is happy", "command": "csvgrep", "values": {"FILE": "cat.csv", "COLUMNS_VALUE": "mood", "REGEX": "^happy$"}, "switches": []}
+{"request": "csvsort posts.csv by likes, most first, reverse", "command": "csvsort", "values": {"FILE": "posts.csv", "COLUMNS_VALUE": "likes"}, "switches": ["reverse"]}
+{"request": "csvsort parcels.csv by city, weight", "command": "csvsort", "values": {"FILE": "parcels.csv", "COLUMNS_VALUE": "city,weight"}, "switches": []}
+{"request": "csvsort guests.csv by \"First Name\"", "command": "csvsort", "values": {"FILE": "guests.csv", "COLUMNS_VALUE": "First Name"}, "switches": []}
+{"request": "csvsort stock.csv on qty ascending", "command": "csvsort", "values": {"FILE": "stock.csv", "COLUMNS_VALUE": "qty"}, "switches": []}
+{"request": "csvsort telemetry.csv by ts, datetime format %Y-%m-%dT%H:%M", "command": "csvsort", "values": {"FILE": "telemetry.csv", "DATETIME_FORMAT": "%Y-%m-%dT%H:%M", "COLUMNS_VALUE": "ts"}, "switches": []}
+{"request": "csvsort zip2.csv by zip but keep the leading zeroes", "command": "csvsort", "values": {"FILE": "zip2.csv", "COLUMNS_VALUE": "zip"}, "switches": ["no-leading-zeroes"]}
+{"request": "csvsort nulls.csv by v, treat NA as null", "command": "csvsort", "values": {"FILE": "nulls.csv", "NULL_VALUE": "NA", "COLUMNS_VALUE": "v"}, "switches": []}
+{"request": "csvsort some file by date", "command": "csvsort", "values": {"FILE": "<file>", "COLUMNS_VALUE": "date"}, "switches": []}
+{"request": "csvjoin parcels.csv and cities.csv by city", "command": "csvjoin", "values": {"FILE": ["parcels.csv", "cities.csv"], "COLUMNS_VALUE": "city"}, "switches": []}
+{"request": "csvjoin posts.csv authors.csv, author in the first and name in the second, author,name", "command": "csvjoin", "values": {"FILE": ["posts.csv", "authors.csv"], "COLUMNS_VALUE": "author,name"}, "switches": []}
+{"request": "csvkit merge stock.csv with prices.csv on sku", "command": "csvjoin", "values": {"FILE": ["stock.csv", "prices.csv"], "COLUMNS_VALUE": "sku"}, "switches": []}
+{"request": "csvjoin keep all rows of guests.csv and add rooms.csv on room, left join", "command": "csvjoin", "values": {"FILE": ["guests.csv", "rooms.csv"], "COLUMNS_VALUE": "room"}, "switches": ["left"]}
+{"request": "csvjoin column 1 of m.csv and n.csv", "command": "csvjoin", "values": {"FILE": ["m.csv", "n.csv"], "COLUMNS_VALUE": "1"}, "switches": []}
+{"request": "csvjoin runs.csv and envs.csv on env with ; as delimiter", "command": "csvjoin", "values": {"FILE": ["runs.csv", "envs.csv"], "DELIMITER": ";", "COLUMNS_VALUE": "env"}, "switches": []}
+{"request": "csvjoin hot.csv cold.csv on date, full outer", "command": "csvjoin", "values": {"FILE": ["hot.csv", "cold.csv"], "COLUMNS_VALUE": "date"}, "switches": ["outer"]}
+{"request": "csvjoin q1.csv q2.csv q3.csv q4.csv on account", "command": "csvjoin", "values": {"FILE": ["q1.csv", "q2.csv", "q3.csv", "q4.csv"], "COLUMNS_VALUE": "account"}, "switches": []}
+{"request": "csvstack all four quarters q1.csv q2.csv q3.csv q4.csv", "command": "csvstack", "values": {"FILE": ["q1.csv", "q2.csv", "q3.csv", "q4.csv"]}, "switches": []}
+{"request": "csvstack old-guests.csv then guests.csv", "command": "csvstack", "values": {"FILE": ["old-guests.csv", "guests.csv"]}, "switches": []}
+{"request": "csvstack eu.csv us.csv with groups eu,us and group name region", "command": "csvstack", "values": {"FILE": ["eu.csv", "us.csv"], "GROUPS_VALUE": "eu,us", "GROUP_NAME": "region"}, "switches": []}
+{"request": "csvstack h1.csv h2.csv with line numbers", "command": "csvstack", "values": {"FILE": ["h1.csv", "h2.csv"]}, "switches": ["linenumbers"]}
+{"request": "csvkit append feb-sales.csv to jan-sales.csv", "command": "csvstack", "values": {"FILE": ["jan-sales.csv", "feb-sales.csv"]}, "switches": []}
+{"request": "csvstack w1.csv w2.csv, skip the first 2 lines of each", "command": "csvstack", "values": {"FILE": ["w1.csv", "w2.csv"], "SKIP_LINES": "2"}, "switches": []}
+{"request": "csvjson stock.csv with sku as the key", "command": "csvjson", "values": {"FILE": "stock.csv", "KEY": "sku"}, "switches": []}
+{"request": "csvjson telemetry.csv, one json object per line, stream", "command": "csvjson", "values": {"FILE": "telemetry.csv"}, "switches": ["stream"]}
+{"request": "csvkit posts.csv as json with indent 2", "command": "csvjson", "values": {"FILE": "posts.csv", "INDENT": "2"}, "switches": []}
+{"request": "csvjson parcels.csv in latin1", "command": "csvjson", "values": {"FILE": "parcels.csv", "ENCODING": "latin1"}, "switches": []}
+{"request": "csvjson shapes.csv geojson, lat a, lon b, geometry column g", "command": "csvjson", "values": {"FILE": "shapes.csv", "LAT": "a", "LON": "b", "GEOMETRY": "g"}, "switches": []}
+{"request": "csvjson raw3.csv that has no header row", "command": "csvjson", "values": {"FILE": "raw3.csv"}, "switches": ["no-header-row"]}
+{"request": "csvjson guests.csv", "command": "csvjson", "values": {"FILE": "guests.csv"}, "switches": []}
+{"request": "csvjson dates.csv, dates are %d/%m/%Y", "command": "csvjson", "values": {"FILE": "dates.csv", "DATE_FORMAT": "%d/%m/%Y"}, "switches": []}
+{"request": "in2csv guests.xlsx, sheet \"Day 2\"", "command": "in2csv", "values": {"FILE": "guests.xlsx", "SHEET": "Day 2"}, "switches": []}
+{"request": "in2csv stock.xls", "command": "in2csv", "values": {"FILE": "stock.xls"}, "switches": []}
+{"request": "in2csv i have an excel wages.xlsx and want csv", "command": "in2csv", "values": {"FILE": "wages.xlsx"}, "switches": []}
+{"request": "in2csv posts.json with key data", "command": "in2csv", "values": {"FILE": "posts.json", "KEY": "data"}, "switches": []}
+{"request": "in2csv feed.dat, the format is json", "command": "in2csv", "values": {"FILE": "feed.dat", "FORMAT": "json"}, "switches": []}
+{"request": "in2csv what sheets does wages.xlsx contain, names", "command": "in2csv", "values": {"FILE": "wages.xlsx"}, "switches": ["names"]}
+{"request": "in2csv sheet 2024 of wages.xlsx with no inference", "command": "in2csv", "values": {"FILE": "wages.xlsx", "SHEET": "2024"}, "switches": ["no-inference"]}
+{"request": "in2csv runs.jsonl as ndjson", "command": "in2csv", "values": {"FILE": "runs.jsonl", "FORMAT": "ndjson"}, "switches": []}
+{"request": "in2csv dump all sheets of stock.xlsx into separate files called after the sheets, write sheets -", "command": "in2csv", "values": {"FILE": "stock.xlsx", "WRITE_SHEETS": "-"}, "switches": ["use-sheet-names"]}
+{"request": "csvformat stock.csv delimited by : on output", "command": "csvformat", "values": {"FILE": "stock.csv", "OUT_DELIMITER": ":"}, "switches": []}
+{"request": "csvformat posts.csv, no header in the output, tabs", "command": "csvformat", "values": {"FILE": "posts.csv"}, "switches": ["skip-header", "out-tabs"]}
+{"request": "csvformat euro.csv from ; to tabs", "command": "csvformat", "values": {"FILE": "euro.csv", "DELIMITER": ";"}, "switches": ["out-tabs"]}
+{"request": "csvformat guests.csv out quoting 2", "command": "csvformat", "values": {"FILE": "guests.csv", "OUT_QUOTING": "2"}, "switches": []}
+{"request": "csvformat rates.csv using quoting 3 and escape character ! in the output", "command": "csvformat", "values": {"FILE": "rates.csv", "OUT_QUOTING": "3", "OUT_ESCAPECHAR": "!"}, "switches": []}
+{"request": "csvformat win.csv from utf-16 to ; separated", "command": "csvformat", "values": {"FILE": "win.csv", "OUT_DELIMITER": ";", "ENCODING": "utf-16"}, "switches": []}
+{"request": "csvformat a file to tsv", "command": "csvformat", "values": {"FILE": "<file>"}, "switches": ["out-tabs"]}
+{"request": "csvclean stock.csv for rows of the wrong length and empty columns", "command": "csvclean", "values": {"FILE": "stock.csv"}, "switches": ["length-mismatch", "empty-columns"]}
+{"request": "csvclean enable every check on telemetry.csv", "command": "csvclean", "values": {"FILE": "telemetry.csv"}, "switches": ["enable-all-checks"]}
+{"request": "csvclean length mismatch in posts.csv, omit the bad rows, omit error rows", "command": "csvclean", "values": {"FILE": "posts.csv"}, "switches": ["length-mismatch", "omit-error-rows"]}
+{"request": "csvsql how would the postgresql table for posts.csv look", "command": "csvsql", "values": {"FILE": "posts.csv", "DIALECT": "postgresql"}, "switches": []}
+{"request": "csvsql select sku, qty from stock where qty < 5 order by qty, file stock.csv", "command": "csvsql", "values": {"FILE": "stock.csv", "QUERY": "select sku, qty from stock where qty < 5 order by qty"}, "switches": []}
+{"request": "csvsql put guests.csv into sqlite:///party.db", "command": "csvsql", "values": {"FILE": "guests.csv", "DB": "sqlite:///party.db"}, "switches": ["insert"]}
+{"request": "csvsql average weight in parcels.csv, table parcels", "command": "csvsql", "values": {"FILE": "parcels.csv", "QUERY": "select avg(weight) from parcels"}, "switches": []}
+{"request": "csvsql insert parcels.csv into postgresql:///post as table inbound", "command": "csvsql", "values": {"FILE": "parcels.csv", "DB": "postgresql:///post", "TABLES": "inbound"}, "switches": ["insert"]}
+{"request": "csvsql generate the CREATE statements for a.csv and b.csv, mysql", "command": "csvsql", "values": {"FILE": ["a.csv", "b.csv"], "DIALECT": "mysql"}, "switches": []}
+{"request": "csvsql posts of author bob: select * from posts where author = 'bob', posts.csv", "command": "csvsql", "values": {"FILE": "posts.csv", "QUERY": "select * from posts where author = 'bob'"}, "switches": []}
+{"request": "csvsql top 3 posts by likes, posts.csv", "command": "csvsql", "values": {"FILE": "posts.csv", "QUERY": "select * from posts order by likes desc limit 3"}, "switches": []}
+{"request": "csvsql insert runs.csv into sqlite:///ci.db, prefix OR REPLACE", "command": "csvsql", "values": {"FILE": "runs.csv", "DB": "sqlite:///ci.db", "PREFIX": "OR REPLACE"}, "switches": ["insert"]}
+{"request": "csvsql count per city in parcels.csv, select city, count(*) from parcels group by city", "command": "csvsql", "values": {"FILE": "parcels.csv", "QUERY": "select city, count(*) from parcels group by city"}, "switches": []}
+{"request": "sql2csv 20 rows of posts from postgresql:///forum", "command": "sql2csv", "values": {"DB": "postgresql:///forum", "QUERY": "select * from posts limit 20"}, "switches": []}
+{"request": "sql2csv sqlite:///ci.db: select env, status from runs where status = 'FAIL'", "command": "sql2csv", "values": {"DB": "sqlite:///ci.db", "QUERY": "select env, status from runs where status = 'FAIL'"}, "switches": []}
+{"request": "sql2csv dump table guests of sqlite:///party.db", "command": "sql2csv", "values": {"DB": "sqlite:///party.db", "QUERY": "select * from guests"}, "switches": []}
+{"request": "sql2csv execute stock.sql on mysql://db1/inventory", "command": "sql2csv", "values": {"FILE": "stock.sql", "DB": "mysql://db1/inventory"}, "switches": []}
+{"request": "sql2csv run totals.sql on sqlite:///party.db, no header row", "command": "sql2csv", "values": {"FILE": "totals.sql", "DB": "sqlite:///party.db"}, "switches": ["no-header-row"]}
+{"request": "rows of orders.csv where status is anything but cancelled, csvkit", "command": "csvgrep", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "status", "REGEX": "^cancelled$"}, "switches": ["invert-match"]}
+{"request": "all people in staff.csv whose city isn't Rome, with csvkit", "command": "csvgrep", "values": {"FILE": "staff.csv", "COLUMNS_VALUE": "city", "REGEX": "^Rome$"}, "switches": ["invert-match"]}
+{"request": "drop the lines from log.csv where level is debug, use csvkit", "command": "csvgrep", "values": {"FILE": "log.csv", "COLUMNS_VALUE": "level", "REGEX": "^debug$"}, "switches": ["invert-match"]}
+{"request": "which rows of contacts.csv have gmail in either email or backup? csvkit", "command": "csvgrep", "values": {"FILE": "contacts.csv", "COLUMNS_VALUE": "email,backup", "MATCH": "gmail"}, "switches": ["any-match"]}
+{"request": "one of the columns home or work in phones.csv should contain 555, it doesn't matter which. csvkit", "command": "csvgrep", "values": {"FILE": "phones.csv", "COLUMNS_VALUE": "home,work", "MATCH": "555"}, "switches": ["any-match"]}
+{"request": "sort sales.csv by amount with the biggest first, csvkit", "command": "csvsort", "values": {"FILE": "sales.csv", "COLUMNS_VALUE": "amount"}, "switches": ["reverse"]}
+{"request": "newest on top please: events.csv by date, using csvkit", "command": "csvsort", "values": {"FILE": "events.csv", "COLUMNS_VALUE": "date"}, "switches": ["reverse"]}
+{"request": "order runners.csv by points from high to low with csvkit", "command": "csvsort", "values": {"FILE": "runners.csv", "COLUMNS_VALUE": "points"}, "switches": ["reverse"]}
+{"request": "sort names.csv by name and treat Anna and anna the same, csvkit", "command": "csvsort", "values": {"FILE": "names.csv", "COLUMNS_VALUE": "name"}, "switches": ["ignore-case"]}
+{"request": "sort books.csv by title with csvkit", "command": "csvsort", "values": {"FILE": "books.csv", "COLUMNS_VALUE": "title"}, "switches": []}
+{"request": "What columns does survey.csv have? I've got csvkit.", "command": "csvcut", "values": {"FILE": "survey.csv"}, "switches": ["names"]}
+{"request": "i forgot what the fields in export.csv are called, list them with csvkit", "command": "csvcut", "values": {"FILE": "export.csv"}, "switches": ["names"]}
+{"request": "which sheets are inside budget.xlsx? csvkit", "command": "in2csv", "values": {"FILE": "budget.xlsx"}, "switches": ["names"]}
+{"request": "only name and email from users.csv, csvkit", "command": "csvcut", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "name,email"}, "switches": []}
+{"request": "everything in users.csv except password_hash, using csvkit", "command": "csvcut", "values": {"FILE": "users.csv", "NOT_COLUMNS": "password_hash"}, "switches": []}
+{"request": "take notes out of tasks.csv, keep the other columns, csvkit", "command": "csvcut", "values": {"FILE": "tasks.csv", "NOT_COLUMNS": "notes"}, "switches": []}
+{"request": "join orders.csv and customers.csv on customer_id and keep the orders that have no customer, csvkit", "command": "csvjoin", "values": {"FILE": ["orders.csv", "customers.csv"], "COLUMNS_VALUE": "customer_id"}, "switches": ["left"]}
+{"request": "match a.csv with b.csv on id but don't lose rows from either file, csvkit", "command": "csvjoin", "values": {"FILE": ["a.csv", "b.csv"], "COLUMNS_VALUE": "id"}, "switches": ["outer"]}
+{"request": "combine stock.csv and prices.csv on sku. every row of prices.csv must be in the result, matched or not. csvkit", "command": "csvjoin", "values": {"FILE": ["stock.csv", "prices.csv"], "COLUMNS_VALUE": "sku"}, "switches": ["right"]}
+{"request": "join users.csv and teams.csv on team, only where both have it, csvkit", "command": "csvjoin", "values": {"FILE": ["users.csv", "teams.csv"], "COLUMNS_VALUE": "team"}, "switches": []}
+{"request": "show people.csv as a readable table in the terminal, csvkit", "command": "csvlook", "values": {"FILE": "people.csv"}, "switches": []}
+{"request": "let me see just the first 10 rows of big.csv as a neat table, csvkit", "command": "csvlook", "values": {"FILE": "big.csv", "MAX_ROWS": "10"}, "switches": []}
+{"request": "which columns of patients.csv have missing values? csvkit", "command": "csvstat", "values": {"FILE": "patients.csv"}, "switches": ["nulls"]}
+{"request": "how many different values are in each column of visits.csv, csvkit", "command": "csvstat", "values": {"FILE": "visits.csv"}, "switches": ["unique"]}
+{"request": "the highest value of price in homes.csv, use csvkit", "command": "csvstat", "values": {"FILE": "homes.csv", "COLUMNS_VALUE": "price"}, "switches": ["max"]}
+{"request": "average of age in members.csv with csvkit", "command": "csvstat", "values": {"FILE": "members.csv", "COLUMNS_VALUE": "age"}, "switches": ["mean"]}
+{"request": "what are the most common values of country in users.csv? csvkit", "command": "csvstat", "values": {"FILE": "users.csv", "COLUMNS_VALUE": "country"}, "switches": ["freq"]}
+{"request": "how many rows are in huge.csv, csvkit", "command": "csvstat", "values": {"FILE": "huge.csv"}, "switches": ["count"]}
+{"request": "Give me a statistical overview of every column in rents.csv. I use csvkit.", "command": "csvstat", "values": {"FILE": "rents.csv"}, "switches": []}
+{"request": "what kind of data is in each column of raw.csv, text or numbers or dates? csvkit", "command": "csvstat", "values": {"FILE": "raw.csv"}, "switches": ["type"]}
+{"request": "put jan.csv, feb.csv and mar.csv under each other with csvkit", "command": "csvstack", "values": {"FILE": ["jan.csv", "feb.csv", "mar.csv"]}, "switches": []}
+{"request": "stack north.csv and south.csv and add a column that says which file a row came from, csvkit", "command": "csvstack", "values": {"FILE": ["north.csv", "south.csv"]}, "switches": ["filenames"]}
+{"request": "turn items.csv into an array of objects, csvkit", "command": "csvjson", "values": {"FILE": "items.csv"}, "switches": []}
+{"request": "a separate object for each row of events.csv, one after the other and not wrapped in a list. csvkit json", "command": "csvjson", "values": {"FILE": "events.csv"}, "switches": ["stream"]}
+{"request": "data.csv has no title line, show it as a table with csvkit", "command": "csvlook", "values": {"FILE": "data.csv"}, "switches": ["no-header-row"]}
+{"request": "csvkit, print codes.csv without its first line of column names", "command": "csvformat", "values": {"FILE": "codes.csv"}, "switches": ["skip-header"]}
+{"request": "europe.csv uses ; between fields, show it as a table, csvkit", "command": "csvlook", "values": {"FILE": "europe.csv", "DELIMITER": ";"}, "switches": []}
+{"request": "write list.csv with tabs instead of commas, csvkit", "command": "csvformat", "values": {"FILE": "list.csv"}, "switches": ["out-tabs"]}
+{"request": "the zip codes in addr.csv start with 0 and must keep that, show addr.csv as a table with csvkit", "command": "csvlook", "values": {"FILE": "addr.csv"}, "switches": ["no-leading-zeroes"]}
+{"request": "load new.csv into sqlite:///shop.db and throw away the table that's already there, csvkit", "command": "csvsql", "values": {"FILE": "new.csv", "DB": "sqlite:///shop.db"}, "switches": ["insert", "overwrite"]}
+{"request": "put day.csv into the database sqlite:///ops.db, make the table only when it isn't there yet. csvkit", "command": "csvsql", "values": {"FILE": "day.csv", "DB": "sqlite:///ops.db"}, "switches": ["insert", "create-if-not-exists"]}
+{"request": "what create table statement fits cars.csv? csvkit", "command": "csvsql", "values": {"FILE": "cars.csv"}, "switches": []}
+{"request": "check messy.csv for everything that could be wrong with it, csvkit", "command": "csvclean", "values": {"FILE": "messy.csv"}, "switches": ["enable-all-checks"]}
+{"request": "some rows of feed.csv have too few or too many cells, find them with csvkit", "command": "csvclean", "values": {"FILE": "feed.csv"}, "switches": ["length-mismatch"]}
+{"request": "csvgrep all of tickets.csv that's not closed, column state", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "state", "REGEX": "^closed$"}, "switches": ["invert-match"]}
+{"request": "csvlook wide.csv, 5 rows and number the lines", "command": "csvlook", "values": {"FILE": "wide.csv", "MAX_ROWS": "5"}, "switches": ["linenumbers"]}

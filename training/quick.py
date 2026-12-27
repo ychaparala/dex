@@ -184,9 +184,8 @@ def main() -> None:
     args.indices = [i for i, tool in enumerate(labels) if tool in tools]
     rows = [rows[i] for i in args.indices]
     root = Path(os.environ.get("QUICK_TABLES", "."))
-    tables = {tool: json.loads((root / f"{tool}.json").read_text()) for tool in tools}
-    for tool, table in tables.items():
-        table.update(json.loads((root / "help" / f"{tool}.json").read_text()))
+    built, pages = pilot.by_program(root), pilot.by_program(root / "help", "commands")
+    tables = {tool: built[tool] | pages[tool] for tool in tools}
     if args.mode == "run":
         run(args, rows, tables)
     score(rows, tables, args)

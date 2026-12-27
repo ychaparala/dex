@@ -1,0 +1,24 @@
+{"request": "argo archive label keys", "command": "argo archive list-label-keys", "values": {}, "switches": []}
+{"request": "argo save the artifacts of load-77 to art/", "command": "argo cp", "values": {"WORKFLOW": "load-77", "OUTPUT_DIRECTORY": "art/"}, "switches": []}
+{"request": "suspend an argo workflow", "command": "argo suspend", "values": {"WORKFLOW": "<workflow>"}, "switches": []}
+{"request": "continue load-77 in argo", "command": "argo resume", "values": {"WORKFLOW": "load-77"}, "switches": []}
+{"request": "argo list", "command": "argo list", "values": {}, "switches": []}
+{"request": "argo workflows in ns prod", "command": "argo list", "values": {"NAMESPACE": "prod"}, "switches": []}
+{"request": "pause argo workflow etl-x7k2p", "command": "argo suspend", "values": {"WORKFLOW": "etl-x7k2p"}, "switches": []}
+{"request": "run train.yaml in argo and show me its progress live", "command": "argo submit", "values": {"FILE": "train.yaml"}, "switches": ["watch"]}
+{"request": "stop train-9 in argo but let its exit handlers run", "command": "argo stop", "values": {"WORKFLOW": "train-9"}, "switches": []}
+{"request": "grep ERROR in the logs of load-55 in argo", "command": "argo logs", "values": {"WORKFLOW": "load-55", "GREP": "ERROR"}, "switches": []}
+{"request": "argo version", "command": "argo version", "values": {}, "switches": []}
+{"request": "Succeeded argo workflows in every namespace", "command": "argo list", "values": {"STATUS": "Succeeded"}, "switches": ["all-namespaces"]}
+{"request": "start pipeline.yaml in argo with env=qa and size=3 and show its progress live", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "PARAMETER": ["env=qa", "size=3"]}, "switches": ["watch"]}
+{"request": "argo list with label team=data", "command": "argo list", "values": {"SELECTOR": "team=data"}, "switches": []}
+{"request": "cluster template list in argo", "command": "argo cluster-template list", "values": {}, "switches": []}
+{"request": "argo list workflows in ns ml with status Running as json", "command": "argo list", "values": {"OUTPUT": "json", "STATUS": "Running", "NAMESPACE": "ml"}, "switches": []}
+{"request": "argo submit the file simple.yaml", "command": "argo submit", "values": {"FILE": "simple.yaml"}, "switches": []}
+{"request": "delete every argo workflow in namespace scratch", "command": "argo delete", "values": {"NAMESPACE": "scratch"}, "switches": ["all"]}
+{"request": "submit etl.yaml in argo on the kube context staging", "command": "argo submit", "values": {"FILE": "etl.yaml", "CONTEXT": "staging"}, "switches": []}
+{"request": "resume the latest argo workflow in ns data", "command": "argo resume", "values": {"WORKFLOW": "@latest", "NAMESPACE": "data"}, "switches": []}
+{"request": "show the argo workflow template report", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "report"}, "switches": []}
+{"request": "submit pipeline.yaml in argo with env=qa", "command": "argo submit", "values": {"FILE": "pipeline.yaml", "PARAMETER": "env=qa"}, "switches": []}
+{"request": "submit etl.yaml with argo in namespace data", "command": "argo submit", "values": {"FILE": "etl.yaml", "NAMESPACE": "data"}, "switches": []}
+{"request": "argo", "command": null, "values": {}, "switches": []}

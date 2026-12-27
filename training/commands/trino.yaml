@@ -1,0 +1,9 @@
+options:
+  FILE: {destructive: true} # it runs what is in the file
+  EXTERNAL_AUTHENTICATION_REDIRECT_HANDLER: {help: "How to open the login page: DESKTOP_OPEN, SYSTEM_OPEN, PRINT, OPEN, ALL"}
+  HISTORY_FILE: {type: path, help: Path to the history file}
+  MAX_BUFFERED_ROWS: {type: int}
+  MAX_QUEUED_ROWS: {type: int}
+  no-progress: {help: Don't show query progress}
+commands:
+  trino: {purpose: "Run SQL on a Trino server, or open its prompt", usage: "[OPTIONS]"}

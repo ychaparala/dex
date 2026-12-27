@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +97,13 @@ def test_values_come_from_the_request() -> None:
     assert pilot.unsaid("30s", "wait 30 seconds") == []
     assert pilot.unsaid("1", "first 10") == ["1"]
     assert pilot.unsaid("orders", "read payments") == ["orders"]
+    assert pilot.unsaid("HEAD", "undo the last commit") == []
+    assert pilot.unsaid("^Oslo$", "city is Oslo") == pilot.unsaid(":", "log in") == []
+    assert pilot.unsaid("-1", "logs since 10m") == []
+    assert pilot.unsaid("-1", "logs of api") == ["-1"]
+    assert pilot.unsaid("a.csv <join-condition>", "join a.csv") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
+    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
 
 
 def test_bad_rows_are_named() -> None:
@@ -118,9 +126,36 @@ def test_finetune_reads_the_chat_file(tmp_path: Path) -> None:
 
 
 def test_dev_rows_are_not_trained_on() -> None:
-    train, dev = (
-        {json.loads(line)["request"] for line in (pilot.ROWS / f"{name}.jsonl").open()}
-        for name in ("train", "dev")
-    )
-    assert len(dev) == 250
+    train, dev = ({row["request"] for row in pilot.rows(name)} for name in ("train", "dev"))
+    assert len(dev) >= 464
     assert not train & dev
+
+
+def test_a_table_is_found_by_each_of_its_programs(tmp_path: Path) -> None:
+    table = {"tool": "box", "entries": {"box-a.sh": {}, "box-b.sh": {}, "box-b.sh list": {}}}
+    (tmp_path / "box.json").write_text(json.dumps(table))
+    (tmp_path / "rpk.json").write_text(json.dumps(TABLES["rpk"]))
+    found = pilot.by_program(tmp_path)
+    assert {n: t.get("tool") for n, t in found.items()} == {
+        "box-a.sh": "box",
+        "box-b.sh": "box",
+        "rpk": None,
+    }
+
+
+def test_sql_keywords_need_no_request() -> None:
+    asked = "how many rows in orders since 2024"
+    query = "select count(*) from orders where day > 2024 limit 5"
+    assert pilot.unsaid(query, asked, "QUERY") == ["day", "5"]
+    assert "select" in pilot.unsaid(query, asked, "TOPIC")
+    assert pilot.unsaid("tables", "drop it", "COMMAND") == ["tables"]
+    assert pilot.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
+
+
+def test_training_and_the_quick_check_ask_alike() -> None:
+    sys.path.insert(0, str(TRAINING))
+    import quick
+
+    example = row("read orders", TOPIC="orders")
+    system, user, _ = (m["content"] for m in pilot.chat(example, TABLES)["messages"])
+    assert quick.question("read orders", True) == pilot.ft.render(system, user)

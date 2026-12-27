@@ -1,0 +1,30 @@
+{"request": "meltano run tap-spotify target-duckdb", "command": "meltano run", "values": {"BLOCKS": ["tap-spotify", "target-duckdb"]}, "switches": []}
+{"request": "meltano run tap-spotify target-duckdb full refresh in dev environment", "command": "meltano run", "values": {"BLOCKS": ["tap-spotify", "target-duckdb"], "ENVIRONMENT": "dev"}, "switches": ["full-refresh"]}
+{"request": "meltano el tap-spotify target-jsonl with state id music", "command": "meltano el", "values": {"EXTRACTOR": "tap-spotify", "LOADER": "target-jsonl", "STATE_ID": "music"}, "switches": []}
+{"request": "meltano elt tap-spotify target-postgres transform run", "command": "meltano elt", "values": {"EXTRACTOR": "tap-spotify", "LOADER": "target-postgres", "TRANSFORM": "run"}, "switches": []}
+{"request": "meltano add extractor tap-spotify", "command": "meltano add", "values": {"PLUGIN": "tap-spotify", "PLUGIN_TYPE": "extractor"}, "switches": []}
+{"request": "meltano install tap-spotify", "command": "meltano install", "values": {"PLUGIN": "tap-spotify"}, "switches": []}
+{"request": "meltano remove tap-spotify", "command": "meltano remove", "values": {"PLUGIN": "tap-spotify"}, "switches": []}
+{"request": "meltano config of tap-spotify", "command": "meltano config print", "values": {"PLUGIN_NAME": "tap-spotify"}, "switches": []}
+{"request": "meltano set market to NO on tap-spotify", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-spotify", "SETTING_NAME": "market", "VALUE": "NO"}, "switches": []}
+{"request": "meltano list settings for tap-spotify", "command": "meltano config list", "values": {"PLUGIN_NAME": "tap-spotify"}, "switches": []}
+{"request": "meltano config test tap-spotify", "command": "meltano config test", "values": {"PLUGIN_NAME": "tap-spotify"}, "switches": []}
+{"request": "meltano select tracks name in tap-spotify", "command": "meltano select", "values": {"EXTRACTOR": "tap-spotify", "STREAMS_FILTER": "tracks", "PROPERTIES_FILTER": "name"}, "switches": []}
+{"request": "meltano invoke dbt-duckdb:test", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "dbt-duckdb:test"}, "switches": []}
+{"request": "meltano add job songs with tasks \"tap-spotify target-duckdb\"", "command": "meltano job add", "values": {"JOB_NAME": "songs", "TASKS": "tap-spotify target-duckdb"}, "switches": []}
+{"request": "meltano schedule job songs as songs-nightly @daily", "command": "meltano schedule add", "values": {"NAME": "songs-nightly", "INTERVAL": "@daily", "JOB": "songs"}, "switches": []}
+{"request": "meltano run schedule songs-nightly", "command": "meltano schedule run", "values": {"NAME": "songs-nightly"}, "switches": []}
+{"request": "meltano state get music", "command": "meltano state get", "values": {"STATE_ID": "music"}, "switches": []}
+{"request": "meltano clear state music", "command": "meltano state clear", "values": {"STATE_ID": "music"}, "switches": []}
+{"request": "meltano move state music to music-v2", "command": "meltano state move", "values": {"SRC_STATE_ID": "music", "DST_STATE_ID": "music-v2"}, "switches": []}
+{"request": "meltano environment add festival", "command": "meltano environment add", "values": {"NAME": "festival"}, "switches": []}
+{"request": "meltano init jukebox", "command": "meltano init", "values": {"PROJECT_DIRECTORY": "jukebox"}, "switches": []}
+{"request": "meltano last 3 runs, logs list", "command": "meltano logs list", "values": {"LIMIT": "3"}, "switches": []}
+{"request": "meltano search the hub for spotify", "command": "meltano hub list", "values": {"PATTERN": "spotify"}, "switches": []}
+{"request": "meltano show plugins, plugin list", "command": "meltano plugin list", "values": {}, "switches": []}
+{"request": "meltano make a dashboard of my songs", "command": null, "values": {}, "switches": []}
+{"request": "show what tap-zoo target-csv would do in meltano, but do nothing", "command": "meltano run", "values": {"BLOCKS": ["tap-zoo", "target-csv"]}, "switches": ["dry-run"]}
+{"request": "reload everything from tap-zoo into target-csv, ignoring earlier runs", "command": "meltano run", "values": {"BLOCKS": ["tap-zoo", "target-csv"]}, "switches": ["full-refresh"]}
+{"request": "reinstall tap-zoo in meltano, completely, not just an update", "command": "meltano install", "values": {"PLUGIN": "tap-zoo"}, "switches": ["clean"]}
+{"request": "add target-zoo to meltano without setting it up", "command": "meltano add", "values": {"PLUGIN": "target-zoo"}, "switches": ["no-install"]}
+{"request": "meltano, delete the state id zoo-dev and don't make me confirm", "command": "meltano state clear", "values": {"STATE_ID": "zoo-dev"}, "switches": ["force"]}

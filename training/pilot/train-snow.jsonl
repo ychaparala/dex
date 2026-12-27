@@ -1,0 +1,45 @@
+{"request": "how many rows does orders have in snowflake? select count(*) from orders", "command": "snow sql", "values": {"QUERY": "select count(*) from orders"}, "switches": []}
+{"request": "run daily.sql on snowflake with my prod connection", "command": "snow sql", "values": {"FILENAME": "daily.sql", "CONNECTION": "prod"}, "switches": []}
+{"request": "show 10 rows of customers from snowflake", "command": "snow sql", "values": {"QUERY": "select * from customers limit 10"}, "switches": []}
+{"request": "snowflake: run select current_user() and don't print anything except the result", "command": "snow sql", "values": {"QUERY": "select current_user()"}, "switches": ["silent"]}
+{"request": "run cleanup.sql on snowflake without the messages in between", "command": "snow sql", "values": {"FILENAME": "cleanup.sql"}, "switches": ["silent"]}
+{"request": "Keep the comments in etl.sql when you send it to snowflake, I want to find them in the query history.", "command": "snow sql", "values": {"FILENAME": "etl.sql"}, "switches": ["retain-comments"]}
+{"request": "i pipe the query into snowflake myself, so read it from there", "command": "snow sql", "values": {}, "switches": ["stdin"]}
+{"request": "fill in env=dev in setup.sql and run it on snowflake", "command": "snow sql", "values": {"FILENAME": "setup.sql", "VARIABLE": "env=dev"}, "switches": []}
+{"request": "upload data.csv to the snowflake stage @raw, a file with that name can be replaced", "command": "snow stage copy", "values": {"SOURCE_PATH": "data.csv", "DESTINATION_PATH": "@raw"}, "switches": ["overwrite"]}
+{"request": "put prices.csv on @landing in snowflake even if there's one there already", "command": "snow stage copy", "values": {"SOURCE_PATH": "prices.csv", "DESTINATION_PATH": "@landing"}, "switches": ["overwrite"]}
+{"request": "copy the folder models/ with everything in its subfolders to the snowflake stage @ml", "command": "snow stage copy", "values": {"SOURCE_PATH": "models/", "DESTINATION_PATH": "@ml"}, "switches": ["recursive"]}
+{"request": "download all of @exports, subfolders too, from snowflake to ./out", "command": "snow stage copy", "values": {"SOURCE_PATH": "@exports", "DESTINATION_PATH": "./out"}, "switches": ["recursive"]}
+{"request": "send big.csv to the snowflake stage @raw and gzip it on the way", "command": "snow stage copy", "values": {"SOURCE_PATH": "big.csv", "DESTINATION_PATH": "@raw"}, "switches": ["auto-compress"]}
+{"request": "get report.csv from @out in snowflake into the folder ., the path is @out/report.csv", "command": "snow stage copy", "values": {"SOURCE_PATH": "@out/report.csv", "DESTINATION_PATH": "."}, "switches": []}
+{"request": "which files are on the snowflake stage @raw?", "command": "snow stage list-files", "values": {"STAGE_NAME": "@raw"}, "switches": []}
+{"request": "what stages do we have in snowflake", "command": "snow stage list", "values": {}, "switches": []}
+{"request": "make a stage called uploads in snowflake", "command": "snow stage create", "values": {"STAGE_NAME": "uploads"}, "switches": []}
+{"request": "delete old.csv from the snowflake stage raw", "command": "snow stage remove", "values": {"STAGE_NAME": "raw", "FILE_NAME": "old.csv"}, "switches": []}
+{"request": "Put the streamlit app dashboard on snowflake again, over the version that's already there.", "command": "snow streamlit deploy", "values": {"ENTITY_ID": "dashboard"}, "switches": ["replace"]}
+{"request": "publish my streamlit app to snowflake, it exists already and may be overwritten", "command": "snow streamlit deploy", "values": {}, "switches": ["replace"]}
+{"request": "deploy the streamlit app sales to snowflake and show it in my browser afterwards", "command": "snow streamlit deploy", "values": {"ENTITY_ID": "sales"}, "switches": ["open"]}
+{"request": "deploy streamlit to snowflake and remove files from the stage that i no longer have locally", "command": "snow streamlit deploy", "values": {}, "switches": ["prune"]}
+{"request": "what's the address of the streamlit app sales in snowflake?", "command": "snow streamlit get-url", "values": {"NAME": "sales"}, "switches": []}
+{"request": "take me to the streamlit app kpi on snowflake in the browser", "command": "snow streamlit get-url", "values": {"NAME": "kpi"}, "switches": ["open"]}
+{"request": "which streamlit apps are on our snowflake account", "command": "snow streamlit list", "values": {}, "switches": []}
+{"request": "deploy my snowpark functions, update those whose definition changed", "command": "snow snowpark deploy", "values": {}, "switches": ["replace"]}
+{"request": "push all snowpark procedures and functions to snowflake again, changed or not", "command": "snow snowpark deploy", "values": {}, "switches": ["force-replace"]}
+{"request": "empty the stage first, then deploy the snowpark project", "command": "snow snowpark deploy", "values": {}, "switches": ["prune"]}
+{"request": "package the snowpark project without looking for packages on the anaconda channel", "command": "snow snowpark build", "values": {}, "switches": ["ignore-anaconda"]}
+{"request": "remove the native app from snowflake, including all the objects it owns", "command": "snow app teardown", "values": {}, "switches": ["cascade"]}
+{"request": "tear down my snowflake native app and say yes to every question", "command": "snow app teardown", "values": {}, "switches": ["force"]}
+{"request": "set up and start my snowflake native app without asking me for approval on anything", "command": "snow app run", "values": {}, "switches": ["force"]}
+{"request": "deploy my snowflake native app but leave files on the stage that i deleted locally", "command": "snow app deploy", "values": {}, "switches": ["no-prune"]}
+{"request": "show me the running snowflake native app in the browser", "command": "snow app open", "values": {}, "switches": []}
+{"request": "does my snowflake connection dev still work?", "command": "snow connection test", "values": {"CONNECTION": "dev"}, "switches": []}
+{"request": "which snowflake connections have i set up", "command": "snow connection list", "values": {}, "switches": []}
+{"request": "save a snowflake connection called lab for account acme-lab and use it whenever i don't name one", "command": "snow connection add", "values": {"CONNECTION_NAME": "lab", "ACCOUNT": "acme-lab"}, "switches": ["default"]}
+{"request": "add the snowflake connection ci with account acme-ci, it's in a script so nobody can answer questions", "command": "snow connection add", "values": {"CONNECTION_NAME": "ci", "ACCOUNT": "acme-ci"}, "switches": ["no-interactive"]}
+{"request": "use the connection prod for snowflake from now on unless i say otherwise", "command": "snow connection set-default", "values": {"NAME": "prod"}, "switches": []}
+{"request": "the container api of the snowflake service shop crashed, instance 0, what did it log before it died?", "command": "snow spcs service logs", "values": {"NAME": "shop", "CONTAINER_NAME": "api", "INSTANCE_ID": "0"}, "switches": ["previous-logs"]}
+{"request": "logs of container web in the snowpark container service site, instance 1, with the time of every line", "command": "snow spcs service logs", "values": {"NAME": "site", "CONTAINER_NAME": "web", "INSTANCE_ID": "1"}, "switches": ["include-timestamps"]}
+{"request": "put the snowflake compute pool gpu1 to sleep, suspend it", "command": "snow spcs compute-pool suspend", "values": {"NAME": "gpu1"}, "switches": []}
+{"request": "which tables with a name like SALES% are in snowflake", "command": "snow object list", "values": {"OBJECT_TYPE": "table", "LIKE": "SALES%"}, "switches": []}
+{"request": "snow, copy ./docs and what's below it to @site", "command": "snow stage copy", "values": {"SOURCE_PATH": "./docs", "DESTINATION_PATH": "@site"}, "switches": ["recursive"]}
+{"request": "snow: new.csv onto @raw, whatever has that name there can go", "command": "snow stage copy", "values": {"SOURCE_PATH": "new.csv", "DESTINATION_PATH": "@raw"}, "switches": ["overwrite"]}

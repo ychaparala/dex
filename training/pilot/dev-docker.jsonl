@@ -1,0 +1,5 @@
+{"request": "run memcached in the background as mem1", "command": "docker run", "values": {"IMAGE": "memcached", "NAME": "mem1"}, "switches": ["detach"]}
+{"request": "every container of mine, dead ones too", "command": "docker ps", "values": {}, "switches": ["all"]}
+{"request": "i want to see the output of the container mem1 live", "command": "docker logs", "values": {"CONTAINER": "mem1"}, "switches": ["follow"]}
+{"request": "bring the compose project up behind the scenes, i need the terminal", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "delete the container mem1 although it is running", "command": "docker rm", "values": {"CONTAINER": "mem1"}, "switches": ["force"]}

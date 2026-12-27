@@ -1,0 +1,5 @@
+options: # its manual says so, its help doesn't
+  COMMAND: {repeats: true}
+  FILE: {repeats: true}
+  PSET: {repeats: true}
+  SET: {repeats: true}

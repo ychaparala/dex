@@ -1,0 +1,190 @@
+{"request": "load orders.csv into the bigquery table sales.orders, overwriting what's in it", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "orders.csv"}, "switches": ["replace"]}
+{"request": "add the result of \"select country from crm.users\" to the end of tmp.countries, append, bigquery", "command": "bq query", "values": {"SQL_QUERY": "select country from crm.users", "DESTINATION_TABLE": "tmp.countries"}, "switches": ["append_table"]}
+{"request": "bq create dataset staging", "command": "bq mk", "values": {"IDENTIFIER": "staging"}, "switches": ["dataset"]}
+{"request": "which bigquery tables are in crm", "command": "bq ls", "values": {"IDENTIFIER": "crm"}, "switches": []}
+{"request": "truncate raw.clicks in bigquery", "command": "bq truncate", "values": {"IDENTIFIER": "raw.clicks"}, "switches": []}
+{"request": "list projects in bigquery", "command": "bq ls", "values": {}, "switches": ["projects"]}
+{"request": "overwrite tmp.countries in bigquery with \"select country from crm.users\"", "command": "bq query", "values": {"SQL_QUERY": "select country from crm.users", "DESTINATION_TABLE": "tmp.countries"}, "switches": ["replace"]}
+{"request": "view dev.recent as \"select * from web.hits limit 100\", create it, bigquery", "command": "bq mk", "values": {"IDENTIFIER": "dev.recent", "VIEW": "select * from web.hits limit 100"}, "switches": []}
+{"request": "load gs://lake/c.parquet into web.c as PARQUET partitioned by field day in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "web.c", "SOURCE": "gs://lake/c.parquet", "SOURCE_FORMAT": "PARQUET", "TIME_PARTITIONING_FIELD": "day"}, "switches": []}
+{"request": "when was web.hits last modified in bigquery", "command": "bq show", "values": {"IDENTIFIER": "web.hits"}, "switches": []}
+{"request": "field names and types of sales.orders in bigquery as prettyjson", "command": "bq show", "values": {"IDENTIFIER": "sales.orders", "FORMAT": "prettyjson"}, "switches": ["schema"]}
+{"request": "bq new dataset dev", "command": "bq mk", "values": {"IDENTIFIER": "dev"}, "switches": ["dataset"]}
+{"request": "bq tables of sales as json", "command": "bq ls", "values": {"IDENTIFIER": "sales", "FORMAT": "json"}, "switches": []}
+{"request": "which bq version do i have", "command": "bq version", "values": {}, "switches": []}
+{"request": "bq copy the whole dataset sales to backup and delete the old one", "command": null, "values": {}, "switches": []}
+{"request": "bq rows in web.clicks where day = '2026-01-31'", "command": "bq query", "values": {"SQL_QUERY": "select * from web.clicks where day = '2026-01-31'"}, "switches": []}
+{"request": "bq delete the job record bqjob_123", "command": "bq rm", "values": {"IDENTIFIER": "bqjob_123"}, "switches": ["job"]}
+{"request": "delete dataset scratch with all its tables, don't ask, bigquery", "command": "bq rm", "values": {"IDENTIFIER": "scratch"}, "switches": ["dataset", "force", "recursive"]}
+{"request": "import gs://in/day.csv into raw.day in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "raw.day", "SOURCE": "gs://in/day.csv"}, "switches": []}
+{"request": "make bigquery table crm.tags with fields id:INTEGER,tag:STRING", "command": "bq mk", "values": {"IDENTIFIER": "crm.tags", "SCHEMA": "id:INTEGER,tag:STRING"}, "switches": ["table"]}
+{"request": "bq who can access the dataset crm, iam policy", "command": "bq get-iam-policy", "values": {"IDENTIFIER": "crm"}, "switches": ["dataset"]}
+{"request": "bigquery dataset ml_tmp in project my-project, create it", "command": "bq mk", "values": {"IDENTIFIER": "ml_tmp", "PROJECT_ID": "my-project"}, "switches": ["dataset"]}
+{"request": "list up to 1000 bigquery tables of sales", "command": "bq ls", "values": {"IDENTIFIER": "sales", "MAX_RESULTS": "1000"}, "switches": []}
+{"request": "export sales.orders to gs://out/orders.csv from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_URIS": "gs://out/orders.csv"}, "switches": []}
+{"request": "how many bytes would bigquery scan for \"select id from sales.orders\"", "command": "bq query", "values": {"SQL_QUERY": "select id from sales.orders"}, "switches": ["dry_run"]}
+{"request": "bq create dataset tmp where tables expire after 3600 seconds", "command": "bq mk", "values": {"IDENTIFIER": "tmp", "DEFAULT_TABLE_EXPIRATION": "3600"}, "switches": ["dataset"]}
+{"request": "empty the bigquery table tmp.events but keep it", "command": "bq truncate", "values": {"IDENTIFIER": "tmp.events"}, "switches": []}
+{"request": "bq rm sales.returns", "command": "bq rm", "values": {"IDENTIFIER": "sales.returns"}, "switches": []}
+{"request": "bq create table crm.tags2 with schema tag:STRING and description \"tag list\"", "command": "bq mk", "values": {"IDENTIFIER": "crm.tags2", "SCHEMA": "tag:STRING", "DESCRIPTION": "tag list"}, "switches": ["table"]}
+{"request": "drop partitions of web.hits after 2592000 seconds, time partitioning expiration in bigquery", "command": "bq update", "values": {"IDENTIFIER": "web.hits", "TIME_PARTITIONING_EXPIRATION": "2592000"}, "switches": []}
+{"request": "create a materialized view reports.totals as \"select country, sum(total) from sales.orders group by country\", bigquery", "command": "bq mk", "values": {"IDENTIFIER": "reports.totals", "MATERIALIZED_VIEW": "select country, sum(total) from sales.orders group by country"}, "switches": []}
+{"request": "how is bqjob_123 doing in bigquery, location EU", "command": "bq show", "values": {"IDENTIFIER": "bqjob_123", "LOCATION": "EU"}, "switches": ["job"]}
+{"request": "bq create a dataset", "command": "bq mk", "values": {"IDENTIFIER": "<identifier>"}, "switches": ["dataset"]}
+{"request": "bq run \"select * from crm.users\" as prettyjson", "command": "bq query", "values": {"SQL_QUERY": "select * from crm.users", "FORMAT": "prettyjson"}, "switches": []}
+{"request": "run \"call tools.refresh()\" in bigquery", "command": "bq query", "values": {"SQL_QUERY": "call tools.refresh()"}, "switches": []}
+{"request": "bq load u.csv into tmp.u in ISO-8859-1 encoding", "command": "bq load", "values": {"DESTINATION_TABLE": "tmp.u", "SOURCE": "u.csv", "ENCODING": "ISO-8859-1"}, "switches": []}
+{"request": "run \"select * from sales.orders\" in bigquery with 500 max rows", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders", "MAX_ROWS": "500"}, "switches": []}
+{"request": "create bigquery table tmp.day that expires in 86400 seconds", "command": "bq mk", "values": {"IDENTIFIER": "tmp.day", "EXPIRATION": "86400"}, "switches": ["table"]}
+{"request": "bq run \"select 1\" in standard sql, not legacy", "command": "bq query", "values": {"SQL_QUERY": "select 1"}, "switches": ["nouse_legacy_sql"]}
+{"request": "load gs://in/new.json into web.events as NEWLINE_DELIMITED_JSON and allow new columns, ALLOW_FIELD_ADDITION in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "web.events", "SOURCE": "gs://in/new.json", "SCHEMA_UPDATE_OPTION": "ALLOW_FIELD_ADDITION", "SOURCE_FORMAT": "NEWLINE_DELIMITED_JSON"}, "switches": []}
+{"request": "tables in the bigquery dataset called test", "command": "bq ls", "values": {"IDENTIFIER": "test"}, "switches": []}
+{"request": "bq draw a chart of orders per day", "command": null, "values": {}, "switches": []}
+{"request": "unload raw.day to gs://out/day.csv with snappy compression as avro from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "raw.day", "DESTINATION_URIS": "gs://out/day.csv", "COMPRESSION": "SNAPPY", "DESTINATION_FORMAT": "AVRO"}, "switches": []}
+{"request": "block until bqjob_9 is done in bigquery", "command": "bq wait", "values": {"JOB_ID": "bqjob_9"}, "switches": []}
+{"request": "bq head web.clicks", "command": "bq head", "values": {"TABLE": "web.clicks"}, "switches": []}
+{"request": "create an empty bigquery table sales.returns", "command": "bq mk", "values": {"IDENTIFIER": "sales.returns"}, "switches": ["table"]}
+{"request": "bq delete table tmp.day without asking", "command": "bq rm", "values": {"IDENTIFIER": "tmp.day"}, "switches": ["force", "table"]}
+{"request": "set the description of sales.orders to \"all orders\", bigquery", "command": "bq update", "values": {"IDENTIFIER": "sales.orders", "DESCRIPTION": "all orders"}, "switches": []}
+{"request": "bigquery datasets in my-project", "command": "bq ls", "values": {"PROJECT_ID": "my-project"}, "switches": []}
+{"request": "bq delete the model ml.old", "command": "bq rm", "values": {"IDENTIFIER": "ml.old"}, "switches": ["model"]}
+{"request": "which columns does raw.day in bigquery have, as json", "command": "bq show", "values": {"IDENTIFIER": "raw.day", "FORMAT": "json"}, "switches": ["schema"]}
+{"request": "copy sales.orders over backup.orders in bigquery without asking me", "command": "bq cp", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_TABLE": "backup.orders"}, "switches": ["force"]}
+{"request": "append raw.day1 to raw.all by copying in bigquery", "command": "bq cp", "values": {"SOURCE_TABLE": "raw.day1", "DESTINATION_TABLE": "raw.all"}, "switches": ["append_table"]}
+{"request": "bq download sales.orders to a local csv with extract", "command": null, "values": {}, "switches": []}
+{"request": "bq copy sales.orders to backup.orders", "command": "bq cp", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_TABLE": "backup.orders"}, "switches": []}
+{"request": "run \"select 1\" in bigquery, location EU", "command": "bq query", "values": {"SQL_QUERY": "select 1", "LOCATION": "EU"}, "switches": []}
+{"request": "bq remove the table crm.tags", "command": "bq rm", "values": {"IDENTIFIER": "crm.tags"}, "switches": ["table"]}
+{"request": "peek at 5 rows of sales.orders in bigquery without a query", "command": "bq head", "values": {"TABLE": "sales.orders", "MAX_ROWS": "5"}, "switches": []}
+{"request": "load gs://lake/a.csv into the bigquery table sales.a and skip extra columns it doesn't know", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.a", "SOURCE": "gs://lake/a.csv"}, "switches": ["ignore_unknown_values"]}
+{"request": "run \"select id from sales.orders\" in bigquery and print json", "command": "bq query", "values": {"SQL_QUERY": "select id from sales.orders", "FORMAT": "json"}, "switches": []}
+{"request": "bq remove the label team from sales.orders", "command": "bq update", "values": {"IDENTIFIER": "sales.orders", "CLEAR_LABEL": "team"}, "switches": []}
+{"request": "bring back the deleted bigquery dataset staging", "command": "bq undelete", "values": {"IDENTIFIER": "staging"}, "switches": []}
+{"request": "what would emptying the bigquery table raw.day do, only show me", "command": "bq truncate", "values": {"IDENTIFIER": "raw.day"}, "switches": ["dry_run"]}
+{"request": "list bigquery datasets", "command": "bq ls", "values": {}, "switches": []}
+{"request": "save \"select * from sales.orders\" into the table sales.orders_copy, bigquery", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders", "DESTINATION_TABLE": "sales.orders_copy"}, "switches": []}
+{"request": "bq copy raw.day into dev.day", "command": "bq cp", "values": {"SOURCE_TABLE": "raw.day", "DESTINATION_TABLE": "dev.day"}, "switches": []}
+{"request": "bq load the parquet files gs://lake/orders/*.parquet into sales.orders", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "gs://lake/orders/*.parquet", "SOURCE_FORMAT": "PARQUET"}, "switches": []}
+{"request": "load orders.csv into sales.orders in bigquery, guess the column types from the data", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "orders.csv"}, "switches": ["autodetect"]}
+{"request": "add a column note string to sales.orders in bigquery", "command": "bq query", "values": {"SQL_QUERY": "alter table sales.orders add column note string"}, "switches": []}
+{"request": "bigquery external definition for gs://lake/ref/*.csv, source format CSV, find out the columns itself", "command": "bq mkdef", "values": {"SOURCE_URIS": "gs://lake/ref/*.csv", "SOURCE_FORMAT": "CSV"}, "switches": ["autodetect"]}
+{"request": "load gs://lake/orders.csv into sales.orders, skip 1 header row in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "gs://lake/orders.csv", "SKIP_LEADING_ROWS": "1"}, "switches": []}
+{"request": "bq dump crm.users to gs://out/users-*.avro as AVRO", "command": "bq extract", "values": {"SOURCE_TABLE": "crm.users", "DESTINATION_URIS": "gs://out/users-*.avro", "DESTINATION_FORMAT": "AVRO"}, "switches": []}
+{"request": "bq my environment info for a bug report", "command": "bq info", "values": {}, "switches": []}
+{"request": "bq email me the result of \"select 1\"", "command": null, "values": {}, "switches": []}
+{"request": "bq the usual query", "command": null, "values": {}, "switches": []}
+{"request": "export tmp.t to gs://out/t.csv from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "tmp.t", "DESTINATION_URIS": "gs://out/t.csv"}, "switches": []}
+{"request": "tables in the bigquery dataset sales", "command": "bq ls", "values": {"IDENTIFIER": "sales"}, "switches": []}
+{"request": "bq distinct country in sales.customers", "command": "bq query", "values": {"SQL_QUERY": "select distinct country from sales.customers"}, "switches": []}
+{"request": "bq ls", "command": "bq ls", "values": {}, "switches": []}
+{"request": "what has everybody run in bigquery lately", "command": "bq ls", "values": {}, "switches": ["all", "jobs"]}
+{"request": "bq extract web.clicks to gs://out/c-*.csv.gz with gzip compression", "command": "bq extract", "values": {"SOURCE_TABLE": "web.clicks", "DESTINATION_URIS": "gs://out/c-*.csv.gz", "COMPRESSION": "GZIP"}, "switches": []}
+{"request": "bq details of the dataset sales", "command": "bq show", "values": {"IDENTIFIER": "sales"}, "switches": []}
+{"request": "make a bigquery dataset called gold in location EU", "command": "bq mk", "values": {"IDENTIFIER": "gold", "LOCATION": "EU"}, "switches": ["dataset"]}
+{"request": "load t.csv into tmp.t with null marker NA in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "tmp.t", "SOURCE": "t.csv", "NULL_MARKER": "NA"}, "switches": []}
+{"request": "run \"select 1\" in bigquery with label team:data", "command": "bq query", "values": {"SQL_QUERY": "select 1", "LABEL": "team:data"}, "switches": []}
+{"request": "bq ls sales", "command": "bq ls", "values": {"IDENTIFIER": "sales"}, "switches": []}
+{"request": "run \"select 1\" in bigquery whenever there's idle capacity, it isn't urgent", "command": "bq query", "values": {"SQL_QUERY": "select 1"}, "switches": ["batch"]}
+{"request": "update crm.users set active = false where id = 7 in bigquery", "command": "bq query", "values": {"SQL_QUERY": "update crm.users set active = false where id = 7"}, "switches": []}
+{"request": "bq table", "command": null, "values": {}, "switches": []}
+{"request": "select everything from sales.orders limit 10 in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders limit 10"}, "switches": []}
+{"request": "run \"select * from [sales.orders]\" in bigquery with legacy sql", "command": "bq query", "values": {"SQL_QUERY": "select * from [sales.orders]"}, "switches": ["use_legacy_sql"]}
+{"request": "bq run \"select * from sales.orders where id = @id\" with parameter id:INT64:42", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders where id = @id", "PARAMETER": "id:INT64:42"}, "switches": []}
+{"request": "show sales.orders in bigquery", "command": "bq show", "values": {"IDENTIFIER": "sales.orders"}, "switches": []}
+{"request": "remove bigquery dataset dev including its tables", "command": "bq rm", "values": {"IDENTIFIER": "dev"}, "switches": ["dataset", "recursive"]}
+{"request": "load gs://lake/events.json as newline delimited json into web.events in bigquery and work out the columns by itself", "command": "bq load", "values": {"DESTINATION_TABLE": "web.events", "SOURCE": "gs://lake/events.json", "SOURCE_FORMAT": "NEWLINE_DELIMITED_JSON"}, "switches": ["autodetect"]}
+{"request": "first rows of sales.orders in bigquery", "command": "bq head", "values": {"TABLE": "sales.orders"}, "switches": []}
+{"request": "write \"select * from raw.clicks\" over whatever is in the bigquery table web.clicks", "command": "bq query", "values": {"SQL_QUERY": "select * from raw.clicks", "DESTINATION_TABLE": "web.clicks"}, "switches": ["replace"]}
+{"request": "insert the rows in rows.json into web.events in bigquery", "command": "bq insert", "values": {"TABLE": "web.events", "FILE": "rows.json"}, "switches": []}
+{"request": "store the result of \"select country from crm.users\" in tmp.countries, bigquery", "command": "bq query", "values": {"SQL_QUERY": "select country from crm.users", "DESTINATION_TABLE": "tmp.countries"}, "switches": []}
+{"request": "bq extract sales.orders to gs://out/orders-*.csv", "command": "bq extract", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_URIS": "gs://out/orders-*.csv"}, "switches": []}
+{"request": "change the view reports.big to \"select * from sales.orders where total > 500\", bigquery", "command": "bq update", "values": {"IDENTIFIER": "reports.big", "VIEW": "select * from sales.orders where total > 500"}, "switches": []}
+{"request": "first 20 rows of raw.day in bigquery", "command": "bq head", "values": {"TABLE": "raw.day", "MAX_ROWS": "20"}, "switches": []}
+{"request": "import gs://in/day.parquet into raw.day, parquet in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "raw.day", "SOURCE": "gs://in/day.parquet", "SOURCE_FORMAT": "PARQUET"}, "switches": []}
+{"request": "extract crm.users to gs://out/users.csv without the header from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "crm.users", "DESTINATION_URIS": "gs://out/users.csv"}, "switches": ["noprint_header"]}
+{"request": "did bqjob_9 fail in bigquery", "command": "bq show", "values": {"IDENTIFIER": "bqjob_9"}, "switches": ["job"]}
+{"request": "bq stop the running query bqjob_456", "command": "bq cancel", "values": {"JOB_ID": "bqjob_456"}, "switches": []}
+{"request": "describe crm.users in bigquery", "command": "bq show", "values": {"IDENTIFIER": "crm.users"}, "switches": []}
+{"request": "extract crm.users to gs://out/users.tsv with field delimiter tab from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "crm.users", "DESTINATION_URIS": "gs://out/users.tsv", "FIELD_DELIMITER": "tab"}, "switches": []}
+{"request": "check \"select * from sales.orders\" in bigquery without running it", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders"}, "switches": ["dry_run"]}
+{"request": "bigquery list tables in raw", "command": "bq ls", "values": {"IDENTIFIER": "raw"}, "switches": []}
+{"request": "load orders.csv into sales.orders with the schema in schema.json in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "orders.csv", "SCHEMA": "schema.json"}, "switches": []}
+{"request": "run a query in bigquery", "command": "bq query", "values": {"SQL_QUERY": "<sql-query>"}, "switches": []}
+{"request": "bq jobs in location EU", "command": "bq ls", "values": {"LOCATION": "EU"}, "switches": ["jobs"]}
+{"request": "average total in sales.orders in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select avg(total) from sales.orders"}, "switches": []}
+{"request": "insert row.json into crm.tags in bigquery", "command": "bq insert", "values": {"TABLE": "crm.tags", "FILE": "row.json"}, "switches": []}
+{"request": "drop the bigquery table called tmp.old", "command": "bq rm", "values": {"IDENTIFIER": "tmp.old"}, "switches": ["table"]}
+{"request": "export crm.users to gs://out/users.json as newline delimited json from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "crm.users", "DESTINATION_URIS": "gs://out/users.json", "DESTINATION_FORMAT": "NEWLINE_DELIMITED_JSON"}, "switches": []}
+{"request": "select id, email from crm.users limit 20 in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select id, email from crm.users limit 20"}, "switches": []}
+{"request": "bq fix the schema", "command": null, "values": {}, "switches": []}
+{"request": "drop the empty bigquery dataset staging", "command": "bq rm", "values": {"IDENTIFIER": "staging"}, "switches": ["dataset"]}
+{"request": "count the rows of sales.orders in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select count(*) from sales.orders"}, "switches": []}
+{"request": "bq count sales.orders per country", "command": "bq query", "values": {"SQL_QUERY": "select country, count(*) from sales.orders group by country"}, "switches": []}
+{"request": "delete the bigquery view reports.old", "command": "bq rm", "values": {"IDENTIFIER": "reports.old"}, "switches": ["table"]}
+{"request": "drop the column note from sales.orders in bigquery", "command": "bq query", "values": {"SQL_QUERY": "alter table sales.orders drop column note"}, "switches": []}
+{"request": "iam policy of the bigquery table sales.orders", "command": "bq get-iam-policy", "values": {"IDENTIFIER": "sales.orders"}, "switches": ["table"]}
+{"request": "columns and types of the bigquery table sales.orders", "command": "bq show", "values": {"IDENTIFIER": "sales.orders"}, "switches": ["schema"]}
+{"request": "bq sum of amount in sales.orders", "command": "bq query", "values": {"SQL_QUERY": "select sum(amount) from sales.orders"}, "switches": []}
+{"request": "rows of sales.orders where status is null in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders where status is null"}, "switches": []}
+{"request": "bq run \"select 1\" in project my-project", "command": "bq query", "values": {"SQL_QUERY": "select 1", "PROJECT_ID": "my-project"}, "switches": []}
+{"request": "load gs://lake/orders.csv into sales.orders in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "gs://lake/orders.csv"}, "switches": []}
+{"request": "routines in bigquery dataset tools", "command": "bq ls", "values": {"IDENTIFIER": "tools"}, "switches": ["routines"]}
+{"request": "load data.txt into tmp.data with field delimiter | in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "tmp.data", "SOURCE": "data.txt", "FIELD_DELIMITER": "|"}, "switches": []}
+{"request": "schedule \"select 1\" as a query every 24 hours, bigquery", "command": "bq query", "values": {"SQL_QUERY": "select 1", "SCHEDULE": "every 24 hours"}, "switches": []}
+{"request": "bq create table web.visits with schema day:DATE,url:STRING partitioned by field day", "command": "bq mk", "values": {"IDENTIFIER": "web.visits", "SCHEMA": "day:DATE,url:STRING", "TIME_PARTITIONING_FIELD": "day"}, "switches": ["table"]}
+{"request": "bq head 10 rows of web.clicks starting at row 100", "command": "bq head", "values": {"TABLE": "web.clicks", "MAX_ROWS": "10", "START_ROW": "100"}, "switches": []}
+{"request": "bq wait at most 60 seconds for bqjob_123", "command": "bq wait", "values": {"JOB_ID": "bqjob_123", "SECS": "60"}, "switches": []}
+{"request": "bq create table web.hits2 with schema c:STRING clustered by c", "command": "bq mk", "values": {"IDENTIFIER": "web.hits2", "SCHEMA": "c:STRING", "CLUSTERING_FIELDS": "c"}, "switches": ["table"]}
+{"request": "load avro gs://lake/users.avro into crm.users in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "crm.users", "SOURCE": "gs://lake/users.avro", "SOURCE_FORMAT": "AVRO"}, "switches": []}
+{"request": "bq let user:alice@example.com read sales.orders with roles/bigquery.dataViewer", "command": "bq add-iam-policy-binding", "values": {"IDENTIFIER": "sales.orders", "MEMBER": "user:alice@example.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "create the bigquery dataset staging, no error if it's already there", "command": "bq mk", "values": {"IDENTIFIER": "staging"}, "switches": ["dataset", "force"]}
+{"request": "revoke roles/bigquery.dataViewer on table sales.orders from user:alice@example.com in bigquery", "command": "bq remove-iam-policy-binding", "values": {"IDENTIFIER": "sales.orders", "MEMBER": "user:alice@example.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "bq", "command": null, "values": {}, "switches": []}
+{"request": "what does reports.daily in bigquery look like, it's a view", "command": "bq show", "values": {"IDENTIFIER": "reports.daily"}, "switches": ["view"]}
+{"request": "copy web.clicks to web.clicks_old in bigquery, but not if web.clicks_old exists", "command": "bq cp", "values": {"SOURCE_TABLE": "web.clicks", "DESTINATION_TABLE": "web.clicks_old"}, "switches": ["no_clobber"]}
+{"request": "bq how many users in crm.users", "command": "bq query", "values": {"SQL_QUERY": "select count(*) from crm.users"}, "switches": []}
+{"request": "load t.csv over the bigquery table tmp.t and guess its columns", "command": "bq load", "values": {"DESTINATION_TABLE": "tmp.t", "SOURCE": "t.csv"}, "switches": ["autodetect", "replace"]}
+{"request": "label the bigquery dataset crm env:prod", "command": "bq update", "values": {"IDENTIFIER": "crm", "SET_LABEL": "env:prod"}, "switches": []}
+{"request": "every bigquery dataset, hidden ones too", "command": "bq ls", "values": {}, "switches": ["all"]}
+{"request": "create bigquery table sales.returns with schema id:INTEGER,reason:STRING", "command": "bq mk", "values": {"IDENTIFIER": "sales.returns", "SCHEMA": "id:INTEGER,reason:STRING"}, "switches": ["table"]}
+{"request": "bq update the schema of sales.orders from new_schema.json", "command": "bq update", "values": {"IDENTIFIER": "sales.orders", "SCHEMA": "new_schema.json"}, "switches": []}
+{"request": "min and max of ts in web.hits in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select min(ts), max(ts) from web.hits"}, "switches": []}
+{"request": "wait for bigquery job bqjob_123", "command": "bq wait", "values": {"JOB_ID": "bqjob_123"}, "switches": []}
+{"request": "cancel bigquery job bqjob_123", "command": "bq cancel", "values": {"JOB_ID": "bqjob_123"}, "switches": []}
+{"request": "expire tmp.data in 7200 seconds in bigquery", "command": "bq update", "values": {"IDENTIFIER": "tmp.data", "EXPIRATION": "7200"}, "switches": []}
+{"request": "create bigquery table web.visits from schema.json", "command": "bq mk", "values": {"IDENTIFIER": "web.visits", "SCHEMA": "schema.json"}, "switches": ["table"]}
+{"request": "bq export the model ml.churn to gs://out/churn", "command": "bq extract", "values": {"SOURCE_TABLE": "ml.churn", "DESTINATION_URIS": "gs://out/churn"}, "switches": ["model"]}
+{"request": "delete bigquery dataset scratch and every table in it", "command": "bq rm", "values": {"IDENTIFIER": "scratch"}, "switches": ["dataset", "recursive"]}
+{"request": "bq run \"select 1\"", "command": "bq query", "values": {"SQL_QUERY": "select 1"}, "switches": []}
+{"request": "bq run \"select 1\" as csv", "command": "bq query", "values": {"SQL_QUERY": "select 1", "FORMAT": "csv"}, "switches": []}
+{"request": "bq clear all rows from raw.day but leave the table", "command": "bq truncate", "values": {"IDENTIFIER": "raw.day"}, "switches": []}
+{"request": "export web.clicks as parquet to gs://out/clicks-*.parquet from bigquery", "command": "bq extract", "values": {"SOURCE_TABLE": "web.clicks", "DESTINATION_URIS": "gs://out/clicks-*.parquet", "DESTINATION_FORMAT": "PARQUET"}, "switches": []}
+{"request": "the last 20 things i ran in bigquery", "command": "bq ls", "values": {"MAX_RESULTS": "20"}, "switches": ["jobs"]}
+{"request": "bq load gs://lake/c.orc into web.c, orc, clustered by country", "command": "bq load", "values": {"DESTINATION_TABLE": "web.c", "SOURCE": "gs://lake/c.orc", "CLUSTERING_FIELDS": "country", "SOURCE_FORMAT": "ORC"}, "switches": []}
+{"request": "delete bigquery table tmp.day", "command": "bq rm", "values": {"IDENTIFIER": "tmp.day"}, "switches": ["table"]}
+{"request": "bq create dataset staging and load orders.csv into staging.orders", "command": null, "values": {}, "switches": []}
+{"request": "show the bigquery model ml.churn", "command": "bq show", "values": {"IDENTIFIER": "ml.churn"}, "switches": ["model"]}
+{"request": "bq version", "command": "bq version", "values": {}, "switches": []}
+{"request": "label the bigquery table sales.orders team:data", "command": "bq update", "values": {"IDENTIFIER": "sales.orders", "SET_LABEL": "team:data"}, "switches": []}
+{"request": "is bqjob_123 finished in bigquery", "command": "bq show", "values": {"IDENTIFIER": "bqjob_123"}, "switches": ["job"]}
+{"request": "bq preview raw.day", "command": "bq head", "values": {"TABLE": "raw.day"}, "switches": []}
+{"request": "bq sales", "command": null, "values": {}, "switches": []}
+{"request": "what did i run in bigquery lately", "command": "bq ls", "values": {}, "switches": ["jobs"]}
+{"request": "how big is the bigquery table web.clicks", "command": "bq show", "values": {"IDENTIFIER": "web.clicks"}, "switches": []}
+{"request": "bq delete the rows of tmp.events where day < '2025-01-01'", "command": "bq query", "values": {"SQL_QUERY": "delete from tmp.events where day < '2025-01-01'"}, "switches": []}
+{"request": "remove dataset dev only if it's empty, bigquery", "command": "bq rm", "values": {"IDENTIFIER": "dev"}, "switches": ["dataset"]}
+{"request": "load orders.csv into sales.orders with schema id:INTEGER,total:FLOAT in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "orders.csv", "SCHEMA": "id:INTEGER,total:FLOAT"}, "switches": []}
+{"request": "bigquery: how many rows are in web.clicks", "command": "bq query", "values": {"SQL_QUERY": "select count(*) from web.clicks"}, "switches": []}
+{"request": "never expire tmp.data, expiration 0 in bigquery", "command": "bq update", "values": {"IDENTIFIER": "tmp.data", "EXPIRATION": "0"}, "switches": []}
+{"request": "stream rows.json into web.events skipping invalid rows in bigquery", "command": "bq insert", "values": {"TABLE": "web.events", "FILE": "rows.json"}, "switches": ["skip_invalid_rows"]}
+{"request": "bq cancel bqjob_9 in location EU", "command": "bq cancel", "values": {"JOB_ID": "bqjob_9", "LOCATION": "EU"}, "switches": []}
+{"request": "bigquery datasets as json", "command": "bq ls", "values": {"FORMAT": "json"}, "switches": []}
+{"request": "tables of the bigquery dataset public", "command": "bq ls", "values": {"IDENTIFIER": "public"}, "switches": []}
+{"request": "bq load more.csv into sales.orders, adding to what's there", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.orders", "SOURCE": "more.csv"}, "switches": []}
+{"request": "run \"select * from web.clicks\" in bigquery but fail if it bills more than 1000000000 bytes", "command": "bq query", "values": {"SQL_QUERY": "select * from web.clicks", "MAXIMUM_BYTES_BILLED": "1000000000"}, "switches": []}
+{"request": "top 10 of sales.orders by total in bigquery", "command": "bq query", "values": {"SQL_QUERY": "select * from sales.orders order by total desc limit 10"}, "switches": []}
+{"request": "load t.csv into tmp.t in bigquery, guess the columns, the first 1 row is a header", "command": "bq load", "values": {"DESTINATION_TABLE": "tmp.t", "SOURCE": "t.csv", "SKIP_LEADING_ROWS": "1"}, "switches": ["autodetect"]}
+{"request": "bq load gs://lake/a.csv into sales.a allowing 10 bad records", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.a", "SOURCE": "gs://lake/a.csv", "MAX_BAD_RECORDS": "10"}, "switches": []}
+{"request": "create dataset crm with description \"customer data\", bigquery", "command": "bq mk", "values": {"IDENTIFIER": "crm", "DESCRIPTION": "customer data"}, "switches": ["dataset"]}
+{"request": "load a csv with quoted newlines, notes.csv into crm.notes in bigquery", "command": "bq load", "values": {"DESTINATION_TABLE": "crm.notes", "SOURCE": "notes.csv"}, "switches": ["allow_quoted_newlines"]}
+{"request": "bq get back tmp.events as it was at 1767225600000: copy tmp.events@1767225600000 to tmp.events_restored", "command": "bq cp", "values": {"SOURCE_TABLE": "tmp.events@1767225600000", "DESTINATION_TABLE": "tmp.events_restored"}, "switches": []}

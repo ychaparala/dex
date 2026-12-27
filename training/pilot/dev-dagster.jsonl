@@ -1,0 +1,30 @@
+{"request": "dagster dev -f bakery.py", "command": "dagster dev", "values": {"PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "dagster dev on port 3100 for the module bakery", "command": "dagster dev", "values": {"PORT": "3100", "MODULE_NAME": "bakery"}, "switches": []}
+{"request": "dagster materialize cakes in bakery.py", "command": "dagster asset materialize", "values": {"SELECT": "cakes", "PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "dagster materialize cakes partition 2024-06-01, module bakery", "command": "dagster asset materialize", "values": {"SELECT": "cakes", "PARTITION": "2024-06-01", "MODULE_NAME": "bakery"}, "switches": []}
+{"request": "dagster list assets in module bakery", "command": "dagster asset list", "values": {"MODULE_NAME": "bakery"}, "switches": []}
+{"request": "dagster wipe the asset cakes", "command": "dagster asset wipe", "values": {"KEY": "cakes"}, "switches": []}
+{"request": "dagster execute job bake from bakery.py", "command": "dagster job execute", "values": {"JOB": "bake", "PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "dagster execute job bake with config oven.yaml, module bakery", "command": "dagster job execute", "values": {"JOB": "bake", "CONFIG": "oven.yaml", "MODULE_NAME": "bakery"}, "switches": []}
+{"request": "dagster launch job bake", "command": "dagster job launch", "values": {"JOB": "bake"}, "switches": []}
+{"request": "dagster jobs in bakery.py", "command": "dagster job list", "values": {"PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "dagster backfill job bake from 2024-06-01 to 2024-06-07", "command": "dagster job backfill", "values": {"FROM": "2024-06-01", "TO": "2024-06-07", "JOB": "bake"}, "switches": []}
+{"request": "dagster 3 latest runs", "command": "dagster run list", "values": {"LIMIT": "3"}, "switches": []}
+{"request": "dagster delete run ab12cd", "command": "dagster run delete", "values": {"RUN_ID": "ab12cd"}, "switches": []}
+{"request": "dagster start the schedule bake_daily", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "bake_daily"}, "switches": []}
+{"request": "dagster stop schedule bake_daily", "command": "dagster schedule stop", "values": {"SCHEDULE_NAME": "bake_daily"}, "switches": []}
+{"request": "dagster schedules in bakery.py", "command": "dagster schedule list", "values": {"PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "dagster start sensor flour_low", "command": "dagster sensor start", "values": {"SENSOR_NAME": "flour_low"}, "switches": []}
+{"request": "dagster sensor list for module bakery", "command": "dagster sensor list", "values": {"MODULE_NAME": "bakery"}, "switches": []}
+{"request": "dagster info on my instance", "command": "dagster instance info", "values": {}, "switches": []}
+{"request": "dagster set concurrency key oven to 2", "command": "dagster instance concurrency set", "values": {"KEY": "oven", "LIMIT": "2"}, "switches": []}
+{"request": "dagster validate the definitions in bakery.py", "command": "dagster definitions validate", "values": {"PYTHON_FILE": "bakery.py"}, "switches": []}
+{"request": "create-dagster project bakery", "command": "create-dagster project", "values": {"PATH_VALUE": "bakery"}, "switches": []}
+{"request": "dagster scaffold project cakeshop", "command": "dagster project scaffold", "values": {"NAME": "cakeshop"}, "switches": []}
+{"request": "dagster pause run ab12cd", "command": null, "values": {}, "switches": []}
+{"request": "dagster chart the cake sales", "command": null, "values": {}, "switches": []}
+{"request": "try zoo.py in dagster on my machine", "command": "dagster dev", "values": {"PYTHON_FILE": "zoo.py"}, "switches": []}
+{"request": "build the asset animals from zoo.py with dagster", "command": "dagster asset materialize", "values": {"SELECT": "animals", "PYTHON_FILE": "zoo.py"}, "switches": []}
+{"request": "drop the dagster run zz01 without checking with me", "command": "dagster run delete", "values": {"RUN_ID": "zz01"}, "switches": ["force"]}
+{"request": "which sensors are on, dagster, module zoo", "command": "dagster sensor list", "values": {"MODULE_NAME": "zoo"}, "switches": ["running"]}
+{"request": "switch the dagster schedule feeding on", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "feeding"}, "switches": []}

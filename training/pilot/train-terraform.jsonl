@@ -1,0 +1,45 @@
+{"request": "apply the terraform changes and don't ask me to confirm", "command": "terraform apply", "values": {}, "switches": ["auto-approve"]}
+{"request": "roll out the infrastructure in envs/prod with terraform, no yes/no question", "command": "terraform apply", "values": {"CHDIR": "envs/prod"}, "switches": ["auto-approve"]}
+{"request": "Tear down everything terraform created here, I'm sure, so don't ask again.", "command": "terraform destroy", "values": {}, "switches": ["auto-approve"]}
+{"request": "get rid of module.cache only, with terraform, and skip the are-you-sure prompt", "command": "terraform destroy", "values": {"TARGET": "module.cache"}, "switches": ["auto-approve"]}
+{"request": "what would terraform remove if i tore everything down? only show it", "command": "terraform plan", "values": {}, "switches": ["destroy"]}
+{"request": "preview the deletion of all of this infrastructure with terraform, delete nothing", "command": "terraform plan", "values": {}, "switches": ["destroy"]}
+{"request": "has someone changed our resources by hand? just compare, propose no changes, terraform", "command": "terraform plan", "values": {}, "switches": ["refresh-only"]}
+{"request": "terraform should take over what was changed by hand into the state, without touching the resources", "command": "terraform apply", "values": {}, "switches": ["refresh-only"]}
+{"request": "make the terraform plan faster by not looking up what the resources look like right now", "command": "terraform plan", "values": {}, "switches": ["no-refresh"]}
+{"request": "save the terraform plan to next.tfplan", "command": "terraform plan", "values": {"OUT": "next.tfplan"}, "switches": []}
+{"request": "apply the plan i saved in next.tfplan", "command": "terraform apply", "values": {"PLAN": "next.tfplan"}, "switches": []}
+{"request": "what will change in my infrastructure with the values from prod.tfvars", "command": "terraform plan", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
+{"request": "in ci i need to tell from the return code whether the terraform plan has changes", "command": "terraform plan", "values": {}, "switches": ["detailed-exitcode"]}
+{"request": "the exit status of the plan should be 2 when something would change, terraform", "command": "terraform plan", "values": {}, "switches": ["detailed-exitcode"]}
+{"request": "get newer versions of the terraform providers and modules, as far as my constraints allow", "command": "terraform init", "values": {}, "switches": ["upgrade"]}
+{"request": "the lock file pins an old aws provider. set the terraform folder up again with the latest allowed ones", "command": "terraform init", "values": {}, "switches": ["upgrade"]}
+{"request": "i changed the backend, initialize terraform and take the existing state along", "command": "terraform init", "values": {}, "switches": ["migrate-state"]}
+{"request": "initialize terraform with the new backend and forget the backend settings from before, don't move any state", "command": "terraform init", "values": {}, "switches": ["reconfigure"]}
+{"request": "prepare the terraform folder for a syntax check only, leave the remote state backend alone", "command": "terraform init", "values": {}, "switches": ["no-backend"]}
+{"request": "initialize terraform in a pipeline where nobody can answer prompts", "command": "terraform init", "values": {}, "switches": ["no-input"]}
+{"request": "are all my .tf files formatted properly? just tell me, don't touch them", "command": "terraform fmt", "values": {}, "switches": ["check"]}
+{"request": "fail the build if a .tf file isn't formatted, subfolders included", "command": "terraform fmt", "values": {}, "switches": ["check", "recursive"]}
+{"request": "format the .tf files here and in all the folders below", "command": "terraform fmt", "values": {}, "switches": ["recursive"]}
+{"request": "format my .tf files and show me what you changed in them", "command": "terraform fmt", "values": {}, "switches": ["diff"]}
+{"request": "just the bare value of the terraform output db_url, no quotes, it goes into a script", "command": "terraform output", "values": {"NAME": "db_url"}, "switches": ["raw"]}
+{"request": "i need the terraform output vpc_id without quotes around it", "command": "terraform output", "values": {"NAME": "vpc_id"}, "switches": ["raw"]}
+{"request": "what outputs does the terraform state have", "command": "terraform output", "values": {}, "switches": []}
+{"request": "all terraform outputs in a form jq can read", "command": "terraform output", "values": {}, "switches": ["json"]}
+{"request": "print the plan next.tfplan so that a program can parse it, terraform", "command": "terraform show", "values": {"PATH_VALUE": "next.tfplan"}, "switches": ["json"]}
+{"request": "switch to the terraform workspace qa, and make it if there isn't one", "command": "terraform workspace select", "values": {"NAME": "qa"}, "switches": ["or-create"]}
+{"request": "go to workspace feature-9 in terraform whether it exists already or not", "command": "terraform workspace select", "values": {"NAME": "feature-9"}, "switches": ["or-create"]}
+{"request": "delete the terraform workspace old even though it still manages resources", "command": "terraform workspace delete", "values": {"NAME": "old"}, "switches": ["force"]}
+{"request": "which terraform workspace am i in", "command": "terraform workspace show", "values": {}, "switches": []}
+{"request": "my terraform run died and left the lock 9f1c-77aa. release it and don't ask me anything", "command": "terraform force-unlock", "values": {"LOCK_ID": "9f1c-77aa"}, "switches": ["force"]}
+{"request": "stop managing aws_iam_user.sam with terraform but keep the user, first only show what you'd do", "command": "terraform state rm", "values": {"ADDRESS": "aws_iam_user.sam"}, "switches": ["dry-run"]}
+{"request": "which resources does terraform keep track of here?", "command": "terraform state list", "values": {}, "switches": []}
+{"request": "recreate aws_instance.web with terraform although nothing changed about it", "command": "terraform apply", "values": {"REPLACE": "aws_instance.web"}, "switches": []}
+{"request": "plan without locking the terraform state, a colleague is holding it", "command": "terraform plan", "values": {}, "switches": ["no-lock"]}
+{"request": "give the lock 5m to clear up before you fail, then plan, terraform", "command": "terraform plan", "values": {"LOCK_TIMEOUT": "5m"}, "switches": []}
+{"request": "the ci log shows escape codes. terraform plan without the colours please", "command": "terraform plan", "values": {}, "switches": ["no-color"]}
+{"request": "too much text from terraform warnings in the plan, keep them to one line each", "command": "terraform plan", "values": {}, "switches": ["compact-warnings"]}
+{"request": "get the newest versions of the modules this config uses, terraform, not of the providers", "command": "terraform get", "values": {}, "switches": ["update"]}
+{"request": "is the terraform code in ../shared valid", "command": "terraform validate", "values": {"CHDIR": "../shared"}, "switches": []}
+{"request": "terraform, put dev.tfvars live, no confirmation needed", "command": "terraform apply", "values": {"VAR_FILE": "dev.tfvars"}, "switches": ["auto-approve"]}
+{"request": "terraform: only 3 operations at a time when you apply", "command": "terraform apply", "values": {"PARALLELISM": "3"}, "switches": []}

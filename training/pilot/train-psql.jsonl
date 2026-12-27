@@ -1,0 +1,215 @@
+{"request": "psql shop -c \"select * from orders limit 10\"", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders limit 10"}, "switches": []}
+{"request": "run select count(*) from customers on the crm db with psql", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "select count(*) from customers"}, "switches": []}
+{"request": "psql: select version()", "command": "psql", "values": {"COMMAND": "select version()"}, "switches": []}
+{"request": "use psql to run \"select now()\" against staging", "command": "psql", "values": {"DBNAME": "staging", "COMMAND": "select now()"}, "switches": []}
+{"request": "execute select name, price from products where price > 100 in psql, db catalog", "command": "psql", "values": {"DBNAME": "catalog", "COMMAND": "select name, price from products where price > 100"}, "switches": []}
+{"request": "psql on host db.example.com, database sales, run select max(amount) from invoices", "command": "psql", "values": {"DBNAME": "sales", "COMMAND": "select max(amount) from invoices", "HOST_VALUE": "db.example.com"}, "switches": []}
+{"request": "in postgres database hr run select id, email from staff order by id desc limit 5, psql", "command": "psql", "values": {"DBNAME": "hr", "COMMAND": "select id, email from staff order by id desc limit 5"}, "switches": []}
+{"request": "psql -d metrics select avg(latency) from pings", "command": "psql", "values": {"DBNAME": "metrics", "COMMAND": "select avg(latency) from pings"}, "switches": []}
+{"request": "psql query select distinct country from visitors, database web, give me csv", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "select distinct country from visitors"}, "switches": ["csv"]}
+{"request": "psql analytics as user reader: select day, visits from traffic where visits > 1000", "command": "psql", "values": {"DBNAME": "analytics", "COMMAND": "select day, visits from traffic where visits > 1000", "USERNAME_VALUE": "reader"}, "switches": []}
+{"request": "can you run select * from pg_stat_activity with psql on prod", "command": "psql", "values": {"DBNAME": "prod", "COMMAND": "select * from pg_stat_activity"}, "switches": []}
+{"request": "psql select pg_size_pretty(pg_database_size('shop'))", "command": "psql", "values": {"COMMAND": "select pg_size_pretty(pg_database_size('shop'))"}, "switches": []}
+{"request": "psql library, \"select title from books where author = 'Le Guin'\"", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "select title from books where author = 'Le Guin'"}, "switches": []}
+{"request": "i want psql to run select sum(total) from orders where status='paid' on store, only the rows no header", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "select sum(total) from orders where status='paid'"}, "switches": ["tuples-only"]}
+{"request": "psql port 5433 db test select 1", "command": "psql", "values": {"DBNAME": "test", "COMMAND": "select 1", "PORT": "5433"}, "switches": []}
+{"request": "psql game: update players set level = 1 where id = 42", "command": "psql", "values": {"DBNAME": "game", "COMMAND": "update players set level = 1 where id = 42"}, "switches": []}
+{"request": "psql run \"insert into tags (name) values ('blue')\" on blog", "command": "psql", "values": {"DBNAME": "blog", "COMMAND": "insert into tags (name) values ('blue')"}, "switches": []}
+{"request": "psql blog create table notes (id int, body text)", "command": "psql", "values": {"DBNAME": "blog", "COMMAND": "create table notes (id int, body text)"}, "switches": []}
+{"request": "psql, db shop: create index on orders (customer_id)", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "create index on orders (customer_id)"}, "switches": []}
+{"request": "psql grant select on reports to anna in db finance", "command": "psql", "values": {"DBNAME": "finance", "COMMAND": "grant select on reports to anna"}, "switches": []}
+{"request": "psql vacuum analyze orders, database shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "vacuum analyze orders"}, "switches": []}
+{"request": "psql: explain select * from orders where id = 7, db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "explain select * from orders where id = 7"}, "switches": []}
+{"request": "psql explain analyze select count(*) from events on tracking", "command": "psql", "values": {"DBNAME": "tracking", "COMMAND": "explain analyze select count(*) from events"}, "switches": []}
+{"request": "psql refresh materialized view daily_totals in the warehouse db", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "refresh materialized view daily_totals"}, "switches": []}
+{"request": "psql run select 1; to see if db.internal answers", "command": "psql", "values": {"COMMAND": "select 1;", "HOST_VALUE": "db.internal"}, "switches": []}
+{"request": "psql clinic, select * from visits where day = '2024-05-01', output as html", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "select * from visits where day = '2024-05-01'"}, "switches": ["html"]}
+{"request": "with psql do select id from jobs where state = 'failed' on queue and write the result to failed.txt", "command": "psql", "values": {"DBNAME": "queue", "COMMAND": "select id from jobs where state = 'failed'", "OUTPUT": "failed.txt"}, "switches": []}
+{"request": "psql show max_connections", "command": "psql", "values": {"COMMAND": "show max_connections"}, "switches": []}
+{"request": "psql show work_mem on db big", "command": "psql", "values": {"DBNAME": "big", "COMMAND": "show work_mem"}, "switches": []}
+{"request": "psql \\dt on shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql \\d+ orders, db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\d+ orders"}, "switches": []}
+{"request": "psql \\l", "command": "psql", "values": {"COMMAND": "\\l"}, "switches": []}
+{"request": "psql \\du", "command": "psql", "values": {"COMMAND": "\\du"}, "switches": []}
+{"request": "psql \\dn in warehouse", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "\\dn"}, "switches": []}
+{"request": "psql \\df on util", "command": "psql", "values": {"DBNAME": "util", "COMMAND": "\\df"}, "switches": []}
+{"request": "psql host 10.0.0.12 user app db orders select status, count(*) from orders group by status", "command": "psql", "values": {"DBNAME": "orders", "COMMAND": "select status, count(*) from orders group by status", "HOST_VALUE": "10.0.0.12", "USERNAME_VALUE": "app"}, "switches": []}
+{"request": "psql run select * from sensors where temp > 30 on the farm db in expanded mode", "command": "psql", "values": {"DBNAME": "farm", "COMMAND": "select * from sensors where temp > 30"}, "switches": ["expanded"]}
+{"request": "psql alter table users add column phone text, database crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "alter table users add column phone text"}, "switches": []}
+{"request": "psql travel: select city from trips group by city having count(*) > 3", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select city from trips group by city having count(*) > 3"}, "switches": []}
+{"request": "pls run \"select lower(name) from pets\" in psql on vet", "command": "psql", "values": {"DBNAME": "vet", "COMMAND": "select lower(name) from pets"}, "switches": []}
+{"request": "psql select count(*) from logs and then select count(*) from errors, both on ops", "command": "psql", "values": {"DBNAME": "ops", "COMMAND": ["select count(*) from logs", "select count(*) from errors"]}, "switches": []}
+{"request": "psql drop table old_orders in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "drop table old_orders"}, "switches": []}
+{"request": "psql db shop: delete from carts where id = 9", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "delete from carts where id = 9"}, "switches": []}
+{"request": "psql truncate table staging_events on the db lake", "command": "psql", "values": {"DBNAME": "lake", "COMMAND": "truncate table staging_events"}, "switches": []}
+{"request": "psql drop database scratch", "command": "psql", "values": {"COMMAND": "drop database scratch"}, "switches": []}
+{"request": "psql drop index idx_old on shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "drop index idx_old"}, "switches": []}
+{"request": "psql show me the first 10 rows of orders in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders limit 10"}, "switches": []}
+{"request": "psql list tables in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\dt"}, "switches": []}
+{"request": "which tables are in the crm database, psql", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql describe the orders table in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\d orders"}, "switches": []}
+{"request": "psql what columns does customers have, db crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "\\d customers"}, "switches": []}
+{"request": "with psql count the rows in events on tracking", "command": "psql", "values": {"DBNAME": "tracking", "COMMAND": "select count(*) from events"}, "switches": []}
+{"request": "how many rows are in invoices? psql, database billing", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select count(*) from invoices"}, "switches": []}
+{"request": "psql 5 rows from products on catalog", "command": "psql", "values": {"DBNAME": "catalog", "COMMAND": "select * from products limit 5"}, "switches": []}
+{"request": "psql, give me 20 rows out of sessions in web", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "select * from sessions limit 20"}, "switches": []}
+{"request": "psql everything in the table settings of app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from settings"}, "switches": []}
+{"request": "psql show orders where status is paid in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders where status = 'paid'"}, "switches": []}
+{"request": "psql customers where country is Norway, db crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "select * from customers where country = 'Norway'"}, "switches": []}
+{"request": "psql find users with email anna@example.com in the app database", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from users where email = 'anna@example.com'"}, "switches": []}
+{"request": "psql rows of payments with amount over 500, database billing", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select * from payments where amount > 500"}, "switches": []}
+{"request": "psql list schemas in warehouse", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "\\dn"}, "switches": []}
+{"request": "psql what users exist on this server", "command": "psql", "values": {"COMMAND": "\\du"}, "switches": []}
+{"request": "psql list the roles on db.example.com", "command": "psql", "values": {"COMMAND": "\\du", "HOST_VALUE": "db.example.com"}, "switches": []}
+{"request": "psql list views in reports", "command": "psql", "values": {"DBNAME": "reports", "COMMAND": "\\dv"}, "switches": []}
+{"request": "psql indexes in the shop database", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\di"}, "switches": []}
+{"request": "psql list functions in util", "command": "psql", "values": {"DBNAME": "util", "COMMAND": "\\df"}, "switches": []}
+{"request": "psql sample of 3 rows from trips, travel database", "command": "psql", "values": {"DBNAME": "travel", "COMMAND": "select * from trips limit 3"}, "switches": []}
+{"request": "psql only the names and prices from products in catalog: columns name and price", "command": "psql", "values": {"DBNAME": "catalog", "COMMAND": "select name, price from products"}, "switches": []}
+{"request": "psql distinct values of the column city in table stores, db retail", "command": "psql", "values": {"DBNAME": "retail", "COMMAND": "select distinct city from stores"}, "switches": []}
+{"request": "psql how many orders have status open in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select count(*) from orders where status = 'open'"}, "switches": []}
+{"request": "psql show the structure of table staff in hr", "command": "psql", "values": {"DBNAME": "hr", "COMMAND": "\\d staff"}, "switches": []}
+{"request": "psql show 50 rows of logs from ops as csv", "command": "psql", "values": {"DBNAME": "ops", "COMMAND": "select * from logs limit 50"}, "switches": ["csv"]}
+{"request": "show me the tables in database music on host pg.internal with psql", "command": "psql", "values": {"DBNAME": "music", "COMMAND": "\\dt", "HOST_VALUE": "pg.internal"}, "switches": []}
+{"request": "psql count rows in people as user viewer on db census", "command": "psql", "values": {"DBNAME": "census", "COMMAND": "select count(*) from people", "USERNAME_VALUE": "viewer"}, "switches": []}
+{"request": "psql table brave in db world, first 15 rows", "command": "psql", "values": {"DBNAME": "world", "COMMAND": "select * from brave limit 15"}, "switches": []}
+{"request": "psql describe table light in home", "command": "psql", "values": {"DBNAME": "home", "COMMAND": "\\d light"}, "switches": []}
+{"request": "psql count of the table water in plant db, just the number no header", "command": "psql", "values": {"DBNAME": "plant", "COMMAND": "select count(*) from water"}, "switches": ["tuples-only"]}
+{"request": "psql rows from animals where kind is cat, database zoo, 10 max", "command": "psql", "values": {"DBNAME": "zoo", "COMMAND": "select * from animals where kind = 'cat' limit 10"}, "switches": []}
+{"request": "psql select id and total from orders in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select id, total from orders"}, "switches": []}
+{"request": "psql sort players by score descending and give the top 10, db game", "command": "psql", "values": {"DBNAME": "game", "COMMAND": "select * from players order by score desc limit 10"}, "switches": []}
+{"request": "psql newest first by created_at, 5 rows of tickets in support", "command": "psql", "values": {"DBNAME": "support", "COMMAND": "select * from tickets order by created_at desc limit 5"}, "switches": []}
+{"request": "psql min and max of price in products, catalog database", "command": "psql", "values": {"DBNAME": "catalog", "COMMAND": "select min(price), max(price) from products"}, "switches": []}
+{"request": "psql tabels in shop pls", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql whats the total of amount in payments, billing", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select sum(amount) from payments"}, "switches": []}
+{"request": "psql average of rating in reviews on the books db", "command": "psql", "values": {"DBNAME": "books", "COMMAND": "select avg(rating) from reviews"}, "switches": []}
+{"request": "psql users whose age is above 65 in clinic", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "select * from users where age > 65"}, "switches": []}
+{"request": "psql show 10 rows of orders on port 5433, db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders limit 10", "PORT": "5433"}, "switches": []}
+{"request": "psql rows of parts where weight is null, db factory", "command": "psql", "values": {"DBNAME": "factory", "COMMAND": "select * from parts where weight is null"}, "switches": []}
+{"request": "psql count parts per color in factory", "command": "psql", "values": {"DBNAME": "factory", "COMMAND": "select color, count(*) from parts group by color"}, "switches": []}
+{"request": "psql drop the table tmp_import in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "drop table tmp_import"}, "switches": []}
+{"request": "psql delete the rows of sessions where expired is true, db web", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "delete from sessions where expired = true"}, "switches": []}
+{"request": "psql run a query on shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "<command>"}, "switches": []}
+{"request": "psql which customers are the most loyal, crm db", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "<command>"}, "switches": []}
+{"request": "psql run a sql command as admin on host db1", "command": "psql", "values": {"COMMAND": "<command>", "HOST_VALUE": "db1", "USERNAME_VALUE": "admin"}, "switches": []}
+{"request": "psql shop", "command": "psql", "values": {"DBNAME": "shop"}, "switches": []}
+{"request": "open psql on the crm database", "command": "psql", "values": {"DBNAME": "crm"}, "switches": []}
+{"request": "connect to postgres on db.example.com as anna with psql", "command": "psql", "values": {"HOST_VALUE": "db.example.com", "USERNAME_VALUE": "anna"}, "switches": []}
+{"request": "psql host localhost port 5433 user app database orders", "command": "psql", "values": {"DBNAME": "orders", "HOST_VALUE": "localhost", "PORT": "5433", "USERNAME_VALUE": "app"}, "switches": []}
+{"request": "psql run schema.sql on shop", "command": "psql", "values": {"DBNAME": "shop", "FILE": "schema.sql"}, "switches": []}
+{"request": "execute migrations/004_add_index.sql in psql, db app", "command": "psql", "values": {"DBNAME": "app", "FILE": "migrations/004_add_index.sql"}, "switches": []}
+{"request": "psql -f seed.sql", "command": "psql", "values": {"FILE": "seed.sql"}, "switches": []}
+{"request": "psql run load.sql against staging in a single transaction", "command": "psql", "values": {"DBNAME": "staging", "FILE": "load.sql"}, "switches": ["single-transaction"]}
+{"request": "psql run deploy.sql on app, stop on the first error, ON_ERROR_STOP=1", "command": "psql", "values": {"DBNAME": "app", "FILE": "deploy.sql", "SET": "ON_ERROR_STOP=1"}, "switches": []}
+{"request": "psql run a.sql and then b.sql on test", "command": "psql", "values": {"DBNAME": "test", "FILE": ["a.sql", "b.sql"]}, "switches": []}
+{"request": "psql list all databases", "command": "psql", "values": {}, "switches": ["list"]}
+{"request": "list the databases on pg.internal, psql", "command": "psql", "values": {"HOST_VALUE": "pg.internal"}, "switches": ["list"]}
+{"request": "psql databases on localhost port 5433", "command": "psql", "values": {"HOST_VALUE": "localhost", "PORT": "5433"}, "switches": ["list"]}
+{"request": "which databases does user anna see on db1, psql", "command": "psql", "values": {"HOST_VALUE": "db1", "USERNAME_VALUE": "anna"}, "switches": ["list"]}
+{"request": "psql version", "command": "psql", "values": {}, "switches": ["version"]}
+{"request": "what version of psql is installed", "command": "psql", "values": {}, "switches": ["version"]}
+{"request": "psql run report.sql on sales and save the output to report.txt", "command": "psql", "values": {"DBNAME": "sales", "FILE": "report.sql", "OUTPUT": "report.txt"}, "switches": []}
+{"request": "psql report.sql on sales as csv into sales.csv", "command": "psql", "values": {"DBNAME": "sales", "FILE": "report.sql", "OUTPUT": "sales.csv"}, "switches": ["csv"]}
+{"request": "psql run nightly.sql quietly on warehouse", "command": "psql", "values": {"DBNAME": "warehouse", "FILE": "nightly.sql"}, "switches": ["quiet"]}
+{"request": "psql shop without my psqlrc", "command": "psql", "values": {"DBNAME": "shop"}, "switches": ["no-psqlrc"]}
+{"request": "psql connect to billing and force the password prompt", "command": "psql", "values": {"DBNAME": "billing"}, "switches": ["password"]}
+{"request": "psql run check.sql on app, never ask for a password", "command": "psql", "values": {"DBNAME": "app", "FILE": "check.sql"}, "switches": ["no-password"]}
+{"request": "psql run load.sql on lake and echo every line of input", "command": "psql", "values": {"DBNAME": "lake", "FILE": "load.sql"}, "switches": ["echo-all"]}
+{"request": "psql run load.sql on lake, show the failed commands", "command": "psql", "values": {"DBNAME": "lake", "FILE": "load.sql"}, "switches": ["echo-errors"]}
+{"request": "psql open shop and show the hidden queries behind the backslash commands", "command": "psql", "values": {"DBNAME": "shop"}, "switches": ["echo-hidden"]}
+{"request": "psql run fix.sql on app one step at a time, confirming each query", "command": "psql", "values": {"DBNAME": "app", "FILE": "fix.sql"}, "switches": ["single-step"]}
+{"request": "psql session on shop, log it to session.log", "command": "psql", "values": {"DBNAME": "shop", "LOG_FILE": "session.log"}, "switches": []}
+{"request": "psql open report with expanded output", "command": "psql", "values": {"DBNAME": "report"}, "switches": ["expanded"]}
+{"request": "psql shop with the pager off, pset pager=off", "command": "psql", "values": {"DBNAME": "shop", "PSET": "pager=off"}, "switches": []}
+{"request": "psql open shop with border=2", "command": "psql", "values": {"DBNAME": "shop", "PSET": "border=2"}, "switches": []}
+{"request": "psql run list.sql on shop unaligned with ; between fields", "command": "psql", "values": {"DBNAME": "shop", "FILE": "list.sql", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "psql run list.sql on shop, unaligned, tuples only", "command": "psql", "values": {"DBNAME": "shop", "FILE": "list.sql"}, "switches": ["no-align", "tuples-only"]}
+{"request": "psql run table.sql on wiki as html", "command": "psql", "values": {"DBNAME": "wiki", "FILE": "table.sql"}, "switches": ["html"]}
+{"request": "psql run by_region.sql on sales with variable region=north", "command": "psql", "values": {"DBNAME": "sales", "FILE": "by_region.sql", "SET": "region=north"}, "switches": []}
+{"request": "psql run archive.sql on ops, variables year=2023 and month=4", "command": "psql", "values": {"DBNAME": "ops", "FILE": "archive.sql", "SET": ["year=2023", "month=4"]}, "switches": []}
+{"request": "psql over the socket directory /var/run/postgresql, db shop", "command": "psql", "values": {"DBNAME": "shop", "HOST_VALUE": "/var/run/postgresql"}, "switches": []}
+{"request": "psql postgresql://anna@db.example.com:5432/shop", "command": "psql", "values": {"DBNAME": "postgresql://anna@db.example.com:5432/shop"}, "switches": []}
+{"request": "connect with psql to postgresql://reader@pg.internal/metrics", "command": "psql", "values": {"DBNAME": "postgresql://reader@pg.internal/metrics"}, "switches": []}
+{"request": "psql run cleanup.sql on db shop, echo the commands sent to the server", "command": "psql", "values": {"DBNAME": "shop", "FILE": "cleanup.sql"}, "switches": ["echo-queries"]}
+{"request": "psql open happy without readline", "command": "psql", "values": {"DBNAME": "happy"}, "switches": ["no-readline"]}
+{"request": "psql run export.sql on shop and write to out/export.tsv", "command": "psql", "values": {"DBNAME": "shop", "FILE": "export.sql", "OUTPUT": "out/export.tsv"}, "switches": []}
+{"request": "psql", "command": "psql", "values": {}, "switches": []}
+{"request": "start a psql session as postgres", "command": "psql", "values": {"USERNAME_VALUE": "postgres"}, "switches": []}
+{"request": "psql run a script on shop", "command": "psql", "values": {"DBNAME": "shop", "FILE": "<file>"}, "switches": []}
+{"request": "psql connect to a remote host", "command": "psql", "values": {"HOST_VALUE": "<host-value>"}, "switches": []}
+{"request": "psql run list.sql on shop with null separators between records, unaligned", "command": "psql", "values": {"DBNAME": "shop", "FILE": "list.sql"}, "switches": ["no-align", "record-separator-zero"]}
+{"request": "psql open quiet in single line mode", "command": "psql", "values": {"DBNAME": "quiet"}, "switches": ["single-line"]}
+{"request": "psql check what the row 42 in users looks like, column id, db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from users where id = 42"}, "switches": []}
+{"request": "psql delete the row 42 from users, column id, db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "delete from users where id = 42"}, "switches": []}
+{"request": "psql look at the table old_logs in ops, 10 rows", "command": "psql", "values": {"DBNAME": "ops", "COMMAND": "select * from old_logs limit 10"}, "switches": []}
+{"request": "psql drop table old_logs on ops", "command": "psql", "values": {"DBNAME": "ops", "COMMAND": "drop table old_logs"}, "switches": []}
+{"request": "psql show the plan for select * from orders in shop, explain only", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "explain select * from orders"}, "switches": []}
+{"request": "psql actually run select * from orders in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders"}, "switches": []}
+{"request": "psql count what is in the table queue on jobs", "command": "psql", "values": {"DBNAME": "jobs", "COMMAND": "select count(*) from queue"}, "switches": []}
+{"request": "psql empty the table queue on jobs with truncate", "command": "psql", "values": {"DBNAME": "jobs", "COMMAND": "truncate table queue"}, "switches": []}
+{"request": "psql list the databases", "command": "psql", "values": {}, "switches": ["list"]}
+{"request": "psql connect to the database list", "command": "psql", "values": {"DBNAME": "list"}, "switches": []}
+{"request": "psql save the output of totals.sql on sales to totals.txt", "command": "psql", "values": {"DBNAME": "sales", "FILE": "totals.sql", "OUTPUT": "totals.txt"}, "switches": []}
+{"request": "psql log the session on sales to totals.txt", "command": "psql", "values": {"DBNAME": "sales", "LOG_FILE": "totals.txt"}, "switches": []}
+{"request": "psql run patch.sql on app as one transaction", "command": "psql", "values": {"DBNAME": "app", "FILE": "patch.sql"}, "switches": ["single-transaction"]}
+{"request": "psql run patch.sql on app", "command": "psql", "values": {"DBNAME": "app", "FILE": "patch.sql"}, "switches": []}
+{"request": "psql show which users are in the table users of app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from users"}, "switches": []}
+{"request": "psql show the database users of the server on app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "\\du"}, "switches": []}
+{"request": "psql copy the shop database from the server db1 to the server db2", "command": null, "values": {}, "switches": []}
+{"request": "psql run report.sql on sales every morning at 6", "command": null, "values": {}, "switches": []}
+{"request": "psql run totals.sql on sales and email it to anna@example.com", "command": null, "values": {}, "switches": []}
+{"request": "psql draw a bar chart of orders per month", "command": null, "values": {}, "switches": []}
+{"request": "psql run a.sql on every database on the server", "command": null, "values": {}, "switches": []}
+{"request": "psql start the postgres server", "command": null, "values": {}, "switches": []}
+{"request": "psql run totals.sql on sales and put the result in anna.txt", "command": "psql", "values": {"DBNAME": "sales", "FILE": "totals.sql", "OUTPUT": "anna.txt"}, "switches": []}
+{"request": "psql run a.sql on the databse named server", "command": "psql", "values": {"DBNAME": "server", "FILE": "a.sql"}, "switches": []}
+{"request": "psql count orders per month in shop, the column is month", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select month, count(*) from orders group by month"}, "switches": []}
+{"request": "psql make it faster", "command": null, "values": {}, "switches": []}
+{"request": "show me the tables in the shop database", "command": null, "values": {}, "switches": []}
+{"request": "count the rows in orders", "command": null, "values": {}, "switches": []}
+{"request": "in the orders db on postgres, show me 20 rows of payments", "command": "psql", "values": {"DBNAME": "orders", "COMMAND": "select * from payments limit 20"}, "switches": []}
+{"request": "How many customers do we have? It's the postgres database shop, table customers.", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select count(*) from customers"}, "switches": []}
+{"request": "what columns does invoices have in the billing db (postgres)", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "\\d invoices"}, "switches": []}
+{"request": "which databases exist on this postgres server?", "command": "psql", "values": {}, "switches": ["list"]}
+{"request": "show me everything i could connect to on the postgres box pg1", "command": "psql", "values": {"HOST_VALUE": "pg1"}, "switches": ["list"]}
+{"request": "i need the invoices table from the postgres db billing as comma separated values", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select * from invoices"}, "switches": ["csv"]}
+{"request": "Can you get stock out of our postgres db depot in a form excel opens, with commas between the fields?", "command": "psql", "values": {"DBNAME": "depot", "COMMAND": "select * from stock"}, "switches": ["csv"]}
+{"request": "export the members table of the postgres db club, comma separated, into members.txt", "command": "psql", "values": {"DBNAME": "club", "COMMAND": "select * from members", "OUTPUT": "members.txt"}, "switches": ["csv"]}
+{"request": "just the data in users please, no header and no row count at the end, postgres db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from users"}, "switches": ["tuples-only"]}
+{"request": "how many rows are in sessions? postgres db web, print the number alone without the column title or the footer", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "select count(*) from sessions"}, "switches": ["tuples-only"]}
+{"request": "for a shell script i need the email of all users in the postgres db app, bare values, no title, no padding", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select email from users"}, "switches": ["no-align", "tuples-only"]}
+{"request": "the rows of devices don't fit my screen, can postgres show each column on its own line? db iot", "command": "psql", "values": {"DBNAME": "iot", "COMMAND": "select * from devices"}, "switches": ["expanded"]}
+{"request": "show order 551 from the table orders, one field per line, column is id, postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders where id = 551"}, "switches": ["expanded"]}
+{"request": "Postgres db hr: employees is really wide, stack the fields under each other. 5 rows are enough", "command": "psql", "values": {"DBNAME": "hr", "COMMAND": "select * from employees limit 5"}, "switches": ["expanded"]}
+{"request": "run migrate.sql on the postgres db app, all of it or nothing", "command": "psql", "values": {"DBNAME": "app", "FILE": "migrate.sql"}, "switches": ["single-transaction"]}
+{"request": "if anything in fix.sql fails i want none of it to stay, postgres db crm", "command": "psql", "values": {"DBNAME": "crm", "FILE": "fix.sql"}, "switches": ["single-transaction"]}
+{"request": "apply changes.sql to our postgres database ledger so that it can't end up half done", "command": "psql", "values": {"DBNAME": "ledger", "FILE": "changes.sql"}, "switches": ["single-transaction"]}
+{"request": "load seed.sql into the postgres db demo without the chatter, i only want to see query results", "command": "psql", "values": {"DBNAME": "demo", "FILE": "seed.sql"}, "switches": ["quiet"]}
+{"request": "don't read my startup file this time, just open the postgres db shop", "command": "psql", "values": {"DBNAME": "shop"}, "switches": ["no-psqlrc"]}
+{"request": "i want to say yes to each statement of cleanup.sql before it is run, postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "FILE": "cleanup.sql"}, "switches": ["single-step"]}
+{"request": "list the tables of shop on postgres and also show me the query it uses behind the scenes for that", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\dt"}, "switches": ["echo-hidden"]}
+{"request": "connect to postgres on db1 as anna, database sales", "command": "psql", "values": {"DBNAME": "sales", "HOST_VALUE": "db1", "USERNAME_VALUE": "anna"}, "switches": []}
+{"request": "which tables are there in the postgres db library", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "\\dt"}, "switches": []}
+{"request": "What views do we have in the bi database? postgres", "command": "psql", "values": {"DBNAME": "bi", "COMMAND": "\\dv"}, "switches": []}
+{"request": "who has an account on this postgres server, all roles", "command": "psql", "values": {"COMMAND": "\\du"}, "switches": []}
+{"request": "schemas in the postgres db wh?", "command": "psql", "values": {"DBNAME": "wh", "COMMAND": "\\dn"}, "switches": []}
+{"request": "print the table prices of the postgres db shop so i can paste it into a web page", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from prices"}, "switches": ["html"]}
+{"request": "keep a record of this whole postgres session in session.txt, i'll be working in the db shop", "command": "psql", "values": {"DBNAME": "shop", "LOG_FILE": "session.txt"}, "switches": []}
+{"request": "everything in stock where qty = 0, written to out.txt, from the postgres db depot", "command": "psql", "values": {"DBNAME": "depot", "COMMAND": "select * from stock where qty = 0", "OUTPUT": "out.txt"}, "switches": []}
+{"request": "open a postgres prompt on the db dev", "command": "psql", "values": {"DBNAME": "dev"}, "switches": []}
+{"request": "there's a second postgres on port 5433, run select now() in its db test", "command": "psql", "values": {"DBNAME": "test", "COMMAND": "select now()", "PORT": "5433"}, "switches": []}
+{"request": "when a statement in load.sql breaks, tell me which one it was. postgres db etl", "command": "psql", "values": {"DBNAME": "etl", "FILE": "load.sql"}, "switches": ["echo-errors"]}
+{"request": "run load.sql on the postgres db etl and print every line of it as you go", "command": "psql", "values": {"DBNAME": "etl", "FILE": "load.sql"}, "switches": ["echo-all"]}
+{"request": "prices from the postgres db shop with ; between the fields and without lining them up", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from prices", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "the padding in postgres output breaks my grep. give me the table hosts of the db infra without it", "command": "psql", "values": {"DBNAME": "infra", "COMMAND": "select * from hosts"}, "switches": ["no-align"]}
+{"request": "what indexes are in the shop db, its postgres", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "\\di"}, "switches": []}
+{"request": "count the orders with status open in the postgres db shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select count(*) from orders where status = 'open'"}, "switches": []}
+{"request": "the 10 newest events by created_at, postgres db app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "select * from events order by created_at desc limit 10"}, "switches": []}
+{"request": "delete from sessions where expired = true, that's in the postgres db web", "command": "psql", "values": {"DBNAME": "web", "COMMAND": "delete from sessions where expired = true"}, "switches": []}
+{"request": "run report.sql against the postgres db bi and put what comes out into report.txt", "command": "psql", "values": {"DBNAME": "bi", "FILE": "report.sql", "OUTPUT": "report.txt"}, "switches": []}
+{"request": "what functions did we define in the postgres db calc?", "command": "psql", "values": {"DBNAME": "calc", "COMMAND": "\\df"}, "switches": []}
+{"request": "which different values of country are in users, postgres db crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "select distinct country from users"}, "switches": []}
+{"request": "postgres says it can't find the socket, connect to localhost on 5432 instead, db notes", "command": "psql", "values": {"DBNAME": "notes", "HOST_VALUE": "localhost", "PORT": "5432"}, "switches": []}
+{"request": "psql cities from geo, only the rows themselves, no heading", "command": "psql", "values": {"DBNAME": "geo", "COMMAND": "select * from cities"}, "switches": ["tuples-only"]}
+{"request": "psql run both.sql on pay and undo the lot if one statement goes wrong", "command": "psql", "values": {"DBNAME": "pay", "FILE": "both.sql"}, "switches": ["single-transaction"]}
+{"request": "psql, table people in db town, fields below each other instead of side by side", "command": "psql", "values": {"DBNAME": "town", "COMMAND": "select * from people"}, "switches": ["expanded"]}

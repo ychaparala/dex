@@ -1,0 +1,24 @@
+binaries: [mysql, mysqldump]
+switches: [--password, --password1, --password2, --password3] # a password in the command stays in the shell's history
+options:
+  password: {help: Ask for the password}
+  password1: {help: Ask for the password of the first factor}
+  password2: {help: Ask for the password of the second factor}
+  password3: {help: Ask for the password of the third factor}
+  PORT: {type: int}
+commands:
+  mysql:
+    purpose: Run SQL on a MySQL server, or open its prompt
+    options:
+      DATABASE: {help: The database to use}
+      safe-updates: {destructive: false} # it allows fewer deletes
+  mysqldump:
+    purpose: Print the SQL that makes a MySQL database again
+    usage: "[OPTIONS] [--all-databases] [database] [tables...]"
+    options:
+      DATABASE: {help: The database to dump}
+      TABLES: {help: "Tables to dump, or more databases when databases is set"}
+      all-databases: {help: Dump every database}
+      databases: {help: "Dump several databases, and write CREATE DATABASE for each"}
+      single-transaction: {destructive: false} # it only reads
+    apart: [[all-databases, DATABASE], [all-databases, databases]]

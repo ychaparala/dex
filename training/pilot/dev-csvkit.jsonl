@@ -1,0 +1,39 @@
+{"request": "csvcut flavor,price from cakes.csv", "command": "csvcut", "values": {"FILE": "cakes.csv", "COLUMNS_VALUE": "flavor,price"}, "switches": []}
+{"request": "csvcut names of cakes.csv", "command": "csvcut", "values": {"FILE": "cakes.csv"}, "switches": ["names"]}
+{"request": "csvcut rivers.csv without the column geom", "command": "csvcut", "values": {"FILE": "rivers.csv", "NOT_COLUMNS": "geom"}, "switches": []}
+{"request": "csvlook cakes.csv", "command": "csvlook", "values": {"FILE": "cakes.csv"}, "switches": []}
+{"request": "csvlook rivers.csv, 6 rows max", "command": "csvlook", "values": {"FILE": "rivers.csv", "MAX_ROWS": "6"}, "switches": []}
+{"request": "csvstat rivers.csv", "command": "csvstat", "values": {"FILE": "rivers.csv"}, "switches": []}
+{"request": "csvstat mean length in rivers.csv, column length", "command": "csvstat", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "length"}, "switches": ["mean"]}
+{"request": "csvstat number of rows in trucks.csv, count", "command": "csvstat", "values": {"FILE": "trucks.csv"}, "switches": ["count"]}
+{"request": "csvgrep trucks.csv for plate AB123", "command": "csvgrep", "values": {"FILE": "trucks.csv", "COLUMNS_VALUE": "plate", "REGEX": "^AB123$"}, "switches": []}
+{"request": "csvgrep cakes.csv where flavor matches ^choc", "command": "csvgrep", "values": {"FILE": "cakes.csv", "COLUMNS_VALUE": "flavor", "REGEX": "^choc"}, "switches": []}
+{"request": "csvgrep rivers.csv with country not Peru, invert match", "command": "csvgrep", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "country", "REGEX": "^Peru$"}, "switches": ["invert-match"]}
+{"request": "csvsort cakes.csv by price", "command": "csvsort", "values": {"FILE": "cakes.csv", "COLUMNS_VALUE": "price"}, "switches": []}
+{"request": "csvsort rivers.csv by length, reverse", "command": "csvsort", "values": {"FILE": "rivers.csv", "COLUMNS_VALUE": "length"}, "switches": ["reverse"]}
+{"request": "csvjoin trucks.csv drivers.csv on driver_id", "command": "csvjoin", "values": {"FILE": ["trucks.csv", "drivers.csv"], "COLUMNS_VALUE": "driver_id"}, "switches": []}
+{"request": "csvjoin trucks.csv and repairs.csv on plate, left join", "command": "csvjoin", "values": {"FILE": ["trucks.csv", "repairs.csv"], "COLUMNS_VALUE": "plate"}, "switches": ["left"]}
+{"request": "csvstack mon.csv tue.csv", "command": "csvstack", "values": {"FILE": ["mon.csv", "tue.csv"]}, "switches": []}
+{"request": "csvstack mon.csv tue.csv with the filenames", "command": "csvstack", "values": {"FILE": ["mon.csv", "tue.csv"]}, "switches": ["filenames"]}
+{"request": "csvjson cakes.csv", "command": "csvjson", "values": {"FILE": "cakes.csv"}, "switches": []}
+{"request": "csvjson trucks.csv keyed by plate", "command": "csvjson", "values": {"FILE": "trucks.csv", "KEY": "plate"}, "switches": []}
+{"request": "csvjson rivers.csv as a stream", "command": "csvjson", "values": {"FILE": "rivers.csv"}, "switches": ["stream"]}
+{"request": "in2csv menu.xlsx", "command": "in2csv", "values": {"FILE": "menu.xlsx"}, "switches": []}
+{"request": "in2csv menu.xlsx sheet Lunch", "command": "in2csv", "values": {"FILE": "menu.xlsx", "SHEET": "Lunch"}, "switches": []}
+{"request": "in2csv sheets in menu.xlsx, names", "command": "in2csv", "values": {"FILE": "menu.xlsx"}, "switches": ["names"]}
+{"request": "csvformat cakes.csv as tsv, out tabs", "command": "csvformat", "values": {"FILE": "cakes.csv"}, "switches": ["out-tabs"]}
+{"request": "csvformat cakes.csv with ; as output delimiter", "command": "csvformat", "values": {"FILE": "cakes.csv", "OUT_DELIMITER": ";"}, "switches": []}
+{"request": "csvclean cakes.csv with all checks enabled", "command": "csvclean", "values": {"FILE": "cakes.csv"}, "switches": ["enable-all-checks"]}
+{"request": "csvclean empty columns in rivers.csv", "command": "csvclean", "values": {"FILE": "rivers.csv"}, "switches": ["empty-columns"]}
+{"request": "csvsql mssql table definition for trucks.csv", "command": "csvsql", "values": {"FILE": "trucks.csv", "DIALECT": "mssql"}, "switches": []}
+{"request": "csvsql insert cakes.csv into sqlite:///bakery.db", "command": "csvsql", "values": {"FILE": "cakes.csv", "DB": "sqlite:///bakery.db"}, "switches": ["insert"]}
+{"request": "csvsql select flavor from cakes where price < 20 on cakes.csv", "command": "csvsql", "values": {"FILE": "cakes.csv", "QUERY": "select flavor from cakes where price < 20"}, "switches": []}
+{"request": "sql2csv select * from cakes, sqlite:///bakery.db", "command": "sql2csv", "values": {"DB": "sqlite:///bakery.db", "QUERY": "select * from cakes"}, "switches": []}
+{"request": "sql2csv run menu.sql on sqlite:///bakery.db", "command": "sql2csv", "values": {"FILE": "menu.sql", "DB": "sqlite:///bakery.db"}, "switches": []}
+{"request": "csvkit rivers.csv on a map picture", "command": null, "values": {}, "switches": []}
+{"request": "csvkit watch cakes.csv for changes", "command": null, "values": {}, "switches": []}
+{"request": "animals.csv sorted by weight, heaviest first, csvkit", "command": "csvsort", "values": {"FILE": "animals.csv", "COLUMNS_VALUE": "weight"}, "switches": ["reverse"]}
+{"request": "animals.csv without the ones where type is bird, csvkit", "command": "csvgrep", "values": {"FILE": "animals.csv", "COLUMNS_VALUE": "type", "REGEX": "^bird$"}, "switches": ["invert-match"]}
+{"request": "what are the columns of animals.csv called, csvkit", "command": "csvcut", "values": {"FILE": "animals.csv"}, "switches": ["names"]}
+{"request": "animals.csv joined with keepers.csv on keeper, animals without a keeper stay in, csvkit", "command": "csvjoin", "values": {"FILE": ["animals.csv", "keepers.csv"], "COLUMNS_VALUE": "keeper"}, "switches": ["left"]}
+{"request": "where does animals.csv have gaps, which columns? csvkit", "command": "csvstat", "values": {"FILE": "animals.csv"}, "switches": ["nulls"]}

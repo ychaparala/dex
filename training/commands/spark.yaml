@@ -1,0 +1,12 @@
+values: [--packages, --exclude-packages, --repositories, --driver-java-options]  # its help shows no value for them
+options:
+  CONF: {repeats: true}
+commands:
+  spark-submit:
+    purpose: Submit an application to Spark, or kill or ask about a driver.
+    usage: "[options] [<application>] [<application_argument>...]"  # neither with --kill nor with --status
+    destructive: false
+    apart: [[APPLICATION, KILL, STATUS]]
+    options:
+      APPLICATION: {help: "The jar, Python file or R file to run"}
+      APPLICATION_ARGUMENT: {help: What the application gets, raw: true}

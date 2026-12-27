@@ -1,0 +1,40 @@
+binaries: [csvcut, csvlook, csvstat, csvsql, in2csv, csvgrep, csvjson, csvsort, csvstack, csvformat, csvclean, csvjoin, sql2csv]
+options: # they shorten what is shown, not the file
+  MAX_ROWS: {destructive: false}
+  MAX_COLUMNS: {destructive: false}
+  MAX_COLUMN_WIDTH: {destructive: false}
+commands:
+  csvcut: {destructive: false} # it cuts columns from the output
+  csvgrep: {apart: [[REGEX, FILE_VALUE, MATCH]]} # it uses one and ignores the others
+  csvsql: {apart: [[no-create, create-if-not-exists]]}
+  csvstat:
+    apart: # one operation at a time, and none with csv or json
+      - [type, nulls, non-nulls, unique, min, max, sum, mean, median, stdev, len, max-precision, freq, count]
+      - [csv, type]
+      - [csv, nulls]
+      - [csv, non-nulls]
+      - [csv, unique]
+      - [csv, min]
+      - [csv, max]
+      - [csv, sum]
+      - [csv, mean]
+      - [csv, median]
+      - [csv, stdev]
+      - [csv, len]
+      - [csv, max-precision]
+      - [csv, freq]
+      - [json, type]
+      - [json, nulls]
+      - [json, non-nulls]
+      - [json, unique]
+      - [json, min]
+      - [json, max]
+      - [json, sum]
+      - [json, mean]
+      - [json, median]
+      - [json, stdev]
+      - [json, len]
+      - [json, max-precision]
+      - [json, freq]
+  in2csv:
+    options: {reset-dimensions: {destructive: false}} # it reads past the sheet size that the file states
