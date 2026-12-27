@@ -270,6 +270,33 @@ AWS_V2_ONLY = [("logs", "tail"), ("logs", "start-live-tail"), ("sso", "login"), 
 # Go CLIs built from source: checked by running the real binary with --help appended. Cobra (and urfave/cli) parse
 # every flag before honouring --help, so an unknown subcommand or flag fails while a valid line prints help. No
 # credentials are set and --help never contacts a service.
+MADE_UP = "--not-a-flag"
+# The types a table gives a value (and choice, when its values are listed), and how help and parsers name them: pflag's
+# names, click's, and common placeholders.
+TYPES = {
+    "int": r"u?int(?:eger)?\d*(?: range)?|num(?:ber)?|count",
+    "float": r"float\d*|double|seconds",
+    "duration": "duration",
+    "bool": "bool(?:ean)?",
+    "datetime": "date(?:time)?",
+    "key=value": r"key=value|stringto\w+",
+    "url": "ur[il]",
+    "text": "string|text|str",
+    "path": "path|file(?:name|path)?|dir(?:ectory|path)?",
+}
+SCALAR = r"(?:string|u?int\d*|float\d+|duration|bool)"
+LIST = re.compile(rf"({SCALAR})(?:s|Array|Slice)|stringTo\w+|\w+Slice")  # pflag's lists
+# What a value of a type looks like. text and path take anything.
+VALID = {
+    "int": r"-?\d+",
+    "float": r"-?\d+(\.\d+)?",
+    "duration": r"-?(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+|0",
+    "bool": "(?i)true|false|t|f|1|0",
+    "datetime": r"\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?([+-]\d\d:?\d\d|Z)?)?",
+    "key=value": "[^=]+=.*",
+    "url": r"\S+",
+}
+COBRA = re.compile(r'Use "[^"]+ \[command\] --help" for more information about a command')
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
 # "Basic Commands (Beginner):"
@@ -775,10 +802,18 @@ def gate_failures(rows: list[dict[str, Any]]) -> tuple[list[int], list[tuple[int
     return syntax, unset
 
 
+def value_type(shown: str) -> str | None:
+    """The type a help page or a parser names, or None when the name is none we know."""
+    word = re.sub(r"\[=.*", "", shown).strip("<>[]")
+    if m := LIST.fullmatch(word):
+        word = m[1] or word
+    return next((k for k, names in TYPES.items() if re.fullmatch(f"(?i:{names})", word)), None)
+
+
 class Validators:
     """Offline checks against the real CLI parsers. Nothing here sends a request to a real service: aws gets fake
     credentials and a closed localhost endpoint; dbt/snow/airflow are parsed in-process without running a command;
-    Go CLIs only ever get --help."""
+    Go CLIs only ever get --help, or their hidden completion command."""
 
     def __init__(self, bin_dir: str | None, exec_validate: bool):
         self.exec = exec_validate
@@ -844,39 +879,42 @@ class Validators:
         """What an in-process parser gets instead of the caller's environment: a scratch HOME and its own settings."""
         return {"PATH": "", "HOME": str(self.tmp / "home"), "DO_NOT_TRACK": "1", **settings}
 
-    def click_like(self, tool: str, exe: str, argv: list[str]) -> tuple[str, str | None]:
-        py = Path(exe).parent / "python"
-        code = {"dbt": "from dbt.cli.main import cli as c",
-                "snow": "from snowflake.cli._app.cli_app import CliAppFactory as F; import typer; "
-                        "c = typer.main.get_command(F().create_or_get_app())"}[tool]
-        script = (code + "\nimport sys, json, click\nargs=json.loads(sys.argv[1])\n"
-                  "def walk(cmd, args, parent=None):\n"
-                  "    ctx = cmd.make_context(cmd.name, list(args), parent=parent, resilient_parsing=False)\n"
-                  "    rest = list(getattr(ctx, 'protected_args', [])) + list(ctx.args)\n"
-                  "    if isinstance(cmd, click.Group) and rest:\n"
-                  "        name, sub, rest2 = cmd.resolve_command(ctx, rest)\n"
-                  "        walk(sub, rest2, ctx)\n"
-                  "try:\n    walk(c, args)\n    print('OK')\n"
-                  "except (click.UsageError, click.BadParameter) as e:\n    print('FAIL', e.format_message())\n"
-                  "except click.exceptions.Exit:\n    print('OK')\n"
-                  "except Exception as e:\n    print('OKX', type(e).__name__, e)\n")
+    def parse_all(self, exe: str, argvs: list[list[str]]) -> list[tuple[str, str | None]]:
+        """What the CLI's own parser says about each command line. Importing a Click or argparse one takes seconds and a
+        parse milliseconds, so one isolated process takes them all. No command runs."""
+        kind, imp, _ = next((k for k in PARSERS.values() if k[2] == Path(exe).name), ("cobra", "", ""))
+        if kind == "cobra":
+            return self.cobra_parse(exe, argvs)
+        script = PARSE_SCRIPTS[kind].format(imp=imp)
         try:
-            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
-                               timeout=90, cwd=self.tmp,
+            r = subprocess.run([str(Path(exe).parent / "python"), "-c", script], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
+                               input=json.dumps([argv[1:] for argv in argvs]), timeout=180, cwd=self.tmp,
                                env=self.parser_env(DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-                                                   DBT_PROFILES_DIR=str(self.tmp), SNOWFLAKE_HOME=str(self.tmp)))
+                                                   DBT_PROFILES_DIR=str(self.tmp), SNOWFLAKE_HOME=str(self.tmp),
+                                                   AIRFLOW_HOME=str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
+                                                   AIRFLOW__CORE__LOAD_EXAMPLES="False"))
         except subprocess.TimeoutExpired:
-            return "skipped", "timed out"
-        line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
-        if line.startswith("FAIL"):
-            if re.search(r"does not exist|No such file|is not a valid project|Path '", line):
-                return "ok", None  # a missing local file/dir is not a syntax problem
-            return "fail", line[5:200]
-        return ("ok", None) if line == "OK" else ("skipped", " ".join((r.stdout or r.stderr).split())[:300])
+            return [("skipped", "timed out")] * len(argvs)
+        try:
+            texts = json.loads((r.stdout.strip().splitlines() or [""])[-1])
+        except ValueError:
+            return [("skipped", " ".join((r.stdout[-150:] + r.stderr[-150:]).split()))] * len(argvs)
+        results: list[tuple[str, str | None]] = []
+        for text in texts:
+            if text == "OK" or (kind == "click" and "\n" not in text and text.startswith("FAIL")
+                                and re.search(r"does not exist|No such file|is not a valid project|Path '", text)):
+                results.append(("ok", None))  # a missing local file/dir is not a syntax problem
+            elif text.startswith("FAIL") and "\n" not in text:
+                results.append(("fail", text[5:200]))
+            else:
+                results.append(("skipped", " ".join(text.split())[:300]))
+        return results
 
     def parameters(self, exe: str) -> dict[str, Any] | None:
-        """What the CLI's own parser object states about its commands, or None when there is none to load. It is built in
-        the same isolated process as a parse; no command runs."""
+        """What the CLI's own parser states about its commands, or None when there is none to ask. A Click or argparse
+        parser is built in the same isolated process as a parse, and a Cobra CLI's completion is asked; no command runs."""
+        if COBRA.search(self._help(exe, ["--help"])[1]):
+            return self.cobra_flags(exe)
         kind = next((k for k in PARSERS.values() if k[2] == Path(exe).name and k[0] in ("click", "airflow")), None)
         if not kind:
             return None
@@ -892,28 +930,66 @@ class Validators:
             raise RuntimeError(f"{exe}: its parser did not load: {r.stderr.strip()[-300:]}")
         found: dict[str, Any] = json.loads(
             r.stdout.strip().splitlines()[-1].replace(str(self.tmp / "home"), "$HOME").replace(str(self.tmp), "$TMP"))
+        for row in (row for command in found.values() for row in command["params"]):
+            named = "bool" if row["switch"] else "choice" if row["choices"] else value_type(row["type"])
+            row["type"] = named or row.pop("learned") or None
         return found
 
-    def airflow(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
-        py = Path(exe).parent / "python"
-        script = ("import sys, json, io, contextlib\n"
-                  "from airflow.cli.cli_parser import get_parser\n"
-                  "p = get_parser(); err = io.StringIO()\n"
-                  "try:\n    with contextlib.redirect_stderr(err):\n        p.parse_args(json.loads(sys.argv[1]))\n"
-                  "    print('OK')\n"
-                  "except SystemExit as e:\n"
-                  "    print('OK' if e.code == 0 else 'FAIL ' + (err.getvalue().strip().splitlines() or ['?'])[-1])\n")
-        try:
-            r = subprocess.run([str(py), "-c", script, json.dumps(argv[1:])], capture_output=True, text=True,  # nosec B603  # fixed parser script receives template arguments as JSON
-                               timeout=180, cwd=self.tmp,
-                               env=self.parser_env(AIRFLOW_HOME=str(self.tmp / ("af-" + Path(exe).parent.parent.name)),
-                                                   AIRFLOW__CORE__LOAD_EXAMPLES="False"))
-        except subprocess.TimeoutExpired:
-            return "skipped", "timed out"
-        line = (r.stdout.strip().splitlines() or ["OKX " + r.stderr[-200:]])[-1]
-        if line.startswith("FAIL"):
-            return "fail", line[5:200]
-        return ("ok", None) if line == "OK" else ("skipped", " ".join((r.stdout or r.stderr).split())[:300])
+    def cobra_complete(self, exe: str, words: list[str]) -> tuple[set[str], str]:
+        """What a Cobra CLI's hidden completion command lists, and why it refuses the words before. It parses flags as a
+        real call does and never runs the command: not when a flag takes the made-up one as its value, and not when the
+        command accepts unknown flags or passes them on to a plugin."""
+        out = self._help(exe, ["__completeNoDesc", *words])[1]
+        why = re.search(r"Error while parsing flags from args \[.*?\]: (.*)", out)
+        return (set(), why[1]) if why else (set(re.split(r"(?m)^:\d+$", out)[0].split()), "")
+
+    def cobra_parse(self, exe: str, argvs: list[list[str]]) -> list[tuple[str, str | None]]:
+        """What a Cobra CLI's own flag parser says about each command line. Its complaint about a made-up last flag means
+        that it took everything before. It counts no positionals: Cobra does that later, when it runs a command."""
+        with ThreadPoolExecutor(6) as pool:
+            whys = pool.map(lambda argv: self.cobra_complete(exe, [*argv[1:], MADE_UP, "--"])[1], argvs)
+        return [("ok", None) if why.endswith(MADE_UP) else ("fail", why or "a flag lacks its value") for why in whys]
+
+    def cobra_flags(self, exe: str) -> dict[str, Any]:
+        """Every command and flag a Cobra CLI's completion lists, as `parameters` gives them. What it doesn't tell is
+        None. A `loose` command takes unknown flags, so its lines can't be tried."""
+        def below(path: str) -> list[str]:
+            # `help` completes command names only; a command's own completion could call a server for its values
+            return sorted(f"{path} {name}" for name in self.cobra_complete(exe, ["help", *path.split()[1:], ""])[0])
+
+        def flags(path: str) -> dict[str, dict[str, Any]]:
+            words = path.split()[1:]
+
+            def listed(given: set[str]) -> set[str]:
+                return self.cobra_complete(exe, [*words, *(f"{name}=0" for name in sorted(given)), "--"])[0]
+
+            # needed flags are listed alone until they are given; so is a group that needs one of them
+            first: set[str] = set()
+            while (names := listed(first)) - first and "--help" not in names:
+                first |= names
+            needed = {name for name in first if "--help" not in listed(first - {name})}
+            return {n: {"needed": n in needed or None, **(shared.get(n) or typed(words, n))}
+                    for n in sorted(first | names) if n != "--help"}
+
+        def typed(words: list[str], name: str) -> dict[str, Any]:
+            why = self.cobra_complete(exe, [*words, f"{name}=~", MADE_UP, "--"])[1]
+            parse = re.search(r"Parse(?:Bool|Float)|Parse|Atoi|invalid duration|key=value|" + MADE_UP, why)
+            known = {"ParseBool": "bool", "ParseFloat": "float", "Parse": "int", "Atoi": "int", "key=value": "key=value",
+                     "invalid duration": "duration", MADE_UP: "text"}
+            return {"type": known[parse[0]] if parse else None, "switch": "ParseBool" in why if why else None}
+
+        shared: dict[str, dict[str, Any]] = {}
+        with ThreadPoolExecutor(6) as pool:
+            level = paths = [Path(exe).name]
+            while level := [path for found in pool.map(below, level) for path in found]:
+                paths = paths + level
+            shared = flags(paths[0])
+            tree = dict(zip(paths, pool.map(flags, paths)))
+        unknown = {**dict.fromkeys(("choices", "repeats", "default")), "help": "", "hidden": False}
+        return {path: {"help": "", "hidden": False, "group": any(p.startswith(f"{path} ") for p in paths),
+                       "loose": status != "ok", "flags_only": True,
+                       "params": [{"names": [name], "dest": name, **unknown, **fact} for name, fact in tree[path].items()]}
+                for path, (status, _) in zip(paths, self.cobra_parse(exe, [p.split() for p in paths]))}
 
     def spark(self, exe: str, argv: list[str]) -> tuple[str, str | None]:
         if exe not in self.spark_opts:
@@ -975,15 +1051,17 @@ class Validators:
         return "ok", None
 
     def _help(self, exe: str, args: list[str]) -> tuple[int, str]:
-        """Run a Go CLI's help, cut off from real services: no PATH (so no kubectl plugin runs), a scratch HOME,
-        and docker, kube and Kafka addresses that lead nowhere. Cached, since every command walks its path."""
+        """Run a Go CLI's help or its hidden completion command, cut off from real services: no PATH (so no kubectl plugin runs), a scratch HOME,
+        and docker, kube, Kafka and proxy addresses that lead nowhere. Cached, since every command walks its path."""
         key = (exe, tuple(args))
         if key not in self._help_cache:
             home = self.tmp / "home"
             env = {"PATH": "", "HOME": str(home), "NO_COLOR": "1",
                    "DATABRICKS_CONFIG_FILE": str(home / ".databrickscfg"),
                    "DOCKER_HOST": "unix:///nonexistent/docker.sock", "KUBECONFIG": str(home / "no-kubeconfig"),
-                   "RPK_BROKERS": "127.0.0.1:9"}
+                   "RPK_BROKERS": "127.0.0.1:9",
+                   **dict.fromkeys(("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"),
+                                   "http://127.0.0.1:9")}
             r = subprocess.run([exe] + args, env=env, capture_output=True, text=True, timeout=30, cwd=self.tmp,  # nosec B603  # help probe uses a scratch home and disables PATH plugins
                                stdin=subprocess.DEVNULL)
             self._help_cache[key] = (r.returncode, r.stdout + r.stderr)
@@ -1057,9 +1135,9 @@ class Validators:
             if b == "aws":
                 return ("aws-parse",) + self.aws(exe, argv)
             if b in ("dbt", "snow"):
-                return (b + "-click",) + self.click_like(b, exe, argv)
+                return (b + "-click",) + self.parse_all(exe, [argv])[0]
             if b == "airflow":
-                return ("airflow-argparse",) + self.airflow(exe, argv)
+                return ("airflow-argparse",) + self.parse_all(exe, [argv])[0]
             if b == "spark-submit":
                 return ("spark-submit-opts",) + self.spark(exe, argv)
             if b in HELP_PARSE_BINS and "--help" not in argv and "-h" not in argv:
@@ -1744,10 +1822,48 @@ PARSERS = {"dbt": ("click", "from dbt.cli.main import cli as c", "dbt"),
                                       "c = typer.main.get_command(F().create_or_get_app())", "snow"),
            "airflow": ("airflow", "", "airflow"),
            "spark": ("spark", "", "spark-submit")}
+# Reads a JSON list of argument lists and prints a JSON list: OK, or what the parser says about each.
+PARSE_SCRIPTS = {
+    "click": """
+import sys, json, click
+{imp}
+def walk(cmd, args, parent=None):
+    ctx = cmd.make_context(cmd.name, list(args), parent=parent, resilient_parsing=False)
+    rest = list(getattr(ctx, 'protected_args', [])) + list(ctx.args)
+    if isinstance(cmd, click.Group) and rest:
+        name, sub, rest2 = cmd.resolve_command(ctx, rest)
+        walk(sub, rest2, ctx)
+def parse(args):
+    try:
+        walk(c, args)
+    except (click.UsageError, click.BadParameter) as e:
+        return 'FAIL ' + e.format_message()
+    except click.exceptions.Exit:
+        pass
+    except Exception as e:
+        return f'OKX {{type(e).__name__}} {{e}}'
+    return 'OK'
+print(json.dumps([parse(args) for args in json.load(sys.stdin)]))
+""",
+    "airflow": """
+import sys, json, io, contextlib
+from airflow.cli.cli_parser import get_parser
+p = get_parser()
+def parse(args):
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            p.parse_args(args)
+    except SystemExit as e:
+        return 'OK' if e.code == 0 else 'FAIL ' + (err.getvalue().strip().splitlines() or ['?'])[-1]
+    return 'OK'
+print(json.dumps([parse(args) for args in json.load(sys.stdin)]))
+""",
+}
 # Prints what a parser object states about every command: {path: {help, group, hidden, params}}. click's and argparse's
 # parameters come out as the same fields; a type is the name the parser gives it, "" when that name says nothing.
 PARAMETER_SCRIPT = """
-import json, sys, argparse
+import json, sys, argparse, datetime
 {imp}
 out = {{}}
 def put(path, text, group, hidden):
@@ -1755,13 +1871,25 @@ def put(path, text, group, hidden):
     return out[' '.join(path)]['params']
 def plain(value):
     return value if isinstance(value, (str, int, float)) and not isinstance(value, bool) else None
+def learned(convert):  # the type of what it returns, when that settles it
+    got = {{}}
+    for text in ('x', '{{}}', '7', '7.5', '2024-01-02'):
+        try:
+            got[text] = convert(text)
+        except BaseException:
+            pass
+    if 'x' in got or '{{}}' in got:
+        return 'text' if got.get('x') == 'x' and got.get('{{}}') == '{{}}' else ''
+    if isinstance(got.get('2024-01-02'), datetime.date):
+        return 'datetime'
+    return 'float' if type(got.get('7.5')) is float else 'int' if type(got.get('7')) is int else ''
 def of_click(cmd, path):
     import click
     group = isinstance(cmd, click.Group)
     params = put(path, cmd.help, group, cmd.hidden)
     for p in cmd.params:
         flag = isinstance(p, click.Option)
-        row = {{'type': p.type.name, 'choices': [str(c) for c in getattr(p.type, 'choices', None) or ()],
+        row = {{'type': p.type.name, 'learned': learned(lambda text: p.type.convert(text, p, None)), 'choices': [str(c) for c in getattr(p.type, 'choices', None) or ()],
                'needed': p.required, 'repeats': bool(getattr(p, 'multiple', False)) or p.nargs == -1,
                'default': plain(p.default), 'switch': flag and (p.is_flag or p.count), 'words': p.nargs,
                'help': getattr(p, 'help', None) or '', 'hidden': getattr(p, 'hidden', False), 'dest': p.name}}
@@ -1781,9 +1909,8 @@ def of_argparse(parser, path, hidden=False):
                     of_argparse(sub, [*path, name], name not in shown)
                 seen.add(id(sub))
             continue
-        kind = 'text' if a.type in (None, str) else a.type.__name__ if a.type in (int, float) else ''
         choices = sorted(map(str, a.choices)) if isinstance(a.choices, (set, frozenset)) else map(str, a.choices or ())
-        params.append({{'names': list(a.option_strings), 'type': kind, 'choices': list(choices), 'needed': a.required,
+        params.append({{'names': list(a.option_strings), 'type': '', 'learned': learned(a.type or str), 'choices': list(choices), 'needed': a.required,
                        'repeats': a.nargs in ('*', '+') or isinstance(a, argparse._AppendAction),
                        'together': a.nargs in ('*', '+') and bool(a.option_strings), 'default': plain(a.default),
                        'switch': a.nargs == 0, 'optional': a.nargs == '?' and bool(a.option_strings),

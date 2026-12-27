@@ -7,7 +7,7 @@ and no code here calls an AI service.
 ```sh
 python onboard.py read rpk       # the CLI's help and parser, as data -> $NL2SH_CACHE/help/rpk.json
 python onboard.py generate rpk   # the table -> $NL2SH_CACHE/tables/rpk.json, and what a person should look at
-python onboard.py check rpk      # the lines the table gives, against the help, dex.safety and the CLI's own parser
+python onboard.py check rpk      # the table against what the CLI says of itself, and dex.safety
 python onboard.py list rpk       # the table for a reader: no flags, no command lines
 ```
 
@@ -16,7 +16,7 @@ python onboard.py list rpk       # the table for a reader: no flags, no command 
 Every positional argument, flag with a value and switch is the same record (`rpk topic consume`, two of them):
 
 ```json
-"TOPIC": {"kind": "positional", "write": "{}", "order": 1, "type": null, "needed": true, "repeats": true},
+"TOPIC": {"kind": "positional", "write": "{}", "order": 1, "type": "text", "assumed": true, "needed": true, "repeats": true},
 "NUM": {"kind": "value", "write": "--num {}", "type": "int", "needed": null, "repeats": false,
         "help": "Quit after consuming this number of records (0 is unbounded)"}
 ```
@@ -25,7 +25,8 @@ Every positional argument, flag with a value and switch is the same record (`rpk
 |---|---|
 | `kind` | `positional`, `value` (a flag with a value) or `switch` (a flag without one) |
 | `write` | how it is written; `{}` is where the value goes |
-| `type` | `text`, `int`, `float`, `duration`, `bool`, `path`, or the CLI's own word for it |
+| `type` | always one of `text`, `int`, `float`, `bool` (a switch), `choice`, `duration`, `datetime`, `path`, `url`, `key=value` |
+| `assumed` | `true` when no source gives the type; it is `text` then and takes any value |
 | `choices` | the values it takes, when they are listed |
 | `needed`, `repeats` | `true`, `false`, or `null` when no source says |
 | `order` | the place of a positional |
@@ -33,7 +34,7 @@ Every positional argument, flag with a value and switch is the same record (`rpk
 | `destructive`, `early` | see below |
 
 `null` means unknown. The table never turns a guess into a fact, and `generate`, `check` and `list` count what is
-unknown. **Brackets are not evidence that an argument is optional**: rpk and helm put them around arguments they need.
+unknown or assumed. The name of an argument is not evidence of its type. **Brackets are not evidence that an argument is optional**: rpk and helm put them around arguments they need.
 They count only in argparse's usage line, which lists every flag.
 
 - The key of an entry is the CLI's own command path. `options` holds the flags that every command takes; a command that
@@ -47,13 +48,15 @@ They count only in argparse's usage line, which lists every flag.
 
 ## Where the facts come from
 
-1. **The CLI's parser object**, for Click and argparse CLIs that `PARSERS` in `nl2sh.py` can load: commands, types,
-   choices, needed and repeats. It is built in the isolated process the offline parsers use, and no command runs.
+1. **The CLI's own parser**, asked without running a command. A Click or argparse CLI that `PARSERS` in `nl2sh.py` can
+   load gives commands, types, choices, needed and repeats; a type without a name is learned from what its conversion
+   returns. A Cobra CLI gives commands, flags, their types and which are needed, through its hidden completion command.
+   It says nothing about positionals.
 2. **The help**, for everything else: the usage line, the flag's value syntax, then explicit words such as
    "(repeatable)" or "[required]".
 3. **The corrections**, which win.
 
-Where the parser and the help disagree, the parser counts and `generate` prints the difference.
+Where the parser and the help disagree, the parser counts, and `check` prints what the help reader got wrong.
 
 `generate` and `check` fail when a page shows signs of subcommands that weren't read, or when a help page failed.
 
@@ -114,15 +117,26 @@ or `false` in the corrections settles one. A destructive command covers its part
 
 ## What the check establishes
 
-- The command alone, with each part (twice if it repeats), and with each two of its own parts not kept `apart`: every
-  command, flag and value agrees with the help, and what dex.safety flags is marked. The options that every command
-  takes are tried on one command only, and not together with a command's own.
-- For a CLI in `OFFLINE_PARSERS` (`nl2sh.py`), the CLI's own parser, which doesn't run them, also takes the command
-  alone, with each part, and with all its compatible parts at once. Pairs don't go there: dbt needs four seconds for
-  each command.
-- "Made-up value refused" is printed when the parser's message names the value the check invented. Any other refusal,
-  timeout or skipped line is an error.
-- A CLI without such a parser is compared with its help only. No generated command is ever passed to it.
+- **What the reader missed.** A table made from the help alone is compared with the CLI's own parser: missing and extra
+  commands and flags, and wrong or unknown kinds, types, choices and needs. This is the independent comparison, and it
+  is printed as "the reader". These don't fail the check, because the table takes the facts from the parser.
+- **What is wrong with the table.** The table is compared with the same parser facts, which finds a stale or damaged
+  table and a wrong correction. It is not independent. A difference fails the check.
+- **That the parser takes the lines.** The CLI's parser gets each part alone, and for each command all parts that go
+  together. "Made-up value refused" is printed when its message names the value the check invented; any other refusal
+  or timeout fails the check.
+- What dex.safety flags is marked.
+- A CLI with neither kind of parser is compared with its manual if it has a `--manual` flag. Otherwise the check says
+  that there is no independent source.
+
+For a Cobra CLI, every probe is `<cli> __completeNoDesc <line> --not-a-flag --`. Cobra parses the flags and complains
+about the made-up one, and never runs the command. The same line without `__completeNoDesc` is **not** safe: a flag can
+take the made-up one as its value, and some commands (`rpk container start`) accept unknown flags. Subcommands are
+listed through `help`, because a command's own completion can call a server.
+
+The check can't see how many positionals a Cobra CLI needs or their types, what a flag that repeats does with several
+values, a needed flag that the CLI only checks when it runs, a flag that its author hid, or what a flag means. The lines
+of commands that accept unknown flags aren't tried; the check names them.
 
 ## What a person still has to know
 
