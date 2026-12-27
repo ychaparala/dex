@@ -1,10 +1,8 @@
-{"request": "clean my dbt project", "command": "dbt clean", "values": {}, "switches": []}
 {"request": "rpk set enable_sasl true, don't ask to confirm", "command": "rpk cluster config set", "values": {"KEY": "enable_sasl", "VALUE": "true"}, "switches": ["no-confirm"]}
 {"request": "print records of both orders and refunds with rpk", "command": "rpk topic consume", "values": {"TOPIC": ["orders", "refunds"]}, "switches": []}
 {"request": "rpk user", "command": null, "values": {}, "switches": []}
 {"request": "status of the partition moves between brokers", "command": "rpk cluster partitions move-status", "values": {}, "switches": []}
 {"request": "rpk cluster info per-partition topic details", "command": "rpk cluster info", "values": {}, "switches": ["print-detailed-topics"]}
-{"request": "does my dbt project parse", "command": "dbt parse", "values": {}, "switches": []}
 {"request": "rpk logdirs on broker 1 in readable units", "command": "rpk cluster logdirs describe", "values": {"BROKER": "1"}, "switches": ["human-readable"]}
 {"request": "dbt run fct_loans with var region set to emea", "command": "dbt run", "values": {"SELECT": "fct_loans", "VARS": "{region: emea}"}, "switches": []}
 {"request": "rpk create secret PG_PASSWORD value pgpass1 scope redpanda_connect", "command": "rpk security secret create", "values": {"NAME": "PG_PASSWORD", "SCOPES": "redpanda_connect", "VALUE": "pgpass1"}, "switches": []}
@@ -116,7 +114,6 @@
 {"request": "dbt init retail_dw, don't run debug after", "command": "dbt init", "values": {"PROJECT_NAME": "retail_dw"}, "switches": ["skip-debug"]}
 {"request": "rpk prometheus config", "command": "rpk generate prometheus-config", "values": {}, "switches": []}
 {"request": "is my local redpanda container cluster running", "command": "rpk container status", "values": {}, "switches": []}
-{"request": "rpk tune this host for redpanda on nic eth0", "command": "rpk redpanda tune", "values": {"NIC": "eth0"}, "switches": []}
 {"request": "fetch redpanda remote debug bundle job 7f3a", "command": "rpk debug remote-bundle download", "values": {"JOB_ID": "7f3a"}, "switches": []}
 {"request": "rpk storage summary for telemetry", "command": "rpk topic describe-storage", "values": {"TOPIC": "telemetry"}, "switches": ["print-summary"]}
 {"request": "rpk cluster config status", "command": "rpk cluster config status", "values": {}, "switches": []}
@@ -125,12 +122,10 @@
 {"request": "current rpk profile name", "command": "rpk profile current", "values": {}, "switches": []}
 {"request": "dbt show raw_bookings_clean", "command": "dbt show", "values": {"SELECT": "raw_bookings_clean"}, "switches": []}
 {"request": "rpk list shadow links", "command": "rpk shadow list", "values": {}, "switches": []}
-{"request": "rpk write the tuning to tune.sh", "command": "rpk redpanda tune", "values": {"OUTPUT_SCRIPT": "tune.sh"}, "switches": []}
 {"request": "change log_retention_ms to 604800000 cluster-wide in redpanda", "command": "rpk cluster config set", "values": {"KEY": "log_retention_ms", "VALUE": "604800000"}, "switches": []}
 {"request": "rpk check my current profile for config mistakes", "command": "rpk profile validate", "values": {}, "switches": []}
 {"request": "rpk dry run setting retention.ms=1000 on scratch", "command": "rpk topic alter-config", "values": {"TOPIC": "scratch", "SET": "retention.ms=1000"}, "switches": ["dry"]}
 {"request": "dbt compile stg_payments and stg_refunds", "command": "dbt compile", "values": {"SELECT": ["stg_payments", "stg_refunds"]}, "switches": []}
-{"request": "run all the dbt tests", "command": "dbt test", "values": {}, "switches": []}
 {"request": "redpanda: make checkout-service reprocess from the earliest offset", "command": "rpk group seek", "values": {"GROUP": "checkout-service", "TO": "start"}, "switches": []}
 {"request": "is stripe.charges stale? dbt source", "command": "dbt source freshness", "values": {"SELECT": "source:stripe.charges"}, "switches": []}
 {"request": "what sql would dbt run for fct_sales? don't run it", "command": "dbt compile", "values": {"SELECT": "fct_sales"}, "switches": []}
@@ -223,7 +218,6 @@
 {"request": "rpk delete every topic matching ^scratch-.*", "command": "rpk topic delete", "values": {"TOPIC": "^scratch-.*"}, "switches": ["regex"]}
 {"request": "dbt test in ./warehouse", "command": "dbt test", "values": {"PROJECT_DIR": "./warehouse"}, "switches": []}
 {"request": "which loggers does redpanda broker 3 have", "command": "rpk cluster loggers list", "values": {"NODE_ID": "3"}, "switches": []}
-{"request": "run all my dbt models", "command": "dbt run", "values": {}, "switches": []}
 {"request": "dbt docs web server", "command": "dbt docs serve", "values": {}, "switches": []}
 {"request": "rpk consume bookings", "command": "rpk topic consume", "values": {"TOPIC": "bookings"}, "switches": []}
 {"request": "rpk what is User:alice allowed to do", "command": "rpk security acl list", "values": {"ALLOW_PRINCIPAL": "User:alice"}, "switches": []}
@@ -303,7 +297,6 @@
 {"request": "rpk change bob's password to n3wpass using SCRAM-SHA-256", "command": "rpk security user update", "values": {"USER_VALUE": "bob", "MECHANISM": "SCRAM-SHA-256", "NEW_PASSWORD": "n3wpass"}, "switches": []}
 {"request": "topic", "command": null, "values": {}, "switches": []}
 {"request": "Please consume the warehouse-moves topic using the consumer group reporting. (rpk)", "command": "rpk topic consume", "values": {"TOPIC": "warehouse-moves", "GROUP": "reporting"}, "switches": []}
-{"request": "dbt serve the docs on port 8081", "command": "dbt docs serve", "values": {"PORT": "8081"}, "switches": []}
 {"request": "dbt local package ../shared-macros, add it", "command": "dbt deps", "values": {"SOURCE": "local", "ADD_PACKAGE": "../shared-macros"}, "switches": []}
 {"request": "why is it like this", "command": null, "values": {}, "switches": []}
 {"request": "Kindly provide a list of the topics present in our Redpanda cluster.", "command": "rpk topic list", "values": {}, "switches": []}
@@ -595,7 +588,6 @@
 {"request": "rpk secrets with PG in the name", "command": "rpk security secret list", "values": {"NAME_CONTAINS": "PG"}, "switches": []}
 {"request": "rpk consume invoices from the beginning and stop after 100", "command": "rpk topic consume", "values": {"TOPIC": "invoices", "NUM": "100", "OFFSET": "start"}, "switches": []}
 {"request": "dbt what does fct_sales depend on", "command": "dbt list", "values": {"SELECT": "+fct_sales"}, "switches": []}
-{"request": "dbt run with a full refresh", "command": "dbt run", "values": {}, "switches": ["full-refresh"]}
 {"request": "sign out of every redpanda cloud organization", "command": "rpk cloud logout", "values": {}, "switches": ["all"]}
 {"request": "dbt snapshot in prod", "command": "dbt snapshot", "values": {"TARGET": "prod"}, "switches": []}
 {"request": "give payments 6 more partitions rpk", "command": "rpk topic add-partitions", "values": {"TOPIC": "payments", "NUM": "6"}, "switches": []}
@@ -659,7 +651,6 @@
 {"request": "watch messages arrive on hvac-alerts from the latest offset, redpanda", "command": "rpk topic consume", "values": {"TOPIC": "hvac-alerts", "OFFSET": "end"}, "switches": []}
 {"request": "rpk produce to patient-intake, max message size 2000000 bytes", "command": "rpk topic produce", "values": {"TOPIC": "patient-intake", "MAX_MESSAGE_BYTES": "2000000"}, "switches": []}
 {"request": "get rid of clickstream_test in redpanda", "command": "rpk topic delete", "values": {"TOPIC": "clickstream_test"}, "switches": []}
-{"request": "build orders with dbt", "command": "dbt build", "values": {"SELECT": "orders"}, "switches": []}
 {"request": "is there an orders topic? list it with rpk", "command": "rpk topic list", "values": {"TOPIC": "orders"}, "switches": []}
 {"request": "which dbt am i running, show version", "command": "dbt", "values": {}, "switches": ["version"]}
 {"request": "dbt init", "command": "dbt init", "values": {}, "switches": []}
@@ -678,7 +669,6 @@
 {"request": "dbt debug", "command": "dbt debug", "values": {}, "switches": []}
 {"request": "dbt freshness of hubspot.contacts", "command": "dbt source freshness", "values": {"SELECT": "source:hubspot.contacts"}, "switches": []}
 {"request": "upload click.json to subject clicks-value as type json, redpanda registry", "command": "rpk registry schema create", "values": {"SUBJECT": "clicks-value", "SCHEMA": "click.json", "TYPE": "json"}, "switches": []}
-{"request": "install my dbt packages", "command": "dbt deps", "values": {}, "switches": []}
 {"request": "rpk let grafana read every topic prefixed metrics-", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "grafana", "OPERATION": "read", "RESOURCE_PATTERN_TYPE": "prefixed", "TOPIC": "metrics-"}, "switches": []}
 {"request": "rpk lag per topic for group reporting", "command": "rpk group describe", "values": {"GROUP": "reporting"}, "switches": ["print-lag-per-topic"]}
 {"request": "rpk cloud byoc install", "command": "rpk cloud byoc install", "values": {"REDPANDA_ID": "<redpanda-id>"}, "switches": []}
@@ -899,7 +889,6 @@
 {"request": "rpk delete version 2 of schema orders-value", "command": "rpk registry schema delete", "values": {"SUBJECT": "orders-value", "SCHEMA_VERSION": "2"}, "switches": []}
 {"request": "rpk upgrade connect", "command": "rpk connect upgrade", "values": {}, "switches": []}
 {"request": "describe transactions with everything, rpk", "command": "rpk topic describe", "values": {"TOPIC": "transactions"}, "switches": ["print-all"]}
-{"request": "rpk switch to profile staging", "command": "rpk profile use", "values": {"NAME": "staging"}, "switches": []}
 {"request": "rpk acl for User:payer to write with transactional id pay-1", "command": "rpk security acl create", "values": {"ALLOW_PRINCIPAL": "User:payer", "OPERATION": "write", "TRANSACTIONAL_ID": "pay-1"}, "switches": []}
 {"request": "dbt run-operation grant_select", "command": "dbt run-operation", "values": {"MACRO": "grant_select"}, "switches": []}
 {"request": "get the newest redpanda connect, no prompts", "command": "rpk connect upgrade", "values": {}, "switches": ["no-confirm"]}
@@ -922,7 +911,6 @@
 {"request": "rpk what topics can be mounted", "command": "rpk cluster storage list-mountable", "values": {}, "switches": []}
 {"request": "rpk install plugin into ~/bin", "command": "rpk plugin install", "values": {"PLUGIN": "<plugin>", "DIR": "~/bin"}, "switches": []}
 {"request": "rpk start the redpanda broker in dev-container mode", "command": "rpk redpanda start", "values": {"MODE": "dev-container"}, "switches": []}
-{"request": "apply redpanda OS tuning, reboot is fine", "command": "rpk redpanda tune", "values": {}, "switches": ["reboot-allowed"]}
 {"request": "rpk open kafka connections from 10.0.4.17", "command": "rpk cluster connections list", "values": {"IP_ADDRESS": "10.0.4.17", "STATE": "OPEN"}, "switches": []}
 {"request": "rpk rebalance partitions now", "command": "rpk cluster partitions balance", "values": {}, "switches": []}
 {"request": "dbt test the critical_checks selector", "command": "dbt test", "values": {"SELECTOR": "critical_checks"}, "switches": []}
@@ -939,7 +927,6 @@
 {"request": "rpk cloud mcp proxy to server mcp-55 on cluster c-901", "command": "rpk cloud mcp proxy", "values": {"CLUSTER_ID": "c-901", "MCP_SERVER_ID": "mcp-55"}, "switches": []}
 {"request": "rpk print the node config", "command": "rpk redpanda config print", "values": {}, "switches": []}
 {"request": "dbt seed", "command": "dbt seed", "values": {}, "switches": []}
-{"request": "dbt run models tagged nightly", "command": "dbt run", "values": {"SELECT": "tag:nightly"}, "switches": []}
 {"request": "which version of rpk is installed", "command": "rpk version", "values": {}, "switches": []}
 {"request": "rpk write to shipments, partition 2", "command": "rpk topic produce", "values": {"TOPIC": "shipments", "PARTITION": "2"}, "switches": []}
 {"request": "dbt build raw_bookings_clean", "command": "dbt build", "values": {"SELECT": "raw_bookings_clean"}, "switches": []}
