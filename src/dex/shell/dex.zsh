@@ -72,7 +72,7 @@ fi
 # Completion for the options. They only count before the request.
 function _dex {
   _arguments -S -A '-*' \
-    '--no-context[send no facts about the local environment]' \
+    '--no-context[does nothing, kept for older scripts]' \
     '--show-prompt[print the prompt instead of generating]' \
     '(-q --quiet)'{-q,--quiet}'[no warnings on stderr]' \
     '--stop[stop the background model process]' \

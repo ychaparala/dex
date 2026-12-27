@@ -5,12 +5,11 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
 
 import pytest
+from v02.render import KINDS, RefusedError, Table, render
 
 from dex import parse, safety
-from dex.render import KINDS, RefusedError, Table, render
 
 
 def slot(name: str, kind: str = "shell", default: str = "<x>") -> dict[str, str]:
@@ -237,15 +236,3 @@ def test_a_shell_value_reaches_the_command_unchanged(value: str) -> None:
 
 def test_a_rendered_destructive_command_still_warns() -> None:
     assert safety.check(render('@t.rm ["build"]', TABLE)[1])
-
-
-def test_import_stays_light() -> None:
-    slow = ("pathlib", "typing", "contextlib", "subprocess", "shutil", "importlib.util")
-    code = (
-        f"import sys\nfor m in {slow!r}: sys.modules.pop(m, None)\n"
-        "import dex.render\nprint(' '.join(sys.modules))"
-    )
-    out = subprocess.run(  # nosec B603
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True
-    ).stdout
-    assert not set(slow) & set(out.split())

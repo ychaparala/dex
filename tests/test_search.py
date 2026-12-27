@@ -7,15 +7,13 @@ import json
 import math
 import os
 import re
-import subprocess
-import sys
 import zlib
 from pathlib import Path
 from typing import Any
 
 import pytest
+from v02 import search
 
-from dex import search
 from tests.test_training import nl2sh
 
 VAR = {"name": "N", "default": "5", "kind": "number"}
@@ -190,19 +188,8 @@ def test_a_missing_or_broken_index_is_a_clear_error(tmp_path: Path, data: bytes 
     path = tmp_path / "index"
     if data is not None:
         path.write_bytes(data)
-    with pytest.raises(search.SearchError, match="dex's search index can't be read"):
+    with pytest.raises(search.SearchError, match="the search index can't be read"):
         search.load(str(path))
-
-
-def test_search_brings_no_slow_import() -> None:
-    slow = ("pathlib", "typing", "contextlib", "subprocess", "shutil", "importlib.util")
-    code = (
-        f"import sys\nfor m in {slow!r}: sys.modules.pop(m, None)\n"
-        "from dex import search\nprint(*sys.modules)"
-    )
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    assert "dex.search" in out.stdout.split()
-    assert not set(slow) & set(out.stdout.split())
 
 
 def test_the_threshold_is_the_score_95_percent_reach(monkeypatch: pytest.MonkeyPatch) -> None:

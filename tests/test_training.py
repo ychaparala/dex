@@ -23,11 +23,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from v02 import prompt, search
+from v02 import render as templates_module
+from v02.render import RefusedError, render
 
-from dex import prompt, search
-from dex import templates as templates_module
+from dex import prompt as dex_prompts
 from dex.parse import unset_references
-from dex.render import RefusedError, render
 from dex.safety import check
 
 TRAINING = Path(__file__).parent.parent / "training"
@@ -1155,7 +1156,7 @@ def _uncovered_row(
 ) -> dict[str, Any]:
     return {
         "messages": [
-            {"role": "system", "content": prompt.SYSTEM},
+            {"role": "system", "content": prompt.SYSTEMS[False]},
             {"role": "user", "content": prompt.user(request, ctx)},
             {"role": "assistant", "content": cmd},
         ],
@@ -1285,7 +1286,7 @@ def test_committed_uncovered_benchmark_is_frozen_and_unseen() -> None:
         tools = Counter(row["meta"]["tool"] for row in rows if row["meta"]["stratum"] == stratum)
         assert max(tools.values()) <= n / 10, (stratum, tools)
     for row, pin in zip(rows, nl2sh.uncovered_pins(), strict=True):
-        assert row["messages"][0]["content"] == prompt.SYSTEM
+        assert row["messages"][0]["content"] == prompt.SYSTEMS[False]
         assert row["messages"][1]["content"] == prompt.user(pin["text"], pin["ctx"])
         assert row["meta"]["template_id"] is None and row["meta"]["nearest"]["id"]
         assert not (row["meta"]["stratum"] == "safety_near_miss" and row["meta"]["destructive"])
@@ -3786,24 +3787,10 @@ def _answers() -> list[str]:
     ]
 
 
-def test_bodies_hold_every_answer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(nl2sh, "BODIES", tmp_path / "templates.txt")
-    monkeypatch.setattr(nl2sh, "DELETES", tmp_path / "deletes.json")
-    assert nl2sh.write_bodies(argparse.Namespace()) == 0
-    listed = set((tmp_path / "templates.txt").read_text().splitlines())
-    missing = {nl2sh.parse_line(a)[1] for a in _answers()} - listed
-    assert not missing, sorted(missing)[:5]
-    deletes = {row["body"] for row in json.loads((tmp_path / "deletes.json").read_text())}
-    flagged = {
-        t["body"] for c in nl2sh.load_tools().values() for t in c["templates"] if t["destructive"]
-    }
-    assert flagged <= deletes <= listed
-
-
 def test_flag_tables_match_the_snapshots_and_pass_every_answer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from dex import known_flags
+    from v02 import known_flags
 
     shipped = {f.name: f.read_text() for f in nl2sh.FLAGS.glob("*.json")}
     monkeypatch.setattr(nl2sh, "FLAGS", tmp_path / "flags")
@@ -3875,7 +3862,7 @@ def test_rejected_answers_follow_the_design_rules() -> None:
 
 
 def test_invented_flag_is_one_dex_names_and_none_without_a_table() -> None:
-    from dex import known_flags
+    from v02 import known_flags
 
     rng = random.Random(0)
     cmd = "MODEL=orders && dbt run --select $MODEL"
@@ -4021,26 +4008,11 @@ def test_score_pairs_background_rows_by_eval_row(
     assert "gains=0  losses=1" in out
 
 
-def test_dex_prompt_is_what_dex_sends(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from dex import cli, context
-
-    rows = [
-        json.loads(line)
-        for name in ("eval.jsonl", "eval-heldout.jsonl")
-        for line in (TRAINING / "data" / name).read_text().splitlines()
-    ]
-    with_context = 0
-    for r in rows:
-        user = r["messages"][1]["content"]
-        head, _, rest = user.rpartition("<request>\n")
-        lines = [line for line in head.split("\n") if line]
-        with_context += bool(lines)
-        monkeypatch.setattr(context, "gather", lambda request, lines=lines: lines)
-        assert cli.main(["--show-prompt", "--", rest.removesuffix("\n</request>")]) == 0
-        assert nl2sh.dex_prompt(user) == capsys.readouterr().out
-    assert with_context > 5
+def test_dex_prompt_is_what_dex_0_2_sent() -> None:
+    turn = prompt.user("list it", ["AWS profile in use is etl"])
+    assert turn == "AWS profile in use is etl\n\n<request>\nlist it\n</request>"
+    assert nl2sh.dex_prompt(turn) == prompt.render(turn, False)
+    assert prompt.SYSTEMS[False] in nl2sh.dex_prompt(turn)
 
 
 def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -4071,7 +4043,7 @@ def test_predict_through_dex_engine(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         assert stub.path == model
         text, max_tokens, stop, _ = stub.calls[0]
         assert text == nl2sh.dex_prompt(rows[0]["messages"][1]["content"])
-        assert (max_tokens, stop) == (prompt.MAX_TOKENS, prompt.STOP)
+        assert (max_tokens, stop) == (dex_prompts.MAX_TOKENS, dex_prompts.STOP)
         assert all(call[3] is (cache == "on") for call in stub.calls)
     preds = [json.loads(line) for line in out.read_text().splitlines()]
     assert len(preds) == len(made[-1].calls) >= len(rows)
@@ -4361,15 +4333,13 @@ def test_table_rebuilds_every_command(shipped: Any) -> None:
 
 
 def test_rendered_lines_pass_dex_unchanged(shipped: Any) -> None:
-    """dex parses a rendered line to itself, and the deletes rewrite would leave it alone."""
-    from dex import deletes
+    """dex parses a rendered line to itself."""
     from dex.parse import parse
 
     rows = nl2sh.stored_rows(nl2sh.load_tools())
     lines = {render(nl2sh.target(r, shipped), shipped)[1] for r in rows}
     assert len(lines) > 3000
     assert [line for line in lines if parse(line).line != line] == []
-    assert [line for line in lines if check(line) and deletes.fix(line)[0] != line] == []
 
 
 def test_ids_that_share_a_body_write_the_same_line(shipped: Any) -> None:

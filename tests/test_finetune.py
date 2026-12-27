@@ -10,8 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-from dex import prompt
+from v02 import prompt
 
 FINETUNE = Path(__file__).resolve().parent.parent / "training" / "finetune" / "finetune.py"
 TRAIN = Path(__file__).parent.parent / "training" / "data" / "train.jsonl"

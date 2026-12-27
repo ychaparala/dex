@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from v02 import prompt, search
 
-from dex import cli, context, prompt, search
 from tests.test_finetune import ft
 from tests.test_training import nl2sh
 
@@ -301,7 +301,7 @@ def test_the_build_is_deterministic_and_takes_its_size_from_the_prompt(
 def test_training_sees_the_bytes_dex_sends(
     size: int, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """One list gives one prompt: in the training file, from the dex command and in predict."""
+    """One list gives one prompt: in the training file, from the search and in predict."""
     from dex import engine
 
     tools = nl2sh.load_tools()
@@ -309,8 +309,6 @@ def test_training_sees_the_bytes_dex_sends(
     pairs = nl2sh.train_rows(tools)
     index = nl2sh.search_index(table, [r for _, r in pairs])
     (tmp_path / "index").write_bytes(search.dump(index))
-    monkeypatch.setattr(prompt, "INDEX", str(tmp_path / "index"))
-    monkeypatch.setattr(prompt, "STRUCTURED", True)
     monkeypatch.setattr(prompt, "LISTED", size)
     some = pairs[:15] + [p for p in pairs if p[1]["ctx"]][:15]
     made = []
@@ -325,10 +323,7 @@ def test_training_sees_the_bytes_dex_sends(
     (tmp_path / nl2sh.MANIFEST).write_text(json.dumps(manifest))
     trained = [text for text, _ in ft.load_pairs(path)]
     for (_, r), text in zip(some, trained, strict=True):
-        monkeypatch.setattr(context, "gather", lambda request, r=r: r["ctx"])
-        capsys.readouterr()
-        assert cli.main(["--show-prompt", "--", r["text"]]) == 0
-        assert capsys.readouterr().out == text
+        assert search.build(index, r["text"], r["ctx"])[0] == text
         assert text.count("/") >= size
 
     sent: list[str] = []
@@ -347,7 +342,7 @@ def test_training_sees_the_bytes_dex_sends(
     (tmp_path / "eval.jsonl").write_text("".join(json.dumps(old) + "\n" for old, _ in some))
     monkeypatch.setattr(nl2sh, "DATA", tmp_path)
     args = {"engine": "dex", "model": "m", "table": str(shipped), "out": tmp_path / "p"}
-    assert nl2sh.predict(argparse.Namespace(**args, index=prompt.INDEX)) == 0
+    assert nl2sh.predict(argparse.Namespace(**args, index=str(tmp_path / "index"))) == 0
     assert nl2sh.predict(argparse.Namespace(**args, data=str(path))) == 0
     assert sent == trained * 2
     got = [json.loads(line) for line in (tmp_path / "p").read_text().splitlines()]

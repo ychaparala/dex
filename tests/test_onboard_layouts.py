@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "training"))
 import nl2sh
 import onboard
 
+from dex.table import build_line
+
 GCLOUD = """NAME
     box jobs run - run a job
 
@@ -209,7 +211,7 @@ def test_reads_git_style_help_and_subcommands_from_usage_lines(tmp_path: Path) -
     assert log["no-author"]["kind"] == log["stat"]["kind"] == "switch"
     assert log["touching-texts"]["help"] == "it has one space"
     assert "all" in entries["box stash push"]["parts"]
-    line = onboard.build_line(made.table, "box log", {"PATH_VALUE": "a", "DIR": "x"}, ["quiet"])
+    line = build_line(made.table, "box log", {"PATH_VALUE": "a", "DIR": "x"}, ["quiet"])
     assert line.body == 'box --dir="$DIR" log --quiet "$PATH_VALUE"'
 
 
@@ -221,7 +223,7 @@ def test_an_optional_argument_before_a_double_dash_is_left_out() -> None:
     }
     entry = {"purpose": "", "parts": parts}
     table = {"root": "box", "options": {}, "apart": [], "entries": {"box": entry}}
-    assert onboard.build_line(table, "box", {"FILE": "f"}).body == 'box -- "$FILE"'
+    assert build_line(table, "box", {"FILE": "f"}).body == 'box -- "$FILE"'
 
 
 def test_a_log_line_on_stderr_is_no_part_of_a_page(tmp_path: Path) -> None:

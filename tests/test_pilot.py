@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from dex import prompt
+from dex import prompt, table
 
 TRAINING = Path(__file__).resolve().parent.parent / "training"
 
@@ -93,17 +93,17 @@ def test_a_wrong_answer_is_refused(text: str) -> None:
 
 
 def test_values_come_from_the_request() -> None:
-    assert pilot.unsaid("10", "first ten of orders") == []
-    assert pilot.unsaid("30s", "wait 30 seconds") == []
-    assert pilot.unsaid("1", "first 10") == ["1"]
-    assert pilot.unsaid("orders", "read payments") == ["orders"]
-    assert pilot.unsaid("HEAD", "undo the last commit") == []
-    assert pilot.unsaid("^Oslo$", "city is Oslo") == pilot.unsaid(":", "log in") == []
-    assert pilot.unsaid("-1", "logs since 10m") == []
-    assert pilot.unsaid("-1", "logs of api") == ["-1"]
-    assert pilot.unsaid("a.csv <join-condition>", "join a.csv") == []
-    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
-    assert pilot.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
+    assert table.unsaid("10", "first ten of orders") == []
+    assert table.unsaid("30s", "wait 30 seconds") == []
+    assert table.unsaid("1", "first 10") == ["1"]
+    assert table.unsaid("orders", "read payments") == ["orders"]
+    assert table.unsaid("HEAD", "undo the last commit") == []
+    assert table.unsaid("^Oslo$", "city is Oslo") == table.unsaid(":", "log in") == []
+    assert table.unsaid("-1", "logs since 10m") == []
+    assert table.unsaid("-1", "logs of api") == ["-1"]
+    assert table.unsaid("a.csv <join-condition>", "join a.csv") == []
+    assert table.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-1") == []
+    assert table.unsaid("Name=vpc-id,Values=vpc-1", "subnets of vpc-2") == ["vpc-1"]
 
 
 def test_bad_rows_are_named() -> None:
@@ -119,7 +119,7 @@ def test_finetune_reads_the_chat_file(tmp_path: Path) -> None:
     path.write_text(json.dumps(pilot.chat(row("read orders", TOPIC="orders"), TABLES)) + "\n")
     [(text, target)] = pilot.ft.load_pairs(path)
     assert text == (
-        f"<|im_start|>system\n{pilot.ft.COMPACT}<|im_end|>\n"
+        f"<|im_start|>system\n{prompt.SYSTEM}<|im_end|>\n"
         f"<|im_start|>user\n{prompt.user('read orders')}<|im_end|>\n<|im_start|>assistant\n"
     )
     assert target == "rpk topic consume TOPIC=orders<|im_end|>"
@@ -132,8 +132,8 @@ def test_dev_rows_are_not_trained_on() -> None:
 
 
 def test_a_table_is_found_by_each_of_its_programs(tmp_path: Path) -> None:
-    table = {"tool": "box", "entries": {"box-a.sh": {}, "box-b.sh": {}, "box-b.sh list": {}}}
-    (tmp_path / "box.json").write_text(json.dumps(table))
+    box = {"tool": "box", "entries": {"box-a.sh": {}, "box-b.sh": {}, "box-b.sh list": {}}}
+    (tmp_path / "box.json").write_text(json.dumps(box))
     (tmp_path / "rpk.json").write_text(json.dumps(TABLES["rpk"]))
     found = pilot.by_program(tmp_path)
     assert {n: t.get("tool") for n, t in found.items()} == {
@@ -146,10 +146,10 @@ def test_a_table_is_found_by_each_of_its_programs(tmp_path: Path) -> None:
 def test_sql_keywords_need_no_request() -> None:
     asked = "how many rows in orders since 2024"
     query = "select count(*) from orders where day > 2024 limit 5"
-    assert pilot.unsaid(query, asked, "QUERY") == ["day", "5"]
-    assert "select" in pilot.unsaid(query, asked, "TOPIC")
-    assert pilot.unsaid("tables", "drop it", "COMMAND") == ["tables"]
-    assert pilot.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
+    assert table.unsaid(query, asked, "QUERY") == ["day", "5"]
+    assert "select" in table.unsaid(query, asked, "TOPIC")
+    assert table.unsaid("tables", "drop it", "COMMAND") == ["tables"]
+    assert table.unsaid(r"\dt sales.*", "psql which tables are there", "COMMAND") == ["sales."]
 
 
 def test_training_and_the_quick_check_ask_alike() -> None:
