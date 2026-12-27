@@ -7,6 +7,8 @@ only: # what a data team types; the rest of some 1,200 commands is one per REST 
    databricks service-principals, databricks shares, databricks storage-credentials, databricks sync, databricks tables,
    databricks tokens, databricks users, databricks version, databricks volumes, databricks warehouses, databricks workspace]
 options:
+  OUTPUT_DIR: {destructive: false} # a template stops when a file is there; storage is remote
+  STORAGE: {destructive: false}
   restart: {destructive: true} # it cancels the run that is still going
   TARGET: {help: "The bundle's target, such as dev or prod"}
 commands:

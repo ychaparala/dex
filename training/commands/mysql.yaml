@@ -21,4 +21,5 @@ commands:
       all-databases: {help: Dump every database}
       databases: {help: "Dump several databases, and write CREATE DATABASE for each"}
       single-transaction: {destructive: false} # it only reads
+      TAB: {destructive: true}
     apart: [[all-databases, DATABASE], [all-databases, databases]]

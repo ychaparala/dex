@@ -1,5 +1,7 @@
 left_out:
   terraform stacks: its help needs a plugin that it downloads
+options:
+  BACKUP: {destructive: true}
 commands:
   terraform apply:
     takes: {terraform plan: [TARGET, refresh-only, minimal-refresh, no-refresh]} # its help says so in words only

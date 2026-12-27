@@ -2,6 +2,7 @@ options: # they change what is printed, or lift a pause
   clean-output: {destructive: false}
   remove-override: {destructive: false}
 commands:
+  astro organization audit-logs export: {options: {OUTPUT_FILE: {destructive: true}}}
   astro deployment token rotate: {destructive: true}
   astro organization token rotate: {destructive: true}
   astro workspace token rotate: {destructive: true}

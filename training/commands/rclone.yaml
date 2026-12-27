@@ -5,6 +5,13 @@ only: [rclone about, rclone bisync, rclone cat, rclone check, rclone checksum, r
   rclone sha1sum, rclone size, rclone sync, rclone touch, rclone tree, rclone version, rclone help flags]
 switches: [--verbose] # its help says count: -vv is more
 options: # rclone also knows days, weeks, months and years: 7d
+  COMBINED: {destructive: true} # each writes a report to this file
+  DIFFER: {destructive: true}
+  ERROR: {destructive: true}
+  MATCH: {destructive: true}
+  MISSING_ON_DST: {destructive: true}
+  MISSING_ON_SRC: {destructive: true}
+  DEST_AFTER: {destructive: true}
   MAX_AGE: {type: text}
   MIN_AGE: {type: text}
   EXPIRE: {type: text}

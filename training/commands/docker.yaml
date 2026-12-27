@@ -2,7 +2,13 @@ left_out:
   docker bake: the same as docker buildx bake
   docker builder: an old name of docker buildx
   docker help: only prints help
+options:
+  CIDFILE: {destructive: false} # docker stops when the file is there
 commands:
+  docker buildx dap build: {options: {OUTPUT: {destructive: true}}}
+  docker image build: {options: {OUTPUT: {destructive: true}}}
+  docker buildx build: {options: {OUTPUT: {destructive: true}}}
+  docker build: {options: {OUTPUT: {destructive: true}}}
   docker cp:
     options:
       CONTAINER_SRC_PATH: {help: "What to copy, a local path or CONTAINER:PATH"}

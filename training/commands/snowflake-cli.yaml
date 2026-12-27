@@ -1,5 +1,8 @@
 left_out:
   snow ws version: its subcommands are hidden
+options:
+  OUTPUT_PATH: {destructive: false} # it takes a name that is still free
+  DIAG_LOG_PATH: {destructive: true} # the report has one fixed name
 commands:
   snow object create:
     apart: [[if-not-exists, replace]]

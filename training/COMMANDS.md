@@ -142,9 +142,16 @@ commands:
 
 `generate` marks a command or part when dex.safety flags it, or when its name or description has a word such as delete,
 remove, purge, reset, trim, drop or overwrite. When only the description says so, it also prints it. A description that
-only mentions deleted things or says "not", weaker words (force, replace, move, failover, writing a file), and warnings
-in the command's longer help (irreversible, overwrite, data loss) are printed and **not** marked. `destructive: true`
-or `false` in the corrections settles one. A destructive command covers its parts. What dex.safety flags, and any
+only mentions deleted things or says "not", weaker words (force, replace, move, failover), and warnings in the command's
+longer help (irreversible, overwrite, data loss) are printed and **not** marked.
+
+A value that names the file or folder a command writes is marked too, because an existing one is written over without a
+question: `mysqldump --result-file`, `sort -o`. `generate` knows it by its description or its name, and prints it. An
+output format, a log or history that grows, an input and a place on a server aren't marked, and neither is anything in a
+command that has its own switch to overwrite. Copies between places (`aws s3 cp`, `docker cp`) aren't marked: the table
+can't tell a download from an upload.
+
+`destructive: true` or `false` in the corrections settles one. A destructive command covers its parts. What dex.safety flags, and any
 `delete` or `reset`, can't be unmarked.
 
 ## What the check establishes
