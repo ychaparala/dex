@@ -3439,7 +3439,6 @@
 {"request": "airflow dags clear sales, only failed ones", "command": "airflow dags clear", "values": {"DAG_ID": "sales"}, "switches": ["only-failed"]}
 {"request": "airflow clear dag run manual_9 of sales without asking, yes", "command": "airflow dags clear", "values": {"DAG_ID": "sales", "RUN_ID": "manual_9"}, "switches": ["yes"]}
 {"request": "airflow clear only the task load of the dag sales", "command": "airflow tasks clear", "values": {"DAG_ID": "sales", "TASK_REGEX": "load"}, "switches": []}
-{"request": "airflow export variables to vars.json", "command": "airflow variables export", "values": {"FILE": "vars.json"}, "switches": []}
 {"request": "airflow write all my variables to backup/v.json, export", "command": "airflow variables export", "values": {"FILE": "backup/v.json"}, "switches": []}
 {"request": "airflow dump variables into a file", "command": "airflow variables export", "values": {"FILE": "<file>"}, "switches": []}
 {"request": "airflow read the variables in seed.yaml into the db, skip existing ones", "command": "airflow variables import", "values": {"FILE": "seed.yaml", "ACTION_ON_EXISTING_KEY": "skip"}, "switches": []}
