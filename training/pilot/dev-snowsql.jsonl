@@ -11,3 +11,9 @@
 {"request": "snowsql with the variable env=dev", "command": "snowsql", "values": {"VARIABLE": "env=dev"}, "switches": []}
 {"request": "Take select on table KPI away from the role ANALYST with SnowSQL: revoke select on table KPI from role ANALYST.", "command": "snowsql", "values": {"QUERY": "revoke select on table KPI from role ANALYST"}, "switches": []}
 {"request": "snowsql: create stage LANDING", "command": "snowsql", "values": {"QUERY": "create stage LANDING"}, "switches": []}
+{"request": "snowsql show tables w/o connection pooling", "command": "snowsql", "values": {"QUERY": "show tables"}, "switches": ["disable-request-pooling"]}
+{"request": "snowsql log in as SVC_LOAD with the private key, path later", "command": "snowsql", "values": {"USERNAME": "SVC_LOAD", "PRIVATE_KEY_PATH": "<private-key-path>"}, "switches": []}
+{"request": "snowsql: show schemas, db ANALYTICS, role will fill in", "command": "snowsql", "values": {"QUERY": "show schemas", "DBNAME": "ANALYTICS", "ROLENAME": "<rolename>"}, "switches": []}
+{"request": "snowsql with mfa on account xy98765, passcode to follow", "command": "snowsql", "values": {"ACCOUNTNAME": "xy98765", "MFA_PASSCODE": "<mfa-passcode>"}, "switches": []}
+{"request": "snowsql: select * from EVENTS limit 10, user and account TBD", "command": "snowsql", "values": {"QUERY": "select * from EVENTS limit 10", "USERNAME": "<username>", "ACCOUNTNAME": "<accountname>"}, "switches": []}
+{"request": "snowsql apply migrate.sql all-or-nothing in a single transaction", "command": "snowsql", "values": {"FILENAME": "migrate.sql"}, "switches": ["single-transaction"]}

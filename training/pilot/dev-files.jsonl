@@ -14,3 +14,9 @@
 {"request": "Order nests.csv by found_on, latest first.", "command": "duckdb", "values": {"COMMAND": "select * from 'nests.csv' order by found_on desc"}, "switches": []}
 {"request": "Plot eggs per year from nests.csv.", "command": null, "values": {}, "switches": []}
 {"request": "total cost by month in https://zoo.example.org/feed.csv", "command": "duckdb", "values": {"COMMAND": "select month, sum(cost) from 'https://zoo.example.org/feed.csv' group by month"}, "switches": []}
+{"request": "exports/*.csv duckdb pls", "command": null, "values": {}, "switches": []}
+{"request": "sales.db and orders.csv, sort it out", "command": null, "values": {}, "switches": []}
+{"request": "duckdb files fix it", "command": null, "values": {}, "switches": []}
+{"request": "duckdb -f on a sql script and exit, file not decided yet", "command": "duckdb", "values": {"F": "<f>"}, "switches": []}
+{"request": "duckdb sales.db, run my setup script first with init (path later), then show tables", "command": "duckdb", "values": {"FILENAME": "sales.db", "INIT": "<init>", "COMMAND": "show tables"}, "switches": []}
+{"request": "rides.csv with ; between columns and NA for nulls", "command": "duckdb", "values": {"COMMAND": "select * from 'rides.csv'", "SEPARATOR": ";", "NULLVALUE": "NA"}, "switches": []}

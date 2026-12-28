@@ -365,3 +365,36 @@
 {"request": "The balances asset was wrong. Build it and everything after it, balances*, from bank.py with Dagster.", "command": "dagster asset materialize", "values": {"SELECT": "balances*", "PYTHON_FILE": "bank.py"}, "switches": []}
 {"request": "Look at what the schedules in bank.py would change, only a preview, Dagster.", "command": "dagster schedule preview", "values": {"PYTHON_FILE": "bank.py"}, "switches": []}
 {"request": "Get the payday schedule going, bank.py, Dagster, start it.", "command": "dagster schedule start", "values": {"SCHEDULE_NAME": "payday", "PYTHON_FILE": "bank.py"}, "switches": []}
+{"request": "dagster, the thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "do the usual thing with the dagster logs", "command": null, "values": {}, "switches": []}
+{"request": "dagster backfil, job name and start partition both still to be decided", "command": "dagster job backfill", "values": {"JOB": "<job>", "FROM": "<from>"}, "switches": []}
+{"request": "dagster asset materialize sales_daily, partition to follow", "command": "dagster asset materialize", "values": {"SELECT": "sales_daily", "PARTITION": "<partition>"}, "switches": []}
+{"request": "dagster turn off sensor s3_watch", "command": "dagster sensor stop", "values": {"SENSOR_NAME": "s3_watch"}, "switches": []}
+{"request": "delete a dagster run, i'll paste the id", "command": "dagster run delete", "values": {"RUN_ID": "<run-id>"}, "switches": []}
+{"request": "start the dagster sensor in ws.yaml, name comes later", "command": "dagster sensor start", "values": {"SENSOR_NAME": "<sensor-name>", "WORKSPACE": "ws.yaml"}, "switches": []}
+{"request": "create-dagster project, path TBD", "command": "create-dagster project", "values": {"PATH_VALUE": "<path-value>"}, "switches": []}
+{"request": "dagster change concurrency limit for key warehouse to 2", "command": "dagster instance concurrency set", "values": {"KEY": "warehouse", "LIMIT": "2"}, "switches": []}
+{"request": "dagster schedule logs for some schedule, will fill in the name", "command": "dagster schedule logs", "values": {"SCHEDULE_NAME": "<schedule-name>"}, "switches": []}
+{"request": "ok start dagster sensor new_files for real", "command": "dagster sensor start", "values": {"SENSOR_NAME": "new_files"}, "switches": []}
+{"request": "can u sort out dagster", "command": null, "values": {}, "switches": []}
+{"request": "dagster: deal with the runs", "command": null, "values": {}, "switches": []}
+{"request": "dagster fix it", "command": null, "values": {}, "switches": []}
+{"request": "dagster wipe all runs then reindex the instance", "command": null, "values": {}, "switches": []}
+{"request": "launch dagster job nightly_load, run id to follow", "command": "dagster job launch", "values": {"JOB": "nightly_load", "RUN_ID": "<run-id>"}, "switches": []}
+{"request": "dagster debug export run abc123, output file not decided yet", "command": "dagster debug export", "values": {"RUN_ID": "abc123", "OUTPUT_FILE": "<output-file>"}, "switches": []}
+{"request": "create-dagster project at ./lab using my local editable dagster clone, verbose", "command": "create-dagster project", "values": {"PATH_VALUE": "./lab"}, "switches": ["use-editable-dagster", "verbose"]}
+{"request": "dagster project scaffold pandas, ignore the pypi name conflict, exclude README", "command": "dagster project scaffold", "values": {"NAME": "pandas", "EXCLUDES": "README"}, "switches": ["ignore-package-conflict"]}
+{"request": "dagster dev, ui poll rate 5000 ms", "command": "dagster dev", "values": {"LIVE_DATA_POLL_RATE": "5000"}, "switches": []}
+{"request": "validate dagster defs loading over grpc, json logs", "command": "dagster definitions validate", "values": {"LOG_FORMAT": "json"}, "switches": ["load-with-grpc"]}
+{"request": "set dagster concurrency limit to 8, key tbd", "command": "dagster instance concurrency set", "values": {"KEY": "<key>", "LIMIT": "8"}, "switches": []}
+{"request": "dagster show concurrency limit for key warehouse", "command": "dagster instance concurrency get", "values": {"KEY": "warehouse"}, "switches": []}
+{"request": "dagster job execute etl_main, config file later", "command": "dagster job execute", "values": {"JOB": "etl_main", "CONFIG": "<config>"}, "switches": []}
+{"request": "email me whenever the dagster job etl fails", "command": null, "values": {}, "switches": []}
+{"request": "dagster rename the asset orders to orders_v2", "command": null, "values": {}, "switches": []}
+{"request": "dagster migrate the instance incl the optional bigint migration", "command": "dagster instance migrate", "values": {}, "switches": ["bigint-migration"]}
+{"request": "stop dagster sensor s3_watch and then start schedule nightly", "command": null, "values": {}, "switches": []}
+{"request": "dagster turn on sensor s3_watch", "command": "dagster sensor start", "values": {"SENSOR_NAME": "s3_watch"}, "switches": []}
+{"request": "dagster sensor stuff", "command": null, "values": {}, "switches": []}
+{"request": "dry run dagster sensor new_files, don't actually start it", "command": "dagster sensor preview", "values": {"SENSOR_NAME": "new_files"}, "switches": []}
+{"request": "dagster project from-example called shop_etl, example not picked yet", "command": "dagster project from-example", "values": {"NAME": "shop_etl", "EXAMPLE": "<example>"}, "switches": []}
+{"request": "dagster scaffold config for job ingest, only the required fields", "command": "dagster job scaffold_config", "values": {"JOB": "ingest"}, "switches": ["print-only-required"]}

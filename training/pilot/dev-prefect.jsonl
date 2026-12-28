@@ -16,3 +16,9 @@
 {"request": "log in to prefect cloud", "command": "prefect cloud login", "values": {}, "switches": []}
 {"request": "prefect settings", "command": "prefect config view", "values": {}, "switches": []}
 {"request": "Start the Prefect server on host 0.0.0.0 without the web UI.", "command": "prefect server start", "values": {"HOST_VALUE": "0.0.0.0"}, "switches": ["no-ui"]}
+{"request": "apply the prefect database migrations for real, skip the confirm", "command": "prefect server database upgrade", "values": {}, "switches": ["yes"]}
+{"request": "prefect version without the integrations", "command": "prefect version", "values": {}, "switches": ["omit-integrations"]}
+{"request": "start prefect server on port 4300 with 4 workers in the background", "command": "prefect server start", "values": {"PORT": "4300", "WORKERS": "4"}, "switches": ["background"]}
+{"request": "register prefect blocks from a .py file, path later", "command": "prefect block register", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "start a prefect worker on pool ecs-pool, the worker name comes later", "command": "prefect worker start", "values": {"POOL": "ecs-pool", "NAME": "<name>"}, "switches": []}
+{"request": "add an inactive prefect schedule to etl/daily every 3600 seconds anchored at 2027-01-01", "command": "prefect deployment schedule create", "values": {"NAME": "etl/daily", "INTERVAL": "3600", "ANCHOR_DATE": "2027-01-01"}, "switches": ["no-active"]}

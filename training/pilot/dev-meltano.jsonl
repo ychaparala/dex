@@ -37,3 +37,9 @@
 {"request": "Set page_size of tap-workday to 200, Meltano.", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-workday", "SETTING_NAME": "page_size", "VALUE": "200"}, "switches": []}
 {"request": "Add tap-workday to Meltano, configure it and run it.", "command": null, "values": {}, "switches": []}
 {"request": "Copy the Meltano state hr-a to hr-b.", "command": "meltano state copy", "values": {"SRC_STATE_ID": "hr-a", "DST_STATE_ID": "hr-b"}, "switches": []}
+{"request": "meltano state move, src and dest ids both TBD", "command": "meltano state move", "values": {"SRC_STATE_ID": "<src-state-id>", "DST_STATE_ID": "<dst-state-id>"}, "switches": []}
+{"request": "meltano state set orders-prod from state.json, skip validation", "command": "meltano state set", "values": {"STATE_ID": "orders-prod", "INPUT_FILE": "state.json"}, "switches": ["no-validate"]}
+{"request": "meltano import state from a json file, file not decided yet", "command": "meltano state import", "values": {"INPUT_FILE": "<input-file>"}, "switches": []}
+{"request": "meltano clear state crm-dev and rerun the job right after", "command": null, "values": {}, "switches": []}
+{"request": "meltano job set weekly-load, tasks to follow", "command": "meltano job set", "values": {"JOB_NAME": "weekly-load", "TASKS": "<tasks>"}, "switches": []}
+{"request": "meltano add an extractor, plugin name TBD", "command": "meltano add", "values": {"PLUGIN": "<plugin>", "PLUGIN_TYPE": "extractor"}, "switches": []}

@@ -33,3 +33,9 @@
 {"request": "Save a dump of the MySQL database bakes in bakes.sql.", "command": "mysqldump", "values": {"DATABASE": "bakes", "RESULT_FILE": "bakes.sql"}, "switches": []}
 {"request": "How many rows are in the ovens table of the bakes database, MySQL?", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "select count(*) from ovens"}, "switches": []}
 {"request": "Drop the ovens table of the bakes database, MySQL.", "command": "mysql", "values": {"DATABASE": "bakes", "EXECUTE": "drop table ovens"}, "switches": []}
+{"request": "mysql to host secure1 using tls version TLSv1.3", "command": "mysql", "values": {"HOST_VALUE": "secure1", "TLS_VERSION": "TLSv1.3"}, "switches": []}
+{"request": "mysql make it work", "command": null, "values": {}, "switches": []}
+{"request": "mysql logs db with a pager, havent picked the pager program yet", "command": "mysql", "values": {"DATABASE": "logs", "PAGER_VALUE": "<pager-value>"}, "switches": []}
+{"request": "mysql connect via dns srv _mysql._tcp.example.com", "command": "mysql", "values": {"DNS_SRV_NAME": "_mysql._tcp.example.com"}, "switches": []}
+{"request": "open mysql on inventory as the app user, i'll paste the username", "command": "mysql", "values": {"DATABASE": "inventory", "USER_VALUE": "<user-value>"}, "switches": []}
+{"request": "open the mysql prompt, host and db both to be decided", "command": "mysql", "values": {"DATABASE": "<database>", "HOST_VALUE": "<host-value>"}, "switches": []}

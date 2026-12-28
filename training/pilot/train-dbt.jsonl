@@ -100,3 +100,37 @@
 {"request": "Update the dim_stores model in the warehouse, just run it, dbt.", "command": "dbt run", "values": {"SELECT": "dim_stores"}, "switches": []}
 {"request": "Which models feed the dim_stores model? List it with everything upstream, dbt, +dim_stores.", "command": "dbt list", "values": {"SELECT": "+dim_stores"}, "switches": []}
 {"request": "Which models would notice a change in the dim_stores model? List it with everything downstream, dbt, dim_stores+.", "command": "dbt list", "values": {"SELECT": "dim_stores+"}, "switches": []}
+{"request": "run the dbt tests, then serve the docs", "command": null, "values": {}, "switches": []}
+{"request": "email me the failing dbt tests", "command": null, "values": {}, "switches": []}
+{"request": "handle the dbt logs like always", "command": null, "values": {}, "switches": []}
+{"request": "dbt run with real data, no-empty", "command": "dbt run", "values": {}, "switches": ["no-empty"]}
+{"request": "dbt build in sample mode, last 3 days", "command": "dbt build", "values": {"SAMPLE": "3 days"}, "switches": []}
+{"request": "generate the dbt docs site", "command": "dbt docs generate", "values": {}, "switches": []}
+{"request": "where's my dbt config dir? print the command to open it", "command": "dbt debug", "values": {}, "switches": ["config-dir"]}
+{"request": "push my dbt models to github", "command": null, "values": {}, "switches": []}
+{"request": "ok now actually build stg_orders with dbt run", "command": "dbt run", "values": {"SELECT": "stg_orders"}, "switches": []}
+{"request": "serve dbt docs, port not decided yet", "command": "dbt docs serve", "values": {"PORT": "<port>"}, "switches": []}
+{"request": "dbt run with empty inputs, zero rows, just to check the sql", "command": "dbt run", "values": {}, "switches": ["empty"]}
+{"request": "dry run: which nodes would dbt pick up for tag:nightly? just list them", "command": "dbt list", "values": {"SELECT": "tag:nightly"}, "switches": []}
+{"request": "generate dbt docs plus a static html i can email around", "command": "dbt docs generate", "values": {}, "switches": ["static"]}
+{"request": "dbt, same as yesterday pls", "command": null, "values": {}, "switches": []}
+{"request": "compile some inline sql with dbt, query comes later", "command": "dbt compile", "values": {"INLINE": "<inline>"}, "switches": []}
+{"request": "dbt clean and then reinstall deps", "command": null, "values": {}, "switches": []}
+{"request": "add a package to dbt, I'll paste the package spec", "command": "dbt deps", "values": {"ADD_PACKAGE": "<add-package>"}, "switches": []}
+{"request": "do the usual dbt thing", "command": null, "values": {}, "switches": []}
+{"request": "dbt run microbatch models from 2024-01-01, end date TBD", "command": "dbt run", "values": {"EVENT_TIME_START": "2024-01-01", "EVENT_TIME_END": "<event-time-end>"}, "switches": []}
+{"request": "dbt is acting weird, deal with it", "command": null, "values": {}, "switches": []}
+{"request": "new dbt project, name TBD, skip the profile setup", "command": "dbt init", "values": {"PROJECT_NAME": "<project-name>"}, "switches": ["skip-profile-setup"]}
+{"request": "dbt build with defer, state dir comes later", "command": "dbt build", "values": {"STATE": "<state>"}, "switches": ["defer"]}
+{"request": "dbt run one model, which one is tbd", "command": "dbt run", "values": {"SELECT": "<select>"}, "switches": []}
+{"request": "can you sort out dbt", "command": null, "values": {}, "switches": []}
+{"request": "dbt source freshness, write the report to some path, will fill in", "command": "dbt source freshness", "values": {"OUTPUT": "<output>"}, "switches": []}
+{"request": "seed country_codes with dbt, profiles dir to follow", "command": "dbt seed", "values": {"SELECT": "country_codes", "PROFILES_DIR": "<profiles-dir>"}, "switches": []}
+{"request": "dbt build but skip unit_test resources", "command": "dbt build", "values": {"EXCLUDE_RESOURCE_TYPES": "unit_test"}, "switches": []}
+{"request": "dbt just compile stg_orders, dont build it", "command": "dbt compile", "values": {"SELECT": "stg_orders"}, "switches": []}
+{"request": "schedule dbt run every night at 2am", "command": null, "values": {}, "switches": []}
+{"request": "serve the dbt docs i already generated", "command": "dbt docs serve", "values": {}, "switches": []}
+{"request": "dbt fix it", "command": null, "values": {}, "switches": []}
+{"request": "dbt clean, only the project files", "command": "dbt clean", "values": {}, "switches": ["clean-project-files-only"]}
+{"request": "dbt test, keep the failing rows in the db and stop at the first failure", "command": "dbt test", "values": {}, "switches": ["store-failures", "fail-fast"]}
+{"request": "dbt something with the models", "command": null, "values": {}, "switches": []}

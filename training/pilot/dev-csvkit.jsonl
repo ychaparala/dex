@@ -46,3 +46,9 @@
 {"request": "Get the sum of weight in birds.csv, csvkit.", "command": "csvstat", "values": {"FILE": "birds.csv", "COLUMNS_VALUE": "weight"}, "switches": ["sum"]}
 {"request": "Translate the header of birds.csv to French with csvkit.", "command": null, "values": {}, "switches": []}
 {"request": "Show the sheet June of birds.xlsx as CSV, csvkit.", "command": "in2csv", "values": {"FILE": "birds.xlsx", "SHEET": "June"}, "switches": []}
+{"request": "csvgrep status column for failed, file not decided yet", "command": "csvgrep", "values": {"FILE": "<file>", "COLUMNS_VALUE": "status", "MATCH": "failed"}, "switches": []}
+{"request": "csvkit set age to 40 on row 5 of people.csv, edit the file in place", "command": null, "values": {}, "switches": []}
+{"request": "csvsort orders.csv by some column, I'll tell you which one later", "command": "csvsort", "values": {"FILE": "orders.csv", "COLUMNS_VALUE": "<columns-value>"}, "switches": []}
+{"request": "csvkit pls, the usual", "command": null, "values": {}, "switches": []}
+{"request": "csvsort prices.csv by price, cheapest first", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": []}
+{"request": "csvstack the monthly csvs, filenames as the group, group column named month, file list to follow", "command": "csvstack", "values": {"FILE": "<file>", "GROUP_NAME": "month"}, "switches": ["filenames"]}

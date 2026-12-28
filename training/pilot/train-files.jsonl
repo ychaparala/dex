@@ -158,3 +158,35 @@
 {"request": "Join staff.parquet and teams.json on team_id and give me 10 rows.", "command": "duckdb", "values": {"COMMAND": "select * from 'staff.parquet' join 'teams.json' using (team_id) limit 10"}, "switches": []}
 {"request": "The rows of staff.parquet hired before 2020-01-01, the column is hired.", "command": "duckdb", "values": {"COMMAND": "select * from 'staff.parquet' where hired < '2020-01-01'"}, "switches": []}
 {"request": "How much do we pay in total? Add up salary in staff.parquet.", "command": "duckdb", "values": {"COMMAND": "select sum(salary) from 'staff.parquet'"}, "switches": []}
+{"request": "fees.csv out as csv, no header row", "command": "duckdb", "values": {"COMMAND": "select * from 'fees.csv'"}, "switches": ["csv", "noheader"]}
+{"request": "all of users.parquet with nulls shown as some marker, marker tbd", "command": "duckdb", "values": {"COMMAND": "select * from 'users.parquet'", "NULLVALUE": "<nullvalue>"}, "switches": []}
+{"request": "render stats.parquet for an ai coding agent", "command": "duckdb", "values": {"COMMAND": "select * from 'stats.parquet'"}, "switches": ["agent"]}
+{"request": "open prod.duckdb read only, select * from accounts limit 10", "command": "duckdb", "values": {"FILENAME": "prod.duckdb", "COMMAND": "select * from accounts limit 10"}, "switches": ["readonly"]}
+{"request": "convert sales.csv to parquet, upload it to s3 and delete the csv", "command": null, "values": {}, "switches": []}
+{"request": "query events.parquet in duckdb and then git commit the output", "command": null, "values": {}, "switches": []}
+{"request": "dump clicks.csv in csv mode but with a separator I haven't picked yet", "command": "duckdb", "values": {"COMMAND": "select * from 'clicks.csv'", "SEPARATOR": "<separator>"}, "switches": ["csv"]}
+{"request": "fees.csv out as csv with headers on", "command": "duckdb", "values": {"COMMAND": "select * from 'fees.csv'"}, "switches": ["csv", "header"]}
+{"request": "plot monthly revenue from sales.parquet as a png chart with duckdb", "command": null, "values": {}, "switches": []}
+{"request": "duckdb on data.db and the backup, whatever's needed", "command": null, "values": {}, "switches": []}
+{"request": "make duckdb watch the logs folder and rerun the count every time a file lands", "command": null, "values": {}, "switches": []}
+{"request": "create metrics.duckdb with an older storage version, exact version later", "command": "duckdb", "values": {"FILENAME": "metrics.duckdb", "STORAGE_VERSION": "<storage-version>"}, "switches": []}
+{"request": "show the duckdb manual page for a sql function, I'll tell u which one", "command": "duckdb", "values": {"MANUAL": "<manual>"}, "switches": []}
+{"request": "count rows of the events table in some duckdb file, I'll paste the path", "command": "duckdb", "values": {"FILENAME": "<filename>", "COMMAND": "select count(*) from events"}, "switches": []}
+{"request": "load orders.csv into duckdb then email the totals to finance", "command": null, "values": {}, "switches": []}
+{"request": "show stats.parquet in duckdb but never in the agent format", "command": "duckdb", "values": {"COMMAND": "select * from 'stats.parquet'"}, "switches": ["no-agent"]}
+{"request": "the json logs, duckdb, you know what i mean", "command": null, "values": {}, "switches": []}
+{"request": "open the warehouse db in duckdb and run select count(*) from orders, db file name TBD", "command": "duckdb", "values": {"FILENAME": "<filename>", "COMMAND": "select count(*) from orders"}, "switches": []}
+{"request": "do the usual thing with the parquet files", "command": null, "values": {}, "switches": []}
+{"request": "duckdb format the sql in report.sql", "command": "duckdb", "values": {"FORMAT_FILE": "report.sql"}, "switches": []}
+{"request": "which duckdb version do i have", "command": "duckdb", "values": {}, "switches": ["version"]}
+{"request": "run migrate.sql with duckdb and bail on the first error", "command": "duckdb", "values": {"F": "migrate.sql"}, "switches": ["bail"]}
+{"request": "open prod.duckdb read-only, query to follow", "command": "duckdb", "values": {"FILENAME": "prod.duckdb", "COMMAND": "<command>"}, "switches": ["readonly"]}
+{"request": "duckdb --connect to a remote database, type and secret will fill in", "command": "duckdb", "values": {"CONNECT": "<connect>"}, "switches": []}
+{"request": "duckdb but skip the init file, count rows of trips.parquet", "command": "duckdb", "values": {"COMMAND": "select count(*) from 'trips.parquet'"}, "switches": ["no-init"]}
+{"request": "serve a database with duckdb, which one is still undecided", "command": "duckdb", "values": {"SERVE": "<serve>"}, "switches": []}
+{"request": "pretty-format a .sql file with duckdb, filename comes later", "command": "duckdb", "values": {"FORMAT_FILE": "<format-file>"}, "switches": []}
+{"request": "open the duckdb web ui on lake.db", "command": "duckdb", "values": {"FILENAME": "lake.db"}, "switches": ["ui"]}
+{"request": "duckdb allow unsigned extensions and run load 'geo.duckdb_extension'", "command": "duckdb", "values": {"COMMAND": "load 'geo.duckdb_extension'"}, "switches": ["unsigned"]}
+{"request": "open prod.duckdb for writing and insert into accounts select * from 'new.csv'", "command": "duckdb", "values": {"FILENAME": "prod.duckdb", "COMMAND": "insert into accounts select * from 'new.csv'"}, "switches": []}
+{"request": "handle report.parquet like last time", "command": null, "values": {}, "switches": []}
+{"request": "process seed.sql in duckdb, echo each statment before it runs", "command": "duckdb", "values": {"F": "seed.sql"}, "switches": ["echo"]}

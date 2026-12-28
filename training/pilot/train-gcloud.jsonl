@@ -424,3 +424,37 @@
 {"request": "Remove the nightly-etl workflow template, gcloud Dataproc.", "command": "gcloud dataproc workflow-templates delete", "values": {"TEMPLATE": "nightly-etl"}, "switches": []}
 {"request": "Check the gs://photos-raw bucket, which location is it in? Describe it.", "command": "gcloud storage buckets describe", "values": {"URL": "gs://photos-raw"}, "switches": []}
 {"request": "Drop the gs://photos-raw bucket, it's empty by now.", "command": "gcloud storage buckets delete", "values": {"URL": "gs://photos-raw"}, "switches": []}
+{"request": "do the usual gcloud stuff with the bucket", "command": null, "values": {}, "switches": []}
+{"request": "describe the dataflow job in europe-west1, I'll paste the id", "command": "gcloud dataflow jobs describe", "values": {"JOB_ID": "<job-id>", "REGION": "europe-west1"}, "switches": []}
+{"request": "stop dataproc cluster etl in us-west1, don't delete it", "command": "gcloud dataproc clusters stop", "values": {"CLUSTER": "etl", "REGION": "us-west1"}, "switches": []}
+{"request": "gcloud storage du gs://lake human readable plus a total", "command": "gcloud storage du", "values": {"URL": "gs://lake"}, "switches": ["readable-sizes", "total"]}
+{"request": "point gcloud at another project, project id i'll paste later", "command": "gcloud config set", "values": {"SECTION_PROPERTY": "project", "VALUE": "<value>"}, "switches": []}
+{"request": "print identity token for audience https://api.example.com with the email included", "command": "gcloud auth print-identity-token", "values": {"AUDIENCES": "https://api.example.com"}, "switches": ["include-email"]}
+{"request": "activate a service account w/ a key file, file not decided yet", "command": "gcloud auth activate-service-account", "values": {"KEY_FILE": "<key-file>"}, "switches": []}
+{"request": "hash app.tar in hex, skip md5", "command": "gcloud storage hash", "values": {"URL": "app.tar"}, "switches": ["hex", "skip-md5"]}
+{"request": "ok now really sync site to gs://www", "command": "gcloud storage rsync", "values": {"SOURCE": "site", "DESTINATION": "gs://www"}, "switches": []}
+{"request": "gcloud make it work again", "command": null, "values": {}, "switches": []}
+{"request": "put a temporary hold on gs://legal/c.pdf", "command": "gcloud storage objects update", "values": {"URL": "gs://legal/c.pdf"}, "switches": ["temporary-hold"]}
+{"request": "composer pypi packages with dependency tree for sched in us-east1", "command": "gcloud composer environments list-packages", "values": {"ENVIRONMENT": "sched", "LOCATION": "us-east1"}, "switches": ["tree"]}
+{"request": "gcloud create dataproc cluster in us-east1, name TBD", "command": "gcloud dataproc clusters create", "values": {"CLUSTER": "<cluster>", "REGION": "us-east1"}, "switches": []}
+{"request": "run the gcloud thing for prod", "command": null, "values": {}, "switches": []}
+{"request": "grant roles/viewer on project acme-prod, member tbd", "command": "gcloud projects add-iam-policy-binding", "values": {"PROJECT_ID": "acme-prod", "ROLE": "roles/viewer", "MEMBER": "<member>"}, "switches": []}
+{"request": "create bucket gs://raw and then copy data.csv into it", "command": null, "values": {}, "switches": []}
+{"request": "drain dataflow job 2026-12-01_ab12 in us-east1, let it finish in-flight work", "command": "gcloud dataflow jobs drain", "values": {"JOB_ID": "2026-12-01_ab12", "REGION": "us-east1"}, "switches": []}
+{"request": "gcloud translate my README into french", "command": null, "values": {}, "switches": []}
+{"request": "gcloud that thing from yesterday pls", "command": null, "values": {}, "switches": []}
+{"request": "make a new gcs bucket in EU, some bucket, will fill in", "command": "gcloud storage buckets create", "values": {"URL": "<url>", "LOCATION": "EU"}, "switches": []}
+{"request": "gcloud signed url valid 2h for an object, path later", "command": "gcloud storage sign-url", "values": {"URL": "<url>", "DURATION": "2h"}, "switches": []}
+{"request": "gcloud clean up", "command": null, "values": {}, "switches": []}
+{"request": "copy report.csv up to gcs, bucket path later", "command": "gcloud storage cp", "values": {"SOURCE": "report.csv", "DESTINATION": "<destination>"}, "switches": []}
+{"request": "set triggerer count to 2 on composer env prod europe-west1", "command": "gcloud composer environments update", "values": {"ENVIRONMENT": "prod", "LOCATION": "europe-west1", "TRIGGERER_COUNT": "2"}, "switches": []}
+{"request": "stop dataproc cluster etl then rm gs://tmp", "command": null, "values": {}, "switches": []}
+{"request": "email me when dataproc job j-9 finishes", "command": null, "values": {}, "switches": []}
+{"request": "start dataproc cluster etl in us-west1", "command": "gcloud dataproc clusters start", "values": {"CLUSTER": "etl", "REGION": "us-west1"}, "switches": []}
+{"request": "list the dags of a composer env in us-central1, the env name comes later", "command": "gcloud composer environments storage dags list", "values": {"ENVIRONMENT": "<environment>", "LOCATION": "us-central1"}, "switches": []}
+{"request": "rename gcloud config dev, new name not picked yet", "command": "gcloud config configurations rename", "values": {"CONFIGURATION_NAME": "dev", "NEW_NAME": "<new-name>"}, "switches": []}
+{"request": "load snapshot gs://snaps/prod-2026 into env prod us-central1 but skip the pypi packages", "command": "gcloud composer environments snapshots load", "values": {"ENVIRONMENT": "prod", "LOCATION": "us-central1", "SNAPSHOT_PATH": "gs://snaps/prod-2026"}, "switches": ["skip-pypi-packages-installation"]}
+{"request": "dataproc cluster etl us-central1: turn off the delete-max-idle timer", "command": "gcloud dataproc clusters update", "values": {"CLUSTER": "etl", "REGION": "us-central1"}, "switches": ["no-delete-max-idle"]}
+{"request": "dataflow job 2026-11-30_xyz in us-east1, autoscale between two and 20 workers", "command": "gcloud dataflow jobs update-options", "values": {"JOB_ID": "2026-11-30_xyz", "REGION": "us-east1", "MIN_NUM_WORKERS": "2", "MAX_NUM_WORKERS": "20"}, "switches": []}
+{"request": "rsync site to gs://www as a dry run, just show what would change", "command": "gcloud storage rsync", "values": {"SOURCE": "site", "DESTINATION": "gs://www"}, "switches": ["dry-run"]}
+{"request": "submit etl.py as pyspark job in asia-east1, the cluster name comes later", "command": "gcloud dataproc jobs submit pyspark", "values": {"PY_FILE": "etl.py", "CLUSTER": "<cluster>", "REGION": "asia-east1"}, "switches": []}

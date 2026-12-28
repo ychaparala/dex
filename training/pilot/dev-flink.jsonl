@@ -15,3 +15,9 @@
 {"request": "Run clicks.jar on Flink with a parallelism of 8.", "command": "flink run", "values": {"JAR_FILE": "clicks.jar", "PARALLELISM": "8"}, "switches": []}
 {"request": "flink run metrics.jar, 16 parallel, detached, class com.acme.Metrics", "command": "flink run", "values": {"CLASS": "com.acme.Metrics", "JAR_FILE": "metrics.jar", "PARALLELISM": "16"}, "switches": ["detached"]}
 {"request": "Run the jar streaming/lag.jar on Flink with restart-strategy.type=fixed-delay.", "command": "flink run", "values": {"JAR_FILE": "streaming/lag.jar", "PROPERTY_VALUE": "restart-strategy.type=fixed-delay"}, "switches": []}
+{"request": "handle the flink savepoint stuff", "command": null, "values": {}, "switches": []}
+{"request": "flink pls", "command": null, "values": {}, "switches": []}
+{"request": "submit stream.jar to the flink yarn session, application id comes later", "command": "flink run", "values": {"JAR_FILE": "stream.jar", "YARNAPPLICATIONID": "<yarnapplicationid>"}, "switches": []}
+{"request": "can u fix flink", "command": null, "values": {}, "switches": []}
+{"request": "somethings off with flink, sort it out", "command": null, "values": {}, "switches": []}
+{"request": "cancel flink job e5f0 on target kubernetes-session, the cluster-id setting comes later", "command": "flink cancel", "values": {"JOB_ID": "e5f0", "TARGET": "kubernetes-session", "PROPERTY_VALUE": "<property-value>"}, "switches": []}

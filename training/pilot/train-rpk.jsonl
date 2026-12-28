@@ -98,3 +98,35 @@
 {"request": "Get the partitions of the tickets topic, rpk, describe it.", "command": "rpk topic describe", "values": {"TOPIC": "tickets"}, "switches": ["print-partitions"]}
 {"request": "We stopped selling tickets, so delete the tickets topic with rpk.", "command": "rpk topic delete", "values": {"TOPIC": "tickets"}, "switches": []}
 {"request": "Get the lag of the support group, rpk.", "command": "rpk group describe", "values": {"GROUP": "support"}, "switches": []}
+{"request": "debug bundle w/ cpu profiler running 45s and 5 metrics samples", "command": "rpk debug bundle", "values": {"CPU_PROFILER_WAIT": "45s", "METRICS_SAMPLES": "5"}, "switches": []}
+{"request": "geo-enrich transform should start running again, rpk", "command": "rpk transform resume", "values": {"NAME": "geo-enrich"}, "switches": []}
+{"request": "rpk decommission a broker, id to follow", "command": "rpk cluster brokers decommission", "values": {"BROKER_ID": "<broker-id>"}, "switches": []}
+{"request": "rpk just check if creating payments with 12 partitions would work, don't create it", "command": "rpk topic create", "values": {"TOPIC": "payments", "PARTITIONS": "12"}, "switches": ["dry"]}
+{"request": "put a broker in maintenance and wait till it's drained, I'll paste the id", "command": "rpk cluster maintenance enable", "values": {"BROKER_ID": "<broker-id>"}, "switches": ["wait"]}
+{"request": "rpk pause transform geo-enrich", "command": "rpk transform pause", "values": {"NAME": "geo-enrich"}, "switches": []}
+{"request": "tail the last 50 log entries of redact-pii transform and keep following", "command": "rpk transform logs", "values": {"NAME": "redact-pii", "TAIL": "50"}, "switches": ["follow"]}
+{"request": "rpk get version 3 of a schema, subject not decided yet", "command": "rpk registry schema get", "values": {"SUBJECT": "<subject>", "SCHEMA_VERSION": "3"}, "switches": []}
+{"request": "rpk create topic events and then produce a test message to it", "command": null, "values": {}, "switches": []}
+{"request": "rpk show kafka connections idle for more than 60000 ms", "command": "rpk cluster connections list", "values": {"IDLE_MS": "60000"}, "switches": []}
+{"request": "rpk consume clicks using follower fetching from rack us-east-1a", "command": "rpk topic consume", "values": {"TOPIC": "clicks", "RACK": "us-east-1a"}, "switches": []}
+{"request": "rpk put broker 4 into maintenance", "command": "rpk cluster maintenance enable", "values": {"BROKER_ID": "4"}, "switches": []}
+{"request": "do the usual rpk thing for the topic", "command": null, "values": {}, "switches": []}
+{"request": "decommission broker 3 then recommission it once it's done", "command": null, "values": {}, "switches": []}
+{"request": "take broker 2 out of maintenance mode", "command": "rpk cluster maintenance disable", "values": {"BROKER_ID": "2"}, "switches": []}
+{"request": "rpk fix the cluster pls", "command": null, "values": {}, "switches": []}
+{"request": "use rpk to upgrade redpanda on every broker", "command": null, "values": {}, "switches": []}
+{"request": "rpk consume clicks and write each record into postgres", "command": null, "values": {}, "switches": []}
+{"request": "create a topic w/ 6 partitions in rpk, name TBD", "command": "rpk topic create", "values": {"TOPIC": "<topic>", "PARTITIONS": "6"}, "switches": []}
+{"request": "produce to audit with zstd compression and header source:batch, rpk", "command": "rpk topic produce", "values": {"TOPIC": "audit", "COMPRESSION": "zstd", "HEADER": "source:batch"}, "switches": []}
+{"request": "how far along is the decom of broker 7? rpk", "command": "rpk cluster brokers decommission-status", "values": {"BROKER_ID": "7"}, "switches": []}
+{"request": "give the auditors role to someone in redpanda, will tell you who later", "command": "rpk security role assign", "values": {"ROLE": "auditors", "PRINCIPAL": "<principal>"}, "switches": []}
+{"request": "rename topic orders to orders-v2 with rpk", "command": null, "values": {}, "switches": []}
+{"request": "rpk seek the billing group to start, topic to follow", "command": "rpk group seek", "values": {"GROUP": "billing", "TO": "start"}, "switches": []}
+{"request": "can rpk sort out the consumer stuff", "command": null, "values": {}, "switches": []}
+{"request": "rpk deploy a transform reading from orders-raw, the wasm file isn't decided yet", "command": "rpk transform deploy", "values": {"INPUT_TOPIC": "orders-raw", "FILE": "<file>"}, "switches": []}
+{"request": "decommissioning broker 7 was a mistake, recommission it", "command": "rpk cluster brokers recommission", "values": {"BROKER_ID": "7"}, "switches": []}
+{"request": "rpk, something's off with the broker, help", "command": null, "values": {}, "switches": []}
+{"request": "rpk mount a topic from object storage as archive/restored, the topic name comes later", "command": "rpk cluster storage mount", "values": {"TOPIC": "<topic>", "TO": "archive/restored"}, "switches": []}
+{"request": "make sasl user etl-bot in rpk, password I'll send separately", "command": "rpk security user create", "values": {"USER_VALUE": "etl-bot", "PASSWORD": "<password>"}, "switches": []}
+{"request": "run that rpk comand again", "command": null, "values": {}, "switches": []}
+{"request": "rpk cluster info, include decommissioned nodes too", "command": "rpk cluster info", "values": {}, "switches": ["include-decommissioned"]}

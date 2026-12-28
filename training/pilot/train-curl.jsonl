@@ -91,3 +91,37 @@
 {"request": "Save the response headers of https://museum.example.com/map in map.txt and the page in map.html.", "command": "curl", "values": {"URL": "https://museum.example.com/map", "DUMP_HEADER": "map.txt", "OUTPUT": "map.html"}, "switches": []}
 {"request": "Send my file plan.pdf up to https://museum.example.com/plan.pdf with curl.", "command": "curl", "values": {"URL": "https://museum.example.com/plan.pdf", "UPLOAD_FILE": "plan.pdf"}, "switches": []}
 {"request": "Get plan.pdf down from https://museum.example.com/plan.pdf, under that name.", "command": "curl", "values": {"URL": "https://museum.example.com/plan.pdf", "OUTPUT": "plan.pdf"}, "switches": []}
+{"request": "download https://dl.example.com/iso/big.iso to big.iso, cap the speed at 500k", "command": "curl", "values": {"URL": "https://dl.example.com/iso/big.iso", "OUTPUT": "big.iso", "LIMIT_RATE": "500k"}, "switches": []}
+{"request": "save https://dl.example.com/v2/tool.tgz as tool.tgz, but never overwrite an existing file", "command": "curl", "values": {"URL": "https://dl.example.com/v2/tool.tgz", "OUTPUT": "tool.tgz"}, "switches": ["no-clobber"]}
+{"request": "curl https://api.example.com/token and then use that token to call https://api.example.com/me", "command": null, "values": {}, "switches": []}
+{"request": "curl https://shop.example.com/item/9 and email me when the price drops", "command": null, "values": {}, "switches": []}
+{"request": "show user 42 from https://api.example.com/users/42, dont delete anything", "command": "curl", "values": {"URL": "https://api.example.com/users/42"}, "switches": []}
+{"request": "download the release tarball and save as release.tar.gz, url to follow", "command": "curl", "values": {"URL": "<url>", "OUTPUT": "release.tar.gz"}, "switches": []}
+{"request": "curl https://api.example.com/orders with a bearer token, I'll paste the token later", "command": "curl", "values": {"URL": "https://api.example.com/orders", "OAUTH2_BEARER": "<oauth2-bearer>"}, "switches": []}
+{"request": "only grab bytes 0-999 of https://logs.example.com/app.log", "command": "curl", "values": {"URL": "https://logs.example.com/app.log", "RANGE": "0-999"}, "switches": []}
+{"request": "basic auth against https://jira.example.com/rest/api/2/myself, creds tbd", "command": "curl", "values": {"URL": "https://jira.example.com/rest/api/2/myself", "USER_VALUE": "<user-value>"}, "switches": ["basic"]}
+{"request": "post json to https://hooks.example.com/deploy, body not decided yet", "command": "curl", "values": {"URL": "https://hooks.example.com/deploy", "JSON": "<json>"}, "switches": []}
+{"request": "do the curl thing again", "command": null, "values": {}, "switches": []}
+{"request": "hit https://shop.example.com but skip dns, pin shop.example.com:443:10.1.2.3", "command": "curl", "values": {"URL": "https://shop.example.com", "RESOLVE": "shop.example.com:443:10.1.2.3"}, "switches": []}
+{"request": "just the headers of https://cdn.example.com/app.js, no body", "command": "curl", "values": {"URL": "https://cdn.example.com/app.js"}, "switches": ["head"]}
+{"request": "send a session cookie to https://shop.example.com/cart, cookie value to follow", "command": "curl", "values": {"URL": "https://shop.example.com/cart", "COOKIE": "<cookie>"}, "switches": []}
+{"request": "curl that", "command": null, "values": {}, "switches": []}
+{"request": "can u curl the thing from earlier", "command": null, "values": {}, "switches": []}
+{"request": "show me headers AND body for https://cdn.example.com/app.js", "command": "curl", "values": {"URL": "https://cdn.example.com/app.js"}, "switches": ["show-headers"]}
+{"request": "download https://dl.example.com/v2/tool.tgz to tool.tgz but skip it entirely if tool.tgz already exists", "command": "curl", "values": {"URL": "https://dl.example.com/v2/tool.tgz", "OUTPUT": "tool.tgz"}, "switches": ["skip-existing"]}
+{"request": "upload backup.sql to the ftp server w/ curl, host TBD", "command": "curl", "values": {"URL": "<url>", "UPLOAD_FILE": "backup.sql"}, "switches": []}
+{"request": "call https://mtls.example.com/api with a client cert and key, both paths to follow", "command": "curl", "values": {"URL": "https://mtls.example.com/api", "CERT": "<cert>", "KEY": "<key>"}, "switches": []}
+{"request": "fetch https://api.example.com/feed.json into feed.json and stash the etag in etag.txt", "command": "curl", "values": {"URL": "https://api.example.com/feed.json", "OUTPUT": "feed.json", "ETAG_SAVE": "etag.txt"}, "switches": []}
+{"request": "curl fix it", "command": null, "values": {}, "switches": []}
+{"request": "sign the call to https://search.example.com/_search with sigv4 aws:amz:us-east-1:es, user alice:secret", "command": "curl", "values": {"URL": "https://search.example.com/_search", "AWS_SIGV4": "aws:amz:us-east-1:es", "USER_VALUE": "alice:secret"}, "switches": []}
+{"request": "fetch https://blocked.example.com but resolve names over DoH at https://dns.example.com/dns-query", "command": "curl", "values": {"URL": "https://blocked.example.com", "DOH_URL": "https://dns.example.com/dns-query"}, "switches": []}
+{"request": "curl https://intra.example.com/status using our CA cert, path to the cert comes later", "command": "curl", "values": {"URL": "https://intra.example.com/status", "CACERT": "<cacert>"}, "switches": []}
+{"request": "send mail.txt over smtp://mail.example.com from me@example.com to ops@example.com", "command": "curl", "values": {"URL": "smtp://mail.example.com", "UPLOAD_FILE": "mail.txt", "MAIL_FROM": "me@example.com", "MAIL_RCPT": "ops@example.com"}, "switches": []}
+{"request": "use curl to ping 10.0.0.5 and traceroute it too", "command": null, "values": {}, "switches": []}
+{"request": "curl https://grpc.example.com and use http/2 if the server supports it", "command": "curl", "values": {"URL": "https://grpc.example.com"}, "switches": ["http2"]}
+{"request": "go thru the corp proxy to reach https://partner.example.com, proxy address i'll fill in", "command": "curl", "values": {"URL": "https://partner.example.com", "PROXY": "<proxy>"}, "switches": []}
+{"request": "curl with header X-Env: staging, endpoint not known yet", "command": "curl", "values": {"URL": "<url>", "HEADER": "X-Env: staging"}, "switches": []}
+{"request": "talk h2 straight away to http://grpc.example.com:8080, no upgrade dance", "command": "curl", "values": {"URL": "http://grpc.example.com:8080"}, "switches": ["http2-prior-knowledge"]}
+{"request": "curl https://dl.example.com/app.zip and unzip it into ./app", "command": null, "values": {}, "switches": []}
+{"request": "use curl on the logs like usual", "command": null, "values": {}, "switches": []}
+{"request": "curl, same as yesterday but faster", "command": null, "values": {}, "switches": []}

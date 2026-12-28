@@ -7,3 +7,9 @@
 {"request": "Check how fresh all my dbt sources are.", "command": "dbt source freshness", "values": {}, "switches": []}
 {"request": "Which dbt resources come with tag:gdpr? Don't build them, only show the list.", "command": "dbt list", "values": {"SELECT": "tag:gdpr"}, "switches": []}
 {"request": "Create and check all that is marked tag:gdpr in dbt.", "command": "dbt build", "values": {"SELECT": "tag:gdpr"}, "switches": []}
+{"request": "dbt run-operation grant_select, args i'll fill in", "command": "dbt run-operation", "values": {"MACRO": "grant_select", "ARGS": "<args>"}, "switches": []}
+{"request": "dbt ls as json with only the keys name resource_type", "command": "dbt list", "values": {"OUTPUT": "json", "OUTPUT_KEYS": "name resource_type"}, "switches": []}
+{"request": "for real this time, dbt build tag:nightly", "command": "dbt build", "values": {"SELECT": "tag:nightly"}, "switches": []}
+{"request": "run dbt against target prod, project dir later", "command": "dbt run", "values": {"TARGET": "prod", "PROJECT_DIR": "<project-dir>"}, "switches": []}
+{"request": "dbt show 50 rows from a model, ill paste the name", "command": "dbt show", "values": {"LIMIT": "50", "SELECT": "<select>"}, "switches": []}
+{"request": "serve dbt docs on host 0.0.0.0 port 8081, dont open a browser", "command": "dbt docs serve", "values": {"HOST_VALUE": "0.0.0.0", "PORT": "8081"}, "switches": ["no-browser"]}

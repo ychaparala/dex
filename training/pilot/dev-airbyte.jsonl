@@ -9,3 +9,9 @@
 {"request": "Why is my Airbyte sync so slow?", "command": null, "values": {}, "switches": []}
 {"request": "Change the login email of the local Airbyte to ana@example.com.", "command": "abctl local credentials", "values": {"EMAIL": "ana@example.com"}, "switches": []}
 {"request": "airbyte with docker hub user acme, let me fill in the password", "command": "abctl local install", "values": {"DOCKER_PASSWORD": "<password>", "DOCKER_USERNAME": "acme"}, "switches": []}
+{"request": "abctl show status and the version", "command": null, "values": {}, "switches": []}
+{"request": "upgrade all airbyte connectors to latest with abctl", "command": null, "values": {}, "switches": []}
+{"request": "abctl install w/ docker creds: user ci-bot, pw i'll paste", "command": "abctl local install", "values": {"DOCKER_USERNAME": "ci-bot", "DOCKER_PASSWORD": "<docker-password>"}, "switches": []}
+{"request": "abctl images manifest using values.dev.yaml", "command": "abctl images manifest", "values": {"VALUES": "values.dev.yaml"}, "switches": []}
+{"request": "airbyte is acting weird again", "command": null, "values": {}, "switches": []}
+{"request": "abctl local install with auth disabled", "command": "abctl local install", "values": {}, "switches": ["disable-auth"]}

@@ -321,3 +321,36 @@
 {"request": "Correct the parts table in garage.db: set the maker to 'Bosch' where id = 9, DuckDB.", "command": "duckdb", "values": {"FILENAME": "garage.db", "COMMAND": "update parts set maker = 'Bosch' where id = 9"}, "switches": []}
 {"request": "Read trips.json with DuckDB, 3 rows, one value per line.", "command": "duckdb", "values": {"COMMAND": "select * from 'trips.json' limit 3"}, "switches": ["line"]}
 {"request": "Which DuckDB extensions are there? They're in duckdb_extensions().", "command": "duckdb", "values": {"COMMAND": "select * from duckdb_extensions()"}, "switches": []}
+{"request": "duckdb run report.sql every night at 2am", "command": null, "values": {}, "switches": []}
+{"request": "duckdb make a png chart of revenue by month from sales.csv", "command": null, "values": {}, "switches": []}
+{"request": "duckdb run migrate.sql on app.duckdb, stop at the first error", "command": "duckdb", "values": {"FILENAME": "app.duckdb", "F": "migrate.sql"}, "switches": ["bail"]}
+{"request": "duckdb drop table staging from etl.duckdb", "command": "duckdb", "values": {"FILENAME": "etl.duckdb", "COMMAND": "drop table staging"}, "switches": []}
+{"request": "duckdb csv, no header row: select * from 'fleet.csv'", "command": "duckdb", "values": {"COMMAND": "select * from 'fleet.csv'"}, "switches": ["csv", "noheader"]}
+{"request": "duckdb, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "duckdb open prod.duckdb read-only, dont want to change anything", "command": "duckdb", "values": {"FILENAME": "prod.duckdb"}, "switches": ["readonly"]}
+{"request": "duckdb csv output, db file and query both later", "command": "duckdb", "values": {"FILENAME": "<filename>", "COMMAND": "<command>"}, "switches": ["csv"]}
+{"request": "query sales.db with duckdb and email the results to the team", "command": null, "values": {}, "switches": []}
+{"request": "duckdb open sales.db with a custom column separator, not sure which char yet", "command": "duckdb", "values": {"FILENAME": "sales.db", "SEPARATOR": "<separator>"}, "switches": []}
+{"request": "duckdb analytics.db, run SET threads=4 before reading stdin", "command": "duckdb", "values": {"FILENAME": "analytics.db", "CMD": "SET threads=4"}, "switches": []}
+{"request": "duckdb csv with headers on: select * from 'fleet.csv'", "command": "duckdb", "values": {"COMMAND": "select * from 'fleet.csv'"}, "switches": ["csv", "header"]}
+{"request": "show me the duckdb manual for some function, will fill in which one", "command": "duckdb", "values": {"MANUAL": "<manual>"}, "switches": []}
+{"request": "duckdb export trips.csv to parquet, then rm trips.csv", "command": null, "values": {}, "switches": []}
+{"request": "duckdb show the manual page for strftime", "command": "duckdb", "values": {"MANUAL": "strftime"}, "switches": []}
+{"request": "just use duckdb on it", "command": null, "values": {}, "switches": []}
+{"request": "duckdb show nulls as N/A: select * from 'gaps.csv'", "command": "duckdb", "values": {"NULLVALUE": "N/A", "COMMAND": "select * from 'gaps.csv'"}, "switches": []}
+{"request": "duckdb the usual pls", "command": null, "values": {}, "switches": []}
+{"request": "can you duckdb this", "command": null, "values": {}, "switches": []}
+{"request": "duckdb open compat.duckdb using storage version v1.0.0", "command": "duckdb", "values": {"FILENAME": "compat.duckdb", "STORAGE_VERSION": "v1.0.0"}, "switches": []}
+{"request": "duckdb format the sql i pipe in on stdin", "command": "duckdb", "values": {}, "switches": ["format"]}
+{"request": "duckdb convert orders.csv to parquet and then upload it to s3", "command": null, "values": {}, "switches": []}
+{"request": "duckdb pretty-format query.sql and print it, dont run it", "command": "duckdb", "values": {"FORMAT_FILE": "query.sql"}, "switches": []}
+{"request": "duckdb open the db readonly, filename TBD", "command": "duckdb", "values": {"FILENAME": "<filename>"}, "switches": ["readonly"]}
+{"request": "duckdb format the sql in a file, path tbd", "command": "duckdb", "values": {"FORMAT_FILE": "<format-file>"}, "switches": []}
+{"request": "run duckdb for the report stuff", "command": null, "values": {}, "switches": []}
+{"request": "duckdb print secrets unredacted: select * from duckdb_secrets()", "command": "duckdb", "values": {"COMMAND": "select * from duckdb_secrets()"}, "switches": ["unredacted"]}
+{"request": "duckdb list mode with ; as the column separator, select name, qty from 'stock.csv'", "command": "duckdb", "values": {"SEPARATOR": ";", "COMMAND": "select name, qty from 'stock.csv'"}, "switches": ["list"]}
+{"request": "duckdb run the script against warehouse.duckdb, script file not decided yet", "command": "duckdb", "values": {"FILENAME": "warehouse.duckdb", "F": "<f>"}, "switches": []}
+{"request": "duckdb help me with the data", "command": null, "values": {}, "switches": []}
+{"request": "duckdb do the thing", "command": null, "values": {}, "switches": []}
+{"request": "serve a database with duckdb, which file comes later", "command": "duckdb", "values": {"SERVE": "<serve>"}, "switches": []}
+{"request": "duckdb connect to a remote db, type and secret come later", "command": "duckdb", "values": {"CONNECT": "<connect>"}, "switches": []}

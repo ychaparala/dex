@@ -30,3 +30,9 @@
 {"request": "Execute rooms.sql in one transaction on the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "FILE": "rooms.sql"}, "switches": ["single-transaction"]}
 {"request": "Delete old visitors from the Postgres database museum and vacuum it.", "command": null, "values": {}, "switches": []}
 {"request": "Remove the paintings with the status lost from the Postgres database museum.", "command": "psql", "values": {"DBNAME": "museum", "COMMAND": "delete from paintings where status = 'lost'"}, "switches": []}
+{"request": "psql create db test and then load schema.sql into it", "command": null, "values": {}, "switches": []}
+{"request": "psql create index idx_old on orders (id) in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "create index idx_old on orders (id)"}, "switches": []}
+{"request": "psql step through migrate.sql on shop, confirm each query", "command": "psql", "values": {"DBNAME": "shop", "FILE": "migrate.sql"}, "switches": ["single-step"]}
+{"request": "psql drop index idx_old in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "drop index idx_old"}, "switches": []}
+{"request": "psql sort out the data thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "psql disable trigger audit on accounts, db bank", "command": "psql", "values": {"DBNAME": "bank", "COMMAND": "alter table accounts disable trigger audit"}, "switches": []}

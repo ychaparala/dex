@@ -7,3 +7,9 @@
 {"request": "Please print the newest 5 messages of temperature from Redpanda.", "command": "rpk topic consume", "values": {"TOPIC": "temperature", "NUM": "5", "OFFSET": "-5"}, "switches": []}
 {"request": "What would Redpanda say to cleanup.policy=compact on the topic seats? Dry run only.", "command": "rpk topic alter-config", "values": {"TOPIC": "seats", "SET": "cleanup.policy=compact"}, "switches": ["dry"]}
 {"request": "Give the topic seats the setting cleanup.policy=compact in Redpanda.", "command": "rpk topic alter-config", "values": {"TOPIC": "seats", "SET": "cleanup.policy=compact"}, "switches": []}
+{"request": "rpk print current profile without the trailing newline", "command": "rpk profile current", "values": {}, "switches": ["no-newline"]}
+{"request": "rpk... you know, the thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "export the whole cluster config incl. tunables with rpk, path later", "command": "rpk cluster config export", "values": {"FILENAME": "<filename>"}, "switches": ["all"]}
+{"request": "rpk set some cluster property, key and value come later", "command": "rpk cluster config set", "values": {"KEY": "<key>", "VALUE": "<value>"}, "switches": []}
+{"request": "rpk debug bundle and upload it too, will fill in the url", "command": "rpk debug bundle", "values": {"UPLOAD_URL": "<upload-url>"}, "switches": []}
+{"request": "rpk clean it up", "command": null, "values": {}, "switches": []}

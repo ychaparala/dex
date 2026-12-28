@@ -270,3 +270,37 @@
 {"request": "Estimate it with a dry run, BigQuery: SELECT Account FROM finance.ledger WHERE Year = 2023", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2023"}, "switches": ["dry_run"]}
 {"request": "Execute it in BigQuery: SELECT Account FROM finance.ledger WHERE Year = 2023", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2023"}, "switches": []}
 {"request": "Execute it in BigQuery as a batch job: SELECT Account FROM finance.ledger WHERE Year = 2024", "command": "bq query", "values": {"SQL_QUERY": "SELECT Account FROM finance.ledger WHERE Year = 2024"}, "switches": ["batch"]}
+{"request": "bq restore the dataset staging i deleted by mistake", "command": "bq undelete", "values": {"IDENTIFIER": "staging"}, "switches": []}
+{"request": "bq load gs://lake/pipes.csv into raw.pipes, delimiter | and skip 1 leading row", "command": "bq load", "values": {"DESTINATION_TABLE": "raw.pipes", "SOURCE": "gs://lake/pipes.csv", "FIELD_DELIMITER": "|", "SKIP_LEADING_ROWS": "1"}, "switches": []}
+{"request": "rename bigquery dataset finance to fin", "command": null, "values": {}, "switches": []}
+{"request": "bq do the usual thing with the logs", "command": null, "values": {}, "switches": []}
+{"request": "bq show only the acl of dataset finance", "command": "bq show", "values": {"IDENTIFIER": "finance", "DATASET_VIEW": "ACL"}, "switches": ["dataset"]}
+{"request": "bq cp sales.orders to a backup table, backup name tbd", "command": "bq cp", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_TABLE": "<destination-table>"}, "switches": []}
+{"request": "bq load gs://a/x.csv into s.x and then query the row count", "command": null, "values": {}, "switches": []}
+{"request": "undelete a datset with bq, i'll paste the name", "command": "bq undelete", "values": {"IDENTIFIER": "<identifier>"}, "switches": []}
+{"request": "bq remove the label owner from table shop.items", "command": "bq update", "values": {"IDENTIFIER": "shop.items", "CLEAR_LABEL": "owner"}, "switches": ["table"]}
+{"request": "bq copy sales.orders to sales.bak then delete sales.orders", "command": null, "values": {}, "switches": []}
+{"request": "bq run \"select * from logs.big\" but cap bytes billed at 1000000000", "command": "bq query", "values": {"SQL_QUERY": "select * from logs.big", "MAXIMUM_BYTES_BILLED": "1000000000"}, "switches": []}
+{"request": "bq wait up to 60 secs for bqjob_9 to be RUNNING, fail on error", "command": "bq wait", "values": {"JOB_ID": "bqjob_9", "SECS": "60", "WAIT_FOR_STATUS": "RUNNING"}, "switches": ["fail_on_error"]}
+{"request": "bq fix it", "command": null, "values": {}, "switches": []}
+{"request": "bq actually run \"select * from web.hits\", not a dry run this time", "command": "bq query", "values": {"SQL_QUERY": "select * from web.hits"}, "switches": []}
+{"request": "bq change the description of dataset finance to \"ledger data\"", "command": "bq update", "values": {"IDENTIFIER": "finance", "DESCRIPTION": "ledger data"}, "switches": ["dataset"]}
+{"request": "bq dry run \"select * from web.hits\" to see the bytes", "command": "bq query", "values": {"SQL_QUERY": "select * from web.hits"}, "switches": ["dry_run"]}
+{"request": "make a new dataset in project acme-dw with bq, the dataset name comes later", "command": "bq mk", "values": {"IDENTIFIER": "<identifier>", "PROJECT_ID": "acme-dw"}, "switches": ["dataset"]}
+{"request": "bq grant roles/bigquery.dataViewer on dataset finance, member TBD", "command": "bq add-iam-policy-binding", "values": {"IDENTIFIER": "finance", "MEMBER": "<member>", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["dataset"]}
+{"request": "bq insert rows into some table from a file, table and file not decided yet", "command": "bq insert", "values": {"TABLE": "<table>", "FILE": "<file>"}, "switches": []}
+{"request": "list bq transfer configs in eu", "command": "bq ls", "values": {"TRANSFER_LOCATION": "eu"}, "switches": ["transfer_config"]}
+{"request": "extract analytics.sessions w/ bq to gcs, bucket path not decided yet", "command": "bq extract", "values": {"SOURCE_TABLE": "analytics.sessions", "DESTINATION_URIS": "<destination-uris>"}, "switches": []}
+{"request": "bq show me the description of dataset finance", "command": "bq show", "values": {"IDENTIFIER": "finance"}, "switches": ["dataset"]}
+{"request": "can you bq that", "command": null, "values": {}, "switches": []}
+{"request": "bq show just the schema of the table, will fill in which one", "command": "bq show", "values": {"IDENTIFIER": "<identifier>"}, "switches": ["schema"]}
+{"request": "bq pause job bqjob_77 and resume it tomorrow", "command": null, "values": {}, "switches": []}
+{"request": "bq clean up pls", "command": null, "values": {}, "switches": []}
+{"request": "bq make it faster", "command": null, "values": {}, "switches": []}
+{"request": "bigquery, the thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "bq send the query results to my slack channel", "command": null, "values": {}, "switches": []}
+{"request": "bq load gs://raw/events.json, destination table TBD", "command": "bq load", "values": {"DESTINATION_TABLE": "<destination-table>", "SOURCE": "gs://raw/events.json"}, "switches": []}
+{"request": "wait 300 secs on a bq job, id to follow", "command": "bq wait", "values": {"JOB_ID": "<job-id>", "SECS": "300"}, "switches": []}
+{"request": "bq take roles/bigquery.dataViewer away from user:ana@x.com on table shop.items", "command": "bq remove-iam-policy-binding", "values": {"IDENTIFIER": "shop.items", "MEMBER": "user:ana@x.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "bq head 50 rows of a table, name later", "command": "bq head", "values": {"TABLE": "<table>", "MAX_ROWS": "50"}, "switches": []}
+{"request": "bq head web.hits starting at row 200, only fields ts,url", "command": "bq head", "values": {"TABLE": "web.hits", "START_ROW": "200", "SELECTED_FIELDS": "ts,url"}, "switches": []}

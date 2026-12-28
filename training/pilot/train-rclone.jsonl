@@ -132,3 +132,37 @@
 {"request": "move s3:lake/old.parquet to the tier GLACIER with rclone", "command": "rclone settier", "values": {"TIER": "GLACIER", "REMOTE_PATH": "s3:lake/old.parquet"}, "switches": []}
 {"request": "rclone sync ./db to s3:db, move what gets deleted or overwritten to s3:db-old", "command": "rclone sync", "values": {"SOURCE_PATH": "./db", "DEST_PATH": "s3:db", "BACKUP_DIR": "s3:db-old"}, "switches": []}
 {"request": "Use rclone to bring s3:acme-raw/2026 down into the folder raw.", "command": "rclone copy", "values": {"SOURCE_PATH": "s3:acme-raw/2026", "DEST_PATH": "raw"}, "switches": []}
+{"request": "rclone, the backup again pls", "command": null, "values": {}, "switches": []}
+{"request": "make rclone handle the bucket", "command": null, "values": {}, "switches": []}
+{"request": "rclone link for gdrive:report.pdf that expires in 7d", "command": "rclone link", "values": {"REMOTE_PATH": "gdrive:report.pdf", "EXPIRE": "7d"}, "switches": []}
+{"request": "ok looks fine, now run rclone sync ./dist to s3:cdn for real", "command": "rclone sync", "values": {"SOURCE_PATH": "./dist", "DEST_PATH": "s3:cdn"}, "switches": []}
+{"request": "rclone, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "clear out all empty dirs under gdrive:archive w/ rclone but keep archive itself", "command": "rclone rmdirs", "values": {"REMOTE_PATH": "gdrive:archive"}, "switches": ["leave-root"]}
+{"request": "encrypt my whole local disk with rclone", "command": null, "values": {}, "switches": []}
+{"request": "rclone copy ./build up to s3, bucket name TBD", "command": "rclone copy", "values": {"SOURCE_PATH": "./build", "DEST_PATH": "<dest-path>"}, "switches": []}
+{"request": "serve over webdav with rclone on :8081, the path comes later", "command": "rclone serve webdav", "values": {"REMOTE_PATH": "<remote-path>", "ADDR": ":8081"}, "switches": []}
+{"request": "rclone fix it", "command": null, "values": {}, "switches": []}
+{"request": "rclone re-auth the remote, I'll paste which one", "command": "rclone config reconnect", "values": {"REMOTE": "<remote>"}, "switches": []}
+{"request": "serve s3:share over http with rclone, read only, users from /etc/rclone/htpasswd", "command": "rclone serve http", "values": {"REMOTE_PATH": "s3:share", "HTPASSWD": "/etc/rclone/htpasswd"}, "switches": ["read-only"]}
+{"request": "rclone the stuff", "command": null, "values": {}, "switches": []}
+{"request": "md5sum b2:archive with rclone into a file, filename not picked yet", "command": "rclone md5sum", "values": {"REMOTE_PATH": "b2:archive", "OUTPUT_FILE": "<output-file>"}, "switches": []}
+{"request": "convert the csvs in s3:raw to parquet using rclone", "command": null, "values": {}, "switches": []}
+{"request": "check s3:a against s3:b with rclone, and if they match purge s3:a", "command": null, "values": {}, "switches": []}
+{"request": "rclone sync gdrive:docs to ./docs and email me when its done", "command": null, "values": {}, "switches": []}
+{"request": "rclone remove just the empty folder gdrive:empty", "command": "rclone rmdir", "values": {"REMOTE_PATH": "gdrive:empty"}, "switches": []}
+{"request": "rclone copyto, src and dst both tbd", "command": "rclone copyto", "values": {"SOURCE_PATH": "<source-path>", "DEST_PATH": "<dest-path>"}, "switches": []}
+{"request": "rclone copy ./a to s3:a and then list what landed in s3:a", "command": null, "values": {}, "switches": []}
+{"request": "what would rclone sync ./dist s3:cdn delete? trial run only", "command": "rclone sync", "values": {"SOURCE_PATH": "./dist", "DEST_PATH": "s3:cdn"}, "switches": ["dry-run"]}
+{"request": "make a public rclone link for a gdrive file, file not decided yet", "command": "rclone link", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": []}
+{"request": "copy, don't move, ./raw to b2:raw with rclone, originals stay", "command": "rclone copy", "values": {"SOURCE_PATH": "./raw", "DEST_PATH": "b2:raw"}, "switches": []}
+{"request": "rclone mount at ~/mnt/drive, remote path later", "command": "rclone mount", "values": {"REMOTE_PATH": "<remote-path>", "PATH_TO_MOUNTPOINT": "~/mnt/drive"}, "switches": []}
+{"request": "can rclone sort out my drive", "command": null, "values": {}, "switches": []}
+{"request": "sync /srv/www to some bucket, will fill in, with rclone", "command": "rclone sync", "values": {"SOURCE_PATH": "/srv/www", "DEST_PATH": "<dest-path>"}, "switches": []}
+{"request": "size of a bucket w/ rclone as json, id to follow", "command": "rclone size", "values": {"REMOTE_PATH": "<remote-path>"}, "switches": ["json"]}
+{"request": "do the usual rclone thing with the logs", "command": null, "values": {}, "switches": []}
+{"request": "rclone settier GLACIER on a path i'll decide later", "command": "rclone settier", "values": {"TIER": "GLACIER", "REMOTE_PATH": "<remote-path>"}, "switches": []}
+{"request": "mount s3:media on /mnt/media with rclone in the background, vfs cache mode full", "command": "rclone mount", "values": {"REMOTE_PATH": "s3:media", "PATH_TO_MOUNTPOINT": "/mnt/media", "VFS_CACHE_MODE": "full"}, "switches": ["daemon"]}
+{"request": "rclone dedupe gdrive:photos, keep the newest, match by hash not name", "command": "rclone dedupe", "values": {"REMOTE_PATH": "gdrive:photos", "DEDUPE_MODE": "newest"}, "switches": ["by-hash"]}
+{"request": "rclone tree gdrive:proj two levels deep, dirs first, show sizes", "command": "rclone tree", "values": {"REMOTE_PATH": "gdrive:proj", "LEVEL": "2"}, "switches": ["dirsfirst", "size"]}
+{"request": "rclone move ./raw over to b2:raw, the local files can go", "command": "rclone move", "values": {"SOURCE_PATH": "./raw", "DEST_PATH": "b2:raw"}, "switches": []}
+{"request": "delete an rclone remote, name to follow", "command": "rclone config delete", "values": {"NAME": "<name>"}, "switches": []}

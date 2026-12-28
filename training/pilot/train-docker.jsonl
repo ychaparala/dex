@@ -144,3 +144,36 @@
 {"request": "Get the postfix container off my machine, it's stopped already, Docker.", "command": "docker rm", "values": {"CONTAINER": "postfix"}, "switches": []}
 {"request": "Fetch the logs service's output in Docker Compose, 20 lines from the end, logs is its name.", "command": "docker compose logs", "values": {"SERVICE": "logs", "TAIL": "20"}, "switches": []}
 {"request": "Fetch the logs service's output in Docker Compose and follow it.", "command": "docker compose logs", "values": {"SERVICE": "logs"}, "switches": ["follow"]}
+{"request": "remove the compose containers and networks", "command": "docker compose down", "values": {}, "switches": []}
+{"request": "docker pull an image, which one I'll fill in", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "<name-tag-digest>"}, "switches": []}
+{"request": "stop batch7 but dont delete it", "command": "docker stop", "values": {"CONTAINER": "batch7"}, "switches": []}
+{"request": "commit container tmp1 as tools:v2 with change 'ENV DEBUG=1'", "command": "docker commit", "values": {"CONTAINER": "tmp1", "REPOSITORY_TAG": "tools:v2", "CHANGE": "ENV DEBUG=1"}, "switches": []}
+{"request": "render the compose config with image tags pinned to digests", "command": "docker compose config", "values": {}, "switches": ["resolve-image-digests"]}
+{"request": "docker logs for the container, name TBD, last 50 lines", "command": "docker logs", "values": {"CONTAINER": "<container>", "TAIL": "50"}, "switches": []}
+{"request": "sort out docker pls", "command": null, "values": {}, "switches": []}
+{"request": "docker is acting weird, help", "command": null, "values": {}, "switches": []}
+{"request": "build ./app as app:1 and then push it", "command": null, "values": {}, "switches": []}
+{"request": "compose up and give me the exit code of the tests service", "command": "docker compose up", "values": {"EXIT_CODE_FROM": "tests"}, "switches": []}
+{"request": "unfreeze ingest, let it carry on", "command": "docker unpause", "values": {"CONTAINER": "ingest"}, "switches": []}
+{"request": "stop the compose services, keep the containers around", "command": "docker compose stop", "values": {}, "switches": []}
+{"request": "run nginx:alpine with healthcheck 'curl -f localhost' every 30s", "command": "docker run", "values": {"IMAGE": "nginx:alpine", "HEALTH_CMD": "curl -f localhost", "HEALTH_INTERVAL": "30s"}, "switches": []}
+{"request": "docker, the thing again", "command": null, "values": {}, "switches": []}
+{"request": "docker the logs thing", "command": null, "values": {}, "switches": []}
+{"request": "rename container cache01, new name comes later", "command": "docker rename", "values": {"CONTAINER": "cache01", "NEW_NAME": "<new-name>"}, "switches": []}
+{"request": "save webapp:2 to a tar, file not decided yet", "command": "docker save", "values": {"IMAGE": "webapp:2", "OUTPUT": "<output>"}, "switches": []}
+{"request": "can you handle docker for me", "command": null, "values": {}, "switches": []}
+{"request": "make a docker volume with driver local, name later", "command": "docker volume create", "values": {"VOLUME": "<volume>", "DRIVER": "local"}, "switches": []}
+{"request": "open sh in a container, i'll paste the id", "command": "docker exec", "values": {"CONTAINER": "<container>", "COMMAND": "sh"}, "switches": ["interactive", "tty"]}
+{"request": "attach api to net backend with ip 172.20.0.5 and alias apisvc", "command": "docker network connect", "values": {"NETWORK": "backend", "CONTAINER": "api", "IP": "172.20.0.5", "ALIAS": "apisvc"}, "switches": []}
+{"request": "what would docker compose up do? dry run only", "command": "docker compose up", "values": {}, "switches": ["dry-run"]}
+{"request": "docker build ./api, tag not decided yet", "command": "docker build", "values": {"PATH_VALUE": "./api", "TAG": "<tag>"}, "switches": []}
+{"request": "move all my docker volumes to the other host over ssh", "command": null, "values": {}, "switches": []}
+{"request": "copy ./dump.sql into the db container, dest path later", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "./dump.sql", "DEST_PATH": "<dest-path>"}, "switches": []}
+{"request": "do the docker cleanup like last time", "command": null, "values": {}, "switches": []}
+{"request": "start container counter from checkpoint cp1", "command": "docker start", "values": {"CONTAINER": "counter", "CHECKPOINT": "cp1"}, "switches": []}
+{"request": "docker commit builder1 into an image, repo:tag to follow", "command": "docker commit", "values": {"CONTAINER": "builder1", "REPOSITORY_TAG": "<repository-tag>"}, "switches": []}
+{"request": "docker: stop web, then start it again with more memory", "command": null, "values": {}, "switches": []}
+{"request": "kill every container and prune the images after", "command": null, "values": {}, "switches": []}
+{"request": "make docker do that compose stuff", "command": null, "values": {}, "switches": []}
+{"request": "freeze container ingest for now", "command": "docker pause", "values": {"CONTAINER": "ingest"}, "switches": []}
+{"request": "roll back the docker image to whatever version ran yesterday", "command": null, "values": {}, "switches": []}

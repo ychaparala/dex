@@ -108,3 +108,36 @@
 {"request": "images for an airbyte install without internet", "command": "abctl images manifest", "values": {}, "switches": []}
 {"request": "Clean this laptop of Airbyte and of everything it stored.", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
 {"request": "Stop the local Airbyte; I will install it again later with the same data.", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "abctl install with chart version TBD, port 8800", "command": "abctl local install", "values": {"CHART_VERSION": "<chart-version>", "PORT": "8800"}, "switches": []}
+{"request": "restart an airbyte deployment, i'll paste the name", "command": "abctl local deployments", "values": {"RESTART": "<restart>"}, "switches": []}
+{"request": "abctl images manifest for chart ./charts/airbyte, version not decided yet", "command": "abctl images manifest", "values": {"CHART": "./charts/airbyte", "CHART_VERSION": "<chart-version>"}, "switches": []}
+{"request": "airbyte stuff pls", "command": null, "values": {}, "switches": []}
+{"request": "install airbyte pulling from docker server registry.acme.io, the username comes later", "command": "abctl local install", "values": {"DOCKER_SERVER": "registry.acme.io", "DOCKER_USERNAME": "<docker-username>"}, "switches": []}
+{"request": "change my local airbyte login email, address to follow", "command": "abctl local credentials", "values": {"EMAIL": "<email>"}, "switches": []}
+{"request": "abctl export my airbyte connections to a yaml file", "command": null, "values": {}, "switches": []}
+{"request": "install airbyte with a values file, path later", "command": "abctl local install", "values": {"VALUES": "<values>"}, "switches": []}
+{"request": "abctl images manifest for chart version 1.5.2", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.5.2"}, "switches": []}
+{"request": "set the airbyte login email to data@corp.example", "command": "abctl local credentials", "values": {"EMAIL": "data@corp.example"}, "switches": []}
+{"request": "abctl the logs, like last time", "command": null, "values": {}, "switches": []}
+{"request": "airbyte isn't on this box yet, install it", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "abctl install, docker password s3cr3t, docker server ghcr.io", "command": "abctl local install", "values": {"DOCKER_PASSWORD": "s3cr3t", "DOCKER_SERVER": "ghcr.io"}, "switches": []}
+{"request": "uninstall local airbyte but keep its data", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "list airbyte deployments", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "show me the airbyte login", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "is airbyte installed? just check, dont install it", "command": "abctl local status", "values": {}, "switches": []}
+{"request": "change the airbyte password and then restart the server deployment", "command": null, "values": {}, "switches": []}
+{"request": "can you sort out airbyte", "command": null, "values": {}, "switches": []}
+{"request": "abctl local install, secret file tbd, low resource mode", "command": "abctl local install", "values": {"SECRET": "<secret>"}, "switches": ["low-resource-mode"]}
+{"request": "abctl images manifest with some values file, will fill in", "command": "abctl images manifest", "values": {"VALUES": "<values>"}, "switches": []}
+{"request": "handle airbyte for me", "command": null, "values": {}, "switches": []}
+{"request": "uninstall airbyte and delete the data too", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "abctl install with docker email ops@acme.io", "command": "abctl local install", "values": {"DOCKER_EMAIL": "ops@acme.io"}, "switches": []}
+{"request": "mount a folder into airbyte when installing, paths to follow", "command": "abctl local install", "values": {"VOLUME": "<volume>"}, "switches": []}
+{"request": "abctl do the thing", "command": null, "values": {}, "switches": []}
+{"request": "new password for the airbyte login, ill fill it in myself", "command": "abctl local credentials", "values": {"PASSWORD": "<password>"}, "switches": []}
+{"request": "airbyte credentials, verbose", "command": "abctl local credentials", "values": {}, "switches": ["verbose"]}
+{"request": "restart the airbyte-server deployment", "command": "abctl local deployments", "values": {"RESTART": "airbyte-server"}, "switches": []}
+{"request": "airbyte instal on some host and port, both decided later", "command": "abctl local install", "values": {"HOST_VALUE": "<host-value>", "PORT": "<port>"}, "switches": []}
+{"request": "abctl same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "set the airbyte login password to hunter22", "command": "abctl local credentials", "values": {"PASSWORD": "hunter22"}, "switches": []}
+{"request": "uninstall airbyte then install it again in low resource mode", "command": null, "values": {}, "switches": []}

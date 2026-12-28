@@ -98,3 +98,36 @@
 {"request": "Suspend the cron job in cronjob.yaml with yq: .spec.suspend = true, change the file.", "command": "yq", "values": {"FILTER": ".spec.suspend = true", "FILE": "cronjob.yaml"}, "switches": ["inplace"]}
 {"request": "Which containers are in pod.yaml? yq .spec.containers[].name.", "command": "yq", "values": {"FILTER": ".spec.containers[].name", "FILE": "pod.yaml"}, "switches": []}
 {"request": "Look up .outputs.prod.schema in profiles.yml with yq.", "command": "yq", "values": {"FILTER": ".outputs.prod.schema", "FILE": "profiles.yml"}, "switches": []}
+{"request": "yq for real now: del(.debug) from app.yaml and save", "command": "yq", "values": {"FILTER": "del(.debug)", "FILE": "app.yaml"}, "switches": ["inplace"]}
+{"request": "yq fix it", "command": null, "values": {}, "switches": []}
+{"request": "yq app.yaml, no colors please", "command": "yq", "values": {"FILTER": ".", "FILE": "app.yaml"}, "switches": ["no-colors"]}
+{"request": "can you yq that for me", "command": null, "values": {}, "switches": []}
+{"request": "use yq on it", "command": null, "values": {}, "switches": []}
+{"request": "yq eval-all '. as $i ireduce ({}; . * $i)' over the files, I'll name them later", "command": "yq eval-all", "values": {"FILTER": ". as $i ireduce ({}; . * $i)", "FILE": "<file>"}, "switches": []}
+{"request": "run yq like last time", "command": null, "values": {}, "switches": []}
+{"request": "yq .env of base.yaml and prod.yaml, each on its own, no merging", "command": "yq", "values": {"FILTER": ".env", "FILE": ["base.yaml", "prod.yaml"]}, "switches": []}
+{"request": "yq preview del(.debug) on app.yaml, dont touch the file", "command": "yq", "values": {"FILTER": "del(.debug)", "FILE": "app.yaml"}, "switches": []}
+{"request": "yq .metadata.name from the manifest, file name TBD", "command": "yq", "values": {"FILTER": ".metadata.name", "FILE": "<file>"}, "switches": []}
+{"request": "lint and autoformat every yaml in the repo with yq, then git commit", "command": null, "values": {}, "switches": []}
+{"request": "yq print app.yaml with colors forced on", "command": "yq", "values": {"FILTER": ".", "FILE": "app.yaml"}, "switches": ["colors"]}
+{"request": "yq diff staging.yaml against prod.yaml line by line", "command": null, "values": {}, "switches": []}
+{"request": "the usual yq on the helm stuff", "command": null, "values": {}, "switches": []}
+{"request": "yq edit values.yaml in place, filter to follow", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "values.yaml"}, "switches": ["inplace"]}
+{"request": "yq set .replicas = 5 in deploy.yaml and write it back", "command": "yq", "values": {"FILTER": ".replicas = 5", "FILE": "deploy.yaml"}, "switches": ["inplace"]}
+{"request": "split all.yaml into files with yq, the name expression comes later", "command": "yq", "values": {"FILTER": ".", "FILE": "all.yaml", "SPLIT_EXP": "<split-exp>"}, "switches": []}
+{"request": "yq indent 4 on some file, will fill in", "command": "yq", "values": {"FILTER": ".", "FILE": "<file>", "INDENT": "4"}, "switches": []}
+{"request": "convert to json with yq, file not decided yet", "command": "yq", "values": {"FILTER": ".", "FILE": "<file>", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "yq on cluster.yaml, the query i'll paste in a sec", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "cluster.yaml"}, "switches": []}
+{"request": "yq select(.kind == \"Service\") on a manifest, file tbd", "command": "yq", "values": {"FILTER": "select(.kind == \"Service\")", "FILE": "<file>"}, "switches": []}
+{"request": "yq eval-all merge base.yaml prod.yaml with 'select(fi == 0) * select(fi == 1)'", "command": "yq eval-all", "values": {"FILTER": "select(fi == 0) * select(fi == 1)", "FILE": ["base.yaml", "prod.yaml"]}, "switches": []}
+{"request": "split multi.yaml with yq, one file per doc named by .metadata.name", "command": "yq", "values": {"FILTER": ".", "FILE": "multi.yaml", "SPLIT_EXP": ".metadata.name"}, "switches": []}
+{"request": "yq dump as props, filter and file both still undecided", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "<file>", "OUTPUT_FORMAT": "props"}, "switches": []}
+{"request": "what yq version do i have", "command": "yq", "values": {}, "switches": ["version"]}
+{"request": "yq bump .version in Chart.yaml and then helm upgrade", "command": null, "values": {}, "switches": []}
+{"request": "yq just show .replicas in deploy.yaml", "command": "yq", "values": {"FILTER": ".replicas", "FILE": "deploy.yaml"}, "switches": []}
+{"request": "yq read env.properties as props input, give me .db.host", "command": "yq", "values": {"FILTER": ".db.host", "FILE": "env.properties", "INPUT_FORMAT": "props"}, "switches": []}
+{"request": "pull some field out of deploy.yaml w/ yq, path to the field later", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "deploy.yaml"}, "switches": []}
+{"request": "yq process front matter of index.md: .draft = false", "command": "yq", "values": {"FILTER": ".draft = false", "FILE": "index.md", "FRONT_MATTER": "process"}, "switches": []}
+{"request": "yq watch config.yml and reprint it whenever it changes", "command": null, "values": {}, "switches": []}
+{"request": "yq merge a.yaml and b.yaml then upload the result to s3", "command": null, "values": {}, "switches": []}
+{"request": "yq .services | keys on the compose file, ill tell u which one", "command": "yq", "values": {"FILTER": ".services | keys", "FILE": "<file>"}, "switches": []}

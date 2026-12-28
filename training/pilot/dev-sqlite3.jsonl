@@ -27,3 +27,9 @@
 {"request": "Please do a .dump slopes on the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": ".dump slopes"}, "switches": []}
 {"request": "Remove the lifts with open = 0 from the SQLite file ski.db.", "command": "sqlite3", "values": {"FILENAME": "ski.db", "SQL": "delete from lifts where open = 0"}, "switches": []}
 {"request": "Merge the SQLite files ski.db and snow.db.", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 fix the db", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 post.db disable them again, pragma foreign_keys = off", "command": "sqlite3", "values": {"FILENAME": "post.db", "SQL": "pragma foreign_keys = off"}, "switches": []}
+{"request": "sqlite3 back up shop.db to s3 then vacuum it", "command": null, "values": {}, "switches": []}
+{"request": "run delete from sessions where expired = 1 with sqlite3, path later", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": "delete from sessions where expired = 1"}, "switches": []}
+{"request": "sqlite3 report.db select * from sales, no column names", "command": "sqlite3", "values": {"FILENAME": "report.db", "SQL": "select * from sales"}, "switches": ["noheader"]}
+{"request": "sqlite3 export users to csv and email it to the team", "command": null, "values": {}, "switches": []}

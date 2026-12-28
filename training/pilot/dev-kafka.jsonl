@@ -36,3 +36,8 @@
 {"request": "Create the Kafka topic drafts at k4:9092 with 4 partitions.", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "PARTITIONS": "4", "TOPIC": "drafts"}, "switches": ["create"]}
 {"request": "Read 6 messages of the drafts topic, Kafka, k4:9092.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "MAX_MESSAGES": "6", "TOPIC": "drafts"}, "switches": []}
 {"request": "Read the drafts topic as the group editors, Kafka, k4:9092.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "k4:9092", "GROUP": "editors", "TOPIC": "drafts"}, "switches": []}
+{"request": "sort out the kafka logs", "command": null, "values": {}, "switches": []}
+{"request": "kafka set retention.ms=86400000 on topic orders", "command": "kafka-configs.sh", "values": {"ADD_CONFIG": "retention.ms=86400000", "BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": ["alter"]}
+{"request": "kafka show the configs of topic orders", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "orders"}, "switches": ["describe"]}
+{"request": "kafka is acting weird again", "command": null, "values": {}, "switches": []}
+{"request": "consume kafka topic payments, broker address to follow", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TOPIC": "payments"}, "switches": []}

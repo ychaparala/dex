@@ -258,3 +258,37 @@
 {"request": "Run the people.sql script, Trino.", "command": "trino", "values": {"FILE": "people.sql"}, "switches": []}
 {"request": "Trino, check the statement, don't run it: EXPLAIN (TYPE VALIDATE) SELECT Id FROM hive.hr.people", "command": "trino", "values": {"EXECUTE": "EXPLAIN (TYPE VALIDATE) SELECT Id FROM hive.hr.people"}, "switches": []}
 {"request": "Trino, run it: SELECT Id FROM hive.hr.people", "command": "trino", "values": {"EXECUTE": "SELECT Id FROM hive.hr.people"}, "switches": []}
+{"request": "trino coord:8443, use the os truststore for the certs", "command": "trino", "values": {"SERVER": "coord:8443"}, "switches": ["use-system-truststore"]}
+{"request": "open the trino prompt in VI mode", "command": "trino", "values": {"EDITING_MODE": "VI"}, "switches": []}
+{"request": "trino kerberos as etl@CORP.COM, don't canonicalize the service hostname", "command": "trino", "values": {"KRB5_PRINCIPAL": "etl@CORP.COM"}, "switches": ["krb5-disable-remote-service-hostname-canonicalization"]}
+{"request": "trino coord:8443, skip cert checks, its a dev box (insecure)", "command": "trino", "values": {"SERVER": "coord:8443"}, "switches": ["insecure"]}
+{"request": "trino run q.sql with session query_max_run_time=30m", "command": "trino", "values": {"FILE": "q.sql", "SESSION": "query_max_run_time=30m"}, "switches": []}
+{"request": "connect trino to analytics.internal:8443, I'll paste the username", "command": "trino", "values": {"SERVER": "analytics.internal:8443", "USER_VALUE": "<user-value>"}, "switches": []}
+{"request": "trino run etl.sql with a trace token, dont know the token yet", "command": "trino", "values": {"FILE": "etl.sql", "TRACE_TOKEN": "<trace-token>"}, "switches": []}
+{"request": "trino actually run select * from hive.web.clicks for real", "command": "trino", "values": {"EXECUTE": "select * from hive.web.clicks"}, "switches": []}
+{"request": "trino run a.sql and after that b.sql", "command": null, "values": {}, "switches": []}
+{"request": "trino against the iceberg catalog, I'll paste the sql in a sec", "command": "trino", "values": {"CATALOG": "iceberg", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "trino w/ a custom truststore, path later, server too, will fill in", "command": "trino", "values": {"TRUSTSTORE_PATH": "<truststore-path>", "SERVER": "<server>"}, "switches": []}
+{"request": "run nightly.sql on trino, schema tbd", "command": "trino", "values": {"FILE": "nightly.sql", "SCHEMA": "<schema>"}, "switches": []}
+{"request": "reach trino through the socks proxy localhost:1080", "command": "trino", "values": {"SOCKS_PROXY": "localhost:1080"}, "switches": []}
+{"request": "do the trino stuff", "command": null, "values": {}, "switches": []}
+{"request": "handle the trino query like last time", "command": null, "values": {}, "switches": []}
+{"request": "trino create table iceberg.lake.tmp_ids (id bigint)", "command": "trino", "values": {"EXECUTE": "create table iceberg.lake.tmp_ids (id bigint)"}, "switches": []}
+{"request": "trino same as before but diffrent", "command": null, "values": {}, "switches": []}
+{"request": "start a trino server on this box", "command": null, "values": {}, "switches": []}
+{"request": "trino pls", "command": null, "values": {}, "switches": []}
+{"request": "trino dump.sql, max buffered rows 5000", "command": "trino", "values": {"FILE": "dump.sql", "MAX_BUFFERED_ROWS": "5000"}, "switches": []}
+{"request": "trino is acting weird", "command": null, "values": {}, "switches": []}
+{"request": "trino export hive.crm.leads to csv and then email it to me", "command": null, "values": {}, "switches": []}
+{"request": "trino run big.sql quietly, no progress", "command": "trino", "values": {"FILE": "big.sql"}, "switches": ["no-progress"]}
+{"request": "upgrade trino to the latest release", "command": null, "values": {}, "switches": []}
+{"request": "trino select 1 using an access token, token to follow", "command": "trino", "values": {"EXECUTE": "select 1", "ACCESS_TOKEN": "<access-token>"}, "switches": []}
+{"request": "trino prompt with theme SOLARIZED_DARK and pager less", "command": "trino", "values": {"THEME": "SOLARIZED_DARK", "PAGER_VALUE": "less"}, "switches": []}
+{"request": "trino run big.sql and show me the progress", "command": "trino", "values": {"FILE": "big.sql"}, "switches": ["progress"]}
+{"request": "trino select 1 with extra credential hive.user=etl", "command": "trino", "values": {"EXECUTE": "select 1", "EXTRA_CREDENTIAL": "hive.user=etl"}, "switches": []}
+{"request": "trino kerberos, keytab /etc/trino.keytab, principal comes later", "command": "trino", "values": {"KRB5_KEYTAB_PATH": "/etc/trino.keytab", "KRB5_PRINCIPAL": "<krb5-principal>"}, "switches": []}
+{"request": "trino select * from hive.web.clicks limit 10 impersonating someone, user to follow", "command": "trino", "values": {"EXECUTE": "select * from hive.web.clicks limit 10", "SESSION_USER": "<session-user>"}, "switches": []}
+{"request": "restart the trino coordinator", "command": null, "values": {}, "switches": []}
+{"request": "trino explain select * from hive.web.clicks, just the plan, don't run it", "command": "trino", "values": {"EXECUTE": "explain select * from hive.web.clicks"}, "switches": []}
+{"request": "trino run report.sql, server TBD", "command": "trino", "values": {"FILE": "report.sql", "SERVER": "<server>"}, "switches": []}
+{"request": "trino on coord:8080, run a sql file, file not decided yet", "command": "trino", "values": {"FILE": "<file>", "SERVER": "coord:8080"}, "switches": []}

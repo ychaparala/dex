@@ -30,3 +30,9 @@
 {"request": "Consume weather and rain in the group radar, kcat, k4:9092.", "command": "kcat", "values": {"FILE_OR_TOPIC": ["weather", "rain"], "GROUP_ID": "radar", "BROKERS": "k4:9092"}, "switches": []}
 {"request": "Copy weather to another cluster with kcat and check the count.", "command": null, "values": {}, "switches": []}
 {"request": "Print weather from offset 300 as JSON, kcat, k4:9092.", "command": "kcat", "values": {"TOPIC": "weather", "BROKERS": "k4:9092", "OFFSET": "300"}, "switches": ["J", "C"]}
+{"request": "kcat consume clicks as json, unbuffered, k2:9092", "command": "kcat", "values": {"TOPIC": "clicks", "BROKERS": "k2:9092"}, "switches": ["J", "u", "C"]}
+{"request": "kcat tail audit from the end and keep running, k2:9092", "command": "kcat", "values": {"TOPIC": "audit", "BROKERS": "k2:9092", "OFFSET": "end"}, "switches": ["C"]}
+{"request": "kcat read partition 3 of payments, brokers to follow", "command": "kcat", "values": {"TOPIC": "payments", "PARTITION": "3", "BROKERS": "<brokers>"}, "switches": ["C"]}
+{"request": "kcat read audit from the beginning and stop at the last message, k2:9092", "command": "kcat", "values": {"TOPIC": "audit", "BROKERS": "k2:9092", "OFFSET": "beginning"}, "switches": ["e", "C"]}
+{"request": "kcat consume trades, more verbose pls, k1:9092", "command": "kcat", "values": {"TOPIC": "trades", "BROKERS": "k1:9092"}, "switches": ["v", "C"]}
+{"request": "kcat produce to shipments and echo what got sent, k1:9092", "command": "kcat", "values": {"TOPIC": "shipments", "BROKERS": "k1:9092"}, "switches": ["T", "P"]}

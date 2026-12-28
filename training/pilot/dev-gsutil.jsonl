@@ -4,3 +4,9 @@
 {"request": "Copy a file with gsutil.", "command": "gsutil cp", "values": {"SRC_URL": "<source>", "DST_URL": "<destination>"}, "switches": []}
 {"request": "gsutil mb gs://acme-cold with the class nearline", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-cold", "CLASS": "nearline"}, "switches": []}
 {"request": "gsutil size of gs://acme-raw without *.tmp", "command": "gsutil du", "values": {"URL": "gs://acme-raw", "PATTERN": "*.tmp"}, "switches": []}
+{"request": "create gs://acme-private with gsutil, public access prevention enforced", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-private", "PAP": "enforced"}, "switches": []}
+{"request": "gsutil signed PUT url for gs://acme-in/upload.csv, key sa.json, content type text/csv", "command": "gsutil signurl", "values": {"PRIVATE_KEY_FILE": "sa.json", "GS_BUCKET_NAME_OBJECT_NAME": "gs://acme-in/upload.csv", "HTTP_METHOD": "PUT", "CONTENT_TYPE": "text/csv"}, "switches": []}
+{"request": "gsutil setmeta Cache-Control:no-cache on the objects, path TBD", "command": "gsutil setmeta", "values": {"URL": "<url>", "HEADER_VALUE": "Cache-Control:no-cache"}, "switches": []}
+{"request": "do the usual thing with the logs using gsutil", "command": null, "values": {}, "switches": []}
+{"request": "upload report.pdf w/ gsutil, bucket path later", "command": "gsutil cp", "values": {"SRC_URL": "report.pdf", "DST_URL": "<dst-url>"}, "switches": []}
+{"request": "can u gsutil the files from yesterday", "command": null, "values": {}, "switches": []}

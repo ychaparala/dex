@@ -323,3 +323,37 @@
 {"request": "How much does the sales department get? Sum of amount in the salaries table where dept = 'sales', payroll database, MySQL.", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "select sum(amount) from salaries where dept = 'sales'"}, "switches": []}
 {"request": "MySQL, payroll database: ALTER TABLE Salaries ADD Bonus INT", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "ALTER TABLE Salaries ADD Bonus INT"}, "switches": []}
 {"request": "MySQL, payroll database: SHOW TABLE STATUS LIKE 'sal%'", "command": "mysql", "values": {"DATABASE": "payroll", "EXECUTE": "SHOW TABLE STATUS LIKE 'sal%'"}, "switches": []}
+{"request": "mysql pls sort this out", "command": null, "values": {}, "switches": []}
+{"request": "mysql hr with delimiter $$", "command": "mysql", "values": {"DATABASE": "hr", "DELIMITER": "$$"}, "switches": []}
+{"request": "mysql select email from users in app, no column names", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select email from users"}, "switches": ["skip-column-names"]}
+{"request": "mysql show processlist on the replica, the hostname comes later", "command": "mysql", "values": {"EXECUTE": "show processlist", "HOST_VALUE": "<host-value>"}, "switches": []}
+{"request": "mysql select email from members in app with column names", "command": "mysql", "values": {"DATABASE": "app", "EXECUTE": "select email from members"}, "switches": ["column-names"]}
+{"request": "mysql again", "command": null, "values": {}, "switches": []}
+{"request": "mysql do the thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "conect mysql to reports on a nonstandard port, port tbd", "command": "mysql", "values": {"DATABASE": "reports", "PORT": "<port>"}, "switches": []}
+{"request": "mysql wiki over a unix socket, socket path later", "command": "mysql", "values": {"DATABASE": "wiki", "SOCKET": "<socket>"}, "switches": []}
+{"request": "mysql dump shop and then load it into staging", "command": null, "values": {}, "switches": []}
+{"request": "mysql register factor 2 for user lee", "command": "mysql", "values": {"REGISTER_FACTOR": "2", "USER_VALUE": "lee"}, "switches": []}
+{"request": "mysql the users stuff", "command": null, "values": {}, "switches": []}
+{"request": "mysql ops, histignore *SELECT*:*password*", "command": "mysql", "values": {"DATABASE": "ops", "HISTIGNORE": "*SELECT*:*password*"}, "switches": []}
+{"request": "mysql restart mysqld on db1", "command": null, "values": {}, "switches": []}
+{"request": "mysql create database reporting", "command": "mysql", "values": {"EXECUTE": "create database reporting"}, "switches": []}
+{"request": "mysql run a query against analytics, the sql is to follow", "command": "mysql", "values": {"DATABASE": "analytics", "EXECUTE": "<execute>"}, "switches": []}
+{"request": "mysql show databases on port 3307 as some user, will fill in", "command": "mysql", "values": {"EXECUTE": "show databases", "PORT": "3307", "USER_VALUE": "<user-value>"}, "switches": []}
+{"request": "mysql shop, turn auto rehash off, startup is too slow", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": ["no-auto-rehash"]}
+{"request": "mysql export the orders table to csv and upload it to s3", "command": null, "values": {}, "switches": []}
+{"request": "mysql crm and tee everything to a file, file not decided yet", "command": "mysql", "values": {"DATABASE": "crm", "TEE": "<tee>"}, "switches": []}
+{"request": "mysql shop with auto rehash on so tab completion works", "command": "mysql", "values": {"DATABASE": "shop"}, "switches": ["auto-rehash"]}
+{"request": "mysql show tables in the db, name TBD", "command": "mysql", "values": {"DATABASE": "<database>", "EXECUTE": "show tables"}, "switches": []}
+{"request": "mysql login as dana, her password expired, connect anyway so she can reset it", "command": "mysql", "values": {"USER_VALUE": "dana"}, "switches": ["connect-expired-password"]}
+{"request": "mysql drop database reporting", "command": "mysql", "values": {"EXECUTE": "drop database reporting"}, "switches": []}
+{"request": "mysql create a user for ana then email her the password", "command": null, "values": {}, "switches": []}
+{"request": "mysql source fix2.sql on core and write line numbers for errors", "command": "mysql", "values": {"DATABASE": "core", "EXECUTE": "source fix2.sql"}, "switches": ["line-numbers"]}
+{"request": "mysql stage, enable local infile and only from load data local dir /srv/imports", "command": "mysql", "values": {"DATABASE": "stage", "LOAD_DATA_LOCAL_DIR": "/srv/imports"}, "switches": ["local-infile"]}
+{"request": "mysql source cleanup.sql into billing, host comes later", "command": "mysql", "values": {"DATABASE": "billing", "EXECUTE": "source cleanup.sql", "HOST_VALUE": "<host-value>"}, "switches": []}
+{"request": "start the mysql server and run init.sql on it", "command": null, "values": {}, "switches": []}
+{"request": "mysql prod with safe updates, select limit 500, max join size 10000", "command": "mysql", "values": {"DATABASE": "prod", "SELECT_LIMIT": "500", "MAX_JOIN_SIZE": "10000"}, "switches": ["safe-updates"]}
+{"request": "mysql source fix.sql on core, skip line numbers in errors", "command": "mysql", "values": {"DATABASE": "core", "EXECUTE": "source fix.sql"}, "switches": ["skip-line-numbers"]}
+{"request": "handle the mysql logs like usual", "command": null, "values": {}, "switches": []}
+{"request": "mysql to host db7 with a connect timeout, seconds will fill in", "command": "mysql", "values": {"CONNECT_TIMEOUT": "<connect-timeout>", "HOST_VALUE": "db7"}, "switches": []}
+{"request": "something is off with mysql, check it", "command": null, "values": {}, "switches": []}

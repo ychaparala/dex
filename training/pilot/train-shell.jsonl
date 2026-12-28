@@ -347,3 +347,36 @@
 {"request": "back up project to project.tar.gz without *.log and without .venv", "command": "tar", "values": {"FILE": "project", "EXCLUDE": ["*.log", ".venv"], "FILE_VALUE": "project.tar.gz"}, "switches": ["create", "gzip"]}
 {"request": "Follow app.log even when it gets rotated.", "command": "tail", "values": {"FILE": "app.log"}, "switches": ["F"]}
 {"request": "verify the checksums in SHASUMS.txt", "command": "shasum", "values": {"FILE": "SHASUMS.txt"}, "switches": ["check"]}
+{"request": "rename every .txt in here to .md", "command": null, "values": {}, "switches": []}
+{"request": "free -h every 5 seconds, 3 times", "command": "free", "values": {"SECONDS_VALUE": "5", "COUNT": "3"}, "switches": ["human"]}
+{"request": "pgrep python procs that are children of pid 812", "command": "pgrep", "values": {"PATTERN": "python", "PARENT": "812"}, "switches": []}
+{"request": "find the big logs and email them to me", "command": null, "values": {}, "switches": []}
+{"request": "can shell sort out that folder", "command": null, "values": {}, "switches": []}
+{"request": "which nginx pids are up", "command": "pgrep", "values": {"PATTERN": "nginx"}, "switches": ["list-name"]}
+{"request": "find *.tmp files under some dir, will fill in the path", "command": "find", "values": {"PATH_VALUE": "<path-value>", "TYPE": "f", "NAME": "*.tmp"}, "switches": []}
+{"request": "do what we discussed on the box", "command": null, "values": {}, "switches": []}
+{"request": "run the usual shell command", "command": null, "values": {}, "switches": []}
+{"request": "mkdir for the new service, name TBD", "command": "mkdir", "values": {"DIRECTORY": "<directory>"}, "switches": []}
+{"request": "download the latest release tarball and unpack it", "command": null, "values": {}, "switches": []}
+{"request": "diff old.conf against the new one, new path TBD", "command": "diff", "values": {"FILE": ["old.conf", "<file>"]}, "switches": []}
+{"request": "symlink current to the release dir, which release comes later", "command": "ln", "values": {"TARGET": "<target>", "LINK_NAME": "current"}, "switches": ["symbolic"]}
+{"request": "clean up the server stuff in shell", "command": null, "values": {}, "switches": []}
+{"request": "just list whats in backup.tar.gz, dont extract", "command": "tar", "values": {"FILE_VALUE": "backup.tar.gz"}, "switches": ["list"]}
+{"request": "files in /var/spool changed in the last 30 min", "command": "find", "values": {"PATH_VALUE": "/var/spool", "TYPE": "f", "MMIN": "-30"}, "switches": []}
+{"request": "ps for one user sorted by -%mem, username comes later", "command": "ps", "values": {"USER_VALUE": "<user-value>", "SORT": "-%mem"}, "switches": []}
+{"request": "du -h /var, only 1 level deep", "command": "du", "values": {"FILE": "/var", "MAX_DEPTH": "1"}, "switches": ["human-readable"]}
+{"request": "stop all the nginx procs", "command": "pkill", "values": {"PATTERN": "nginx"}, "switches": []}
+{"request": "untar release.tgz into /opt/tool and strip 1 leading dir", "command": "tar", "values": {"FILE_VALUE": "release.tgz", "DIRECTORY": "/opt/tool", "STRIP_COMPONENTS": "1"}, "switches": ["extract"]}
+{"request": "now delete the empty dirs under build", "command": "find", "values": {"PATH_VALUE": "build", "TYPE": "d"}, "switches": ["empty", "delete"]}
+{"request": "tail -f the worker log, filename to come", "command": "tail", "values": {"FILE": "<file>"}, "switches": ["follow"]}
+{"request": "grep for ERROR in the log, file not decided yet", "command": "grep", "values": {"PATTERN": "ERROR", "FILE": "<file>"}, "switches": []}
+{"request": "grep -r TODO in src but skip node_modules dirs", "command": "grep", "values": {"PATTERN": "TODO", "FILE": "src", "EXCLUDE_DIR": "node_modules"}, "switches": ["recursive"]}
+{"request": "shell it", "command": null, "values": {}, "switches": []}
+{"request": "show me the empty dirs under build, don't delete yet", "command": "find", "values": {"PATH_VALUE": "build", "TYPE": "d"}, "switches": ["empty"]}
+{"request": "chmod 600 on the key file, ill tell you which one", "command": "chmod", "values": {"MODE": "600", "FILE": "<file>"}, "switches": []}
+{"request": "unpack data.json.gz but keep the gz around", "command": "gunzip", "values": {"FILE": "data.json.gz"}, "switches": ["keep"]}
+{"request": "extract the tarball into /opt/app, archive name not known yet", "command": "tar", "values": {"FILE_VALUE": "<file-value>", "DIRECTORY": "/opt/app"}, "switches": ["extract"]}
+{"request": "shasum -a 256 the release tarball, filename pending", "command": "shasum", "values": {"ALGORITHM": "256", "FILE": "<file>"}, "switches": []}
+{"request": "compress data.json, keep the original", "command": "gzip", "values": {"FILE": "data.json"}, "switches": ["keep"]}
+{"request": "shell: do the thing with the files", "command": null, "values": {}, "switches": []}
+{"request": "kill the stuck process, i'll paste the pid", "command": "kill", "values": {"PID": "<pid>"}, "switches": []}

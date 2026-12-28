@@ -40,3 +40,9 @@
 {"request": "Drain the Dataflow job df-12 and start it again.", "command": null, "values": {}, "switches": []}
 {"request": "Fetch the folder gs://conf/env with all its files to ./env.", "command": "gcloud storage cp", "values": {"SOURCE": "gs://conf/env", "DESTINATION": "./env"}, "switches": ["recursive"]}
 {"request": "Which roles do people have on the bucket gs://conf?", "command": "gcloud storage buckets get-iam-policy", "values": {"URL": "gs://conf"}, "switches": []}
+{"request": "cancel dataflow job 2026-12-01_ab12 in us-east1 right away", "command": "gcloud dataflow jobs cancel", "values": {"JOB_ID": "2026-12-01_ab12", "REGION": "us-east1"}, "switches": []}
+{"request": "gcloud kill dataproc job in us-central1, id to follow", "command": "gcloud dataproc jobs kill", "values": {"JOB": "<job>", "REGION": "us-central1"}, "switches": []}
+{"request": "gcloud sort out the permissions", "command": null, "values": {}, "switches": []}
+{"request": "gcloud delete cluster etl and recreate it with 5 workers", "command": null, "values": {}, "switches": []}
+{"request": "handle the composer env with gcloud", "command": null, "values": {}, "switches": []}
+{"request": "release the temp hold on gs://legal/c.pdf", "command": "gcloud storage objects update", "values": {"URL": "gs://legal/c.pdf"}, "switches": ["no-temporary-hold"]}

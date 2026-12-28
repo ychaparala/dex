@@ -369,3 +369,34 @@
 {"request": "Show only committed transactions of the coupons topic, isolation level read_committed, Kafka, b7:9092.", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "b7:9092", "ISOLATION_LEVEL": "read_committed", "TOPIC": "coupons"}, "switches": []}
 {"request": "Produce to the coupons topic with keys, parse.key=true, Kafka, b7:9092.", "command": "kafka-console-producer.sh", "values": {"BOOTSTRAP_SERVER": "b7:9092", "READER_PROPERTY": "parse.key=true", "TOPIC": "coupons"}, "switches": []}
 {"request": "Which quotas or settings does the user kiosk have? Describe them, Kafka, b7:9092.", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "b7:9092", "USER_VALUE": "kiosk"}, "switches": ["describe"]}
+{"request": "delete kafka topic tmp along with its consumer group tmp-readers", "command": null, "values": {}, "switches": []}
+{"request": "execute kafka reassignment move.json with log dir throttle 50000000", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "REASSIGNMENT_JSON_FILE": "move.json", "REPLICA_ALTER_LOG_DIRS_THROTTLE": "50000000"}, "switches": ["execute"]}
+{"request": "kafka acl list for transactional id tx-ledger", "command": "kafka-acls.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TRANSACTIONAL_ID": "tx-ledger"}, "switches": ["list"]}
+{"request": "kick off the kafka partition reassignment, json path later", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "REASSIGNMENT_JSON_FILE": "<reassignment-json-file>"}, "switches": ["execute"]}
+{"request": "kafka generate a reassignment plan for topics.json onto brokers 1,2,3", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "BROKER_LIST": "1,2,3", "TOPICS_TO_MOVE_JSON_FILE": "topics.json"}, "switches": ["generate"]}
+{"request": "kafka fix it", "command": null, "values": {}, "switches": []}
+{"request": "kafka get offsets for topic events, partitions TBD", "command": "kafka-get-offsets.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "PARTITIONS": "<partitions>", "TOPIC": "events"}, "switches": []}
+{"request": "kafka back up topic billing to s3", "command": null, "values": {}, "switches": []}
+{"request": "kafka console producer to metrics with acks 1, k5:9092", "command": "kafka-console-producer.sh", "values": {"BOOTSTRAP_SERVER": "k5:9092", "REQUEST_REQUIRED_ACKS": "1", "TOPIC": "metrics"}, "switches": []}
+{"request": "produce msgs to kafka via kb1:9092, topic not picked yet", "command": "kafka-console-producer.sh", "values": {"BOOTSTRAP_SERVER": "kb1:9092", "TOPIC": "<topic>"}, "switches": []}
+{"request": "kafka remove the acl that lets User:bob write topic audit", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:bob", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "write", "TOPIC": "audit"}, "switches": ["remove"]}
+{"request": "kafka delete records on b2:9092, offsets json file not decided yet", "command": "kafka-delete-records.sh", "values": {"BOOTSTRAP_SERVER": "b2:9092", "OFFSET_JSON_FILE": "<offset-json-file>"}, "switches": []}
+{"request": "kafka offsets of topic clicks at time 1735000000000, exclude internal topics", "command": "kafka-get-offsets.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "TIME": "1735000000000", "TOPIC": "clicks"}, "switches": ["exclude-internal-topics"]}
+{"request": "kafka acls: let User:alice read a topic, topic name tbd", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:alice", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "read", "TOPIC": "<topic>"}, "switches": ["add"]}
+{"request": "kafka create a topic with 6 partitions, name TBD", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "PARTITIONS": "6", "TOPIC": "<topic>"}, "switches": ["create"]}
+{"request": "kafka format storage, config kraft.properties, cluster id QzR2, add scram SCRAM-SHA-256=[name=admin,password=pw]", "command": "kafka-storage.sh format", "values": {"ADD_SCRAM": "SCRAM-SHA-256=[name=admin,password=pw]", "CLUSTER_ID": "QzR2", "CONFIG": "kraft.properties"}, "switches": []}
+{"request": "kafka configs describe a broker on localhost:9092, broker id i'll fill in", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "localhost:9092", "BROKER": "<broker>"}, "switches": ["describe"]}
+{"request": "describe kafka topics with partition size limit per response 500", "command": "kafka-topics.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "PARTITION_SIZE_LIMIT_PER_RESPONSE": "500"}, "switches": ["describe"]}
+{"request": "restart kafka broker 2", "command": null, "values": {}, "switches": []}
+{"request": "kafka read topic txns at b1:9092, read_committed only", "command": "kafka-console-consumer.sh", "values": {"BOOTSTRAP_SERVER": "b1:9092", "ISOLATION_LEVEL": "read_committed", "TOPIC": "txns"}, "switches": []}
+{"request": "kafka cleanup pls", "command": null, "values": {}, "switches": []}
+{"request": "describe a kafka consumer group on k3:9092, i'll paste the id", "command": "kafka-consumer-groups.sh", "values": {"BOOTSTRAP_SERVER": "k3:9092", "GROUP": "<group>"}, "switches": ["describe"]}
+{"request": "kafka add an acl allowing User:bob to write topic audit", "command": "kafka-acls.sh", "values": {"ALLOW_PRINCIPAL": "User:bob", "BOOTSTRAP_SERVER": "<bootstrap-server>", "OPERATION": "write", "TOPIC": "audit"}, "switches": ["add"]}
+{"request": "run the kafka thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "format kafka storage with server.properties, the cluster id comes later", "command": "kafka-storage.sh format", "values": {"CONFIG": "server.properties", "CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "kafka, same as last time but on prod", "command": null, "values": {}, "switches": []}
+{"request": "create kafka topic orders and then produce a test message to it", "command": null, "values": {}, "switches": []}
+{"request": "kafka log dir usage for topics clicks,views, brokers to be decided", "command": "kafka-log-dirs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "BROKER_LIST": "<broker-list>", "TOPIC_LIST": "clicks,views"}, "switches": ["describe"]}
+{"request": "do the usual kafka thing", "command": null, "values": {}, "switches": []}
+{"request": "kafka cancel the running reassignment from plan.json", "command": "kafka-reassign-partitions.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "REASSIGNMENT_JSON_FILE": "plan.json"}, "switches": ["cancel"]}
+{"request": "kafka describe the client metrics config cpu-probe", "command": "kafka-configs.sh", "values": {"BOOTSTRAP_SERVER": "<bootstrap-server>", "CLIENT_METRICS": "cpu-probe"}, "switches": ["describe"]}

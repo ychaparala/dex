@@ -11,3 +11,9 @@
 {"request": "copy report.pdf to gdrive:archive/june.pdf with rclone, so under a new name", "command": "rclone copyto", "values": {"SOURCE_PATH": "report.pdf", "DEST_PATH": "gdrive:archive/june.pdf"}, "switches": []}
 {"request": "Sync /data to b2:data with rclone, but stop if more than 100 files would be deleted.", "command": "rclone sync", "values": {"SOURCE_PATH": "/data", "DEST_PATH": "b2:data", "MAX_DELETE": "100"}, "switches": []}
 {"request": "how much space is left on gdrive:, rclone", "command": "rclone about", "values": {"REMOTE": "gdrive:"}, "switches": []}
+{"request": "take down the public link on gdrive:report.pdf with rclone", "command": "rclone link", "values": {"REMOTE_PATH": "gdrive:report.pdf"}, "switches": ["unlink"]}
+{"request": "rclone bisync gdrive:work and ./work, first run so resync, conflicts go to the newer one", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "gdrive:work", "REMOTE2_PATH2": "./work", "CONFLICT_RESOLVE": "newer"}, "switches": ["resync"]}
+{"request": "show the last 2000 chars of s3:logs/app.log with rclone", "command": "rclone cat", "values": {"REMOTE_PATH": "s3:logs/app.log", "TAIL": "2000"}, "switches": []}
+{"request": "rclone check ./backup vs b2:backup one way, put files missing on dest in missing.txt", "command": "rclone check", "values": {"SOURCE_PATH": "./backup", "DEST_PATH": "b2:backup", "MISSING_ON_DST": "missing.txt"}, "switches": ["one-way"]}
+{"request": "rclone bisync ./notes with a remote I'll paste in a sec", "command": "rclone bisync", "values": {"REMOTE1_PATH1": "./notes", "REMOTE2_PATH2": "<remote2-path2>"}, "switches": []}
+{"request": "rclone sync ./docs to gdrive:docs, keep the replaced files in gdrive:docs-old with suffix .bak", "command": "rclone sync", "values": {"SOURCE_PATH": "./docs", "DEST_PATH": "gdrive:docs", "BACKUP_DIR": "gdrive:docs-old", "SUFFIX": ".bak"}, "switches": []}

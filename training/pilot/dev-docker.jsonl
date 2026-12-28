@@ -12,3 +12,9 @@
 {"request": "List all images in Docker, the intermediate ones as well.", "command": "docker images", "values": {}, "switches": ["all"]}
 {"request": "Log in to registry.example.org with Docker and push web:1 there.", "command": null, "values": {}, "switches": []}
 {"request": "Follow the logs of the exec container.", "command": "docker logs", "values": {"CONTAINER": "exec"}, "switches": ["follow"]}
+{"request": "push my image to the registry, tag to follow", "command": "docker push", "values": {"NAME_TAG": "<name-tag>"}, "switches": []}
+{"request": "cap the pids on container sandbox at 200", "command": "docker update", "values": {"CONTAINER": "sandbox", "PIDS_LIMIT": "200"}, "switches": []}
+{"request": "connect container worker to some network, will fill in", "command": "docker network connect", "values": {"NETWORK": "<network>", "CONTAINER": "worker"}, "switches": []}
+{"request": "run postgres:16 with a bind mount, host path later", "command": "docker run", "values": {"IMAGE": "postgres:16", "VOLUME": "<volume>"}, "switches": []}
+{"request": "docker start batch7", "command": "docker start", "values": {"CONTAINER": "batch7"}, "switches": []}
+{"request": "ok now bring the compose stack up for real, in the background", "command": "docker compose up", "values": {}, "switches": ["detach"]}

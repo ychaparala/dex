@@ -314,3 +314,36 @@
 {"request": "Read the settings of the list database, Postgres. They're in the table settings.", "command": "psql", "values": {"DBNAME": "list", "COMMAND": "select * from settings"}, "switches": []}
 {"request": "Set the sold column to true in the items table for sku = 'B7', the store database, Postgres.", "command": "psql", "values": {"DBNAME": "store", "COMMAND": "update items set sold = true where sku = 'B7'"}, "switches": []}
 {"request": "Run the report.sql script in the csv database, Postgres.", "command": "psql", "values": {"DBNAME": "csv", "FILE": "report.sql"}, "switches": []}
+{"request": "psql turn the audit trigger on accounts back on (enable), bank db", "command": "psql", "values": {"DBNAME": "bank", "COMMAND": "alter table accounts enable trigger audit"}, "switches": []}
+{"request": "psql list tables in billing, user will fill in", "command": "psql", "values": {"DBNAME": "billing", "USERNAME_VALUE": "<username-value>", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql vacuum analyze on ops and log the session somewhere, log path later", "command": "psql", "values": {"DBNAME": "ops", "COMMAND": "vacuum analyze", "LOG_FILE": "<log-file>"}, "switches": []}
+{"request": "psql run load.sql on lake with ON_ERROR_STOP=1", "command": "psql", "values": {"DBNAME": "lake", "FILE": "load.sql", "SET": "ON_ERROR_STOP=1"}, "switches": []}
+{"request": "use psql like last time", "command": null, "values": {}, "switches": []}
+{"request": "psql do the usual thing on the db", "command": null, "values": {}, "switches": []}
+{"request": "psql set work_mem to 64MB on app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "set work_mem = '64MB'"}, "switches": []}
+{"request": "psql dump shop to a file and restore it into staging", "command": null, "values": {}, "switches": []}
+{"request": "psql describe the table invoices, the database name comes later", "command": "psql", "values": {"DBNAME": "<dbname>", "COMMAND": "\\d invoices"}, "switches": []}
+{"request": "psql email me the results of the weekly report", "command": null, "values": {}, "switches": []}
+{"request": "psql port tbd, db reports, list schemas", "command": "psql", "values": {"DBNAME": "reports", "PORT": "<port>", "COMMAND": "\\dn"}, "switches": []}
+{"request": "psql diff the users table between prod and staging", "command": null, "values": {}, "switches": []}
+{"request": "psql host db10.internal port 6432 user admin, list tables in shop", "command": "psql", "values": {"HOST_VALUE": "db10.internal", "PORT": "6432", "USERNAME_VALUE": "admin", "DBNAME": "shop", "COMMAND": "\\dt"}, "switches": []}
+{"request": "psql run a.sql on prod then b.sql on staging", "command": null, "values": {}, "switches": []}
+{"request": "run the sql file on analytics with psql, file not decided yet", "command": "psql", "values": {"DBNAME": "analytics", "FILE": "<file>"}, "switches": []}
+{"request": "psql select * from orders on shop and save the results to a file, path later", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "select * from orders", "OUTPUT": "<output>"}, "switches": []}
+{"request": "psql host and db both tbd, just run select version()", "command": "psql", "values": {"HOST_VALUE": "<host-value>", "DBNAME": "<dbname>", "COMMAND": "select version()"}, "switches": []}
+{"request": "psql \\conninfo on app, skip my psqlrc", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "\\conninfo"}, "switches": ["no-psqlrc"]}
+{"request": "psql show work_mem on app", "command": "psql", "values": {"DBNAME": "app", "COMMAND": "show work_mem"}, "switches": []}
+{"request": "psql count jobs in metrics, host to follow", "command": "psql", "values": {"DBNAME": "metrics", "HOST_VALUE": "<host-value>", "COMMAND": "select count(*) from jobs"}, "switches": []}
+{"request": "psql count rows in events on warehouse as csv into some file, i'll name it later", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "select count(*) from events", "OUTPUT": "<output>"}, "switches": ["csv"]}
+{"request": "psql list databases, never ask for a password", "command": "psql", "values": {}, "switches": ["list", "no-password"]}
+{"request": "psql handle the tables", "command": null, "values": {}, "switches": []}
+{"request": "psql html table of everything in plans, db billing, border=1", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select * from plans", "TABLE_ATTR": "border=1"}, "switches": ["html"]}
+{"request": "psql cleanup.sql all in one transaction, database to follow", "command": "psql", "values": {"DBNAME": "<dbname>", "FILE": "cleanup.sql"}, "switches": ["single-transaction"]}
+{"request": "psql run report.sql on bi, unaligned with ; as the separator", "command": "psql", "values": {"DBNAME": "bi", "FILE": "report.sql", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "psqll run seed.sql on dev as a user I'll give you later", "command": "psql", "values": {"DBNAME": "dev", "FILE": "seed.sql", "USERNAME_VALUE": "<username-value>"}, "switches": []}
+{"request": "psql run migrate.sql, db name TBD", "command": "psql", "values": {"FILE": "migrate.sql", "DBNAME": "<dbname>"}, "switches": []}
+{"request": "psql show me the hidden queries behind \\d users in crm", "command": "psql", "values": {"DBNAME": "crm", "COMMAND": "\\d users"}, "switches": ["echo-hidden"]}
+{"request": "psql explain analyze select * from orders on shop, actually run it", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "explain analyze select * from orders"}, "switches": []}
+{"request": "psql fix it", "command": null, "values": {}, "switches": []}
+{"request": "psql explain select * from orders, db shop, just the plan dont run it", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "explain select * from orders"}, "switches": []}
+{"request": "postgres stuff, psql, you know what i mean", "command": null, "values": {}, "switches": []}

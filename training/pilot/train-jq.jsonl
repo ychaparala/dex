@@ -179,3 +179,37 @@
 {"request": "jq add the field env with the value \"prod\" to config.json", "command": "jq", "values": {"FILTER": ".env = \"prod\"", "FILE": "config.json"}, "switches": []}
 {"request": "jq count the errors in app.jsonl and mail the result", "command": null, "values": {}, "switches": []}
 {"request": "jq version", "command": "jq", "values": {}, "switches": ["version"]}
+{"request": "jq .enabled flags.json and set the exit status so my script fails on false", "command": "jq", "values": {"FILTER": ".enabled", "FILE": "flags.json"}, "switches": ["exit-status"]}
+{"request": "slurp the log files with jq, map(.level), paths to follow", "command": "jq", "values": {"FILTER": "map(.level)", "FILE": "<file>"}, "switches": ["slurp"]}
+{"request": "jq --stream . on huge.json, its too big to load", "command": "jq", "values": {"FILTER": ".", "FILE": "huge.json"}, "switches": ["stream"]}
+{"request": "use jq on the response like before", "command": null, "values": {}, "switches": []}
+{"request": "jq only .debug from app.json, dont remove anything", "command": "jq", "values": {"FILTER": ".debug", "FILE": "app.json"}, "switches": []}
+{"request": "jq length of the dump, i'll paste the filename", "command": "jq", "values": {"FILTER": "length", "FILE": "<file>"}, "switches": []}
+{"request": "tail into jq .msg on stream.jsonl, unbuffered so lines show up right away", "command": "jq", "values": {"FILTER": ".msg", "FILE": "stream.jsonl"}, "switches": ["unbuffered"]}
+{"request": "jq . names.json but escape non ascii chars", "command": "jq", "values": {"FILTER": ".", "FILE": "names.json"}, "switches": ["ascii-output"]}
+{"request": "jq . on pretty.json with custom indent, number not picked yet", "command": "jq", "values": {"FILTER": ".", "FILE": "pretty.json", "INDENT": "<indent>"}, "switches": []}
+{"request": "jq .[].path from files.json, NUL after each, for xargs -0", "command": "jq", "values": {"FILTER": ".[].path", "FILE": "files.json"}, "switches": ["raw-output0"]}
+{"request": "jq -f on events.json, the filter file isnt decided yet", "command": "jq", "values": {"FILE": "events.json", "FROM_FILE": "<from-file>"}, "switches": []}
+{"request": "jq drop the .debug key from app.json: del(.debug)", "command": "jq", "values": {"FILTER": "del(.debug)", "FILE": "app.json"}, "switches": []}
+{"request": "jq null input, --rawfile tmpl body.txt, filter {body: $tmpl}", "command": "jq", "values": {"FILTER": "{body: $tmpl}", "RAWFILE": "tmpl body.txt"}, "switches": ["null-input"]}
+{"request": "convert data.yaml to json with jq", "command": null, "values": {}, "switches": []}
+{"request": "how was jq built, show the build configuration", "command": "jq", "values": {}, "switches": ["build-configuration"]}
+{"request": "keys with jq on some file, will fill in", "command": "jq", "values": {"FILTER": "keys", "FILE": "<file>"}, "switches": []}
+{"request": "jq on resp.json compact, filter comes later", "command": "jq", "values": {"FILTER": "<filter>", "FILE": "resp.json"}, "switches": ["compact-output"]}
+{"request": "jq pls", "command": null, "values": {}, "switches": []}
+{"request": "jq raw output, filter and file both tbd", "command": "jq", "values": {"FILTER": "<filter>", "FILE": "<file>"}, "switches": ["raw-output"]}
+{"request": "jq just show .replicas in deploy.json", "command": "jq", "values": {"FILTER": ".replicas", "FILE": "deploy.json"}, "switches": []}
+{"request": "jq . on a.json with indent 4", "command": "jq", "values": {"FILTER": ".", "FILE": "a.json", "INDENT": "4"}, "switches": []}
+{"request": "can you jq this", "command": null, "values": {}, "switches": []}
+{"request": "jq pull .items[].id from the export, file name TBD", "command": "jq", "values": {"FILTER": ".items[].id", "FILE": "<file>"}, "switches": []}
+{"request": "jq . report.json, no colours please", "command": "jq", "values": {"FILTER": ".", "FILE": "report.json"}, "switches": ["monochrome-output"]}
+{"request": "jq sort users.json by .age, write it back, then delete the old copy", "command": null, "values": {}, "switches": []}
+{"request": "jq edit config.json in place and then git commit it", "command": null, "values": {}, "switches": []}
+{"request": "jq .metadata.name of the manifest, path later", "command": "jq", "values": {"FILTER": ".metadata.name", "FILE": "<file>"}, "switches": []}
+{"request": "run jq over orders.json, filter to follow", "command": "jq", "values": {"FILTER": "<filter>", "FILE": "orders.json"}, "switches": []}
+{"request": "jq fix it", "command": null, "values": {}, "switches": []}
+{"request": "jq fetch https://api.example.com/users and show .name", "command": null, "values": {}, "switches": []}
+{"request": "validate payload.json against schema.json using jq", "command": null, "values": {}, "switches": []}
+{"request": "jq set .replicas to 3 in deploy.json and print it: .replicas = 3", "command": "jq", "values": {"FILTER": ".replicas = 3", "FILE": "deploy.json"}, "switches": []}
+{"request": "which jq version do i have", "command": "jq", "values": {}, "switches": ["version"]}
+{"request": "something with jq and the config", "command": null, "values": {}, "switches": []}

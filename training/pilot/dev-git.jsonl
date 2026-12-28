@@ -51,3 +51,9 @@
 {"request": "Which files differ between v1.0 and v1.1? Names only.", "command": "git diff", "values": {"COMMIT": ["v1.0", "v1.1"]}, "switches": ["name-only"]}
 {"request": "Commit my work as \"Tidy up\" and push it to origin.", "command": null, "values": {}, "switches": []}
 {"request": "Remove the folder tmp and everything in it from Git, on disk too.", "command": "git rm", "values": {"PATHSPEC": "tmp"}, "switches": ["r"]}
+{"request": "git blame lines 40,60 of lib/parser.c, ignore whitespace", "command": "git blame", "values": {"FILE": "lib/parser.c", "RANGE": "40,60"}, "switches": ["w"]}
+{"request": "git log on all branches for commits that add or remove getUserById", "command": "git log", "values": {"S": "getUserById"}, "switches": ["all"]}
+{"request": "git revert a commit, id to follow", "command": "git revert", "values": {"COMMIT": "<commit>"}, "switches": []}
+{"request": "git do the needful with the remote", "command": null, "values": {}, "switches": []}
+{"request": "git describe, only tags matching v*, mark it if dirty", "command": "git describe", "values": {"MATCH": "v*"}, "switches": ["dirty"]}
+{"request": "apply stash@{2} but keep it in the list", "command": "git stash apply", "values": {"STASH": "stash@{2}"}, "switches": []}

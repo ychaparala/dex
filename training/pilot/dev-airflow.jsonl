@@ -7,3 +7,9 @@
 {"request": "Backfill the DAG hourly_kpis from 2024-06-01 to 2024-06-07 in Airflow.", "command": "airflow backfill create", "values": {"DAG_ID": "hourly_kpis", "FROM_DATE": "2024-06-01", "TO_DATE": "2024-06-07"}, "switches": []}
 {"request": "Only show what Airflow's database cleanup would delete from before 2022-06-01, dry run.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2022-06-01"}, "switches": ["dry-run"]}
 {"request": "Clean Airflow's database of everything from before 2022-06-01.", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2022-06-01"}, "switches": []}
+{"request": "airflow, sort this out", "command": null, "values": {}, "switches": []}
+{"request": "dry run of airflow db clean for everything before 2024-01-01", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": ["dry-run"]}
+{"request": "airflow is acting weird agian", "command": null, "values": {}, "switches": []}
+{"request": "airflow, the usual cleanup pls", "command": null, "values": {}, "switches": []}
+{"request": "airflow pool gpu_pool with 4 slots for team ml, count deferred tasks too", "command": "airflow pools set", "values": {"NAME": "gpu_pool", "SLOTS": "4", "TEAM_NAME": "ml"}, "switches": ["include-deferred"]}
+{"request": "actually purge airflow metastore records older than 2024-01-01, for real this time", "command": "airflow db clean", "values": {"CLEAN_BEFORE_TIMESTAMP": "2024-01-01"}, "switches": []}

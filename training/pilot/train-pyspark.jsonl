@@ -58,3 +58,36 @@
 {"request": "Start PySpark with the settings in dev.conf.", "command": "pyspark", "values": {"PROPERTIES_FILE": "dev.conf"}, "switches": []}
 {"request": "spark-sql print each statement, verbose, while running etl.sql", "command": "spark-sql", "values": {"F": "etl.sql"}, "switches": ["verbose"]}
 {"request": "spark-sql: show tables in sales", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show tables in sales"}, "switches": []}
+{"request": "pyspark in local mode, not remote", "command": "pyspark", "values": {"MASTER": "local"}, "switches": []}
+{"request": "python spark shell on yarn", "command": "pyspark", "values": {"MASTER": "yarn"}, "switches": []}
+{"request": "pyspark the logs like last time", "command": null, "values": {}, "switches": []}
+{"request": "pyspark with py files deps.zip,helpers.py", "command": "pyspark", "values": {"PY_FILES": "deps.zip,helpers.py"}, "switches": []}
+{"request": "pyspark, executor cores 2, executor mem 3g, 12 executors", "command": "pyspark", "values": {"EXECUTOR_CORES": "2", "EXECUTOR_MEMORY": "3g", "NUM_EXECUTORS": "12"}, "switches": []}
+{"request": "do the pyspark thing again", "command": null, "values": {}, "switches": []}
+{"request": "start pyspark then kill it after 10 minutes", "command": null, "values": {}, "switches": []}
+{"request": "scala spark shell on yarn pls", "command": "spark-shell", "values": {"MASTER": "yarn"}, "switches": []}
+{"request": "pyspark yarn queue analytics, 3 cores per executor", "command": "pyspark", "values": {"MASTER": "yarn", "QUEUE": "analytics", "EXECUTOR_CORES": "3"}, "switches": []}
+{"request": "open pyspark itself, not the version", "command": "pyspark", "values": {}, "switches": []}
+{"request": "open pyspark and then run etl.py inside it", "command": null, "values": {}, "switches": []}
+{"request": "pyspark with a properties file (path to follow) and 4g driver mem", "command": "pyspark", "values": {"PROPERTIES_FILE": "<properties-file>", "DRIVER_MEMORY": "4g"}, "switches": []}
+{"request": "pyspark ver?", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "pyspark, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "pyspark something with the data", "command": null, "values": {}, "switches": []}
+{"request": "pyspark on yarn, queue name TBD", "command": "pyspark", "values": {"MASTER": "yarn", "QUEUE": "<queue>"}, "switches": []}
+{"request": "pyspark, ship my helpers zip on the pythonpath, file not decided yet", "command": "pyspark", "values": {"PY_FILES": "<py-files>"}, "switches": []}
+{"request": "connect pyspark to spark connect, server url later", "command": "pyspark", "values": {"REMOTE": "<remote>"}, "switches": []}
+{"request": "pyspark with a maven package to follow, executors 8g", "command": "pyspark", "values": {"PACKAGES": "<packages>", "EXECUTOR_MEMORY": "8g"}, "switches": []}
+{"request": "pyspark w/ some jars, i'll paste the list", "command": "pyspark", "values": {"JARS": "<jars>"}, "switches": []}
+{"request": "pyspark load props from conf/spark-prod.conf", "command": "pyspark", "values": {"PROPERTIES_FILE": "conf/spark-prod.conf"}, "switches": []}
+{"request": "pyspark, executor cores tbd, 2g per executor", "command": "pyspark", "values": {"EXECUTOR_CORES": "<executor-cores>", "EXECUTOR_MEMORY": "2g"}, "switches": []}
+{"request": "pyspark: make it faster", "command": null, "values": {}, "switches": []}
+{"request": "pyspark executor memory tbd, 4 cores each", "command": "pyspark", "values": {"EXECUTOR_MEMORY": "<executor-memory>", "EXECUTOR_CORES": "4"}, "switches": []}
+{"request": "pyspark: read sales.parquet and write it back out as csv", "command": null, "values": {}, "switches": []}
+{"request": "start pyspark on yarn queue etl, driver memory to be decided", "command": "pyspark", "values": {"MASTER": "yarn", "QUEUE": "etl", "DRIVER_MEMORY": "<driver-memory>"}, "switches": []}
+{"request": "pyspark fix it", "command": null, "values": {}, "switches": []}
+{"request": "pyspark connected remotely to sc://dev:15002", "command": "pyspark", "values": {"REMOTE": "sc://dev:15002"}, "switches": []}
+{"request": "pip install pyspark and open the shell", "command": null, "values": {}, "switches": []}
+{"request": "pyspark --version, just print it", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "pyspark, upgrade spark to 3.5", "command": null, "values": {}, "switches": []}
+{"request": "pyspark on k8s, master to follow, jar path later too", "command": "pyspark", "values": {"MASTER": "<master>", "JARS": "<jars>"}, "switches": []}
+{"request": "pyspark with jars a.jar,b.jar on spark://m1:7077", "command": "pyspark", "values": {"JARS": "a.jar,b.jar", "MASTER": "spark://m1:7077"}, "switches": []}

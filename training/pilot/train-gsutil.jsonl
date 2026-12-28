@@ -59,3 +59,36 @@
 {"request": "Make a link to gs://acme-raw/up.csv with gsutil and key.json for PUT, valid for 1h.", "command": "gsutil signurl", "values": {"PRIVATE_KEY_FILE": "key.json", "GS_BUCKET_NAME_OBJECT_NAME": "gs://acme-raw/up.csv", "D": "1h", "HTTP_METHOD": "PUT"}, "switches": []}
 {"request": "Put the label env:prod on gs://acme-raw with gsutil.", "command": "gsutil label ch", "values": {"GS_BUCKET_NAME": "gs://acme-raw", "KEY_VALUE": "env:prod"}, "switches": []}
 {"request": "gsutil rsync preview: what would change from ./site to gs://acme-web, with subfolders", "command": "gsutil rsync", "values": {"SRC_URL": "./site", "DST_URL": "gs://acme-web"}, "switches": ["n", "R"]}
+{"request": "gsutil delete the objects under gs://acme-scratch/tmp but keep the bucket", "command": "gsutil rm", "values": {"URL": "gs://acme-scratch/tmp"}, "switches": ["R"]}
+{"request": "gsutil, same as last time", "command": null, "values": {}, "switches": []}
+{"request": "gsutil rsync dry run only, ./out to gs://acme-out", "command": "gsutil rsync", "values": {"SRC_URL": "./out", "DST_URL": "gs://acme-out"}, "switches": ["n"]}
+{"request": "run gsutil on that", "command": null, "values": {}, "switches": []}
+{"request": "gsutil du gs://acme-raw with a grand total, exclude *.tmp", "command": "gsutil du", "values": {"URL": "gs://acme-raw", "PATTERN": "*.tmp"}, "switches": ["c"]}
+{"request": "gsutil iam: grant objectAdmin on gs://acme-raw to someone, member tbd", "command": "gsutil iam ch", "values": {"BINDING": "<binding>", "URL": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil handle the backup stuff", "command": null, "values": {}, "switches": []}
+{"request": "gsutil drop the bucket gs://acme-scratch, its already empty", "command": "gsutil rb", "values": {"GS_BUCKET_NAME": "gs://acme-scratch"}, "switches": []}
+{"request": "gsutil cp photos/* to gs://acme-media as nearline, dont overwrite anything there", "command": "gsutil cp", "values": {"SRC_URL": "photos/*", "DST_URL": "gs://acme-media", "CLASS": "nearline"}, "switches": ["n"]}
+{"request": "gsutil mb gs://acme-audit with a 7y retention and uniform access on", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "gs://acme-audit", "RETENTION": "7y", "ON_OFF": "on"}, "switches": []}
+{"request": "gsutil rsync ./build into the web bucket recursively, dont know the bucket yet", "command": "gsutil rsync", "values": {"SRC_URL": "./build", "DST_URL": "<dst-url>"}, "switches": ["R"]}
+{"request": "gsutil list the buckets in our project, project id to follow", "command": "gsutil ls", "values": {"PROJ_ID": "<proj-id>"}, "switches": []}
+{"request": "what labels does gs://acme-raw have, gsutil", "command": "gsutil label get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "add label env:prod to a bucket with gsutil, ill give you the bucket after", "command": "gsutil label ch", "values": {"KEY_VALUE": "env:prod", "GS_BUCKET_NAME": "<gs-bucket-name>"}, "switches": []}
+{"request": "gsutil fix it", "command": null, "values": {}, "switches": []}
+{"request": "gsutil is versioning enabled on gs://acme-raw?", "command": "gsutil versioning get", "values": {"GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil remove the label team from gs://acme-raw", "command": "gsutil label ch", "values": {"KEY": "team", "GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil restore the bucket i deleted last week", "command": null, "values": {}, "switches": []}
+{"request": "gsutil cp big.tar to gs://acme-raw and write a manifest log to cp.log", "command": "gsutil cp", "values": {"SRC_URL": "big.tar", "DST_URL": "gs://acme-raw", "L": "cp.log"}, "switches": []}
+{"request": "gsutil iam set policy.json on gs://acme-raw only if the etag is still CAE=", "command": "gsutil iam set", "values": {"FILE": "policy.json", "URL": "gs://acme-raw", "ETAG": "CAE="}, "switches": []}
+{"request": "gsutil cat just bytes 0-99 of gs://acme-raw/app.log", "command": "gsutil cat", "values": {"URL": "gs://acme-raw/app.log", "RANGE": "0-99"}, "switches": []}
+{"request": "gsutil clean things up a bit pls", "command": null, "values": {}, "switches": []}
+{"request": "gsutil email me whenever gs://acme-raw gets a new file", "command": null, "values": {}, "switches": []}
+{"request": "run sql over the parquet files in gs://acme-raw with gsutil", "command": null, "values": {}, "switches": []}
+{"request": "create gs://acme-new with gsutil and turn on versioning for it", "command": null, "values": {}, "switches": []}
+{"request": "turn on versioning for gs://acme-raw with gsutil", "command": "gsutil versioning set", "values": {"ON_OFF": "on", "GS_BUCKET_NAME": "gs://acme-raw"}, "switches": []}
+{"request": "gsutil make a bucket in us-central1, name TBD", "command": "gsutil mb", "values": {"GS_BUCKET_NAME": "<gs-bucket-name>", "LOCATION": "us-central1"}, "switches": []}
+{"request": "set cors on gs://acme-web from a json with gsutil, file not decided yet", "command": "gsutil cors set", "values": {"CORS_JSON_FILE": "<cors-json-file>", "GS_BUCKET_NAME": "gs://acme-web"}, "switches": []}
+{"request": "gsutil signurl for gs://acme-raw/q3.xlsx good for 2h, i'll paste the key file", "command": "gsutil signurl", "values": {"PRIVATE_KEY_FILE": "<private-key-file>", "GS_BUCKET_NAME_OBJECT_NAME": "gs://acme-raw/q3.xlsx", "D": "2h"}, "switches": []}
+{"request": "gsutil rsync ./out to gs://acme-out for real now, no preview", "command": "gsutil rsync", "values": {"SRC_URL": "./out", "DST_URL": "gs://acme-out"}, "switches": []}
+{"request": "apply a lifecycle json to a bucket via gsutil, both the file and the bucket come later", "command": "gsutil lifecycle set", "values": {"CONFIG_JSON_FILE": "<config-json-file>", "GS_BUCKET_NAME": "<gs-bucket-name>"}, "switches": []}
+{"request": "gsutil copy a.csv to gs://acme-raw then delete the local copy", "command": null, "values": {}, "switches": []}
+{"request": "gsutil crc32c hash of a file, filename to follow", "command": "gsutil hash", "values": {"FILENAME": "<filename>"}, "switches": ["c"]}

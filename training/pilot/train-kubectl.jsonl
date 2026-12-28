@@ -143,3 +143,36 @@
 {"request": "Update the search deployment to search:9, that's for its container app, kubectl.", "command": "kubectl set image", "values": {"TYPE": "deployment", "NAME": "search", "CONTAINER_NAME_CONTAINER_IMAGE": "app=search:9"}, "switches": []}
 {"request": "Bring the search deployment back to revision 2, kubectl.", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "search", "TO_REVISION": "2"}, "switches": []}
 {"request": "Show me only revision 2 of the search deployment's history, kubectl.", "command": "kubectl rollout history", "values": {"TYPE": "deployment", "NAME": "search", "REVISION": "2"}, "switches": []}
+{"request": "run the kubectl stuff for prod", "command": null, "values": {}, "switches": []}
+{"request": "cordon node-7, just stop new pods landing there", "command": "kubectl cordon", "values": {"NODE": "node-7"}, "switches": []}
+{"request": "inject env from configmap app-cfg into deployment/api, prefix the vars with CFG_", "command": "kubectl set env", "values": {"RESOURCE_NAME": "deployment/api", "FROM": "configmap/app-cfg", "PREFIX": "CFG_"}, "switches": []}
+{"request": "kubectl make my docker image smaller", "command": null, "values": {}, "switches": []}
+{"request": "kubectl something with the deployment", "command": null, "values": {}, "switches": []}
+{"request": "create a generic secret api-keys from an env file, path later", "command": "kubectl create secret generic", "values": {"NAME": "api-keys", "FROM_ENV_FILE": "<from-env-file>"}, "switches": []}
+{"request": "kubectl logs for the pod, name TBD, last 100 lines", "command": "kubectl logs", "values": {"POD": "<pod>", "TAIL": "100"}, "switches": []}
+{"request": "set image on deployment frontend, container=image pair will fill in", "command": "kubectl set image", "values": {"TYPE": "deployment", "NAME": "frontend", "CONTAINER_NAME_CONTAINER_IMAGE": "<container-name-container-image>"}, "switches": []}
+{"request": "kubectl clean up", "command": null, "values": {}, "switches": []}
+{"request": "kubectl top pods in monitoring, per container, sorted by memory", "command": "kubectl top pod", "values": {"NAMESPACE": "monitoring", "SORT_BY": "memory"}, "switches": ["containers"]}
+{"request": "dry run only, client side: apply netpol.yaml, dont touch the cluster", "command": "kubectl apply", "values": {"FILENAME": "netpol.yaml", "DRY_RUN": "client"}, "switches": []}
+{"request": "drain node-3 and then delete it from the cluster", "command": null, "values": {}, "switches": []}
+{"request": "node-7 is healthy again, let pods schedule on it", "command": "kubectl uncordon", "values": {"NODE": "node-7"}, "switches": []}
+{"request": "can u kubectl that thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "api-resources that support the list verb, no header row", "command": "kubectl api-resources", "values": {"VERBS": "list"}, "switches": ["no-headers"]}
+{"request": "the pods again pls, kubectl", "command": null, "values": {}, "switches": []}
+{"request": "scale statefulset db to three, but only if it's currently at 2", "command": "kubectl scale", "values": {"TYPE": "statefulset", "NAME": "db", "REPLICAS": "3", "CURRENT_REPLICAS": "2"}, "switches": []}
+{"request": "label a node with disk=ssd, node name to follow", "command": "kubectl label", "values": {"TYPE": "node", "NAME": "<name>", "KEY_VAL": "disk=ssd"}, "switches": []}
+{"request": "restart deployment web and then tail its logs", "command": null, "values": {}, "switches": []}
+{"request": "just show me the yaml of configmap app-settings, don't change anything", "command": "kubectl get", "values": {"TYPE": "configmap", "NAME": "app-settings", "OUTPUT": "yaml"}, "switches": []}
+{"request": "exec into web-1, command to follow", "command": "kubectl exec", "values": {"POD": "web-1", "COMMAND": "<command>"}, "switches": []}
+{"request": "i need to tweak the app-settings configmap by hand, kubectl", "command": "kubectl edit", "values": {"RESOURCE_NAME": "configmap/app-settings"}, "switches": []}
+{"request": "unpause rollout for deployment worker", "command": "kubectl rollout resume", "values": {"RESOURCE": "deployment/worker"}, "switches": []}
+{"request": "kubectl fix it", "command": null, "values": {}, "switches": []}
+{"request": "ok netpol.yaml looked fine, apply it for real", "command": "kubectl apply", "values": {"FILENAME": "netpol.yaml"}, "switches": []}
+{"request": "kubectl cp backup.tar into a pod, i'll paste the pod:path later", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "backup.tar", "FILE_SPEC_DEST": "<file-spec-dest>"}, "switches": []}
+{"request": "pause the rollout of the billing deployment", "command": "kubectl rollout pause", "values": {"RESOURCE": "deployment/billing"}, "switches": []}
+{"request": "apply the manifest, file not decided yet", "command": "kubectl apply", "values": {"FILENAME": "<filename>"}, "switches": []}
+{"request": "explain deployment.spec with nested fields, max depth 2", "command": "kubectl explain", "values": {"TYPE": "deployment.spec", "MAX_DEPTH": "2"}, "switches": ["recursive"]}
+{"request": "apply deploy.yaml and then wait till the rollout is done", "command": null, "values": {}, "switches": []}
+{"request": "logs from api-7f9 before it crashed, only the last 30m", "command": "kubectl logs", "values": {"POD": "api-7f9", "SINCE": "30m"}, "switches": ["previous"]}
+{"request": "kubectl create cronjob nightly-backup, image and schedule not decided yet", "command": "kubectl create cronjob", "values": {"NAME": "nightly-backup", "IMAGE": "<image>", "SCHEDULE": "<schedule>"}, "switches": []}
+{"request": "roll back deployment checkout, revision number comes later", "command": "kubectl rollout undo", "values": {"TYPE": "deployment", "NAME": "checkout", "TO_REVISION": "<to-revision>"}, "switches": []}

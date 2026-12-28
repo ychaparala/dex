@@ -14,3 +14,9 @@
 {"request": "List the services of the namespace core as JSON.", "command": "kubectl get", "values": {"TYPE": "services", "OUTPUT": "json", "NAMESPACE": "core"}, "switches": []}
 {"request": "Delete the deployment billing and apply billing.yaml again.", "command": null, "values": {}, "switches": []}
 {"request": "Copy /etc/app.conf from the pod core-0 to ./app.conf.", "command": "kubectl cp", "values": {"FILE_SPEC_SRC": "core-0:/etc/app.conf", "FILE_SPEC_DEST": "./app.conf"}, "switches": []}
+{"request": "annotate pod web-2 note=draining but only if its resource version is still 4821", "command": "kubectl annotate", "values": {"TYPE": "pod", "NAME": "web-2", "KEY_VAL": "note=draining", "RESOURCE_VERSION": "4821"}, "switches": []}
+{"request": "port-forward 8080:80, i'll paste the pod name", "command": "kubectl port-forward", "values": {"TYPE_NAME": "<type-name>", "LOCAL_PORT_REMOTE_PORT": "8080:80"}, "switches": []}
+{"request": "kubectl, same as last time with the logs", "command": null, "values": {}, "switches": []}
+{"request": "scale the deployment to 6, deployment name tbd", "command": "kubectl scale", "values": {"TYPE": "deployment", "NAME": "<name>", "REPLICAS": "6"}, "switches": []}
+{"request": "ssh into node worker-2 with kubectl and reboot it", "command": null, "values": {}, "switches": []}
+{"request": "set up context staging w/ namespace payments, the cluster name comes later", "command": "kubectl config set-context", "values": {"NAME": "staging", "CLUSTER": "<cluster>", "NAMESPACE": "payments"}, "switches": []}

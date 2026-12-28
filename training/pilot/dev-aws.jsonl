@@ -53,3 +53,9 @@
 {"request": "Turn off the EC2 instance i-0dd44, but don't terminate it.", "command": "aws ec2 stop-instances", "values": {"INSTANCE_IDS": "i-0dd44"}, "switches": []}
 {"request": "Which files does s3://audit/2023/ hold, how big are they in readable units?", "command": "aws s3 ls", "values": {"PATHS": "s3://audit/2023/"}, "switches": ["human-readable"]}
 {"request": "How is the shipments Lambda function configured?", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "shipments"}, "switches": []}
+{"request": "athena fetch results of my query, i'll paste the execution id", "command": "aws athena get-query-results", "values": {"QUERY_EXECUTION_ID": "<query-execution-id>"}, "switches": []}
+{"request": "scan the users table and delete each item with status old, aws", "command": null, "values": {}, "switches": []}
+{"request": "aws the permissions are broken again", "command": null, "values": {}, "switches": []}
+{"request": "secretsmanager random password 32 long, no punctuation, at least one of each type", "command": "aws secretsmanager get-random-password", "values": {"PASSWORD_LENGTH": "32"}, "switches": ["exclude-punctuation", "require-each-included-type"]}
+{"request": "aws stepfunctions describe an execution, arn not decided yet", "command": "aws stepfunctions describe-execution", "values": {"EXECUTION_ARN": "<execution-arn>"}, "switches": []}
+{"request": "rename the dynamodb table users to customers", "command": null, "values": {}, "switches": []}

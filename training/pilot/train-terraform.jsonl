@@ -129,3 +129,37 @@
 {"request": "Preview the prod.tfvars variables, Terraform, nothing gets changed.", "command": "terraform plan", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
 {"request": "Roll out the prod.tfvars variables, Terraform.", "command": "terraform apply", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
 {"request": "Remove everything built with the prod.tfvars variables, Terraform.", "command": "terraform destroy", "values": {"VAR_FILE": "prod.tfvars"}, "switches": []}
+{"request": "terraform: select the prod workspace and then show its outputs", "command": null, "values": {}, "switches": []}
+{"request": "terraform init and then apply with auto approve", "command": null, "values": {}, "switches": []}
+{"request": "tf import aws_iam_role.ci, role id to follow, config dir not settled yet", "command": "terraform import", "values": {"ADDR": "aws_iam_role.ci", "ID": "<id>", "CONFIG": "<config>"}, "switches": []}
+{"request": "actually remove module.legacy from the terraform state, for real this time", "command": "terraform state rm", "values": {"ADDRESS": "module.legacy"}, "switches": []}
+{"request": "plan terraform for module.vpc and save the plan, out path TBD", "command": "terraform plan", "values": {"OUT": "<out>", "TARGET": "module.vpc"}, "switches": []}
+{"request": "force-unlock the terraform state, lock id to follow", "command": "terraform force-unlock", "values": {"LOCK_ID": "<lock-id>"}, "switches": []}
+{"request": "what would terraform destroy? just preview it", "command": "terraform plan", "values": {}, "switches": ["destroy"]}
+{"request": "init terraform but keep the lock file readonly", "command": "terraform init", "values": {"LOCKFILE": "readonly"}, "switches": []}
+{"request": "list terraform state resources with id i-0abc123", "command": "terraform state list", "values": {"ID": "i-0abc123"}, "switches": []}
+{"request": "new terraform workspace for the customer, name TBD", "command": "terraform workspace new", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "taint a resource in terraform, the address comes later", "command": "terraform taint", "values": {"ADDRESS": "<address>"}, "switches": []}
+{"request": "terraform test only tests/vpc.tftest.hcl, verbose", "command": "terraform test", "values": {"FILTER": "tests/vpc.tftest.hcl"}, "switches": ["verbose"]}
+{"request": "terraform mark aws_instance.web as tainted", "command": "terraform taint", "values": {"ADDRESS": "aws_instance.web"}, "switches": []}
+{"request": "switch terraform to the qa workspace", "command": "terraform workspace select", "values": {"NAME": "qa"}, "switches": []}
+{"request": "terraform init using the providers in ./plugins", "command": "terraform init", "values": {"PLUGIN_DIR": "./plugins"}, "switches": []}
+{"request": "push a local state file up with terraform, path later", "command": "terraform state push", "values": {"PATH_VALUE": "<path-value>"}, "switches": []}
+{"request": "somethings off with terraform, help", "command": null, "values": {}, "switches": []}
+{"request": "terraform state mv module.old to its new spot, destination later", "command": "terraform state mv", "values": {"SOURCE": "module.old", "DESTINATION": "<destination>"}, "switches": []}
+{"request": "convert my terraform files to pulumi", "command": null, "values": {}, "switches": []}
+{"request": "use terraform to ssh into the web server", "command": null, "values": {}, "switches": []}
+{"request": "run terraform on the thing", "command": null, "values": {}, "switches": []}
+{"request": "tear down only aws_instance.scratch with terraform", "command": "terraform destroy", "values": {"TARGET": "aws_instance.scratch"}, "switches": []}
+{"request": "terraform graph, highlight the cycles", "command": "terraform graph", "values": {}, "switches": ["draw-cycles"]}
+{"request": "untaint aws_lb.front, terraform", "command": "terraform untaint", "values": {"NAME": "aws_lb.front"}, "switches": []}
+{"request": "terraform state rm aws_s3_bucket.tmp but only show what would be removed", "command": "terraform state rm", "values": {"ADDRESS": "aws_s3_bucket.tmp"}, "switches": ["dry-run"]}
+{"request": "terraform login to our private registry, hostname comes later", "command": "terraform login", "values": {"HOSTNAME_VALUE": "<hostname-value>"}, "switches": []}
+{"request": "terraform apply with a var file, file not decided yet, parallelism 3", "command": "terraform apply", "values": {"VAR_FILE": "<var-file>", "PARALLELISM": "3"}, "switches": []}
+{"request": "make a terraform workspace named perf", "command": "terraform workspace new", "values": {"NAME": "perf"}, "switches": []}
+{"request": "open terraform console in the scope of module.network", "command": "terraform console", "values": {"SCOPE": "module.network"}, "switches": []}
+{"request": "terraform init with a backend config for some bucket, will fill in", "command": "terraform init", "values": {"BACKEND_CONFIG": "<backend-config>"}, "switches": []}
+{"request": "run terraform tests and write a junit report to results.xml", "command": "terraform test", "values": {"JUNIT_XML": "results.xml"}, "switches": []}
+{"request": "terraform, the usual", "command": null, "values": {}, "switches": []}
+{"request": "show one resource from the terraform state, i'll paste the address", "command": "terraform state show", "values": {"ADDRESS": "<address>"}, "switches": []}
+{"request": "terraform is acting up again, sort it out", "command": null, "values": {}, "switches": []}

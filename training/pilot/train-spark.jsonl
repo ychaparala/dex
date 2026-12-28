@@ -214,3 +214,37 @@
 {"request": "Spark should run the kill.py script.", "command": "spark-submit", "values": {"APPLICATION": "kill.py"}, "switches": []}
 {"request": "Spark should run the status.py script with the argument kill.", "command": "spark-submit", "values": {"APPLICATION": "status.py", "APPLICATION_ARGUMENT": "kill"}, "switches": []}
 {"request": "Point fit.py at spark.sql.warehouse.dir=/data/wh, Spark conf.", "command": "spark-submit", "values": {"APPLICATION": "fit.py", "CONF": "spark.sql.warehouse.dir=/data/wh"}, "switches": []}
+{"request": "spark is acting up again", "command": null, "values": {}, "switches": []}
+{"request": "spark-submit load.py, it reads from some bucket, will fill in", "command": "spark-submit", "values": {"APPLICATION": "load.py", "APPLICATION_ARGUMENT": "<application-argument>"}, "switches": []}
+{"request": "spark-submit version only, don't run anything", "command": "spark-submit", "values": {}, "switches": ["version"]}
+{"request": "spark submit sync.py with kerberos, principal etl@CORP.COM, keytab path tbd", "command": "spark-submit", "values": {"APPLICATION": "sync.py", "PRINCIPAL": "etl@CORP.COM", "KEYTAB": "<keytab>"}, "switches": []}
+{"request": "run job.py on spark with verbose debug output", "command": "spark-submit", "values": {"APPLICATION": "job.py"}, "switches": ["verbose"]}
+{"request": "make spark go faster", "command": null, "values": {}, "switches": []}
+{"request": "run main.py on spark with some extra jars, which ones TBD", "command": "spark-submit", "values": {"APPLICATION": "main.py", "JARS": "<jars>"}, "switches": []}
+{"request": "submit stream.jar to spark://m1:7077 cluster mode and restart the driver if it dies", "command": "spark-submit", "values": {"APPLICATION": "stream.jar", "MASTER": "spark://m1:7077", "DEPLOY_MODE": "cluster"}, "switches": ["supervise"]}
+{"request": "Spark: submit score.py impersonating another user, proxy user to be decided.", "command": "spark-submit", "values": {"APPLICATION": "score.py", "PROXY_USER": "<proxy-user>"}, "switches": []}
+{"request": "spark-submit load.py with package io.delta:delta-spark_2.13:4.0.0 but exclude org.slf4j:slf4j-api", "command": "spark-submit", "values": {"APPLICATION": "load.py", "PACKAGES": "io.delta:delta-spark_2.13:4.0.0", "EXCLUDE_PACKAGES": "org.slf4j:slf4j-api"}, "switches": []}
+{"request": "Upgrade Spark to 4.1 on all the nodes.", "command": null, "values": {}, "switches": []}
+{"request": "kill spark driver driver-20261228-0001 and resubmit job.py right after", "command": null, "values": {}, "switches": []}
+{"request": "spark, same as yesterday pls", "command": null, "values": {}, "switches": []}
+{"request": "run infer.py on spark with archives env.tar.gz", "command": "spark-submit", "values": {"APPLICATION": "infer.py", "ARCHIVES": "env.tar.gz"}, "switches": []}
+{"request": "spark-submit nightly.py on yarn w/ principal svc_spark@ACME.COM and keytab /etc/security/svc_spark.keytab", "command": "spark-submit", "values": {"APPLICATION": "nightly.py", "MASTER": "yarn", "PRINCIPAL": "svc_spark@ACME.COM", "KEYTAB": "/etc/security/svc_spark.keytab"}, "switches": []}
+{"request": "sparksubmit train.py on yarn cluster mode, app name not picked yet", "command": "spark-submit", "values": {"APPLICATION": "train.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster", "NAME": "<name>"}, "switches": []}
+{"request": "Submit merge.py to YARN but keep the driver on my laptop, client mode.", "command": "spark-submit", "values": {"APPLICATION": "merge.py", "MASTER": "yarn", "DEPLOY_MODE": "client"}, "switches": []}
+{"request": "Can you sort out Spark for me?", "command": null, "values": {}, "switches": []}
+{"request": "submit ticks.jar to spark://m2:7077 in cluster mode, no auto restart", "command": "spark-submit", "values": {"APPLICATION": "ticks.jar", "MASTER": "spark://m2:7077", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "spark job native.py, driver library path /opt/native/lib", "command": "spark-submit", "values": {"APPLICATION": "native.py", "DRIVER_LIBRARY_PATH": "/opt/native/lib"}, "switches": []}
+{"request": "submit etl.py to spark then email me when it finishes", "command": null, "values": {}, "switches": []}
+{"request": "spark the usual with the output", "command": null, "values": {}, "switches": []}
+{"request": "ship lookup.csv into the executors working dir for join.py on spark", "command": "spark-submit", "values": {"APPLICATION": "join.py", "FILES": "lookup.csv"}, "switches": []}
+{"request": "pull com.acme:udfs:1.2 for udf.py on spark, extra repo https://repo.acme.io/maven", "command": "spark-submit", "values": {"APPLICATION": "udf.py", "PACKAGES": "com.acme:udfs:1.2", "REPOSITORIES": "https://repo.acme.io/maven"}, "switches": []}
+{"request": "kill spark driver driver-20261228-0042", "command": "spark-submit", "values": {"KILL": "driver-20261228-0042"}, "switches": []}
+{"request": "submit the spark job with class com.acme.Ingest, jar path later", "command": "spark-submit", "values": {"APPLICATION": "<application>", "CLASS": "com.acme.Ingest"}, "switches": []}
+{"request": "spark-submit with 10 executors, the script itself i'll decide later", "command": "spark-submit", "values": {"APPLICATION": "<application>", "NUM_EXECUTORS": "10"}, "switches": []}
+{"request": "Run report.py on Spark with a properties file, file not decided yet.", "command": "spark-submit", "values": {"APPLICATION": "report.py", "PROPERTIES_FILE": "<properties-file>"}, "switches": []}
+{"request": "spark-submit query.py with driver class path /opt/jdbc/ojdbc11.jar", "command": "spark-submit", "values": {"APPLICATION": "query.py", "DRIVER_CLASS_PATH": "/opt/jdbc/ojdbc11.jar"}, "switches": []}
+{"request": "do the spark thing for tonight", "command": null, "values": {}, "switches": []}
+{"request": "just check status of spark driver driver-20261227-0107, dont kill it", "command": "spark-submit", "values": {"STATUS": "driver-20261227-0107"}, "switches": []}
+{"request": "spark-submit etl.py on yarn, queue name TBD", "command": "spark-submit", "values": {"APPLICATION": "etl.py", "MASTER": "yarn", "QUEUE": "<queue>"}, "switches": []}
+{"request": "run agg.py on spark standalone w/ 4g executor memory, the cluster master url comes later", "command": "spark-submit", "values": {"APPLICATION": "agg.py", "MASTER": "<master>", "EXECUTOR_MEMORY": "4g"}, "switches": []}
+{"request": "list every running spark app on the cluster with its memory usage", "command": null, "values": {}, "switches": []}

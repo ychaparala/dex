@@ -248,3 +248,36 @@
 {"request": "upgrade everything in azure", "command": null, "values": {}, "switches": []}
 {"request": "stop the aks cluster k8s-dev in rg-test", "command": "az aks stop", "values": {"RESOURCE_GROUP": "rg-test", "NAME": "k8s-dev"}, "switches": []}
 {"request": "azure vms in rg-test, table", "command": "az vm list", "values": {"OUTPUT": "table", "RESOURCE_GROUP": "rg-test"}, "switches": []}
+{"request": "power off vm web02 in rg-app right now, skip the shutdown", "command": "az vm stop", "values": {"RESOURCE_GROUP": "rg-app", "NAME": "web02"}, "switches": ["skip-shutdown"]}
+{"request": "show keyvault secret db-pass, vault name tbd", "command": "az keyvault secret show", "values": {"NAME": "db-pass", "VAULT_NAME": "<vault-name>"}, "switches": []}
+{"request": "handle the keyvault thing in azure", "command": null, "values": {}, "switches": []}
+{"request": "upload report.pdf to azure container exports, storage account TBD", "command": "az storage blob upload", "values": {"FILE": "report.pdf", "CONTAINER_NAME": "exports", "ACCOUNT_NAME": "<account-name>"}, "switches": []}
+{"request": "turn off synapse trigger nightly on syn-prod, just stop it", "command": "az synapse trigger stop", "values": {"WORKSPACE_NAME": "syn-prod", "NAME": "nightly"}, "switches": []}
+{"request": "ok now upload ./out to container site in acmeweb for real", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmeweb", "SOURCE": "./out", "DESTINATION": "site"}, "switches": []}
+{"request": "azure access token for ms-graph", "command": "az account get-access-token", "values": {"RESOURCE_TYPE": "ms-graph"}, "switches": []}
+{"request": "start aks cluster aks-dev in rg-k8s", "command": "az aks start", "values": {"RESOURCE_GROUP": "rg-k8s", "NAME": "aks-dev"}, "switches": []}
+{"request": "dry run: what would azure upload from ./out to container site in acmeweb", "command": "az storage blob upload-batch", "values": {"ACCOUNT_NAME": "acmeweb", "SOURCE": "./out", "DESTINATION": "site"}, "switches": ["dryrun"]}
+{"request": "scale aks nodepool np1 to 5 nodes, i'll paste the cluster + rg", "command": "az aks scale", "values": {"NODEPOOL_NAME": "np1", "NODE_COUNT": "5", "NAME": "<name>", "RESOURCE_GROUP": "<resource-group>"}, "switches": []}
+{"request": "make azure work", "command": null, "values": {}, "switches": []}
+{"request": "rerun adf pipeline load_sales in adf-prod rg-data in recovery mode from failure, run id 1a2b3c", "command": "az datafactory pipeline create-run", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "NAME": "load_sales", "REFERENCE_PIPELINE_RUN_ID": "1a2b3c"}, "switches": ["is-recovery", "start-from-failure"]}
+{"request": "download blob sales.parquet from azure container raw in acmelake, local path later", "command": "az storage blob download", "values": {"ACCOUNT_NAME": "acmelake", "CONTAINER_NAME": "raw", "NAME": "sales.parquet", "FILE": "<file>"}, "switches": []}
+{"request": "recursively upload a folder to adls file system bronze in acmedl under landing/, source path tbd", "command": "az storage fs directory upload", "values": {"ACCOUNT_NAME": "acmedl", "FILE_SYSTEM": "bronze", "DESTINATION_PATH": "landing/", "SOURCE": "<source>"}, "switches": ["recursive"]}
+{"request": "az cleanup like last time", "command": null, "values": {}, "switches": []}
+{"request": "import a synapse notebook called cleanup into syn-dev, file not decided yet", "command": "az synapse notebook import", "values": {"WORKSPACE_NAME": "syn-dev", "NAME": "cleanup", "FILE": "<file>"}, "switches": []}
+{"request": "cancel a synapse spark job on pool etl in syn-prod, I'll paste the livy id", "command": "az synapse spark job cancel", "values": {"WORKSPACE_NAME": "syn-prod", "SPARK_POOL_NAME": "etl", "LIVY_ID": "<livy-id>"}, "switches": []}
+{"request": "fix my azure setup pls", "command": null, "values": {}, "switches": []}
+{"request": "new azure resource group in westeurope, name not decided yet", "command": "az group create", "values": {"LOCATION": "westeurope", "NAME": "<name>"}, "switches": []}
+{"request": "pause synapse sql pool dw1 in syn-prod, rg-data", "command": "az synapse sql pool pause", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1"}, "switches": []}
+{"request": "create azure acr acmecr in rg-reg, Premium sku, zone redundancy Enabled", "command": "az acr create", "values": {"NAME": "acmecr", "RESOURCE_GROUP": "rg-reg", "SKU": "Premium", "ZONE_REDUNDANCY": "Enabled"}, "switches": []}
+{"request": "az storage account create acmearchive Standard_GRS, some resource group, will fill in", "command": "az storage account create", "values": {"NAME": "acmearchive", "SKU": "Standard_GRS", "RESOURCE_GROUP": "<resource-group>"}, "switches": []}
+{"request": "list all my azure subscriptions incl disabled, refresh from server", "command": "az account list", "values": {}, "switches": ["all", "refresh"]}
+{"request": "create container landing in acmelake and upload sales.csv into it", "command": null, "values": {}, "switches": []}
+{"request": "file shares in acmefiles including snapshots", "command": "az storage share list", "values": {"ACCOUNT_NAME": "acmefiles"}, "switches": ["include-snapshots"]}
+{"request": "azure, sort it out", "command": null, "values": {}, "switches": []}
+{"request": "rename azure resource group rg-old to rg-new", "command": null, "values": {}, "switches": []}
+{"request": "grab 5 messages from azure queue jobs in acmeq, visibility timeout 300", "command": "az storage message get", "values": {"ACCOUNT_NAME": "acmeq", "QUEUE_NAME": "jobs", "NUM_MESSAGES": "5", "VISIBILITY_TIMEOUT": "300"}, "switches": []}
+{"request": "move the azure vm app01 to another subscription", "command": null, "values": {}, "switches": []}
+{"request": "bring dw1 back up, resume it, synapse workspace syn-prod rg rg-data", "command": "az synapse sql pool resume", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw1"}, "switches": []}
+{"request": "details of an adf pipeline run in adf-prod (rg-data), run id to follow", "command": "az datafactory pipeline-run show", "values": {"RESOURCE_GROUP": "rg-data", "FACTORY_NAME": "adf-prod", "RUN_ID": "<run-id>"}, "switches": []}
+{"request": "the synapse stuff for tomorrow", "command": null, "values": {}, "switches": []}
+{"request": "do the thing with az storage again", "command": null, "values": {}, "switches": []}

@@ -273,3 +273,36 @@
 {"request": "SQLite, cook.db: CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "CREATE VIEW Quick AS SELECT * FROM recipes WHERE Minutes < 20"}, "switches": []}
 {"request": "SQLite, cook.db: .indexes, that's all.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": ".indexes"}, "switches": []}
 {"request": "Undo my tests and drop the quick view, cook.db, SQLite.", "command": "sqlite3", "values": {"FILENAME": "cook.db", "SQL": "drop view quick"}, "switches": []}
+{"request": "sqlite3 post.db enable foreign keys: pragma foreign_keys = on", "command": "sqlite3", "values": {"FILENAME": "post.db", "SQL": "pragma foreign_keys = on"}, "switches": []}
+{"request": "sqlite3 open inventory.db with an init file, name TBD", "command": "sqlite3", "values": {"FILENAME": "inventory.db", "INIT": "<init>"}, "switches": []}
+{"request": "sqlite3 cache.db run a command before reading stdin, command tbd", "command": "sqlite3", "values": {"FILENAME": "cache.db", "CMD": "<cmd>"}, "switches": []}
+{"request": "sqlite3 open site.zip as a zip archive", "command": "sqlite3", "values": {"FILENAME": "site.zip"}, "switches": ["zip"]}
+{"request": "can you sqlite3 the thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 use a diferent vfs for data.db, vfs name later", "command": "sqlite3", "values": {"FILENAME": "data.db", "VFS": "<vfs>"}, "switches": []}
+{"request": "sqlite3 diff the schemas of a.db and b.db then merge them", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 app.db, show nulls as some string, havent picked it yet", "command": "sqlite3", "values": {"FILENAME": "app.db", "NULLVALUE": "<nullvalue>"}, "switches": []}
+{"request": "sqlite3 logs.db with a custom column separator, will fill in the char", "command": "sqlite3", "values": {"FILENAME": "logs.db", "SEPARATOR": "<separator>"}, "switches": []}
+{"request": "sqlite3 drop index idx_email in app.db, keep the users table", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "drop index idx_email"}, "switches": []}
+{"request": "sqlite3 select count(*) from events on the prod db, filename I'll paste", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": "select count(*) from events"}, "switches": []}
+{"request": "sqlite3 help with app.db", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 get back the rows i deleted last week from notes.db, no backup", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 handle it", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 load.db select * from readings, print nulls as NULL", "command": "sqlite3", "values": {"FILENAME": "load.db", "SQL": "select * from readings", "NULLVALUE": "NULL"}, "switches": []}
+{"request": "sqlite3 run .archive -t on backup.sqlar and exit", "command": "sqlite3", "values": {"FILENAME": "backup.sqlar", "ARGS": "-t"}, "switches": []}
+{"request": "open app.db in sqlite3 safe mode", "command": "sqlite3", "values": {"FILENAME": "app.db"}, "switches": ["safe"]}
+{"request": "sqlite3 create index idx_email on users(email) in app.db", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": "create index idx_email on users(email)"}, "switches": []}
+{"request": "sqlite3 convert app.db into a postgres database", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 report.db select * from sales with the column names on top", "command": "sqlite3", "values": {"FILENAME": "report.db", "SQL": "select * from sales"}, "switches": ["header"]}
+{"request": "sqlite3 json output, query and db file both to follow", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": "<sql>"}, "switches": ["json"]}
+{"request": "do the usual sqlite thing", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 queue.db delete from jobs where id = 7, just that one row", "command": "sqlite3", "values": {"FILENAME": "queue.db", "SQL": "delete from jobs where id = 7"}, "switches": []}
+{"request": "sqlite3 queue.db clear every row with delete from jobs, keep the table itself", "command": "sqlite3", "values": {"FILENAME": "queue.db", "SQL": "delete from jobs"}, "switches": []}
+{"request": "sqlite3 on metrics.db, i'll paste the query", "command": "sqlite3", "values": {"FILENAME": "metrics.db", "SQL": "<sql>"}, "switches": []}
+{"request": "sqlite3 todo.db echo each statement, select * from tasks", "command": "sqlite3", "values": {"FILENAME": "todo.db", "SQL": "select * from tasks"}, "switches": ["echo"]}
+{"request": "sqlite3 select * from users limit 5, db file not decided yet", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": "select * from users limit 5"}, "switches": []}
+{"request": "sqlite3 app.db .read migrate.sql, bail on the first error", "command": "sqlite3", "values": {"FILENAME": "app.db", "SQL": ".read migrate.sql"}, "switches": ["bail"]}
+{"request": "open the sqlite db read only, path comes later", "command": "sqlite3", "values": {"FILENAME": "<filename>"}, "switches": ["readonly"]}
+{"request": "sqlite3 big.db mmap size 268435456, select count(*) from logs", "command": "sqlite3", "values": {"FILENAME": "big.db", "SQL": "select count(*) from logs", "MMAP": "268435456"}, "switches": []}
+{"request": "sqlite3 sort out the data pls", "command": null, "values": {}, "switches": []}
+{"request": "sqlite3 dump select * from orders as csv, file to follow", "command": "sqlite3", "values": {"FILENAME": "<filename>", "SQL": "select * from orders"}, "switches": ["csv"]}
+{"request": "sqlite3 make it faster", "command": null, "values": {}, "switches": []}

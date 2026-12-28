@@ -4,3 +4,9 @@
 {"request": "List all definitions with dg as JSON.", "command": "dg list defs", "values": {}, "switches": ["json"]}
 {"request": "Create a job file jobs/etl.py with dg.", "command": "dg scaffold defs dagster.job", "values": {"DEFS_PATH": "jobs/etl.py"}, "switches": []}
 {"request": "Get the run 7f3a from Dagster Plus with dg.", "command": "dg api run get", "values": {"RUN_ID": "7f3a"}, "switches": []}
+{"request": "dg api asset get-health, asset key TBD", "command": "dg api asset get-health", "values": {"ASSET_KEY": "<asset-key>"}, "switches": []}
+{"request": "dg api asset list but print the graphql queries to debug", "command": "dg api asset list", "values": {}, "switches": ["view-graphql"]}
+{"request": "dg check defs but skip the yaml check", "command": "dg check defs", "values": {}, "switches": ["no-check-yaml"]}
+{"request": "dg check defs, schema-check the defs.yaml files first", "command": "dg check defs", "values": {}, "switches": ["check-yaml"]}
+{"request": "dg, do the thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "delete a code location in staging w/ dg api, name tbd", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "<location-name>", "DEPLOYMENT": "staging"}, "switches": []}
