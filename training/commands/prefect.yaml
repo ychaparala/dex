@@ -1,5 +1,6 @@
 binaries: [prefect]
 commands:
+  prefect events stream: {options: {OUTPUT_FILE: {destructive: false}}}
   prefect deployment schedule create: {options: {replace: {destructive: true}}}
   prefect variable unset: {destructive: true}
   prefect server database downgrade: {destructive: true}

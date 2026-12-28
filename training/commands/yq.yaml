@@ -2,6 +2,7 @@ left_out:
   yq completion: for the shell's own completion
   yq help: --help does the same
 options:
+  SPLIT_EXP: {destructive: true} # it writes a file for each result
   EXPRESSION: {help: The filter; FILTER says the same}
   inplace: {destructive: true} # it writes over the file
 commands:

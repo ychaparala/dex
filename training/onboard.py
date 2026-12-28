@@ -75,6 +75,24 @@ WARNING = re.compile(  # looked for in all of a command's help, not only its fir
     r"(?i)[^.]*(?:irreversibl|overwrit|can(?:no|')t be undone|permanently|data loss)[^.]*"
 )
 
+# a value that names the file or folder a command writes, by its description or by its name
+WRITES = re.compile(
+    r"(?i)\boutput (?:file|directory|path)\b"
+    r"|\b(?:writ|sav|stor|redirect|export|dump|output|send|put)(?:e|es|ing|ten|s|ed|t)?\b[^.;]{0,60}?"
+    r"\b(?:to|in|into|at|given|specified)\b[^.;]{0,25}?"
+    r"(?:\b(?:file(?:name|s)?|path|dir(?:ectory)?|folder)\b|<file)"
+    r"|\b(?:file|path|directory|folder)\b[^.;]{0,45}?\b(?:to|will be|are) (?:be )?"
+    r"(?:writ(?:e|ten)|save|store|export(?:ed)?|download(?:ed)?|receive)\b"
+)
+OUTPUT = re.compile(r"(?i)-*(?:out(?:put)?[-_]?(?:file|dir(?:ectory)?|path|folder)|result[-_]file)")
+# logs grow, a history too; the others are read, on a server, or only about how a file is written
+WRITES_NOTHING = re.compile(
+    r"(?i)\b(?:append|logs?\b|history|upload|import|read (?:from|by)|S3|Cloud Storage|gs:|DBFS"
+    r"|bucket|must not|size|skip|characters?\b|(?:terminat|enclos|escap)ed by|working directory)"
+)
+# a command with such a switch leaves an existing file alone without it
+ASKS_TO_OVERWRITE = re.compile(r"(?i)^(?:force )?overwrite (?:the|an|any|existing)\b(?!.*is true)")
+
 
 # ------------------------------------------------------------------------------------ read the help
 def read_page(text: str) -> dict[str, Any]:
@@ -733,6 +751,29 @@ def correct(table: dict[str, Any], fixes: dict[str, Any]) -> list[str]:
     return errors
 
 
+def output_files(parts: dict[str, Any]) -> set[str]:
+    """The options and arguments that name a file the command may write over."""
+    if any(
+        p["kind"] == "switch" and ASKS_TO_OVERWRITE.search(p.get("help", ""))
+        for p in parts.values()
+    ):
+        return set()
+    found = set()
+    for name, part in parts.items():
+        text, written = (
+            part.get("help", "").partition(". ")[0],
+            part["write"].partition("{")[0].strip(" ="),
+        )
+        named = OUTPUT.fullmatch(name) or OUTPUT.fullmatch(written)
+        if (
+            part["kind"] != "switch"
+            and part["type"] in ("text", "path")
+            and (named or WRITES.search(text))
+        ):
+            found |= set() if WRITES_NOTHING.search(text) else {name}
+    return found
+
+
 def mark(table: dict[str, Any], tree: dict[str, Any], notes: dict[str, list[str]]) -> None:
     """Mark what looks destructive and isn't settled by a correction; note the uncertain ones."""
 
@@ -744,6 +785,10 @@ def mark(table: dict[str, Any], tree: dict[str, Any], notes: dict[str, list[str]
         flagged = any(safety.check(said) for said in (line.text, f"{line.text} -"))
         if flagged or (word and not word[0].lower().endswith("ed")):
             item["destructive"] = True
+            return
+        if name in writing:
+            item["destructive"] = True
+            notes["marked destructive, it writes over a file"].append(where)
             return
         acts = False
         if found := DESTROYS.search(text):
@@ -761,13 +806,14 @@ def mark(table: dict[str, Any], tree: dict[str, Any], notes: dict[str, list[str]
         elif "purpose" in item and (warning := tree.get(where, {}).get("warning")):
             notes[f"not marked, but its help warns: {warning}"].append(where)
 
-    entries = table["entries"]
+    entries, writing = table["entries"], set()
     for name, entry in entries.items():
         guess(name, entry, name.rpartition(" ")[2], entry["purpose"], example_line(table, name, ()))
     # a destructive command covers its options
     groups = [(n, n, e["parts"]) for n, e in entries.items() if not e.get("destructive")]
     groups += [("every command", host, table["options"]) for host in [carrier(table)] if host]
     for where, name, parts in groups:
+        writing = output_files(parts)
         for option, part in parts.items():
             line = example_line(table, name, (option,))
             guess(f"{where} [{option}]", part, option, part.get("help", ""), line)
