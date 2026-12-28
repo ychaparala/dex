@@ -398,7 +398,7 @@ def test_builds_a_line_from_a_command_values_and_switches() -> None:
     assert line.destructive is False
     bare = onboard.build_line(generated().table, "box topic read", {"PARTITIONS": "1,2"})
     assert bare.text == (
-        'TOPIC=<topic> PARTITIONS=1,2 && box topic read "$TOPIC" --partitions "$PARTITIONS"'
+        'TOPIC=\'<topic>\' PARTITIONS=1,2 && box topic read "$TOPIC" --partitions "$PARTITIONS"'
     )
 
 
@@ -406,7 +406,7 @@ def test_an_argument_before_a_given_one_becomes_a_placeholder() -> None:
     changed = saved()
     changed["commands"]["box topic edit"]["usage"] = ["box topic edit [TOPIC] [KEY] [flags]"]
     line = onboard.build_line(generated(help_=changed).table, "box topic edit", {"KEY": "k"})
-    assert line.text == 'TOPIC=<topic> KEY=k && box topic edit "$TOPIC" "$KEY"'
+    assert line.text == 'TOPIC=\'<topic>\' KEY=k && box topic edit "$TOPIC" "$KEY"'
 
 
 @pytest.mark.parametrize(

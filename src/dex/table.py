@@ -15,7 +15,7 @@ import re
 import shlex
 import zlib
 
-from dex.render import PLACEHOLDER, UNREADABLE, assemble, inside
+from dex.render import PLACEHOLDER, UNREADABLE, inside, quote
 
 TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
@@ -100,6 +100,7 @@ SYNTAX = {
     "OutputLocation", "s3", "gs",
 }  # fmt: skip
 FIXED = {"/dev/null", "-", "."}  # values a request asks for in other words
+DEFERRED = {"tbd", "tba", "tbc", "later", "pending", "unknown", "name"}  # a value left for later
 NUMBERS = [
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
     "eleven", "twelve",
@@ -133,8 +134,18 @@ class Line:
 
     @property
     def text(self) -> str:
-        """The line as dex prints it."""
-        return assemble([{"name": name} for name in self.values], self.values, self.body)
+        """The line as dex prints it, with each <placeholder> quoted.
+
+        Bare, bash and zsh read `FILE=<file> LIMIT=10` as redirects that empty a file named
+        `LIMIT=10` and leave FILE empty. The training data keeps them bare (render.quote).
+        """
+        if not self.values:
+            return self.body
+        said = (
+            f"{n}='{v}'" if PLACEHOLDER.fullmatch(v) else f"{n}={quote(v)}"
+            for n, v in self.values.items()
+        )
+        return " ".join(said) + " && " + self.body
 
 
 def _read(path: str) -> dict[str, Any]:
@@ -293,6 +304,8 @@ def invented(value: str, request: str, name: str, part: dict[str, Any]) -> bool:
         return part.get("kind") == "positional" or bool(part.get("needed"))
     if PLACEHOLDER.fullmatch(value) or value in FIXED or value in part.get("choices", ()):
         return False
+    if value.lower() in DEFERRED or value.lower() == name.lower():  # "name TBD", "ID=id"
+        return True
     if QUERY.fullmatch(name):
         value = CLIENT.sub("", value, count=1)
     said = re.findall(r"\w+", request.lower())

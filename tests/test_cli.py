@@ -174,7 +174,7 @@ def test_a_value_the_request_lacks_is_a_placeholder(
     answer(monkeypatch, "rpk topic consume TOPIC=payments NUM=5")
     assert cli.main(["read", "five", "messages"]) == 0
     assert capsys.readouterr() == (
-        'TOPIC=<topic> NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"\n',
+        'TOPIC=\'<topic>\' NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"\n',
         "dex: fill in <topic> before you run it\n",
     )
 

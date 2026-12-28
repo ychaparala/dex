@@ -6,6 +6,7 @@ import json
 import random
 import re
 import shlex
+import subprocess
 import zlib
 from pathlib import Path
 from typing import Any
@@ -69,6 +70,9 @@ def test_other_scripts_are_fine() -> None:
         ("SQL", "select * from cakes", "best seller", False),
         ("SQL", ".tables", "what is in it", True),
         ("SPEED", "fast", "read it", False),  # build_line refuses the name
+        ("TOPIC", "TBD", "create a topic, name TBD", False),  # a value left for later
+        ("TOPIC", "later", "read a topic, name later", False),
+        ("TOPIC", "topic", "read the topic, topic to come", False),
     ],
 )
 def test_a_value_the_request_lacks(name: str, value: str, request_: str, kept: bool) -> None:
@@ -425,3 +429,11 @@ def parts_with_no_group(program: str) -> dict[str, Any]:
     """The parts of a program that is a command itself."""
     data = table.load(program)
     return table.parts_of(data, program) if data and program in data["entries"] else {}
+
+
+def test_a_placeholder_is_quoted_so_the_shell_writes_no_file(tmp_path: Path) -> None:
+    line = table.Line({"FILE": "<file>", "LIMIT": "10"}, 'printf "%s %s" "$FILE" "$LIMIT"', False)
+    assert line.text == 'FILE=\'<file>\' LIMIT=10 && printf "%s %s" "$FILE" "$LIMIT"'
+    assert parse.parse(line.text).line == line.text
+    run = subprocess.run(["bash", "-c", line.text], cwd=tmp_path, capture_output=True, text=True)
+    assert (run.stdout, [*tmp_path.iterdir()]) == ("<file> 10", [])
