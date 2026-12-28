@@ -20,7 +20,7 @@ commands:
     keep: [recursive, no-clobber, interactive, p, force, verbose]
     options:
       SOURCE: {type: path, help: What to copy}
-      DEST: {type: path, help: The new file or the folder to copy into, destructive: true}
+      DEST: {type: path, help: The new file or the folder to copy into}
       recursive: {help: Copy folders with everything in them}
       p: {help: "Keep the mode, owner and times"}
       interactive: {destructive: false}
@@ -162,7 +162,7 @@ commands:
     purpose: "Make, list or unpack an archive"
     keep: [create, extract, list, append, update, gzip, bzip2, xz, verbose, FILE_VALUE, DIRECTORY, EXCLUDE, STRIP_COMPONENTS, keep-old-files, to-stdout,
       preserve-permissions]
-    options: {create: {destructive: true}, FILE_VALUE: {help: The archive}, FILE: {help: "What to pack, or what to take out of the archive"},
+    options: {FILE_VALUE: {help: The archive}, FILE: {help: "What to pack, or what to take out of the archive"},
       DIRECTORY: {help: "Go to this folder first, to pack from it or unpack into it"}, EXCLUDE: {repeats: true}, STRIP_COMPONENTS: {type: int}}
   uptime: {purpose: "Show how long the machine has been running, and its load", keep: [pretty], options: {pretty: {help: Show only the time (Linux)}}}
   wc: {purpose: "Count the lines, words or characters of files", keep: [lines, words, bytes, chars]}

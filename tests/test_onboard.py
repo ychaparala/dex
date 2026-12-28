@@ -798,6 +798,47 @@ def test_a_switch_to_overwrite_means_a_file_is_safe_without_it() -> None:
     assert parts["force"]["destructive"] is True
 
 
+@pytest.mark.parametrize(
+    ("command_", "values", "switches", "warns"),
+    [
+        ("cp", {"SOURCE": "a", "DEST": "b"}, [], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["interactive"], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["no-clobber"], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["force"], True),
+        ("tar", {"FILE_VALUE": "a.tar", "FILE": "a"}, ["create"], False),
+        ("sort", {"FILE": "a", "OUTPUT": "b"}, [], True),
+    ],
+)
+def test_a_plain_copy_or_a_new_archive_does_not_warn(
+    command_: str, values: dict[str, Any], switches: list[str], warns: bool
+) -> None:
+    flags = {
+        "cp": [
+            flag("-f --force", "If the file cannot be opened, remove it and try again"),
+            flag("-i --interactive", "Prompt before overwrite"),
+            flag("-n --no-clobber", "Do not overwrite an existing file"),
+        ],
+        "tar": [
+            flag("-c --create", "Create an archive"),
+            flag("-f --file", "The archive", "ARCHIVE"),
+        ],
+        "sort": [flag("-o --output", "Write result to FILE instead", "FILE")],
+    }[command_]
+    usage = (
+        "cp [OPTION]... SOURCE DEST" if command_ == "cp" else f"{command_} [OPTION]... [FILE]..."
+    )
+    page = command(flags, usage=[usage], help="")
+    # the committed corrections, without those for flags that this page leaves out
+    options = onboard.load(onboard.COMMANDS / "shell.yaml")["commands"][command_].get("options", {})
+    here = {*values, *(f["names"][-1].strip("-") for f in flags)}
+    fixes = {"commands": {command_: {"options": {k: v for k, v in options.items() if k in here}}}}
+    table, errors, *_ = onboard.generate(
+        "shell", {"version": "1", "commands": {command_: page}}, fixes
+    )
+    assert errors == []
+    assert onboard.build_line(table, command_, values, switches).destructive is warns
+
+
 def test_corrections_override_what_is_generated() -> None:
     table, errors, _, notes = generated(
         {

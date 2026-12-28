@@ -149,10 +149,11 @@ A value that names the file or folder a command writes is marked too, because an
 question: `mysqldump --result-file`, `sort -o`. `generate` knows it by its description or its name, and prints it. An
 output format, a log or history that grows, an input and a place on a server aren't marked, and neither is anything in a
 command that has its own switch to overwrite. Copies between places (`aws s3 cp`, `docker cp`) aren't marked: the table
-can't tell a download from an upload.
+can't tell a download from an upload. Plain copies (`cp a b`) and new archives (`tar -c`) aren't marked either, because a
+warning on every one is noise.
 
-`destructive: true` or `false` in the corrections settles one. A destructive command covers its parts. What dex.safety flags, and any
-`delete` or `reset`, can't be unmarked.
+`destructive: true` or `false` in the corrections settles one. A destructive command covers its parts. What dex.safety
+flags, and any `delete` or `reset`, can't be unmarked.
 
 ## What the check establishes
 
