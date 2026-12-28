@@ -2507,7 +2507,7 @@ def parse_line(cmd: str) -> tuple[dict[str, str], str]:
     m = re.match(rf"^((?:[A-Z][A-Z0-9_]*={_VALUE}\s+)+)&&\s*(.*)$", cmd.strip())
     if not m:
         return {}, cmd.strip()
-    return ({k: v.strip("'\"") for k, v in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})",
+    return ({k: v[1:-1] if v[0] in "'\"" else v for k, v in re.findall(rf"([A-Z][A-Z0-9_]*)=({_VALUE})",
                                                        m.group(1))}, m.group(2).strip())
 
 
