@@ -162,6 +162,70 @@ def test_the_words_of_a_filter_and_a_script_need_no_request() -> None:
     assert pilot.unsaid("+100M", "files over 100 MB") == []
 
 
+@pytest.mark.parametrize(
+    ("name", "value", "asked"),
+    [
+        ("QUERY", "put file:///a.csv @raw auto_compress = false", "snowsql: upload /a.csv to raw"),
+        (
+            "QUERY",
+            "alter warehouse wh set auto_suspend = 60",
+            "suspend the warehouse wh after 60 seconds",
+        ),
+        ("QUERY", "select count() from file('a.csv', CSVWithNames)", "rows in a.csv"),
+        ("QUERY", "create user bo identified by 'pw1'", "add the user bo, password pw1"),
+        ("SQL", "pragma integrity_check", "is a.db corrupt?"),
+        ("EXECUTE", "call system.runtime.kill_query(query_id => 'q7')", "kill q7"),
+        (
+            "COMMAND",
+            "select o.city, sum(o.amount) from orders o group by 1",
+            "amount by city, 1 orders",
+        ),
+        ("QUERY", "drop table sales.<table>", "drop a table in sales, I'll say which"),
+        ("FILTER", ".db.host = strenv(DB_HOST)", "set the db host from DB_HOST"),
+        ("FILTER", '[paths | join(".")]', "every path"),
+        ("FILTER", ".items[0].name", "name of the first of the items"),
+        ("FILTER", "select(fileIndex == 0) * select(fileIndex == 1)", "merge a.yaml and b.yaml"),
+        ("FILTER", ".n += 1", "increment n"),
+        ("FILTER", ".items[1:]", "the items without the first"),
+        ("FILTER", "group_by(.id)[] | select(length > 1)", "each id that is there twice"),
+        ("FILTER", "reduce inputs as $r (0; . + $r.bytes)", "add up the bytes"),
+        ("COMMAND_PROPERTY", "print.key=true", "with their keys"),
+        ("FILTER", ".[] as $x | $x.id", "the ids"),
+        ("OPTION", "output_format=csv", "as csv"),
+        ("OPTION", "header=false", "without column names"),
+        ("CONF", "spark.sql.shuffle.partitions=400", "400 shuffle partitions"),
+        ("OFFSET", "beginning", "everything from the start"),
+    ],
+)
+def test_a_querys_own_words_need_no_request(name: str, value: str, asked: str) -> None:
+    assert not table.invented(value, asked, name, {})
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "asked"),
+    [
+        ("QUERY", "select * from orders", "show me payments"),
+        ("QUERY", "insert into logs(a) values (5)", "add 5 to a"),
+        ("QUERY", "delete from t where status = 'x'", "delete x from t"),
+        ("QUERY", "alter warehouse wh set auto_suspend = 60", "suspend the warehouse wh when idle"),
+        ("SQL", "delete from cache", "clear it"),
+        ("FILTER", ".username", "one field of a.json"),
+        ("FILTER", '.a = "xyz"', "set a"),
+        ("FILTER", "{total: .cost}", "the total"),
+        ("FILTER", ".replicas = 0", "change the replicas"),
+        ("FILTER", "select(.replicas == 1)", "those with some replicas"),
+        ("OPTION", "output_file=out.csv", "save it"),
+        ("VAR", "force=true", "apply it"),
+        ("VALUE", "true", "set it"),
+        ("CONF", "spark.executor.memory=8g", "more memory"),
+    ],
+)
+def test_a_made_up_name_or_value_in_a_query_is_still_found(
+    name: str, value: str, asked: str
+) -> None:
+    assert table.invented(value, asked, name, {})
+
+
 def test_training_and_the_quick_check_ask_alike() -> None:
     sys.path.insert(0, str(TRAINING))
     import quick
