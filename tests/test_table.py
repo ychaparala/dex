@@ -145,6 +145,17 @@ def test_the_shipped_tables_hold_no_other_field_and_no_vendor_text() -> None:
             assert all(v is None or type(v) in (bool, int) for v in facts.values()), part_name
 
 
+def test_duckdb_reads_its_options_before_it_runs_the_query() -> None:
+    """`duckdb -c "select 1" -json` prints a box: it runs -c before it gets to -json."""
+    data = shipped()["duckdb"]
+    for name in ("COMMAND", "F", "COMMAND_VALUE"):
+        for switches in (["json"], ["line", "noheader"], ["readonly"]):
+            values = {"FILENAME": "a.db", name: "x", "SEPARATOR": ";", "NULLVALUE": "-"}
+            words = table.build_line(data, "duckdb", values, switches).body.split()
+            write = data["entries"]["duckdb"]["parts"][name]["write"].split()[0]
+            assert words.index(write) == len(words) - 2
+
+
 def test_every_shipped_command_builds_a_line_dex_accepts() -> None:
     programs = {}
     for name, data in shipped().items():

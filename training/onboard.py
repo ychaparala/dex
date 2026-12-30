@@ -815,10 +815,10 @@ def compatible(names: Iterable[str], table: dict[str, Any], command: str) -> lis
 
 
 NO_SOURCE = "no independent source for this CLI: it has no parser or manual to compare with"
-KINDS = {str: "one line of text", list: "a list", bool: "true or false"}
+KINDS = {str: "one line of text", list: "a list", bool: "true or false", int: "a whole number"}
 OPTION = dict(
     help=str, type=str, before=str, destructive=bool, needed=bool, repeats=bool, raw=bool,
-    omit=bool, together=bool, choices=list,
+    omit=bool, together=bool, choices=list, order=int,
 )  # fmt: skip
 COMMAND = {
     "purpose": str, "destructive": bool, "usage": str, "apart": list, "takes": {"*": list},

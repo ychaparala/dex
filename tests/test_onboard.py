@@ -850,6 +850,7 @@ def test_a_correction_that_names_nothing_is_an_error() -> None:
             "box x, options, N: unknown field add",
         ),
         ({"options": {"N": {"destructive": 1}}}, "options, N, destructive must be true or false"),
+        ({"options": {"N": {"order": "last"}}}, "options, N, order must be a whole number"),
     ],
 )
 def test_fix_errors(fixes: Any, problem: str) -> None:
