@@ -52,7 +52,8 @@ SAID = {
     "NEWLINE_DELIMITED_JSON": "newline delimited json",
     "workflowtemplate": "workflow template", "cronwf": "cron workflow",
     "committerdate": "commit date", "creatordate": "creator date",
-    "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|now|last",
+    "start": "beginning|earliest|oldest|scratch", "end": "latest|newest|new|now|last",
+    "beginning": "start|earliest|oldest|first|scratch|replay|everything|all|every",
 }  # fmt: skip
 # SQL's own words and database clients' commands, which a request needn't have when an argument
 # holds a query.
@@ -61,7 +62,9 @@ QUERY = re.compile(
 )
 STATEMENT = re.compile(
     r"\s*(?:select|with|insert|update|delete|create|drop|alter|show|describe|explain|copy|merge"
-    r"|truncate|call|msck|source|summarize|from|\\\w+|\.\w+)(?:\s|$)",
+    r"|truncate|call|msck|source|summarize|from|put|get|remove|rm|list|undrop|use|grant|revoke"
+    r"|optimize|system|pragma|vacuum|analyze|reindex|attach|detach|kill|refresh|import|export"
+    r"|comment|rename|exchange|install|load|pivot|unpivot|\\\w+|\.\w+)(?:\s|$)",
     re.I,
 )
 SQL = set(
@@ -76,6 +79,13 @@ SQL = set(
         avg min max round coalesce cast date interval current_date current_timestamp now true false
         catalogs summarize source read dump main users index indexes import backup functions explain
         format triggers processlist d dt dn du l dv di df
+        put get remove rm list undrop use grant revoke comment rename optimize final system pragma
+        vacuum reindex attach detach kill refresh export suspend resume identified outfile infile
+        returning conflict do nothing primary foreign references default unique constraint
+        partitioned qualify pivot unpivot lateral unnest semi anti asof natural recursive temporary
+        temp transient materialized nulls cascade restrict exclude escape
+        header delimiter csvwithnames tsvwithnames jsoneachrow type warehouse_size auto_suspend
+        int integer bigint smallint double float decimal numeric varchar boolean
         """,
     )
 )
@@ -106,7 +116,7 @@ NUMBERS = [
     "eleven", "twelve",
 ]  # fmt: skip
 ORDINALS = {"first": "1", "second": "2", "third": "3", "fourth": "4", "fifth": "5"}
-CLIENT = re.compile(r"^\s*(?:[\\.]\w+|pragma\b)", re.I)  # a database client's own command
+CLIENT = re.compile(r"^\s*[\\.]\w+")  # a database client's own command
 
 # A query's quoted parts and comments, which are read whole, and the number after a final limit.
 PIECES = re.compile(
@@ -117,6 +127,28 @@ FILE = re.compile(  # a URL, a bucket path, or a data or database file, but no p
     r"|avro|orc|xlsx?|db3?|duckdb|ddb|sqlite3?)(?:\.(?:gz|zst|bz2|xz|lz4|snappy))?",
     re.I,
 )
+
+
+# A documented setting's name before "=": the user says what it does, and gives its value.
+SETTING = re.compile(
+    r"^(?:(?:spark|retention|cleanup|segment|compression|min|max|delete|flush|sasl|security)\.[\w.]+"
+    r"|output_format|output_file|log_file|exit_on_error|friendly|timing|header|quiet)(?==)"
+)
+# A word before "(" or "=>", or after pragma, is SQL's, but `insert into t(a)` has the user's table.
+CALL = re.compile(
+    r"(?:\b(into|table|view|index|on|references)\s+)?\b([\w.]+)\s*(?:\(|=>)|\bpragma\s+(\w+)", re.I
+)
+# `put ... overwrite = true` and `alter warehouse w set auto_suspend = 60` name settings.
+SETTINGS = re.compile(
+    r"\s*(?:put|get|copy|list|remove|create|alter|set)\b(?!.*\b(?:select|where)\b)", re.I | re.S
+)
+# The 0 and 1 of a filter that only pick, count or start a sum: .[0], .[1:], length > 1, += 1,
+# reduce ... (0; ...). Not a value that it sets or compares a field with.
+PICKED = re.compile(
+    r"(?<=[\[(:])-?[01](?=[\]:;])|(?:index|length|\bfi|\bdi) *[=!<>]=? *[01]\b|(?<=[+-]= )1\b", re.I
+)
+# In a filter, what's in quotes or braces, or follows a dot, is the user's. Other words are its own.
+OWN = re.compile(r""""[^"]*"|\{[^{}]*\}|[.$]\w+|\w+\s*:""")
 
 
 class TableError(Exception):
@@ -281,17 +313,28 @@ def read_answer(
 
 def unsaid(value: str, request: str, name: str = "") -> list[str]:
     """The words of a value that the request doesn't have, besides SQL's own in a query."""
-    known = SYNTAX | (SQL if QUERY.fullmatch(name) and STATEMENT.match(value) else set())
-    known = known | (FILTER if name == "FILTER" else set())
+    known = SYNTAX
+    if QUERY.fullmatch(name) and STATEMENT.match(value):
+        known = SYNTAX | SQL | {(c[2] or c[3]).lower() for c in CALL.finditer(value) if not c[1]}
+        if SETTINGS.match(value):
+            known |= {w.lower() for w in re.findall(r"(\w+)\s*=", value)}
+        value = re.sub(r"\b[a-z]\d?\.(?=[a-z_])", "", value)  # o.amount: o is an alias
+    elif name == "FILTER":
+        known = SYNTAX | FILTER | {*re.findall(r"[a-z]\w*", OWN.sub(" ", value))}
+        known |= {*re.findall(r"(?:\bas \$|@)(\w+)", value)}  # `as $x` names x itself
+        value = PICKED.sub(" ", value)
+        value = re.sub(r"(?<=[a-z_])\.(?=[a-z_])", " ", value)  # .image.tag is two keys
     units = re.sub(r"(\d+)[ -](ms|[smhd])(?:ec|in|our|ay|r)\w*", r"\1\2", request)
     units += " " + re.sub(r"(?i)(\d+) ([kmgt])b\b", r"\1\2", request)  # 100 MB is 100M
     text = " ".join([request, request.replace(" ", "_"), units])
     missing = []
     value = re.sub(r"<[a-z0-9-]+>", "", value)  # a placeholder within a value
+    if value not in SAID:
+        value = re.sub(r"=(?:true|false)$", "", SETTING.sub("", value))  # header=false: no header
     if name == "SCRIPT":  # an editing script's own letters: s/old/new/g, 5,10p
         value = re.sub(r"^s(?=\W)|(?<=\W)g$|[pd]$", "", value)
     for word in [value] if value in SAID else re.findall(r"\w[\w.-]*", value):
-        whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word)
+        whole = rf"(?<!\d){word}(?!\d)" if word.isdigit() else re.escape(word.rstrip("."))
         forms = [whole, *([rf"\b(?:{SAID[word]})\b"] if word in SAID else [])]
         if not {word, word.lower()} & known and not re.search("|".join(forms), text, re.I):
             missing.append(word)
