@@ -23,6 +23,10 @@ def test_score(
     ]
     tables["dbt"].update(commands={"dbt run": {"flags": flags}}, parser={})
     row = {"request": "run models", "command": "dbt run", "values": {}, "switches": []}
+    unclear = {"command": None}
+    assert quick.classify(unclear, "?", tables) == quick.EXACT
+    assert quick.classify(unclear, None, tables) == quick.REFUSED
+    assert quick.classify(unclear, "dbt run", tables) == quick.COMMAND
     answers = [
         row,
         "rpk topic list",
@@ -45,6 +49,7 @@ def test_score(
     parts = quick.parts("dbt run --select orders --full-refresh -s users", names)
     assert parts == quick.parts("dbt run -f -s=orders --select=users", names)
     assert parts != quick.parts("dbt run -f -s users -s orders", names)
+    assert parts == quick.parts("dbt run -fs orders -susers", names)
     assert quick.parts("dbt run a b", names) != quick.parts("dbt run b a", names)
     tables["dbt"]["options"]["full-refresh"] = {"kind": "switch", "write": "--full-refresh"}
     refresh = dict(row, switches=["full-refresh"])
@@ -55,6 +60,17 @@ def test_score(
     info = {"params": flags, "help": "Run models"}
     tables["dbt"]["parser"] = {"dbt run": info, "dbt alias": dict(info, hidden=True)}
     assert quick.classify(row, "dbt alias", tables) == quick.EXACT
+    tables["dbt"]["commands"] = {"dbt": {"flags": [flags[1]]}}
+    info["params"] = [{"names": ["--select", "-s"], "switch": False}]
+    assert quick.classify(refresh, "dbt run -f", tables) == quick.EXACT
+    assert quick.classify(row, "dbt run -s orders", tables) == quick.EXTRA
+    name = {"kind": "positional", "write": "{}", "early": 2, "repeats": None, "type": "text"}
+    tables["dbt"]["entries"]["dbt show info"] = {"parts": {"NAME": name}}
+    tables["dbt"]["commands"]["dbt show info"] = {"flags": []}
+    shown = {"command": "dbt show info", "values": {"NAME": "a"}, "switches": []}
+    assert quick.classify(shown, "dbt show a info", tables) == quick.EXACT
+    assert quick.classify(shown, "dbt show b info", tables) == quick.VALUE
+    assert quick.classify(shown, "dbt show info", tables) == quick.VALUE
     before, after = tmp_path / "old", tmp_path / "new"
     before.write_text(json.dumps(row) + "\nnull\n")
     after.write_text('null\n"dbt run"\n')

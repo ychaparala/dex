@@ -1646,6 +1646,9 @@ def test_committed_heldout_slice_is_unseen_in_train() -> None:
 def test_parse_line_splits_values_and_resists_redos() -> None:
     line = 'Q=\'a b\' R="x \\" y" N=20 && echo $Q'
     assert nl2sh.parse_line(line) == ({"Q": "a b", "R": 'x \\" y', "N": "20"}, "echo $Q")
+    # only the value's own quotes go, not the one its text ends with
+    line = """Q="select 1 from 'a.csv'" F='.a = "b"' && echo"""
+    assert nl2sh.parse_line(line)[0] == {"Q": "select 1 from 'a.csv'", "F": '.a = "b"'}
     # CodeQL py/redos: this used to backtrack exponentially; it must finish (and not match) at once.
     assert nl2sh.parse_line("A=" + '"" A=' * 5000) == ({}, "A=" + '"" A=' * 5000)
 

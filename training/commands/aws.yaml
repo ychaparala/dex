@@ -17,6 +17,7 @@ options:
   RUNTIME: {type: text}
   COMPATIBLE_RUNTIME: {type: text}
 commands: # its completion data calls every argument optional
+  aws emr get: {options: {DEST: {destructive: true}}}
   aws s3 cp: &copy
     options: {PATHS: {needed: true, help: "The source and then the destination, a local path or s3://bucket/key"}}
   aws s3 mv: *copy

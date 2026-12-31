@@ -1,4 +1,5 @@
 binaries: [dg]
 commands:
+  dg plus integrations dbt download-manifest: {options: {OUTPUT: {destructive: true}}}
   dg scaffold defs dagster.job: {destructive: false}
   dg list component-tree: {purpose: Show the components of the project as a tree}

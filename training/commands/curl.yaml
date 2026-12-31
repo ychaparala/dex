@@ -1,5 +1,8 @@
 help: "{} --help all"  # curl --help alone shows a dozen of its flags
 options:
+  TRACE_ASCII: {destructive: true} # they write a file, though their help hardly says so
+  STDERR: {destructive: true}
+  LIBCURL: {destructive: true}
   OUTPUT: {destructive: true, repeats: true}  # overwrites the file; one for each address
   remote-name: {destructive: true}
   remote-name-all: {destructive: true}

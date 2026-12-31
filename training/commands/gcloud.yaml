@@ -19,3 +19,7 @@ options: # these only mention deleting something, or keep it from being deleted
   exhaustive: {destructive: false}
   put-object-event-based-hold: {destructive: false}
   put-object-temporary-hold: {destructive: false}
+commands: # to a local folder or a bucket
+  gcloud composer environments storage dags export: {options: {DESTINATION: {destructive: true}}}
+  gcloud composer environments storage data export: {options: {DESTINATION: {destructive: true}}}
+  gcloud composer environments storage plugins export: {options: {DESTINATION: {destructive: true}}}

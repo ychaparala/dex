@@ -37,6 +37,9 @@ def run(args: argparse.Namespace, rows: list[Row], tables: Row) -> None:
             text, cut = model.complete(
                 question(row["request"], args.structured), prompt.MAX_TOKENS, prompt.STOP
             )
+            if not cut and text.strip() == "?":
+                print(json.dumps("?"), file=out, flush=True)
+                continue
             try:
                 answer = (
                     pilot.read_answer(text, tables)
@@ -74,6 +77,14 @@ def parts(line: str, flags: Row) -> tuple[list[str], Row]:
         if word == "--":
             args.extend(argv)
             break
+        while name not in flags and word[:2] in flags:  # -xzf is -x -z -f, and -n5 is -n 5
+            flag, rest = flags[word[:2]], word[2:]
+            if flag["value"]:
+                name, sep, value = word[:2], "=", rest
+            else:
+                options[flag["names"][0]].append(None)
+                word = "-" + rest
+                name, sep, value = word.partition("=")
         if name in flags:
             flag = flags[name]
             argument = value if sep else next(argv, None) if flag["value"] else None
@@ -89,10 +100,19 @@ def compare(expected: Row, line: str, table: Row) -> str:
     """Match one accepted command using its own flags and collected parser aliases."""
     cmd = expected["command"]
     want = build_line(table, cmd, expected["values"], expected["switches"])
-    flags = {n: f for f in table["commands"][cmd]["flags"] for n in f["names"]}
+    commands = table["commands"]
+    root = commands.get(cmd.split()[0], {}).get("flags", [])
+    local = commands.get(cmd, {}).get("flags")
+    if local is None:
+        local = [dict(p, value=not p["switch"]) for p in table["parser"][cmd]["params"]]
+    flags = {n: f for f in (*root, *local) for n in f["names"]}
     args, got = parts(line, flags)
     target, needed = parts(want.text, flags)
     end = len(cmd.split())
+    for name, part in table["entries"][cmd]["parts"].items():
+        if part["kind"] == "positional" and part.get("early") and name in expected["values"]:
+            for words in (args, target):  # dlt pipeline NAME info: move NAME after the command
+                words[end:end] = [words.pop(part["early"])] if len(words) > end else []
     actual = " ".join(args[:end])
     if actual != cmd:
         parser = table["parser"] or {}
@@ -108,6 +128,8 @@ def compare(expected: Row, line: str, table: Row) -> str:
 
 def classify(row: Row, answer: Any, tables: Row) -> str:
     """Compare both formats as commands without executing them."""
+    if row["command"] is None:
+        return EXACT if answer == "?" else REFUSED if answer is None else COMMAND
     tool = row["command"].split()[0]
     table = tables[tool]
     try:
@@ -177,7 +199,7 @@ def main() -> None:
         mode.add_argument("--tools", nargs="+", help="tools to include, in dataset order")
     args = parser.parse_args()
     rows = read(Path(__file__).with_suffix(".jsonl"))
-    labels = [r["command"].split()[0] for r in rows]
+    labels = [r.get("tool") or r["command"].split()[0] for r in rows]
     tools = args.tools or list(dict.fromkeys(labels))
     if unknown := set(tools) - set(labels):
         parser.error(f"unknown tools: {sorted(unknown)}")
@@ -186,7 +208,7 @@ def main() -> None:
     rows = [rows[i] for i in args.indices]
     root = Path(os.environ.get("QUICK_TABLES", "."))
     built, pages = pilot.by_program(root), pilot.by_program(root / "help", "commands")
-    tables = {tool: built[tool] | pages[tool] for tool in tools}
+    tables = {name: table | pages[name] for name, table in built.items() if name in pages}
     if args.mode == "run":
         run(args, rows, tables)
     score(rows, tables, args)

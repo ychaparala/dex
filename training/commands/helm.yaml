@@ -1,2 +1,5 @@
 commands:
+  helm pull: {options: {DESTINATION: {destructive: true}}}
+  helm plugin package: {options: {DESTINATION: {destructive: true}}}
+  helm package: {options: {DESTINATION: {destructive: true}}}
   helm template: {options: {NAME: {omit: true}}} # with one argument, it is the chart

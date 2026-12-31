@@ -14,6 +14,8 @@ options: # their help says "clear", "delete" or "trimmed", but these don't take 
 left_out:
   az synapse kusto: a preview that Azure has given up
 commands:
+  az keyvault secret restore: {options: {FILE: {destructive: false}}} # it is read here
+  az storage fs file download: {options: {DESTINATION: {destructive: true}}}
   az vm deallocate: {destructive: true} # it stops the machine
   az acr repository untag: {destructive: true}
   az storage account keys renew: {destructive: true}

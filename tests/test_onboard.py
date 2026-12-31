@@ -758,16 +758,91 @@ def test_marks_destructive_words_and_lists_the_uncertain_ones() -> None:
     entries = table["entries"]
     assert entries["box topic edit"]["destructive"] is True
     assert notes["marked destructive for 'remove': Set or remove a config"] == ["box topic edit"]
-    assert "destructive" not in entries["box topic read"]["parts"]["OUT_FILE"]
-    assert notes["not marked, but says 'Write': Write the records to a file"] == [
-        "box topic read [OUT_FILE]"
+    assert entries["box topic read"]["parts"]["OUT_FILE"]["destructive"] is True
+    assert "box topic read [OUT_FILE]" in notes["marked destructive, it writes over a file"]
+
+
+@pytest.mark.parametrize(
+    ("names", "text", "marked"),
+    [
+        ("--result-file", "Direct output to a given file", True),
+        ("--file", "output file or directory name", True),
+        ("--dump-header", "Write the received headers to <filename>", True),
+        ("--destination", "Path to a file where the configuration will be exported", True),
+        ("--output-path", "", True),
+        ("--output", "Output format. One of: (json, yaml)", False),
+        ("--log-file", "send session log to file", False),
+        ("--output-file", "Output file path to append logs", False),
+        ("--file", "Read the query from this file", False),
+        ("--from-file", "Path of the file to upload", False),
+        ("--target", "Write the report to a file in this Cloud Storage bucket", False),
+        ("--fields-by", "Fields in the output file are terminated by this", False),
+        ("--data", "The value to store. Put a long one in a file", False),
+    ],
+)
+def test_marks_a_value_that_names_a_written_file(names: str, text: str, marked: bool) -> None:
+    pages = saved()
+    pages["commands"]["box topic read"]["flags"] = [flag(names, text, "string")]
+    parts = generated(help_=pages).table["entries"]["box topic read"]["parts"]
+    [part] = [p for p in parts.values() if p["write"].startswith(names)]
+    assert part.get("destructive", False) is marked
+
+
+def test_a_switch_to_overwrite_means_a_file_is_safe_without_it() -> None:
+    pages = saved()
+    pages["commands"]["box topic read"]["flags"] += [
+        flag("--force", "Overwrite existing files in the output directory")
     ]
+    parts = generated(help_=pages).table["entries"]["box topic read"]["parts"]
+    assert "destructive" not in parts["OUT_FILE"]
+    assert parts["force"]["destructive"] is True
+
+
+@pytest.mark.parametrize(
+    ("command_", "values", "switches", "warns"),
+    [
+        ("cp", {"SOURCE": "a", "DEST": "b"}, [], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["interactive"], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["no-clobber"], False),
+        ("cp", {"SOURCE": "a", "DEST": "b"}, ["force"], True),
+        ("tar", {"FILE_VALUE": "a.tar", "FILE": "a"}, ["create"], False),
+        ("sort", {"FILE": "a", "OUTPUT": "b"}, [], True),
+    ],
+)
+def test_a_plain_copy_or_a_new_archive_does_not_warn(
+    command_: str, values: dict[str, Any], switches: list[str], warns: bool
+) -> None:
+    flags = {
+        "cp": [
+            flag("-f --force", "If the file cannot be opened, remove it and try again"),
+            flag("-i --interactive", "Prompt before overwrite"),
+            flag("-n --no-clobber", "Do not overwrite an existing file"),
+        ],
+        "tar": [
+            flag("-c --create", "Create an archive"),
+            flag("-f --file", "The archive", "ARCHIVE"),
+        ],
+        "sort": [flag("-o --output", "Write result to FILE instead", "FILE")],
+    }[command_]
+    usage = (
+        "cp [OPTION]... SOURCE DEST" if command_ == "cp" else f"{command_} [OPTION]... [FILE]..."
+    )
+    page = command(flags, usage=[usage], help="")
+    # the committed corrections, without those for flags that this page leaves out
+    options = onboard.load(onboard.COMMANDS / "shell.yaml")["commands"][command_].get("options", {})
+    here = {*values, *(f["names"][-1].strip("-") for f in flags)}
+    fixes = {"commands": {command_: {"options": {k: v for k, v in options.items() if k in here}}}}
+    table, errors, *_ = onboard.generate(
+        "shell", {"version": "1", "commands": {command_: page}}, fixes
+    )
+    assert errors == []
+    assert onboard.build_line(table, command_, values, switches).destructive is warns
 
 
 def test_corrections_override_what_is_generated() -> None:
     table, errors, _, notes = generated(
         {
-            "options": {"OUT_FILE": {"destructive": True}},
+            "options": {"OUT_FILE": {"destructive": False}},
             "commands": {
                 "box topic edit": {"purpose": "Change a config.", "destructive": False},
                 "box topic read": {"apart": [["NUM", "follow"]], "options": {"NUM": {"help": "N"}}},
@@ -779,7 +854,7 @@ def test_corrections_override_what_is_generated() -> None:
     edit, read = table["entries"]["box topic edit"], table["entries"]["box topic read"]
     assert (edit["purpose"], edit["destructive"]) == ("Change a config.", False)
     assert read["parts"]["NUM"]["help"] == "N"
-    assert read["parts"]["OUT_FILE"]["destructive"] is True
+    assert read["parts"]["OUT_FILE"]["destructive"] is False
     assert ["NUM", "follow"] in read["apart"]
     assert "box topic delete" not in table["entries"]
     assert not [note for note in notes if "marked" in note]
