@@ -5,6 +5,15 @@ Dates are those of the release tags.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+This release ships a new model, `dex-model` 0.3.0, and writes each command from a table of the CLI's real commands and
+options.
+
+On 820 new requests the model gave a correct answer to 531 (64.8%), and 31 answers (3.8%) were harmful. dex warned about
+only 12 of those, so read every command before you run it. The project's own marks are 75% and 1%; this release ships
+below them. See the [release report](training/results/release-0.3.0.md).
+
 ### Added
 
 - dex now writes the command from a table of each CLI's real commands and options, so it can't print an option the CLI
@@ -111,7 +120,8 @@ First release, without a model: you had to point `DEX_MODEL` at a GGUF file.
 - Facts from your environment, such as the AWS profile in use, fill in real values. `--no-context` turns this off.
 - A background process keeps the model loaded between requests and exits after 15 idle minutes.
 
-[Unreleased]: https://github.com/ychaparala/dex/compare/v0.2.0...main
+[Unreleased]: https://github.com/ychaparala/dex/compare/v0.3.0...main
+[0.3.0]: https://github.com/ychaparala/dex/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ychaparala/dex/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/ychaparala/dex/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ychaparala/dex/compare/v0.1.0...v0.1.1
