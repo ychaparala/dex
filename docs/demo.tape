@@ -3,7 +3,7 @@
 #
 #   vhs docs/demo.tape
 #
-# The key presses below expect this answer from dex-cli 0.2.0. If yours differs, change the count after Right:
+# The key presses below expect this answer from dex-cli 0.3.0. If yours differs, change the count after Right:
 #   FILE=sales.parquet LIMIT=20 && duckdb -c "select * from '$FILE' limit $LIMIT"
 
 Output docs/demo.gif

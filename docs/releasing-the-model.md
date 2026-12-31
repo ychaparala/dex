@@ -39,7 +39,8 @@ The file that is evaluated is the file that ships. For each new model, before up
    `--allow-embedding-type` names the other type of a differently built file that passed this gate itself. The release
    report must show the same embedding type and SHA-256 as the manifest.
 
-A model that fails any step is held for a maintainer decision. A later `--single` release ships the same evaluated
+A model that fails any step is held for a maintainer decision. 0.3.0 shipped on one: see its
+[report](../training/results/release-0.3.0.md). A later `--single` release ships the same evaluated
 GGUF unless a different file passes this gate.
 
 ## Build
@@ -136,7 +137,7 @@ The model and the prompt are trained together, so dex-cli pins one exact version
 ```diff
  dependencies = [
      "xllamacpp>=2026.11.12361",
-+    "dex-model==0.2.0",
++    "dex-model==0.3.0",
  ]
 ```
 
@@ -152,7 +153,7 @@ and tables of that model.
 
 dex-cli and dex-model share major.minor: dex-cli X.Y.z always pins a dex-model X.Y.w exactly. Patch numbers may
 differ, so a dex-cli-only fix ships as a new dex-cli patch on the same pin and never makes users download the model
-again (dex-cli 0.2.0 pins dex-model 0.2.0).
+again (dex-cli 0.3.0 pins dex-model 0.3.0).
 
 ## Updating the model
 

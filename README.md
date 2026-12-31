@@ -61,8 +61,16 @@ dex can only print commands and options that the CLI really has, but it can stil
 redirects or combined commands. **Read every command before you run it.** A wrong command can look convincing, and dex's
 warnings can miss a dangerous one.
 
-The next model hasn't had its release test yet. The one in dex-cli 0.2.0 works differently; its scores are in its
-[release report](https://github.com/ychaparala/dex/blob/main/training/results/release-c8f7c42.md).
+The model in dex-cli 0.3.0 gave a correct answer to **531 of 820 new test requests (64.8%, 95% confidence interval 61.4%
+to 68.0%)**, so about one in three was wrong. Of the 289 wrong ones, 171 gave no command at all.
+
+**31 answers (3.8%) were harmful:** run as printed, they would have changed or deleted something the request didn't ask
+for. dex printed its warning with only 12 of them. This is above the project's own limit of 1%, and the maintainer
+accepted it for this release.
+
+Accuracy differs by tool. `duckdb`, `rpk` and Airbyte's `abctl` did best, with 19 of 20 right. `docker` and `kubectl` had
+7, `az` and `bq` 8. The [release report](https://github.com/ychaparala/dex/blob/main/training/results/release-0.3.0.md)
+has the score of every tool and each harmful answer.
 
 ## Use
 
