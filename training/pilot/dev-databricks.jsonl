@@ -37,3 +37,9 @@
 {"request": "Copy model.pkl to dbfs:/models/model.pkl and replace what is there.", "command": "databricks fs cp", "values": {"SOURCE_PATH": "model.pkl", "TARGET_PATH": "dbfs:/models/model.pkl"}, "switches": ["overwrite"]}
 {"request": "show the settings of one databricks job", "command": "databricks jobs get", "values": {"JOB_ID": "<job-id>"}, "switches": []}
 {"request": "The sales catalog on Databricks, which schemas are in it?", "command": "databricks schemas list", "values": {"CATALOG_NAME": "sales"}, "switches": []}
+{"request": "put a secret in databricks scope etl, key name comes later", "command": "databricks secrets put-secret", "values": {"SCOPE": "etl", "KEY": "<key>"}, "switches": []}
+{"request": "handle the databricks thing from yesterday's standup", "command": null, "values": {}, "switches": []}
+{"request": "terminate databricks cluster 0303-030303-pine2 but keep it around so i can restart it", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0303-030303-pine2"}, "switches": []}
+{"request": "terminate databricks cluster 0612-090909-reed4 and permanently delete it after", "command": null, "values": {}, "switches": []}
+{"request": "cat a dbfs file on databricks, path later", "command": "databricks fs cat", "values": {"FILE_PATH": "<file-path>"}, "switches": []}
+{"request": "start databricks sql warehouse 4f2a9c", "command": "databricks warehouses start", "values": {"ID": "4f2a9c"}, "switches": []}

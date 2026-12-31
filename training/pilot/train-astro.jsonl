@@ -218,3 +218,35 @@
 {"request": "logs of astro deployment prod", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "prod"}, "switches": []}
 {"request": "deploy to astro even with uncommitted changes in git", "command": "astro deploy", "values": {}, "switches": ["force"]}
 {"request": "Initialize Astro here even though the folder isn't empty.", "command": "astro dev init", "values": {}, "switches": ["force"]}
+{"request": "wake astro deployment cldep55 up for 2h", "command": "astro deployment wake-up", "values": {"DEPLOYMENT_ID": "cldep55", "FOR": "2h"}, "switches": []}
+{"request": "astro api airflow dags, every page as one array, jq .dags[].dag_id", "command": "astro api airflow", "values": {"ENDPOINT": "dags", "JQ": ".dags[].dag_id"}, "switches": ["paginate", "slurp"]}
+{"request": "load env vars from .env.prod into astro deployment cldep12 as secrets", "command": "astro deployment variable create", "values": {"ENV_VALUE": ".env.prod", "DEPLOYMENT_ID": "cldep12"}, "switches": ["load", "secret"]}
+{"request": "rename our astro organization to acme-data", "command": null, "values": {}, "switches": []}
+{"request": "new astro deployment analytics, cluster TBD", "command": "astro deployment create", "values": {"NAME": "analytics", "CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "whats the astro config project.name", "command": "astro config get", "values": {"SETTING_NAME": "project.name"}, "switches": []}
+{"request": "astro deploy to prod and then open its airflow ui", "command": null, "values": {}, "switches": []}
+{"request": "astro, the usual", "command": null, "values": {}, "switches": []}
+{"request": "astro sort this out", "command": null, "values": {}, "switches": []}
+{"request": "pause my local astro airflow, keep the data", "command": "astro dev stop", "values": {}, "switches": []}
+{"request": "astro the logs thing again pls", "command": null, "values": {}, "switches": []}
+{"request": "hibernate astro dev deployment cldep55 for 2h", "command": "astro deployment hibernate", "values": {"DEPLOYMENT_ID": "cldep55", "FOR": "2h"}, "switches": []}
+{"request": "astro pool etl_pool with 16 slots on cldep12, include deferred: enable", "command": "astro deployment pool create", "values": {"NAME": "etl_pool", "SLOTS": "16", "DEPLOYMENT_ID": "cldep12", "INCLUDE_DEFERRED": "enable"}, "switches": []}
+{"request": "invite someone to our astro org as ORGANIZATION_MEMBER, email comes later", "command": "astro organization user invite", "values": {"ROLE": "ORGANIZATION_MEMBER", "EMAIL": "<email>"}, "switches": []}
+{"request": "astro run the dag in dags/etl.py, dag id still to be filled in", "command": "astro run", "values": {"DAG_FILE": "dags/etl.py", "DAG_ID": "<dag-id>"}, "switches": []}
+{"request": "astro airflow variable API_TIMEOUT on deployment prod, value not decided yet, create it", "command": "astro deployment airflow-variable create", "values": {"KEY": "API_TIMEOUT", "DEPLOYMENT_NAME": "prod", "VALUE": "<value>"}, "switches": []}
+{"request": "import variables into local astro airflow from a settings file, path later", "command": "astro dev object import", "values": {"SETTINGS_FILE": "<settings-file>"}, "switches": ["variables"]}
+{"request": "astro dev start w/ compose file docker-compose.override.yml on port 8081, no browser", "command": "astro dev start", "values": {"COMPOSE_FILE": "docker-compose.override.yml", "PORT": "8081"}, "switches": ["no-browser"]}
+{"request": "astro deployment stuff", "command": null, "values": {}, "switches": []}
+{"request": "do the astro thing for the deployment", "command": null, "values": {}, "switches": []}
+{"request": "set astro config project.name to sales-etl", "command": "astro config set", "values": {"SETTING_NAME": "project.name", "VALUE": "sales-etl"}, "switches": []}
+{"request": "astro deploy dags from ./bundles/dags into the bundle nightly on cldep12", "command": "astro deploy", "values": {"DAGS_PATH": "./bundles/dags", "DAG_BUNDLE_NAME": "nightly", "DEPLOYMENT_ID": "cldep12"}, "switches": ["dags"]}
+{"request": "change the airflow variable region to eu-west-1 on astro deployment prod", "command": "astro deployment airflow-variable update", "values": {"KEY": "region", "VALUE": "eu-west-1", "DEPLOYMENT_NAME": "prod"}, "switches": []}
+{"request": "make an astro workspace token called ci-bot, i'll paste the workspace id after", "command": "astro workspace token create", "values": {"NAME": "ci-bot", "WORKSPACE_ID": "<workspace-id>"}, "switches": []}
+{"request": "export astro org audit logs for the last 30 days, output file not decided yet", "command": "astro organization audit-logs export", "values": {"INCLUDE": "30", "OUTPUT_FILE": "<output-file>"}, "switches": []}
+{"request": "add conn postgres_main to astro deployment cldep77, type tbd", "command": "astro deployment connection create", "values": {"CONN_ID": "postgres_main", "DEPLOYMENT_ID": "cldep77", "CONN_TYPE": "<conn-type>"}, "switches": []}
+{"request": "astro: stop local airflow and delete the project folder", "command": null, "values": {}, "switches": []}
+{"request": "astro deployment inspect prod, just configuration.cluster_id as json", "command": "astro deployment inspect", "values": {"DEPLOYMENT_NAME": "prod", "KEY": "configuration.cluster_id", "OUTPUT": "json"}, "switches": []}
+{"request": "astro deploy dags only, deployment id to follow", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "<deployment-id>"}, "switches": ["dags"]}
+{"request": "astro dev pytest, test dir comes later", "command": "astro dev pytest", "values": {"PYTEST_FILE_DIRECTORY": "<pytest-file-directory>"}, "switches": []}
+{"request": "create worker queue high-mem on astro deployment etl-prod, worker type to be decided", "command": "astro deployment worker-queue create", "values": {"NAME": "high-mem", "DEPLOYMENT_NAME": "etl-prod", "WORKER_TYPE": "<worker-type>"}, "switches": []}
+{"request": "add a new airflow variable batch_size = 500 on astro deployment staging", "command": "astro deployment airflow-variable create", "values": {"KEY": "batch_size", "VALUE": "500", "DEPLOYMENT_NAME": "staging"}, "switches": []}

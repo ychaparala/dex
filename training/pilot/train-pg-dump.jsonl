@@ -58,3 +58,36 @@
 {"request": "Back up the database dwh on the host pg1 as the user backup with pg_dump.", "command": "pg_dump", "values": {"DBNAME": "dwh", "HOST_VALUE": "pg1", "USERNAME": "backup"}, "switches": []}
 {"request": "pg_restore with 8 jobs: dump/ into dwh", "command": "pg_restore", "values": {"FILE": "dump/", "DBNAME": "dwh", "JOBS": "8"}, "switches": []}
 {"request": "pg_dump version", "command": "pg_dump", "values": {}, "switches": ["version"]}
+{"request": "pg_dump the prod db and upload it to s3", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump ledger using an exported snapshot, id to follow", "command": "pg_dump", "values": {"DBNAME": "ledger", "SNAPSHOT": "<snapshot>"}, "switches": []}
+{"request": "pg_dump metrics, give up if a table lock wait goes past 30s", "command": "pg_dump", "values": {"DBNAME": "metrics", "LOCK_WAIT_TIMEOUT": "30s"}, "switches": []}
+{"request": "pgdump just one schema out of analytics, which one comes later", "command": "pg_dump", "values": {"DBNAME": "analytics", "SCHEMA": "<schema>"}, "switches": []}
+{"request": "make pg_dump work pls", "command": null, "values": {}, "switches": []}
+{"request": "dump shop with pg_dump and email me when it's done", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump sales in encoding UTF8, serializable deferrable", "command": "pg_dump", "values": {"DBNAME": "sales", "ENCODING": "UTF8"}, "switches": ["serializable-deferrable"]}
+{"request": "pg_dump do the thing", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump ledger as inserts, 500 rows per insert", "command": "pg_dump", "values": {"DBNAME": "ledger", "ROWS_PER_INSERT": "500"}, "switches": []}
+{"request": "pg_restore into staging, backup file not decided yet", "command": "pg_restore", "values": {"FILE": "<file>", "DBNAME": "staging"}, "switches": []}
+{"request": "pg_dump payroll rows only, skip the ddl", "command": "pg_dump", "values": {"DBNAME": "payroll"}, "switches": ["data-only"]}
+{"request": "pg_dump billing on port 5433, i'll paste the user", "command": "pg_dump", "values": {"DBNAME": "billing", "PORT": "5433", "USERNAME": "<username>"}, "switches": []}
+{"request": "pgdump geo, only the extension postgis", "command": "pg_dump", "values": {"DBNAME": "geo", "EXTENSION": "postgis"}, "switches": []}
+{"request": "can you sort out pg_dump for me", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump table orders from a db i'll name later", "command": "pg_dump", "values": {"DBNAME": "<dbname>", "TABLE": "orders"}, "switches": []}
+{"request": "pg_dump app as inserts with on conflict do nothing", "command": "pg_dump", "values": {"DBNAME": "app"}, "switches": ["inserts", "on-conflict-do-nothing"]}
+{"request": "pg_dumpall everything to a file, path tbd", "command": "pg_dumpall", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "pg_dump, the usual", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump hr but leave out some table, will fill in", "command": "pg_dump", "values": {"DBNAME": "hr", "EXCLUDE_TABLE": "<exclude-table>"}, "switches": []}
+{"request": "pgdump same as last time", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump only the pre-data section of warehouse", "command": "pg_dump", "values": {"DBNAME": "warehouse", "SECTION": "pre-data"}, "switches": []}
+{"request": "pg_dump events but skip the data of logs and all its partitions", "command": "pg_dump", "values": {"DBNAME": "events", "EXCLUDE_TABLE_DATA_AND_CHILDREN": "logs"}, "switches": []}
+{"request": "pg_dump that stuff from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump the shop db to a file, filename TBD", "command": "pg_dump", "values": {"DBNAME": "shop", "FILE": "<file>"}, "switches": []}
+{"request": "pg_dump inventory compressed with zstd, out file to be decided", "command": "pg_dump", "values": {"DBNAME": "inventory", "COMPRESS": "zstd", "FILE": "<file>"}, "switches": []}
+{"request": "pg_dump the mysql database legacy", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump w/ 8 jobs in directory format, db and output dir both later", "command": "pg_dump", "values": {"JOBS": "8", "FORMAT": "directory", "DBNAME": "<dbname>", "FILE": "<file>"}, "switches": []}
+{"request": "pg_dump billing with drop statements before each create", "command": "pg_dump", "values": {"DBNAME": "billing"}, "switches": ["clean"]}
+{"request": "pg_dump crm on host db-prod-3, output path later", "command": "pg_dump", "values": {"DBNAME": "crm", "HOST_VALUE": "db-prod-3", "FILE": "<file>"}, "switches": []}
+{"request": "pg_dump billing incl. the create database statement", "command": "pg_dump", "values": {"DBNAME": "billing"}, "switches": ["create"]}
+{"request": "pg_dump shop, leave the large objects out", "command": "pg_dump", "values": {"DBNAME": "shop"}, "switches": ["no-large-objects"]}
+{"request": "pg_dump just the ddl of payroll", "command": "pg_dump", "values": {"DBNAME": "payroll"}, "switches": ["schema-only"]}
+{"request": "pg_dump shop and then restore it into shop_copy", "command": null, "values": {}, "switches": []}

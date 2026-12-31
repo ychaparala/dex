@@ -561,3 +561,35 @@
 {"request": "Read the settings of the invoice-mailer function, AWS Lambda, configuration only.", "command": "aws lambda get-function-configuration", "values": {"FUNCTION_NAME": "invoice-mailer"}, "switches": []}
 {"request": "Give the invoice-mailer function 512 MB of memory, AWS Lambda.", "command": "aws lambda update-function-configuration", "values": {"FUNCTION_NAME": "invoice-mailer", "MEMORY_SIZE": "512"}, "switches": []}
 {"request": "Call the invoice-mailer function and save its answer in mail.json, AWS Lambda.", "command": "aws lambda invoke", "values": {"OUTFILE": "mail.json", "FUNCTION_NAME": "invoice-mailer"}, "switches": []}
+{"request": "aws s3 remove s3://tmp/old/report.csv for real", "command": "aws s3 rm", "values": {"S3URI": "s3://tmp/old/report.csv"}, "switches": []}
+{"request": "aws ec2 change instance i-0123abcd to t3.large", "command": null, "values": {}, "switches": []}
+{"request": "aws same as last time", "command": null, "values": {}, "switches": []}
+{"request": "aws make it faster", "command": null, "values": {}, "switches": []}
+{"request": "aws lambda invoke reporter, output file path later", "command": "aws lambda invoke", "values": {"FUNCTION_NAME": "reporter", "OUTFILE": "<outfile>"}, "switches": []}
+{"request": "emr-serverless details of job run jr-77, application id not known yet", "command": "aws emr-serverless get-job-run", "values": {"APPLICATION_ID": "<application-id>", "JOB_RUN_ID": "jr-77"}, "switches": []}
+{"request": "presign s3://share/deck.pdf valid for 600 seconds", "command": "aws s3 presign", "values": {"S3URI": "s3://share/deck.pdf", "EXPIRES_IN": "600"}, "switches": []}
+{"request": "aws glue start the trigger hourly-sync", "command": "aws glue start-trigger", "values": {"NAME": "hourly-sync"}, "switches": []}
+{"request": "kinesis cut retention on clicks down to 24 hours", "command": "aws kinesis decrease-stream-retention-period", "values": {"STREAM_NAME": "clicks", "RETENTION_PERIOD_HOURS": "24"}, "switches": []}
+{"request": "aws handle the stuff in the logs", "command": null, "values": {}, "switches": []}
+{"request": "kinesis raise retention to 72 hours, stream name tbd", "command": "aws kinesis increase-stream-retention-period", "values": {"STREAM_NAME": "<stream-name>", "RETENTION_PERIOD_HOURS": "72"}, "switches": []}
+{"request": "dynamodb describe-table, table name TBD", "command": "aws dynamodb describe-table", "values": {"TABLE_NAME": "<table-name>"}, "switches": []}
+{"request": "stepfunctions history of arn:aws:states:us-east-1:111122223333:execution:etl:run1, newest events first", "command": "aws stepfunctions get-execution-history", "values": {"EXECUTION_ARN": "arn:aws:states:us-east-1:111122223333:execution:etl:run1"}, "switches": ["reverse-order"]}
+{"request": "aws emr describe the cluster, cluster id comes later", "command": "aws emr describe-cluster", "values": {"CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "glue job run status for nightly_load, run id to follow", "command": "aws glue get-job-run", "values": {"JOB_NAME": "nightly_load", "RUN_ID": "<run-id>"}, "switches": []}
+{"request": "aws logs keep 30 days on some log group, will fill in the name", "command": "aws logs put-retention-policy", "values": {"LOG_GROUP_NAME": "<log-group-name>", "RETENTION_IN_DAYS": "30"}, "switches": []}
+{"request": "aws delete every log group older than 90 days", "command": null, "values": {}, "switches": []}
+{"request": "aws sort out the thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "glue stop trigger hourly-sync", "command": "aws glue stop-trigger", "values": {"NAME": "hourly-sync"}, "switches": []}
+{"request": "aws logs filter /ecs/api for ERROR, oldest first, interleaved", "command": "aws logs filter-log-events", "values": {"LOG_GROUP_NAME": "/ecs/api", "FILTER_PATTERN": "ERROR"}, "switches": ["start-from-head", "interleaved"]}
+{"request": "list glue tables in a databse, db name comes later", "command": "aws glue get-tables", "values": {"DATABASE_NAME": "<database-name>"}, "switches": []}
+{"request": "aws clean up pls", "command": null, "values": {}, "switches": []}
+{"request": "emr j-2AB3CD switch termination protection off", "command": "aws emr modify-cluster-attributes", "values": {"CLUSTER_ID": "j-2AB3CD"}, "switches": ["no-termination-protected"]}
+{"request": "aws create bucket reports and then upload report.csv into it", "command": null, "values": {}, "switches": []}
+{"request": "can u deal with the bucket in aws", "command": null, "values": {}, "switches": []}
+{"request": "secretsmanager read a secret value, secret id to follow", "command": "aws secretsmanager get-secret-value", "values": {"SECRET_ID": "<secret-id>"}, "switches": []}
+{"request": "aws s3 sync site/ to s3://web-prod comparing size only and delete files gone from site/", "command": "aws s3 sync", "values": {"PATHS": ["site/", "s3://web-prod"]}, "switches": ["size-only", "delete"]}
+{"request": "ssh to the emr master with key ~/.ssh/emr.pem, cluster id i'll send over", "command": "aws emr ssh", "values": {"CLUSTER_ID": "<cluster-id>", "KEY_PAIR_FILE": "~/.ssh/emr.pem"}, "switches": []}
+{"request": "kinesis bump retention on clicks to 48 hours", "command": "aws kinesis increase-stream-retention-period", "values": {"STREAM_NAME": "clicks", "RETENTION_PERIOD_HOURS": "48"}, "switches": []}
+{"request": "turn on termination protection for emr cluster j-2AB3CD", "command": "aws emr modify-cluster-attributes", "values": {"CLUSTER_ID": "j-2AB3CD"}, "switches": ["termination-protected"]}
+{"request": "kinesis shard iterator for shardId-000000000001 on clicks, type AT_TIMESTAMP from 2026-12-01T00:00:00Z", "command": "aws kinesis get-shard-iterator", "values": {"STREAM_NAME": "clicks", "SHARD_ID": "shardId-000000000001", "SHARD_ITERATOR_TYPE": "AT_TIMESTAMP", "TIMESTAMP": "2026-12-01T00:00:00Z"}, "switches": []}
+{"request": "glue job etl_daily run jr_9 incl predecessors", "command": "aws glue get-job-run", "values": {"JOB_NAME": "etl_daily", "RUN_ID": "jr_9"}, "switches": ["predecessors-included"]}

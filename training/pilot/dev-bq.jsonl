@@ -27,3 +27,9 @@
 {"request": "Load leads.csv into crm.leads in BigQuery and then count the rows.", "command": null, "values": {}, "switches": []}
 {"request": "Which tables are in the crm dataset, BigQuery?", "command": "bq ls", "values": {"IDENTIFIER": "crm"}, "switches": []}
 {"request": "Drop the leads_copy table of the crm dataset, crm.leads_copy, BigQuery.", "command": "bq rm", "values": {"IDENTIFIER": "crm.leads_copy"}, "switches": ["table"]}
+{"request": "bq load gs://lake/daily.csv into sales.daily, schema file to follow", "command": "bq load", "values": {"DESTINATION_TABLE": "sales.daily", "SOURCE": "gs://lake/daily.csv", "SCHEMA": "<schema>"}, "switches": []}
+{"request": "cancel a bq job for me, i'll paste the id", "command": "bq cancel", "values": {"JOB_ID": "<job-id>"}, "switches": []}
+{"request": "bq give user:ana@x.com roles/bigquery.dataViewer on table shop.items", "command": "bq add-iam-policy-binding", "values": {"IDENTIFIER": "shop.items", "MEMBER": "user:ana@x.com", "ROLE": "roles/bigquery.dataViewer"}, "switches": ["table"]}
+{"request": "bq delete the dataset staging, it's empty", "command": "bq rm", "values": {"IDENTIFIER": "staging"}, "switches": ["dataset"]}
+{"request": "bq snapshot sales.orders to sales.orders_snap, expire in 86400 seconds", "command": "bq cp", "values": {"SOURCE_TABLE": "sales.orders", "DESTINATION_TABLE": "sales.orders_snap", "EXPIRATION": "86400"}, "switches": ["snapshot"]}
+{"request": "sort out the dataset in bq", "command": null, "values": {}, "switches": []}

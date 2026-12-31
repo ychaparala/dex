@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the
 import nl2sh
 
 from dex import safety
-from dex.render import PLACEHOLDER, assemble
+from dex.table import VALID, Line, build_line
 
 COMMANDS = nl2sh.ROOT / "commands"
 
@@ -819,84 +819,6 @@ def mark(table: dict[str, Any], tree: dict[str, Any], notes: dict[str, list[str]
             guess(f"{where} [{option}]", part, option, part.get("help", ""), line)
 
 
-# ------------------------------------------------------------------------ from a request to a line
-class Line(NamedTuple):
-    """A command in dex's form: the values first, then the command that uses them."""
-
-    values: dict[str, str]
-    body: str
-    destructive: bool
-
-    @property
-    def text(self) -> str:
-        """The line as dex prints it."""
-        return assemble([{"name": name} for name in self.values], self.values, self.body)
-
-
-def build_line(
-    table: dict[str, Any], command: str, values: Mapping[str, Any], switches: Iterable[str] = ()
-) -> Line:
-    """The line for a command with these values and switches. Raises ValueError on what it lacks."""
-    if command not in table["entries"]:
-        raise ValueError(f"no command {command!r}")
-    entry, switches = table["entries"][command], [*switches]
-    parts = {n: p for n, p in table["options"].items() if n not in entry["parts"]} | entry["parts"]
-    for name in [*values, *switches]:
-        if name not in parts or (parts[name]["kind"] == "switch") != (name not in values):
-            kind = "value" if name in values else "switch"
-            raise ValueError(f"{command} has no {kind} {name!r}")
-    kept_apart = [*table["apart"], *entry.get("apart", [])]
-    for group in kept_apart:
-        if len(both := [n for n in group if n in values or n in switches]) > 1:
-            raise ValueError(f"{' and '.join(both)} don't go together")
-    chosen: dict[str, str] = {}
-    path = [*([word] for word in command.split()), list[str]()]  # what follows each word, and all
-    at = 0 if entry.get("flags_first") else len(parts)
-    rows = sorted(parts.items(), key=lambda p: (p[1]["write"][:3] == "-- ", p[1].get("order", at)))
-    destructive = entry.get("destructive", False)
-    # an argument before a given one can't be left out: that would take its place, but not after --
-    last = max((parts[n].get("order", 0) for n in values if parts[n]["write"] == "{}"), default=0)
-    for name, part in rows:
-        instead = any(name in group and {*group} & {*values, *switches} for group in kept_apart)
-        before = part.get("order", last + 1) < last and not part.get("omit")
-        held = part.get("needed") or before
-        if name not in values and name not in switches and (instead or not held):
-            continue
-        destructive |= part.get("destructive", False)
-        words = [part["write"]]
-        if part["kind"] != "switch":
-            given = values.get(name, f"<{name.lower().replace('_', '-')}>")
-            given = [given] if isinstance(given, str) else given
-            check_values(name, part, given)
-            names = [name, *(f"{name}_{i}" for i in range(2, len(given) + 1))]
-            if clash := {*names[1:]} & parts.keys():
-                raise ValueError(f"{min(clash)} is another value of {command}")
-            chosen |= dict(zip(names, given, strict=True))
-            again = "{}" if part.get("together") else part["write"]
-            forms = [part["write"], *[again] * (len(names) - 1)]
-            words = [f'"${n}"'.join(w.rsplit("{}", 1)) for w, n in zip(forms, names, strict=True)]
-        path[part.get("early", 0) - 1].extend(words)
-    return Line(chosen, " ".join(word for words in path for word in words), destructive)
-
-
-def check_values(name: str, part: dict[str, Any], given: list[str]) -> None:
-    """Refuse values the part can't take. A <placeholder> stands for one that isn't known yet."""
-    if not given or (len(given) > 1 and not part["repeats"]):
-        raise ValueError(f"{name} takes one value{', as far as known' * (part['repeats'] is None)}")
-    for value in given:
-        if PLACEHOLDER.fullmatch(value):
-            continue
-        if part.get("choices") and value not in part["choices"]:
-            raise ValueError(f"{name} must be one of {', '.join(part['choices'])}, not {value!r}")
-        # pflag's lists also take several in one value: 0,1,2
-        items = value.split(",") if part["repeats"] else [value]
-        valid = nl2sh.VALID.get(part["type"] or "")
-        if valid and not part.get("choices") and not all(re.fullmatch(valid, i) for i in items):
-            raise ValueError(f"{name} must be {part['type']}, not {value!r}")
-        if part["kind"] == "positional" and not part.get("raw") and re.match(r"-.", value):
-            raise ValueError(f"{name} can't start with a dash: {value!r}")
-
-
 # ---------------------------------------------------------------------------------- check the table
 def carrier(table: dict[str, Any]) -> str | None:
     """A command to try the shared options on: one that isn't destructive by itself."""
@@ -908,7 +830,7 @@ def example(name: str, part: dict[str, Any]) -> str:
     """A value to check a part with: its first choice, its default, or one of its type."""
     if part.get("choices"):
         return str(part["choices"][0])
-    default, valid = str(part.get("default", "")), nl2sh.VALID.get(part["type"] or "")
+    default, valid = str(part.get("default", "")), VALID.get(part["type"] or "")
     if re.fullmatch(valid or r"\w[\w.:/-]*", default):
         return default
     samples = {"int": "1", "float": "1", "duration": "1s", "bool": "true"}
@@ -939,10 +861,10 @@ def compatible(names: Iterable[str], table: dict[str, Any], command: str) -> lis
 
 
 NO_SOURCE = "no independent source for this CLI: it has no parser or manual to compare with"
-KINDS = {str: "one line of text", list: "a list", bool: "true or false"}
+KINDS = {str: "one line of text", list: "a list", bool: "true or false", int: "a whole number"}
 OPTION = dict(
     help=str, type=str, before=str, destructive=bool, needed=bool, repeats=bool, raw=bool,
-    omit=bool, together=bool, choices=list,
+    omit=bool, together=bool, choices=list, order=int,
 )  # fmt: skip
 COMMAND = {
     "purpose": str, "destructive": bool, "usage": str, "apart": list, "takes": {"*": list},

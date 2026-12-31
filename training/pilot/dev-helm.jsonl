@@ -7,3 +7,9 @@
 {"request": "Which charts called postgresql do my Helm repositories have?", "command": "helm search repo", "values": {"KEYWORD": "postgresql"}, "switches": []}
 {"request": "Show what removing the bot release would do, Helm, without removing it.", "command": "helm uninstall", "values": {"RELEASE_NAME": "bot"}, "switches": ["dry-run"]}
 {"request": "Take the bot release down for real, Helm.", "command": "helm uninstall", "values": {"RELEASE_NAME": "bot"}, "switches": []}
+{"request": "that chart, with helm, you know the one", "command": null, "values": {}, "switches": []}
+{"request": "get a release's values as json with helm, release name to follow", "command": "helm get values", "values": {"RELEASE_NAME": "<release-name>", "OUTPUT": "json"}, "switches": []}
+{"request": "helm rollback the api release, I'll paste the revision number", "command": "helm rollback", "values": {"RELEASE": "api", "REVISION": "<revision>"}, "switches": []}
+{"request": "helm push mychart-0.1.0.tgz, some registry, will fill in", "command": "helm push", "values": {"CHART": "mychart-0.1.0.tgz", "REMOTE": "<remote>"}, "switches": []}
+{"request": "sign out of registry.gitlab.com in helm", "command": "helm registry logout", "values": {"HOST_VALUE": "registry.gitlab.com"}, "switches": []}
+{"request": "helm registry login as deploybot, host TBD", "command": "helm registry login", "values": {"HOST_VALUE": "<host-value>", "USERNAME": "deploybot"}, "switches": []}

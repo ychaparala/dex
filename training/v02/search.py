@@ -1,8 +1,5 @@
 """Find the templates most likely to answer a request, and build the prompt that lists them.
 
-The warm process loads the index once; the dex command loads this module only when there is no warm
-process, or to show the prompt.
-
 The index holds counts, not finished scores: how often each template's training requests, id and
 body use a word, and how often a tool's name in a request meant that tool. Both searches, with and
 without the tool score, read the same file, and the training code can take a phrasing out of the
@@ -15,12 +12,9 @@ import json
 import math
 import re
 import zlib
+from collections.abc import Iterable, Mapping, Sequence
 
-from dex import prompt
-
-TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
-if TYPE_CHECKING:  # pragma: no cover
-    from collections.abc import Iterable, Mapping, Sequence
+from v02 import prompt
 
 _WORD = re.compile(r"[a-z0-9]+")
 # Settings picked on training rows only.
@@ -173,14 +167,14 @@ def dump(index: Index) -> bytes:
     return zlib.compress(text.encode(), 9)
 
 
-def load(path: str = "") -> Index:
-    """Read an index file (default: the shipped one).
+def load(path: str) -> Index:
+    """Read an index file.
 
     Raises:
         SearchError: The file is missing or isn't an index.
     """
     try:
-        with open(path or prompt.INDEX, "rb") as f:
+        with open(path, "rb") as f:
             data = json.loads(zlib.decompress(f.read()))
         found = {
             w: dict(zip(flat[::2], flat[1::2], strict=True)) for w, flat in data["words"].items()
@@ -209,6 +203,4 @@ def load(path: str = "") -> Index:
         AttributeError,
         RecursionError,
     ) as e:
-        raise SearchError(
-            f"dex's search index can't be read ({type(e).__name__}); reinstall dex-cli"
-        ) from None
+        raise SearchError(f"the search index can't be read ({type(e).__name__})") from None

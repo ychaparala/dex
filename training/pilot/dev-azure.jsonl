@@ -23,3 +23,9 @@
 {"request": "Show the Synapse workspace syn-prod in rg-data.", "command": "az synapse workspace show", "values": {"RESOURCE_GROUP": "rg-data", "NAME": "syn-prod"}, "switches": []}
 {"request": "Delete the SQL pool dw-old from the Synapse workspace syn-prod in rg-data.", "command": "az synapse sql pool delete", "values": {"RESOURCE_GROUP": "rg-data", "WORKSPACE_NAME": "syn-prod", "NAME": "dw-old"}, "switches": []}
 {"request": "Which of our Azure storage accounts is public, and close it.", "command": null, "values": {}, "switches": []}
+{"request": "dump every secret from azure key vault kv-data into one .env file", "command": null, "values": {}, "switches": []}
+{"request": "stop the azure vm web01 in rg-app and then delete it", "command": null, "values": {}, "switches": []}
+{"request": "switch my active azure subscription, id to follow", "command": "az account set", "values": {"SUBSCRIPTION": "<subscription>"}, "switches": []}
+{"request": "aks get creds in rg-k8s, the cluster name comes later", "command": "az aks get-credentials", "values": {"RESOURCE_GROUP": "rg-k8s", "NAME": "<name>"}, "switches": []}
+{"request": "show storage account acmelake with geoReplicationStats expanded", "command": "az storage account show", "values": {"NAME": "acmelake", "EXPAND": "geoReplicationStats"}, "switches": []}
+{"request": "stop aks-dev in rg-k8s for the weekend, dont delete it", "command": "az aks stop", "values": {"RESOURCE_GROUP": "rg-k8s", "NAME": "aks-dev"}, "switches": []}

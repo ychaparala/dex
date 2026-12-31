@@ -16,3 +16,9 @@
 {"request": "jq: turn list.json into json lines", "command": "jq", "values": {"FILTER": ".[]", "FILE": "list.json"}, "switches": ["compact-output"]}
 {"request": "Find the entries of hosts.json whose hostname contains \"prod\", with jq.", "command": "jq", "values": {"FILTER": ".[] | select(.hostname | contains(\"prod\"))", "FILE": "hosts.json"}, "switches": []}
 {"request": "Get the version out of package.json with jq.", "command": "jq", "values": {"FILTER": ".version", "FILE": "package.json"}, "switches": []}
+{"request": "do the jq thing on the logs again", "command": null, "values": {}, "switches": []}
+{"request": "jq --arg on config.json, filter .[$env], the arg name and text I'll send later", "command": "jq", "values": {"FILTER": ".[$env]", "FILE": "config.json", "ARG": "<arg>"}, "switches": []}
+{"request": "jq, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "jq select(.status == \"failed\") on the run output, ill give u the file", "command": "jq", "values": {"FILTER": "select(.status == \"failed\")", "FILE": "<file>"}, "switches": []}
+{"request": "jq --arg user alice, .[] | select(.name == $user) on people.json", "command": "jq", "values": {"FILTER": ".[] | select(.name == $user)", "FILE": "people.json", "ARG": "user alice"}, "switches": []}
+{"request": "jq . out.json with colors forced on, its going to less", "command": "jq", "values": {"FILTER": ".", "FILE": "out.json"}, "switches": ["color-output"]}

@@ -22,3 +22,9 @@
 {"request": "Start com.acme.Rank from rank.jar on Spark, that's the class.", "command": "spark-submit", "values": {"APPLICATION": "rank.jar", "CLASS": "com.acme.Rank"}, "switches": []}
 {"request": "Tell Spark to use spark.sql.ansi.enabled=true for rank.py.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "CONF": "spark.sql.ansi.enabled=true"}, "switches": []}
 {"request": "Tell Spark to call the application of rank.py ranking.", "command": "spark-submit", "values": {"APPLICATION": "rank.py", "NAME": "ranking"}, "switches": []}
+{"request": "spark-submit app.py and tail the yarn logs afterwards", "command": null, "values": {}, "switches": []}
+{"request": "Submit big.jar on Spark in cluster mode with 4 driver cores, class com.acme.Big.", "command": "spark-submit", "values": {"APPLICATION": "big.jar", "DEPLOY_MODE": "cluster", "DRIVER_CORES": "4", "CLASS": "com.acme.Big"}, "switches": []}
+{"request": "spark job stuff", "command": null, "values": {}, "switches": []}
+{"request": "spark-submit sync.py on yarn, driver runs in the cluster", "command": "spark-submit", "values": {"APPLICATION": "sync.py", "MASTER": "yarn", "DEPLOY_MODE": "cluster"}, "switches": []}
+{"request": "check status of a driver on spark://master01:7077, driver id to follow", "command": "spark-submit", "values": {"MASTER": "spark://master01:7077", "STATUS": "<status>"}, "switches": []}
+{"request": "kill that spark driver, i'll paste the id", "command": "spark-submit", "values": {"KILL": "<kill>"}, "switches": []}

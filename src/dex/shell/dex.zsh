@@ -4,7 +4,7 @@
 # or, with oh-my-zsh, use the plugin in shell/zsh of the dex repo.
 #
 # Two ways to use it:
-#   dex first 10 rows of sales.parquet   the command lands on your next prompt
+#   dex list my s3 buckets               the command lands on your next prompt
 #   type a request, then press Ctrl-X Ctrl-D: the request is replaced by the command
 #
 # Setting (before this file loads):  DEX_KEY=''  no key binding;  DEX_KEY='^[^M'  Alt-Enter
@@ -72,7 +72,7 @@ fi
 # Completion for the options. They only count before the request.
 function _dex {
   _arguments -S -A '-*' \
-    '--no-context[send no facts about the local environment]' \
+    '--no-context[does nothing, kept for older scripts]' \
     '--show-prompt[print the prompt instead of generating]' \
     '(-q --quiet)'{-q,--quiet}'[no warnings on stderr]' \
     '--stop[stop the background model process]' \

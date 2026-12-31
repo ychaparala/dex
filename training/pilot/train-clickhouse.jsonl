@@ -129,3 +129,37 @@
 {"request": "make a copy named hits_2 of the structure of the clickhouse table hits: create table hits_2 as hits", "command": "clickhouse client", "values": {"QUERY": "create table hits_2 as hits"}, "switches": []}
 {"request": "Run a query in ClickHouse.", "command": "clickhouse client", "values": {"QUERY": "<query>"}, "switches": []}
 {"request": "Run 'select version()' on ClickHouse ch2 as the user admin.", "command": "clickhouse client", "values": {"QUERY": "select version()", "USER_VALUE": "admin", "HOST_VALUE": "ch2"}, "switches": []}
+{"request": "clickhouse connect over TLS to 10.0.0.5 with SNI override db.internal", "command": "clickhouse client", "values": {"HOST_VALUE": "10.0.0.5", "TLS_SNI_OVERRIDE": "db.internal"}, "switches": ["secure"]}
+{"request": "clickhouse detach table events", "command": "clickhouse client", "values": {"QUERY": "detach table events"}, "switches": []}
+{"request": "clickhouse create database staging", "command": "clickhouse client", "values": {"QUERY": "create database staging"}, "switches": []}
+{"request": "clickhouse local that file", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse secure connect on port 9440, hostname not decided yet", "command": "clickhouse client", "values": {"HOST_VALUE": "<host-value>", "PORT": "9440"}, "switches": ["secure"]}
+{"request": "clickhouse local on events.tsv with structure id UInt64, table name tbd", "command": "clickhouse local", "values": {"FILE": "events.tsv", "STRUCTURE": "id UInt64", "TABLE": "<table>"}, "switches": []}
+{"request": "clickhouse drop database staging", "command": "clickhouse client", "values": {"QUERY": "drop database staging"}, "switches": []}
+{"request": "upgrade the clickhouse server to the latest version", "command": null, "values": {}, "switches": []}
+{"request": "do the usual thing with the clickhouse logs", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse client something with the tables", "command": null, "values": {}, "switches": []}
+{"request": "run the clickhouse queries file against db analytics, path later", "command": "clickhouse client", "values": {"QUERIES_FILE": "<queries-file>", "DATABASE": "analytics"}, "switches": []}
+{"request": "clickhouse: same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse local, attach only system tables from /var/lib/ch", "command": "clickhouse local", "values": {"PATH_VALUE": "/var/lib/ch"}, "switches": ["only-system-tables"]}
+{"request": "explain syntax for select * from hits where id = 1 in clickhouse, don't run it", "command": "clickhouse client", "values": {"QUERY": "explain syntax select * from hits where id = 1"}, "switches": []}
+{"request": "just run select * from hits where id = 1 on clickhouse for real", "command": "clickhouse client", "values": {"QUERY": "select * from hits where id = 1"}, "switches": []}
+{"request": "clickhouse client otel traceparent 00-abc-def-01, select now()", "command": "clickhouse client", "values": {"OPENTELEMETRY_TRACEPARENT": "00-abc-def-01", "QUERY": "select now()"}, "switches": []}
+{"request": "ch client run tests.sql with fake drop for testing", "command": "clickhouse client", "values": {"QUERIES_FILE": "tests.sql"}, "switches": ["fake-drop"]}
+{"request": "clickhouse client on host ch5, database name TBD", "command": "clickhouse client", "values": {"HOST_VALUE": "ch5", "DATABASE": "<database>"}, "switches": []}
+{"request": "clickhouse client: create table t, then load data.csv into it", "command": null, "values": {}, "switches": []}
+{"request": "connect clickhouse as user etl, host TBD", "command": "clickhouse client", "values": {"USER_VALUE": "etl", "HOST_VALUE": "<host-value>"}, "switches": []}
+{"request": "clickhouse local show tables, storage path some dir, will fill in", "command": "clickhouse local", "values": {"QUERY": "show tables", "PATH_VALUE": "<path-value>"}, "switches": []}
+{"request": "clickhouse fix it", "command": null, "values": {}, "switches": []}
+{"request": "can u clickhouse the data", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse pause merges on hits: system stop merges hits", "command": "clickhouse client", "values": {"QUERY": "system stop merges hits"}, "switches": []}
+{"request": "clickhouse print profile events every 500 ms while running select sum(x) from t", "command": "clickhouse client", "values": {"PROFILE_EVENTS_DELAY_MS": "500", "QUERY": "select sum(x) from t"}, "switches": ["print-profile-events"]}
+{"request": "clickhouse cap client memory at 2G for select * from big", "command": "clickhouse client", "values": {"MAX_MEMORY_USAGE_IN_CLIENT": "2G", "QUERY": "select * from big"}, "switches": []}
+{"request": "restart the clickhouse server", "command": null, "values": {}, "switches": []}
+{"request": "email me the clickhouse query results every morning", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse client, pipe output into less -S: select * from logs limit 100", "command": "clickhouse client", "values": {"PAGER_VALUE": "less -S", "QUERY": "select * from logs limit 100"}, "switches": []}
+{"request": "clickhouse local with tld lists from /etc/tlds, query select 1", "command": "clickhouse local", "values": {"TOP_LEVEL_DOMAINS_PATH": "/etc/tlds", "QUERY": "select 1"}, "switches": []}
+{"request": "run select 1 in clickhouse with a query id, id to follow", "command": "clickhouse client", "values": {"QUERY": "select 1", "QUERY_ID": "<query-id>"}, "switches": []}
+{"request": "clickhouse local copy CSV to Parquet, file not decided yet", "command": "clickhouse local", "values": {"FILE": "<file>", "INPUT_FORMAT": "CSV", "OUTPUT_FORMAT": "Parquet"}, "switches": ["copy"]}
+{"request": "ch client to host ch-prod using a jwt, i'll paste the token", "command": "clickhouse client", "values": {"HOST_VALUE": "ch-prod", "JWT": "<jwt>"}, "switches": []}
+{"request": "write clickhouse server logs to a file while running select count() from hits, path later", "command": "clickhouse client", "values": {"QUERY": "select count() from hits", "SERVER_LOGS_FILE": "<server-logs-file>"}, "switches": []}

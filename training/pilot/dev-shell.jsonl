@@ -33,3 +33,9 @@
 {"request": "Show all files whose path contains /staging/: */staging/*.", "command": "find", "values": {"PATH_VALUE": ".", "PATH_VALUE_VALUE": "*/staging/*"}, "switches": []}
 {"request": "overwrite config.yml with config.new.yml, even if it is write protected: force", "command": "cp", "values": {"SOURCE": "config.new.yml", "DEST": "config.yml"}, "switches": ["force"]}
 {"request": "Print README.md from src.tar on the screen instead of writing it.", "command": "tar", "values": {"FILE": "README.md", "FILE_VALUE": "src.tar"}, "switches": ["extract", "to-stdout"]}
+{"request": "count the lines in app.log and then delete it", "command": null, "values": {}, "switches": []}
+{"request": "gzip report.csv then copy it to /mnt/share", "command": null, "values": {}, "switches": []}
+{"request": "sort data.csv numerically on column 3, separator ','", "command": "sort", "values": {"FILE": "data.csv", "KEY": "3", "FIELD_SEPARATOR": ","}, "switches": ["numeric-sort"]}
+{"request": "shell, handle the logs like last time", "command": null, "values": {}, "switches": []}
+{"request": "copy config.yaml to the backup folder, path later", "command": "cp", "values": {"SOURCE": "config.yaml", "DEST": "<dest>"}, "switches": []}
+{"request": "ok now extract backup.tar.gz", "command": "tar", "values": {"FILE_VALUE": "backup.tar.gz"}, "switches": ["extract"]}

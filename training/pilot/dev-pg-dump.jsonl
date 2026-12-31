@@ -4,3 +4,9 @@
 {"request": "Put shop.dump into shop with pg_restore, in one transaction.", "command": "pg_restore", "values": {"FILE": "shop.dump", "DBNAME": "shop"}, "switches": ["single-transaction"]}
 {"request": "pg_dump ref but none of the tables tmp_*", "command": "pg_dump", "values": {"DBNAME": "ref", "EXCLUDE_TABLE": "tmp_*"}, "switches": []}
 {"request": "turn shop.dump into plain sql in shop.sql, pg_restore", "command": "pg_restore", "values": {"FILE": "shop.dump", "FILE_VALUE": "shop.sql"}, "switches": []}
+{"request": "dump a postgres db, name TBD, custom format into nightly.dump", "command": "pg_dump", "values": {"DBNAME": "<dbname>", "FILE": "nightly.dump", "FORMAT": "custom"}, "switches": []}
+{"request": "pg_dump shop with large objects included", "command": "pg_dump", "values": {"DBNAME": "shop"}, "switches": ["large-objects"]}
+{"request": "pg_dump only the rows of orders that changed since last week", "command": null, "values": {}, "switches": []}
+{"request": "pg_dump?? help", "command": null, "values": {}, "switches": []}
+{"request": "pg_restore crm.dump into crm for real", "command": "pg_restore", "values": {"FILE": "crm.dump", "DBNAME": "crm"}, "switches": []}
+{"request": "pg_restore: just print the toc of crm.dump, dont load it", "command": "pg_restore", "values": {"FILE": "crm.dump"}, "switches": ["list"]}

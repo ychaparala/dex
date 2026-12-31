@@ -97,3 +97,37 @@
 {"request": "No DAG reads the retry_count variable any more. Delete it from Airflow.", "command": "airflow variables delete", "values": {"KEY": "retry_count"}, "switches": []}
 {"request": "Show the settings of the warehouse_pg connection, Airflow.", "command": "airflow connections get", "values": {"CONN_ID": "warehouse_pg"}, "switches": []}
 {"request": "Check that the warehouse_pg connection works, Airflow.", "command": "airflow connections test", "values": {"CONN_ID": "warehouse_pg"}, "switches": []}
+{"request": "start the airflow api-server on port 8443 with ssl, cert and key paths come later", "command": "airflow api-server", "values": {"PORT": "8443", "SSL_CERT": "<ssl-cert>", "SSL_KEY": "<ssl-key>"}, "switches": []}
+{"request": "test task enrich_rows map index 3 of dag geo_enrich, drop into the debugger if it crashes", "command": "airflow tasks test", "values": {"DAG_ID": "geo_enrich", "TASK_ID": "enrich_rows", "MAP_INDEX": "3"}, "switches": ["post-mortem"]}
+{"request": "airflow: export the variables then delete all of them", "command": null, "values": {}, "switches": []}
+{"request": "airflow state of task load_users in crm_sync, run id to follow", "command": "airflow tasks state", "values": {"DAG_ID": "crm_sync", "TASK_ID": "load_users", "LOGICAL_DATE_OR_RUN_ID": "<logical-date-or-run-id>"}, "switches": []}
+{"request": "run the airflow db migration up to 3.0.2 for real", "command": "airflow db migrate", "values": {"TO_VERSION": "3.0.2"}, "switches": []}
+{"request": "can you handle the airflow stuff with the logs", "command": null, "values": {}, "switches": []}
+{"request": "rename the airflow dag sales_v1 to sales_v2", "command": null, "values": {}, "switches": []}
+{"request": "airflow whats the variable region set to", "command": "airflow variables get", "values": {"KEY": "region"}, "switches": []}
+{"request": "airflow dags show weekly_report and save the graph, filename to follow", "command": "airflow dags show", "values": {"DAG_ID": "weekly_report", "SAVE": "<save>"}, "switches": []}
+{"request": "export all airflow connections to a file, path later", "command": "airflow connections export", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "airflow pause payroll_sync for now", "command": "airflow dags pause", "values": {"DAG_ID": "payroll_sync"}, "switches": []}
+{"request": "airflow pool named reporting, slot count to follow", "command": "airflow pools set", "values": {"NAME": "reporting", "SLOTS": "<slots>"}, "switches": []}
+{"request": "set the airflow variable api_url, the value comes later", "command": "airflow variables set", "values": {"KEY": "api_url", "VALUE": "<value>"}, "switches": []}
+{"request": "test an airflow connection, i'll paste the id", "command": "airflow connections test", "values": {"CONN_ID": "<conn-id>"}, "switches": []}
+{"request": "pause etl_daily in airflow and then clear its failed tasks", "command": null, "values": {}, "switches": []}
+{"request": "pause a dag in airflow, which one tbd", "command": "airflow dags pause", "values": {"DAG_ID": "<dag-id>"}, "switches": []}
+{"request": "make airflow upgrade itself to the newest release", "command": null, "values": {}, "switches": []}
+{"request": "airflow scheduler that quits after 50 runs, only count once idle, skip serve logs", "command": "airflow scheduler", "values": {"NUM_RUNS": "50"}, "switches": ["only-idle", "skip-serve-logs"]}
+{"request": "airflow get variabel, key I'll send over in a sec", "command": "airflow variables get", "values": {"KEY": "<key>"}, "switches": []}
+{"request": "backfill orders_etl starting 2024-03-01, end date not decided yet", "command": "airflow backfill create", "values": {"DAG_ID": "orders_etl", "FROM_DATE": "2024-03-01", "TO_DATE": "<to-date>"}, "switches": []}
+{"request": "help me with that airflow connection", "command": null, "values": {}, "switches": []}
+{"request": "airflow config list with env vars and sources shown", "command": "airflow config list", "values": {}, "switches": ["include-env-vars", "include-sources"]}
+{"request": "do the airflow thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "airflow db check, retry 5 times with 10 seconds between", "command": "airflow db check", "values": {"RETRY": "5", "RETRY_DELAY": "10"}, "switches": []}
+{"request": "airflow next-execution for hourly_sync, show the next 5 run_after values", "command": "airflow dags next-execution", "values": {"DAG_ID": "hourly_sync", "NUM_EXECUTIONS": "5", "FIELD": "run_after"}, "switches": []}
+{"request": "import variables into airflow and overwrite existing keys, file not picked yet", "command": "airflow variables import", "values": {"FILE": "<file>", "ACTION_ON_EXISTING_KEY": "overwrite"}, "switches": []}
+{"request": "airflow jobs check for TriggererJob on host worker-02, multiple is fine", "command": "airflow jobs check", "values": {"JOB_TYPE": "TriggererJob", "HOSTNAME_VALUE": "worker-02"}, "switches": ["allow-multiple"]}
+{"request": "something's off with the dags in airflow, deal with it", "command": null, "values": {}, "switches": []}
+{"request": "airflow set variable region to eu-west-1", "command": "airflow variables set", "values": {"KEY": "region", "VALUE": "eu-west-1"}, "switches": []}
+{"request": "payroll_sync is good again, unpause it in airflow", "command": "airflow dags unpause", "values": {"DAG_ID": "payroll_sync"}, "switches": []}
+{"request": "export airflow conns to conns.env as env, serialized as uri", "command": "airflow connections export", "values": {"FILE": "conns.env", "FILE_FORMAT": "env", "SERIALIZATION_FORMAT": "uri"}, "switches": []}
+{"request": "email me whenever the airflow dag billing fails", "command": null, "values": {}, "switches": []}
+{"request": "airflow db migrate but just print the sql, don't run it", "command": "airflow db migrate", "values": {}, "switches": ["show-sql-only"]}
+{"request": "airflow trigger a dag for me, name TBD", "command": "airflow dags trigger", "values": {"DAG_ID": "<dag-id>"}, "switches": []}

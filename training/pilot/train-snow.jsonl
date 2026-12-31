@@ -131,3 +131,37 @@
 {"request": "Now the users who joined, in Snowflake please, with their mail and phone too: SELECT Id, Mail, Phone FROM New.Users EXCEPT SELECT Id, Mail, Phone FROM Old.Users", "command": "snow sql", "values": {"QUERY": "SELECT Id, Mail, Phone FROM New.Users EXCEPT SELECT Id, Mail, Phone FROM Old.Users"}, "switches": []}
 {"request": "Open the notes notebook, Snowflake, give me its URL.", "command": "snow notebook get-url", "values": {"IDENTIFIER": "notes"}, "switches": []}
 {"request": "Execute the notes notebook, Snowflake.", "command": "snow notebook execute", "values": {"IDENTIFIER": "notes"}, "switches": []}
+{"request": "last 50 lines from the previous crashed container web of service crawler", "command": "snow spcs service logs", "values": {"NAME": "crawler", "CONTAINER_NAME": "web", "NUM_LINES": "50"}, "switches": ["previous-logs"]}
+{"request": "suspend the gpu pool in snowflake and then drop it", "command": null, "values": {}, "switches": []}
+{"request": "get logs for container main of a snowflake service, service name comes later", "command": "snow spcs service logs", "values": {"NAME": "<name>", "CONTAINER_NAME": "main"}, "switches": []}
+{"request": "translate a file to fr with snowflake cortex, path to follow", "command": "snow cortex translate", "values": {"FILE": "<file>", "TO": "fr"}, "switches": []}
+{"request": "resume the compute pool in snowflake, the pool name comes later", "command": "snow spcs compute-pool resume", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "list branches in etl_repo matching feat% on snowflake", "command": "snow git list-branches", "values": {"REPOSITORY_NAME": "etl_repo", "LIKE": "feat%"}, "switches": []}
+{"request": "snow sql run a file against the prod connection, file not decided yet", "command": "snow sql", "values": {"FILENAME": "<filename>", "CONNECTION": "prod"}, "switches": []}
+{"request": "snow: remove a file from @raw, I'll paste the filename", "command": "snow stage remove", "values": {"STAGE_NAME": "@raw", "FILE_NAME": "<file-name>"}, "switches": []}
+{"request": "execute snowflake project MY_PIPE for real now", "command": "snow project execute", "values": {"IDENTIFIER": "MY_PIPE"}, "switches": []}
+{"request": "execute everything in @etl_repo/branches/main/sql/ in snowflake, continue on error", "command": "snow git execute", "values": {"REPOSITORY_PATH": "@etl_repo/branches/main/sql/", "ON_ERROR": "continue"}, "switches": []}
+{"request": "disable auto-resume on the gpu2 compute pool", "command": "snow spcs compute-pool set", "values": {"NAME": "gpu2"}, "switches": ["no-auto-resume"]}
+{"request": "copy ./exports up to some stage, will fill in, snowflake", "command": "snow stage copy", "values": {"SOURCE_PATH": "./exports", "DESTINATION_PATH": "<destination-path>"}, "switches": []}
+{"request": "turn on auto resume for snowflake pool gpu2", "command": "snow spcs compute-pool set", "values": {"NAME": "gpu2"}, "switches": ["auto-resume"]}
+{"request": "unpause crawler service, snowflake", "command": "snow spcs service resume", "values": {"NAME": "crawler"}, "switches": []}
+{"request": "share streamlit dash_sales with a role, role tbd", "command": "snow streamlit share", "values": {"NAME": "dash_sales", "TO_ROLE": "<to-role>"}, "switches": []}
+{"request": "snowpark build, allow .so shared libs and use index https://pypi.internal/simple", "command": "snow snowpark build", "values": {"INDEX_URL": "https://pypi.internal/simple"}, "switches": ["allow-shared-libraries"]}
+{"request": "upload data.csv to @raw then run load.sql on snowflake", "command": null, "values": {}, "switches": []}
+{"request": "snow pls handle the stage stuff", "command": null, "values": {}, "switches": []}
+{"request": "snowflake thing broke again, help", "command": null, "values": {}, "switches": []}
+{"request": "list snowflake stages and drop the empty ones", "command": null, "values": {}, "switches": []}
+{"request": "can snow sort out that pool", "command": null, "values": {}, "switches": []}
+{"request": "snow fix it", "command": null, "values": {}, "switches": []}
+{"request": "upgrade the svc_api service in snowflake with a new spec, spec path later", "command": "snow spcs service upgrade", "values": {"NAME": "svc_api", "SPEC_PATH": "<spec-path>"}, "switches": []}
+{"request": "snow clean up", "command": null, "values": {}, "switches": []}
+{"request": "dry run the snowflake project MY_PIPE, don't actually execute it", "command": "snow project dry-run", "values": {"IDENTIFIER": "MY_PIPE"}, "switches": []}
+{"request": "run a notebook headless in snowflake, notebook id TBD", "command": "snow notebook execute", "values": {"IDENTIFIER": "<identifier>"}, "switches": []}
+{"request": "fetch latest commits into a snowflake git repo, repo id to follow", "command": "snow git fetch", "values": {"REPOSITORY_NAME": "<repository-name>"}, "switches": []}
+{"request": "make a new snowflake stage @bronze", "command": "snow stage create", "values": {"STAGE_NAME": "@bronze"}, "switches": []}
+{"request": "snowflake, do the usual thing with the logs", "command": null, "values": {}, "switches": []}
+{"request": "test snowflake connection dev and write a diag report to /tmp/diag", "command": "snow connection test", "values": {"CONNECTION": "dev", "DIAG_LOG_PATH": "/tmp/diag"}, "switches": ["enable-diag"]}
+{"request": "add a snowflake connection called analytics, account i'll paste in a sec", "command": "snow connection add", "values": {"CONNECTION_NAME": "analytics", "ACCOUNT": "<account>"}, "switches": []}
+{"request": "describe a table in snowflake, table name later", "command": "snow object describe", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "<object-name>"}, "switches": []}
+{"request": "snow schedule daily.sql to run every night at 2am", "command": null, "values": {}, "switches": []}
+{"request": "remove just a.csv from @bronze, keep the stage itself", "command": "snow stage remove", "values": {"STAGE_NAME": "@bronze", "FILE_NAME": "a.csv"}, "switches": []}

@@ -3,7 +3,7 @@
 Startup time matters because dex runs on every request, so this module parses its
 few options by hand and imports the rest of dex only on the path that needs it.
 The model runs in a warm background process (:mod:`dex.server`); everything that
-depends on the user's shell (context, parsing, the safety check) runs here.
+depends on the user's shell (the safety check, install hints) runs here.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from dex import __version__
 
 TYPE_CHECKING = False  # typing itself is a slow import (rule 7)
 if TYPE_CHECKING:  # pragma: no cover
-    from dex.parse import Answer
+    from dex.table import Line
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -44,7 +44,7 @@ integration it first asks whether to install it, when that needs no sudo.
 Options must come before the request.
 
 options:
-  --no-context    send no facts about the local environment (profiles, files)
+  --no-context    does nothing; dex no longer reads your environment for the model
   --show-prompt   print the prompt instead of generating
   -q, --quiet     no warnings on stderr
   --stop          stop the background model process(es)
@@ -75,6 +75,10 @@ _FLAGS = {
 }
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 _PLACEHOLDER = re.compile(r"<[A-Za-z][\w.:/-]*>")
+# What a model for dex-cli 0.2.0 writes and this one can't, outside quotes: values before the
+# command, a second command or a flag.
+_QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"")
+_OLD_FORMAT = re.compile(r"^\s*[A-Z][A-Z0-9_]*=|\s(?:&&|\||--?\w)")
 
 
 class UsageError(Exception):
@@ -154,29 +158,11 @@ def _threads() -> str:
     return raw if raw.isdigit() and int(raw) > 0 else "auto"
 
 
-def _prompt(request: str, lines: list[str]) -> tuple[str, list[str], list[str]]:
-    """Build the prompt here; with the structured format, also :func:`dex.search.build`'s lists."""
-    from dex import prompt
-
-    if not prompt.STRUCTURED:
-        return prompt.render(prompt.user(request, lines)), [], []
-    from dex import search
-
-    return search.build(search.load(), request, lines)
-
-
-def _strings(value: object) -> list[str]:
-    return [str(x) for x in value] if isinstance(value, list) else []
-
-
-def _generate(
-    request: str, lines: list[str], quiet: bool
-) -> tuple[str, bool, list[str], list[str]]:
+def _generate(prompt_text: str, quiet: bool) -> tuple[str, bool]:
     """Ask the model: in the warm process, or here if that's off.
 
     Returns:
-        The answer, whether it was cut off, and with the structured format the ids the prompt
-        listed and the tools to name if there is no command.
+        The answer and whether it was cut off.
     """
     from dex import engine, prompt
 
@@ -192,29 +178,21 @@ def _generate(
             if not quiet:
                 _say(f"{e}; loading the model in this process instead")
         else:
-            payload: dict[str, object] = (
-                {"request": request, "context": lines}  # the process builds the prompt
-                if prompt.STRUCTURED
-                else {"prompt": _prompt(request, lines)[0]}
-            )
-            payload |= {
+            payload: dict[str, object] = {
+                "prompt": prompt_text,
                 "max_tokens": prompt.MAX_TOKENS,
                 "stop": list(prompt.STOP),
                 "idle": idle,
             }
             command = client.server_command(path, model, threads, idle)
             reply = client.call(path, payload, command)
-            if prompt.STRUCTURED and not {"text", "truncated", "listed", "tools"} <= reply.keys():
-                raise client.ServerError("the model process sent an incomplete reply")
-            listed, tools = _strings(reply.get("listed")), _strings(reply.get("tools"))
-            return str(reply.get("text", "")), bool(reply.get("truncated")), listed, tools
+            return str(reply.get("text", "")), bool(reply.get("truncated"))
     import tempfile
 
-    text, listed, tools = _prompt(request, lines)
     n = int(threads) if threads != "auto" else engine.default_threads()
     with tempfile.TemporaryDirectory(prefix="dex-") as private:  # for xllamacpp's listener
         local = engine.LlamaEngine(model, n, os.path.join(private, "http.sock"))
-        return *local.complete(text, prompt.MAX_TOKENS, prompt.STOP), listed, tools
+        return local.complete(prompt_text, prompt.MAX_TOKENS, prompt.STOP)
 
 
 def _stop() -> int:
@@ -292,66 +270,19 @@ def _offer_install(line: str) -> None:
         _say(f"install failed (exit {code})")
 
 
-def _read(output: str, truncated: bool, listed: list[str]) -> tuple[Answer, bool] | None:
-    """Read a tagged answer: its command, and whether dex wrote it from a template.
+def _read(output: str, truncated: bool, request: str) -> tuple[str, Line] | None:
+    """Read the model's answer: the command it names and its line, or None after saying why not."""
+    from dex import table
 
-    Returns None when there is no command: the model said so, or its answer can't be used.
-
-    Raises:
-        TableError: The answer names a template and the table can't be read.
-    """
-    from dex import parse, render, templates
-
-    table = templates.load()[0] if output.startswith("@") else {}
     try:
-        template_id, line = render.render(output, table, truncated=truncated, listed=listed)
-        return parse.parse(line), template_id is not None
-    except (render.RefusedError, parse.ParseError):
-        return None
-
-
-def _no_command(tools: list[str]) -> int:
-    """Say that dex has no command, and nothing of what the model wrote."""
+        if not truncated and (answer := table.answer_line(output, request)):
+            return answer
+    except ValueError:  # what is wrong may quote the model, so it isn't shown
+        if os.environ.get("DEX_MODEL", "").strip() and _OLD_FORMAT.search(_QUOTED.sub("", output)):
+            _say("DEX_MODEL is a model made for dex-cli 0.2.0; use it with that version")
+            return None
     _say("I've got nothing for that one, and I'd rather shrug than guess.")
-    if tools:
-        sys.stderr.write(
-            f"Closest tools I know: {', '.join(tools)}. "
-            "Try naming the tool and what you want it to do.\n"
-        )
-    return EXIT_ERROR
-
-
-def _trained_form(answer: Answer, hits: list[str], quiet: bool) -> tuple[Answer, list[str]]:
-    """Put a destructive answer in the one form dex was trained on, when only one fits."""
-    from dex import deletes, parse, safety
-
-    line, removed = deletes.fix(answer.line)
-    if line == answer.line:
-        return answer, hits
-    try:
-        fixed = parse.parse(line)
-    except parse.ParseError:  # the template always parses; keep the model's line if it doesn't
-        return answer, hits
-    if not quiet:
-        what = f" (removed {' '.join(removed)})" if removed else ""
-        command = " ".join(deletes.path(parse.body(line)))
-        _say(f"changed this to the form dex was trained on for {command}{what}; read it first")
-    return fixed, safety.check(fixed.line, fixed.assigned, os.environ)
-
-
-def _joined(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-
-
-def _before_you_run(placeholders: list[str], unset: list[str]) -> str:
-    """Return the one hint for values the user still has to give, or '' when there are none."""
-    if not unset:
-        return f"fill in {' '.join(placeholders)} before you run it" if placeholders else ""
-    todo = f"fill in {' '.join(placeholders)} and set" if placeholders else "set"
-    subject = _joined(unset) if placeholders else ("it" if len(unset) == 1 else "they")
-    verb = "isn't" if len(unset) == 1 else "aren't"
-    why = f"{subject} {verb} set in the command or exported"
-    return f"{todo} {_joined(unset)} before you run it; {why}"
+    return None
 
 
 def run(opts: Options) -> int:
@@ -372,57 +303,33 @@ def run(opts: Options) -> int:
 
     from dex import prompt
 
-    if "no_context" in opts.flags:
-        lines: list[str] = []
-    else:
-        from dex import context
-
-        lines = context.gather(request)
-    quiet = "quiet" in opts.flags
-    shipped = not os.environ.get("DEX_MODEL", "").strip()  # the lists are the shipped model's
-    if prompt.STRUCTURED and not shipped and not quiet:
-        _say("the templates and their index are the shipped model's, which may not match DEX_MODEL")
+    prompt_text = prompt.render(prompt.user(request))
     if "show_prompt" in opts.flags:
-        sys.stdout.write(_prompt(request, lines)[0])
+        sys.stdout.write(prompt_text)
         return EXIT_OK
 
-    from dex import install, parse, safety
+    quiet = "quiet" in opts.flags
+    output, truncated = _generate(prompt_text, quiet)
+    from dex import install, parse, safety  # nothing before the model call needs them
 
-    output, truncated, listed, tools = _generate(request, lines, quiet)
-    rendered = False  # whether dex wrote the line from a template, so it is the trained form
-    if prompt.STRUCTURED:
-        read = _read(output, truncated, listed)
-        if read is None:
-            return _no_command(tools)
-        answer, rendered = read
-    else:
-        answer = parse.parse(output, truncated=truncated)
+    read = _read(output, truncated, request)
+    if read is None:
+        return EXIT_ERROR
+    command, line = read
+    answer = parse.parse(line.text)
     hits = safety.check(answer.line, answer.assigned, os.environ)
-    if hits and shipped and not rendered:
-        answer, hits = _trained_form(answer, hits, quiet)
+    if line.destructive and not hits:
+        hits = [command]
     if not quiet and hits:
         _say(f"warning: this looks destructive ({', '.join(hits)}). Read it before you run it.")
-    if not quiet and not rendered:
-        from dex import templates
-
-        # the template list is the shipped model's; the flag tables are the tools', for any model
-        if not shipped or templates.unknown(parse.body(answer.line)):
-            from dex import known_flags
-
-            if problem := known_flags.problem(answer.line):
-                _say(f"{problem}; check it before you run it")
-            elif shipped:
-                _say("dex wasn't trained on this exact command; check it before you run it")
     if not quiet and _asking():
         _offer_install(answer.line)
     print(answer.line)
     if not quiet:
         for hint in install.hints(answer.line):  # after an install, so it counts
             _say(hint)
-        allowed = set(os.environ) | parse.SHELL_PARAMS
-        unset = [f"${name}" for name in parse.unset_references(answer.line, allowed)]
-        if hint := _before_you_run(list(dict.fromkeys(_PLACEHOLDER.findall(answer.line))), unset):
-            _say(hint)
+        if placeholders := dict.fromkeys(_PLACEHOLDER.findall(answer.line)):
+            _say(f"fill in {' '.join(placeholders)} before you run it")
     return EXIT_DESTRUCTIVE if hits else EXIT_OK
 
 
@@ -437,11 +344,10 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         return EXIT_INTERRUPTED
     except Exception as e:
-        from dex import client, engine, parse, search, templates
+        from dex import client, engine, parse, table
 
         known = (
-            parse.ParseError, engine.ModelError, client.ServerError, search.SearchError,
-            templates.TableError, OSError,
+            parse.ParseError, engine.ModelError, client.ServerError, table.TableError, OSError,
         )  # fmt: skip
         if isinstance(e, known):
             _say(str(e))

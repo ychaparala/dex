@@ -11,9 +11,9 @@ $ dex ...
 
 ```
 
-**Which CLI it's for** (and whether dex already covers it: see training/README.md)
+**Which CLI it's for** (and whether dex already covers it: see src/dex/tables)
 
 **Why it matters to you**
 
-<!-- dex suggests one command and never runs it, works offline, and reads context without running programs
+<!-- dex suggests one command and never runs it, works offline, and runs no program to learn something
 (AGENTS.md has the product rules). A request that changes one of those needs the maintainer's agreement first. -->

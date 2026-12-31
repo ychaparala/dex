@@ -4,3 +4,9 @@
 {"request": "Vacuum the Delta table sales.orders with spark-sql: vacuum sales.orders.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "vacuum sales.orders"}, "switches": []}
 {"request": "open spark-sql", "command": "spark-sql", "values": {}, "switches": []}
 {"request": "spark-sql, set spark.sql.shuffle.partitions=20 for the file agg.sql", "command": "spark-sql", "values": {"F": "agg.sql", "CONF": "spark.sql.shuffle.partitions=20"}, "switches": []}
+{"request": "spark-sql create table tmp.t1 (id int)", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "create table tmp.t1 (id int)"}, "switches": []}
+{"request": "help w pyspark", "command": null, "values": {}, "switches": []}
+{"request": "pyspark on yarn, number of executors decided later", "command": "pyspark", "values": {"MASTER": "yarn", "NUM_EXECUTORS": "<num-executors>"}, "switches": []}
+{"request": "pyspark w package org.apache.spark:spark-avro_2.12:3.5.1", "command": "pyspark", "values": {"PACKAGES": "org.apache.spark:spark-avro_2.12:3.5.1"}, "switches": []}
+{"request": "spark-sql drop table tmp.t1 only, nothing else", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "drop table tmp.t1"}, "switches": []}
+{"request": "open pyspark against the cluster, master url comes later, 6 executors", "command": "pyspark", "values": {"MASTER": "<master>", "NUM_EXECUTORS": "6"}, "switches": []}

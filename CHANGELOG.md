@@ -7,17 +7,31 @@ Dates are those of the release tags.
 
 ### Added
 
-- When a destructive command differs from one dex was trained on only by a stray `$VALUE` after a flag that takes
-  none, and only one trained form fits, dex prints that form and says on stderr what it removed.
-- When a command expands a `$NAME` that it doesn't set and that isn't exported, dex says so in its "before you run it"
-  hint.
-- When a command dex wasn't trained on uses a subcommand or flag that dex's list for that CLI doesn't have, dex names
-  it. This covers Airflow, Argo, Astronomer, Databricks, dbt and Redpanda's `rpk`.
+- dex now writes the command from a table of each CLI's real commands and options, so it can't print an option the CLI
+  doesn't have. The model only picks the command, its values and its switches.
+- A value that your request doesn't mention becomes a `<placeholder>` instead of a guess.
+- A warning and exit code 3 also for commands and options that the table marks as destructive.
 - Warnings for SQL that creates or alters users and roles or changes grants, and for `kubectl`, `oc`, `aws`, `az`,
   `gcloud` and `gsutil` commands that give someone access.
 
+### Changed
+
+- dex says "I've got nothing for that one" and exits with code 1 when a request is unclear, needs several commands, or
+  asks for something the table doesn't have. Before, it printed a guess.
+- A `DEX_MODEL` made for dex-cli 0.2.0 no longer works. dex says so when it reads such an answer.
+- `--no-context` is still accepted and does nothing.
+
+### Removed
+
+- Pipes, redirects and combined commands. A request that needs one gets no command.
+- Facts from your environment, such as the AWS profile in use. A missing value stays a `<placeholder>`.
+- The warning that dex wasn't trained on a command, because every command now comes from a table.
+- Rarely used services of very large CLIs such as `aws` and `gcloud`. Airflow commands follow version 3.
+
 ### Fixed
 
+- A value with both a `'` and a `!`, or a `!` in a path under `~`, no longer recalls an older command at a bash or zsh
+  prompt.
 - Destructive commands that got no warning when a subcommand was quoted, a `$(...)` came before the subcommand, a value
   held a quoted `&&`, or a value held a `<placeholder>`.
 - Pressing Ctrl-C while the model loads, or a load that takes over 30 seconds, now stops the background process. Before,

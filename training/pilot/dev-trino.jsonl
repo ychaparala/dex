@@ -25,3 +25,9 @@
 {"request": "Run feed.sql on Trino, and don't stop at errors.", "command": "trino", "values": {"FILE": "feed.sql"}, "switches": ["ignore-errors"]}
 {"request": "Run feed.sql on Trino and send the result to Anna.", "command": null, "values": {}, "switches": []}
 {"request": "Go into the iceberg catalog, Trino.", "command": "trino", "values": {"CATALOG": "iceberg"}, "switches": []}
+{"request": "trino oauth token endpoint https://auth.corp/token, client id i'll send later", "command": "trino", "values": {"OAUTH2_TOKEN_ENDPOINT": "https://auth.corp/token", "OAUTH2_CLIENT_ID": "<oauth2-client-id>"}, "switches": []}
+{"request": "trino coord:8080 with network logging HEADERS", "command": "trino", "values": {"SERVER": "coord:8080", "NETWORK_LOGGING": "HEADERS"}, "switches": []}
+{"request": "can you sort out trino for me", "command": null, "values": {}, "switches": []}
+{"request": "trino drop table iceberg.lake.tmp_ids", "command": "trino", "values": {"EXECUTE": "drop table iceberg.lake.tmp_ids"}, "switches": []}
+{"request": "trino, the thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "run select count(*) from orders in trino, catalog name comes later", "command": "trino", "values": {"EXECUTE": "select count(*) from orders", "CATALOG": "<catalog>"}, "switches": []}

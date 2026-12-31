@@ -320,3 +320,37 @@
 {"request": "Take my settings from ~/dev.conf and read refunds from m2:9092, kcat.", "command": "kcat", "values": {"TOPIC": "refunds", "BROKERS": "m2:9092", "CONFIG_FILE": "~/dev.conf"}, "switches": ["C"]}
 {"request": "Grab one message from the group topic, m2:9092, kcat, group is the topic's name.", "command": "kcat", "values": {"TOPIC": "group", "BROKERS": "m2:9092", "CNT": "1"}, "switches": ["C"]}
 {"request": "Which partitions does the offset topic have on m2:9092? List them, kcat.", "command": "kcat", "values": {"BROKERS": "m2:9092", "TOPIC_VALUE": "offset"}, "switches": ["L"]}
+{"request": "kcat write to inbox at k5:9092", "command": "kcat", "values": {"TOPIC": "inbox", "BROKERS": "k5:9092"}, "switches": ["P"]}
+{"request": "kcat produce to orders, broker address later", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "<brokers>"}, "switches": ["P"]}
+{"request": "can u kcat the thing from before", "command": null, "values": {}, "switches": []}
+{"request": "kcat, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "delete the topic old-events with kcat, k1:9092", "command": null, "values": {}, "switches": []}
+{"request": "kcat consume payments with broker debugging on, k1:9092", "command": "kcat", "values": {"TOPIC": "payments", "BROKERS": "k1:9092", "DBG1": "broker"}, "switches": ["C"]}
+{"request": "kcat something with the orders cluster", "command": null, "values": {}, "switches": []}
+{"request": "do the usual thing with the logs in kcat", "command": null, "values": {}, "switches": []}
+{"request": "kcat send events.json to a topic i'll name later, k2:9092", "command": "kcat", "values": {"FILE_OR_TOPIC": "events.json", "TOPIC": "<topic>", "BROKERS": "k2:9092"}, "switches": ["P"]}
+{"request": "kcat show brokers and partitions for k4:9092", "command": "kcat", "values": {"BROKERS": "k4:9092"}, "switches": ["L"]}
+{"request": "kcat consume trades with less output, k1:9092", "command": "kcat", "values": {"TOPIC": "trades", "BROKERS": "k1:9092"}, "switches": ["q", "C"]}
+{"request": "kcat list topics on k2:9092 then consume the first one", "command": null, "values": {}, "switches": []}
+{"request": "kcat read from inbox at k5:9092", "command": "kcat", "values": {"TOPIC": "inbox", "BROKERS": "k5:9092"}, "switches": ["C"]}
+{"request": "kcat create a topic called invoices with 6 partitions on k1:9092", "command": null, "values": {}, "switches": []}
+{"request": "kcat reset the billing consumer group offsets to earliest on k1:9092", "command": null, "values": {}, "switches": []}
+{"request": "kcat dump the config and exit, k3:9092", "command": "kcat", "values": {"BROKERS": "k3:9092", "DUMP": "dump"}, "switches": []}
+{"request": "kcat offset lookup by timestamp on k3:9092, topic:partition:ts to follow", "command": "kcat", "values": {"BROKERS": "k3:9092", "T_P_TS": "<t-p-ts>"}, "switches": ["Q"]}
+{"request": "kcat which offset is at orders:1:1714521600000 on k4:9092", "command": "kcat", "values": {"BROKERS": "k4:9092", "T_P_TS": "orders:1:1714521600000"}, "switches": ["Q"]}
+{"request": "kcat produce to weblogs with snappy compression, k1:9092", "command": "kcat", "values": {"TOPIC": "weblogs", "BROKERS": "k1:9092", "SNAPPY_GZIP_LZ4": "snappy"}, "switches": ["P"]}
+{"request": "kcat fix it", "command": null, "values": {}, "switches": []}
+{"request": "kcat consume orders on b1:9092 from an offset ill decide later", "command": "kcat", "values": {"TOPIC": "orders", "BROKERS": "b1:9092", "OFFSET": "<offset>"}, "switches": ["C"]}
+{"request": "kcat consumer group on clicks at k1:9092, i'll paste the group id", "command": "kcat", "values": {"FILE_OR_TOPIC": "clicks", "GROUP_ID": "<group-id>", "BROKERS": "k1:9092"}, "switches": []}
+{"request": "kcat list topics on k6:9092, metadata timeout 5000 ms", "command": "kcat", "values": {"BROKERS": "k6:9092", "M": "5000"}, "switches": ["L"]}
+{"request": "kcat that topic again", "command": null, "values": {}, "switches": []}
+{"request": "list topics with kcat, the cluster name comes later", "command": "kcat", "values": {"BROKERS": "<brokers>"}, "switches": ["L"]}
+{"request": "kcat consume from k1:9092, topic name TBD", "command": "kcat", "values": {"TOPIC": "<topic>", "BROKERS": "k1:9092"}, "switches": ["C"]}
+{"request": "kcat produce to some topic, will fill in, broker too", "command": "kcat", "values": {"TOPIC": "<topic>", "BROKERS": "<brokers>"}, "switches": ["P"]}
+{"request": "kcat send each line of a file to logs on localhost:9092, file not decided yet", "command": "kcat", "values": {"FILE_OR_TOPIC": "<file-or-topic>", "TOPIC": "logs", "BROKERS": "localhost:9092"}, "switches": ["l", "P"]}
+{"request": "kcat read the first few msgs of metrics, count tbd, k1:9092", "command": "kcat", "values": {"TOPIC": "metrics", "BROKERS": "k1:9092", "CNT": "<cnt>"}, "switches": ["C"]}
+{"request": "make kcat work pls", "command": null, "values": {}, "switches": []}
+{"request": "kcat consume users and show null keys and values as NULL, k1:9092", "command": "kcat", "values": {"TOPIC": "users", "BROKERS": "k1:9092"}, "switches": ["Z-flag", "C"]}
+{"request": "kcat read orders and then produce them all to orders-copy, k1:9092", "command": null, "values": {}, "switches": []}
+{"request": "kcat produce to tombstones, empty messages go as NULL, k1:9092", "command": "kcat", "values": {"TOPIC": "tombstones", "BROKERS": "k1:9092"}, "switches": ["Z", "P"]}
+{"request": "kcat produce to audit using a config file, path later", "command": "kcat", "values": {"TOPIC": "audit", "CONFIG_FILE": "<config-file>"}, "switches": ["P"]}

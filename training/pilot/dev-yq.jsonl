@@ -8,3 +8,9 @@
 {"request": "yq unique tags in posts.yaml: .[].tags", "command": "yq", "values": {"FILTER": "[.[].tags[]] | unique", "FILE": "posts.yaml"}, "switches": []}
 {"request": "yq filter on a yaml file", "command": "yq", "values": {"FILTER": "<filter>", "FILE": "<file>"}, "switches": []}
 {"request": "Sort jobs.yaml by .name with yq: sort_by(.name).", "command": "yq", "values": {"FILTER": "sort_by(.name)", "FILE": "jobs.yaml"}, "switches": []}
+{"request": "yq clean this up pls", "command": null, "values": {}, "switches": []}
+{"request": "yq null input, just evaluate '{\"a\": 1}'", "command": "yq", "values": {"FILTER": "{\"a\": 1}"}, "switches": ["null-input"]}
+{"request": "read the xml with yq and show .root.item, filename to follow", "command": "yq", "values": {"FILTER": ".root.item", "FILE": "<file>", "INPUT_FORMAT": "xml"}, "switches": []}
+{"request": "yq .enabled in flags.yaml, exit nonzero if its false or null", "command": "yq", "values": {"FILTER": ".enabled", "FILE": "flags.yaml"}, "switches": ["exit-status"]}
+{"request": "yq users.tsv, tsv input, output json", "command": "yq", "values": {"FILTER": ".", "FILE": "users.tsv", "INPUT_FORMAT": "tsv", "OUTPUT_FORMAT": "json"}, "switches": []}
+{"request": "do the yq thing on the config again", "command": null, "values": {}, "switches": []}

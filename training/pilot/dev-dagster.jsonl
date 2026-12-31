@@ -37,3 +37,9 @@
 {"request": "Open Dagster locally for shop.py.", "command": "dagster dev", "values": {"PYTHON_FILE": "shop.py"}, "switches": []}
 {"request": "Execute the job load in shop.py, Dagster, and clean up after it.", "command": null, "values": {}, "switches": []}
 {"request": "What jobs does shop.py have, Dagster?", "command": "dagster job list", "values": {"PYTHON_FILE": "shop.py"}, "switches": []}
+{"request": "export dagster run abc and import it into the staging instance", "command": null, "values": {}, "switches": []}
+{"request": "dagster delete just run 9f2c1a, not the whole history", "command": "dagster run delete", "values": {"RUN_ID": "9f2c1a"}, "switches": []}
+{"request": "make dagster work pls", "command": null, "values": {}, "switches": []}
+{"request": "dagster preview sensor orders_sensor with last run key k42 since 1700000000.0", "command": "dagster sensor preview", "values": {"SENSOR_NAME": "orders_sensor", "LAST_RUN_KEY": "k42", "SINCE": "1700000000.0"}, "switches": []}
+{"request": "dagster sensor preview with cursor 1700, sensor name tbd", "command": "dagster sensor preview", "values": {"SENSOR_NAME": "<sensor-name>", "CURSOR": "1700"}, "switches": []}
+{"request": "dagster code-server start on port 4266 with heartbeat, heartbeat timeout 60", "command": "dagster code-server start", "values": {"PORT": "4266", "HEARTBEAT_TIMEOUT": "60"}, "switches": ["heartbeat"]}

@@ -397,3 +397,37 @@
 {"request": "Zip the folder app and upload it to the Databricks workspace.", "command": null, "values": {}, "switches": []}
 {"request": "Show Databricks job 14 with the state of its trigger.", "command": "databricks jobs get", "values": {"JOB_ID": "14"}, "switches": ["include-trigger-state"]}
 {"request": "cancel databricks run 990012", "command": "databricks jobs cancel-run", "values": {"RUN_ID": "990012"}, "switches": []}
+{"request": "databricks table summaries in catalog main matching fact_%", "command": "databricks tables list-summaries", "values": {"CATALOG_NAME": "main", "TABLE_NAME_PATTERN": "fact_%"}, "switches": []}
+{"request": "pin databricks cluster 1111-222222-oak1 so it doesnt get cleaned up", "command": "databricks clusters pin", "values": {"CLUSTER_ID": "1111-222222-oak1"}, "switches": []}
+{"request": "how many dollars did our databricks jobs cost last month", "command": null, "values": {}, "switches": []}
+{"request": "copy report.csv up to dbfs with databricks fs, destination not decided yet", "command": "databricks fs cp", "values": {"SOURCE_PATH": "report.csv", "TARGET_PATH": "<target-path>"}, "switches": []}
+{"request": "submit a one-off databricks run named backfill_q3 from submit.json", "command": "databricks jobs submit", "values": {"RUN_NAME": "backfill_q3", "JSON": "@submit.json"}, "switches": []}
+{"request": "help me with databricks", "command": null, "values": {}, "switches": []}
+{"request": "create databricks secret scope ops and put api_key into it", "command": null, "values": {}, "switches": []}
+{"request": "databricks the cluster stuff", "command": null, "values": {}, "switches": []}
+{"request": "export databricks notebook /Users/me/etl locally, file not decided yet", "command": "databricks workspace export", "values": {"SOURCE_PATH": "/Users/me/etl", "FILE": "<file>"}, "switches": []}
+{"request": "get databricks table main.sales.orders incl delta metadata", "command": "databricks tables get", "values": {"FULL_NAME": "main.sales.orders"}, "switches": ["include-delta-metadata"]}
+{"request": "run the normal databricks routine on the job logs", "command": null, "values": {}, "switches": []}
+{"request": "databricks bundle run dlt_orders with a full graph reset", "command": "databricks bundle run", "values": {"KEY": "dlt_orders"}, "switches": ["full-refresh-all"]}
+{"request": "force refresh my databricks token for profile prod", "command": "databricks auth token", "values": {"PROFILE": "prod"}, "switches": ["force-refresh"]}
+{"request": "delete a databricks job, I'll paste the id", "command": "databricks jobs delete", "values": {"JOB_ID": "<job-id>"}, "switches": []}
+{"request": "repair databricks run 8812 and rerun all the failed tasks", "command": "databricks jobs repair-run", "values": {"RUN_ID": "8812"}, "switches": ["rerun-all-failed-tasks"]}
+{"request": "databricks is broken again, deal with it", "command": null, "values": {}, "switches": []}
+{"request": "databricks external location landing using credential s3_cred, some bucket, will fill in", "command": "databricks external-locations create", "values": {"NAME": "landing", "URL": "<url>", "CREDENTIAL_NAME": "s3_cred"}, "switches": []}
+{"request": "permanently remove databricks cluster 0303-030303-pine2, it's never coming back", "command": "databricks clusters permanent-delete", "values": {"CLUSTER_ID": "0303-030303-pine2"}, "switches": []}
+{"request": "deploy the databricks bundle and then run the job etl_daily", "command": null, "values": {}, "switches": []}
+{"request": "databricks clusters start, cluster id to follow", "command": "databricks clusters start", "values": {"CLUSTER_ID": "<cluster-id>"}, "switches": []}
+{"request": "unpin the databricks cluster 1111-222222-oak1", "command": "databricks clusters unpin", "values": {"CLUSTER_ID": "1111-222222-oak1"}, "switches": []}
+{"request": "databricks sync ./app to /Workspace/app excluding node_modules", "command": "databricks sync", "values": {"SRC": "./app", "DST": "/Workspace/app", "EXCLUDE": "node_modules"}, "switches": []}
+{"request": "ok now do the databricks bundle sync for real", "command": "databricks bundle sync", "values": {}, "switches": []}
+{"request": "shut down warehouse 4f2a9c on databricks", "command": "databricks warehouses stop", "values": {"ID": "4f2a9c"}, "switches": []}
+{"request": "databricks bundle sync, just show what would change", "command": "databricks bundle sync", "values": {}, "switches": ["dry-run"]}
+{"request": "make a databricks schema called bronze, catalog TBD", "command": "databricks schemas create", "values": {"NAME": "bronze", "CATALOG_NAME": "<catalog-name>"}, "switches": []}
+{"request": "change owner of databricks cluster 0505-121212-fern7, new owner to be decided", "command": "databricks clusters change-owner", "values": {"CLUSTER_ID": "0505-121212-fern7", "OWNER_USERNAME": "<owner-username>"}, "switches": []}
+{"request": "get the output of a databricks run, run id tbd", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "<run-id>"}, "switches": []}
+{"request": "rename my databricks cluster to analytics-big", "command": null, "values": {}, "switches": []}
+{"request": "create MANAGED volume raw_files in databricks, catalog and schema still tbd", "command": "databricks volumes create", "values": {"CATALOG_NAME": "<catalog-name>", "SCHEMA_NAME": "<schema-name>", "NAME": "raw_files", "VOLUME_TYPE": "MANAGED"}, "switches": []}
+{"request": "databricks, sort it out pls", "command": null, "values": {}, "switches": []}
+{"request": "give READ on databricks secret scope ml, principal later", "command": "databricks secrets put-acl", "values": {"SCOPE": "ml", "PRINCIPAL": "<principal>", "PERMISSION": "READ"}, "switches": []}
+{"request": "do the databricks cleanup like last time", "command": null, "values": {}, "switches": []}
+{"request": "events of databricks cluster 0808-080808-ivy9 in ASC order", "command": "databricks clusters events", "values": {"CLUSTER_ID": "0808-080808-ivy9", "ORDER": "ASC"}, "switches": []}

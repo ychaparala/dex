@@ -482,3 +482,37 @@
 {"request": "How long is the longest text in the notes column of clients.csv? csvkit, len.", "command": "csvstat", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "notes"}, "switches": ["len"]}
 {"request": "What's the average of the age column of clients.csv, the mean, csvkit?", "command": "csvstat", "values": {"FILE": "clients.csv", "COLUMNS_VALUE": "age"}, "switches": ["mean"]}
 {"request": "Make the inbound table from clients.csv in sqlite:///crm.db, insert it, csvkit.", "command": "csvsql", "values": {"FILE": "clients.csv", "DB": "sqlite:///crm.db", "TABLES": "inbound"}, "switches": ["insert"]}
+{"request": "csvsql actually insert inventory.csv into sqlite:///stock.db", "command": "csvsql", "values": {"FILE": "inventory.csv", "DB": "sqlite:///stock.db"}, "switches": ["insert"]}
+{"request": "run csvkit on it", "command": null, "values": {}, "switches": []}
+{"request": "can csvkit sort this out for me", "command": null, "values": {}, "switches": []}
+{"request": "csvkit something with the sales stuff", "command": null, "values": {}, "switches": []}
+{"request": "csvlook rates.csv, max 2 decimal places, no ellipsis on the numbers", "command": "csvlook", "values": {"FILE": "rates.csv", "MAX_PRECISION": "2"}, "switches": ["no-number-ellipsis"]}
+{"request": "csvstat top 5 frequent values of country in visits.csv", "command": "csvstat", "values": {"FILE": "visits.csv", "COLUMNS_VALUE": "country", "FREQ_COUNT": "5"}, "switches": ["freq"]}
+{"request": "csvkit email me the stats of sales.csv every monday", "command": null, "values": {}, "switches": []}
+{"request": "csvsql load leads.csv into postgres, connection string I'll paste later", "command": "csvsql", "values": {"FILE": "leads.csv", "DB": "<db>"}, "switches": ["insert"]}
+{"request": "csvclean notes.csv join short rows using | as the separator", "command": "csvclean", "values": {"FILE": "notes.csv", "SEPARATOR": "|"}, "switches": ["join-short-rows"]}
+{"request": "csvjson stations.csv as geojson, lat column latitude, lon column longitude", "command": "csvjson", "values": {"FILE": "stations.csv", "LAT": "latitude", "LON": "longitude"}, "switches": []}
+{"request": "csvkit, do the thing with the export", "command": null, "values": {}, "switches": []}
+{"request": "csvcut name,email from users.csv and then sort it by email", "command": null, "values": {}, "switches": []}
+{"request": "csvcut drop the ssn column from staff.csv", "command": "csvcut", "values": {"FILE": "staff.csv", "NOT_COLUMNS": "ssn"}, "switches": []}
+{"request": "csvsort prices.csv by price, most expensive on top", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": ["reverse"]}
+{"request": "csvjson catalog.csv keyed by some column, will fill in", "command": "csvjson", "values": {"FILE": "catalog.csv", "KEY": "<key>"}, "switches": []}
+{"request": "sql2csv run select * from accounts, db url to follow", "command": "sql2csv", "values": {"QUERY": "select * from accounts", "DB": "<db>"}, "switches": []}
+{"request": "csvsql just print the postgresql CREATE TABLE for inventory.csv, dont touch any db", "command": "csvsql", "values": {"FILE": "inventory.csv", "DIALECT": "postgresql"}, "switches": []}
+{"request": "in2csv book.xlsx and then load the result into sqlite", "command": null, "values": {}, "switches": []}
+{"request": "csvstat mean of metrics.csv, column tbd", "command": "csvstat", "values": {"FILE": "metrics.csv", "COLUMNS_VALUE": "<columns-value>"}, "switches": ["mean"]}
+{"request": "csvgrep tickets.csv rows where status is open", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "status", "MATCH": "open"}, "switches": []}
+{"request": "csvgrep tickets.csv, rows where status is NOT open", "command": "csvgrep", "values": {"FILE": "tickets.csv", "COLUMNS_VALUE": "status", "MATCH": "open"}, "switches": ["invert-match"]}
+{"request": "in2csv the xlsx report, file and sheet name come later", "command": "in2csv", "values": {"FILE": "<file>", "FORMAT": "xlsx", "SHEET": "<sheet>"}, "switches": []}
+{"request": "csvkit the data thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "csvsql schema for users.csv w/ a unique constraint on email", "command": "csvsql", "values": {"FILE": "users.csv", "UNIQUE_CONSTRAINT": "email"}, "switches": []}
+{"request": "csvkit turn report.csv into a pdf", "command": null, "values": {}, "switches": []}
+{"request": "csvformat raw.csv to some other delimiter, havent picked it yet", "command": "csvformat", "values": {"FILE": "raw.csv", "OUT_DELIMITER": "<out-delimiter>"}, "switches": []}
+{"request": "csvclean survey.csv fill short rows, fill value TBD", "command": "csvclean", "values": {"FILE": "survey.csv", "FILLVALUE": "<fillvalue>"}, "switches": ["fill-short-rows"]}
+{"request": "csvcut staff.csv, give me only the ssn column", "command": "csvcut", "values": {"FILE": "staff.csv", "COLUMNS_VALUE": "ssn"}, "switches": []}
+{"request": "csvstack q1.csv q2.csv with groups q1,q2 in a column called quarter", "command": "csvstack", "values": {"FILE": ["q1.csv", "q2.csv"], "GROUPS_VALUE": "q1,q2", "GROUP_NAME": "quarter"}, "switches": []}
+{"request": "use csvkit", "command": null, "values": {}, "switches": []}
+{"request": "csvlook big.csv but only the first N rows, N decided later", "command": "csvlook", "values": {"FILE": "big.csv", "MAX_ROWS": "<max-rows>"}, "switches": []}
+{"request": "in2csv workbook.xlsx write all sheets (-) to files named after the sheets", "command": "in2csv", "values": {"FILE": "workbook.xlsx", "WRITE_SHEETS": "-"}, "switches": ["use-sheet-names"]}
+{"request": "csvcut keep columns id,email from the export, file name TBD", "command": "csvcut", "values": {"FILE": "<file>", "COLUMNS_VALUE": "id,email"}, "switches": []}
+{"request": "csvsql insert events.csv into sqlite:///ev.db in chunks of 5000", "command": "csvsql", "values": {"FILE": "events.csv", "DB": "sqlite:///ev.db", "CHUNK_SIZE": "5000"}, "switches": ["insert"]}

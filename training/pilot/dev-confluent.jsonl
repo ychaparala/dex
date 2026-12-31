@@ -29,3 +29,9 @@
 {"request": "create confluent service account reporting", "command": "confluent iam service-account create", "values": {"NAME": "reporting"}, "switches": []}
 {"request": "Read the audit topic on Confluent with the settings from consumer.properties.", "command": "confluent kafka topic consume", "values": {"TOPIC": "audit", "CONFIG_FILE": "consumer.properties"}, "switches": []}
 {"request": "Start Confluent's local Kafka with 3 brokers.", "command": "confluent local kafka start", "values": {"BROKERS": "3"}, "switches": []}
+{"request": "pause connector lcc-9 then wipe its offsets in confluent", "command": null, "values": {}, "switches": []}
+{"request": "my confluent role bindings in env env-7q incl nested scopes", "command": "confluent iam rbac role-binding list", "values": {"ENVIRONMENT": "env-7q"}, "switches": ["current-user", "inclusive"]}
+{"request": "soft delete version 3 of subject users-value in confluent schema registry", "command": "confluent schema-registry schema delete", "values": {"SUBJECT": "users-value", "VERSION": "3"}, "switches": []}
+{"request": "confluent help w/ the topic", "command": null, "values": {}, "switches": []}
+{"request": "somethings wrong with schemas in confluent", "command": null, "values": {}, "switches": []}
+{"request": "confluent, sort out the cluster thing", "command": null, "values": {}, "switches": []}

@@ -12,9 +12,13 @@ import hashlib
 import json
 import os
 import random
+import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import v02.prompt
 
 from dex import prompt
 
@@ -27,12 +31,7 @@ LORA: dict[str, Any] = {
     "lora_dropout": 0.05,
     "target_modules": "all-linear",
 }  # besides rank and alpha
-# training/pilot.py's format: no list, and the answer names a command table's entry and its parts.
-COMPACT = (
-    "Turn the request into one command: its path, NAME=value for each value, then switches. "
-    "If it's unclear or one command can't do it, answer ?"
-)
-SYSTEMS = (*prompt.SYSTEMS.values(), COMPACT)
+SYSTEMS = (*v02.prompt.SYSTEMS.values(), prompt.SYSTEM)  # data/ is still in dex 0.2's format
 SINGLE = (
     "finetune.py trains in one process on one GPU: run it without torchrun or accelerate launch,"
     " and with one GPU visible (CUDA_VISIBLE_DEVICES=0)"
@@ -145,7 +144,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def render(system: str, user_turn: str) -> str:
     """Wrap a turn as ``prompt.render`` does, with any of ``SYSTEMS``."""
-    return prompt.render(user_turn, False).replace(prompt.SYSTEMS[False], system, 1)
+    return prompt.render(user_turn).replace(prompt.SYSTEM, system, 1)
 
 
 def load_pairs(path: Path) -> list[tuple[str, str]]:

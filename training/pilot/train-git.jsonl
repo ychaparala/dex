@@ -534,3 +534,36 @@
 {"request": "Read the address of the backup remote, Git.", "command": "git remote get-url", "values": {"NAME": "backup"}, "switches": []}
 {"request": "Point the backup remote to https://git.example.com/b.git, Git.", "command": "git remote set-url", "values": {"NAME": "backup", "NEWURL": "https://git.example.com/b.git"}, "switches": []}
 {"request": "Forget the backup remote, Git.", "command": "git remote remove", "values": {"NAME": "backup"}, "switches": []}
+{"request": "git config set user.email globally, value TBD", "command": "git config set", "values": {"NAME": "user.email", "VALUE": "<value>"}, "switches": ["global"]}
+{"request": "do the usual git thing before lunch", "command": null, "values": {}, "switches": []}
+{"request": "git add some files, paths not decided yet", "command": "git add", "values": {"PATHSPEC": "<pathspec>"}, "switches": []}
+{"request": "format-patch since HEAD~3, reroll count 2, with cover letter, put them in outgoing/", "command": "git format-patch", "values": {"SINCE": "HEAD~3", "REROLL_COUNT": "2", "OUTPUT_DIRECTORY": "outgoing/"}, "switches": ["cover-letter"]}
+{"request": "git commit as a fixup for abc1234, skip the hooks", "command": "git commit", "values": {"FIXUP": "abc1234"}, "switches": ["no-verify"]}
+{"request": "make a new branch off main, name tbd", "command": "git branch", "values": {"BRANCH_NAME": ["<branch-name>", "main"]}, "switches": []}
+{"request": "git, handle the branches", "command": null, "values": {}, "switches": []}
+{"request": "git sort out the mess", "command": null, "values": {}, "switches": []}
+{"request": "git open a pull request on github for this branch", "command": null, "values": {}, "switches": []}
+{"request": "cherry-pick a commit onto this branch, i'll paste the sha", "command": "git cherry-pick", "values": {"COMMIT": "<commit>"}, "switches": []}
+{"request": "rebase conflicts resolved, keep goign", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "git rebase give up, take me back to my original branch", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "git bisect mark v3.1 as good", "command": "git bisect good", "values": {"REV": "v3.1"}, "switches": []}
+{"request": "git worktree add for branch feature/login, path later", "command": "git worktree add", "values": {"PATH_VALUE": "<path-value>", "COMMIT_ISH": "feature/login"}, "switches": []}
+{"request": "git get back a file i rm -rf'd that was never committed", "command": null, "values": {}, "switches": []}
+{"request": "git log for some author since 2 weeks ago, will fill in who", "command": "git log", "values": {"AUTHOR": "<author>", "SINCE": "2 weeks ago"}, "switches": []}
+{"request": "git grep in src/ , pattern i'll decide on later", "command": "git grep", "values": {"PATTERN": "<pattern>", "PATH_VALUE": "src/"}, "switches": []}
+{"request": "ok now actually remove those untracked files and dirs", "command": "git clean", "values": {}, "switches": ["force", "d"]}
+{"request": "bisect: commit 77ab01c has the bug", "command": "git bisect bad", "values": {"REV": "77ab01c"}, "switches": []}
+{"request": "git remote add upstream, url to follow", "command": "git remote add", "values": {"NAME": "upstream", "URL": "<url>"}, "switches": []}
+{"request": "git that thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "git archive HEAD as zip into out.zip with prefix proj/", "command": "git archive", "values": {"TREE_ISH": "HEAD", "FORMAT": "zip", "OUTPUT": "out.zip", "PREFIX": "proj/"}, "switches": []}
+{"request": "fix my repo w/ git", "command": null, "values": {}, "switches": []}
+{"request": "annotated tag with message hotfix release, tag name comes later", "command": "git tag", "values": {"TAGNAME": "<tagname>", "MESSAGE": "hotfix release"}, "switches": ["annotate"]}
+{"request": "git make it work pls", "command": null, "values": {}, "switches": []}
+{"request": "git clone github.com/acme/api.git, folder name TBD", "command": "git clone", "values": {"REPO": "github.com/acme/api.git", "DIR": "<dir>"}, "switches": []}
+{"request": "rebase onto some branch, tell u which one later", "command": "git rebase", "values": {"UPSTREAM": "<upstream>"}, "switches": []}
+{"request": "git commit this and then tag it v2.0", "command": null, "values": {}, "switches": []}
+{"request": "git stash my changes then switch to main", "command": null, "values": {}, "switches": []}
+{"request": "shallow clone https://github.com/torvalds/linux depth 1, single branch only, no tags", "command": "git clone", "values": {"REPO": "https://github.com/torvalds/linux", "DEPTH": "1"}, "switches": ["single-branch", "no-tags"]}
+{"request": "git clean, just show what would get deleted, dirs too", "command": "git clean", "values": {}, "switches": ["dry-run", "d"]}
+{"request": "git stash pop the latest one", "command": "git stash pop", "values": {}, "switches": []}
+{"request": "git add everything, commit as wip and push", "command": null, "values": {}, "switches": []}

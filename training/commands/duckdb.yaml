@@ -2,4 +2,9 @@ commands:
   duckdb: # both can be left out, and its help says so only of the SQL
     purpose: Open a DuckDB database file or an in-memory one, and run SQL on it.
     usage: "[OPTIONS] [FILENAME] [SQL]"
-    options: {FILENAME: {help: The database file; in memory without one}}
+    options:
+      FILENAME: {help: The database file; in memory without one}
+      # it runs these where they stand, before it reads the options after them, such as -json
+      COMMAND: {order: 3}
+      F: {order: 4}
+      COMMAND_VALUE: {order: 5}

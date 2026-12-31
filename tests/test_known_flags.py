@@ -6,8 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-
-from dex import known_flags
+from v02 import known_flags
 
 
 @pytest.mark.parametrize(

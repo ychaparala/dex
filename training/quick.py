@@ -13,17 +13,18 @@ from typing import Any
 
 import pilot
 from nl2sh import parse_line
-from onboard import build_line
+from v02 import prompt as v02
 
 from dex import engine, prompt
 from dex.parse import parse
+from dex.table import build_line
 
 Row = dict[str, Any]
 
 
 def question(request: str, structured: bool) -> str:
     """Render the prompt for this model generation."""
-    system = pilot.ft.COMPACT if structured else prompt.SYSTEMS[False]
+    system = prompt.SYSTEM if structured else v02.SYSTEMS[False]
     return str(pilot.ft.render(system, prompt.user(request)))
 
 

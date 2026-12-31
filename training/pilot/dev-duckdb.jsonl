@@ -30,3 +30,9 @@
 {"request": "Look at orbit.duckdb with DuckDB, but make sure nothing can be written.", "command": "duckdb", "values": {"FILENAME": "orbit.duckdb"}, "switches": ["readonly"]}
 {"request": "What types do the columns of moons.parquet have? DuckDB.", "command": "duckdb", "values": {"COMMAND": "describe select * from 'moons.parquet'"}, "switches": []}
 {"request": "Convert moons.csv with DuckDB and delete the CSV file.", "command": null, "values": {}, "switches": []}
+{"request": "run select count(*) from events in duckdb, db path later", "command": "duckdb", "values": {"FILENAME": "<filename>", "COMMAND": "select count(*) from events"}, "switches": []}
+{"request": "duckdb open prod.duckdb so i can write to it", "command": "duckdb", "values": {"FILENAME": "prod.duckdb"}, "switches": []}
+{"request": "open metrics.db in duckdb w/ an init file, init file to follow", "command": "duckdb", "values": {"FILENAME": "metrics.db", "INIT": "<init>"}, "switches": []}
+{"request": "duckdb create table staging (id int) in etl.duckdb", "command": "duckdb", "values": {"FILENAME": "etl.duckdb", "COMMAND": "create table staging (id int)"}, "switches": []}
+{"request": "duckdb open archive.duckdb, storage version to be decided", "command": "duckdb", "values": {"FILENAME": "archive.duckdb", "STORAGE_VERSION": "<storage-version>"}, "switches": []}
+{"request": "duckdb run a query on ledger.duckdb, i'll paste the sql", "command": "duckdb", "values": {"FILENAME": "ledger.duckdb", "COMMAND": "<command>"}, "switches": []}

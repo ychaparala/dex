@@ -94,3 +94,37 @@
 {"request": "What did Helm tell me after installing? Print the notes of the invoices release again.", "command": "helm get notes", "values": {"RELEASE_NAME": "invoices"}, "switches": []}
 {"request": "Which revisions did the invoices release go through, Helm?", "command": "helm history", "values": {"RELEASE_NAME": "invoices"}, "switches": []}
 {"request": "Uninstall the invoices release but keep its history, Helm.", "command": "helm uninstall", "values": {"RELEASE_NAME": "invoices"}, "switches": ["keep-history"]}
+{"request": "lint my chart with helm in strict mode, path not decided yet", "command": "helm lint", "values": {"PATH_VALUE": "<path-value>"}, "switches": ["strict"]}
+{"request": "drop the jetstack repo from helm", "command": "helm repo remove", "values": {"REPO": "jetstack"}, "switches": []}
+{"request": "render ./web as release web with helm but only templates/deployment.yaml", "command": "helm template", "values": {"NAME": "web", "CHART": "./web", "SHOW_ONLY": "templates/deployment.yaml"}, "switches": []}
+{"request": "helm install ./api as api and then run helm test on it", "command": null, "values": {}, "switches": []}
+{"request": "simulate uninstalling the cache release with helm, dont actually remove it", "command": "helm uninstall", "values": {"RELEASE_NAME": "cache"}, "switches": ["dry-run"]}
+{"request": "search the hub at https://hub.internal.dev for postgres and print the repo urls", "command": "helm search hub", "values": {"KEYWORD": "postgres", "ENDPOINT": "https://hub.internal.dev"}, "switches": ["list-repo-url"]}
+{"request": "helm show the default values of chart bitnami/redis", "command": "helm show values", "values": {"CHART": "bitnami/redis"}, "switches": []}
+{"request": "helm history of ledger, max 10 revisions, show the rollback revision column", "command": "helm history", "values": {"RELEASE_NAME": "ledger", "MAX": "10"}, "switches": ["show-rollback-revision"]}
+{"request": "helm list releases, time format 2006-01-02", "command": "helm list", "values": {"TIME_FORMAT": "2006-01-02"}, "switches": []}
+{"request": "helm add repo jetstack at https://charts.jetstack.io", "command": "helm repo add", "values": {"NAME": "jetstack", "URL": "https://charts.jetstack.io"}, "switches": []}
+{"request": "can u sort out helm for me", "command": null, "values": {}, "switches": []}
+{"request": "helm uninstall legacy with cascade orphan", "command": "helm uninstall", "values": {"RELEASE_NAME": "legacy", "CASCADE": "orphan"}, "switches": []}
+{"request": "helm repo add bitnami, the url comes later", "command": "helm repo add", "values": {"NAME": "bitnami", "URL": "<url>"}, "switches": []}
+{"request": "add the bitnami repo at https://charts.bitnami.com/bitnami then helm repo update", "command": null, "values": {}, "switches": []}
+{"request": "helm show values of grafana/grafana filtered by jsonpath {.image.tag}", "command": "helm show values", "values": {"CHART": "grafana/grafana", "JSONPATH": "{.image.tag}"}, "switches": []}
+{"request": "use helm to restart the pods of release checkout", "command": null, "values": {}, "switches": []}
+{"request": "do the helm thing again", "command": null, "values": {}, "switches": []}
+{"request": "helm fix it", "command": null, "values": {}, "switches": []}
+{"request": "uninstall a helm release in namespace staging, i'll paste the name", "command": "helm uninstall", "values": {"RELEASE_NAME": "<release-name>", "NAMESPACE": "staging"}, "switches": []}
+{"request": "helm get the values the redis release was deployed with", "command": "helm get values", "values": {"RELEASE_NAME": "redis"}, "switches": []}
+{"request": "helm, same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "upgrade the payments release w/ helm, chart path later", "command": "helm upgrade", "values": {"RELEASE": "payments", "CHART": "<chart>"}, "switches": []}
+{"request": "helm, the release is acting weird", "command": null, "values": {}, "switches": []}
+{"request": "package the chart dir ./gateway with helm, version number to follow", "command": "helm package", "values": {"CHART_PATH": "./gateway", "VERSION": "<version>"}, "switches": []}
+{"request": "upgrade billing from ./billing, reset then reuse values, history max 5", "command": "helm upgrade", "values": {"RELEASE": "billing", "CHART": "./billing", "HISTORY_MAX": "5"}, "switches": ["reset-then-reuse-values"]}
+{"request": "helm template with prod-values.yaml, release name and chart both decided later", "command": "helm template", "values": {"NAME": "<name>", "CHART": "<chart>", "VALUES": "prod-values.yaml"}, "switches": []}
+{"request": "helm install release billing, chart TBD", "command": "helm install", "values": {"NAME": "billing", "CHART": "<chart>"}, "switches": []}
+{"request": "helm stuff for the staging cluster pls", "command": null, "values": {}, "switches": []}
+{"request": "helm diff release web between revision 3 and revision 4", "command": null, "values": {}, "switches": []}
+{"request": "helm pull from repo https://charts.example.org, chart not picked yet", "command": "helm pull", "values": {"CHART_URL_REPO_CHARTNAME": "<chart-url-repo-chartname>", "REPO": "https://charts.example.org"}, "switches": []}
+{"request": "helm package ./charts/api and sign it w/ key releases, passphrase file ~/.gpg-pass", "command": "helm package", "values": {"CHART_PATH": "./charts/api", "KEY": "releases", "PASSPHRASE_FILE": "~/.gpg-pass"}, "switches": ["sign"]}
+{"request": "sign into registry.gitlab.com via helm", "command": "helm registry login", "values": {"HOST_VALUE": "registry.gitlab.com"}, "switches": []}
+{"request": "list the helm releases and uninstall every failed one", "command": null, "values": {}, "switches": []}
+{"request": "ok uninstall the cache release for real, helm", "command": "helm uninstall", "values": {"RELEASE_NAME": "cache"}, "switches": []}

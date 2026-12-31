@@ -69,6 +69,7 @@ module-name = "dex"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["training"]
 addopts = ["--strict-markers", "--strict-config", "--cov=dex", "--cov-report=term-missing"]
 
 [tool.coverage.run]
@@ -119,7 +120,8 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]  # docstrings are optional in tests
 # These run on every request; importing pathlib would cost several milliseconds each time.
-"src/dex/{cli,client,context,deletes,engine,install,known_flags,prompt,search,templates}.py" = ["PTH"]
+"src/dex/{cli,client,engine,install,table}.py" = ["PTH"]
+"training/v02/*.py" = ["PTH"]  # moved here from src/dex as they were
 
 # Security checks come from bandit, not ruff's S rules, so there is one source of truth.
 [tool.bandit]

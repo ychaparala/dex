@@ -168,3 +168,37 @@
 {"request": "cancel the flink job 5e20cb6b0f357591171dfcca2eea09de", "command": "flink cancel", "values": {"JOB_ID": "5e20cb6b0f357591171dfcca2eea09de"}, "switches": []}
 {"request": "How do I size the taskmanagers of our Flink cluster?", "command": null, "values": {}, "switches": []}
 {"request": "Submit etl.jar with Flink to the target kubernetes-session.", "command": "flink run", "values": {"JAR_FILE": "etl.jar", "TARGET": "kubernetes-session"}, "switches": []}
+{"request": "flink stop job 3d9e, drain it, native savepoint format", "command": "flink stop", "values": {"JOB_ID": "3d9e", "TYPE": "native"}, "switches": ["drain"]}
+{"request": "flink, the job again", "command": null, "values": {}, "switches": []}
+{"request": "bring the local flink cluster up", "command": "start-cluster.sh", "values": {}, "switches": []}
+{"request": "flink run etl.jar attached w/ classpath file:///opt/libs/udf.jar, tear the cluster down when the client exits", "command": "flink run", "values": {"JAR_FILE": "etl.jar", "CLASSPATH": "file:///opt/libs/udf.jar"}, "switches": ["shutdownOnAttachedExit"]}
+{"request": "list running flink jobs on the jobmanager, host:port to follow", "command": "flink list", "values": {"JOBMANAGER": "<jobmanager>"}, "switches": ["running"]}
+{"request": "tail the taskmanager logs of flink job 9f2a", "command": null, "values": {}, "switches": []}
+{"request": "stop flink job 7c3e91 w/ a savepoint, path later", "command": "flink stop", "values": {"JOB_ID": "7c3e91", "SAVEPOINTPATH": "<savepointpath>"}, "switches": []}
+{"request": "full flink checkpoint for the job, I'll paste the id", "command": "flink checkpoint", "values": {"JOB_ID": "<job-id>"}, "switches": ["full"]}
+{"request": "show the flink plan for class org.acme.Pipeline, jar not picked yet", "command": "flink info", "values": {"CLASS": "org.acme.Pipeline", "JAR_FILE": "<jar-file>"}, "switches": []}
+{"request": "flink savepoint job c0ffee to s3://sp/c0ffee", "command": "flink savepoint", "values": {"JOB_ID": "c0ffee", "TARGET_DIRECTORY": "s3://sp/c0ffee"}, "switches": []}
+{"request": "run python module my_pkg.job on flink, ship src/utils.py as pyfiles", "command": "flink run", "values": {"PYMODULE": "my_pkg.job", "PYFILES": "src/utils.py"}, "switches": []}
+{"request": "pyflink: run pipeline.py with requirements reqs.txt and the archive venv.zip", "command": "flink run", "values": {"PYTHON": "pipeline.py", "PYREQUIREMENTS": "reqs.txt", "PYARCHIVES": "venv.zip"}, "switches": []}
+{"request": "cancel flink job on jm-prod:8081, id to follow", "command": "flink cancel", "values": {"JOB_ID": "<job-id>", "JOBMANAGER": "jm-prod:8081"}, "switches": []}
+{"request": "delete the flink savepoint s3://sp/c0ffee/savepoint-c0ffee-1, nothing else", "command": "flink savepoint", "values": {"DISPOSE": "s3://sp/c0ffee/savepoint-c0ffee-1"}, "switches": []}
+{"request": "stop flink job 41aa gracefully, savepoint first", "command": "flink stop", "values": {"JOB_ID": "41aa"}, "switches": []}
+{"request": "upgrade flink to 1.19", "command": null, "values": {}, "switches": []}
+{"request": "restore etl.jar on flink from hdfs:///sp/etl-3 in no_claim mode, skip state that can't be restored", "command": "flink run", "values": {"JAR_FILE": "etl.jar", "FROMSAVEPOINT": "hdfs:///sp/etl-3", "CLAIMMODE": "no_claim"}, "switches": ["allowNonRestoredState"]}
+{"request": "cancel every flink job and then shut down the cluster", "command": null, "values": {}, "switches": []}
+{"request": "flink savepoint job 88b1 detached, canonical format, to s3://sp/88b1", "command": "flink savepoint", "values": {"JOB_ID": "88b1", "TYPE": "canonical", "TARGET_DIRECTORY": "s3://sp/88b1"}, "switches": ["detached"]}
+{"request": "flink: same as yesterday", "command": null, "values": {}, "switches": []}
+{"request": "sql-client.sh with init script init.sql, keep history in ~/.flink_history", "command": "sql-client.sh", "values": {"INIT": "init.sql", "HISTORY": "~/.flink_history"}, "switches": []}
+{"request": "what would flink do with report.jar? dont run it", "command": "flink info", "values": {"JAR_FILE": "report.jar"}, "switches": []}
+{"request": "restore enrich.jar on flink from a savepoint, I'll paste the path", "command": "flink run", "values": {"JAR_FILE": "enrich.jar", "FROMSAVEPOINT": "<fromsavepoint>"}, "switches": []}
+{"request": "shut down my local flink cluster", "command": "stop-cluster.sh", "values": {}, "switches": []}
+{"request": "stop flink job ab12 and then restart it from that savepoint", "command": null, "values": {}, "switches": []}
+{"request": "change the parallelism of running flink job 9f2a to 8 without stopping it", "command": null, "values": {}, "switches": []}
+{"request": "run a flink sql script with sql-client, file not decided yet", "command": "sql-client.sh", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "kill flink job 41aa right away, no savepoint", "command": "flink cancel", "values": {"JOB_ID": "41aa"}, "switches": []}
+{"request": "savepoint flink job ab77 into some bucket, will fill in", "command": "flink savepoint", "values": {"JOB_ID": "ab77", "TARGET_DIRECTORY": "<target-directory>"}, "switches": []}
+{"request": "do the usual flink thing", "command": null, "values": {}, "switches": []}
+{"request": "flink list scheduled jobs only, zookeeper namespace prod-ha", "command": "flink list", "values": {"ZOOKEEPERNAMESPACE": "prod-ha"}, "switches": ["scheduled"]}
+{"request": "ok now actually run report.jar on flink", "command": "flink run", "values": {"JAR_FILE": "report.jar"}, "switches": []}
+{"request": "dispose an old flink savepoint, path tbd", "command": "flink savepoint", "values": {"DISPOSE": "<dispose>"}, "switches": []}
+{"request": "flink run main class com.acme.Orders, jar name TBD", "command": "flink run", "values": {"CLASS": "com.acme.Orders", "JAR_FILE": "<jar-file>"}, "switches": []}

@@ -60,3 +60,37 @@
 {"request": "dg api: is the asset orders healthy", "command": "dg api asset get-health", "values": {"ASSET_KEY": "orders"}, "switches": []}
 {"request": "Set up the dg editor support for vscode.", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "vscode"}, "switches": []}
 {"request": "Scaffold a schedule in schedules/nightly.py using dg.", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "schedules/nightly.py"}, "switches": []}
+{"request": "use dg on that", "command": null, "values": {}, "switches": []}
+{"request": "dg launch nightly_etl job, config file not decided yet", "command": "dg launch", "values": {"JOB": "nightly_etl", "CONFIG": "<config>"}, "switches": []}
+{"request": "dg scaffold github-actions, git root gets decided later", "command": "dg scaffold github-actions", "values": {"GIT_ROOT": "<git-root>"}, "switches": []}
+{"request": "dg plus deploy, snapshot base condition on-update", "command": "dg plus deploy", "values": {"SNAPSHOT_BASE_CONDITION": "on-update"}, "switches": []}
+{"request": "dg api remove the code location ingest_old from prod", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "ingest_old", "DEPLOYMENT": "prod"}, "switches": []}
+{"request": "dg api schedules that are RUNNING", "command": "dg api schedule list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "dg api deployment list type branch, PR status MERGED", "command": "dg api deployment list", "values": {"TYPE": "branch", "PR_STATUS": "MERGED"}, "switches": []}
+{"request": "show my dg plus config with the full token", "command": "dg plus config view", "values": {}, "switches": ["show-token"]}
+{"request": "dg api sensor ticks with status FAILURE, sensor name comes later", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "<sensor-name>", "STATUS": "FAILURE"}, "switches": []}
+{"request": "dg plus config set organization acme, api token to follow", "command": "dg plus config set", "values": {"ORGANIZATION": "acme", "API_TOKEN": "<api-token>"}, "switches": []}
+{"request": "dg dev with db statement timeout 30000", "command": "dg dev", "values": {"DB_STATEMENT_TIMEOUT": "30000"}, "switches": []}
+{"request": "only the STOPPED schedules, dg api", "command": "dg api schedule list", "values": {"STATUS": "STOPPED"}, "switches": []}
+{"request": "dg api run get-logs a91f02cd, just the download links", "command": "dg api run get-logs", "values": {"RUN_ID": "a91f02cd"}, "switches": ["link-only"]}
+{"request": "dg api: which code locations exist in prod", "command": "dg api code-location list", "values": {"DEPLOYMENT": "prod"}, "switches": []}
+{"request": "dg utils inspect-component dagster.PythonScriptComponent, give me the defs yaml json schema", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "dagster.PythonScriptComponent"}, "switches": ["defs-yaml-json-schema"]}
+{"request": "scaffold a sensor with dg, path later", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "<defs-path>"}, "switches": []}
+{"request": "dg plus deploy on python 3.12 to some deployment, will fill in", "command": "dg plus deploy", "values": {"DEPLOYMENT": "<deployment>", "PYTHON_VERSION": "3.12"}, "switches": []}
+{"request": "dg scaffold an asset at assets/users.py and then launch it", "command": null, "values": {}, "switches": []}
+{"request": "can u dg it", "command": null, "values": {}, "switches": []}
+{"request": "change the dg plus default deployment to staging", "command": "dg plus config set", "values": {"DEPLOYMENT": "staging"}, "switches": []}
+{"request": "whatever dg needs for prod", "command": null, "values": {}, "switches": []}
+{"request": "compute logs for step load_orders of a dg run, i'll paste the id", "command": "dg api run get-logs", "values": {"RUN_ID": "<run-id>", "STEP_KEY": "load_orders"}, "switches": []}
+{"request": "last 20 runs of a job via dg api, job name still undecided", "command": "dg api run list", "values": {"JOB": "<job>", "LIMIT": "20"}, "switches": []}
+{"request": "dg list component-tree into tree.txt", "command": "dg list component-tree", "values": {"OUTPUT_FILE": "tree.txt"}, "switches": []}
+{"request": "pause the sensor s3_drop_sensor with dg", "command": null, "values": {}, "switches": []}
+{"request": "dg fix it", "command": null, "values": {}, "switches": []}
+{"request": "rename code location ingest to ingest_v2 with dg api", "command": null, "values": {}, "switches": []}
+{"request": "dg api run get-events, run id to follow, only ERROR level", "command": "dg api run get-events", "values": {"RUN_ID": "<run-id>", "LEVEL": "ERROR"}, "switches": []}
+{"request": "dg plus login then deploy to prod", "command": null, "values": {}, "switches": []}
+{"request": "ticks of s3_sensor after 1735689600 via dg api", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "s3_sensor", "AFTER": "1735689600"}, "switches": []}
+{"request": "dg api delete run a91f02cd", "command": null, "values": {}, "switches": []}
+{"request": "dg handle the sensor stuff pls", "command": null, "values": {}, "switches": []}
+{"request": "dg plus create env STRIPE_KEY, I'll paste the value afterwards", "command": "dg plus create env", "values": {"ENV_NAME": "STRIPE_KEY", "ENV_VALUE": "<env-value>"}, "switches": []}
+{"request": "do the usual with the runs, dg", "command": null, "values": {}, "switches": []}

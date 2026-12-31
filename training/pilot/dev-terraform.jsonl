@@ -12,3 +12,9 @@
 {"request": "Import the instance i-0ab12 as aws_instance.jump into Terraform.", "command": "terraform import", "values": {"ADDR": "aws_instance.jump", "ID": "i-0ab12"}, "switches": []}
 {"request": "Plan with Terraform and mail me the plan.", "command": null, "values": {}, "switches": []}
 {"request": "How would the Terraform changes look with colour=blue? Use it as a variable.", "command": "terraform plan", "values": {"VAR": "colour=blue"}, "switches": []}
+{"request": "do the terraform thing we did yesterday", "command": null, "values": {}, "switches": []}
+{"request": "can you handle the terraform stuff for staging", "command": null, "values": {}, "switches": []}
+{"request": "terraform output for one value, which one i'll tell you later", "command": "terraform output", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "graph of the apply operation in terraform", "command": "terraform graph", "values": {"TYPE": "apply"}, "switches": []}
+{"request": "plan with terraform and destroy everything if the plan looks ok", "command": null, "values": {}, "switches": []}
+{"request": "terraform pls", "command": null, "values": {}, "switches": []}

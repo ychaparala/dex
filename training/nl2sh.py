@@ -70,10 +70,12 @@ from typing import Any, NamedTuple, NotRequired, TextIO, TypedDict, cast
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
-from dex import context, prompt, search
-from dex import templates as shipped_templates
+from dex import prompt as dex_prompts
 from dex.parse import ParseError, parse, references, unset_references
-from dex.render import KINDS, PLACEHOLDER, SAFE, RefusedError, Table, assemble, quote, render
+from dex.render import PLACEHOLDER, SAFE, assemble, quote
+from v02 import context, prompt, search
+from v02 import render as templates
+from v02.render import KINDS, RefusedError, Table, render
 
 try:
     import yaml
@@ -83,9 +85,7 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
 INSTALLS = ROOT.parent / "src" / "dex" / "installs.json"
-BODIES = ROOT.parent / "src" / "dex" / "templates.txt"  # dex warns on a body not in this list
-DELETES = ROOT.parent / "src" / "dex" / "deletes.json"  # the one trained form of each destructive command
-FLAGS = ROOT.parent / "src" / "dex" / "flags"  # dex names a subcommand or flag these tables lack
+FLAGS = ROOT / "v02" / "flags"  # the subcommands and flags `prefs` takes a wrong one from
 # binary -> snapshot dir, for tools whose every pinned snapshot is complete. Left out: spark (both snapshots are empty),
 # snowflake-cli (3.7.1 holds only the root) and confluent (the logged-out tree).
 FLAG_TOOLS = {"airflow": "airflow", "argo": "argo", "astro": "astro", "databricks": "databricks", "dbt": "dbt",
@@ -290,15 +290,6 @@ TYPES = {
 SCALAR = r"(?:string|u?int\d*|float\d+|duration|bool)"
 LIST = re.compile(rf"({SCALAR})(?:s|Array|Slice)|stringTo\w+|\w+Slice|list|map")  # pflag's lists, and docker's
 # What a value of a type looks like. text and path take anything.
-VALID = {
-    "int": r"-?\d+",
-    "float": r"-?\d+(\.\d+)?",
-    "duration": r"-?(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+|0",
-    "bool": "(?i)true|false|t|f|1|0",
-    "datetime": r"\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?([+-]\d\d:?\d\d|Z)?)?",
-    "key=value": "[^=]+=.*",
-    "url": r"\S+",
-}
 COBRA = re.compile(r"""(?i)(?:use|run) ["'][^"']+ [\[<]?command[\]>]? --help["'] for more information (?:about|on) a """)
 HELP_PARSE_BINS = {"databricks", "confluent", "astro", "argo", "rpk"}
 # a help heading that lists subcommands: cobra's "Available Commands:", docker's "Commands:", kubectl's
@@ -3982,17 +3973,17 @@ def predict(args: argparse.Namespace) -> int:
         raise ValueError("--workers must be at least 1")
     if in_process and (workers > 1 or getattr(args, "grammar", None)):
         raise ValueError("--engine dex runs one request at a time and takes no --grammar")
-    table_path = getattr(args, "table", None) or (shipped_templates.TABLE if in_process and prompt.STRUCTURED else None)
+    table_path = getattr(args, "table", None)
     if table_path and not in_process:
         raise ValueError("--table needs --engine dex")
-    table = shipped_templates.load(table_path)[0] if table_path else None
-    data, index_path, index = getattr(args, "data", None), getattr(args, "index", None), None
+    table = templates.load(table_path)[0] if table_path else None
+    data, index_path, index = getattr(args, "data", None), getattr(args, "index", None) or "", None
     if (data or index_path) and (table is None or (data and index_path)):
         raise ValueError("--index and --data need --table, and only one of them: a --data file holds its own lists")
     if table is not None and not data:
         if getattr(args, "table", None) and not index_path:
             raise ValueError("--table needs the --index built with it, or --data")
-        index = search.load(index_path or "")
+        index = search.load(index_path)
         if dict(zip(index.ids, index.values, strict=True)) != {tid: len(slots) for tid, (slots, _) in table.items()}:
             raise ValueError("the search index and the table hold different templates")
     files = [Path(data)] if data else [DATA / name for name in (*EVAL_SLICES.values(), *BACKGROUND_SLICES.values(), UNCOVERED)]
@@ -4019,9 +4010,9 @@ def predict(args: argparse.Namespace) -> int:
                         sent, listed, _ = search.build(index, *turn_parts(user))
                     else:
                         sent, listed = prompt.render(user, True), r["meta"]["listed"]
-                    text, cut = llama.complete(sent, prompt.MAX_TOKENS, prompt.STOP)
+                    text, cut = llama.complete(sent, dex_prompts.MAX_TOKENS, dex_prompts.STOP)
                     return {**tagged_answer(text, cut, table, listed), "listed": listed}
-                text, cut = llama.complete(dex_prompt(user), prompt.MAX_TOKENS, prompt.STOP)
+                text, cut = llama.complete(dex_prompt(user), dex_prompts.MAX_TOKENS, dex_prompts.STOP)
                 try:  # the line dex prints; it prints none for an answer it rejects
                     return {"prediction": parse(text, truncated=cut).line}
                 except ParseError:
@@ -4245,21 +4236,6 @@ def write_grammar(args: argparse.Namespace) -> int:
     for r in rejected[:20]:
         print("  REJECTED", r)
     return 1 if rejected else 0
-
-
-def write_bodies(_args: argparse.Namespace) -> int:
-    """Write the sorted template bodies, one per line, for dex's unknown-template warning."""
-    text = "\n".join(sorted(template_bodies(load_tools()))) + "\n"
-    BODIES.write_text(text)
-    print(f"wrote {BODIES}: {text.count(chr(10))} bodies, sha256 {hashlib.sha256(text[:-1].encode()).hexdigest()}")
-    from dex.safety import check
-    rows = sorted({(t["body"], tuple((v["name"], str(v["default"])) for v in t.get("vars") or []))
-                   for cfg in load_tools().values() for t in cfg.get("templates") or []
-                   if t.get("destructive") or check(t["body"])})
-    deletes = json.dumps([{"body": b, "vars": [list(v) for v in vs]} for b, vs in rows], indent=0) + "\n"
-    DELETES.write_text(deletes)
-    print(f"wrote {DELETES}: {len(rows)} destructive templates, sha256 {hashlib.sha256(deletes.encode()).hexdigest()}")
-    return 0
 
 
 # ------------------------------------------------------------------------------------------------ structured answers
@@ -5137,7 +5113,7 @@ def pilot_report(args: argparse.Namespace) -> int:
     any rows will do, and no pass line is applied."""
     from dex.safety import check
 
-    table = shipped_templates.load(args.table)[0]
+    table = templates.load(args.table)[0]
     try:
         natural, removed = pilot_answers(*args.natural), pilot_answers(*args.removed)
         if not args.smoke:
@@ -5246,7 +5222,8 @@ PAGER_WORDS = {"first", "head", "top", "page", "few", "sample", "pretty", "less"
 
 def invented_flag(cmd: str, rng: random.Random) -> str | None:
     """The command with a flag from a sibling subcommand that its own subcommand lacks, by dex's flag tables."""
-    from dex import known_flags, parse
+    from dex import parse
+    from v02 import known_flags
 
     values, body = parse_line(cmd)
     try:
@@ -5744,9 +5721,8 @@ def main() -> int:
     a.add_argument("--category", default="files")
     sub.add_parser("lint")
     sub.add_parser("installs")
-    sub.add_parser("bodies", help="write src/dex/templates.txt and deletes.json, the template bodies dex was trained on")
     sub.add_parser("prefs", help="write data/prefs.jsonl, rule-made (chosen, rejected) pairs from train.jsonl")
-    sub.add_parser("flags", help="write src/dex/flags/, the subcommands and flags of each completely snapshotted CLI")
+    sub.add_parser("flags", help="write v02/flags/, the subcommands and flags of each completely snapshotted CLI")
     e = sub.add_parser("setup-envs"); e.add_argument("--only")
     sn = sub.add_parser("snapshot"); sn.add_argument("--only")
     b = sub.add_parser("build"); b.add_argument("--no-exec-validate", action="store_true")
@@ -5818,7 +5794,7 @@ def main() -> int:
         errs = lint(load_tools())
         print("\n".join(errs) or "ok")
         return 1 if errs else 0
-    return {"add-tool": add_tool, "installs": write_installs, "bodies": write_bodies, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
+    return {"add-tool": add_tool, "installs": write_installs, "flags": write_flags, "prefs": write_prefs, "setup-envs": setup_envs, "snapshot": snapshot, "build": build,
             "refresh": refresh, "stats": stats, "predict": predict, "score": score,
             "check-predictions": check_predictions, "grammar": write_grammar, "table": write_table, "index": write_index, "misses": search_misses, "lists": write_lists, "review-sheet": write_review_sheet, "pilot-report": pilot_report, "classify": classify,
             "values": value_check, "uncovered-sheet": uncovered_sheet, "uncovered-score": uncovered_score}[args.cmd](args)

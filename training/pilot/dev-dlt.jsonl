@@ -11,3 +11,9 @@
 {"request": "export the shop pipeline's dlt schema as a dot graph", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "shop", "FORMAT": "dot"}, "switches": []}
 {"request": "dlt schema crm.schema.yaml as a dot graph", "command": "dlt schema", "values": {"FILE": "crm.schema.yaml", "FORMAT": "dot"}, "switches": []}
 {"request": "drop pending packages, dlt pipeline web, pipelines folder /srv/dlt", "command": "dlt pipeline drop-pending-packages", "values": {"PIPELINE_NAME": "web", "PIPELINES_DIR": "/srv/dlt"}, "switches": []}
+{"request": "list failed jobs of dlt pipeline etl, don't abort anything", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "etl"}, "switches": []}
+{"request": "dlt init github with duckdb and then deploy it to github actions", "command": null, "values": {}, "switches": []}
+{"request": "run dlt on it", "command": null, "values": {}, "switches": []}
+{"request": "dlt crm pipeline, remove the users resource for real, tables and state", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "crm", "RESOURCES": "users"}, "switches": []}
+{"request": "dlt init sql_database, destination TBD", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "<destination>"}, "switches": []}
+{"request": "dlt pipeline broken again, help", "command": null, "values": {}, "switches": []}

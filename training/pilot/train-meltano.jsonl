@@ -413,3 +413,37 @@
 {"request": "Print the configuration of the target-bigquery loader in the prod environment, Meltano.", "command": "meltano config print", "values": {"PLUGIN_NAME": "target-bigquery", "ENVIRONMENT": "prod"}, "switches": []}
 {"request": "Fix the version of the target-bigquery plugin again, update its lock file, Meltano.", "command": "meltano lock", "values": {"PLUGIN_NAME": "target-bigquery"}, "switches": ["update"]}
 {"request": "Which states belong to the prod environment, Meltano? List them.", "command": "meltano state list", "values": {"ENVIRONMENT": "prod"}, "switches": []}
+{"request": "meltano just show me the state for orders-prod, dont change it", "command": "meltano state get", "values": {"STATE_ID": "orders-prod"}, "switches": []}
+{"request": "meltano schedule add nightly-sync @daily, the job name comes later", "command": "meltano schedule add", "values": {"NAME": "nightly-sync", "INTERVAL": "@daily", "JOB": "<job>"}, "switches": []}
+{"request": "meltano state get, state id to follow", "command": "meltano state get", "values": {"STATE_ID": "<state-id>"}, "switches": []}
+{"request": "meltano add tap-stripe and then run it into target-postgres", "command": null, "values": {}, "switches": []}
+{"request": "meltano install w/ parallelism 2 and log level debug", "command": "meltano install", "values": {"PARALLELISM": "2", "LOG_LEVEL": "debug"}, "switches": []}
+{"request": "meltano unset start_date on tap-salesforce", "command": "meltano config unset", "values": {"PLUGIN_NAME": "tap-salesforce", "SETTING_NAME": "start_date"}, "switches": []}
+{"request": "meltano make it work w/ prod", "command": null, "values": {}, "switches": []}
+{"request": "meltano move state hub-old over to hub-new, the old one can go", "command": "meltano state move", "values": {"SRC_STATE_ID": "hub-old", "DST_STATE_ID": "hub-new"}, "switches": []}
+{"request": "meltano hub list extractors matching salesforce, all variants, json, refresh the index", "command": "meltano hub list", "values": {"PATTERN": "salesforce", "PLUGIN_TYPE": "extractors", "FORMAT": "json"}, "switches": ["all", "refresh"]}
+{"request": "meltano config set tap-postgres password, i'll paste the value later", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-postgres", "SETTING_NAME": "password", "VALUE": "<value>"}, "switches": []}
+{"request": "meltano sort it out", "command": null, "values": {}, "switches": []}
+{"request": "meltano init a project, dir not picked yet", "command": "meltano init", "values": {"PROJECT_DIRECTORY": "<project-directory>"}, "switches": []}
+{"request": "meltano run tap-github target-duckdb but dry run only, just explain what it would do", "command": "meltano run", "values": {"BLOCKS": ["tap-github", "target-duckdb"]}, "switches": ["dry-run"]}
+{"request": "meltano email me whenever the nightly schedule fails", "command": null, "values": {}, "switches": []}
+{"request": "meltano compile the manifest with indent 4, output path later", "command": "meltano compile", "values": {"DIRECTORY": "<directory>", "INDENT": "4"}, "switches": []}
+{"request": "meltano my plugin is acting weird", "command": null, "values": {}, "switches": []}
+{"request": "meltano copy state from hub-prod to hub-dev, keep the original", "command": "meltano state copy", "values": {"SRC_STATE_ID": "hub-prod", "DST_STATE_ID": "hub-dev"}, "switches": []}
+{"request": "meltano do the usual with the logs", "command": null, "values": {}, "switches": []}
+{"request": "meltano invoke tap-github, print var TAP_GITHUB_REPOSITORY", "command": "meltano invoke", "values": {"PLUGIN_NAME_COMMAND_NAME": "tap-github", "PRINT_VAR": "TAP_GITHUB_REPOSITORY"}, "switches": []}
+{"request": "ok now meltano run tap-github target-duckdb for real", "command": "meltano run", "values": {"BLOCKS": ["tap-github", "target-duckdb"]}, "switches": []}
+{"request": "meltano set start_date on tap-salesforce to 2024-01-01", "command": "meltano config set", "values": {"PLUGIN_NAME": "tap-salesforce", "SETTING_NAME": "start_date", "VALUE": "2024-01-01"}, "switches": []}
+{"request": "meltano el tap-shopify into some loader, will fill in", "command": "meltano el", "values": {"EXTRACTOR": "tap-shopify", "LOADER": "<loader>"}, "switches": []}
+{"request": "meltano add loader target-snowflake, variant meltanolabs", "command": "meltano add", "values": {"PLUGIN": "target-snowflake", "PLUGIN_TYPE": "loader", "VARIANT": "meltanolabs"}, "switches": []}
+{"request": "add a meltano environment, env name tbd", "command": "meltano environment add", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "meltano roll the warehouse back to last tuesday", "command": null, "values": {}, "switches": []}
+{"request": "meltano config list tap-hubspot, only settings with token in the name, include defaults", "command": "meltano config list", "values": {"PLUGIN_NAME": "tap-hubspot", "FILTER": "token"}, "switches": ["all"]}
+{"request": "meltano handle the schedule", "command": null, "values": {}, "switches": []}
+{"request": "meltano state stuff pls", "command": null, "values": {}, "switches": []}
+{"request": "meltano, the thing from yesterday again", "command": null, "values": {}, "switches": []}
+{"request": "meltano elt tap-stripe target-postgres and dump the catalog", "command": "meltano elt", "values": {"EXTRACTOR": "tap-stripe", "LOADER": "target-postgres", "DUMP": "catalog"}, "switches": []}
+{"request": "meltano install everything then upgrade the database", "command": null, "values": {}, "switches": []}
+{"request": "meltano run tap-mysql target-s3, timeout 600 seconds, uncolored logs", "command": "meltano run", "values": {"BLOCKS": ["tap-mysql", "target-s3"], "TIMEOUT": "600", "LOG_FORMAT": "uncolored"}, "switches": []}
+{"request": "meltano open state orders-prod in my editor so i can fix it", "command": "meltano state edit", "values": {"STATE_ID": "orders-prod"}, "switches": []}
+{"request": "show me a run log in meltano, I'll paste the id", "command": "meltano logs show", "values": {"LOG_ID": "<log-id>"}, "switches": []}

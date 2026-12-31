@@ -20,3 +20,9 @@
 {"request": "update astro deployment cldep12 from deployment.yaml", "command": "astro deployment update", "values": {"DEPLOYMENT_ID": "cldep12", "DEPLOYMENT_FILE": "deployment.yaml"}, "switches": []}
 {"request": "Follow the logs of my local Astro project.", "command": "astro dev logs", "values": {}, "switches": ["follow"]}
 {"request": "last 200 log lines of the astro deployment staging", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "staging", "LOG_COUNT": "200"}, "switches": []}
+{"request": "nuke the local astro airflow, metadata db and all", "command": "astro dev kill", "values": {}, "switches": []}
+{"request": "can you do that astro config change from before", "command": null, "values": {}, "switches": []}
+{"request": "copy both the pools and the airflow variables from astro deployment staging to prod", "command": null, "values": {}, "switches": []}
+{"request": "rotate an astro workspace token, ill paste the token id", "command": "astro workspace token rotate", "values": {"TOKEN_ID": "<token-id>"}, "switches": []}
+{"request": "restore the astro deployment I deleted yesterday", "command": null, "values": {}, "switches": []}
+{"request": "something's off with astro, handle it", "command": null, "values": {}, "switches": []}

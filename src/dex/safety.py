@@ -8,8 +8,8 @@ inside ``bash -c '...'`` or ``ssh host "..."``. They also run on the line with i
 up-front values substituted, so ``REPLICAS=0 && kubectl scale --replicas="$REPLICAS"``
 is caught like ``--replicas=0``.
 
-A denylist can't see through obfuscation such as ``$(echo rm)``. Keeping
-attacker-chosen text out of the prompt (see :mod:`dex.context`) is the defence there.
+A denylist can't see through obfuscation such as ``$(echo rm)``. There the defence is that
+:mod:`dex.table` writes the line and quotes every value.
 Add a rule here when you add a CLI with its own destructive verbs.
 """
 

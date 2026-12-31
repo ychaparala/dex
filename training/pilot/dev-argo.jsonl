@@ -31,3 +31,9 @@
 {"request": "Resubmit copy-5 in Argo and tell me when it's done by mail.", "command": null, "values": {}, "switches": []}
 {"request": "Terminate the copy-5 workflow in Argo.", "command": "argo terminate", "values": {"WORKFLOW": "copy-5"}, "switches": []}
 {"request": "Which cron workflows run in the namespace ops, Argo?", "command": "argo cron list", "values": {"NAMESPACE": "ops"}, "switches": []}
+{"request": "lint ./manifests offline w/ argo, only cronworkflows", "command": "argo lint", "values": {"FILE": "./manifests", "KINDS": "cronworkflows"}, "switches": ["offline"]}
+{"request": "argo submit report.yaml with scheduled time 2026-12-01T00:00:00Z as a server dry run", "command": "argo submit", "values": {"FILE": "report.yaml", "SCHEDULED_TIME": "2026-12-01T00:00:00Z"}, "switches": ["server-dry-run"]}
+{"request": "pause the digest cron in argo", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "digest"}, "switches": []}
+{"request": "argo cp the model artifact of template train in wf ml-22 to ./out", "command": "argo cp", "values": {"WORKFLOW": "ml-22", "OUTPUT_DIRECTORY": "./out", "ARTIFACT_NAME": "model", "TEMPLATE_NAME": "train"}, "switches": []}
+{"request": "argo wait on the workflow in ns batch, id to follow", "command": "argo wait", "values": {"WORKFLOW": "<workflow>", "NAMESPACE": "batch"}, "switches": []}
+{"request": "argo, the workflow, again", "command": null, "values": {}, "switches": []}

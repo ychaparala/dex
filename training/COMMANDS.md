@@ -77,7 +77,7 @@ Where the parser and the help disagree, the parser counts, and `check` prints wh
 
 ## From a request to a line
 
-`build_line(table, command, values, switches)` returns the final line. Whatever reads the request only has to name the
+`build_line(table, command, values, switches)` in `src/dex/table.py` returns the final line. Whatever reads the request only has to name the
 command, the values and the switches. "show 10 records from orders and payments as group etl" is:
 
 ```python
@@ -192,5 +192,6 @@ of commands that accept unknown flags aren't tried; the check names them.
 - Arguments the usage line doesn't show, and destruction in words the lists above don't have.
 - The lines `read` prints as failed or unparsed.
 
-The tables aren't committed. They are the vendors' text under several licences, and the same help and corrections always
-give the same bytes, so anyone with the pinned CLI can make them again.
+The full tables aren't committed. They hold the vendors' text under several licences, and the same help and corrections
+always give the same bytes, so anyone with the pinned CLI can make them again. `python ship_tables.py TABLES` writes the
+ones dex ships: only the fields `build_line` reads, with no help text, in `src/dex/tables/`. TABLES must hold every tool.

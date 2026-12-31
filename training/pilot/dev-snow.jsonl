@@ -12,3 +12,9 @@
 {"request": "Run the notebook churn in Snowflake.", "command": "snow notebook execute", "values": {"IDENTIFIER": "churn"}, "switches": []}
 {"request": "Ask Snowflake: SELECT COUNT(*) FROM Raw.Clicks", "command": "snow sql", "values": {"QUERY": "SELECT COUNT(*) FROM Raw.Clicks"}, "switches": []}
 {"request": "Copy a.csv to the Snowflake stage @in and load it into the table a.", "command": null, "values": {}, "switches": []}
+{"request": "snow redo what we did yesterday", "command": null, "values": {}, "switches": []}
+{"request": "only show files on @lake matching regex .*\\.parquet", "command": "snow stage list-files", "values": {"STAGE_NAME": "@lake", "PATTERN": ".*\\.parquet"}, "switches": []}
+{"request": "snowflake: rename the stage @old to @new", "command": null, "values": {}, "switches": []}
+{"request": "snow app run from version v2 patch 3", "command": "snow app run", "values": {"VERSION": "v2", "PATCH": "3"}, "switches": []}
+{"request": "run migrate.sql on snowflake but keep the comments in the queries", "command": "snow sql", "values": {"FILENAME": "migrate.sql"}, "switches": ["retain-comments"]}
+{"request": "pause the crawler service in snowflake", "command": "snow spcs service suspend", "values": {"NAME": "crawler"}, "switches": []}

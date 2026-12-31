@@ -6,19 +6,17 @@ How a request becomes a command line.
 
 1. **`cli.py`** reads the leading options by hand (no argparse: seven options, and every millisecond of startup
    counts) and joins the rest into the request.
-2. **`context.py`** picks the sources whose keywords appear in the request and asks each for its lines, such as
-   `AWS profile in use is etl`. Sources read env vars and small config files only. Values may use only
-   letters, digits and `_ . / : @ % + , = -`, up to 64 characters, so a file name can't change the prompt or slip
-   shell syntax to the model.
-3. **`prompt.py`** renders the system prompt, the context lines and the request in ChatML. These bytes must match
-   the training data; `tests/test_prompt.py` compares them with `training/data/eval.jsonl`.
-4. **`client.py`** sends the prompt to the warm process over a Unix socket, starting it if nothing answers.
-5. **`server.py`** (the warm process) generates with **`engine.py`**, the only module that imports the inference
+2. **`prompt.py`** puts the request in ChatML after a fixed system line. The bytes are the ones the model was trained
+   with: the training code builds its rows with this module, and `tests/test_prompt.py` compares the two. Nothing from
+   the environment goes in.
+3. **`client.py`** sends the prompt to the warm process over a Unix socket, starting it if nothing answers.
+4. **`server.py`** (the warm process) generates with **`engine.py`**, the only module that imports the inference
    library, and sends back the text and whether it hit the token limit.
-6. **`parse.py`** takes the first line, strips code fences and prompt markers, and rejects answers that were cut
-   off, hold control characters, don't tokenize as shell, or set values without running anything.
-7. **`safety.py`** checks the line against a denylist and the assigned names against variables a shell must keep.
-   A match is a warning on stderr and exit code 3, never a block.
+5. **`table.py`** reads the answer and writes the line; see [From an answer to a line](#from-an-answer-to-a-line).
+   For `?`, a cut-off answer, or one the table refuses, dex says it has nothing, prints no command and exits 1.
+6. **`parse.py`** checks that the line tokenizes as shell and finds the names it assigns.
+7. **`safety.py`** checks the line against a denylist and the assigned names against variables a shell must keep. The
+   table marks destructive commands and options too. Either gives a warning on stderr and exit code 3, never a block.
 8. **`install.py`** finds the programs the line runs (the first word of each command, and the word after `sudo`,
    `xargs` and the like) and looks each one up on `PATH`. For a missing one it prints a hint on stderr with the
    install command for this OS, from `installs.json` (written from the tool configs by `training/nl2sh.py
@@ -30,25 +28,36 @@ How a request becomes a command line.
    shell, its output on stderr, before the line is printed, and the hints are worked out after it.
 9. `cli.py` prints the line. The zsh integration puts it on the next prompt.
 
-With the structured format (`prompt.STRUCTURED`, off until a model trained on it ships), four steps differ:
+## From an answer to a line
 
-- The dex command sends the request and context lines, not a prompt. The warm process ranks the templates with
-  **`search.py`**, lists the likeliest in the prompt (`search.build`), and sends back the listed ids too. Without a warm
-  process, and for `--show-prompt`, the dex command calls the same function itself.
-- **`render.py`** reads the answer before step 6: a listed template's id and values, `!` and a command, or `?`.
-- For `?`, or any answer it can't use, dex prints no command, says so on stderr and exits 1. It names the closest tools
-  if the search found a good match: those of the two best-ranked templates, when the best word score reaches what 95% of
-  covered training requests do. The wording is fixed, nothing the model wrote is shown, and no install is offered.
-- A missing or unreadable index or template table is an error of its own, exit 1.
-- `--show-prompt` needs the index but no model. Under `DEX_MODEL`, dex still uses the shipped index and table, and says
-  on stderr that they may not match that model (not with `-q`).
+```text
+request   read the first 5 messages of the orders topic
+model     rpk topic consume TOPIC=orders NUM=5
+dex       TOPIC=orders NUM=5 && rpk topic consume "$TOPIC" --num "$NUM"
+```
 
-Everything that depends on the caller (working directory, environment, files) runs in the dex process, so the warm
-process only ever generates.
+- `programs.json.z` leads from the first word to one file in `tables/`, and only that one is loaded. A command table
+  holds every command of a CLI and, for each value and switch, how it is written and what it takes.
+- The command, each name and each value are looked up and checked. Anything the table lacks is refused, and so are
+  invisible characters and those that turn text around. `render.py` quotes the values.
+- A value with a word that the request doesn't have becomes a `<placeholder>`, because the model made it up. `table.py`
+  lists the few words that a request can say in another way, and SQL's own words.
+- A query is one value for the model. `values_first` takes quoted file names, URLs and bucket paths out of it as `FILE`,
+  `FILE_2` and so on, and the number after a final `limit` as `LIMIT`. The shell puts the same query together again; a
+  test compares both forms with a strict parser and runs no shell.
+- A model for dex-cli 0.2.0 in `DEX_MODEL` wrote whole command lines. dex recognizes such an answer by its `&&`, `|`,
+  leading `NAME=` or dashes, and says which version that model needs.
+
+The tables come from each CLI's own help ([COMMANDS.md](../training/COMMANDS.md)). `training/ship_tables.py TABLES`
+writes the ones dex ships, without the help texts; a test fails on any field that isn't on the list.
+
+Everything that depends on the caller (its environment, its `PATH`) runs in the dex process, so the warm process only
+ever generates.
 
 ## Startup time
 
-The request path imports only `os`, `sys`, `socket`, `json`, `re`, `shlex` and small C modules. `pathlib`, `typing`
+The request path imports only `os`, `sys`, `socket`, `json`, `re`, `shlex`, `zlib` and small C modules, and everything
+that reads the answer only after the model call. `pathlib`, `typing`
 and `contextlib` stay out (they cost about 10 ms together), which is why paths in those modules are strings and
 records are small classes. `shutil` costs 6 ms, so `install.py` looks programs up on `PATH` itself. A denylist rule's regex is compiled only when one of its literal needles is in the line.
 `tests/test_cli.py::test_request_path_imports_stay_light` fails if a slow module creeps back in.
@@ -59,7 +68,7 @@ bare `python -c pass` 13 ms. Inference with a 0.5B-shaped model takes about a se
 ## The warm process
 
 - One per install and model: the socket name is a checksum of the dex version, `sys.prefix`, the model file and the
-  thread setting, and with the structured format the search index, which the process loads once. An old process after an upgrade is never asked again and idles out.
+  thread setting. An old process after an upgrade is never asked again and idles out.
 - Lives in `$XDG_RUNTIME_DIR/dex` (Linux), else `/tmp/dex-<uid>`, or `$TMPDIR/dex` (macOS). dex refuses the
   directory unless it is a real directory owned by the user with mode 0700, and both sides check the other's uid on
   connect. No TCP port is opened: xllamacpp's own HTTP listener is put on a Unix socket in the same directory.

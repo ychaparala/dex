@@ -298,3 +298,36 @@
 {"request": "users in confluent", "command": "confluent iam user list", "values": {}, "switches": []}
 {"request": "Create a ksqlDB cluster named rules on Confluent that runs as sa-12345.", "command": "confluent ksql cluster create", "values": {"NAME": "rules", "CREDENTIAL_IDENTITY": "sa-12345"}, "switches": []}
 {"request": "fail the confluent mirror topic payments over, link to-dr", "command": "confluent kafka mirror failover", "values": {"DESTINATION_TOPIC": "payments", "LINK": "to-dr"}, "switches": []}
+{"request": "rename the confluent topic clicks to clicks-v2", "command": null, "values": {}, "switches": []}
+{"request": "upload flink artifact udfs.jar to confluent on gcp us-central1, artifact name not picked yet", "command": "confluent flink artifact create", "values": {"UNIQUE_NAME": "<unique-name>", "ARTIFACT_FILE": "udfs.jar", "CLOUD": "gcp", "REGION": "us-central1"}, "switches": []}
+{"request": "unpause confluent connector lcc-41", "command": "confluent connect cluster resume", "values": {"ID": "lcc-41"}, "switches": []}
+{"request": "give User:u-4k2 the DeveloperRead role in confluent, the cluster name comes later", "command": "confluent iam rbac role-binding create", "values": {"ROLE": "DeveloperRead", "PRINCIPAL": "User:u-4k2", "KAFKA_CLUSTER": "<kafka-cluster>"}, "switches": []}
+{"request": "new confluent kafka cluster ingest on aws, region comes later", "command": "confluent kafka cluster create", "values": {"NAME": "ingest", "CLOUD": "aws", "REGION": "<region>"}, "switches": []}
+{"request": "create a confluent environment, name TBD", "command": "confluent environment create", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "can you handle confluent for me", "command": null, "values": {}, "switches": []}
+{"request": "deal with the api key situation in confluent", "command": null, "values": {}, "switches": []}
+{"request": "confluent connector lcc-55 logs between 2026-12-01T00:00:00Z and 2026-12-02T00:00:00Z, WARN level, search timeout, append to lcc55.log", "command": "confluent connect logs", "values": {"ID": "lcc-55", "START_TIME": "2026-12-01T00:00:00Z", "END_TIME": "2026-12-02T00:00:00Z", "LEVEL": "WARN", "SEARCH_TEXT": "timeout", "OUTPUT_FILE": "lcc55.log"}, "switches": []}
+{"request": "confluent same as yesterday pls", "command": null, "values": {}, "switches": []}
+{"request": "fail over mirror topic orders on link dr-link for real, confluent", "command": "confluent kafka mirror failover", "values": {"DESTINATION_TOPIC": "orders", "LINK": "dr-link"}, "switches": []}
+{"request": "invite a new person to our confluent org, email to follow", "command": "confluent iam user invitation create", "values": {"EMAIL": "<email>"}, "switches": []}
+{"request": "check schema.avsc (avro) is compatible in confluent schema registry, subject to follow", "command": "confluent schema-registry schema compatibility validate", "values": {"SCHEMA_PATH": "schema.avsc", "SUBJECT": "<subject>", "TYPE": "avro"}, "switches": []}
+{"request": "enable tableflow for the confluent topic payments", "command": "confluent tableflow topic enable", "values": {"NAME": "payments"}, "switches": []}
+{"request": "list confluent cluster links along with their mirrored topics", "command": "confluent kafka link list", "values": {}, "switches": ["include-topics"]}
+{"request": "describe the confluent connector, i'll paste the id", "command": "confluent connect cluster describe", "values": {"ID": "<id>"}, "switches": []}
+{"request": "create a confluent connector, config file not decided yet", "command": "confluent connect cluster create", "values": {"CONFIG_FILE": "<config-file>"}, "switches": []}
+{"request": "pause confluent connector lcc-41", "command": "confluent connect cluster pause", "values": {"ID": "lcc-41"}, "switches": []}
+{"request": "create confluent topic orders and then produce a test message to it", "command": null, "values": {}, "switches": []}
+{"request": "produce to confluent topic orders, avro values with schema orders.avsc, schema id in the header, headers source:web", "command": "confluent kafka topic produce", "values": {"TOPIC": "orders", "VALUE_FORMAT": "avro", "SCHEMA": "orders.avsc", "HEADERS": "source:web"}, "switches": ["schema-id-header"]}
+{"request": "do the confluent stuff for the new team", "command": null, "values": {}, "switches": []}
+{"request": "confluent: merge topics a and b into one topic", "command": null, "values": {}, "switches": []}
+{"request": "turn off tableflow on payments topic in confluent", "command": "confluent tableflow topic disable", "values": {"NAME": "payments"}, "switches": []}
+{"request": "offsets of confluent connector lcc-8, staleness threshold 60, timeout 30", "command": "confluent connect offset describe", "values": {"ID": "lcc-8", "STALENESS_THRESHOLD": "60", "TIMEOUT": "30"}, "switches": []}
+{"request": "confluent schema id 100042 with the full reference graph", "command": "confluent schema-registry schema describe", "values": {"ID": "100042"}, "switches": ["show-references"]}
+{"request": "confluent kafka cluster prod-east on aws us-east-1, enterprise type, max ecku 8, with deletion protection", "command": "confluent kafka cluster create", "values": {"NAME": "prod-east", "CLOUD": "aws", "REGION": "us-east-1", "TYPE": "enterprise", "MAX_ECKU": "8"}, "switches": ["deletion-protection"]}
+{"request": "store confluent api key ABC123 locally, secret to follow", "command": "confluent api-key store", "values": {"API_KEY": "ABC123", "SECRET": "<secret>"}, "switches": []}
+{"request": "turn on tableflow for topic orders with BYOS storage, some bucket, will fill in", "command": "confluent tableflow topic enable", "values": {"NAME": "orders", "STORAGE_TYPE": "BYOS", "BUCKET_NAME": "<bucket-name>"}, "switches": []}
+{"request": "dry run the failover of mirror topic orders on link dr-link in confluent", "command": "confluent kafka mirror failover", "values": {"DESTINATION_TOPIC": "orders", "LINK": "dr-link"}, "switches": ["dry-run"]}
+{"request": "confluent lag for group billing on topic payments, partition later", "command": "confluent kafka consumer group lag describe", "values": {"GROUP": "billing", "TOPIC": "payments", "PARTITION": "<partition>"}, "switches": []}
+{"request": "confluent billing costs from 2026-11-01, end date tbd", "command": "confluent billing cost list", "values": {"START_DATE": "2026-11-01", "END_DATE": "<end-date>"}, "switches": []}
+{"request": "log in to confluent and list my environments", "command": null, "values": {}, "switches": []}
+{"request": "permanently delete version 3 of the users-value schema in confluent", "command": "confluent schema-registry schema delete", "values": {"SUBJECT": "users-value", "VERSION": "3"}, "switches": ["permanent"]}

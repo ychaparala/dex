@@ -128,3 +128,37 @@
 {"request": "Which procedures exist? SnowSQL show procedures.", "command": "snowsql", "values": {"QUERY": "show procedures"}, "switches": []}
 {"request": "snowsql: show tables", "command": "snowsql", "values": {"QUERY": "show tables"}, "switches": []}
 {"request": "snowsql sign in through my browser: authenticator externalbrowser", "command": "snowsql", "values": {"AUTHENTICATOR": "externalbrowser"}, "switches": []}
+{"request": "snowsql: alter warehouse WH_ETL resume", "command": "snowsql", "values": {"QUERY": "alter warehouse WH_ETL resume"}, "switches": []}
+{"request": "snowsql draw a chart of daily signups", "command": null, "values": {}, "switches": []}
+{"request": "snowsql select * from KPI into a csv: output_format=csv, output_file=kpi.csv", "command": "snowsql", "values": {"QUERY": "select * from KPI", "OPTION": ["output_format=csv", "output_file=kpi.csv"]}, "switches": []}
+{"request": "snowsql run load.sql then email the results to the team", "command": null, "values": {}, "switches": []}
+{"request": "snowsql as ETL: show tables, account id to follow", "command": "snowsql", "values": {"USERNAME": "ETL", "QUERY": "show tables", "ACCOUNTNAME": "<accountname>"}, "switches": []}
+{"request": "snowsql connect for real with connection prod", "command": "snowsql", "values": {"CONNECTION": "prod"}, "switches": []}
+{"request": "snowsql run daily.sql but don't upgrade this time", "command": "snowsql", "values": {"FILENAME": "daily.sql"}, "switches": ["noup"]}
+{"request": "snowsql fix it", "command": null, "values": {}, "switches": []}
+{"request": "snowsql upgrade itself to the newest version", "command": "snowsql", "values": {}, "switches": ["upgrade"]}
+{"request": "snowsql use a separate config file (path tbd) and run show users", "command": "snowsql", "values": {"CONFIG": "<config>", "QUERY": "show users"}, "switches": []}
+{"request": "snowsql handle the logs like last time", "command": null, "values": {}, "switches": []}
+{"request": "snowsql make it faster", "command": null, "values": {}, "switches": []}
+{"request": "snowsql that table again", "command": null, "values": {}, "switches": []}
+{"request": "snowsql run the load script on acme-prod, file not decided yet", "command": "snowsql", "values": {"ACCOUNTNAME": "acme-prod", "FILENAME": "<filename>"}, "switches": []}
+{"request": "snowsql the thing from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "snowsql: export ORDERS to an excel file and upload it to slack", "command": null, "values": {}, "switches": []}
+{"request": "snowsql just test the connection prod, nothing else", "command": "snowsql", "values": {"CONNECTION": "prod"}, "switches": ["probe-connection"]}
+{"request": "snowsql: alter warehouse WH_ETL suspend", "command": "snowsql", "values": {"QUERY": "alter warehouse WH_ETL suspend"}, "switches": []}
+{"request": "snowsql: drop table ORDERS_TMP", "command": "snowsql", "values": {"QUERY": "drop table ORDERS_TMP"}, "switches": []}
+{"request": "snowsql log in via externalbrowser as jdoe@acme.com", "command": "snowsql", "values": {"AUTHENTICATOR": "externalbrowser", "USERNAME": "jdoe@acme.com"}, "switches": []}
+{"request": "snowsql schedule check.sql to run every hour on my laptop", "command": null, "values": {}, "switches": []}
+{"request": "snowsql on ab12345, keep the session alive while idle", "command": "snowsql", "values": {"ACCOUNTNAME": "ab12345"}, "switches": ["client-session-keep-alive"]}
+{"request": "snowsql: undrop table ORDERS", "command": "snowsql", "values": {"QUERY": "undrop table ORDERS"}, "switches": []}
+{"request": "snowsql pls sort out prod", "command": null, "values": {}, "switches": []}
+{"request": "snowsql select count(*) from ORDERS, warehose name TBD", "command": "snowsql", "values": {"QUERY": "select count(*) from ORDERS", "WAREHOUSE": "<warehouse>"}, "switches": []}
+{"request": "run nightly.sql w/ snowsql, the connection name comes later", "command": "snowsql", "values": {"FILENAME": "nightly.sql", "CONNECTION": "<connection>"}, "switches": []}
+{"request": "snowsq via a custom host on port 8443, host address later", "command": "snowsql", "values": {"HOST_VALUE": "<host-value>", "PORT": "8443"}, "switches": []}
+{"request": "do the usual thing in snowsql", "command": null, "values": {}, "switches": []}
+{"request": "snowsql as ADMIN, my mfa passcode is appended to the password", "command": "snowsql", "values": {"USERNAME": "ADMIN"}, "switches": ["mfa-passcode-in-password"]}
+{"request": "snowsql run a.sql on connection prod and then b.sql on connection staging", "command": null, "values": {}, "switches": []}
+{"request": "snowsql run report.sql, I'll paste the day variable", "command": "snowsql", "values": {"FILENAME": "report.sql", "VARIABLE": "<variable>"}, "switches": []}
+{"request": "tag this snowsql run of backfill.sql, tags not decided yet", "command": "snowsql", "values": {"FILENAME": "backfill.sql", "QUERY_TAGS": "<query-tags>"}, "switches": []}
+{"request": "snowsql ask me for the password and the 2fa code", "command": "snowsql", "values": {}, "switches": ["prompt", "mfa-prompt"]}
+{"request": "snowsql run long.sql and kill the query if my connection drops", "command": "snowsql", "values": {"FILENAME": "long.sql"}, "switches": ["abort-detached-query"]}

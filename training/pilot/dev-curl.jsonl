@@ -9,3 +9,9 @@
 {"request": "Give https://lazy.example.org no more than 45 seconds altogether.", "command": "curl", "values": {"URL": "https://lazy.example.org", "MAX_TIME": "45"}, "switches": []}
 {"request": "Show me https://blog.example.org including the response headers.", "command": "curl", "values": {"URL": "https://blog.example.org"}, "switches": ["show-headers"]}
 {"request": "Show me https://blog.example.org and nothing about the transfer, no meter.", "command": "curl", "values": {"URL": "https://blog.example.org"}, "switches": ["no-progress-meter"]}
+{"request": "fetch https://dl.example.com/data.csv and save it to disk, filename tbd", "command": "curl", "values": {"URL": "https://dl.example.com/data.csv", "OUTPUT": "<output>"}, "switches": []}
+{"request": "query http://localhost/v1.43/containers/json thru the unix socket /var/run/docker.sock", "command": "curl", "values": {"URL": "http://localhost/v1.43/containers/json", "UNIX_SOCKET": "/var/run/docker.sock"}, "switches": []}
+{"request": "curl it pls", "command": null, "values": {}, "switches": []}
+{"request": "curl DELETE https://api.example.com/users/42", "command": "curl", "values": {"URL": "https://api.example.com/users/42", "REQUEST": "DELETE"}, "switches": []}
+{"request": "curl upload report.pdf to the bucket, presigned url will come later", "command": "curl", "values": {"URL": "<url>", "UPLOAD_FILE": "report.pdf"}, "switches": []}
+{"request": "grab https://dl.example.com/data.json with curl and pretty print just the names field", "command": null, "values": {}, "switches": []}

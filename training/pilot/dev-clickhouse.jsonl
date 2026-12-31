@@ -11,3 +11,9 @@
 {"request": "clickhouse local, 20 rows of data.tsv", "command": "clickhouse local", "values": {"QUERY": "select * from 'data.tsv' limit 20"}, "switches": []}
 {"request": "Delete the rows of the ClickHouse table events where user_id = 7: alter table events delete where user_id = 7.", "command": "clickhouse client", "values": {"QUERY": "alter table events delete where user_id = 7"}, "switches": []}
 {"request": "Use clickhouse-local on people.csv and show name and age where age > 30.", "command": "clickhouse local", "values": {"QUERY": "select name, age from 'people.csv' where age > 30"}, "switches": []}
+{"request": "clickhouse client using a connection from the config, the connection name comes later", "command": "clickhouse client", "values": {"CONNECTION": "<connection>"}, "switches": []}
+{"request": "attach table events back in clickhouse", "command": "clickhouse client", "values": {"QUERY": "attach table events"}, "switches": []}
+{"request": "clickhouse is slow again, help", "command": null, "values": {}, "switches": []}
+{"request": "clickhouse login w/ ssh key as user deploy, key file to follow", "command": "clickhouse client", "values": {"SSH_KEY_FILE": "<ssh-key-file>", "USER_VALUE": "deploy"}, "switches": []}
+{"request": "resume merges, clickhouse system start merges hits", "command": "clickhouse client", "values": {"QUERY": "system start merges hits"}, "switches": []}
+{"request": "dump events to events.csv with clickhouse and then gzip it", "command": null, "values": {}, "switches": []}
