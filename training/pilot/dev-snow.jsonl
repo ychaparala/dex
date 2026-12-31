@@ -18,3 +18,22 @@
 {"request": "snow app run from version v2 patch 3", "command": "snow app run", "values": {"VERSION": "v2", "PATCH": "3"}, "switches": []}
 {"request": "run migrate.sql on snowflake but keep the comments in the queries", "command": "snow sql", "values": {"FILENAME": "migrate.sql"}, "switches": ["retain-comments"]}
 {"request": "pause the crawler service in snowflake", "command": "snow spcs service suspend", "values": {"NAME": "crawler"}, "switches": []}
+{"request": "execute snowflake notebook WEEKLY_RETENTION headless", "command": "snow notebook execute", "values": {"IDENTIFIER": "WEEKLY_RETENTION"}, "switches": []}
+{"request": "what parquet files are sitting in the @clickstream/daily stage in snowflake? just the ones ending in .parquet", "command": "snow stage list-files", "values": {"STAGE_NAME": "@clickstream/daily", "PATTERN": ".*\\.parquet"}, "switches": []}
+{"request": "snowpark list functions, like pattern %score%, in schema risk.models", "command": "snow snowpark list", "values": {"OBJECT_TYPE": "function", "LIKE": "%score%", "IN": ["schema", "risk.models"]}, "switches": []}
+{"request": "As role auditor_ro, get the distinct user_name values from login_events where success is false, via snow sql", "command": "snow sql", "values": {"QUERY": "SELECT DISTINCT user_name FROM login_events WHERE success = FALSE", "ROLE": "auditor_ro"}, "switches": []}
+{"request": "Suspend the Snowflake compute pool etl_nightly.", "command": "snow spcs compute-pool suspend", "values": {"NAME": "etl_nightly"}, "switches": []}
+{"request": "snow object create database with attributes name=hr_archive comment=legacy, no error if its already there", "command": "snow object create", "values": {"OBJECT_TYPE": "database", "OBJECT_ATTRIBUTES": ["name=hr_archive", "comment=legacy"]}, "switches": ["if-not-exists"]}
+{"request": "scaffold a fresh snow project from the streamlit-python boilerplate, havent picked a folder yet", "command": "snow init", "values": {"PATH_VALUE": "<path-value>", "TEMPLATE": "streamlit-python"}, "switches": []}
+{"request": "start up the native app in snowflake but talk to it via the juniper_lab settings, not the default ones", "command": "snow app run", "values": {"CONNECTION": "juniper_lab"}, "switches": []}
+{"request": "snow: execute everything under @deploy_stage/migrations/* with variable env=prod", "command": "snow stage execute", "values": {"STAGE_PATH": "@deploy_stage/migrations/*", "VARIABLE": "env=prod"}, "switches": []}
+{"request": "use the top-level snow logs command for the object of type table called payments_audit", "command": "snow logs", "values": {"OBJECT_TYPE": "table", "OBJECT_NAME": "payments_audit"}, "switches": []}
+{"request": "snowflake compute pool batch_cpu should always keep at least 1 node up and go to sleep after 300 seconds of doing nothing", "command": "snow spcs compute-pool set", "values": {"NAME": "batch_cpu", "MIN_NODES": "1", "AUTO_SUSPEND_SECS": "300"}, "switches": []}
+{"request": "Deploy the snowflake app through our ledger_prod login and wipe stage files that no longer exist on my machine", "command": "snow app deploy", "values": {"CONNECTION": "ledger_prod"}, "switches": ["prune"]}
+{"request": "List all Snowpark functions in database hr_core.", "command": "snow snowpark list", "values": {"OBJECT_TYPE": "function", "IN": ["database", "hr_core"]}, "switches": []}
+{"request": "get rid of the leftover snowflake things from last sprint, they're costing us money", "command": null, "values": {}, "switches": []}
+{"request": "snow: apply project BILLING_GRANTS for real, version v7", "command": "snow project execute", "values": {"IDENTIFIER": "BILLING_GRANTS", "VERSION": "v7"}, "switches": []}
+{"request": "snow app events from the last 3 hours only, nothing older", "command": "snow app events", "values": {"SINCE": "3 hours"}, "switches": []}
+{"request": "snow app events, only teh ones older than 2 days", "command": "snow app events", "values": {"UNTIL": "2 days"}, "switches": []}
+{"request": "snow app deploy over the eastlake connection but leave stage files alone even if they're gone locally", "command": "snow app deploy", "values": {"CONNECTION": "eastlake"}, "switches": ["no-prune"]}
+{"request": "can you update churn_scoring in snow", "command": null, "values": {}, "switches": []}

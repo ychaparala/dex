@@ -17,3 +17,13 @@
 {"request": "dlt crm pipeline, remove the users resource for real, tables and state", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "crm", "RESOURCES": "users"}, "switches": []}
 {"request": "dlt init sql_database, destination TBD", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "<destination>"}, "switches": []}
 {"request": "dlt pipeline broken again, help", "command": null, "values": {}, "switches": []}
+{"request": "want the size and row count metrics from my last dlt pipeline run, every step", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "<pipeline-name>", "ACTION": "metrics"}, "switches": []}
+{"request": "dlt schema for pipeline github_issues, remove defaults", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "github_issues"}, "switches": ["remove-defaults"]}
+{"request": "we're forking the dlt dashboard UI for our team, spin up the version we can modify against /data/teams/pipes", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "/data/teams/pipes"}, "switches": ["edit"]}
+{"request": "dlt: list all sources, core and verified", "command": "dlt init", "values": {}, "switches": ["list-sources"]}
+{"request": "generate the airflow composer deployment for dlt script weather_pull.py, I'll pass credentials as env variables", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "weather_pull.py", "SECRETS_FORMAT": "env"}, "switches": []}
+{"request": "dlt init zendesk bigquery, update the source", "command": "dlt init", "values": {"SOURCE": "zendesk", "DESTINATION": "bigquery"}, "switches": ["update"]}
+{"request": "have dlt make a github workflow for jobs/reviews.py that can be kicked off by hand and also goes on each push", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "jobs/reviews.py", "SCHEDULE": "<schedule>"}, "switches": ["run-manually", "run-on-push"]}
+{"request": "undo the last dlt pipeline drop on jira_issues and bring the tables bakc", "command": null, "values": {}, "switches": []}
+{"request": "my dlt pipeline zendesk_load is stuck, throw away the pending packages but have them properly recorded as aborted", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "zendesk_load"}, "switches": []}
+{"request": "clear out the stuck pending load packages of dlt pipeline mongo_catalog, but keep a proper record of them as aborted", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "mongo_catalog"}, "switches": []}

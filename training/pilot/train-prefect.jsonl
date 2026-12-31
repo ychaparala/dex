@@ -212,3 +212,195 @@
 {"request": "retry all the failed prefect flow runs from today", "command": null, "values": {}, "switches": []}
 {"request": "do the usual thing with the prefect logs", "command": null, "values": {}, "switches": []}
 {"request": "prefect the thing from yesterdays run", "command": null, "values": {}, "switches": []}
+{"request": "Put the whole Prefect pool lakehouse-spot on hold for now", "command": "prefect work-pool pause", "values": {"NAME": "lakehouse-spot"}, "switches": []}
+{"request": "Scaffold a Prefect project here from the git template.", "command": "prefect init", "values": {"RECIPE": "git"}, "switches": []}
+{"request": "can prefect set up the automations i've written down in ops/retry-rules.json?", "command": "prefect automation create", "values": {"FROM_FILE": "ops/retry-rules.json"}, "switches": []}
+{"request": "prefect artifact delete churn-report", "command": "prefect artifact delete", "values": {"KEY": "churn-report"}, "switches": []}
+{"request": "rename the prefect work pool batch-arm to batch-graviton", "command": null, "values": {}, "switches": []}
+{"request": "make prefect fire off backup-postgres/primary by itself at '15 2 * * *'", "command": "prefect deployment schedule create", "values": {"NAME": "backup-postgres/primary", "CRON": "15 2 * * *"}, "switches": []}
+{"request": "push out every flow in this project with prefect, not just one", "command": "prefect deploy", "values": {}, "switches": ["all"]}
+{"request": "watch prefect flow run a84d6e20-1f3b-4c95-8e7a-60b9d5f2c318", "command": "prefect flow-run watch", "values": {"ID": "a84d6e20-1f3b-4c95-8e7a-60b9d5f2c318"}, "switches": []}
+{"request": "new prefect deployment schedule for refresh-cache/web, interval 300", "command": "prefect deployment schedule create", "values": {"NAME": "refresh-cache/web", "INTERVAL": "300"}, "switches": []}
+{"request": "prefect deployment delete train-model/canary", "command": "prefect deployment delete", "values": {"NAME": "train-model/canary"}, "switches": []}
+{"request": "create a prefect work pool named gpu-jobs of type kubernetes", "command": "prefect work-pool create", "values": {"NAME": "gpu-jobs", "TYPE": "kubernetes"}, "switches": []}
+{"request": "delete the prefect deployment ingest-orders/staging", "command": "prefect deployment delete", "values": {"NAME": "ingest-orders/staging"}, "switches": []}
+{"request": "I wrote a custom Prefect block in ./infra/ftp_store.py, make it available for configuring", "command": "prefect block register", "values": {"FILE": "./infra/ftp_store.py"}, "switches": []}
+{"request": "Let 50 tasks through at once instead of 30 on Prefect's global limit thumbnailer", "command": "prefect global-concurrency-limit update", "values": {"NAME": "thumbnailer", "LIMIT": "50"}, "switches": []}
+{"request": "Delete the Prefect flow run e05b9d18-2f67-4c3a-b1d4-6a8890cf7e21, I don't want it in the history anymore.", "command": "prefect flow-run delete", "values": {"ID": "e05b9d18-2f67-4c3a-b1d4-6a8890cf7e21"}, "switches": []}
+{"request": "bring up the prefect server listening on 10.20.0.7:9090 and give me my terminal back", "command": "prefect server start", "values": {"HOST_VALUE": "10.20.0.7", "PORT": "9090"}, "switches": ["background"]}
+{"request": "Serve the Prefect flow flows/weather.py:fetch_forecast with the name forecast-local and cron '*/20 * * * *'.", "command": "prefect flow serve", "values": {"ENTRYPOINT": "flows/weather.py:fetch_forecast", "NAME": "forecast-local", "CRON": "*/20 * * * *"}, "switches": []}
+{"request": "kick off the prefect deployment load-orders/backfill and stay on it until the run is finished", "command": "prefect deployment run", "values": {"NAME": "load-orders/backfill"}, "switches": ["watch"]}
+{"request": "create a prefect profile called qa-sandbox and make it the active one", "command": null, "values": {}, "switches": []}
+{"request": "what are the last 5 times dedupe-contacts ran in prefect?", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "dedupe-contacts", "LIMIT": "5"}, "switches": []}
+{"request": "email me whenever the prefect deployment invoices/hourly-sync fails", "command": null, "values": {}, "switches": []}
+{"request": "prefect get default base job template for type docker", "command": "prefect work-pool get-default-base-job-template", "values": {"TYPE": "docker"}, "switches": []}
+{"request": "dump the prefect default base job template, work pool type azure-container-instance, into templates/aci.json", "command": "prefect work-pool get-default-base-job-template", "values": {"TYPE": "azure-container-instance", "FILE": "templates/aci.json"}, "switches": []}
+{"request": "in prefect, no more than 6 task runs tagged snowflake-heavy should go at once", "command": "prefect concurrency-limit create", "values": {"TAG": "snowflake-heavy", "CONCURRENCY_LIMIT": "6"}, "switches": []}
+{"request": "prefect deployment ledger-close/monthly should start on its own following '0 1 1 * *', set that up pls", "command": "prefect deployment schedule create", "values": {"NAME": "ledger-close/monthly", "CRON": "0 1 1 * *"}, "switches": []}
+{"request": "Pause the Prefect work queue named adhoc, work pool analytics-dev.", "command": "prefect work-queue pause", "values": {"NAME": "adhoc", "POOL": "analytics-dev"}, "switches": []}
+{"request": "prefect variable max_rows should be 5000 now, replace whatever is in there", "command": "prefect variable set", "values": {"NAME": "max_rows", "VALUE": "5000"}, "switches": ["overwrite"]}
+{"request": "prefect start a worker of type process on pool edge-nodes", "command": "prefect worker start", "values": {"POOL": "edge-nodes", "TYPE": "process"}, "switches": []}
+{"request": "I need a separate set of Prefect settings called homelab", "command": "prefect profile create", "values": {"NAME": "homelab"}, "switches": []}
+{"request": "prefect preview work pool warehouse-sync, next 6 hours", "command": "prefect work-pool preview", "values": {"NAME": "warehouse-sync", "HOURS": "6"}, "switches": []}
+{"request": "prefect: new profile, name ci-runner", "command": "prefect profile create", "values": {"NAME": "ci-runner"}, "switches": []}
+{"request": "Pause schedule 91ab3e4c-d05f-4287-b6c9-3f7e18d2a640 of the Prefect deployment load-events/clickstream.", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "load-events/clickstream", "SCHEDULE_ID": "91ab3e4c-d05f-4287-b6c9-3f7e18d2a640"}, "switches": []}
+{"request": "make me a fresh prefect profile, haven't picked what to call it", "command": "prefect profile create", "values": {"NAME": "<name>"}, "switches": []}
+{"request": "prefect flow serve jobs/cleanup.py:purge_tmp --name tmp-janitor, cron 45 23 * * *", "command": "prefect flow serve", "values": {"ENTRYPOINT": "jobs/cleanup.py:purge_tmp", "NAME": "tmp-janitor", "CRON": "45 23 * * *"}, "switches": []}
+{"request": "rename prefect profile default2 to sandbox", "command": "prefect profile rename", "values": {"NAME": "default2", "NEW_NAME": "sandbox"}, "switches": []}
+{"request": "Show me everything Prefect knows about how payroll-export/monthly is deployed.", "command": "prefect deployment inspect", "values": {"NAME": "payroll-export/monthly"}, "switches": []}
+{"request": "get this folder ready for prefect, starting from the premade gcs setup", "command": "prefect init", "values": {"RECIPE": "gcs"}, "switches": []}
+{"request": "preview the scheduled work of prefect work pool fraud-scoring", "command": "prefect work-pool preview", "values": {"NAME": "fraud-scoring"}, "switches": []}
+{"request": "bump one of our existing prefect global concurrency limits to 40, not sure yet which one", "command": "prefect global-concurrency-limit update", "values": {"NAME": "<name>", "LIMIT": "40"}, "switches": []}
+{"request": "the prefect automation scale-down-weekend is on hold, get it going again", "command": "prefect automation resume", "values": {"NAME": "scale-down-weekend"}, "switches": []}
+{"request": "create a prefect concurrency limit of 10 on tag warehouse", "command": "prefect concurrency-limit create", "values": {"TAG": "warehouse", "CONCURRENCY_LIMIT": "10"}, "switches": []}
+{"request": "add a schedule to prefect deployment poll-sensors/edge, interval 900 seconds", "command": "prefect deployment schedule create", "values": {"NAME": "poll-sensors/edge", "INTERVAL": "900"}, "switches": []}
+{"request": "rm deployment schedule 0d7735ce-6a4b-4f92-8c1e-e2b90a54d6f8 in prefect, deployment name is thumbnailer/batch", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "thumbnailer/batch", "SCHEDULE_ID": "0d7735ce-6a4b-4f92-8c1e-e2b90a54d6f8"}, "switches": []}
+{"request": "prefect: keep pipelines/rates.py:pull_fx up as a long-running process, call its deployment fx-desk, and have it go at '5 8 * * 1-5'", "command": "prefect flow serve", "values": {"ENTRYPOINT": "pipelines/rates.py:pull_fx", "NAME": "fx-desk", "CRON": "5 8 * * 1-5"}, "switches": []}
+{"request": "Can prefect serve a flow as deployment lab-results on cron '10 */6 * * *'? I'll add the entrypoint myself.", "command": "prefect flow serve", "values": {"ENTRYPOINT": "<entrypoint>", "NAME": "lab-results", "CRON": "10 */6 * * *"}, "switches": []}
+{"request": "add cron schedule 0 */4 * * * to prefect deployment scrape-prices/eu", "command": "prefect deployment schedule create", "values": {"NAME": "scrape-prices/eu", "CRON": "0 */4 * * *"}, "switches": []}
+{"request": "Write Prefect's stock job template for ecs pools to ecs-base.json", "command": "prefect work-pool get-default-base-job-template", "values": {"TYPE": "ecs", "FILE": "ecs-base.json"}, "switches": []}
+{"request": "set up the prefect automations i described in ops/alerts.yaml", "command": "prefect automation create", "values": {"FROM_FILE": "ops/alerts.yaml"}, "switches": []}
+{"request": "what does the out-of-the-box job template look like for a cloud-run pool in prefect?", "command": "prefect work-pool get-default-base-job-template", "values": {"TYPE": "cloud-run"}, "switches": []}
+{"request": "we don't need the prefect artifact sku-drift-table anymore, get rid of it", "command": "prefect artifact delete", "values": {"KEY": "sku-drift-table"}, "switches": []}
+{"request": "prefect deployment schedule pause for dbt-build/analytics, schedule id 27d0b9f1-e84a-4635-9b72-c8a61f3e50d4", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "dbt-build/analytics", "SCHEDULE_ID": "27d0b9f1-e84a-4635-9b72-c8a61f3e50d4"}, "switches": []}
+{"request": "create prefect automations from file automations/slack_alerts.yaml", "command": "prefect automation create", "values": {"FROM_FILE": "automations/slack_alerts.yaml"}, "switches": []}
+{"request": "how is the prefect deployment rank-products/hourly configured? show me its details", "command": "prefect deployment inspect", "values": {"NAME": "rank-products/hourly"}, "switches": []}
+{"request": "Make the custom blocks in our installed python package acme_blocks.storage available in Prefect", "command": "prefect block register", "values": {"MODULE": "acme_blocks.storage"}, "switches": []}
+{"request": "I want a new process pool in Prefect for workers to pull from, call it nightly-etl", "command": "prefect work-pool create", "values": {"NAME": "nightly-etl", "TYPE": "process"}, "switches": []}
+{"request": "Create a Prefect work queue named sla-critical with work pool payments-ecs.", "command": "prefect work-queue create", "values": {"NAME": "sla-critical", "POOL": "payments-ecs"}, "switches": []}
+{"request": "resume prefect automation slack-late-runs", "command": "prefect automation resume", "values": {"NAME": "slack-late-runs"}, "switches": []}
+{"request": "prefect: trigger sync-crm/staging, params batch_size=250 and dry_run=true, don't give me the prompt back till it's done", "command": "prefect deployment run", "values": {"NAME": "sync-crm/staging", "PARAM": ["batch_size=250", "dry_run=true"]}, "switches": ["watch"]}
+{"request": "how do i freeze just the retrain queue under vision-train in prefect, not the other queues", "command": "prefect work-queue pause", "values": {"NAME": "retrain", "POOL": "vision-train"}, "switches": []}
+{"request": "keep an eye on a prefect flow run thats already going till it ends, id to follow", "command": "prefect flow-run watch", "values": {"ID": "<id>"}, "switches": []}
+{"request": "Hold off on anything in the hourly-scrapes queue of Prefect's web-crawl pool until I say so", "command": "prefect work-queue pause", "values": {"NAME": "hourly-scrapes", "POOL": "web-crawl"}, "switches": []}
+{"request": "register prefect blocks from the file blocks/vault_secret.py", "command": "prefect block register", "values": {"FILE": "blocks/vault_secret.py"}, "switches": []}
+{"request": "trigger prefect's score-leads/prod once, feeding it batch_size=500 as input", "command": "prefect deployment run", "values": {"NAME": "score-leads/prod", "PARAM": "batch_size=500"}, "switches": []}
+{"request": "temporarily stop prefect from auto-starting payroll-sync/hr, the timer is c6e2f805-7d1b-49a3-8f40-1b5d9ce73a2e", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "payroll-sync/hr", "SCHEDULE_ID": "c6e2f805-7d1b-49a3-8f40-1b5d9ce73a2e"}, "switches": []}
+{"request": "show me at most 8 Crashed runs of train-forecaster in prefect", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "train-forecaster", "LIMIT": "8", "STATE": "Crashed"}, "switches": []}
+{"request": "pause prefect work queue low-prio in pool search-index", "command": "prefect work-queue pause", "values": {"NAME": "low-prio", "POOL": "search-index"}, "switches": []}
+{"request": "stop prefect's cancel-stuck-runs automation from firing for now, i'll turn it back on later", "command": "prefect automation pause", "values": {"NAME": "cancel-stuck-runs"}, "switches": []}
+{"request": "Cancel the Prefect flow run e39c7b02-5f8d-4a16-b0e4-92d6a1c85f7b.", "command": "prefect flow-run cancel", "values": {"ID": "e39c7b02-5f8d-4a16-b0e4-92d6a1c85f7b"}, "switches": []}
+{"request": "can you pause the prefect work pool named ml-gpu-east?", "command": "prefect work-pool pause", "values": {"NAME": "ml-gpu-east"}, "switches": []}
+{"request": "we're hammering the db, drop the existing global prefect cap pg-replica down to 3 at a time", "command": "prefect global-concurrency-limit update", "values": {"NAME": "pg-replica", "LIMIT": "3"}, "switches": []}
+{"request": "get the prefect variable slack_channel", "command": "prefect variable get", "values": {"NAME": "slack_channel"}, "switches": []}
+{"request": "pause the prefect automation page-oncall", "command": "prefect automation pause", "values": {"NAME": "page-oncall"}, "switches": []}
+{"request": "prefect deploy all flows in this project", "command": "prefect deploy", "values": {}, "switches": ["all"]}
+{"request": "remove prefect deployment geo-lookup/staging-v1", "command": "prefect deployment delete", "values": {"NAME": "geo-lookup/staging-v1"}, "switches": []}
+{"request": "prefect pause work pool billing-prod", "command": "prefect work-pool pause", "values": {"NAME": "billing-prod"}, "switches": []}
+{"request": "prefect: get rid of the timer b82e6d10-93fa-4c77-a1d4-05e9c6b7f321 on fraud-scan/live for good", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "fraud-scan/live", "SCHEDULE_ID": "b82e6d10-93fa-4c77-a1d4-05e9c6b7f321"}, "switches": []}
+{"request": "new global concurrency limit in prefect named snowflake-writes, limit 15", "command": "prefect global-concurrency-limit create", "values": {"NAME": "snowflake-writes", "LIMIT": "15"}, "switches": []}
+{"request": "overwrite the prefect variable report_owner with finance-team", "command": "prefect variable set", "values": {"NAME": "report_owner", "VALUE": "finance-team"}, "switches": ["overwrite"]}
+{"request": "launch the prefect server as a daemon on the address 172.16.8.3", "command": "prefect server start", "values": {"HOST_VALUE": "172.16.8.3"}, "switches": ["background"]}
+{"request": "kick off refresh-catalog/adhoc in prefect, passing region=emea and full=true to the flow", "command": "prefect deployment run", "values": {"NAME": "refresh-catalog/adhoc", "PARAM": ["region=emea", "full=true"]}, "switches": []}
+{"request": "prefect automation resume email-on-crash", "command": "prefect automation resume", "values": {"NAME": "email-on-crash"}, "switches": []}
+{"request": "prefect list work queues in pool sensor-ingest", "command": "prefect work-queue ls", "values": {"POOL": "sensor-ingest"}, "switches": []}
+{"request": "prefect concurrency-limit for the tag gpu-heavy, limit 1", "command": "prefect concurrency-limit create", "values": {"TAG": "gpu-heavy", "CONCURRENCY_LIMIT": "1"}, "switches": []}
+{"request": "prefect work-queue ls but only for the pool dbt-runners", "command": "prefect work-queue ls", "values": {"POOL": "dbt-runners"}, "switches": []}
+{"request": "inspect prefect deployment geo-lookup/hourly-eu", "command": "prefect deployment inspect", "values": {"NAME": "geo-lookup/hourly-eu"}, "switches": []}
+{"request": "what's batch_size currently set to in prefect's variables?", "command": "prefect variable get", "values": {"NAME": "batch_size"}, "switches": []}
+{"request": "Delete schedule 4f1c9a7e-2b63-4d18-9e05-7ac3d1f08b52 from the Prefect deployment ad-spend/daily.", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "ad-spend/daily", "SCHEDULE_ID": "4f1c9a7e-2b63-4d18-9e05-7ac3d1f08b52"}, "switches": []}
+{"request": "add a prefect-wide throttle, call it stripe-calls, no more than 25 simultaneously", "command": "prefect global-concurrency-limit create", "values": {"NAME": "stripe-calls", "LIMIT": "25"}, "switches": []}
+{"request": "Start a Prefect worker with the type vertex-ai.", "command": "prefect worker start", "values": {"POOL": "<pool>", "TYPE": "vertex-ai"}, "switches": []}
+{"request": "get an ecs flavoured prefect worker going, it should poll logistics-fargate", "command": "prefect worker start", "values": {"POOL": "logistics-fargate", "TYPE": "ecs"}, "switches": []}
+{"request": "can you launch one of our prefect deployments and keep polling until it either succeeds or fails? i'll fill in which one", "command": "prefect deployment run", "values": {"NAME": "<name>"}, "switches": ["watch"]}
+{"request": "need to pasue a single schedule on prefect deployment index-search/catalog, dont have the schedule id handy", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "index-search/catalog", "SCHEDULE_ID": "<schedule-id>"}, "switches": []}
+{"request": "update the prefect global concurrency limit redshift-load to a limit of 6", "command": "prefect global-concurrency-limit update", "values": {"NAME": "redshift-load", "LIMIT": "6"}, "switches": []}
+{"request": "Tail the logs of Prefect flow run 1c84ea57-b9d3-4062-8e7f-50a3f6d2c91b.", "command": "prefect flow-run logs", "values": {"ID": "1c84ea57-b9d3-4062-8e7f-50a3f6d2c91b"}, "switches": ["tail"]}
+{"request": "Store us-west-2 in the Prefect variable aws_region, even if it already has a value.", "command": "prefect variable set", "values": {"NAME": "aws_region", "VALUE": "us-west-2"}, "switches": ["overwrite"]}
+{"request": "typo in a prefect profile: it says prodution, fix it to production", "command": "prefect profile rename", "values": {"NAME": "prodution", "NEW_NAME": "production"}, "switches": []}
+{"request": "Delete a Prefect artifact by key, I'll fill in which one.", "command": "prefect artifact delete", "values": {"KEY": "<key>"}, "switches": []}
+{"request": "Print the value of Prefect variable warehouse_url", "command": "prefect variable get", "values": {"NAME": "warehouse_url"}, "switches": []}
+{"request": "show evry queue that sits inside condor-staging, prefect", "command": "prefect work-queue ls", "values": {"POOL": "condor-staging"}, "switches": []}
+{"request": "push every single flow in the repo out as prefect deployments in one go", "command": "prefect deploy", "values": {}, "switches": ["all"]}
+{"request": "prefect worker start, type docker, pool ci-images", "command": "prefect worker start", "values": {"POOL": "ci-images", "TYPE": "docker"}, "switches": []}
+{"request": "make the block types in the python package prefect_gcp known to prefect", "command": "prefect block register", "values": {"MODULE": "prefect_gcp"}, "switches": []}
+{"request": "is the prefect server up and running right now?", "command": "prefect server status", "values": {}, "switches": []}
+{"request": "set up a new prefect queue, reports-weekly, that lives under finance-vm", "command": "prefect work-queue create", "values": {"NAME": "reports-weekly", "POOL": "finance-vm"}, "switches": []}
+{"request": "tail the logs of prefect flow run 3f9c1b7e-52ad-4e08-9b61-c7d20e84fa15, 50 lines", "command": "prefect flow-run logs", "values": {"ID": "3f9c1b7e-52ad-4e08-9b61-c7d20e84fa15", "NUM_LOGS": "50"}, "switches": ["tail"]}
+{"request": "look up what prefect has stored under retention_days", "command": "prefect variable get", "values": {"NAME": "retention_days"}, "switches": []}
+{"request": "cancel prefect flow run 7c1e42aa-93b5-4f0d-8a6e-51d2f7b09c34", "command": "prefect flow-run cancel", "values": {"ID": "7c1e42aa-93b5-4f0d-8a6e-51d2f7b09c34"}, "switches": []}
+{"request": "background prefect server please, host orion.internal", "command": "prefect server start", "values": {"HOST_VALUE": "orion.internal"}, "switches": ["background"]}
+{"request": "chnage limit on prefect global concurrency limit sftp-pulls to 8", "command": "prefect global-concurrency-limit update", "values": {"NAME": "sftp-pulls", "LIMIT": "8"}, "switches": []}
+{"request": "Create a schedule for the Prefect deployment invoice-export/finance with cron '30 6 * * 1-5'.", "command": "prefect deployment schedule create", "values": {"NAME": "invoice-export/finance", "CRON": "30 6 * * 1-5"}, "switches": []}
+{"request": "prefect flow-run watch, I'll paste the id in a sec", "command": "prefect flow-run watch", "values": {"ID": "<id>"}, "switches": []}
+{"request": "My Prefect profile old-cloud should be called acme-cloud from now on.", "command": "prefect profile rename", "values": {"NAME": "old-cloud", "NEW_NAME": "acme-cloud"}, "switches": []}
+{"request": "stop the prefect automation page-oncall-on-crash from firing for now, i'll turn it back on later", "command": "prefect automation pause", "values": {"NAME": "page-oncall-on-crash"}, "switches": []}
+{"request": "prefect run 68f0d2a9-c14e-47b5-93d8-fa270be6143c is stuck, call it off", "command": "prefect flow-run cancel", "values": {"ID": "68f0d2a9-c14e-47b5-93d8-fa270be6143c"}, "switches": []}
+{"request": "one of the recurring triggers on prefect's tax-report/quarterly has to be removed permanently, i'll look up which id", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "tax-report/quarterly", "SCHEDULE_ID": "<schedule-id>"}, "switches": []}
+{"request": "switch prefect over to the staging-eu profile", "command": "prefect profile use", "values": {"NAME": "staging-eu"}, "switches": []}
+{"request": "how do I register the Prefect blocks in the acme_data.blocks module?", "command": "prefect block register", "values": {"MODULE": "acme_data.blocks"}, "switches": []}
+{"request": "prefect init with the docker recipe", "command": "prefect init", "values": {"RECIPE": "docker"}, "switches": []}
+{"request": "Create a Prefect schedule on heartbeat/edge with an interval of 60 seconds.", "command": "prefect deployment schedule create", "values": {"NAME": "heartbeat/edge", "INTERVAL": "60"}, "switches": []}
+{"request": "How do I put a 7200 second interval schedule on a prefect deployment? haven't picked the deployment yet", "command": "prefect deployment schedule create", "values": {"NAME": "<name>", "INTERVAL": "7200"}, "switches": []}
+{"request": "we're doing maintenance, temporarily stop prefect handing out work from the osprey pool", "command": "prefect work-pool pause", "values": {"NAME": "osprey"}, "switches": []}
+{"request": "free up the stuck slots on the prefect concurrency limit for tag snowflake-load, keep the limit itself", "command": "prefect concurrency-limit reset", "values": {"TAG": "snowflake-load"}, "switches": []}
+{"request": "prefect block regsiter, file is snowpipe_block.py", "command": "prefect block register", "values": {"FILE": "snowpipe_block.py"}, "switches": []}
+{"request": "remove the prefect concurrency limit on tag gpu-train altogether", "command": "prefect concurrency-limit delete", "values": {"TAG": "gpu-train"}, "switches": []}
+{"request": "we don't need legacy-sync/old-cron in prefect anymore, remove that deployment", "command": "prefect deployment delete", "values": {"NAME": "legacy-sync/old-cron"}, "switches": []}
+{"request": "What's coming up in the Prefect pool tundra-batch over the next 24 hours?", "command": "prefect work-pool preview", "values": {"NAME": "tundra-batch", "HOURS": "24"}, "switches": []}
+{"request": "prefect server start, host 127.0.0.1, port 4242", "command": "prefect server start", "values": {"HOST_VALUE": "127.0.0.1", "PORT": "4242"}, "switches": []}
+{"request": "In Prefect, set up a brand new global cap called geocoder that lets at most 4 things run at once.", "command": "prefect global-concurrency-limit create", "values": {"NAME": "geocoder", "LIMIT": "4"}, "switches": []}
+{"request": "have prefect repeat poll-sensors/warehouse every 900 seconds", "command": "prefect deployment schedule create", "values": {"NAME": "poll-sensors/warehouse", "INTERVAL": "900"}, "switches": []}
+{"request": "list prefect flow runs with flow name parse-receipts, limit 25", "command": "prefect flow-run ls", "values": {"FLOW_NAME": "parse-receipts", "LIMIT": "25"}, "switches": []}
+{"request": "Which queues does juniper-serverless have in Prefect?", "command": "prefect work-queue ls", "values": {"POOL": "juniper-serverless"}, "switches": []}
+{"request": "prefect deploy flows/billing.py:invoice_run named invoices-nightly to pool ecs-prod with cron '0 2 * * *'", "command": "prefect deploy", "values": {"FLOW": "flows/billing.py:invoice_run", "NAME": "invoices-nightly", "POOL": "ecs-prod", "CRON": "0 2 * * *"}, "switches": []}
+{"request": "create a prefect profile named staging-eu", "command": "prefect profile create", "values": {"NAME": "staging-eu"}, "switches": []}
+{"request": "just show me the end of the log for prefect run f20e8d41-6ba7-4c53-9d0f-b84c71e5a396, not the whole thing", "command": "prefect flow-run logs", "values": {"ID": "f20e8d41-6ba7-4c53-9d0f-b84c71e5a396"}, "switches": ["tail"]}
+{"request": "prefect - show me whats lined up to run soon in crm-exports, thats a work pool", "command": "prefect work-pool preview", "values": {"NAME": "crm-exports"}, "switches": []}
+{"request": "start prefect server with host 0.0.0.0 and port 4300 in the background", "command": "prefect server start", "values": {"HOST_VALUE": "0.0.0.0", "PORT": "4300"}, "switches": ["background"]}
+{"request": "Run a Prefect server detached, bound to 192.168.4.15, reachable on 5005", "command": "prefect server start", "values": {"HOST_VALUE": "192.168.4.15", "PORT": "5005"}, "switches": ["background"]}
+{"request": "initialize a prefect project using recipe docker-s3", "command": "prefect init", "values": {"RECIPE": "docker-s3"}, "switches": []}
+{"request": "ship scrape.py:crawl with prefect as crawl-weekdays, have docker-east run it on the timetable 30 7 * * 1-5", "command": "prefect deploy", "values": {"FLOW": "scrape.py:crawl", "NAME": "crawl-weekdays", "POOL": "docker-east", "CRON": "30 7 * * 1-5"}, "switches": []}
+{"request": "Fire up a kubernetes worker that picks up Prefect runs from quarry-main", "command": "prefect worker start", "values": {"POOL": "quarry-main", "TYPE": "kubernetes"}, "switches": []}
+{"request": "set prefect variable deploy_env to canary, overwrite it if it exists", "command": "prefect variable set", "values": {"NAME": "deploy_env", "VALUE": "canary"}, "switches": ["overwrite"]}
+{"request": "serve src/audit.py:check_access w/ prefect so it kicks in on the timetable '0 12 * * 0'", "command": "prefect flow serve", "values": {"ENTRYPOINT": "src/audit.py:check_access", "CRON": "0 12 * * 0"}, "switches": []}
+{"request": "how do I bootstrap a new prefect project based on the azure blueprint?", "command": "prefect init", "values": {"RECIPE": "azure"}, "switches": []}
+{"request": "delete the prefect variable geo_region and then pause the work queue gpu-heavy", "command": null, "values": {}, "switches": []}
+{"request": "prefect is a mess after the migration, clean it up asap", "command": null, "values": {}, "switches": []}
+{"request": "prefect limits for warehouse-sync, sort them out pls", "command": null, "values": {}, "switches": []}
+{"request": "can you get rid of the stale nightly-ledger stuff in prefect?", "command": null, "values": {}, "switches": []}
+{"request": "undelete the prefect deployment invoice-loader/hourly i removed yesterday", "command": null, "values": {}, "switches": []}
+{"request": "roll back prefect to how it was before lunch", "command": null, "values": {}, "switches": []}
+{"request": "Rename the Prefect work pool k8s-batch to k8s-batch-legacy.", "command": null, "values": {}, "switches": []}
+{"request": "wipe flow run e29b06d1-5f47-4c8a-9e13-b87d4460fa2c out of prefect's history", "command": "prefect flow-run delete", "values": {"ID": "e29b06d1-5f47-4c8a-9e13-b87d4460fa2c"}, "switches": []}
+{"request": "we don't need the global concurrency limit geo-api-calls in prefect any more, remove it for good", "command": "prefect global-concurrency-limit delete", "values": {"NAME": "geo-api-calls"}, "switches": []}
+{"request": "throw away the whole prefect profile old-laptop", "command": "prefect profile delete", "values": {"NAME": "old-laptop"}, "switches": []}
+{"request": "get rid of the prefect automation slack-on-crash for good", "command": "prefect automation delete", "values": {"NAME": "slack-on-crash"}, "switches": []}
+{"request": "get rid of the prefect work queue nightly-batch in pool k8s-heavy", "command": "prefect work-queue delete", "values": {"NAME": "nightly-batch", "POOL": "k8s-heavy"}, "switches": []}
+{"request": "drop the prefect deployment export-invoices/legacy", "command": "prefect deployment delete", "values": {"NAME": "export-invoices/legacy"}, "switches": []}
+{"request": "what's prefect work queue ml-scoring got coming up in the next 6 hours? don't poll it", "command": "prefect work-queue preview", "values": {"NAME": "ml-scoring", "HOURS": "6"}, "switches": []}
+{"request": "which migrations would a prefect server db upgrade apply? don't actually run them", "command": "prefect server database upgrade", "values": {}, "switches": ["dry-run"]}
+{"request": "prefect work queue invoices-q in pool ecs-billing should have no concurrency cap anymore, keep the queue", "command": "prefect work-queue clear-concurrency-limit", "values": {"NAME": "invoices-q", "POOL": "ecs-billing"}, "switches": []}
+{"request": "poll the prefect work queue parcel-sync in pool vm-east and get its runs", "command": "prefect work-queue read-runs", "values": {"NAME": "parcel-sync", "POOL": "vm-east"}, "switches": []}
+{"request": "add a cron schedule '15 4 * * *' to prefect deployment ingest-orders/nightly alongside the ones it already has", "command": "prefect deployment schedule create", "values": {"NAME": "ingest-orders/nightly", "CRON": "15 4 * * *"}, "switches": ["no-replace"]}
+{"request": "can you make prefect stop handing out work from the entire gpu-batch pool?", "command": "prefect work-pool pause", "values": {"NAME": "gpu-batch"}, "switches": []}
+{"request": "prefect global concurrency limit partner-api shouldn't be enforced for now, switch it off but dont delete it", "command": "prefect global-concurrency-limit update", "values": {"NAME": "partner-api"}, "switches": ["disable"]}
+{"request": "put PREFECT_LOGGING_LEVEL back to its default in the current prefect profile", "command": "prefect config unset", "values": {"SETTING_NAMES": "PREFECT_LOGGING_LEVEL"}, "switches": []}
+{"request": "swap out whatever schedules prefect deployment sync-crm/weekday has for just this cron: '30 6 * * 1-5'", "command": "prefect deployment schedule create", "values": {"NAME": "sync-crm/weekday", "CRON": "30 6 * * 1-5"}, "switches": ["replace"]}
+{"request": "print my prefect settings with the secret values in plain text", "command": "prefect config view", "values": {}, "switches": ["show-secrets"]}
+{"request": "silence schedule 3fa9d210-6b7c-4e85-a1f4-c05e92d7b368 on the prefect deployment score-leads/hourly, i'll want it back next week", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "score-leads/hourly", "SCHEDULE_ID": "3fa9d210-6b7c-4e85-a1f4-c05e92d7b368"}, "switches": []}
+{"request": "turn the prefect global concurrency limit warehouse-writes back on", "command": "prefect global-concurrency-limit update", "values": {"NAME": "warehouse-writes"}, "switches": ["enable"]}
+{"request": "bring the prefect server database up to the latest schema, no confirmation prompt", "command": "prefect server database upgrade", "values": {}, "switches": ["yes"]}
+{"request": "in prefect put only the low-prio queue of the k8s-etl pool on hold, other queues keep going", "command": "prefect work-queue pause", "values": {"NAME": "low-prio", "POOL": "k8s-etl"}, "switches": []}
+{"request": "turn off the ip allowlist for our whole prefect cloud account", "command": "prefect cloud ip-allowlist disable", "values": {}, "switches": []}
+{"request": "copy everything in my prefect profile staging-eu over to prod-eu", "command": "prefect transfer", "values": {"FROM": "staging-eu", "TO": "prod-eu"}, "switches": []}
+{"request": "delete schedule b84c17e6-2d09-4a5b-8f72-6e13d0a9c541 from prefect deployment train-churn/monthly", "command": "prefect deployment schedule delete", "values": {"DEPLOYMENT_NAME": "train-churn/monthly", "SCHEDULE_ID": "b84c17e6-2d09-4a5b-8f72-6e13d0a9c541"}, "switches": []}
+{"request": "prefect cloud: flip just the 203.0.113.44 entry in the ip allowlist, it's on right now and I want it off", "command": "prefect cloud ip-allowlist toggle", "values": {"IP_ADDRESS_OR_RANGE": "203.0.113.44"}, "switches": []}
+{"request": "disable the prefect global concurrency limit warehouse-writes", "command": "prefect global-concurrency-limit disable", "values": {"NAME": "warehouse-writes"}, "switches": []}
+{"request": "we don't need a cap on the redshift-copy tag in prefect anymore, remove the concurrency limit", "command": "prefect concurrency-limit delete", "values": {"TAG": "redshift-copy"}, "switches": []}
+{"request": "prefect shell: serve 'python prune_logs.py' as deployment log-pruner on cron '15 3 * * *'", "command": "prefect shell serve", "values": {"COMMAND": "python prune_logs.py", "DEPLOYMENT_NAME": "log-pruner", "CRON_SCHEDULE": "15 3 * * *"}, "switches": []}
+{"request": "run 'bash rotate_keys.sh' right now, one time, and have prefect track it as a flow called key-rotation", "command": "prefect shell watch", "values": {"COMMAND": "bash rotate_keys.sh", "FLOW_NAME": "key-rotation"}, "switches": []}
+{"request": "prefect: bring the resources into profile sandbox-kim, they live in profile live-core", "command": "prefect transfer", "values": {"FROM": "live-core", "TO": "sandbox-kim"}, "switches": []}
+{"request": "clear out every single deployment in this prefect workspace", "command": "prefect deployment delete", "values": {}, "switches": ["all"]}
+{"request": "pause the prefect automation notify-oncall-late", "command": "prefect automation pause", "values": {"NAME": "notify-oncall-late"}, "switches": []}
+{"request": "take down the prefect deployment churn-scores/nightly for good, i want it deleted", "command": "prefect deployment delete", "values": {"NAME": "churn-scores/nightly"}, "switches": []}
+{"request": "can you update k8s-batch in prefect", "command": null, "values": {}, "switches": []}
+{"request": "prefect reset warehouse-writes", "command": null, "values": {}, "switches": []}
+{"request": "check out fraud-detect on prefect pls", "command": null, "values": {}, "switches": []}
+{"request": "clean up geo-tiles prefect", "command": null, "values": {}, "switches": []}
+{"request": "reset the used slots on the prefect concurrency limit for tag snowflake-etl", "command": "prefect concurrency-limit reset", "values": {"TAG": "snowflake-etl"}, "switches": []}
+{"request": "clean up prefect by deleting the artifact with key q3-revenue-report", "command": "prefect artifact delete", "values": {"KEY": "q3-revenue-report"}, "switches": []}
+{"request": "update the prefect global concurrency limit named stripe-api to a limit of 25", "command": "prefect global-concurrency-limit update", "values": {"NAME": "stripe-api", "LIMIT": "25"}, "switches": []}
+{"request": "take down invoice-loader in prefect", "command": null, "values": {}, "switches": []}
+{"request": "prefect: bring back slack-oncall", "command": null, "values": {}, "switches": []}
+{"request": "check out the last 50 log lines of prefect flow run 7c1e9a42-3b5d-4f08-9e61-d2a84b70c5f3", "command": "prefect flow-run logs", "values": {"ID": "7c1e9a42-3b5d-4f08-9e61-d2a84b70c5f3", "NUM_LOGS": "50"}, "switches": ["tail"]}

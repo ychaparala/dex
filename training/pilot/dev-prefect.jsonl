@@ -22,3 +22,24 @@
 {"request": "register prefect blocks from a .py file, path later", "command": "prefect block register", "values": {"FILE": "<file>"}, "switches": []}
 {"request": "start a prefect worker on pool ecs-pool, the worker name comes later", "command": "prefect worker start", "values": {"POOL": "ecs-pool", "NAME": "<name>"}, "switches": []}
 {"request": "add an inactive prefect schedule to etl/daily every 3600 seconds anchored at 2027-01-01", "command": "prefect deployment schedule create", "values": {"NAME": "etl/daily", "INTERVAL": "3600", "ANCHOR_DATE": "2027-01-01"}, "switches": ["no-active"]}
+{"request": "prefect: register the block types from file blocks/vault_creds.py", "command": "prefect block register", "values": {"FILE": "blocks/vault_creds.py"}, "switches": []}
+{"request": "let no more than 3 prefect tasks labelled salesforce-api run at the same time", "command": "prefect concurrency-limit create", "values": {"TAG": "salesforce-api", "CONCURRENCY_LIMIT": "3"}, "switches": []}
+{"request": "run the prefect deployment backfill-events/manual with param days=14", "command": "prefect deployment run", "values": {"NAME": "backfill-events/manual", "PARAM": "days=14"}, "switches": []}
+{"request": "whats in the prefect profile onprem-lab? just show me its settings", "command": "prefect profile inspect", "values": {"NAME": "onprem-lab"}, "switches": []}
+{"request": "Run the Prefect deployment ingest-orders/prod and watch it.", "command": "prefect deployment run", "values": {"NAME": "ingest-orders/prod"}, "switches": ["watch"]}
+{"request": "what were the final 50 lines prefect logged for flow run d7a26f3b-084c-4e91-a5b8-c3190e7d64f2?", "command": "prefect flow-run logs", "values": {"ID": "d7a26f3b-084c-4e91-a5b8-c3190e7d64f2", "NUM_LOGS": "50"}, "switches": ["tail"]}
+{"request": "prefect create work queue high-prio in pool atlas-k8s", "command": "prefect work-queue create", "values": {"NAME": "high-prio", "POOL": "atlas-k8s"}, "switches": []}
+{"request": "Add a separate line for backfills to the Prefect pool marmot-docker, call it backfills", "command": "prefect work-queue create", "values": {"NAME": "backfills", "POOL": "marmot-docker"}, "switches": []}
+{"request": "I need a new Prefect pool named heron-local that runs flows as process", "command": "prefect work-pool create", "values": {"NAME": "heron-local", "TYPE": "process"}, "switches": []}
+{"request": "prefect: create a work pool called granite-k8s, type kubernetes", "command": "prefect work-pool create", "values": {"NAME": "granite-k8s", "TYPE": "kubernetes"}, "switches": []}
+{"request": "prefect block register with module prefect_aws.credentials", "command": "prefect block register", "values": {"MODULE": "prefect_aws.credentials"}, "switches": []}
+{"request": "list all my prefect work pools", "command": "prefect work-pool ls", "values": {}, "switches": []}
+{"request": "load late_runs.yml into prefect as a new automation", "command": "prefect automation create", "values": {"FROM_FILE": "late_runs.yml"}, "switches": []}
+{"request": "put a5f34d68-10c7-4be9-a27d-6e8b02f91c35 on hold for now in prefect, it belongs to email-digest/subscribers", "command": "prefect deployment schedule pause", "values": {"DEPLOYMENT_NAME": "email-digest/subscribers", "SCHEDULE_ID": "a5f34d68-10c7-4be9-a27d-6e8b02f91c35"}, "switches": []}
+{"request": "delete the prefect artifact with key churn-weekly-report", "command": "prefect artifact delete", "values": {"KEY": "churn-weekly-report"}, "switches": []}
+{"request": "prefect deploy flows/billing.py:sync_invoices as invoices-nightly to pool ecs-batch with cron '15 2 * * *'", "command": "prefect deploy", "values": {"FLOW": "flows/billing.py:sync_invoices", "NAME": "invoices-nightly", "POOL": "ecs-batch", "CRON": "15 2 * * *"}, "switches": []}
+{"request": "How do I duplicate the Prefect automation page-oncall under the name page-oncall-apac?", "command": null, "values": {}, "switches": []}
+{"request": "roll the prefect database back to revision e91bd06f for real, no confirmation", "command": "prefect server database downgrade", "values": {"REVISION": "e91bd06f"}, "switches": ["yes"]}
+{"request": "stop prefect flow run 7c1e4b52-90ad-4f3e-b6d8-21f05ac9e734, it's still going but keep its record", "command": "prefect flow-run cancel", "values": {"ID": "7c1e4b52-90ad-4f3e-b6d8-21f05ac9e734"}, "switches": []}
+{"request": "which migrations would a prefect db downgrade to revision 7c453af2 undo? only show me, don't apply", "command": "prefect server database downgrade", "values": {"REVISION": "7c453af2"}, "switches": ["dry-run"]}
+{"request": "bring back the paused prefect automation notify-late-runs so it fires again", "command": "prefect automation resume", "values": {"NAME": "notify-late-runs"}, "switches": []}

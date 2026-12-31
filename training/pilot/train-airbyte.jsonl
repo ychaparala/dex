@@ -141,3 +141,77 @@
 {"request": "abctl same as yesterday", "command": null, "values": {}, "switches": []}
 {"request": "set the airbyte login password to hunter22", "command": "abctl local credentials", "values": {"PASSWORD": "hunter22"}, "switches": []}
 {"request": "uninstall airbyte then install it again in low resource mode", "command": null, "values": {}, "switches": []}
+{"request": "abctl install locally, disable auth and allow insecure cookies", "command": "abctl local install", "values": {}, "switches": ["disable-auth", "insecure-cookies"]}
+{"request": "abctl images manifest for chart version 1.6.3 using values file ./helm/staging-values.yaml", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.6.3", "VALUES": "./helm/staging-values.yaml"}, "switches": []}
+{"request": "abctl: tail the logs of the local airbyte server", "command": null, "values": {}, "switches": []}
+{"request": "abctl local install w/ docker username robot$puller and docker server harbor.maplecrest.org", "command": "abctl local install", "values": {"DOCKER_USERNAME": "robot$puller", "DOCKER_SERVER": "harbor.maplecrest.org"}, "switches": []}
+{"request": "abctl install using secret files db-creds.yaml and s3-creds.yaml, and dont open the browser", "command": "abctl local install", "values": {"SECRET": ["db-creds.yaml", "s3-creds.yaml"]}, "switches": ["no-browser"]}
+{"request": "which images does abctl need for the chart at ./vendor/airbyte-1.7.2.tgz", "command": "abctl images manifest", "values": {"CHART": "./vendor/airbyte-1.7.2.tgz"}, "switches": []}
+{"request": "which container images would airbyte need if helm is configured from prod-overrides.yaml?", "command": "abctl images manifest", "values": {"VALUES": "prod-overrides.yaml"}, "switches": []}
+{"request": "List the images Airbyte uses in the 1.4.1 release of the helm chart, with my settings in /etc/airbyte/tuning.yml applied", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.4.1", "VALUES": "/etc/airbyte/tuning.yml"}, "switches": []}
+{"request": "whats the email and password for my local airbyte again?", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "install airbyte locally w/ docker username pelicanbuild and docker password hV9rustle22", "command": "abctl local install", "values": {"DOCKER_USERNAME": "pelicanbuild", "DOCKER_PASSWORD": "hV9rustle22"}, "switches": []}
+{"request": "uninstall local airbyte, then install it again on port 8010", "command": null, "values": {}, "switches": []}
+{"request": "airbyte local install with volume /srv/csv-drops:/data/drops and auth disabled", "command": "abctl local install", "values": {"VOLUME": "/srv/csv-drops:/data/drops"}, "switches": ["disable-auth"]}
+{"request": "Set up Airbyte on this machine, pulling from registry.nordhaven.net signed in as svc-ingest with the passphrase mossy_Kettle7", "command": "abctl local install", "values": {"DOCKER_SERVER": "registry.nordhaven.net", "DOCKER_USERNAME": "svc-ingest", "DOCKER_PASSWORD": "mossy_Kettle7"}, "switches": []}
+{"request": "print the image manifest for airbyte chart version 1.4.8", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.4.8"}, "switches": []}
+{"request": "change the address i log in with on my local airbyte to marta.lind@brightferry.io", "command": "abctl local credentials", "values": {"EMAIL": "marta.lind@brightferry.io"}, "switches": []}
+{"request": "change the airbyte login email to ops+airbyte@tidewell.dev", "command": "abctl local credentials", "values": {"EMAIL": "ops+airbyte@tidewell.dev"}, "switches": []}
+{"request": "abctl local install, mount /srv/csv-drop from my machine at /data/csv in the container", "command": "abctl local install", "values": {"VOLUME": "/srv/csv-drop:/data/csv"}, "switches": []}
+{"request": "reset the airbyte password to Gr4nite-Otter", "command": "abctl local credentials", "values": {"PASSWORD": "Gr4nite-Otter"}, "switches": []}
+{"request": "need airbyte installed with /var/spool/feeds mounted under the same path inside the container", "command": "abctl local install", "values": {"VOLUME": "/var/spool/feeds:/var/spool/feeds"}, "switches": []}
+{"request": "can you instal airbyte here so nobody has to sign in, and dont pop open a web page when its done", "command": "abctl local install", "values": {}, "switches": ["disable-auth", "no-browser"]}
+{"request": "set the local airbyte password to 'blue kettle 42 rain'", "command": "abctl local credentials", "values": {"PASSWORD": "blue kettle 42 rain"}, "switches": []}
+{"request": "uninstall airbyte but keep the persisted data", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "what version of abctl am i on", "command": "abctl version", "values": {}, "switches": []}
+{"request": "show me the deployments that make up local airbyte", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "new airbyte creds please: email marta.voss@brightloom.co, password 'it's=fine; really'", "command": "abctl local credentials", "values": {"EMAIL": "marta.voss@brightloom.co", "PASSWORD": "it's=fine; really"}, "switches": []}
+{"request": "spin up airbyte with abctl: mount the folder /home/ines/exports:/mnt/exports, feed the chart its secrets from ./k8s/s3-keys.yaml, insecure cookies ok", "command": "abctl local install", "values": {"VOLUME": "/home/ines/exports:/mnt/exports", "SECRET": "./k8s/s3-keys.yaml"}, "switches": ["insecure-cookies"]}
+{"request": "abctl local install, docker username is tomasz-ci, needs a docker password too", "command": "abctl local install", "values": {"DOCKER_USERNAME": "tomasz-ci", "DOCKER_PASSWORD": "<docker-password>"}, "switches": []}
+{"request": "Install Airbyte at airbyte.hollowpine.net:9080 over plain http, so cookies have to work without TLS", "command": "abctl local install", "values": {"HOST_VALUE": "airbyte.hollowpine.net", "PORT": "9080"}, "switches": ["insecure-cookies"]}
+{"request": "local airbyte install with secret file warehouse-secret.yaml and docker password Gr4niteLoop", "command": "abctl local install", "values": {"SECRET": "warehouse-secret.yaml", "DOCKER_PASSWORD": "Gr4niteLoop"}, "switches": []}
+{"request": "install airbyte with two folders mounted: /home/lena/exports as /exports and /mnt/nas/parquet as /parquet", "command": "abctl local install", "values": {"VOLUME": ["/home/lena/exports:/exports", "/mnt/nas/parquet:/parquet"]}, "switches": []}
+{"request": "Install local Airbyte reachable at airbyte.lab.corvidworks.com, and let cookies go over plain http since we have no TLS", "command": "abctl local install", "values": {"HOST_VALUE": "airbyte.lab.corvidworks.com"}, "switches": ["insecure-cookies"]}
+{"request": "abctl local credentials: set email ops@quillstack.dev and password Tundra-58-fox", "command": "abctl local credentials", "values": {"EMAIL": "ops@quillstack.dev", "PASSWORD": "Tundra-58-fox"}, "switches": []}
+{"request": "abctl local install, the default port is fine", "command": "abctl local install", "values": {}, "switches": []}
+{"request": "install airbyte from the chart folder '/tmp/my charts/airbyte' on port 8443", "command": "abctl local install", "values": {"CHART": "/tmp/my charts/airbyte", "PORT": "8443"}, "switches": []}
+{"request": "put airbyte on my laptop with no login screen, and use copper!Finch31 as the password for docker hub", "command": "abctl local install", "values": {"DOCKER_PASSWORD": "copper!Finch31"}, "switches": ["disable-auth"]}
+{"request": "abctl install pulling through our docker server registry.fennimore.lan, it listens on 5005", "command": "abctl local install", "values": {"DOCKER_SERVER": "registry.fennimore.lan:5005"}, "switches": []}
+{"request": "bounce the airbyte-abctl-worker deployment in local airbyte", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-worker"}, "switches": []}
+{"request": "can abctl install airbyte with the values file in \"/opt/helm configs/airbyte prod.yaml\"?", "command": "abctl local install", "values": {"VALUES": "/opt/helm configs/airbyte prod.yaml"}, "switches": []}
+{"request": "airbyte is a mess again, clean it up asap", "command": null, "values": {}, "switches": []}
+{"request": "have airbyte ping #data-alerts on slack whenever a sync fials", "command": null, "values": {}, "switches": []}
+{"request": "schedule the airbyte stripe sync to run every 6 hours", "command": null, "values": {}, "switches": []}
+{"request": "roll back the airbyte thing from last night before standup", "command": null, "values": {}, "switches": []}
+{"request": "can you sort abctl out on the staging box", "command": null, "values": {}, "switches": []}
+{"request": "Something's off with our Airbyte connectors, deal with it please", "command": null, "values": {}, "switches": []}
+{"request": "rename the airbyte connection orders_pg_to_snowflake to orders_daily", "command": null, "values": {}, "switches": []}
+{"request": "what's the current login for my local airbyte?", "command": "abctl local credentials", "values": {}, "switches": []}
+{"request": "bounce the airbyte-abctl-worker deployment in local airbyte, it's stuck", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-worker"}, "switches": []}
+{"request": "get rid of the local airbyte completely, stored data included", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "install airbyte with helm values from staging-values.yaml", "command": "abctl local install", "values": {"VALUES": "staging-values.yaml"}, "switches": []}
+{"request": "put airbyte chart version 1.6.2 on this machine", "command": "abctl local install", "values": {"CHART_VERSION": "1.6.2"}, "switches": []}
+{"request": "tear down my local airbyte but leave the synced data on disk, we'll reinstall monday", "command": "abctl local uninstall", "values": {}, "switches": []}
+{"request": "list the deployments in local airbyte", "command": "abctl local deployments", "values": {}, "switches": []}
+{"request": "abctl install for local airbyte, docker password comes later, docker user is quillbot7", "command": "abctl local install", "values": {"DOCKER_PASSWORD": "<password>", "DOCKER_USERNAME": "quillbot7"}, "switches": []}
+{"request": "airbyte isn't on this laptop yet, put it on with detailed output", "command": "abctl local install", "values": {}, "switches": ["verbose"]}
+{"request": "install airbyte locally, pulling from docker with the email builds@ternhouse.example", "command": "abctl local install", "values": {"DOCKER_EMAIL": "builds@ternhouse.example"}, "switches": []}
+{"request": "need a new password on the local airbyte login, I'll give you it in a sec", "command": "abctl local credentials", "values": {"PASSWORD": "<password>"}, "switches": []}
+{"request": "show what images the airbyte chart at ./charts/osprey would pull, dont install anything", "command": "abctl images manifest", "values": {"CHART": "./charts/osprey"}, "switches": []}
+{"request": "make plum-Kettle-83 the login password on my local airbyte", "command": "abctl local credentials", "values": {"PASSWORD": "plum-Kettle-83"}, "switches": []}
+{"request": "set up airbyte locally on port 8267, keep the login on but don't pop open a browser afterwards", "command": "abctl local install", "values": {"PORT": "8267"}, "switches": ["no-browser"]}
+{"request": "which images does airbyte chart version 1.5.1 use? just want the list", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.5.1"}, "switches": []}
+{"request": "get airbyte running here from the chart in ./charts/heron, this box is short on memory so go easy on resources", "command": "abctl local install", "values": {"CHART": "./charts/heron"}, "switches": ["low-resource-mode"]}
+{"request": "switch the email I sign in with on local airbyte to ops@larkfield.example", "command": "abctl local credentials", "values": {"EMAIL": "ops@larkfield.example"}, "switches": []}
+{"request": "install airbyte and feed it the helm secret file warehouse-secret.yaml", "command": "abctl local install", "values": {"SECRET": "warehouse-secret.yaml"}, "switches": []}
+{"request": "reset the local airbyte login password to Copper-Finch-42", "command": "abctl local credentials", "values": {"PASSWORD": "Copper-Finch-42"}, "switches": []}
+{"request": "update the email i log in to local airbyte with to dana@pinecrestdata.io", "command": "abctl local credentials", "values": {"EMAIL": "dana@pinecrestdata.io"}, "switches": []}
+{"request": "take down airbyte harborview", "command": null, "values": {}, "switches": []}
+{"request": "airbyte reset marlin", "command": null, "values": {}, "switches": []}
+{"request": "can you fix the airbyte worker-pool thing", "command": null, "values": {}, "switches": []}
+{"request": "update airbyte for quillfeed", "command": null, "values": {}, "switches": []}
+{"request": "airbyte-abctl-server is hung, fix it by restarting that deployment", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-server"}, "switches": []}
+{"request": "airbyte: check out osprey", "command": null, "values": {}, "switches": []}
+{"request": "check out which images airbyte chart version 1.5.1 uses", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.5.1"}, "switches": []}
+{"request": "take down the local airbyte install completely, wipe its persisted data as well", "command": "abctl local uninstall", "values": {}, "switches": ["persisted"]}
+{"request": "i uninstalled airbyte last week, bring it back on this laptop by installing it again on port 8095 in low resource mode", "command": "abctl local install", "values": {"PORT": "8095"}, "switches": ["low-resource-mode"]}

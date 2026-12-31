@@ -177,3 +177,208 @@
 {"request": "make docker do that compose stuff", "command": null, "values": {}, "switches": []}
 {"request": "freeze container ingest for now", "command": "docker pause", "values": {"CONTAINER": "ingest"}, "switches": []}
 {"request": "roll back the docker image to whatever version ran yesterday", "command": null, "values": {}, "switches": []}
+{"request": "docker compose logs for payments, tail 200 and follow", "command": "docker compose logs", "values": {"SERVICE": "payments", "TAIL": "200"}, "switches": ["follow"]}
+{"request": "docker ps for the last 6 created containers, format json", "command": "docker ps", "values": {"LAST": "6", "FORMAT": "json"}, "switches": []}
+{"request": "docker images, only those where reference=acme/*, and don't hide the in-between build ones", "command": "docker images", "values": {"FILTER": "reference=acme/*"}, "switches": ["all"]}
+{"request": "docker compose up using the file compose.staging.yml, and build the images first", "command": "docker compose up", "values": {"FILE": "compose.staging.yml"}, "switches": ["build"]}
+{"request": "docker build ./frontend with NODE_VERSION as 22.4 at build time", "command": "docker build", "values": {"PATH_VALUE": "./frontend", "BUILD_ARG": "NODE_VERSION=22.4"}, "switches": []}
+{"request": "can docker run start geoindex:0.9 detached with cpus 4 and env file prod-geo.env?", "command": "docker run", "values": {"IMAGE": "geoindex:0.9", "CPUS": "4", "ENV_FILE": "prod-geo.env"}, "switches": ["detach"]}
+{"request": "what does whoami say in the jenkins-agent service if compose runs it under the builder account?", "command": "docker compose exec", "values": {"SERVICE": "jenkins-agent", "COMMAND": "whoami", "USER_VALUE": "builder"}, "switches": []}
+{"request": "Clear out docker's leftovers, including every image no container is using rather than only the dangling ones, and don't ask me to confirm.", "command": "docker system prune", "values": {}, "switches": ["all", "force"]}
+{"request": "quiet docker compose config check on files docker-compose.yml and docker-compose.qa.yml", "command": "docker compose config", "values": {"FILE": ["docker-compose.yml", "docker-compose.qa.yml"]}, "switches": ["quiet"]}
+{"request": "docker compose config for file compose.preview.yml", "command": "docker compose config", "values": {"FILE": "compose.preview.yml"}, "switches": []}
+{"request": "docker pull redis, i need the 7.4-alpine tag", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "redis:7.4-alpine"}, "switches": []}
+{"request": "compose up using file docker-compose.staging.yml, build the images first and force recreate the containers", "command": "docker compose up", "values": {"FILE": "docker-compose.staging.yml"}, "switches": ["build", "force-recreate"]}
+{"request": "docker compose exec as user postgres: psql -l in the warehouse service", "command": "docker compose exec", "values": {"USER_VALUE": "postgres", "SERVICE": "warehouse", "COMMAND": "psql", "ARG": "-l"}, "switches": []}
+{"request": "I only need the bare hashes docker has for the thumbnailer images, skip the sizes and dates", "command": "docker images", "values": {"REPOSITORY_TAG": "thumbnailer"}, "switches": ["quiet"]}
+{"request": "docker run ledger-api:2.3 with the env var GREETING set to \"hello from staging\"", "command": "docker run", "values": {"IMAGE": "ledger-api:2.3", "ENV_VALUE": "GREETING=hello from staging"}, "switches": []}
+{"request": "docker ps quiet, filter status=paused", "command": "docker ps", "values": {"FILTER": "status=paused"}, "switches": ["quiet"]}
+{"request": "docker run nginx:1.27 with host port 8085 going to port 80 inside", "command": "docker run", "values": {"IMAGE": "nginx:1.27", "PUBLISH": "8085:80"}, "switches": []}
+{"request": "can you shut down only rabbitmq in my compose project? leave the rest up", "command": "docker compose stop", "values": {"SERVICE": "rabbitmq"}, "switches": []}
+{"request": "render the compose config of the ingest service only, file pipelines/compose.etl.yml", "command": "docker compose config", "values": {"SERVICE": "ingest", "FILE": "pipelines/compose.etl.yml"}, "switches": []}
+{"request": "did the seeder container in my compose stack crash? list it even if it's no longer running", "command": "docker compose ps", "values": {"SERVICE": "seeder"}, "switches": ["all"]}
+{"request": "docker images in quiet mode", "command": "docker images", "values": {}, "switches": ["quiet"]}
+{"request": "force removal of the docker images falcon:dev and falcon:test", "command": "docker rmi", "values": {"IMAGE": ["falcon:dev", "falcon:test"]}, "switches": ["force"]}
+{"request": "Build the docker image in . with file docker/Dockerfile.prod, target runtime and build-arg APP_ENV=production", "command": "docker build", "values": {"PATH_VALUE": ".", "FILE": "docker/Dockerfile.prod", "TARGET": "runtime", "BUILD_ARG": "APP_ENV=production"}, "switches": []}
+{"request": "With compose, do a one-off npm test in the storefront service and don't leave the container lying around afterwards.", "command": "docker compose run", "values": {"SERVICE": "storefront", "COMMAND": "npm", "ARG": "test"}, "switches": ["rm"]}
+{"request": "start grafana/grafana with docker run, host dir /srv/dash mounted at /var/lib/grafana as ro", "command": "docker run", "values": {"IMAGE": "grafana/grafana", "VOLUME": "/srv/dash:/var/lib/grafana:ro"}, "switches": []}
+{"request": "get rid of the docker container pg-scratch even though it's still running, along with the unnamed storage it made", "command": "docker rm", "values": {"CONTAINER": "pg-scratch"}, "switches": ["force", "volumes"]}
+{"request": "delete the docker image pdf-render:0.8 no matter what, even if a container still refers to it", "command": "docker rmi", "values": {"IMAGE": "pdf-render:0.8"}, "switches": ["force"]}
+{"request": "print docker resource usage for the running containers just once and exit", "command": "docker stats", "values": {}, "switches": ["no-stream"]}
+{"request": "docker run whisper-batch:0.9 as user 1001:1001, gpus device=1", "command": "docker run", "values": {"IMAGE": "whisper-batch:0.9", "USER_VALUE": "1001:1001", "GPUS": "device=1"}, "switches": []}
+{"request": "can docker build apps/kiosk for a linux/arm/v7 board, following the recipe in Dockerfile.edge, only as far as the slim stage?", "command": "docker build", "values": {"PATH_VALUE": "apps/kiosk", "PLATFORM": "linux/arm/v7", "FILE": "Dockerfile.edge", "TARGET": "slim"}, "switches": []}
+{"request": "docker: run pytest in the running container scorer-dev, starting from /opt/scorer, with LOG_LEVEL=debug and SEED=42 set", "command": "docker exec", "values": {"CONTAINER": "scorer-dev", "COMMAND": "pytest", "WORKDIR": "/opt/scorer", "ENV_VALUE": ["LOG_LEVEL=debug", "SEED=42"]}, "switches": []}
+{"request": "run a docker container with RAILS_ENV=staging set, my /work/billing folder shared into it at /app, and /app as the directory it starts in", "command": "docker run", "values": {"IMAGE": "<image>", "ENV_VALUE": "RAILS_ENV=staging", "VOLUME": "/work/billing:/app", "WORKDIR": "/app"}, "switches": []}
+{"request": "how do I start a stopped docker container attached?", "command": "docker start", "values": {"CONTAINER": "<container>"}, "switches": ["attach"]}
+{"request": "give me the low-level docker details of mqtt-bridge as json", "command": "docker inspect", "values": {"NAME_ID": "mqtt-bridge", "FORMAT": "json"}, "switches": []}
+{"request": "Use docker to run acme/poller:0.8 in the background and restart it on-failure, 5 tries at most.", "command": "docker run", "values": {"IMAGE": "acme/poller:0.8", "RESTART": "on-failure:5"}, "switches": ["detach"]}
+{"request": "inspect the docker containers kestrel and osprey, format template {{.RestartCount}}", "command": "docker inspect", "values": {"NAME_ID": ["kestrel", "osprey"], "FORMAT": "{{.RestartCount}}"}, "switches": []}
+{"request": "docker: just the image IDs please, nothing else", "command": "docker images", "values": {}, "switches": ["quiet"]}
+{"request": "docker run node:20-alpine as user node, volume /home/ines/storefront:/srv/storefront, workdir /srv/storefront, command npm test", "command": "docker run", "values": {"IMAGE": "node:20-alpine", "USER_VALUE": "node", "VOLUME": "/home/ines/storefront:/srv/storefront", "WORKDIR": "/srv/storefront", "COMMAND": "npm", "ARG": "test"}, "switches": []}
+{"request": "docker compose up, and it must never go to the registry for images", "command": "docker compose up", "values": {"PULL": "never"}, "switches": []}
+{"request": "docker exec psql in pg-main with user postgres and environment variable PGDATABASE=orders, interactive with a tty", "command": "docker exec", "values": {"CONTAINER": "pg-main", "COMMAND": "psql", "USER_VALUE": "postgres", "ENV_VALUE": "PGDATABASE=orders"}, "switches": ["interactive", "tty"]}
+{"request": "can docker fetch debian:bookworm-slim in its linux/arm/v7 flavour? need it for a raspberry pi", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "debian:bookworm-slim", "PLATFORM": "linux/arm/v7"}, "switches": []}
+{"request": "docker compose stop the grafana and loki services", "command": "docker compose stop", "values": {"SERVICE": ["grafana", "loki"]}, "switches": []}
+{"request": "Tidy up docker's leftovers on this laptop, and also drop the unnamed data stores that no container is attached to anymore", "command": "docker system prune", "values": {}, "switches": ["volumes"]}
+{"request": "tear down the compose stack defined in sandbox/demo.yml and wipe its stored data as well", "command": "docker compose down", "values": {"FILE": "sandbox/demo.yml"}, "switches": ["volumes"]}
+{"request": "docker cp /etc/nginx/nginx.conf out of the edge-proxy container into ./backup", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "edge-proxy:/etc/nginx/nginx.conf", "DEST_PATH": "./backup"}, "switches": []}
+{"request": "docker: launch node-probe:0.31 named probe-east on the host network with restart on-failure:5", "command": "docker run", "values": {"IMAGE": "node-probe:0.31", "NAME": "probe-east", "NETWORK": "host", "RESTART": "on-failure:5"}, "switches": []}
+{"request": "Give me a single snapshot of how much cpu and memory the docker container kafka-2 is using, not a live view.", "command": "docker stats", "values": {"CONTAINER": "kafka-2"}, "switches": ["no-stream"]}
+{"request": "docker stop search-indexer with a timeout of 90", "command": "docker stop", "values": {"CONTAINER": "search-indexer", "TIMEOUT": "90"}, "switches": []}
+{"request": "docker container named quote-sim from quotes:beta, limit it to 3 cpus, override the entrypoint with /app/simulate, load both env files base.env and sim.env", "command": "docker run", "values": {"IMAGE": "quotes:beta", "NAME": "quote-sim", "CPUS": "3", "ENTRYPOINT": "/app/simulate", "ENV_FILE": ["base.env", "sim.env"]}, "switches": []}
+{"request": "docker run detached mqtt-bridge:1.2, network iot-lan, env BROKER_HOST=mosquitto, restart policy unless-stopped", "command": "docker run", "values": {"IMAGE": "mqtt-bridge:1.2", "NETWORK": "iot-lan", "ENV_VALUE": "BROKER_HOST=mosquitto", "RESTART": "unless-stopped"}, "switches": ["detach"]}
+{"request": "Use docker to run make check in gcc:13 starting from the folder /usr/src/parser, as the linux/s390x build of the image.", "command": "docker run", "values": {"IMAGE": "gcc:13", "COMMAND": "make", "ARG": "check", "WORKDIR": "/usr/src/parser", "PLATFORM": "linux/s390x"}, "switches": []}
+{"request": "docker build tools/sniffer so it works on both linux/amd64 and linux/arm64 machines, then push it as registry.corvid.io/sniffer:0.9", "command": "docker build", "values": {"PATH_VALUE": "tools/sniffer", "PLATFORM": ["linux/amd64", "linux/arm64"], "TAG": "registry.corvid.io/sniffer:0.9"}, "switches": ["push"]}
+{"request": "Have docker ps print each line with the template '{{.Names}} -> {{.Status}}'", "command": "docker ps", "values": {"FORMAT": "{{.Names}} -> {{.Status}}"}, "switches": []}
+{"request": "Only the most recent 30 log lines from every container in my docker compose project, please.", "command": "docker compose logs", "values": {"TAIL": "30"}, "switches": []}
+{"request": "interactive docker run of debian:bookworm with a tty, platform linux/amd64, running bash", "command": "docker run", "values": {"IMAGE": "debian:bookworm", "COMMAND": "bash", "PLATFORM": "linux/amd64"}, "switches": ["interactive", "tty"]}
+{"request": "docker system prune, all unused images too", "command": "docker system prune", "values": {}, "switches": ["all"]}
+{"request": "docker commit the container scratchpad to an image named devbox, tagged pre-upgrade", "command": "docker commit", "values": {"CONTAINER": "scratchpad", "REPOSITORY_TAG": "devbox:pre-upgrade"}, "switches": []}
+{"request": "wipe unused docker data without a prompt, tagged images nobody uses and anonymous volumes included", "command": "docker system prune", "values": {}, "switches": ["all", "force", "volumes"]}
+{"request": "docker rm force old-mailer and its anonymous volumes", "command": "docker rm", "values": {"CONTAINER": "old-mailer"}, "switches": ["force", "volumes"]}
+{"request": "How much disk is docker using for all its stuff?", "command": "docker system df", "values": {}, "switches": []}
+{"request": "docker: make an image from services/ledger that runs on linux/amd64, stop at the tester stage and redo every layer from zero", "command": "docker build", "values": {"PATH_VALUE": "services/ledger", "PLATFORM": "linux/amd64", "TARGET": "tester"}, "switches": ["no-cache"]}
+{"request": "rename the docker volume pgdata_old to pgdata_archive", "command": null, "values": {}, "switches": []}
+{"request": "docker image prune, all unused images, force", "command": "docker image prune", "values": {}, "switches": ["all", "force"]}
+{"request": "docker compose down, file compose.e2e.yml, remove orphans too", "command": "docker compose down", "values": {"FILE": "compose.e2e.yml"}, "switches": ["remove-orphans"]}
+{"request": "run the docker image jetson-detect:1.4 for platform linux/arm64 with gpus all and env CONF_THRESHOLD=0.6", "command": "docker run", "values": {"IMAGE": "jetson-detect:1.4", "PLATFORM": "linux/arm64", "GPUS": "all", "ENV_VALUE": "CONF_THRESHOLD=0.6"}, "switches": []}
+{"request": "Shut down the docker containers mailer-a and mailer-b, but let them have 45 seconds to wrap up before they get killed.", "command": "docker stop", "values": {"CONTAINER": ["mailer-a", "mailer-b"], "TIMEOUT": "45"}, "switches": []}
+{"request": "start the existing container flaky-importer in docker and stay hooked to its stdout and stderr so i can see why it crashes", "command": "docker start", "values": {"CONTAINER": "flaky-importer"}, "switches": ["attach"]}
+{"request": "spin up a one-off docker compose container of the storefront service for rake db:migrate", "command": "docker compose run", "values": {"SERVICE": "storefront", "COMMAND": "rake", "ARG": "db:migrate"}, "switches": []}
+{"request": "docker run tilesmith:2.3 but let it use at most 1.5 cores, and take its variables from the file render.env", "command": "docker run", "values": {"IMAGE": "tilesmith:2.3", "CPUS": "1.5", "ENV_FILE": "render.env"}, "switches": []}
+{"request": "docker run trainer-bert:2.1 with all gpus and a 24g memory limit", "command": "docker run", "values": {"IMAGE": "trainer-bert:2.1", "GPUS": "all", "MEMORY": "24g"}, "switches": []}
+{"request": "docker rm the stopped contianer volumes-test", "command": "docker rm", "values": {"CONTAINER": "volumes-test"}, "switches": []}
+{"request": "narrow the docker image list to label=stage=builder, with the usually hidden intermediates showing", "command": "docker images", "values": {"FILTER": "label=stage=builder"}, "switches": ["all"]}
+{"request": "docker system prune with force, and include volumes", "command": "docker system prune", "values": {}, "switches": ["force", "volumes"]}
+{"request": "List all docker images, intermediate ones too, filtered by since=alpine:3.19", "command": "docker images", "values": {"FILTER": "since=alpine:3.19"}, "switches": ["all"]}
+{"request": "docker compose up checkout in the background, rebuild its image beforehand and replace the container no matter what", "command": "docker compose up", "values": {"SERVICE": "checkout"}, "switches": ["build", "detach", "force-recreate"]}
+{"request": "in the compose service intranet, act as www-data and run php artisan migrate", "command": "docker compose exec", "values": {"SERVICE": "intranet", "USER_VALUE": "www-data", "COMMAND": "php", "ARG": ["artisan", "migrate"]}, "switches": []}
+{"request": "can docker run pdf-render:3.3 under the nobody account, on the backoffice network, using at most 768m of memory?", "command": "docker run", "values": {"IMAGE": "pdf-render:3.3", "USER_VALUE": "nobody", "NETWORK": "backoffice", "MEMORY": "768m"}, "switches": []}
+{"request": "what are the ids of the local docker images from harbor.nimbuslab.io/parser?", "command": "docker images", "values": {"REPOSITORY_TAG": "harbor.nimbuslab.io/parser"}, "switches": ["quiet"]}
+{"request": "docker build ./gateway using gateway.Dockerfile, build arg GO_VERSION=1.23, platform linux/arm64", "command": "docker build", "values": {"PATH_VALUE": "./gateway", "FILE": "gateway.Dockerfile", "BUILD_ARG": "GO_VERSION=1.23", "PLATFORM": "linux/arm64"}, "switches": []}
+{"request": "Show me what docker compose ends up with once common.yml and local.yml are merged.", "command": "docker compose config", "values": {"FILE": ["common.yml", "local.yml"]}, "switches": []}
+{"request": "docker build ./checkout and call the image checkout-svc, version 4.1.0, under registry.nimbus.io", "command": "docker build", "values": {"PATH_VALUE": "./checkout", "TAG": "registry.nimbus.io/checkout-svc:4.1.0"}, "switches": []}
+{"request": "I need a docker contaner from airflow-tasks:2.8 that runs as airflow:root and starts out in /opt/dags", "command": "docker run", "values": {"IMAGE": "airflow-tasks:2.8", "USER_VALUE": "airflow:root", "WORKDIR": "/opt/dags"}, "switches": []}
+{"request": "delete the stopped docker container minio-test and dont leave its anonymous data behind", "command": "docker rm", "values": {"CONTAINER": "minio-test"}, "switches": ["volumes"]}
+{"request": "new docker container from llm-gateway:v5, let it see all the graphics cards, never more than 48g of ram, and hook it up to inference-net", "command": "docker run", "values": {"IMAGE": "llm-gateway:v5", "GPUS": "all", "MEMORY": "48g", "NETWORK": "inference-net"}, "switches": []}
+{"request": "From docker's low-level info on geo-cache, print nothing but {{.Config.Image}}", "command": "docker inspect", "values": {"NAME_ID": "geo-cache", "FORMAT": "{{.Config.Image}}"}, "switches": []}
+{"request": "grab the linux/amd64 build of ghcr.io/tidepool/gateway:1.9 with docker, I'm on an M2", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "ghcr.io/tidepool/gateway:1.9", "PLATFORM": "linux/amd64"}, "switches": []}
+{"request": "compose logs of the search-indexer servce since 15m, tail 500", "command": "docker compose logs", "values": {"SERVICE": "search-indexer", "SINCE": "15m", "TAIL": "500"}, "switches": []}
+{"request": "freeze the docker containers crawler-a and crawler-b for now, dont stop them", "command": "docker pause", "values": {"CONTAINER": ["crawler-a", "crawler-b"]}, "switches": []}
+{"request": "which docker containers match label=team=payments? print them as json", "command": "docker ps", "values": {"FILTER": "label=team=payments", "FORMAT": "json"}, "switches": []}
+{"request": "halt one of the services in docker compose, not the whole stack", "command": "docker compose stop", "values": {"SERVICE": "<service>"}, "switches": []}
+{"request": "docker start nightly-etl with attach", "command": "docker start", "values": {"CONTAINER": "nightly-etl"}, "switches": ["attach"]}
+{"request": "Bring the stopped docker container seed-runner back up and show me its output right here in the terminal.", "command": "docker start", "values": {"CONTAINER": "seed-runner"}, "switches": ["attach"]}
+{"request": "is ops/monitoring.yaml a valid compose setup? just check, don't print it", "command": "docker compose config", "values": {"FILE": "ops/monitoring.yaml"}, "switches": ["quiet"]}
+{"request": "compose down with files core.yaml and addons.yaml, --remove-orphans and rmi local", "command": "docker compose down", "values": {"FILE": ["core.yaml", "addons.yaml"], "RMI": "local"}, "switches": ["remove-orphans"]}
+{"request": "docker run image report-gen:3.1 with cpus 2, entrypoint /bin/report and env file report.env", "command": "docker run", "values": {"IMAGE": "report-gen:3.1", "CPUS": "2", "ENTRYPOINT": "/bin/report", "ENV_FILE": "report.env"}, "switches": []}
+{"request": "forcibly remvoe the image legacy-cron:2019 from docker", "command": "docker rmi", "values": {"IMAGE": "legacy-cron:2019"}, "switches": ["force"]}
+{"request": "bounce the haproxy service in docker compose", "command": "docker compose restart", "values": {"SERVICE": "haproxy"}, "switches": []}
+{"request": "docker port: where on the host does 5353 over udp from dns-cache end up?", "command": "docker port", "values": {"CONTAINER": "dns-cache", "PRIVATE_PORT_PROTO": "5353/udp"}, "switches": []}
+{"request": "inside the running wordpress container, act as www-data and from /var/www/html run wp cache flush, docker", "command": "docker exec", "values": {"CONTAINER": "wordpress", "COMMAND": "wp", "ARG": ["cache", "flush"], "USER_VALUE": "www-data", "WORKDIR": "/var/www/html"}, "switches": []}
+{"request": "docker compose run the etl service with command dbt and args seed --full-refresh", "command": "docker compose run", "values": {"SERVICE": "etl", "COMMAND": "dbt", "ARG": ["seed", "--full-refresh"]}, "switches": []}
+{"request": "create a docker network called telemetry-net", "command": "docker network create", "values": {"NETWORK": "telemetry-net"}, "switches": []}
+{"request": "Use docker to run make docs in the live container sphinx-box: go in as 1000:1000, cd to /work/manual, and give it TZ=UTC.", "command": "docker exec", "values": {"CONTAINER": "sphinx-box", "COMMAND": "make", "ARG": "docs", "USER_VALUE": "1000:1000", "WORKDIR": "/work/manual", "ENV_VALUE": "TZ=UTC"}, "switches": []}
+{"request": "disk is full on the ci box, system prune docker with all and volumes", "command": "docker system prune", "values": {}, "switches": ["all", "volumes"]}
+{"request": "get me a bash in the running compose service frontend, logged in as root", "command": "docker compose exec", "values": {"SERVICE": "frontend", "COMMAND": "bash", "USER_VALUE": "root"}, "switches": []}
+{"request": "docker ps but only the ones where the label team is payments", "command": "docker ps", "values": {"FILTER": "label=team=payments"}, "switches": []}
+{"request": "docker compose run --rm on the backend service: python manage.py migrate", "command": "docker compose run", "values": {"SERVICE": "backend", "COMMAND": "python", "ARG": ["manage.py", "migrate"]}, "switches": ["rm"]}
+{"request": "Take down what legacy-stack.yml started with docker compose, including leftover containers from services no longer listed there", "command": "docker compose down", "values": {"FILE": "legacy-stack.yml"}, "switches": ["remove-orphans"]}
+{"request": "list docker images for ledger-api:2.4, quiet output", "command": "docker images", "values": {"REPOSITORY_TAG": "ledger-api:2.4"}, "switches": ["quiet"]}
+{"request": "docker ps, filter it to status exited", "command": "docker ps", "values": {"FILTER": "status=exited"}, "switches": []}
+{"request": "force prune the danglng docker images", "command": "docker image prune", "values": {}, "switches": ["force"]}
+{"request": "Start the compose stack described in infra/base.yml plus infra/gpu.yml, with brand new containers even if nothing changed.", "command": "docker compose up", "values": {"FILE": ["infra/base.yml", "infra/gpu.yml"]}, "switches": ["force-recreate"]}
+{"request": "docker compose exec --user 1001 on crawler, command env", "command": "docker compose exec", "values": {"USER_VALUE": "1001", "SERVICE": "crawler", "COMMAND": "env"}, "switches": []}
+{"request": "Start a docker container from voxelnet:nightly that can use two graphics cards, with /data/scans showing up inside as /scans, and have it begin in /scans.", "command": "docker run", "values": {"IMAGE": "voxelnet:nightly", "GPUS": "2", "VOLUME": "/data/scans:/scans", "WORKDIR": "/scans"}, "switches": []}
+{"request": "Take everything down with docker compose and drop the images too, but just the local ones that have no custom tag.", "command": "docker compose down", "values": {"RMI": "local"}, "switches": []}
+{"request": "docker compose ps but with --all, just for the ledger service", "command": "docker compose ps", "values": {"SERVICE": "ledger"}, "switches": ["all"]}
+{"request": "docker compose build services mailer and thumbnailer, file docker-compose.media.yml, no-cache pls", "command": "docker compose build", "values": {"SERVICE": ["mailer", "thumbnailer"], "FILE": "docker-compose.media.yml"}, "switches": ["no-cache"]}
+{"request": "compose keeps giving me a stale checkout image, build that service fresh from the first step, going by infra/shop.yml", "command": "docker compose build", "values": {"SERVICE": "checkout", "FILE": "infra/shop.yml"}, "switches": ["no-cache"]}
+{"request": "keep streaming the docker output of pricing-engine live and show when each line was written", "command": "docker logs", "values": {"CONTAINER": "pricing-engine"}, "switches": ["follow", "timestamps"]}
+{"request": "show all docker compose containers, leftovers from one-off runs as well", "command": "docker compose ps", "values": {}, "switches": ["all"]}
+{"request": "Force a docker system prune, no confirmation prompt please.", "command": "docker system prune", "values": {}, "switches": ["force"]}
+{"request": "List the docker compose containers for the billing service.", "command": "docker compose ps", "values": {"SERVICE": "billing"}, "switches": []}
+{"request": "In the docker compose service taskworker that is already running, execute celery status", "command": "docker compose exec", "values": {"SERVICE": "taskworker", "COMMAND": "celery", "ARG": "status"}, "switches": []}
+{"request": "take container kibana-old off the docker network logging-net, keep the network", "command": "docker network disconnect", "values": {"NETWORK": "logging-net", "CONTAINER": "kibana-old"}, "switches": []}
+{"request": "docker run id in busybox:1.36 as uid 65534, pretending we're on linux/arm/v7, and clean the container up afterwards", "command": "docker run", "values": {"IMAGE": "busybox:1.36", "COMMAND": "id", "USER_VALUE": "65534", "PLATFORM": "linux/arm/v7"}, "switches": ["rm"]}
+{"request": "this is for a cron job: remove dangling docker images with no prompt", "command": "docker image prune", "values": {}, "switches": ["force"]}
+{"request": "docker images --all with filter label=team=payments", "command": "docker images", "values": {"FILTER": "label=team=payments"}, "switches": ["all"]}
+{"request": "docker stats for redis-cart and pg-orders, no stream", "command": "docker stats", "values": {"CONTAINER": ["redis-cart", "pg-orders"]}, "switches": ["no-stream"]}
+{"request": "docker stop mailhog and then remove the container", "command": null, "values": {}, "switches": []}
+{"request": "docker logs for checkout-svc since 45m, with timestamps", "command": "docker logs", "values": {"CONTAINER": "checkout-svc", "SINCE": "45m"}, "switches": ["timestamps"]}
+{"request": "docker compose build with file compose.ci.yml, no cache", "command": "docker compose build", "values": {"FILE": "compose.ci.yml"}, "switches": ["no-cache"]}
+{"request": "i patched stuff by hand inside the docker container tender_hopper, snapshot it as an image called hopper-debug:patched", "command": "docker commit", "values": {"CONTAINER": "tender_hopper", "REPOSITORY_TAG": "hopper-debug:patched"}, "switches": []}
+{"request": "docker image from ./billing tagged billing-api:3.2, pass in PIP_INDEX=internal while it builds and go no further than the deps stage", "command": "docker build", "values": {"PATH_VALUE": "./billing", "TAG": "billing-api:3.2", "BUILD_ARG": "PIP_INDEX=internal", "TARGET": "deps"}, "switches": []}
+{"request": "rebuild just the scheduler image with docker compose, it's described in deploy/stack.yml", "command": "docker compose build", "values": {"SERVICE": "scheduler", "FILE": "deploy/stack.yml"}, "switches": []}
+{"request": "docker ps with format '{{.Names}}: {{.Ports}}'", "command": "docker ps", "values": {"FORMAT": "{{.Names}}: {{.Ports}}"}, "switches": []}
+{"request": "ci runner disk is full, can docker sweep up everything unused, every image without a container as well, and skip the y/n question?", "command": "docker system prune", "values": {}, "switches": ["all", "force"]}
+{"request": "which docker compose projects are running on this box?", "command": "docker compose ls", "values": {}, "switches": []}
+{"request": "stop the docker container mq-relay, give it 45 seconds to finish up before it gets killed", "command": "docker stop", "values": {"CONTAINER": "mq-relay", "TIMEOUT": "45"}, "switches": []}
+{"request": "docker stop timeout 120 on mysql-primary pls", "command": "docker stop", "values": {"CONTAINER": "mysql-primary", "TIMEOUT": "120"}, "switches": []}
+{"request": "Compose: rebuild the images from staging.compose.yaml and don't reuse any old layers", "command": "docker compose build", "values": {"FILE": "staging.compose.yaml"}, "switches": ["no-cache"]}
+{"request": "docker download of an image for a linux/ppc64le machine, image name to come", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "<name-tag-digest>", "PLATFORM": "linux/ppc64le"}, "switches": []}
+{"request": "clear out unused docker data without asking me first, and throw away the anonymous volumes nobody uses too", "command": "docker system prune", "values": {}, "switches": ["force", "volumes"]}
+{"request": "docker run oldcrm:2018 platform linux/386 memory 2g", "command": "docker run", "values": {"IMAGE": "oldcrm:2018", "PLATFORM": "linux/386", "MEMORY": "2g"}, "switches": []}
+{"request": "nothing but the ids of all my docker containers, running or not", "command": "docker ps", "values": {}, "switches": ["all", "quiet"]}
+{"request": "docker exec in container billing-api as user deploy, workdir /srv/billing, env APP_ENV=staging: run ./healthcheck.sh", "command": "docker exec", "values": {"CONTAINER": "billing-api", "COMMAND": "./healthcheck.sh", "USER_VALUE": "deploy", "WORKDIR": "/srv/billing", "ENV_VALUE": "APP_ENV=staging"}, "switches": []}
+{"request": "Change the subnet of the existing docker network mesh-a to 10.20.0.0/16.", "command": null, "values": {}, "switches": []}
+{"request": "have docker compose read base.yml plus override.gpu.yml and build everything in them", "command": "docker compose build", "values": {"FILE": ["base.yml", "override.gpu.yml"]}, "switches": []}
+{"request": "wipe every docker image not in use by a container, tagged ones too, and skip the y/n question", "command": "docker image prune", "values": {}, "switches": ["all", "force"]}
+{"request": "start video-encoder:5 in docker in the background, let it use at most 1.5 cores, read its variables from encoder.env, and launch /opt/encode instead of what the image normally starts", "command": "docker run", "values": {"IMAGE": "video-encoder:5", "CPUS": "1.5", "ENTRYPOINT": "/opt/encode", "ENV_FILE": "encoder.env"}, "switches": ["detach"]}
+{"request": "one-off compose container for rails-app, execute bundle install in it, throw it away once it finishes", "command": "docker compose run", "values": {"SERVICE": "rails-app", "COMMAND": "bundle", "ARG": "install"}, "switches": ["rm"]}
+{"request": "List every docker container, stopped ones too, each line laid out like {{.ID}} {{.Image}}", "command": "docker ps", "values": {"FORMAT": "{{.ID}} {{.Image}}"}, "switches": ["all"]}
+{"request": "remove docker containers etl-01 and etl-02 including volumes", "command": "docker rm", "values": {"CONTAINER": ["etl-01", "etl-02"]}, "switches": ["volumes"]}
+{"request": "what has the docker container ingest-7 printed from 2025-03-11T08:00:00Z onwards? put the time on every line", "command": "docker logs", "values": {"CONTAINER": "ingest-7", "SINCE": "2025-03-11T08:00:00Z"}, "switches": ["timestamps"]}
+{"request": "docker refuses to drop image 9c41e7d2ab05, make it go away regardless", "command": "docker rmi", "values": {"IMAGE": "9c41e7d2ab05"}, "switches": ["force"]}
+{"request": "docker pull redis:7.2 for platform linux/arm64", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "redis:7.2", "PLATFORM": "linux/arm64"}, "switches": []}
+{"request": "docker on staging is a mess, reset it asap", "command": null, "values": {}, "switches": []}
+{"request": "get rid of the old ledger stuff in docker before the demo", "command": null, "values": {}, "switches": []}
+{"request": "undo the docker volume rm I just ran on mongo-store, I need that data back", "command": null, "values": {}, "switches": []}
+{"request": "Email me when the docker container nightly-etl goes unhealthy.", "command": null, "values": {}, "switches": []}
+{"request": "docker compose, same as yesterday but for the billing one", "command": null, "values": {}, "switches": []}
+{"request": "can you do something about the grafana container", "command": null, "values": {}, "switches": []}
+{"request": "docker stop the container session-cache, i still need it later", "command": "docker stop", "values": {"CONTAINER": "session-cache"}, "switches": []}
+{"request": "upload every tag we have of registry.tamsin.dev/geo-index with docker", "command": "docker image push", "values": {"NAME_TAG": "registry.tamsin.dev/geo-index"}, "switches": ["all-tags"]}
+{"request": "docker compose rm the stopped thumbnailer service, but just a dry run", "command": "docker compose rm", "values": {"SERVICE": "thumbnailer"}, "switches": ["dry-run"]}
+{"request": "docker push only the 3.8.1 tag of registry.norvik.io/billing-core", "command": "docker image push", "values": {"NAME_TAG": "registry.norvik.io/billing-core:3.8.1"}, "switches": []}
+{"request": "docker node wkr-oslo-12 is dead for good, kick it out of the swarm, force it", "command": "docker node rm", "values": {"NODE": "wkr-oslo-12"}, "switches": ["force"]}
+{"request": "docker: copy /etc/nginx/nginx.conf out of the edgeproxy container to ./backup/nginx.conf", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "edgeproxy:/etc/nginx/nginx.conf", "DEST_PATH": "./backup/nginx.conf"}, "switches": []}
+{"request": "hook the docker container billing-api up to the network finance-net", "command": "docker network connect", "values": {"NETWORK": "finance-net", "CONTAINER": "billing-api"}, "switches": []}
+{"request": "take the gpu label off docker swarm node hv-basalt", "command": "docker node update", "values": {"NODE": "hv-basalt", "LABEL_RM": "gpu"}, "switches": []}
+{"request": "docker compose down for project orchid, keep the volumes", "command": "docker compose down", "values": {"PROJECT_NAME": "orchid"}, "switches": []}
+{"request": "docker should forget my credentials for quay.fennel.org", "command": "docker logout", "values": {"SERVER": "quay.fennel.org"}, "switches": []}
+{"request": "make docker node sw-heron a manager", "command": "docker node update", "values": {"NODE": "sw-heron", "ROLE": "manager"}, "switches": []}
+{"request": "add a node called arm-node2 to the existing docker buildx builder forge-multi, keep the nodes it has", "command": "docker buildx create", "values": {"NAME": "forge-multi", "NODE": "arm-node2"}, "switches": ["append"]}
+{"request": "which services are in the docker stack telemetry-eu?", "command": "docker stack services", "values": {"STACK": "telemetry-eu"}, "switches": []}
+{"request": "got an image archive indexer.tar from a coworker, how do i get it into docker?", "command": "docker load", "values": {"INPUT": "indexer.tar"}, "switches": []}
+{"request": "docker image prune, only the dangling ones", "command": "docker image prune", "values": {}, "switches": []}
+{"request": "docker, put my local ./certs/site.pem into container tlsfront at /etc/ssl/site.pem", "command": "docker cp", "values": {"CONTAINER_SRC_PATH": "./certs/site.pem", "DEST_PATH": "tlsfront:/etc/ssl/site.pem"}, "switches": []}
+{"request": "docker rm the stopped container old-grafana", "command": "docker rm", "values": {"CONTAINER": "old-grafana"}, "switches": []}
+{"request": "tear down the docker compose project falcon and wipe its volumes as well", "command": "docker compose down", "values": {"PROJECT_NAME": "falcon"}, "switches": ["volumes"]}
+{"request": "drop node s390-node4 from docker buildx builder smelter, the builder itself stays", "command": "docker buildx create", "values": {"NAME": "smelter", "NODE": "s390-node4"}, "switches": ["leave"]}
+{"request": "take container scraper7 off the docker network dmz-net, leave it running", "command": "docker network disconnect", "values": {"NETWORK": "dmz-net", "CONTAINER": "scraper7"}, "switches": []}
+{"request": "docker push registry.initech.io/gateway:3.0", "command": "docker push", "values": {"NAME_TAG": "registry.initech.io/gateway:3.0"}, "switches": []}
+{"request": "put the label zone=edge on docker swarm node hv-quartz", "command": "docker node update", "values": {"NODE": "hv-quartz", "LABEL_ADD": "zone=edge"}, "switches": []}
+{"request": "docker compose push the mailer-worker service for real, plus the images of whatever it depends on", "command": "docker compose push", "values": {"SERVICE": "mailer-worker"}, "switches": ["include-deps"]}
+{"request": "bounce the docker container geo-lookup so it comes right back up", "command": "docker restart", "values": {"CONTAINER": "geo-lookup"}, "switches": []}
+{"request": "docker compose: once e2e-runner finishes, take the whole project down too", "command": "docker compose wait", "values": {"SERVICE": "e2e-runner"}, "switches": ["down-project"]}
+{"request": "block until the docker compose service seed-db exits, leave the rest of the project up", "command": "docker compose wait", "values": {"SERVICE": "seed-db"}, "switches": []}
+{"request": "docker node sw-plover shouldn't be a manager anymore, knock it down to plain worker", "command": "docker node update", "values": {"NODE": "sw-plover", "ROLE": "worker"}, "switches": []}
+{"request": "docker rmi acme/reporter:1.4", "command": "docker rmi", "values": {"IMAGE": "acme/reporter:1.4"}, "switches": []}
+{"request": "show me what docker compose would upload for the checkout-ui service, don't actually send anything", "command": "docker compose push", "values": {"SERVICE": "checkout-ui"}, "switches": ["dry-run"]}
+{"request": "get rid of the stopped transcoder container in docker compose, for real and without asking me", "command": "docker compose rm", "values": {"SERVICE": "transcoder"}, "switches": ["force"]}
+{"request": "docker container mailroom is frozen, let it carry on where it left off", "command": "docker unpause", "values": {"CONTAINER": "mailroom"}, "switches": []}
+{"request": "fetch registry.hooli.dev/notifier:5.2 from the registry with docker", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "registry.hooli.dev/notifier:5.2"}, "switches": []}
+{"request": "docker container kafka-moss is already stopped, get rid of it and its anonymous volumes", "command": "docker container rm", "values": {"CONTAINER": "kafka-moss"}, "switches": ["volumes"]}
+{"request": "bounce the docker container redis-pine", "command": "docker container restart", "values": {"CONTAINER": "redis-pine"}, "switches": []}
+{"request": "docker clean up invoice-worker pls", "command": null, "values": {}, "switches": []}
+{"request": "take down the docker container geo-cache, just stop it and keep it around, give it 45 seconds before it gets killed", "command": "docker stop", "values": {"CONTAINER": "geo-cache", "TIMEOUT": "45"}, "switches": []}
+{"request": "refresh our local copy of registry.nimbus.io/search-api:2.8 by downloading it from the registry again with docker, no compose", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "registry.nimbus.io/search-api:2.8"}, "switches": []}
+{"request": "take down kafka-relay docker", "command": null, "values": {}, "switches": []}
+{"request": "reset the docker compose project in compose.staging.yml: stop and remove its containers and networks, and delete its volumes too", "command": "docker compose down", "values": {"FILE": "compose.staging.yml"}, "switches": ["volumes"]}
+{"request": "docker reset ledger-db", "command": null, "values": {}, "switches": []}
+{"request": "refresh the storefront container in docker", "command": null, "values": {}, "switches": []}
+{"request": "docker clean up every stopped container on this box, dont ask me to confirm", "command": "docker container prune", "values": {}, "switches": ["force"]}
+{"request": "bring back the stopped docker containers rabbit-old and cron-runner, same containers, just start them agian", "command": "docker start", "values": {"CONTAINER": ["rabbit-old", "cron-runner"]}, "switches": []}
+{"request": "can you update grafana-edge in docker?", "command": null, "values": {}, "switches": []}
+{"request": "update the running docker container thumbnailer so its memory limit is 768m and its restart policy is unless-stopped", "command": "docker update", "values": {"CONTAINER": "thumbnailer", "MEMORY": "768m", "RESTART": "unless-stopped"}, "switches": []}

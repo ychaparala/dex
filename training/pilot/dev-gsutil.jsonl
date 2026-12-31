@@ -10,3 +10,21 @@
 {"request": "do the usual thing with the logs using gsutil", "command": null, "values": {}, "switches": []}
 {"request": "upload report.pdf w/ gsutil, bucket path later", "command": "gsutil cp", "values": {"SRC_URL": "report.pdf", "DST_URL": "<dst-url>"}, "switches": []}
 {"request": "can u gsutil the files from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "need to see how a bucket is tagged using gsutil, name to follow", "command": "gsutil label get", "values": {"GS_BUCKET_NAME": "<gs-bucket-name>"}, "switches": []}
+{"request": "gsutil signurl for gs://halberd-reports/q3.xlsx, duration 2h, private key file signer.json", "command": "gsutil signurl", "values": {"D": "2h", "PRIVATE_KEY_FILE": "signer.json", "GS_BUCKET_NAME_OBJECT_NAME": "gs://halberd-reports/q3.xlsx"}, "switches": []}
+{"request": "gsutil turn versioning off for gs://mossy-staging", "command": "gsutil versioning set", "values": {"ON_OFF": "off", "GS_BUCKET_NAME": "gs://mossy-staging"}, "switches": []}
+{"request": "Using gsutil, add the bindings group:analysts@quillmark.com:objectViewer and group:dataeng@quillmark.com:objectAdmin to gs://quillmark-lake", "command": "gsutil iam ch", "values": {"BINDING": ["group:analysts@quillmark.com:objectViewer", "group:dataeng@quillmark.com:objectAdmin"], "URL": "gs://quillmark-lake"}, "switches": []}
+{"request": "Delete gs://cinder-etl/run-14 and gs://cinder-etl/run-15 with all their contents using gsutil.", "command": "gsutil rm", "values": {"URL": ["gs://cinder-etl/run-14", "gs://cinder-etl/run-15"]}, "switches": ["R"]}
+{"request": "gsutil ls long listing of gs://tarn-invoices/2023", "command": "gsutil ls", "values": {"URL": "gs://tarn-invoices/2023"}, "switches": ["l"]}
+{"request": "gs://tundra-sensors should age out its data the way ./age-out.json describes, do it with gsutil", "command": "gsutil lifecycle set", "values": {"CONFIG_JSON_FILE": "./age-out.json", "GS_BUCKET_NAME": "gs://tundra-sensors"}, "switches": []}
+{"request": "gs://otter-tmp-a and gs://otter-tmp-b are both empty now, get rid of them with gsutil", "command": "gsutil rb", "values": {"GS_BUCKET_NAME": ["gs://otter-tmp-a", "gs://otter-tmp-b"]}, "switches": []}
+{"request": "gsutil make the bucket gs://saffron-landing and then upload seed.parquet into it", "command": null, "values": {}, "switches": []}
+{"request": "If someone overwrites a file in gs://ironbark-legal or gs://ironbark-hr, do we still have the older copy? Check the setting on both with gsutil.", "command": "gsutil versioning get", "values": {"GS_BUCKET_NAME": ["gs://ironbark-legal", "gs://ironbark-hr"]}, "switches": []}
+{"request": "gsutil, put cross-origin rules on gs://thistle-widgets, i'll fill in the config file later", "command": "gsutil cors set", "values": {"CORS_JSON_FILE": "<cors-json-file>", "GS_BUCKET_NAME": "gs://thistle-widgets"}, "switches": []}
+{"request": "gsutil dump the iam policy for a bucket, i'll fill in the url after", "command": "gsutil iam get", "values": {"URL": "<url>"}, "switches": []}
+{"request": "gsutil roll back gs://kestrel-media to how it was before", "command": null, "values": {}, "switches": []}
+{"request": "can gsutil switch the objects already sitting under gs://dunlin-video/raw to coldline? the whole tree, not the bucket default", "command": "gsutil rewrite", "values": {"URL": "gs://dunlin-video/raw", "CLASS": "coldline"}, "switches": ["R"]}
+{"request": "gsutil rm just the live version of gs://fennel-docs/contracts/draft7.pdf, the older generations have to stay", "command": "gsutil rm", "values": {"URL": "gs://fennel-docs/contracts/draft7.pdf"}, "switches": []}
+{"request": "Empty out gs://wombat-ci-cache with gsutil: all objects at any depth go, but the bucket itself has to survive.", "command": "gsutil rm", "values": {"URL": "gs://wombat-ci-cache/**"}, "switches": []}
+{"request": "what would gsutil rsync copy or delete if I mirrored gs://basalt-prod to gs://basalt-dr recursively with extras removed? don't touch anything yet", "command": "gsutil rsync", "values": {"SRC_URL": "gs://basalt-prod", "DST_URL": "gs://basalt-dr"}, "switches": ["d", "n", "R"]}
+{"request": "gsutil reset perms on kestrel-media", "command": null, "values": {}, "switches": []}

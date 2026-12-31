@@ -94,3 +94,202 @@
 {"request": "dg handle the sensor stuff pls", "command": null, "values": {}, "switches": []}
 {"request": "dg plus create env STRIPE_KEY, I'll paste the value afterwards", "command": "dg plus create env", "values": {"ENV_NAME": "STRIPE_KEY", "ENV_VALUE": "<env-value>"}, "switches": []}
 {"request": "do the usual with the runs, dg", "command": null, "values": {}, "switches": []}
+{"request": "dg: need a check skeleton in finance/ledger_balance.py that verifies the general_ledger asset", "command": "dg scaffold defs dagster.asset_check", "values": {"DEFS_PATH": "finance/ledger_balance.py", "ASSET_KEY": "general_ledger"}, "switches": []}
+{"request": "Use dg to kick off churn_scoring_job with the settings in conf/churn_prod.yaml", "command": "dg launch", "values": {"JOB": "churn_scoring_job", "CONFIG": "conf/churn_prod.yaml"}, "switches": []}
+{"request": "dg api deployment list type branch", "command": "dg api deployment list", "values": {"TYPE": "branch"}, "switches": []}
+{"request": "check all my defs.yaml files against their schemas using dg", "command": "dg check yaml", "values": {}, "switches": []}
+{"request": "dg yaml check on paths defs/sling_loads and defs/dbt_core, watch mode", "command": "dg check yaml", "values": {"PATHS": ["defs/sling_loads", "defs/dbt_core"]}, "switches": ["watch"]}
+{"request": "cancel run 47b0ce95 with dg api", "command": null, "values": {}, "switches": []}
+{"request": "dg api, give me ten assets", "command": "dg api asset list", "values": {"LIMIT": "10"}, "switches": []}
+{"request": "is fct_shipments doing ok? ask the dg api", "command": "dg api asset get-health", "values": {"ASSET_KEY": "fct_shipments"}, "switches": []}
+{"request": "dg plus deploy --deployment-type full for location freight_costs w/ python 3.10", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "full", "LOCATION_NAME": "freight_costs", "PYTHON_VERSION": "3.10"}, "switches": []}
+{"request": "dg api run list job nightly_refresh status FAILURE", "command": "dg api run list", "values": {"JOB": "nightly_refresh", "STATUS": "FAILURE"}, "switches": []}
+{"request": "dg api secret list, location billing_pipelines", "command": "dg api secret list", "values": {"LOCATION": "billing_pipelines"}, "switches": []}
+{"request": "dg scaffold defs dagster.asset assets/invoices.py", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "assets/invoices.py"}, "switches": []}
+{"request": "dg api drop code location crm_sync_v1 from the deployment", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "crm_sync_v1"}, "switches": []}
+{"request": "use dg to show the health and runtime status of marketing/campaign_spend", "command": "dg api asset get-health", "values": {"ASSET_KEY": "marketing/campaign_spend"}, "switches": []}
+{"request": "dg scaffold defs dagster.resources resources.py", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "resources.py"}, "switches": []}
+{"request": "which of our sensors are stopped right now? check with dg", "command": "dg api sensor list", "values": {"STATUS": "STOPPED"}, "switches": []}
+{"request": "can dg generate a dagster plus CI api token described as \"platform team release workflow\"?", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "platform team release workflow"}, "switches": []}
+{"request": "dg api list deployments, type set to production", "command": "dg api deployment list", "values": {"TYPE": "production"}, "switches": []}
+{"request": "dg api, only the schedules that are actually running please", "command": "dg api schedule list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "with dg, materialize shipment_facts just for the 2025-07-02 slice, and read the run settings from run/shipments.yaml", "command": "dg launch", "values": {"ASSETS": "shipment_facts", "PARTITION": "2025-07-02", "CONFIG": "run/shipments.yaml"}, "switches": []}
+{"request": "Show me only the dg component types that come from dagster_sling.", "command": "dg list components", "values": {"PACKAGE": "dagster_sling"}, "switches": []}
+{"request": "which of our schedules are stopped at the moment? look it up with dg", "command": "dg api schedule list", "values": {"STATUS": "STOPPED"}, "switches": []}
+{"request": "which secrets belong to the churn-models code? use dg api", "command": "dg api secret list", "values": {"LOCATION": "churn-models"}, "switches": []}
+{"request": "need a ci token from dg plus, add a note saying it's for the jenkins nightly pipeline", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "jenkins nightly pipeline"}, "switches": []}
+{"request": "list recent runs in the deployment w/ dg api", "command": "dg api run list", "values": {}, "switches": []}
+{"request": "In Dagster Plus, make LOG_LEVEL equal debug, only for branch deployments. use dg", "command": "dg plus create env", "values": {"ENV_NAME": "LOG_LEVEL", "ENV_VALUE": "debug", "SCOPE": "branch"}, "switches": []}
+{"request": "dg api: how healthy is the table churn_scores right now", "command": "dg api asset get-health", "values": {"ASSET_KEY": "churn_scores"}, "switches": []}
+{"request": "which component types does dagster_fivetran ship? check with dg", "command": "dg list components", "values": {"PACKAGE": "dagster_fivetran"}, "switches": []}
+{"request": "dg launch asset daily_revenue for partition 2025-03-14 with config file configs/revenue.yaml", "command": "dg launch", "values": {"ASSETS": "daily_revenue", "PARTITION": "2025-03-14", "CONFIG": "configs/revenue.yaml"}, "switches": []}
+{"request": "Scaffold a schedule with dg using defs path reporting/month_end.py", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "reporting/month_end.py"}, "switches": []}
+{"request": "dg launch assets ad_spend,ad_clicks partition range 2025-01-01...2025-01-31 with config files base.yaml and ads.yaml", "command": "dg launch", "values": {"ASSETS": "ad_spend,ad_clicks", "PARTITION_RANGE": "2025-01-01...2025-01-31", "CONFIG": ["base.yaml", "ads.yaml"]}, "switches": []}
+{"request": "scaffold dagster resources via dg, defs path infra/snowflake_io.py", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "infra/snowflake_io.py"}, "switches": []}
+{"request": "list the dg defs, assets kind:snowflake only", "command": "dg list defs", "values": {"ASSETS": "kind:snowflake"}, "switches": []}
+{"request": "partition status for asset key warehouse/inventory_snapshots with dg", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "warehouse/inventory_snapshots"}, "switches": []}
+{"request": "Scaffold a dagster asset with dg, defs path staging/stg_customers.py", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "staging/stg_customers.py"}, "switches": []}
+{"request": "pull the 15 most recent ticks for slack_alert_sensor through dg api", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "slack_alert_sensor", "LIMIT": "15"}, "switches": []}
+{"request": "have dg re-validate the yaml in defs/fivetran_hr every time a file there changes", "command": "dg check yaml", "values": {"PATHS": "defs/fivetran_hr"}, "switches": ["watch"]}
+{"request": "can dg plus deploy do a branch deployment off data-eng-main, only for the claims_intake location, running 3.13 as the interpreter?", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "branch", "DEPLOYMENT": "data-eng-main", "LOCATION_NAME": "claims_intake", "PYTHON_VERSION": "3.13"}, "switches": []}
+{"request": "dg plus config set: organization northwind, deployment data-eng", "command": "dg plus config set", "values": {"ORGANIZATION": "northwind", "DEPLOYMENT": "data-eng"}, "switches": []}
+{"request": "dagster dg: tell me everything about that registered thing called billing_etl.StripeSync", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "billing_etl.StripeSync"}, "switches": []}
+{"request": "have dg stub out a new asset for me, it should live in marts/daily_revenue.py", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "marts/daily_revenue.py"}, "switches": []}
+{"request": "Generate an asset check with dg at tests/dup_emails.py, asset key still to be decided", "command": "dg scaffold defs dagster.asset_check", "values": {"DEFS_PATH": "tests/dup_emails.py", "ASSET_KEY": "<asset-key>"}, "switches": []}
+{"request": "dg api: compute logs for run c48e19b7, but just the load_invoices step", "command": "dg api run get-logs", "values": {"RUN_ID": "c48e19b7", "STEP_KEY": "load_invoices"}, "switches": []}
+{"request": "How many partitions of daily_fx_rates have been materialized? Check through the dg api.", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "daily_fx_rates"}, "switches": []}
+{"request": "Make a Dagster Plus token for CI using dg and label it 'circleci deploys'", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "circleci deploys"}, "switches": []}
+{"request": "dg plus deploy the real full thing, not a preview, on py 3.9, and only one code location, name to follow", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "full", "PYTHON_VERSION": "3.9", "LOCATION_NAME": "<location-name>"}, "switches": []}
+{"request": "use dg api to list sensors, leave out any that aren't RUNNING", "command": "dg api sensor list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "Have dg show the registered definitions, but narrow it to tag:finance", "command": "dg list defs", "values": {"ASSETS": "tag:finance"}, "switches": []}
+{"request": "scaffold an asset check in dg, defs path row_counts.py, asset-key analytics/sessions", "command": "dg scaffold defs dagster.asset_check", "values": {"DEFS_PATH": "row_counts.py", "ASSET_KEY": "analytics/sessions"}, "switches": []}
+{"request": "are the component yamls under src/telemetry/defs ok against their schemas? dg, one pass is enough", "command": "dg check yaml", "values": {"PATHS": "src/telemetry/defs"}, "switches": []}
+{"request": "dg api partition materialization stats, asset = web_sessions_by_day", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "web_sessions_by_day"}, "switches": []}
+{"request": "materialize the asset warehouse_stock with dg launch, partition 2026-07-19 only", "command": "dg launch", "values": {"ASSETS": "warehouse_stock", "PARTITION": "2026-07-19"}, "switches": []}
+{"request": "dg scaffold defs dagster.asset_check with asset key shipments, path checks/shipments_fresh.py", "command": "dg scaffold defs dagster.asset_check", "values": {"ASSET_KEY": "shipments", "DEFS_PATH": "checks/shipments_fresh.py"}, "switches": []}
+{"request": "dg plus create env SNOWFLAKE_WAREHOUSE set to COMPUTE_XL, scope full", "command": "dg plus create env", "values": {"ENV_NAME": "SNOWFLAKE_WAREHOUSE", "ENV_VALUE": "COMPUTE_XL", "SCOPE": "full"}, "switches": []}
+{"request": "dg, what sensors do we have actually running in the deployment", "command": "dg api sensor list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "list org secrets with dg, filtered by code location freight_etl", "command": "dg api secret list", "values": {"LOCATION": "freight_etl"}, "switches": []}
+{"request": "with dg, see which slices of ad_impressions are filled in vs missing, just the partition counts", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "ad_impressions"}, "switches": []}
+{"request": "dg api partition materialization stats for fct_shipments_daily", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "fct_shipments_daily"}, "switches": []}
+{"request": "dg launch job sync_tickets_job with config json {\"ops\": {\"fetch_tickets\": {\"config\": {\"limit\": 50}}}}", "command": "dg launch", "values": {"JOB": "sync_tickets_job", "CONFIG_JSON": "{\"ops\": {\"fetch_tickets\": {\"config\": {\"limit\": 50}}}}"}, "switches": []}
+{"request": "dg api list assets, --limit of 330", "command": "dg api asset list", "values": {"LIMIT": "330"}, "switches": []}
+{"request": "dg api sensor list status RUNNING", "command": "dg api sensor list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "Use dg to inspect the component type warehouse_kit.components.SnowflakeLoader.", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "warehouse_kit.components.SnowflakeLoader"}, "switches": []}
+{"request": "run dg's configure-editor util, haven't picked which editor yet", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "<editor-value>"}, "switches": []}
+{"request": "dg scaffold resources, path tbd", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "<defs-path>"}, "switches": []}
+{"request": "spin up dg dev, my definitions live in jobs/nightly.py and jobs/hourly.py, ui on 3050, quiet the output down to error", "command": "dg dev", "values": {"PYTHON_FILE": ["jobs/nightly.py", "jobs/hourly.py"], "PORT": "3050", "LOG_LEVEL": "error"}, "switches": []}
+{"request": "what componets can i use out of the dagster_airbyte library, dg", "command": "dg list components", "values": {"PACKAGE": "dagster_airbyte"}, "switches": []}
+{"request": "dg api: tick history for sftp_dropbox_watcher, status SUCCESS or FAILURE, limit 50", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "sftp_dropbox_watcher", "STATUS": ["SUCCESS", "FAILURE"], "LIMIT": "50"}, "switches": []}
+{"request": "dg compute logs of run e5091fa7 filtered to the step train_forecaster", "command": "dg api run get-logs", "values": {"RUN_ID": "e5091fa7", "STEP_KEY": "train_forecaster"}, "switches": []}
+{"request": "which component types are available in this python env? dg", "command": "dg list components", "values": {}, "switches": []}
+{"request": "grab stdout/stderr with dg for run 3da76c08, only the part where transform_payments ran", "command": "dg api run get-logs", "values": {"RUN_ID": "3da76c08", "STEP_KEY": "transform_payments"}, "switches": []}
+{"request": "Use dg to push just the churn_models and web_events code locations to Dagster Plus as a throwaway branch copy, based on preprod", "command": "dg plus deploy", "values": {"LOCATION_NAME": ["churn_models", "web_events"], "DEPLOYMENT_TYPE": "branch", "DEPLOYMENT": "preprod"}, "switches": []}
+{"request": "dg scaffold defs dagster.sensor sensors/new_uploads.py", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "sensors/new_uploads.py"}, "switches": []}
+{"request": "dg plus create ci-api-token with description \"gitlab runner\"", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "gitlab runner"}, "switches": []}
+{"request": "dg: validate the toml config and then deploy to staging", "command": null, "values": {}, "switches": []}
+{"request": "use dg to start a quality check that guards the payroll_lines table asset, write it to quality/payroll_nulls.py", "command": "dg scaffold defs dagster.asset_check", "values": {"ASSET_KEY": "payroll_lines", "DEFS_PATH": "quality/payroll_nulls.py"}, "switches": []}
+{"request": "someone turned off a bunch of dagster sensors, get me the STOPPED ones from dg api", "command": "dg api sensor list", "values": {"STATUS": "STOPPED"}, "switches": []}
+{"request": "dg api events for run id 18d5e7fb, log level critical", "command": "dg api run get-events", "values": {"RUN_ID": "18d5e7fb", "LEVEL": "CRITICAL"}, "switches": []}
+{"request": "can dg show me the details of geo_tools.TileRenderer? trying to see how it's meant to be configured", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "geo_tools.TileRenderer"}, "switches": []}
+{"request": "what does the acme_lib.SftpIngest building block accept? look it up with dg", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "acme_lib.SftpIngest"}, "switches": []}
+{"request": "Can dg list our deployed assets with the limit set to 1000?", "command": "dg api asset list", "values": {"LIMIT": "1000"}, "switches": []}
+{"request": "dg scaffold defs dagster.PythonScriptComponent at defs path geocode_addresses", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "geocode_addresses"}, "switches": []}
+{"request": "dg new python script component, i'll give you the path in a sec", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "<defs-path>"}, "switches": []}
+{"request": "dg: show me just the secrets that marketing_attribution can see, not the whole org", "command": "dg api secret list", "values": {"LOCATION": "marketing_attribution"}, "switches": []}
+{"request": "dg plus: create a CI token and put 'rotated march 2026' on it so we remember what it is", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "rotated march 2026"}, "switches": []}
+{"request": "dg api: show me the stdout/stderr compute logs of run 8e41fa07", "command": "dg api run get-logs", "values": {"RUN_ID": "8e41fa07"}, "switches": []}
+{"request": "port 3000 is taken, can dg dev serve the webserver on 3001 instead, listening on 10.0.8.14?", "command": "dg dev", "values": {"PORT": "3001", "HOST_VALUE": "10.0.8.14"}, "switches": []}
+{"request": "dg, print the project's components as a tree", "command": "dg list component-tree", "values": {}, "switches": []}
+{"request": "is asset stg_invoices healthy right now? check with dg api", "command": "dg api asset get-health", "values": {"ASSET_KEY": "stg_invoices"}, "switches": []}
+{"request": "can dg start rebuild_search_index for me, passing these settings inline: {\"resources\": {\"search\": {\"config\": {\"shards\": 4}}}}", "command": "dg launch", "values": {"JOB": "rebuild_search_index", "CONFIG_JSON": "{\"resources\": {\"search\": {\"config\": {\"shards\": 4}}}}"}, "switches": []}
+{"request": "which branch deployments do we have open? dg api", "command": "dg api deployment list", "values": {"TYPE": "branch"}, "switches": []}
+{"request": "dg list components, package dagster_dbt", "command": "dg list components", "values": {"PACKAGE": "dagster_dbt"}, "switches": []}
+{"request": "dg plus env variable API_TIMEOUT 90, scope branch and local", "command": "dg plus create env", "values": {"ENV_NAME": "API_TIMEOUT", "ENV_VALUE": "90", "SCOPE": ["branch", "local"]}, "switches": []}
+{"request": "What happened in run f63a0c52? Have dg show me nothing except the debug events.", "command": "dg api run get-events", "values": {"RUN_ID": "f63a0c52", "LEVEL": "DEBUG"}, "switches": []}
+{"request": "from dg, pull the event log of run c20f9a6e but only the warning and error lines", "command": "dg api run get-events", "values": {"RUN_ID": "c20f9a6e", "LEVEL": ["WARNING", "ERROR"]}, "switches": []}
+{"request": "dg api schedule list status RUNNING", "command": "dg api schedule list", "values": {"STATUS": "RUNNING"}, "switches": []}
+{"request": "have dg create the bare bones of a sensor and drop it in watchers/bucket_arrivals.py", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "watchers/bucket_arrivals.py"}, "switches": []}
+{"request": "update SLACK_CHANNEL to data-alerts on dagster plus with dg, but just where we run the full deployment", "command": "dg plus create env", "values": {"ENV_NAME": "SLACK_CHANNEL", "ENV_VALUE": "data-alerts", "SCOPE": "full"}, "switches": []}
+{"request": "has dg got any started runs from export_ledger? twenty is plenty", "command": "dg api run list", "values": {"JOB": "export_ledger", "STATUS": "STARTED", "LIMIT": "20"}, "switches": []}
+{"request": "need the execution log events for run c29d6b13 via dg api", "command": "dg api run get-events", "values": {"RUN_ID": "c29d6b13"}, "switches": []}
+{"request": "dg api run get-events 7e41bd09 level ERROR", "command": "dg api run get-events", "values": {"RUN_ID": "7e41bd09", "LEVEL": "ERROR"}, "switches": []}
+{"request": "i want a new cron style schedule in dagster, let dg write the template to weekly_digest.py", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "weekly_digest.py"}, "switches": []}
+{"request": "show me just the first 15 assets from the dg api", "command": "dg api asset list", "values": {"LIMIT": "15"}, "switches": []}
+{"request": "dg api code-location delete legacy_etl", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "legacy_etl"}, "switches": []}
+{"request": "dg sensor ticks, cap it at 100, just the SUCCESS ones. sensor name coming later", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "<sensor-name>", "LIMIT": "100", "STATUS": "SUCCESS"}, "switches": []}
+{"request": "start dagster locally with dg so i can click around in the browser", "command": "dg dev", "values": {}, "switches": []}
+{"request": "dg list defs with the asset selection group:billing", "command": "dg list defs", "values": {"ASSETS": "group:billing"}, "switches": []}
+{"request": "List runs with dg for the job sync_salesforce, status canceled, limit 25", "command": "dg api run list", "values": {"JOB": "sync_salesforce", "STATUS": "CANCELED", "LIMIT": "25"}, "switches": []}
+{"request": "what's the dg command to begin a sensor in a file called kafka_lag.py", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "kafka_lag.py"}, "switches": []}
+{"request": "add a dagster.schedule w/ dg scaffold, path crm/refresh_leads.py", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "crm/refresh_leads.py"}, "switches": []}
+{"request": "dg api run get-logs 92bb4e1d step key load_customers", "command": "dg api run get-logs", "values": {"RUN_ID": "92bb4e1d", "STEP_KEY": "load_customers"}, "switches": []}
+{"request": "list all deployments in the org with dg, whatever kind they are", "command": "dg api deployment list", "values": {"TYPE": "all"}, "switches": []}
+{"request": "configure the editor for dg, it's cursor", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "cursor"}, "switches": []}
+{"request": "Could dg make me a starter resources definition inside platform/s3_clients.py?", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "platform/s3_clients.py"}, "switches": []}
+{"request": "set the dagster plus org to hexalabs and the default deployment to analytics-prod in the dg config", "command": "dg plus config set", "values": {"ORGANIZATION": "hexalabs", "DEPLOYMENT": "analytics-prod"}, "switches": []}
+{"request": "dg api asset get-health for asset key stg_invoices", "command": "dg api asset get-health", "values": {"ASSET_KEY": "stg_invoices"}, "switches": []}
+{"request": "dg utils configure-editor vscode", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "vscode"}, "switches": []}
+{"request": "I have a python script to run from dagster, have dg generate the script component for it under nightly_cleanup", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "nightly_cleanup"}, "switches": []}
+{"request": "ship this to dagster plus with dg as a full deploy to the deployment called qa-east, build it on python 3.12", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "full", "DEPLOYMENT": "qa-east", "PYTHON_VERSION": "3.12"}, "switches": []}
+{"request": "create dg plus env var S3_BUCKET with value tidewater-raw and scopes full and branch", "command": "dg plus create env", "values": {"ENV_NAME": "S3_BUCKET", "ENV_VALUE": "tidewater-raw", "SCOPE": ["full", "branch"]}, "switches": []}
+{"request": "dg scaffold defs dagster.schedule schedules/hourly_sync.py", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "schedules/hourly_sync.py"}, "switches": []}
+{"request": "start dagster locally with dg, bind to 127.0.0.1 on 8099 and only log warning and up", "command": "dg dev", "values": {"HOST_VALUE": "127.0.0.1", "PORT": "8099", "LOG_LEVEL": "warning"}, "switches": []}
+{"request": "dg plus deploy, deployment type branch, python version 3.11, location name billing_etl", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "branch", "PYTHON_VERSION": "3.11", "LOCATION_NAME": "billing_etl"}, "switches": []}
+{"request": "dg utils inspect-component dagster_dbt.DbtProjectComponent", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "dagster_dbt.DbtProjectComponent"}, "switches": []}
+{"request": "dg dev --host 0.0.0.0 port 3333, log level debug, python file orchestration/defs_main.py", "command": "dg dev", "values": {"HOST_VALUE": "0.0.0.0", "PORT": "3333", "LOG_LEVEL": "debug", "PYTHON_FILE": "orchestration/defs_main.py"}, "switches": []}
+{"request": "run dg dev loading the defs from scratch_defs.py, reachable at devbox.internal, with info verbosity", "command": "dg dev", "values": {"PYTHON_FILE": "scratch_defs.py", "HOST_VALUE": "devbox.internal", "LOG_LEVEL": "info"}, "switches": []}
+{"request": "backfill the asset daily_shipments w/ dg for every day in 2026-03-01...2026-03-14, and feed it {\"ops\": {\"daily_shipments\": {\"config\": {\"dry_run\": false}}}} as the run settings", "command": "dg launch", "values": {"ASSETS": "daily_shipments", "PARTITION_RANGE": "2026-03-01...2026-03-14", "CONFIG_JSON": "{\"ops\": {\"daily_shipments\": {\"config\": {\"dry_run\": false}}}}"}, "switches": []}
+{"request": "dg scafold an asset, defs path raw/clickstream.py", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "raw/clickstream.py"}, "switches": []}
+{"request": "dg dev w/ python file sandbox/toy_assets.py, host 192.168.4.20, port 4100", "command": "dg dev", "values": {"PYTHON_FILE": "sandbox/toy_assets.py", "HOST_VALUE": "192.168.4.20", "PORT": "4100"}, "switches": []}
+{"request": "list dg components filtered by package name acme_pipelines", "command": "dg list components", "values": {"PACKAGE": "acme_pipelines"}, "switches": []}
+{"request": "store PG_HOST=localhost in dagster plus via dg, it should only apply to local", "command": "dg plus create env", "values": {"ENV_NAME": "PG_HOST", "ENV_VALUE": "localhost", "SCOPE": "local"}, "switches": []}
+{"request": "dg list defs with asset selection group:marketing", "command": "dg list defs", "values": {"ASSETS": "group:marketing"}, "switches": []}
+{"request": "can dg run web_sessions for the brazil chunk only? use {\"execution\": {\"config\": {\"max_concurrent\": 4}}} as the run settings", "command": "dg launch", "values": {"ASSETS": "web_sessions", "PARTITION": "brazil", "CONFIG_JSON": "{\"execution\": {\"config\": {\"max_concurrent\": 4}}}"}, "switches": []}
+{"request": "dg api asset list limit 200", "command": "dg api asset list", "values": {"LIMIT": "200"}, "switches": []}
+{"request": "Fetch the compute logs for step key geocode_addresses in run ab17f35c with dg", "command": "dg api run get-logs", "values": {"RUN_ID": "ab17f35c", "STEP_KEY": "geocode_addresses"}, "switches": []}
+{"request": "Point my dg plus cli at the company account bluefin and have it use qa unless I say otherwise.", "command": "dg plus config set", "values": {"ORGANIZATION": "bluefin", "DEPLOYMENT": "qa"}, "switches": []}
+{"request": "scaffold a sensor using dg at defs path alerts/failed_runs.py", "command": "dg scaffold defs dagster.sensor", "values": {"DEFS_PATH": "alerts/failed_runs.py"}, "switches": []}
+{"request": "show no more than 10 ticks of kafka_lag_sensor that ended in SKIPPED, with dg", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "kafka_lag_sensor", "LIMIT": "10", "STATUS": "SKIPPED"}, "switches": []}
+{"request": "inspect a componet type in dg, name coming in a sec", "command": "dg utils inspect-component", "values": {"COMPONENT_TYPE": "<component-type>"}, "switches": []}
+{"request": "dg api secrets for one code location only, i'll fill in which", "command": "dg api secret list", "values": {"LOCATION": "<location>"}, "switches": []}
+{"request": "Kick off churn_scores in dg for only the month 2024-11-01, passing these settings inline: {\"ops\": {\"churn_scores\": {\"config\": {\"threshold\": 0.7}}}}", "command": "dg launch", "values": {"ASSETS": "churn_scores", "PARTITION": "2024-11-01", "CONFIG_JSON": "{\"ops\": {\"churn_scores\": {\"config\": {\"threshold\": 0.7}}}}"}, "switches": []}
+{"request": "dg api: runs still queued or not_started, at most 40", "command": "dg api run list", "values": {"STATUS": ["QUEUED", "NOT_STARTED"], "LIMIT": "40"}, "switches": []}
+{"request": "can dg give me the latest 5 ticks from partner_feed_sensor, only the ones marked STARTED?", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "partner_feed_sensor", "LIMIT": "5", "STATUS": "STARTED"}, "switches": []}
+{"request": "new dg plus ci api token, description: buildkite monorepo", "command": "dg plus create ci-api-token", "values": {"DESCRIPTION": "buildkite monorepo"}, "switches": []}
+{"request": "dg api asset get-partition-status hourly_sensor_readings", "command": "dg api asset get-partition-status", "values": {"ASSET_KEY": "hourly_sensor_readings"}, "switches": []}
+{"request": "we moved to the tallgrass account on dagster plus, update dg's saved settings so it goes there and lands on sandbox by default", "command": "dg plus config set", "values": {"ORGANIZATION": "tallgrass", "DEPLOYMENT": "sandbox"}, "switches": []}
+{"request": "use dg to pause the sensor s3_landing_watcher", "command": null, "values": {}, "switches": []}
+{"request": "can dg get autocomplete for component yaml files working in my vscode?", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "vscode"}, "switches": []}
+{"request": "is loyalty_points registered in this dagster project? list just that one with dg", "command": "dg list defs", "values": {"ASSETS": "loyalty_points"}, "switches": []}
+{"request": "materialize raw_invoices,dim_vendor with dg launch", "command": "dg launch", "values": {"ASSETS": "raw_invoices,dim_vendor"}, "switches": []}
+{"request": "we don't need the finance-sandbox code location anymore, get rid of it with dg", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "finance-sandbox"}, "switches": []}
+{"request": "watch and check yaml with dg, path is components/snowpipe/defs.yaml", "command": "dg check yaml", "values": {"PATHS": "components/snowpipe/defs.yaml"}, "switches": ["watch"]}
+{"request": "dg: wipe all materializations of the asset raw_clickstream, then launch hourly_sessions_job", "command": null, "values": {}, "switches": []}
+{"request": "rename the code location fraud_models to risk_models using dg api", "command": null, "values": {}, "switches": []}
+{"request": "Use dg to delete the secret SNOWFLAKE_PASSWORD from Dagster Plus.", "command": null, "values": {}, "switches": []}
+{"request": "can dg do something about the marketing_etl code location?", "command": null, "values": {}, "switches": []}
+{"request": "dg roll back the billing stuff asap, it's on fire", "command": null, "values": {}, "switches": []}
+{"request": "clean up the leftover branch things in dagster plus with dg", "command": null, "values": {}, "switches": []}
+{"request": "dg plus: bring the env vars from deployment sandbox down into my local .env", "command": "dg plus pull env", "values": {"DEPLOYMENT": "sandbox"}, "switches": []}
+{"request": "add the github actions workflow for dg ai dispatch to the repo at ~/code/orbit, I don't have one there yet", "command": "dg labs scaffold github-actions-ai-dispatch", "values": {"GIT_ROOT": "~/code/orbit"}, "switches": []}
+{"request": "detach run 83fa2c10 from issue b7d2-05 w/ dg, the issue itself stays", "command": "dg api issue remove-link", "values": {"ISSUE_ID": "b7d2-05", "RUN_ID": "83fa2c10"}, "switches": []}
+{"request": "set WAREHOUSE_ROLE to loader_rw in dg plus, only for branch deployments", "command": "dg plus create env", "values": {"ENV_NAME": "WAREHOUSE_ROLE", "ENV_VALUE": "loader_rw", "SCOPE": "branch"}, "switches": []}
+{"request": "with dg, what are the current settings on deployment analytics-prod?", "command": "dg api deployment settings get", "values": {"DEPLOYMENT": "analytics-prod"}, "switches": []}
+{"request": "dg api: show me the org settings for tidewater as json", "command": "dg api organization settings get", "values": {"ORGANIZATION": "tidewater"}, "switches": ["json"]}
+{"request": "dg: push ./out/churn.pkl up to dagster plus as artifact churn-model/latest", "command": "dg api artifact upload", "values": {"KEY": "churn-model/latest", "PATH_VALUE": "./out/churn.pkl"}, "switches": []}
+{"request": "dg plus config, i need to see it with the full token uncensored", "command": "dg plus config view", "values": {}, "switches": ["show-token"]}
+{"request": "dg ship the location inventory_feeds to the full deployment, not a branch one", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "full", "LOCATION_NAME": "inventory_feeds"}, "switches": []}
+{"request": "is there a SNOWFLAKE_PASSWORD secret in dagster plus? just its details via dg, don't print what it's set to", "command": "dg api secret get", "values": {"SECRET_NAME": "SNOWFLAKE_PASSWORD"}, "switches": []}
+{"request": "the github actions workflow for dg ai dispatch in ~/code/lumen is stale, regenerate it over the exisitng file", "command": "dg labs scaffold github-actions-ai-dispatch", "values": {"GIT_ROOT": "~/code/lumen"}, "switches": ["force"]}
+{"request": "issue e90b-12 is broken again, reopen it using dg api", "command": "dg api issue update", "values": {"ISSUE_ID": "e90b-12", "STATUS": "OPEN"}, "switches": []}
+{"request": "dg plus: send STRIPE_KEY from my local .env up to deployment payments-qa", "command": "dg plus create env", "values": {"ENV_NAME": "STRIPE_KEY", "DEPLOYMENT": "payments-qa"}, "switches": ["from-local-env"]}
+{"request": "begin a dg plus deploy session to the full deployment analytics-prod, only for location crm_sync", "command": "dg plus deploy start", "values": {"DEPLOYMENT": "analytics-prod", "DEPLOYMENT_TYPE": "full", "LOCATION_NAME": "crm_sync"}, "switches": []}
+{"request": "what does the nightly_rollup job look like in the staging deployment? dg api", "command": "dg api job get", "values": {"JOB_NAME": "nightly_rollup", "DEPLOYMENT": "staging"}, "switches": []}
+{"request": "what is STRIPE_API_KEY actually set to in dagster plus? need dg to print the real value", "command": "dg api secret get", "values": {"SECRET_NAME": "STRIPE_API_KEY"}, "switches": ["show-value"]}
+{"request": "delete the full production deployment old-warehouse using dg api, yes i really mean a full one", "command": "dg api deployment delete", "values": {"NAME": "old-warehouse"}, "switches": ["allow-delete-full-deployment"]}
+{"request": "dg: leave the billing_etl location out of this build session", "command": "dg plus deploy deselect", "values": {"LOCATION_NAMES": "billing_etl"}, "switches": []}
+{"request": "dg: grab the artifact fraud-scorer/v7 from dagster plus and save it at ./models/fraud.pkl", "command": "dg api artifact download", "values": {"KEY": "fraud-scorer/v7", "PATH_VALUE": "./models/fraud.pkl"}, "switches": []}
+{"request": "dg: put the fraud_models location back into this build session", "command": "dg plus deploy select", "values": {"LOCATION_NAMES": "fraud_models"}, "switches": []}
+{"request": "set CRM_ENDPOINT to crm-gateway.internal in dg plus, only for full deployments", "command": "dg plus create env", "values": {"ENV_NAME": "CRM_ENDPOINT", "ENV_VALUE": "crm-gateway.internal", "SCOPE": "full"}, "switches": []}
+{"request": "dg ship the location marketing_sync as a branch deployment", "command": "dg plus deploy", "values": {"DEPLOYMENT_TYPE": "branch", "LOCATION_NAME": "marketing_sync"}, "switches": []}
+{"request": "detach the asset finance/ledger_daily from issue a36e-48 w/ dg, the issue itself stays", "command": "dg api issue remove-link", "values": {"ISSUE_ID": "a36e-48", "ASSET_KEY": "finance/ledger_daily"}, "switches": []}
+{"request": "dg apply the settings in queue_limits.yaml to deployment finance-prod", "command": "dg api deployment settings set", "values": {"FILE_PATH": "queue_limits.yaml", "DEPLOYMENT": "finance-prod"}, "switches": []}
+{"request": "dg make the alert policies on deployment risk-main match pager_rules.yaml", "command": "dg api alert-policy sync", "values": {"FILE_PATH": "pager_rules.yaml", "DEPLOYMENT": "risk-main"}, "switches": []}
+{"request": "turn on SSO for org heliosdata with dg api, the idp metadata is in okta_idp.xml", "command": "dg api organization saml upload", "values": {"METADATA_FILE_PATH": "okta_idp.xml", "ORGANIZATION": "heliosdata"}, "switches": []}
+{"request": "show my dg plus config, keep the token censored", "command": "dg plus config view", "values": {}, "switches": []}
+{"request": "delete branch deployment pr-77-geo-lookup using dg api, json output pls", "command": "dg api deployment delete", "values": {"NAME": "pr-77-geo-lookup"}, "switches": ["json"]}
+{"request": "get rid of the whole branch deployment pr-482-billing-refactor, dg", "command": "dg api deployment delete", "values": {"NAME": "pr-482-billing-refactor"}, "switches": []}
+{"request": "turn off SSO for our org northwind-labs by dropping the idp metadata, with dg api", "command": "dg api organization saml remove", "values": {"ORGANIZATION": "northwind-labs"}, "switches": []}
+{"request": "images are all pushed, wrap up the dg plus deploy session, only for location web_events", "command": "dg plus deploy finish", "values": {"LOCATION_NAME": "web_events"}, "switches": []}
+{"request": "get rid of the code location legacy_ingest in deployment staging-eu with dg", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "legacy_ingest", "DEPLOYMENT": "staging-eu"}, "switches": []}
+{"request": "can you take down geo_ingest in dg", "command": null, "values": {}, "switches": []}
+{"request": "dg update payments_core", "command": null, "values": {}, "switches": []}
+{"request": "sync our dagster plus alert policies from ops/pager_alerts.yaml to the deployment live-apac with dg", "command": "dg api alert-policy sync", "values": {"FILE_PATH": "ops/pager_alerts.yaml", "DEPLOYMENT": "live-apac"}, "switches": []}
+{"request": "update code location crm_sync to image registry.halden.io/crm:4.2.1 using dg api", "command": "dg api code-location add", "values": {"LOCATION_NAME": "crm_sync", "IMAGE": "registry.halden.io/crm:4.2.1"}, "switches": []}
+{"request": "dg: refresh the asset fct_shipments by launching a run for partition 2026-11-03", "command": "dg launch", "values": {"ASSETS": "fct_shipments", "PARTITION": "2026-11-03"}, "switches": []}
+{"request": "check out invoice_loader in dg", "command": null, "values": {}, "switches": []}
+{"request": "take down the code location legacy_pricing from deployment qa-west w/ dg, remove it completly", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "legacy_pricing", "DEPLOYMENT": "qa-west"}, "switches": []}
+{"request": "clean up the old branch deployment pr-917-tax-rules, delete it with dg", "command": "dg api deployment delete", "values": {"NAME": "pr-917-tax-rules"}, "switches": []}
+{"request": "dg refresh orders_daily", "command": null, "values": {}, "switches": []}
+{"request": "clean up pr-482-ledger with dg", "command": null, "values": {}, "switches": []}

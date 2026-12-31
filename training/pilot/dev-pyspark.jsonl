@@ -10,3 +10,10 @@
 {"request": "pyspark w package org.apache.spark:spark-avro_2.12:3.5.1", "command": "pyspark", "values": {"PACKAGES": "org.apache.spark:spark-avro_2.12:3.5.1"}, "switches": []}
 {"request": "spark-sql drop table tmp.t1 only, nothing else", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "drop table tmp.t1"}, "switches": []}
 {"request": "open pyspark against the cluster, master url comes later, 6 executors", "command": "pyspark", "values": {"MASTER": "<master>", "NUM_EXECUTORS": "6"}, "switches": []}
+{"request": "Have PySpark tell me what Spark number it's on, nothing else.", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "just open pyspark, default memory is fine", "command": "pyspark", "values": {}, "switches": []}
+{"request": "scala repl for spark against spark://forge-m1:7077", "command": "spark-shell", "values": {"MASTER": "spark://forge-m1:7077"}, "switches": []}
+{"request": "need to roll back the spark-sql thing before the 9am standup", "command": null, "values": {}, "switches": []}
+{"request": "pyspark against yarn in the adhoc queue with 12 executors", "command": "pyspark", "values": {"MASTER": "yarn", "NUM_EXECUTORS": "12", "QUEUE": "adhoc"}, "switches": []}
+{"request": "spark-sql: get rid of the table stg_invoices completely, definition and all", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "DROP TABLE stg_invoices"}, "switches": []}
+{"request": "can you reset churn_scores in pyspark?", "command": null, "values": {}, "switches": []}

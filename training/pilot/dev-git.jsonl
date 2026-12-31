@@ -57,3 +57,24 @@
 {"request": "git do the needful with the remote", "command": null, "values": {}, "switches": []}
 {"request": "git describe, only tags matching v*, mark it if dirty", "command": "git describe", "values": {"MATCH": "v*"}, "switches": ["dirty"]}
 {"request": "apply stash@{2} but keep it in the list", "command": "git stash apply", "values": {"STASH": "stash@{2}"}, "switches": []}
+{"request": "need the current branch name from git for my shell prompt", "command": "git branch", "values": {}, "switches": ["show-current"]}
+{"request": "git: get rid of local branch spike/redis-cache even though it was never merged", "command": "git branch", "values": {"BRANCH_NAME": "spike/redis-cache"}, "switches": ["D"]}
+{"request": "git status, short format", "command": "git status", "values": {}, "switches": ["short"]}
+{"request": "git pull --rebase from upstream, branch trunk", "command": "git pull", "values": {"REPOSITORY": "upstream", "REFSPEC": "trunk"}, "switches": ["rebase"]}
+{"request": "git log grep \"flaky test\" in format fuller", "command": "git log", "values": {"GREP": "flaky test", "FORMAT": "fuller"}, "switches": []}
+{"request": "Use git to copy ssh://git@tarnfield.example/maps.git to a folder called maps-qa, checked out at qa-2025, along with the repos embedded in it.", "command": "git clone", "values": {"REPO": "ssh://git@tarnfield.example/maps.git", "DIR": "maps-qa", "BRANCH": "qa-2025"}, "switches": ["recurse-submodules"]}
+{"request": "interactive rebase of HEAD~6 in git pls", "command": "git rebase", "values": {"UPSTREAM": "HEAD~6"}, "switches": ["interactive"]}
+{"request": "squash merge jt/csv-export with git", "command": "git merge", "values": {"COMMIT": "jt/csv-export"}, "switches": ["squash"]}
+{"request": "git add everything, new files included", "command": "git add", "values": {}, "switches": ["all"]}
+{"request": "I rebased chore/deps-bump, git push it to the fork remote and overwrite whatever is there no matter what", "command": "git push", "values": {"REPOSITORY": "fork", "REFSPEC": "chore/deps-bump"}, "switches": ["force"]}
+{"request": "git commit everything as \"tune retry backoff\" and then push it to origin", "command": null, "values": {}, "switches": []}
+{"request": "git reset back to HEAD~1 but keep everything from that commit staged", "command": "git reset", "values": {"COMMIT": "HEAD~1"}, "switches": ["soft"]}
+{"request": "git fetch refspec +refs/heads/*:refs/remotes/partner/* from partner with prune", "command": "git fetch", "values": {"REPOSITORY": "partner", "REFSPEC": "+refs/heads/*:refs/remotes/partner/*"}, "switches": ["prune"]}
+{"request": "force git clean of untracked and ignored files plus whole directories", "command": "git clean", "values": {}, "switches": ["force", "d", "x"]}
+{"request": "I want to git merge with --no-ff and the commit message \"Land payment retries\"", "command": "git merge", "values": {"COMMIT": "<commit>", "MESSAGE": "Land payment retries"}, "switches": ["no-ff"]}
+{"request": "prod is down, git roll it back NOW", "command": null, "values": {}, "switches": []}
+{"request": "git: fetch everything in the remote group partners and clean up tracking branches that are gone over there", "command": "git remote update", "values": {"GROUP": "partners"}, "switches": ["prune"]}
+{"request": "which local copies of branches gone from upstream would git prune? only show me", "command": "git remote prune", "values": {"NAME": "upstream"}, "switches": ["dry-run"]}
+{"request": "git worktree ../spike-search doesn't need protecting from pruning anymore, lift that", "command": "git worktree unlock", "values": {"WORKTREE": "../spike-search"}, "switches": []}
+{"request": "git remote mirror should fetch only the trunk branch from now on, drop the others from its list", "command": "git remote set-branches", "values": {"NAME": "mirror", "BRANCH": "trunk"}, "switches": []}
+{"request": "take down v3.8.0-beta in git", "command": null, "values": {}, "switches": []}

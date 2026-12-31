@@ -347,3 +347,95 @@
 {"request": "psql fix it", "command": null, "values": {}, "switches": []}
 {"request": "psql explain select * from orders, db shop, just the plan dont run it", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "explain select * from orders"}, "switches": []}
 {"request": "postgres stuff, psql, you know what i mean", "command": null, "values": {}, "switches": []}
+{"request": "run migrate_042.sql on billing with psql, ON_ERROR_STOP should be 1", "command": "psql", "values": {"DBNAME": "billing", "FILE": "migrate_042.sql", "SET": "ON_ERROR_STOP=1"}, "switches": []}
+{"request": "Using psql, get id and email from subscribers in the newsletter database, unaligned with a ~ between columns, and don't ever stop to ask me for a login secret", "command": "psql", "values": {"DBNAME": "newsletter", "COMMAND": "select id, email from subscribers", "FIELD_SEPARATOR": "~"}, "switches": ["no-align", "no-password"]}
+{"request": "open psql on vineyard with table border 2 and linestyle unicode", "command": "psql", "values": {"DBNAME": "vineyard", "PSET": ["border=2", "linestyle=unicode"]}, "switches": []}
+{"request": "psql to ledger on pg1.corp.net as mira, sslmode=require, use a postgresql:// url", "command": "psql", "values": {"DBNAME": "postgresql://mira@pg1.corp.net/ledger?sslmode=require"}, "switches": []}
+{"request": "use psql to upgrade the postgres cluster from 14 to 16", "command": null, "values": {}, "switches": []}
+{"request": "psql run refresh_views.sql quietly and never prompt for a password, its for cron", "command": "psql", "values": {"FILE": "refresh_views.sql"}, "switches": ["quiet", "no-password"]}
+{"request": "psql select * from patients in clinic, ignore my startup file and show every null as missing", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "select * from patients", "PSET": "null=missing"}, "switches": ["no-psqlrc"]}
+{"request": "psql: run rigs.sql on offshore w/ the variable region set to North Sea", "command": "psql", "values": {"DBNAME": "offshore", "FILE": "rigs.sql", "SET": "region=North Sea"}, "switches": []}
+{"request": "print the psql version and then open a session on the orchard db", "command": null, "values": {}, "switches": []}
+{"request": "psql run migrate_042.sql against dbname inventory with echo all on", "command": "psql", "values": {"DBNAME_VALUE": "inventory", "FILE": "migrate_042.sql"}, "switches": ["echo-all"]}
+{"request": "psql run fixtures.sql on zoo and echo only the commands that fail", "command": "psql", "values": {"DBNAME": "zoo", "FILE": "fixtures.sql"}, "switches": ["echo-errors"]}
+{"request": "can you get me a psql session in csv_imports pls", "command": "psql", "values": {"DBNAME": "csv_imports"}, "switches": []}
+{"request": "psql: 10 newest shipments by created_at, db freight", "command": "psql", "values": {"DBNAME": "freight", "COMMAND": "select * from shipments order by created_at desc limit 10"}, "switches": []}
+{"request": "psql \\dt in the harbor database", "command": "psql", "values": {"DBNAME": "harbor", "COMMAND": "\\dt"}, "switches": []}
+{"request": "connect psql with a conninfo string: host=replica3 dbname=forum connect_timeout=5", "command": "psql", "values": {"DBNAME": "host=replica3 dbname=forum connect_timeout=5"}, "switches": []}
+{"request": "conect to chess_club in psql, logging in as arbiter, and have it make me type my secret", "command": "psql", "values": {"DBNAME": "chess_club", "USERNAME": "arbiter"}, "switches": ["password"]}
+{"request": "psql bakery, select * from recipes as an html table, title \"Spring Menu\"", "command": "psql", "values": {"DBNAME": "bakery", "COMMAND": "select * from recipes", "PSET": "title=Spring Menu"}, "switches": ["html"]}
+{"request": "psql quiet, unaligned, field separator ; for select sku, qty from stock in the depot db", "command": "psql", "values": {"DBNAME": "depot", "COMMAND": "select sku, qty from stock", "FIELD_SEPARATOR": ";"}, "switches": ["quiet", "no-align"]}
+{"request": "psql insurance: \\copy claims to 'claims_q3.csv' with csv header", "command": "psql", "values": {"DBNAME": "insurance", "COMMAND": "\\copy claims to 'claims_q3.csv' with csv header"}, "switches": []}
+{"request": "psql clinic: select * from visits, and have null show up as (none)", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "select * from visits", "PSET": "null=(none)"}, "switches": []}
+{"request": "psql dbname telemetry, username grafana_ro, no password prompt", "command": "psql", "values": {"DBNAME_VALUE": "telemetry", "USERNAME": "grafana_ro"}, "switches": ["no-password"]}
+{"request": "psql payroll, \"update employees set surname = 'O''Brien' where id = 311\"", "command": "psql", "values": {"DBNAME": "payroll", "COMMAND": "update employees set surname = 'O''Brien' where id = 311"}, "switches": []}
+{"request": "get me into claims_dev as tobias using psql, and let me see the sql behind the backslash commands", "command": "psql", "values": {"DBNAME": "claims_dev", "USERNAME": "tobias"}, "switches": ["echo-hidden"]}
+{"request": "psql on compliance: first set search_path to audit, then select count(*) from events", "command": "psql", "values": {"DBNAME": "compliance", "COMMAND": ["set search_path to audit", "select count(*) from events"]}, "switches": []}
+{"request": "psql connect to dbname atlas w/ printing option linestyle set to unicode", "command": "psql", "values": {"DBNAME_VALUE": "atlas", "PSET": "linestyle=unicode"}, "switches": []}
+{"request": "psql empty the table sessions_tmp in arcade but keep the table, use truncate", "command": "psql", "values": {"DBNAME": "arcade", "COMMAND": "truncate table sessions_tmp"}, "switches": []}
+{"request": "which databases are on the server pg-lab? psql", "command": "psql", "values": {"HOST_VALUE": "pg-lab"}, "switches": ["list"]}
+{"request": "run nightly_rollup.sql through psql, print each line of the script as it's read and keep a record of the session in rollup.txt", "command": "psql", "values": {"FILE": "nightly_rollup.sql", "LOG_FILE": "rollup.txt"}, "switches": ["echo-all"]}
+{"request": "psql select now() on dbname ferry_ops, quiet mode", "command": "psql", "values": {"DBNAME_VALUE": "ferry_ops", "COMMAND": "select now()"}, "switches": ["quiet"]}
+{"request": "how many tickets per status in the helpdesk db? use psql", "command": "psql", "values": {"DBNAME": "helpdesk", "COMMAND": "select status, count(*) from tickets group by status"}, "switches": []}
+{"request": "psql into metrics at 10.4.0.12:6432 as otto", "command": "psql", "values": {"DBNAME": "metrics", "HOST_VALUE": "10.4.0.12", "PORT": "6432", "USERNAME_VALUE": "otto"}, "switches": []}
+{"request": "log into payroll with psql as hr_reader and make sure it asks me for my credentials first", "command": "psql", "values": {"DBNAME_VALUE": "payroll", "USERNAME": "hr_reader"}, "switches": ["password"]}
+{"request": "psql count the rows in tickets on helpdesk, with the footer under the table turned off", "command": "psql", "values": {"DBNAME": "helpdesk", "COMMAND": "select count(*) from tickets", "PSET": "footer=off"}, "switches": []}
+{"request": "psql drop table old_invoices from the db accounting", "command": "psql", "values": {"DBNAME": "accounting", "COMMAND": "drop table old_invoices"}, "switches": []}
+{"request": "open genomics in psql as lchen with the pager off, i hate being dropped into less", "command": "psql", "values": {"DBNAME": "genomics", "USERNAME": "lchen", "PSET": "pager=off"}, "switches": []}
+{"request": "psql distinct city from riders where active = true, databse velo", "command": "psql", "values": {"DBNAME": "velo", "COMMAND": "select distinct city from riders where active = true"}, "switches": []}
+{"request": "psql to dbname warehouse_eu with username mkowalski, force the password prompt", "command": "psql", "values": {"DBNAME_VALUE": "warehouse_eu", "USERNAME": "mkowalski"}, "switches": ["password"]}
+{"request": "psql run expanded_list.sql on catalog", "command": "psql", "values": {"DBNAME": "catalog", "FILE": "expanded_list.sql"}, "switches": []}
+{"request": "psql warehouse \"select sku, qty from stock\" unaligned, with ; between the fields", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "select sku, qty from stock", "FIELD_SEPARATOR": ";"}, "switches": ["no-align"]}
+{"request": "psql echo hidden queries for \\d shipments, dbname freight", "command": "psql", "values": {"DBNAME_VALUE": "freight", "COMMAND": "\\d shipments"}, "switches": ["echo-hidden"]}
+{"request": "psql restart the postgres server on node7", "command": null, "values": {}, "switches": []}
+{"request": "psql on mailroom: select email from subscribers, pipe the query results into sort -u", "command": "psql", "values": {"DBNAME": "mailroom", "COMMAND": "select email from subscribers", "OUTPUT": "|sort -u"}, "switches": []}
+{"request": "psql file load_fixtures.sql, echo all input, force password prompt", "command": "psql", "values": {"FILE": "load_fixtures.sql"}, "switches": ["echo-all", "password"]}
+{"request": "psql clean up the warehouse db asap, it's a mess", "command": null, "values": {}, "switches": []}
+{"request": "can you do something about the sessions table in psql?", "command": null, "values": {}, "switches": []}
+{"request": "Have psql email the oncall team whenever a query on the telemetry database runs longer than ten minutes", "command": null, "values": {}, "switches": []}
+{"request": "psql, the permissions on library need sorting out", "command": null, "values": {}, "switches": []}
+{"request": "psql truncate staging_events on metrics, then upgrade the postgres server to 17 and reboot the box", "command": null, "values": {}, "switches": []}
+{"request": "undo the drop table invoices I committed in psql on ledger an hour ago, there's no backup", "command": null, "values": {}, "switches": []}
+{"request": "psql run purge_accounts.sql against crm_live, but ask me before each statement goes through", "command": "psql", "values": {"DBNAME": "crm_live", "FILE": "purge_accounts.sql"}, "switches": ["single-step"]}
+{"request": "role partner_api shouldnt be able to read the table contracts anymore, postgres database legaldocs", "command": "psql", "values": {"DBNAME": "legaldocs", "COMMAND": "revoke select on contracts from partner_api"}, "switches": []}
+{"request": "psql database couponhub: throw away the rows in vouchers that have redeemed = true, already checked them", "command": "psql", "values": {"DBNAME": "couponhub", "COMMAND": "delete from vouchers where redeemed = true"}, "switches": []}
+{"request": "use psql to empty the table staging_orders in warehouse but keep the table itself", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "truncate table staging_orders"}, "switches": []}
+{"request": "psql load the file members_new.csv from my machine into the table members on gymdb, it's csv with a header line", "command": "psql", "values": {"DBNAME": "gymdb", "COMMAND": "\\copy members from 'members_new.csv' with (format csv, header)"}, "switches": []}
+{"request": "psql add a text column called nickname to the table players on arcade", "command": "psql", "values": {"DBNAME": "arcade", "COMMAND": "alter table players add column nickname text"}, "switches": []}
+{"request": "psql on metrics_prod: clear out everything in samples where taken_at is before 2024-03-01", "command": "psql", "values": {"DBNAME": "metrics_prod", "COMMAND": "delete from samples where taken_at < '2024-03-01'"}, "switches": []}
+{"request": "psql save the table suppliers on procurement to suppliers_backup.csv on my machine, as csv with a header line", "command": "psql", "values": {"DBNAME": "procurement", "COMMAND": "\\copy suppliers to 'suppliers_backup.csv' with (format csv, header)"}, "switches": []}
+{"request": "let the role intern_ro read the table salaries in the postgres database hrcore", "command": "psql", "values": {"DBNAME": "hrcore", "COMMAND": "grant select on salaries to intern_ro"}, "switches": []}
+{"request": "how many rows in sessions have expired = true? psql, database authsvc, just checking before a cleanup", "command": "psql", "values": {"DBNAME": "authsvc", "COMMAND": "select count(*) from sessions where expired = true"}, "switches": []}
+{"request": "use psql to get rid of the table tmp_shipments in logistics completely, structure and all", "command": "psql", "values": {"DBNAME": "logistics", "COMMAND": "drop table tmp_shipments"}, "switches": []}
+{"request": "psql remove the column fax_number from the table offices on directory", "command": "psql", "values": {"DBNAME": "directory", "COMMAND": "alter table offices drop column fax_number"}, "switches": []}
+{"request": "in postgres db analytics, cancel whatever query pid 48213 is running but leave its connection open", "command": "psql", "values": {"DBNAME": "analytics", "COMMAND": "select pg_cancel_backend(48213)"}, "switches": []}
+{"request": "check out quillon in psql", "command": null, "values": {}, "switches": []}
+{"request": "psql: clear every row out of table tmp_imports in db depot7 but keep the table itself", "command": "psql", "values": {"DBNAME": "depot7", "COMMAND": "delete from tmp_imports"}, "switches": []}
+{"request": "use psql to update parcels in db courier, set status to shipped where id is 5521", "command": "psql", "values": {"DBNAME": "courier", "COMMAND": "update parcels set status = 'shipped' where id = 5521"}, "switches": []}
+{"request": "Check out the column definitions of table berths in the Postgres db harbor on host db3.internal", "command": "psql", "values": {"DBNAME": "harbor", "COMMAND": "\\d berths", "HOST_VALUE": "db3.internal"}, "switches": []}
+{"request": "bring back the orchard databse by running orchard_dump.sql into it with psql, all in one transaction", "command": "psql", "values": {"DBNAME": "orchard", "FILE": "orchard_dump.sql"}, "switches": ["single-transaction"]}
+{"request": "need to bring back ferrous, psql", "command": null, "values": {}, "switches": []}
+{"request": "psql reset kestrel", "command": null, "values": {}, "switches": []}
+{"request": "postgres update vineyard", "command": null, "values": {}, "switches": []}
+{"request": "can you clear tannery with psql?", "command": null, "values": {}, "switches": []}
+{"request": "refresh the materialized view daily_signups in the postgres database funnel", "command": "psql", "values": {"DBNAME": "funnel", "COMMAND": "refresh materialized view daily_signups"}, "switches": []}
+{"request": "let role report_ro read every table in the public schema of the billing database, using psql", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "grant select on all tables in schema public to report_ro"}, "switches": []}
+{"request": "how big is the warehouse database on disk? human readable, just the bare value, psql", "command": "psql", "values": {"DBNAME": "warehouse", "COMMAND": "select pg_size_pretty(pg_database_size('warehouse'))"}, "switches": ["no-align", "tuples-only"]}
+{"request": "Make sure deleting a row from albums also deletes its tracks in the jukebox Postgres db; tracks.album_id points at albums.id but there's no constraint yet.", "command": "psql", "values": {"DBNAME": "jukebox", "COMMAND": "alter table tracks add foreign key (album_id) references albums (id) on delete cascade"}, "switches": []}
+{"request": "psql describe a table in the inventory database, i'll give you the table name later", "command": "psql", "values": {"DBNAME": "inventory", "COMMAND": "\\d <table>"}, "switches": []}
+{"request": "in postgres db helpdesk mark tickets as archived in the status column when closed_at is more than 90 days ago", "command": "psql", "values": {"DBNAME": "helpdesk", "COMMAND": "update tickets set status = 'archived' where closed_at < now() - interval '90 days'"}, "switches": []}
+{"request": "reclaim dead rows in the events table and refresh its planner stats too, psql db telemetry", "command": "psql", "values": {"DBNAME": "telemetry", "COMMAND": "vacuum analyze events"}, "switches": []}
+{"request": "can psql run rollup.sql on salesmart with the variable region set to emea and cutoff set to 2024-03-01? results should land in rollup_emea.txt", "command": "psql", "values": {"DBNAME": "salesmart", "FILE": "rollup.sql", "SET": ["region=emea", "cutoff=2024-03-01"], "OUTPUT": "rollup_emea.txt"}, "switches": []}
+{"request": "psql print just the value of work_mem on db metrics, no header no padding", "command": "psql", "values": {"DBNAME": "metrics", "COMMAND": "show work_mem"}, "switches": ["no-align", "tuples-only"]}
+{"request": "psql what schemas are there in clinic, connect as auditor", "command": "psql", "values": {"DBNAME": "clinic", "COMMAND": "\\dn", "USERNAME_VALUE": "auditor"}, "switches": []}
+{"request": "psql, library db: the column isbn_no in books should be called isbn from now on", "command": "psql", "values": {"DBNAME": "library", "COMMAND": "alter table books rename column isbn_no to isbn"}, "switches": []}
+{"request": "psql list functions in the billing schema, db ledger", "command": "psql", "values": {"DBNAME": "ledger", "COMMAND": "\\df billing.*"}, "switches": []}
+{"request": "Use psql to get rid of the legacy_notes column in the vineyard database, I'll tell you which table in a minute", "command": "psql", "values": {"DBNAME": "vineyard", "COMMAND": "alter table <table> drop column legacy_notes"}, "switches": []}
+{"request": "which roles exist on the postgres server at pg-stage.internal? use psql, connect to db postgres", "command": "psql", "values": {"DBNAME": "postgres", "COMMAND": "\\du", "HOST_VALUE": "pg-stage.internal"}, "switches": []}
+{"request": "with psql get rid of the database legacy_crm but don't complain if it's already gone, connect to template1", "command": "psql", "values": {"DBNAME": "template1", "COMMAND": "drop database if exists legacy_crm"}, "switches": []}
+{"request": "psql kill the backend with pid 48213, port 5433, database payroll", "command": "psql", "values": {"DBNAME": "payroll", "COMMAND": "select pg_terminate_backend(48213)", "PORT": "5433"}, "switches": []}
+{"request": "add a text column called callsign to pilots in the airfield postgres db, no fuss if it's already there", "command": "psql", "values": {"DBNAME": "airfield", "COMMAND": "alter table pilots add column if not exists callsign text"}, "switches": []}
+{"request": "take away insert and delete rights on invoices from intern_team in psql, will tell you which database later", "command": "psql", "values": {"DBNAME": "<database>", "COMMAND": "revoke insert, delete on invoices from intern_team"}, "switches": []}
+{"request": "psql make a new database called orchard_dev, connect through the postgres db", "command": "psql", "values": {"DBNAME": "postgres", "COMMAND": "create database orchard_dev"}, "switches": []}
+{"request": "using psql list the views in the reporting schema of db insights, and let me see the query it runs behind the scenes", "command": "psql", "values": {"DBNAME": "insights", "COMMAND": "\\dv reporting.*"}, "switches": ["echo-hidden"]}
+{"request": "psql fix the schema in ledger so it's better", "command": null, "values": {}, "switches": []}

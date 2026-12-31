@@ -10,3 +10,26 @@
 {"request": "dg check defs, schema-check the defs.yaml files first", "command": "dg check defs", "values": {}, "switches": ["check-yaml"]}
 {"request": "dg, do the thing from yesterday again", "command": null, "values": {}, "switches": []}
 {"request": "delete a code location in staging w/ dg api, name tbd", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "<location-name>", "DEPLOYMENT": "staging"}, "switches": []}
+{"request": "get dg to lay down a resources file for our db connections, call it shared/connections.py", "command": "dg scaffold defs dagster.resources", "values": {"DEFS_PATH": "shared/connections.py"}, "switches": []}
+{"request": "I write my component yaml in cursor, have dg install the schema extension there", "command": "dg utils configure-editor", "values": {"EDITOR_VALUE": "cursor"}, "switches": []}
+{"request": "dg, give me an empty schedule to fill in, saved as timers/early_morning.py", "command": "dg scaffold defs dagster.schedule", "values": {"DEFS_PATH": "timers/early_morning.py"}, "switches": []}
+{"request": "dg dev, port 5005, log-level critical, python-file etl/repo_defs.py", "command": "dg dev", "values": {"PORT": "5005", "LOG_LEVEL": "critical", "PYTHON_FILE": "etl/repo_defs.py"}, "switches": []}
+{"request": "filter the dg sensor list by status, stopped only pls", "command": "dg api sensor list", "values": {"STATUS": "STOPPED"}, "switches": []}
+{"request": "show me 5 runs of billing_rollup_job that ended in success, via dg", "command": "dg api run list", "values": {"JOB": "billing_rollup_job", "LIMIT": "5", "STATUS": "SUCCESS"}, "switches": []}
+{"request": "validate defs/stripe_sync/defs.yaml with dg and keep rechecking whenever i save", "command": "dg check yaml", "values": {"PATHS": "defs/stripe_sync/defs.yaml"}, "switches": ["watch"]}
+{"request": "with dg, set up a component that wraps a python script and put it in the folder ingest/ftp_pull", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "ingest/ftp_pull"}, "switches": []}
+{"request": "dg api sensor get-ticks s3_landing_sensor limit 25 status FAILURE", "command": "dg api sensor get-ticks", "values": {"SENSOR_NAME": "s3_landing_sensor", "LIMIT": "25", "STATUS": "FAILURE"}, "switches": []}
+{"request": "Delete the code location named ml_prototypes using the dg api.", "command": "dg api code-location delete", "values": {"LOCATION_NAME": "ml_prototypes"}, "switches": []}
+{"request": "dg asset helth check on raw_clickstream pls", "command": "dg api asset get-health", "values": {"ASSET_KEY": "raw_clickstream"}, "switches": []}
+{"request": "dg check yaml src/warehouse/defs/ingest --watch", "command": "dg check yaml", "values": {"PATHS": "src/warehouse/defs/ingest"}, "switches": ["watch"]}
+{"request": "dg launch asset weather_hourly, partition range 2025-09-01-00:00...2025-09-01-12:00, config json {\"ops\": {\"weather_hourly\": {\"config\": {\"station\": \"KSEA\"}}}}", "command": "dg launch", "values": {"ASSETS": "weather_hourly", "PARTITION_RANGE": "2025-09-01-00:00...2025-09-01-12:00", "CONFIG_JSON": "{\"ops\": {\"weather_hourly\": {\"config\": {\"station\": \"KSEA\"}}}}"}, "switches": []}
+{"request": "how do i get dg to create a boilerplate asset in a file named warehouse_stock.py?", "command": "dg scaffold defs dagster.asset", "values": {"DEFS_PATH": "warehouse_stock.py"}, "switches": []}
+{"request": "scaffold a PythonScriptComponent using dg, defs path ml/train_ranker", "command": "dg scaffold defs dagster.PythonScriptComponent", "values": {"DEFS_PATH": "ml/train_ranker"}, "switches": []}
+{"request": "list assets via dg api, no more than 75 of them", "command": "dg api asset list", "values": {"LIMIT": "75"}, "switches": []}
+{"request": "which secrets does the code location freight_etl have? use dg api", "command": "dg api secret list", "values": {"LOCATION": "freight_etl"}, "switches": []}
+{"request": "dg pause the schedule nightly_inventory_refresh until monday", "command": null, "values": {}, "switches": []}
+{"request": "can dg kick off a run for just the asset daily_orders, partition 2026-03-14", "command": "dg launch", "values": {"ASSETS": "daily_orders", "PARTITION": "2026-03-14"}, "switches": []}
+{"request": "which alert policies does deployment ops-main have right now? use dg", "command": "dg api alert-policy list", "values": {"DEPLOYMENT": "ops-main"}, "switches": []}
+{"request": "issue c41d-77 is fixed, mark it closed using dg api", "command": "dg api issue update", "values": {"ISSUE_ID": "c41d-77", "STATUS": "CLOSED"}, "switches": []}
+{"request": "dg api: apply the org settings in org_policy.yaml to brightpath", "command": "dg api organization settings set", "values": {"FILE_PATH": "org_policy.yaml", "ORGANIZATION": "brightpath"}, "switches": []}
+{"request": "dg sync staging-eu", "command": null, "values": {}, "switches": []}

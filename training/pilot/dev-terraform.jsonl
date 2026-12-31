@@ -18,3 +18,22 @@
 {"request": "graph of the apply operation in terraform", "command": "terraform graph", "values": {"TYPE": "apply"}, "switches": []}
 {"request": "plan with terraform and destroy everything if the plan looks ok", "command": null, "values": {}, "switches": []}
 {"request": "terraform pls", "command": null, "values": {}, "switches": []}
+{"request": "terraform init reconfigure pls, w/ plugin-dir vendor/tf-plugins", "command": "terraform init", "values": {"PLUGIN_DIR": "vendor/tf-plugins"}, "switches": ["reconfigure"]}
+{"request": "print the attributes terraform has in state for aws_lambda_function.invoice_worker", "command": "terraform state show", "values": {"ADDRESS": "aws_lambda_function.invoice_worker"}, "switches": []}
+{"request": "how do I clear a stale terraform lock without the confirmation question?", "command": "terraform force-unlock", "values": {"LOCK_ID": "<lock-id>"}, "switches": ["force"]}
+{"request": "terraform import google_sql_database_instance.ledger ledger-db-7, need a var file too but not sure which one yet", "command": "terraform import", "values": {"ADDR": "google_sql_database_instance.ledger", "ID": "ledger-db-7", "VAR_FILE": "<var-file>"}, "switches": []}
+{"request": "terraform force-unlock 7c1e09b4-52aa-4f0d-9b6e-d3180fa6c2e5 with force", "command": "terraform force-unlock", "values": {"LOCK_ID": "7c1e09b4-52aa-4f0d-9b6e-d3180fa6c2e5"}, "switches": ["force"]}
+{"request": "run just tests/queue.tftest.hcl with terraform test, take variables from staging.tfvars, and print the plan or state of each run block as it goes", "command": "terraform test", "values": {"FILTER": "tests/queue.tftest.hcl", "VAR_FILE": "staging.tfvars"}, "switches": ["verbose"]}
+{"request": "new terraform worksapce tenant-quill, -state old/quill.tfstate", "command": "terraform workspace new", "values": {"NAME": "tenant-quill", "STATE": "old/quill.tfstate"}, "switches": []}
+{"request": "stop tracking aws_route53_record.www and aws_route53_record.blog in terraform, the previous state should be saved as dns-before.tfstate", "command": "terraform state rm", "values": {"ADDRESS": ["aws_route53_record.www", "aws_route53_record.blog"], "BACKUP": "dns-before.tfstate"}, "switches": []}
+{"request": "need the saved plan out/friday.plan from terraform machine-readable, for the policy checker", "command": "terraform show", "values": {"PATH_VALUE": "out/friday.plan"}, "switches": ["json"]}
+{"request": "Make Terraform forget module.sandbox, and keep a copy of the state from before in safe/sandbox.tfstate in case I regret it.", "command": "terraform state rm", "values": {"ADDRESS": "module.sandbox", "BACKUP": "safe/sandbox.tfstate"}, "switches": []}
+{"request": "terraform apply for the CI job: input=false, no refresh, parallelism 25", "command": "terraform apply", "values": {"PARALLELISM": "25"}, "switches": ["no-input", "no-refresh"]}
+{"request": "terraform plan with -generate-config-out, file name to be decided, and lock=false", "command": "terraform plan", "values": {"GENERATE_CONFIG_OUT": "<generate-config-out>"}, "switches": ["no-lock"]}
+{"request": "terraform show release.tfplan as json", "command": "terraform show", "values": {"PATH_VALUE": "release.tfplan"}, "switches": ["json"]}
+{"request": "rename the terraform workspace qa-west to preprod-west", "command": null, "values": {}, "switches": []}
+{"request": "wipe the saved terraform credentials for registry.kestrel.example off this laptop", "command": "terraform logout", "values": {"HOSTNAME_VALUE": "registry.kestrel.example"}, "switches": []}
+{"request": "what would terraform tear down if i wiped everything using qa-west.tfvars? only show me, dont touch anything", "command": "terraform plan", "values": {"VAR_FILE": "qa-west.tfvars"}, "switches": ["destroy"]}
+{"request": "set up terraform against the backend in backend-dr.hcl and ignore whatever backend config was saved before, don't carry any state across", "command": "terraform init", "values": {"BACKEND_CONFIG": "backend-dr.hcl"}, "switches": ["reconfigure"]}
+{"request": "wipe the saved terraform credentials for registry.bluefin.example off this laptop", "command": "terraform logout", "values": {"HOSTNAME_VALUE": "registry.bluefin.example"}, "switches": []}
+{"request": "terraform state is stuck on a stale lock, fix it by releasing lock 7c1e94d2-50ab-4f3e-9d86-e2b7a1f0c358", "command": "terraform force-unlock", "values": {"LOCK_ID": "7c1e94d2-50ab-4f3e-9d86-e2b7a1f0c358"}, "switches": []}

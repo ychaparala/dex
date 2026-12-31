@@ -567,3 +567,188 @@
 {"request": "git clean, just show what would get deleted, dirs too", "command": "git clean", "values": {}, "switches": ["dry-run", "d"]}
 {"request": "git stash pop the latest one", "command": "git stash pop", "values": {}, "switches": []}
 {"request": "git add everything, commit as wip and push", "command": null, "values": {}, "switches": []}
+{"request": "i git added the whole vendor/ folder by accident, reset only that", "command": "git reset", "values": {"PATHSPEC": "vendor/"}, "switches": []}
+{"request": "git: change the description of the open pull request to mention the invoice-parser fix", "command": null, "values": {}, "switches": []}
+{"request": "git merge hotfix/rate-limit, no fast-forward, message \"Merge rate limit hotfix\"", "command": "git merge", "values": {"COMMIT": "hotfix/rate-limit", "MESSAGE": "Merge rate limit hotfix"}, "switches": ["no-ff"]}
+{"request": "git push all my tags to upstream", "command": "git push", "values": {"REPOSITORY": "upstream"}, "switches": ["tags"]}
+{"request": "merge origin/develop in git, no fast-forward, message \"Sync develop for sprint 31\"", "command": "git merge", "values": {"COMMIT": "origin/develop", "MESSAGE": "Sync develop for sprint 31"}, "switches": ["no-ff"]}
+{"request": "git branch move wip-search to search-ranking", "command": "git branch", "values": {"BRANCH_NAME": ["wip-search", "search-ranking"]}, "switches": ["move"]}
+{"request": "what branch am i on in git?", "command": "git branch", "values": {}, "switches": ["show-current"]}
+{"request": "delete the remote-tracking branch upstream/old-parser from my local git repo, it's fully merged", "command": "git branch", "values": {"BRANCH_NAME": "upstream/old-parser"}, "switches": ["remotes", "delete"]}
+{"request": "print the git tags that look like v5.*, arranged by -v:refname", "command": "git tag", "values": {"TAGNAME": "v5.*", "SORT": "-v:refname"}, "switches": ["list"]}
+{"request": "git log max count 20, format %s", "command": "git log", "values": {"MAX_COUNT": "20", "FORMAT": "%s"}, "switches": []}
+{"request": "Print just the name of the git branch I have checked out.", "command": "git branch", "values": {}, "switches": ["show-current"]}
+{"request": "too many conflicts, git rebase abort", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "preview what git would wipe from build/output, including stuff matched by .gitignore", "command": "git clean", "values": {"PATHSPEC": "build/output"}, "switches": ["dry-run", "x"]}
+{"request": "how do i bail out of a half finished git rebase?", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "have git lock the branch release-7.4 on the server so nobody can push to it", "command": null, "values": {}, "switches": []}
+{"request": "git log across every branch, only commits that mention OPS-3317 in the message", "command": "git log", "values": {"GREP": "OPS-3317"}, "switches": ["all"]}
+{"request": "abort the git rebase", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "git clone git@gitlab.com:norrland/firmware.git into fw-build and pull in the nested repos it depends on too", "command": "git clone", "values": {"REPO": "git@gitlab.com:norrland/firmware.git", "DIR": "fw-build"}, "switches": ["recurse-submodules"]}
+{"request": "grab https://git.quillpoint.example/render.git with git, only the last 20 commits, start on the vulkan branch and pull in the nested repos too", "command": "git clone", "values": {"REPO": "https://git.quillpoint.example/render.git", "DEPTH": "20", "BRANCH": "vulkan"}, "switches": ["recurse-submodules"]}
+{"request": "make an annotated tag sdk-1.0-rc3 in git", "command": "git tag", "values": {"TAGNAME": "sdk-1.0-rc3", "MESSAGE": "<message>"}, "switches": ["annotate"]}
+{"request": "git list all branches", "command": "git branch", "values": {}, "switches": ["all"]}
+{"request": "git log graph with stat for v2.3.0..v2.4.0", "command": "git log", "values": {"REVISION_RANGE": "v2.3.0..v2.4.0"}, "switches": ["graph", "stat"]}
+{"request": "git fetch all remotes and prune", "command": "git fetch", "values": {}, "switches": ["all", "prune"]}
+{"request": "force push with lease fix/login-loop to origin and set upstream, git", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "fix/login-loop"}, "switches": ["force-with-lease", "set-upstream"]}
+{"request": "git add in patch mode for router.ts and session.ts", "command": "git add", "values": {"PATHSPEC": ["router.ts", "session.ts"]}, "switches": ["patch"]}
+{"request": "compact git status of services/mailer", "command": "git status", "values": {"PATHSPEC": "services/mailer"}, "switches": ["short"]}
+{"request": "what branches does git know about from the remote? skip my local ones", "command": "git branch", "values": {}, "switches": ["remotes"]}
+{"request": "git swich to HEAD~4, detached", "command": "git switch", "values": {"BRANCH": "HEAD~4"}, "switches": ["detach"]}
+{"request": "first git push of release/7.0 to origin, send my tags along and have the local branch remember where it goes", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "release/7.0"}, "switches": ["tags", "set-upstream"]}
+{"request": "can git reset the path src/parser.c in the index to its version from HEAD~2?", "command": "git reset", "values": {"COMMIT": "HEAD~2", "PATHSPEC": "src/parser.c"}, "switches": []}
+{"request": "which git commits added or removed the string parseLedger? show the actual code changes too", "command": "git log", "values": {"S": "parseLedger"}, "switches": ["patch"]}
+{"request": "git push --force origin feature/search-index", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "feature/search-index"}, "switches": ["force"]}
+{"request": "git fetch the branch payments-v3 from origin plus all tags", "command": "git fetch", "values": {"REPOSITORY": "origin", "REFSPEC": "payments-v3"}, "switches": ["tags"]}
+{"request": "I mistyped a git tag, relase-7.1, throw it away", "command": "git tag", "values": {"TAGNAME": "relase-7.1"}, "switches": ["delete"]}
+{"request": "Give me a per-file summary of lines added and removed between v2.8.0 and v2.9.0 in git", "command": "git diff", "values": {"COMMIT": ["v2.8.0", "v2.9.0"]}, "switches": ["stat"]}
+{"request": "git merge feature/search-filters with no ff and the message \"Merge search filters\"", "command": "git merge", "values": {"COMMIT": "feature/search-filters", "MESSAGE": "Merge search filters"}, "switches": ["no-ff"]}
+{"request": "short git status with untracked files set to no", "command": "git status", "values": {"UNTRACKED_FILES": "no"}, "switches": ["short"]}
+{"request": "Using git, list the files in db/migrations that changed since a41f03d, with a letter saying whether each was added, modified or removed.", "command": "git diff", "values": {"COMMIT": "a41f03d", "PATH_VALUE": "db/migrations"}, "switches": ["name-status"]}
+{"request": "git download from every remote I have and drop the tracking branches that were deleted over there", "command": "git fetch", "values": {}, "switches": ["all", "prune"]}
+{"request": "delete a git tag", "command": "git tag", "values": {"TAGNAME": "<tagname>"}, "switches": ["delete"]}
+{"request": "git: bring hotfix/tax-rounding into my branch, always make a real merge commit even if it could just move forward, and describe it as 'Bring in tax rounding fix'", "command": "git merge", "values": {"COMMIT": "hotfix/tax-rounding", "MESSAGE": "Bring in tax rounding fix"}, "switches": ["no-ff"]}
+{"request": "git tag delete v1.3.0-beta", "command": "git tag", "values": {"TAGNAME": "v1.3.0-beta"}, "switches": ["delete"]}
+{"request": "make my local branch invoice-export track upstream/invoice-export in git", "command": "git branch", "values": {"SET_UPSTREAM_TO": "upstream/invoice-export", "BRANCH_NAME": "invoice-export"}, "switches": []}
+{"request": "git pull staging from the gitlab remote and replay my local commits on top instead of merging", "command": "git pull", "values": {"REPOSITORY": "gitlab", "REFSPEC": "staging"}, "switches": ["rebase"]}
+{"request": "force git to clear untracked files out of tmp/fixtures, even the ones gitignore hides", "command": "git clean", "values": {"PATHSPEC": "tmp/fixtures"}, "switches": ["force", "x"]}
+{"request": "git branch set the upstream for tax-rules", "command": "git branch", "values": {"SET_UPSTREAM_TO": "<set-upstream-to>", "BRANCH_NAME": "tax-rules"}, "switches": []}
+{"request": "git fetch --all, tags too", "command": "git fetch", "values": {}, "switches": ["all", "tags"]}
+{"request": "bring back src/throttle.rs the way it looked in e40b9d2, git restore", "command": "git restore", "values": {"FILE": "src/throttle.rs", "SOURCE": "e40b9d2"}, "switches": []}
+{"request": "git show current branch", "command": "git branch", "values": {}, "switches": ["show-current"]}
+{"request": "rename git branch fix-tpyo to fix-typo", "command": "git branch", "values": {"BRANCH_NAME": ["fix-tpyo", "fix-typo"]}, "switches": ["move"]}
+{"request": "whats the url of the remote upstream-mirror in git", "command": "git remote get-url", "values": {"NAME": "upstream-mirror"}, "switches": []}
+{"request": "git commits written by Marisol, with the full diff and a diffstat for each one", "command": "git log", "values": {"AUTHOR": "Marisol"}, "switches": ["patch", "stat"]}
+{"request": "git switch detach at 5d2c8ee", "command": "git switch", "values": {"BRANCH": "5d2c8ee"}, "switches": ["detach"]}
+{"request": "what did I change in config/limits.yaml, per git, that's already staged?", "command": "git diff", "values": {"PATH_VALUE": "config/limits.yaml"}, "switches": ["staged"]}
+{"request": "with git reset, make the index copy of schema.sql match commit 93fa1c7, only that file", "command": "git reset", "values": {"COMMIT": "93fa1c7", "PATHSPEC": "schema.sql"}, "switches": []}
+{"request": "git clone git@code.brightloom.example:web/atlas.git into atlas-dev at depth 1, recurse submodules", "command": "git clone", "values": {"REPO": "git@code.brightloom.example:web/atlas.git", "DIR": "atlas-dev", "DEPTH": "1"}, "switches": ["recurse-submodules"]}
+{"request": "git set upstream to origin/checkout-flow", "command": "git branch", "values": {"SET_UPSTREAM_TO": "origin/checkout-flow"}, "switches": []}
+{"request": "git push origin and delete the branch old/navbar-test", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "old/navbar-test"}, "switches": ["delete"]}
+{"request": "last 3 git commits touching charts/ingress whose message says rollback", "command": "git log", "values": {"MAX_COUNT": "3", "PATH_VALUE": "charts/ingress", "GREP": "rollback"}, "switches": []}
+{"request": "i staged docs/drafts by accident, take only that folder back out of the next git commit but leave my edits alone", "command": "git reset", "values": {"PATHSPEC": "docs/drafts"}, "switches": []}
+{"request": "git log --graph with a diffstat since 2 weeks ago", "command": "git log", "values": {"SINCE": "2 weeks ago"}, "switches": ["graph", "stat"]}
+{"request": "whats changed in the git working tree under charts/, one terse line per file, and list all untracked files", "command": "git status", "values": {"PATHSPEC": "charts/", "UNTRACKED_FILES": "all"}, "switches": ["short"]}
+{"request": "git clean -x with folders as well, but only show me what would go", "command": "git clean", "values": {}, "switches": ["dry-run", "d", "x"]}
+{"request": "Too many conflicts, get me out of this git merge and put things back how they were.", "command": "git merge", "values": {}, "switches": ["abort"]}
+{"request": "Switch to origin/canary with a detached HEAD in git.", "command": "git switch", "values": {"BRANCH": "origin/canary"}, "switches": ["detach"]}
+{"request": "annotated git tag v2.6.0 with the message 'billing cutover'", "command": "git tag", "values": {"TAGNAME": "v2.6.0", "MESSAGE": "billing cutover"}, "switches": ["annotate"]}
+{"request": "Have git pull down only the branches search-index and audit-trail from the fork remote, no merging.", "command": "git fetch", "values": {"REPOSITORY": "fork", "REFSPEC": ["search-index", "audit-trail"]}, "switches": []}
+{"request": "git log --all with format \"%h %an %s\"", "command": "git log", "values": {"FORMAT": "%h %an %s"}, "switches": ["all"]}
+{"request": "git branch, list remotes merged into origin/main", "command": "git branch", "values": {"MERGED": "origin/main"}, "switches": ["remotes"]}
+{"request": "git reset just the path config/ports.yaml", "command": "git reset", "values": {"PATHSPEC": "config/ports.yaml"}, "switches": []}
+{"request": "interactive git rebase --onto trunk with old-parser as the upstream", "command": "git rebase", "values": {"ONTO": "trunk", "UPSTREAM": "old-parser"}, "switches": ["interactive"]}
+{"request": "list git tags with sort version:refname", "command": "git tag", "values": {"SORT": "version:refname"}, "switches": ["list"]}
+{"request": "git rebase feature/ledger-export onto release-4.2, leaving out everything up to feature/ledger", "command": "git rebase", "values": {"ONTO": "release-4.2", "UPSTREAM": "feature/ledger", "BRANCH": "feature/ledger-export"}, "switches": []}
+{"request": "start a fresh branch called spike/wasm-loader off origin/next and hop onto it with git switch", "command": "git switch", "values": {"CREATE": "spike/wasm-loader", "BRANCH": "origin/next"}, "switches": []}
+{"request": "git push --force and set the upstream for chore/bump-node", "command": "git push", "values": {"REPOSITORY": "<repository>", "REFSPEC": "chore/bump-node"}, "switches": ["force", "set-upstream"]}
+{"request": "Resolved the merge markers, now move the paused rebase along to the next commit.", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "git restore Makefile with source v3.8.1", "command": "git restore", "values": {"FILE": "Makefile", "SOURCE": "v3.8.1"}, "switches": []}
+{"request": "git reset just the path config/broker.yaml", "command": "git reset", "values": {"PATHSPEC": "config/broker.yaml"}, "switches": []}
+{"request": "which of my remote-tracking branches are already contained in release/4.2? use git", "command": "git branch", "values": {"MERGED": "release/4.2"}, "switches": ["remotes"]}
+{"request": "git tag list matching 'agent-*', sort on taggerdate", "command": "git tag", "values": {"TAGNAME": "agent-*", "SORT": "taggerdate"}, "switches": ["list"]}
+{"request": "History of src/auth/session.ts in git, each commit printed like \"%ad %h\"", "command": "git log", "values": {"PATH_VALUE": "src/auth/session.ts", "FORMAT": "%ad %h"}, "switches": []}
+{"request": "how do i abort the merge thats in progress in git", "command": "git merge", "values": {}, "switches": ["abort"]}
+{"request": "every git branch, mine and the remote ones, whose work has already landed in v7.1.0", "command": "git branch", "values": {"MERGED": "v7.1.0"}, "switches": ["all"]}
+{"request": "fetch tags from upstream and prune, git", "command": "git fetch", "values": {"REPOSITORY": "upstream"}, "switches": ["tags", "prune"]}
+{"request": "can you continue the rebase git stopped in the middle of?", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "git diff stat of my working tree vs origin/develop", "command": "git diff", "values": {"COMMIT": "origin/develop"}, "switches": ["stat"]}
+{"request": "get rid of the local git tags demo-may and demo-june", "command": "git tag", "values": {"TAGNAME": ["demo-may", "demo-june"]}, "switches": ["delete"]}
+{"request": "git switch, create fix/retry-jitter", "command": "git switch", "values": {"CREATE": "fix/retry-jitter"}, "switches": []}
+{"request": "i just want to look around at commit c17f0ab, no branch attached, git switch", "command": "git switch", "values": {"BRANCH": "c17f0ab"}, "switches": ["detach"]}
+{"request": "quick git gc to clean up this repo", "command": "git gc", "values": {}, "switches": []}
+{"request": "git merge --squash feature/csv-export, I'll commit it myself after", "command": "git merge", "values": {"COMMIT": "feature/csv-export"}, "switches": ["squash"]}
+{"request": "what files differ between staging and hotfix-login in git? don't need the contents, only the paths", "command": "git diff", "values": {"COMMIT": ["staging", "hotfix-login"]}, "switches": ["name-only"]}
+{"request": "git, show me info about the remote gitlab-ci", "command": "git remote show", "values": {"NAME": "gitlab-ci"}, "switches": []}
+{"request": "git worktree prune, the hotfix dirs are already gone", "command": "git worktree prune", "values": {}, "switches": []}
+{"request": "git: send branch release-2.8 up to gitlab along with all the version markers i have locally", "command": "git push", "values": {"REPOSITORY": "gitlab", "REFSPEC": "release-2.8"}, "switches": ["tags"]}
+{"request": "with git, do a practice run of sending every release label I've made to origin, don't actually send anything", "command": "git push", "values": {"REPOSITORY": "origin"}, "switches": ["tags", "dry-run"]}
+{"request": "bring the combined changes from bugfix/tz-offset into my current branch with git as one lump, staged but not commited", "command": "git merge", "values": {"COMMIT": "bugfix/tz-offset"}, "switches": ["squash"]}
+{"request": "git log all branches, grep the messages for a pattern", "command": "git log", "values": {"GREP": "<grep>"}, "switches": ["all"]}
+{"request": "git diff between v2.3 and v2.4 for the path lib/auth, names only", "command": "git diff", "values": {"COMMIT": ["v2.3", "v2.4"], "PATH_VALUE": "lib/auth"}, "switches": ["name-only"]}
+{"request": "get rid of the branches tmp-metrics and tmp-logs on the remote called backup, using git", "command": "git push", "values": {"REPOSITORY": "backup", "REFSPEC": ["tmp-metrics", "tmp-logs"]}, "switches": ["delete"]}
+{"request": "squash merge origin/login-rework into the index with git, no commit yet", "command": "git merge", "values": {"COMMIT": "origin/login-rework"}, "switches": ["squash"]}
+{"request": "remove the git worktree at ../billing-hotfix", "command": "git worktree remove", "values": {"WORKTREE": "../billing-hotfix"}, "switches": []}
+{"request": "transplant the commits on tariff-ui that aren't in tariff-api so they sit on develop instead, git rebase", "command": "git rebase", "values": {"ONTO": "develop", "UPSTREAM": "tariff-api", "BRANCH": "tariff-ui"}, "switches": []}
+{"request": "git diff name-status from 7c1e9ab to HEAD", "command": "git diff", "values": {"COMMIT": ["7c1e9ab", "HEAD"]}, "switches": ["name-status"]}
+{"request": "git: take what hotfix/quota has since 7be41d0, move it over to staging, and let me edit the pick list first", "command": "git rebase", "values": {"ONTO": "staging", "UPSTREAM": "7be41d0", "BRANCH": "hotfix/quota"}, "switches": ["interactive"]}
+{"request": "git clone https://github.com/tidewater/ledger-api.git at branch develop, depth 1", "command": "git clone", "values": {"REPO": "https://github.com/tidewater/ledger-api.git", "BRANCH": "develop", "DEPTH": "1"}, "switches": []}
+{"request": "git pop stash@{1} back onto my working tree", "command": "git stash pop", "values": {"STASH": "stash@{1}"}, "switches": []}
+{"request": "git clean dry run, ignored files too", "command": "git clean", "values": {}, "switches": ["dry-run", "x"]}
+{"request": "show me every tag in this git repo ordered by creatordate", "command": "git tag", "values": {"SORT": "creatordate"}, "switches": ["list"]}
+{"request": "git clone https://git.halvorsen.example/firmware.git with submodules, branch stable-9", "command": "git clone", "values": {"REPO": "https://git.halvorsen.example/firmware.git", "BRANCH": "stable-9"}, "switches": ["recurse-submodules"]}
+{"request": "let me pick which chunks of src/ledger.go to stage in git", "command": "git add", "values": {"PATHSPEC": "src/ledger.go"}, "switches": ["patch"]}
+{"request": "what git tags do we have? put them in order of -committerdate", "command": "git tag", "values": {"SORT": "-committerdate"}, "switches": ["list"]}
+{"request": "git log v1.8.0..v1.9.0 as a graph with the patch for each commit", "command": "git log", "values": {"REVISION_RANGE": "v1.8.0..v1.9.0"}, "switches": ["graph", "patch"]}
+{"request": "Have the git branch I'm on follow fork/geo-cache from now on.", "command": "git branch", "values": {"SET_UPSTREAM_TO": "fork/geo-cache"}, "switches": []}
+{"request": "Show all git branches, local and remote, that are merged into trunk.", "command": "git branch", "values": {"MERGED": "trunk"}, "switches": ["all"]}
+{"request": "can git show me the full status of the working tree?", "command": "git status", "values": {}, "switches": []}
+{"request": "git merge abort pls", "command": "git merge", "values": {}, "switches": ["abort"]}
+{"request": "git rebase continue", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "git push my branch feat/geo-index to origin, overwrite whatever is there and make it the one I track from now on", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "feat/geo-index"}, "switches": ["force", "set-upstream"]}
+{"request": "git reset the pathspec docs/ to HEAD~2", "command": "git reset", "values": {"COMMIT": "HEAD~2", "PATHSPEC": "docs/"}, "switches": []}
+{"request": "print every git commit on all branches and tags as %H,%ae,%cI, until 2023-12-31", "command": "git log", "values": {"FORMAT": "%H,%ae,%cI", "UNTIL": "2023-12-31"}, "switches": ["all"]}
+{"request": "Can git grab the latest from each remote, along with every release label they have?", "command": "git fetch", "values": {}, "switches": ["all", "tags"]}
+{"request": "git log oneline graph of all branches", "command": "git log", "values": {}, "switches": ["oneline", "graph", "all"]}
+{"request": "git diff of all my unstaged edits", "command": "git diff", "values": {}, "switches": []}
+{"request": "get me all the version tags from the vendor remote with git, dont merge anything", "command": "git fetch", "values": {"REPOSITORY": "vendor"}, "switches": ["tags"]}
+{"request": "git list remote branches merged into main", "command": "git branch", "values": {"MERGED": "main"}, "switches": ["remotes"]}
+{"request": "git fetch from the gitlab-mirror remote with all its tags, and clean up stale remote branches that no longer exist there", "command": "git fetch", "values": {"REPOSITORY": "gitlab-mirror"}, "switches": ["tags", "prune"]}
+{"request": "Restore both the index entry and nothing else for routes.rb, taking the version from origin/main, in git.", "command": "git restore", "values": {"FILE": "routes.rb", "SOURCE": "origin/main"}, "switches": ["staged"]}
+{"request": "conflicts are fixed and staged, carry on with the git rebase", "command": "git rebase", "values": {}, "switches": ["continue"]}
+{"request": "annotate a new git tag named audit-q3, message should be frozen for auditors", "command": "git tag", "values": {"TAGNAME": "audit-q3", "MESSAGE": "frozen for auditors"}, "switches": ["annotate"]}
+{"request": "git tag commit 8ac35f1 as nightly-114, a full tag object with the note \"first arm64 build\"", "command": "git tag", "values": {"TAGNAME": ["nightly-114", "8ac35f1"], "MESSAGE": "first arm64 build"}, "switches": ["annotate"]}
+{"request": "git switch to the v0.19.0 tag without being on any branch", "command": "git switch", "values": {"BRANCH": "v0.19.0"}, "switches": ["detach"]}
+{"request": "this rebase is a mess, call it off and put my branch back how it was", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "git get rid of whatever marek left in there", "command": null, "values": {}, "switches": []}
+{"request": "can you do something about the vendor/libquartz submodule", "command": null, "values": {}, "switches": []}
+{"request": "how do i get git to email the payments team evry time someone pushes to main", "command": null, "values": {}, "switches": []}
+{"request": "git drop stash@{2} and also delete the tag v0.9.1-rc3", "command": null, "values": {}, "switches": []}
+{"request": "git the usual thing for the kestrel-web branches pls", "command": null, "values": {}, "switches": []}
+{"request": "git rename the repo on github from tern-api to heron-api", "command": null, "values": {}, "switches": []}
+{"request": "Schedule a git push of release/4.2 to origin for 6am tomorrow.", "command": null, "values": {}, "switches": []}
+{"request": "really get rid of all untracked files and directories now, git, but not the ignored ones", "command": "git clean", "values": {}, "switches": ["force", "d"]}
+{"request": "git: take src/billing.py back out of the staging area but leave my edits in the file", "command": "git restore", "values": {"FILE": "src/billing.py"}, "switches": ["staged"]}
+{"request": "git: make sure the worktree at ../hotfix-billing never gets pruned", "command": "git worktree lock", "values": {"WORKTREE": "../hotfix-billing"}, "switches": []}
+{"request": "i already mv'd a git worktree by hand to /srv/trees/reporting, fix its links", "command": "git worktree repair", "values": {"PATH_VALUE": "/srv/trees/reporting"}, "switches": []}
+{"request": "delete the branch feature/coupons on origin with git, not my local one", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "feature/coupons"}, "switches": ["delete"]}
+{"request": "get rid of just stash@{4} in git, the others stay", "command": "git stash drop", "values": {"STASH": "stash@{4}"}, "switches": []}
+{"request": "stop tracking a custom branch for the git submodule third_party/zstd, go back to the default one", "command": "git submodule set-branch", "values": {"PATH_VALUE": "third_party/zstd"}, "switches": ["default"]}
+{"request": "git: disconnect the remote old-mirror from this repo completely", "command": "git remote remove", "values": {"NAME": "old-mirror"}, "switches": []}
+{"request": "git: clear out reflog entries older than 2.weeks on refs/heads/ingest, for real", "command": "git reflog expire", "values": {"REF": "refs/heads/ingest", "EXPIRE": "2.weeks"}, "switches": []}
+{"request": "what would git clean wipe out, untracked folders included? don't remove anything yet", "command": "git clean", "values": {}, "switches": ["dry-run", "d"]}
+{"request": "this commit doesnt even compile, git bisect should pass over 9f3e7ab", "command": "git bisect skip", "values": {"REV_RANGE": "9f3e7ab"}, "switches": []}
+{"request": "wipe every single git stash i have", "command": "git stash clear", "values": {}, "switches": []}
+{"request": "im done bisecting, quit git bisect and put me on 4c81d0e", "command": "git bisect reset", "values": {"COMMIT": "4c81d0e"}, "switches": []}
+{"request": "git: have the default branch of remote gitlab worked out by asking the remote itself", "command": "git remote set-head", "values": {"NAME": "gitlab"}, "switches": ["auto"]}
+{"request": "git bisect: 7c1e9ab is broken, mark it", "command": "git bisect bad", "values": {"REV": "7c1e9ab"}, "switches": []}
+{"request": "bring back stash@{2} in git but keep it in the stash list", "command": "git stash apply", "values": {"STASH": "stash@{2}"}, "switches": []}
+{"request": "drop user.signingkey from my global git config", "command": "git config unset", "values": {"NAME": "user.signingkey"}, "switches": ["global"]}
+{"request": "git: throw out my unstaged edits in src/invoice.py", "command": "git restore", "values": {"FILE": "src/invoice.py"}, "switches": []}
+{"request": "git stash: put stash@{1} back in my working tree and take it off the list", "command": "git stash pop", "values": {"STASH": "stash@{1}"}, "switches": []}
+{"request": "show me what git reflog expire would drop for refs/heads/payments older than 30.days, dont touch anything yet", "command": "git reflog expire", "values": {"REF": "refs/heads/payments", "EXPIRE": "30.days"}, "switches": ["dry-run"]}
+{"request": "i'm stuck in a git rebase, call it off and put me back where i was", "command": "git rebase", "values": {}, "switches": ["abort"]}
+{"request": "git, remove my local branch fix/tax-rounding, its already merged. leave the remote alone", "command": "git branch", "values": {"BRANCH_NAME": "fix/tax-rounding"}, "switches": ["delete"]}
+{"request": "git remote update for the group forks, keep my stale tracking branches", "command": "git remote update", "values": {"GROUP": "forks"}, "switches": []}
+{"request": "relocate the git worktree ../docs-preview to /data/trees/docs-preview", "command": "git worktree move", "values": {"WORKTREE": "../docs-preview", "NEW_PATH": "/data/trees/docs-preview"}, "switches": []}
+{"request": "git: also fetch release/7.x from upstream, on top of the branches it already tracks", "command": "git remote set-branches", "values": {"NAME": "upstream", "BRANCH": "release/7.x"}, "switches": ["add"]}
+{"request": "git submodule vendor/libyaml should follow the branch stable-2 from now on", "command": "git submodule set-branch", "values": {"PATH_VALUE": "vendor/libyaml", "BRANCH": "stable-2"}, "switches": []}
+{"request": "git: make a new commit that reverses 93bfa10, no editor please", "command": "git revert", "values": {"COMMIT": "93bfa10"}, "switches": ["no-edit"]}
+{"request": "point the git submodule libs/parser at https://git.example.com/core/parser.git instead", "command": "git submodule set-url", "values": {"PATH_VALUE": "libs/parser", "NEWURL": "https://git.example.com/core/parser.git"}, "switches": []}
+{"request": "git config: remove section branch.old-checkout from this repo's own config only", "command": "git config remove-section", "values": {"NAME": "branch.old-checkout"}, "switches": ["local"]}
+{"request": "git: remove core.hooksPath from this repo's own config only", "command": "git config unset", "values": {"NAME": "core.hooksPath"}, "switches": ["local"]}
+{"request": "for the git bisect, e40d2f6 works fine, the bug isn't there", "command": "git bisect good", "values": {"REV": "e40d2f6"}, "switches": []}
+{"request": "get rid of the whole alias section in my global git config", "command": "git config remove-section", "values": {"NAME": "alias"}, "switches": ["global"]}
+{"request": "forget which branch is the default for git remote codeberg", "command": "git remote set-head", "values": {"NAME": "codeberg"}, "switches": ["delete"]}
+{"request": "undo the last git commit but keep its changes staged", "command": "git reset", "values": {"COMMIT": "HEAD~1"}, "switches": ["soft"]}
+{"request": "url for libs/telemetry already changed in .gitmodules, can git copy it over to my local config?", "command": "git submodule sync", "values": {"PATH_VALUE": "libs/telemetry"}, "switches": []}
+{"request": "git undo hotfix-tax-rounding", "command": null, "values": {}, "switches": []}
+{"request": "git reset the current branch to 7be41d9 and throw away everything in the index and working tree", "command": "git reset", "values": {"COMMIT": "7be41d9"}, "switches": ["hard"]}
+{"request": "how do i take down the branch spike/redis-cache from the origin remote with git? leave my local one", "command": "git push", "values": {"REPOSITORY": "origin", "REFSPEC": "spike/redis-cache"}, "switches": ["delete"]}
+{"request": "undo commit c50fa82 with a new git commit that reverses it, keep the default message and dont open the editor", "command": "git revert", "values": {"COMMIT": "c50fa82"}, "switches": ["no-edit"]}
+{"request": "can you sync vendor/libgeo with git?", "command": null, "values": {}, "switches": []}
+{"request": "bring back stash@{2} in git and take it off the stash list", "command": "git stash pop", "values": {"STASH": "stash@{2}"}, "switches": []}
+{"request": "clean up the local copies of branches that no longer exist on the remote mirror-eu, git", "command": "git remote prune", "values": {"NAME": "mirror-eu"}, "switches": []}
+{"request": "clean up feature/invoice-export in git", "command": null, "values": {}, "switches": []}
+{"request": "git sync my current branch with develop from upstream, rebasing my commits on top instead of merging", "command": "git pull", "values": {"REPOSITORY": "upstream", "REFSPEC": "develop"}, "switches": ["rebase"]}
+{"request": "git reset payments-api", "command": null, "values": {}, "switches": []}

@@ -358,3 +358,204 @@
 {"request": "argo retry train-4 and restart the successful nodes matching templateName=eval", "command": "argo retry", "values": {"WORKFLOW": "train-4", "NODE_FIELD_SELECTOR": "templateName=eval"}, "switches": ["restart-successful"]}
 {"request": "argo fix it", "command": null, "values": {}, "switches": []}
 {"request": "copy artifacts out of argo workflow build-3 into some dir, will fill in", "command": "argo cp", "values": {"WORKFLOW": "build-3", "OUTPUT_DIRECTORY": "<output-directory>"}, "switches": []}
+{"request": "argo cluster-template create w/ git-clone.yaml and s3-upload.yaml", "command": "argo cluster-template create", "values": {"FILE": ["git-clone.yaml", "s3-upload.yaml"]}, "switches": []}
+{"request": "argo submit dns-audit.yaml as service account netops-ro, but only a server dry run", "command": "argo submit", "values": {"FILE": "dns-audit.yaml", "SERVICEACCOUNT": "netops-ro"}, "switches": ["server-dry-run"]}
+{"request": "argo archive resubmit both a48e02f6-7bd1-4395-8c0a-d53f916be720 and 5d70c3a9-e614-4f28-b2d7-84a1f06c9eb3", "command": "argo archive resubmit", "values": {"WORKFLOW": ["a48e02f6-7bd1-4395-8c0a-d53f916be720", "5d70c3a9-e614-4f28-b2d7-84a1f06c9eb3"]}, "switches": []}
+{"request": "argo: resubmit fraud-score-3hj, reusing the good results from the earlier run, but swap in threshold=0.85", "command": "argo resubmit", "values": {"WORKFLOW": "fraud-score-3hj", "PARAMETER": "threshold=0.85"}, "switches": ["memoized"]}
+{"request": "what scheduled workflows does argo have across the whole cluster?", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "argo submit reindex.yaml with generate-name reindex-hot- and labels team=search,tier=gold", "command": "argo submit", "values": {"FILE": "reindex.yaml", "GENERATE_NAME": "reindex-hot-", "LABELS": "team=search,tier=gold"}, "switches": []}
+{"request": "kill argo workflow render-farm-q8 immediately, skip the exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "render-farm-q8"}, "switches": []}
+{"request": "Our Argo schedule weather-pull was down, make up the missed runs from 'Mon, 02 Mar 2026 00:00:00 UTC' until 'Mon, 09 Mar 2026 00:00:00 UTC'.", "command": "argo cron backfill", "values": {"CRONWF": "weather-pull", "START": "Mon, 02 Mar 2026 00:00:00 UTC", "END": "Mon, 09 Mar 2026 00:00:00 UTC"}, "switches": []}
+{"request": "strict offline argo lint of the manifests/ folder", "command": "argo lint", "values": {"FILE": "manifests/"}, "switches": ["offline", "strict"]}
+{"request": "these argo manifests are still in the old format, bring them to the current one: nightly-report.yaml, reindex.yaml, thumbs.yaml, billing-cron.yaml", "command": "argo convert", "values": {"FILE": ["nightly-report.yaml", "reindex.yaml", "thumbs.yaml", "billing-cron.yaml"]}, "switches": []}
+{"request": "send workflowtemplate/seed-catalog to the argo server as a trial submit, nothing should actually get created", "command": "argo submit", "values": {"FROM": "workflowtemplate/seed-catalog"}, "switches": ["server-dry-run"]}
+{"request": "Get the Argo sync limit of type configmap for key tenant-blue.", "command": "argo sync get", "values": {"KEY": "tenant-blue", "TYPE": "configmap"}, "switches": []}
+{"request": "i edited invoice-render.yml, push my changes to the workflow template that's already in argo", "command": "argo template update", "values": {"FILE": "invoice-render.yml"}, "switches": []}
+{"request": "kick off hotfix-build.yaml in argo at priority 90 and keep a live view of its progress til it's done", "command": "argo submit", "values": {"FILE": "hotfix-build.yaml", "PRIORITY": "90"}, "switches": ["watch"]}
+{"request": "which archived argo runs are labelled env=staging?", "command": "argo archive list", "values": {"SELECTOR": "env=staging"}, "switches": []}
+{"request": "update the argo workflow templates using files geo/tiles.yaml and geo/routes.yaml", "command": "argo template update", "values": {"FILE": ["geo/tiles.yaml", "geo/routes.yaml"]}, "switches": []}
+{"request": "look up the argo concurrency cap called snowflake-writers, its stored in the database", "command": "argo sync get", "values": {"KEY": "snowflake-writers", "TYPE": "database"}, "switches": []}
+{"request": "show every team's argo crons, not just the ones in my namespace", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "argo template update from file churn-scoring.yaml", "command": "argo template update", "values": {"FILE": "churn-scoring.yaml"}, "switches": []}
+{"request": "in argo, replay the scheduled runs of cron workflow fx-rates that should have happened between Mon, 14 Sep 2026 08:30:00 UTC and Wed, 16 Sep 2026 20:30:00 UTC", "command": "argo cron backfill", "values": {"CRONWF": "fx-rates", "START": "Mon, 14 Sep 2026 08:30:00 UTC", "END": "Wed, 16 Sep 2026 20:30:00 UTC"}, "switches": []}
+{"request": "argo lint features.yaml and then submit it to ns ml-staging", "command": null, "values": {}, "switches": []}
+{"request": "i'm on a plane with no cluster, can argo still validate genome-align.yaml?", "command": "argo lint", "values": {"FILE": "genome-align.yaml"}, "switches": ["offline"]}
+{"request": "is kaniko-build.yaml a valid argo workflow template?", "command": "argo template lint", "values": {"FILE": "kaniko-build.yaml"}, "switches": []}
+{"request": "show me the argo cluster workflow template docker-publish", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": "docker-publish"}, "switches": []}
+{"request": "argo delete, all flag on, only what finished over 36h ago, in namespace sandbox-kiwi", "command": "argo delete", "values": {"NAMESPACE": "sandbox-kiwi", "OLDER": "36h"}, "switches": ["all"]}
+{"request": "we don't need the stored records of old runs c09d-3 and e51f-8 anymore, wipe them from argo's archive", "command": "argo archive delete", "values": {"WORKFLOW": ["c09d-3", "e51f-8"]}, "switches": []}
+{"request": "are the argo cluster template manifests in platform/shared and platform/gpu valid?", "command": "argo cluster-template lint", "values": {"FILE": ["platform/shared", "platform/gpu"]}, "switches": []}
+{"request": "argo cluster-template update terraform-plan.yaml", "command": "argo cluster-template update", "values": {"FILE": "terraform-plan.yaml"}, "switches": []}
+{"request": "show details of argo cluster templates helm-deploy, db-migrate and smoke-test", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": ["helm-deploy", "db-migrate", "smoke-test"]}, "switches": []}
+{"request": "argo template lint ./wftmpl", "command": "argo template lint", "values": {"FILE": "./wftmpl"}, "switches": []}
+{"request": "argo convert legacy/invoice-sync.yaml", "command": "argo convert", "values": {"FILE": "legacy/invoice-sync.yaml"}, "switches": []}
+{"request": "Get workflow 91d2-44 from the Argo archive.", "command": "argo archive get", "values": {"WORKFLOW": "91d2-44"}, "switches": []}
+{"request": "how do i remove one of our argo cluster templates", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "<workflow-template>"}, "switches": []}
+{"request": "grab just the junit-report output of argo workflow ci-main-8821 and put it in /tmp/reports", "command": "argo cp", "values": {"WORKFLOW": "ci-main-8821", "OUTPUT_DIRECTORY": "/tmp/reports", "ARTIFACT_NAME": "junit-report"}, "switches": []}
+{"request": "wide argo listing of completed workflows named fraud-score-something, any namespace, finished over 14d ago", "command": "argo list", "values": {"PREFIX": "fraud-score-", "OLDER": "14d", "OUTPUT": "wide"}, "switches": ["all-namespaces", "completed"]}
+{"request": "argo logs for pod seismic-88-fit-2041 of workflow seismic-88, follow", "command": "argo logs", "values": {"WORKFLOW": "seismic-88", "POD": "seismic-88-fit-2041"}, "switches": ["follow"]}
+{"request": "argo logs from workflow payroll-q3, pod payroll-q3-merge-77, only lines with timeout", "command": "argo logs", "values": {"WORKFLOW": "payroll-q3", "POD": "payroll-q3-merge-77", "GREP": "timeout"}, "switches": []}
+{"request": "validate manifests/churn-model.yaml w/ argo before i submit it", "command": "argo lint", "values": {"FILE": "manifests/churn-model.yaml"}, "switches": []}
+{"request": "show me the details of the argo cluster workflow template trivy-scan", "command": "argo cluster-template get", "values": {"WORKFLOW_TEMPLATE": "trivy-scan"}, "switches": []}
+{"request": "argo cron lint backup.yaml rotate-keys.yaml digest.yaml crons/billing.yaml and the crons/emea dir", "command": "argo cron lint", "values": {"FILE": ["backup.yaml", "rotate-keys.yaml", "digest.yaml", "crons/billing.yaml", "crons/emea"]}, "switches": []}
+{"request": "we missed some runs of the argo cron clickstream-hourly, make them up from Thu, 01 Oct 2026 06:00:00 UTC through Sun, 04 Oct 2026 18:00:00 UTC", "command": "argo cron backfill", "values": {"CRONWF": "clickstream-hourly", "START": "Thu, 01 Oct 2026 06:00:00 UTC", "END": "Sun, 04 Oct 2026 18:00:00 UTC"}, "switches": []}
+{"request": "resubmit argo workflow mail-digest-12 and watch it", "command": "argo resubmit", "values": {"WORKFLOW": "mail-digest-12"}, "switches": ["watch"]}
+{"request": "i edited shared/pg-dump.yaml, push the changes to the existing argo cluster template", "command": "argo cluster-template update", "values": {"FILE": "shared/pg-dump.yaml"}, "switches": []}
+{"request": "Copy the artifact named embeddings from the Argo workflow vectorize-q7m into data/out.", "command": "argo cp", "values": {"WORKFLOW": "vectorize-q7m", "OUTPUT_DIRECTORY": "data/out", "ARTIFACT_NAME": "embeddings"}, "switches": []}
+{"request": "give the broken argo workflow tax-forms-e1 another go, I want to see how it goes right to the finish", "command": "argo retry", "values": {"WORKFLOW": "tax-forms-e1"}, "switches": ["watch"]}
+{"request": "Kick off ledger-close.yaml in Argo under the name ledger-q4, its pods running as the finance-bot account, and don't return until it has finished.", "command": "argo submit", "values": {"FILE": "ledger-close.yaml", "NAME": "ledger-q4", "SERVICEACCOUNT": "finance-bot"}, "switches": ["wait"]}
+{"request": "argo resubmit churn-model-v2c with parameter epochs=40 and watch it", "command": "argo resubmit", "values": {"WORKFLOW": "churn-model-v2c", "PARAMETER": "epochs=40"}, "switches": ["watch"]}
+{"request": "argo submit genome-align.yaml --server-dry-run, all the inputs are in align-inputs.json", "command": "argo submit", "values": {"FILE": "genome-align.yaml", "PARAMETER_FILE": "align-inputs.json"}, "switches": ["server-dry-run"]}
+{"request": "Update the Argo cluster templates from files terraform-plan.yaml, terraform-apply.yaml and drift-check.yaml.", "command": "argo cluster-template update", "values": {"FILE": ["terraform-plan.yaml", "terraform-apply.yaml", "drift-check.yaml"]}, "switches": []}
+{"request": "argo delete with both --all and --completed in the perf-lab namespace", "command": "argo delete", "values": {"NAMESPACE": "perf-lab"}, "switches": ["all", "completed"]}
+{"request": "argo submit ml/train-ranker.yaml, entrypoint evaluate, generate name ranker-eval-", "command": "argo submit", "values": {"FILE": "ml/train-ranker.yaml", "ENTRYPOINT": "evaluate", "GENERATE_NAME": "ranker-eval-"}, "switches": []}
+{"request": "can argo download only the file bundle called flamegraph that perf-bench-19 produced? into ~/profiles", "command": "argo cp", "values": {"WORKFLOW": "perf-bench-19", "OUTPUT_DIRECTORY": "~/profiles", "ARTIFACT_NAME": "flamegraph"}, "switches": []}
+{"request": "get rid of the argo cron workflows stale-cache-sweep and old-mailer", "command": "argo cron delete", "values": {"CRON_WORKFLOW": ["stale-cache-sweep", "old-mailer"]}, "switches": []}
+{"request": "submit loadtest.yml to argo, have it make up a name starting with perf- and tag it owner=nadia", "command": "argo submit", "values": {"FILE": "loadtest.yml", "GENERATE_NAME": "perf-", "LABELS": "owner=nadia"}, "switches": []}
+{"request": "Show me only the old Argo runs in the archive that carry the tag app=geocoder.", "command": "argo archive list", "values": {"SELECTOR": "app=geocoder"}, "switches": []}
+{"request": "argo submit warehouse-sync.yaml under the serviceaccount sync-bot and stream its log", "command": "argo submit", "values": {"FILE": "warehouse-sync.yaml", "SERVICEACCOUNT": "sync-bot"}, "switches": ["log"]}
+{"request": "send terraform-drift.yaml to argo but begin at the plan-only template, with an autogenerated name prefixed drift-, and wait for it to finish", "command": "argo submit", "values": {"FILE": "terraform-drift.yaml", "ENTRYPOINT": "plan-only", "GENERATE_NAME": "drift-"}, "switches": ["wait"]}
+{"request": "argo resubmit genome-align-55 memoized, and watch", "command": "argo resubmit", "values": {"WORKFLOW": "genome-align-55"}, "switches": ["memoized", "watch"]}
+{"request": "that failed run 08a3d5c4-b92e-4761-a5f0-e3c7694d1b8f is only in argo's archive now, give it another go from where it broke", "command": "argo archive retry", "values": {"WORKFLOW": "08a3d5c4-b92e-4761-a5f0-e3c7694d1b8f"}, "switches": []}
+{"request": "what would go if I had argo clear out the whole lot of workflows? don't actually remove anything", "command": "argo delete", "values": {}, "switches": ["all", "dry-run"]}
+{"request": "Replace the cluster-wide argo templates already on the server with what's in sonar-check.yml and unit-tests.yml", "command": "argo cluster-template update", "values": {"FILE": ["sonar-check.yml", "unit-tests.yml"]}, "switches": []}
+{"request": "get rid of the cluster-wide argo template called spark-runner-v1", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "spark-runner-v1"}, "switches": []}
+{"request": "argo lint workflows/ingest.yaml without contacting the server", "command": "argo lint", "values": {"FILE": "workflows/ingest.yaml"}, "switches": ["offline"]}
+{"request": "argo retry lidar-merge-20 with --restart-successful and node field selector templateName=stitch", "command": "argo retry", "values": {"WORKFLOW": "lidar-merge-20", "NODE_FIELD_SELECTOR": "templateName=stitch"}, "switches": ["restart-successful"]}
+{"request": "add the workflow template in templates/slack-notify.yaml to argo", "command": "argo template create", "values": {"FILE": "templates/slack-notify.yaml"}, "switches": []}
+{"request": "resubmit parse-feeds-w0 in argo, parameters source=rss and limit=500, watch until complete", "command": "argo resubmit", "values": {"WORKFLOW": "parse-feeds-w0", "PARAMETER": ["source=rss", "limit=500"]}, "switches": ["watch"]}
+{"request": "wipe every single argo workflow in namespace demo-otter", "command": "argo delete", "values": {"NAMESPACE": "demo-otter"}, "switches": ["all"]}
+{"request": "we don't need the pdf-stamper template any more, get rid of it in argo, namespace docs", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "pdf-stamper", "NAMESPACE": "docs"}, "switches": []}
+{"request": "argo cluster-template lint cwft/ingest.yaml cwft/export.yaml cwft/cleanup.yaml", "command": "argo cluster-template lint", "values": {"FILE": ["cwft/ingest.yaml", "cwft/export.yaml", "cwft/cleanup.yaml"]}, "switches": []}
+{"request": "argo sync get gpu-pool --type database", "command": "argo sync get", "values": {"KEY": "gpu-pool", "TYPE": "database"}, "switches": []}
+{"request": "add new cluster-wide argo templates from slack-notify.yaml, git-clone.yaml, kaniko.yaml and trivy-scan.yaml", "command": "argo cluster-template create", "values": {"FILE": ["slack-notify.yaml", "git-clone.yaml", "kaniko.yaml", "trivy-scan.yaml"]}, "switches": []}
+{"request": "start geo-tiles.yaml on argo, all its inputs are in eu-west.json, and stream the output until it finishes", "command": "argo submit", "values": {"FILE": "geo-tiles.yaml", "PARAMETER_FILE": "eu-west.json"}, "switches": ["log"]}
+{"request": "lint the argo cluster templates in manifests/cwft", "command": "argo cluster-template lint", "values": {"FILE": "manifests/cwft"}, "switches": []}
+{"request": "argo submit backfill.yaml entrypoint=load-month labels quarter=q3,kind=backfill", "command": "argo submit", "values": {"FILE": "backfill.yaml", "ENTRYPOINT": "load-month", "LABELS": "quarter=q3,kind=backfill"}, "switches": []}
+{"request": "Argo retry of catalog-index-31: also redo the already green steps where inputs.parameters.shard.value=4, and show me live status till the end", "command": "argo retry", "values": {"WORKFLOW": "catalog-index-31", "NODE_FIELD_SELECTOR": "inputs.parameters.shard.value=4"}, "switches": ["restart-successful", "watch"]}
+{"request": "details of the namespaced argo workflow template slack-notify pls", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "slack-notify"}, "switches": []}
+{"request": "need an inventory of argo templates, not just my own namespace but everywhere", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "argo retry smoke-tests-zz8 and watch", "command": "argo retry", "values": {"WORKFLOW": "smoke-tests-zz8"}, "switches": ["watch"]}
+{"request": "argo logs for ingest-q8z4m, only the past 15m", "command": "argo logs", "values": {"WORKFLOW": "ingest-q8z4m", "SINCE": "15m"}, "switches": []}
+{"request": "argo pause the cron workflow invoice-sweep so it stops scheduling", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "invoice-sweep"}, "switches": []}
+{"request": "did i write the argo cron workflows in weekly-digest.yml and cert-renew.yml correctly? validate them pls", "command": "argo cron lint", "values": {"FILE": ["weekly-digest.yml", "cert-renew.yml"]}, "switches": []}
+{"request": "argo update a workflow template from a file", "command": "argo template update", "values": {"FILE": "<file>"}, "switches": []}
+{"request": "past workflows in the argo archive, just those marked owner==mlinfra pls", "command": "argo archive list", "values": {"SELECTOR": "owner==mlinfra"}, "switches": []}
+{"request": "check transcode.yaml and its template file ffmpeg-tmpl.yaml with argo without talking to the server", "command": "argo lint", "values": {"FILE": ["transcode.yaml", "ffmpeg-tmpl.yaml"]}, "switches": ["offline"]}
+{"request": "roll back the argo workflow template pdf-export to its previous version", "command": null, "values": {}, "switches": []}
+{"request": "list argo cron workflows from all namespaces pls", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "submit fraud-score.yaml to argo, read its inputs from fraud-eu.yaml, importance 200, and follow its progress live until it ends", "command": "argo submit", "values": {"FILE": "fraud-score.yaml", "PARAMETER_FILE": "fraud-eu.yaml", "PRIORITY": "200"}, "switches": ["watch"]}
+{"request": "payroll-calc-09 failed in argo, retry it and keep the status up on my terminal untill it completes", "command": "argo retry", "values": {"WORKFLOW": "payroll-calc-09"}, "switches": ["watch"]}
+{"request": "launch fresh copies of a3c7-60 and 58fe-02 out of the argo archive", "command": "argo archive resubmit", "values": {"WORKFLOW": ["a3c7-60", "58fe-02"]}, "switches": []}
+{"request": "how many can run at once under the license-seats key in argo? that limit lives in a configmap", "command": "argo sync get", "values": {"KEY": "license-seats", "TYPE": "configmap"}, "switches": []}
+{"request": "argo template get helm-promote", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": "helm-promote"}, "switches": []}
+{"request": "I edited heartbeat.yaml, snapshots.yaml and dns-audit.yaml, push the changes to the existing argo cron workflows", "command": "argo cron update", "values": {"FILE": ["heartbeat.yaml", "snapshots.yaml", "dns-audit.yaml"]}, "switches": []}
+{"request": "Can argo launch a fresh copy of 91b5c7ee-08d3-4a62-9f4c-6e2ab7d01358 from the archive?", "command": "argo archive resubmit", "values": {"WORKFLOW": "91b5c7ee-08d3-4a62-9f4c-6e2ab7d01358"}, "switches": []}
+{"request": "resubmit archived workflow 3fd86a10-c247-4e9b-8d35-b19c70e5f264 in argo", "command": "argo archive resubmit", "values": {"WORKFLOW": "3fd86a10-c247-4e9b-8d35-b19c70e5f264"}, "switches": []}
+{"request": "Check the workflow template manifests smoke.yaml and soak.yaml for mistakes with argo", "command": "argo template lint", "values": {"FILE": ["smoke.yaml", "soak.yaml"]}, "switches": []}
+{"request": "can argo run cert-rotate.yaml ahead of the others, at level 900, print what the pods write as it goes and block my shell until it's over?", "command": "argo submit", "values": {"FILE": "cert-rotate.yaml", "PRIORITY": "900"}, "switches": ["log", "wait"]}
+{"request": "What did the argo workflow geo-tiles-kk2 print in the most recent 45s? I need timestamps too.", "command": "argo logs", "values": {"WORKFLOW": "geo-tiles-kk2", "SINCE": "45s"}, "switches": ["timestamps"]}
+{"request": "List Argo workflow templates from all namespaces, please.", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "retry c6f29b81-4d07-4ea5-93b6-17e8d0a5c4f2 from the argo archive", "command": "argo archive retry", "values": {"WORKFLOW": "c6f29b81-4d07-4ea5-93b6-17e8d0a5c4f2"}, "switches": []}
+{"request": "run argo workflow snapshot-db-19 again but with bucket=cold-archive this time, and keep me posted on screen till it's done", "command": "argo resubmit", "values": {"WORKFLOW": "snapshot-db-19", "PARAMETER": "bucket=cold-archive"}, "switches": ["watch"]}
+{"request": "argo list running workflows since 45m", "command": "argo list", "values": {"SINCE": "45m"}, "switches": ["running"]}
+{"request": "check the scheduled workflow manifests under deploy/crons for mistakes with argo", "command": "argo cron lint", "values": {"FILE": "deploy/crons"}, "switches": []}
+{"request": "yaml of the done argo workflows cluster-wide whose names start with render- and that ended more than 5h ago", "command": "argo list", "values": {"PREFIX": "render-", "OLDER": "5h", "OUTPUT": "yaml"}, "switches": ["all-namespaces", "completed"]}
+{"request": "last 200 lines that just the pod crawl-x7-fetch-319 printed in argo workflow crawl-x7", "command": "argo logs", "values": {"WORKFLOW": "crawl-x7", "POD": "crawl-x7-fetch-319", "TAIL": "200"}, "switches": []}
+{"request": "pull main-logs, nothing else, out of argo workflow sync-crm-5tz to my disk", "command": "argo cp", "values": {"WORKFLOW": "sync-crm-5tz", "OUTPUT_DIRECTORY": "<output-directory>", "ARTIFACT_NAME": "main-logs"}, "switches": []}
+{"request": "argo template delete old-canary", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "old-canary"}, "switches": []}
+{"request": "is helm-rollout.yaml a valid argo cluster workflow template?", "command": "argo cluster-template lint", "values": {"FILE": "helm-rollout.yaml"}, "switches": []}
+{"request": "have the argo server check geo-tiles.yaml without really creating it, named tiles-probe, and print the result as json", "command": "argo submit", "values": {"FILE": "geo-tiles.yaml", "NAME": "tiles-probe", "OUTPUT": "json"}, "switches": ["server-dry-run"]}
+{"request": "argo archive list with selector team=payments", "command": "argo archive list", "values": {"SELECTOR": "team=payments"}, "switches": []}
+{"request": "Delete the cluster workflow template s3-sync in Argo.", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "s3-sync"}, "switches": []}
+{"request": "Submit pager-drill.yaml with argo in the sre namespace, workflow priority 50, and watch it.", "command": "argo submit", "values": {"FILE": "pager-drill.yaml", "NAMESPACE": "sre", "PRIORITY": "50"}, "switches": ["watch"]}
+{"request": "start sensor-replay.yaml on argo with day=monday, stream its output to my terminal and hold on until it completes", "command": "argo submit", "values": {"FILE": "sensor-replay.yaml", "PARAMETER": "day=monday"}, "switches": ["log", "wait"]}
+{"request": "what's inside the argo workflow templates build-arm and build-x86? show me the details of both", "command": "argo template get", "values": {"WORKFLOW_TEMPLATE": ["build-arm", "build-x86"]}, "switches": []}
+{"request": "can argo block until ledger-close-w3 is completed?", "command": "argo wait", "values": {"WORKFLOW": "ledger-close-w3"}, "switches": []}
+{"request": "create an argo cluster template from slack-notify.yaml", "command": "argo cluster-template create", "values": {"FILE": "slack-notify.yaml"}, "switches": []}
+{"request": "Can argo bring its existing workflow templates in line with what's now in backup-pg.yaml, rotate-keys.yaml and prune-images.yaml?", "command": "argo template update", "values": {"FILE": ["backup-pg.yaml", "rotate-keys.yaml", "prune-images.yaml"]}, "switches": []}
+{"request": "argo archive resubmit workflows 2f8a-05, 2f8a-06 and d713-21", "command": "argo archive resubmit", "values": {"WORKFLOW": ["2f8a-05", "2f8a-06", "d713-21"]}, "switches": []}
+{"request": "argo template list --all-namespaces", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "argo resubmit price-sync-n4 at priority 10, overriding the parameter currency=EUR", "command": "argo resubmit", "values": {"WORKFLOW": "price-sync-n4", "PRIORITY": "10", "PARAMETER": "currency=EUR"}, "switches": []}
+{"request": "argo: just show me locally what submitting reindex.yaml at priority 15 would look like, wide format, don't create anything", "command": "argo submit", "values": {"FILE": "reindex.yaml", "PRIORITY": "15", "OUTPUT": "wide"}, "switches": ["dry-run"]}
+{"request": "argo: retry an archived workflow", "command": "argo archive retry", "values": {"WORKFLOW": "<workflow>"}, "switches": []}
+{"request": "argo submit churn-model.yaml, call it churn-dec and keep an eye on it till it's done", "command": "argo submit", "values": {"FILE": "churn-model.yaml", "NAME": "churn-dec"}, "switches": ["watch"]}
+{"request": "remove the argo cron workflow stale-pvc-cleaner from namespace infra", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "stale-pvc-cleaner", "NAMESPACE": "infra"}, "switches": []}
+{"request": "argo lint offline pipelines/resize-images.yaml", "command": "argo lint", "values": {"FILE": "pipelines/resize-images.yaml"}, "switches": ["offline"]}
+{"request": "argo cron lint nightly-reindex.yaml", "command": "argo cron lint", "values": {"FILE": "nightly-reindex.yaml"}, "switches": []}
+{"request": "retry ads-export-c6 in argo, and for nodes with displayName=upload run them over even if they passed; stay on it until it finishes", "command": "argo retry", "values": {"WORKFLOW": "ads-export-c6", "NODE_FIELD_SELECTOR": "displayName=upload"}, "switches": ["restart-successful", "watch"]}
+{"request": "retry the failed argo workflow thumbnailer-m5r", "command": "argo retry", "values": {"WORKFLOW": "thumbnailer-m5r"}, "switches": []}
+{"request": "argo cron list --all-namespaces", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "show me the details of argo cron workflow parquet-compactor", "command": "argo cron get", "values": {"CRON_WORKFLOW": "parquet-compactor"}, "switches": []}
+{"request": "argo cron backfill ledger-rollup, start 'Mon, 02 Nov 2026 00:00:00 UTC' end 'Mon, 09 Nov 2026 00:00:00 UTC'", "command": "argo cron backfill", "values": {"CRONWF": "ledger-rollup", "START": "Mon, 02 Nov 2026 00:00:00 UTC", "END": "Mon, 09 Nov 2026 00:00:00 UTC"}, "switches": []}
+{"request": "argo list --older 90m --prefix smoke- across all namespaces", "command": "argo list", "values": {"OLDER": "90m", "PREFIX": "smoke-"}, "switches": ["all-namespaces"]}
+{"request": "Resubmit video-encode-r7 in Argo, don't redo the steps that already worked last time, and let me see it progress to the end.", "command": "argo resubmit", "values": {"WORKFLOW": "video-encode-r7"}, "switches": ["memoized", "watch"]}
+{"request": "set up a new scheduled workflow in argo from cron/badge-sync.yaml", "command": "argo cron create", "values": {"FILE": "cron/badge-sync.yaml"}, "switches": []}
+{"request": "argo archive delete 4be1-90 and 77ac-12", "command": "argo archive delete", "values": {"WORKFLOW": ["4be1-90", "77ac-12"]}, "switches": []}
+{"request": "Kick off an Argo workflow from cronwf/ledger-close, random name beginning ledger-adhoc-, marked with reason=audit", "command": "argo submit", "values": {"FROM": "cronwf/ledger-close", "GENERATE_NAME": "ledger-adhoc-", "LABELS": "reason=audit"}, "switches": []}
+{"request": "argo submit churn-model.yaml with the name churn-q4 and watch it", "command": "argo submit", "values": {"FILE": "churn-model.yaml", "NAME": "churn-q4"}, "switches": ["watch"]}
+{"request": "changed the timing in crons/mailer.yaml, apply it to the cron workflow argo already has", "command": "argo cron update", "values": {"FILE": "crons/mailer.yaml"}, "switches": []}
+{"request": "show argo logs of billing-rollup-7 since 2h and follow them", "command": "argo logs", "values": {"WORKFLOW": "billing-rollup-7", "SINCE": "2h"}, "switches": ["follow"]}
+{"request": "argo cluster-template delete legacy-build", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "legacy-build"}, "switches": []}
+{"request": "list archived argo workflows, label selector tier!=batch", "command": "argo archive list", "values": {"SELECTOR": "tier!=batch"}, "switches": []}
+{"request": "rename argo workflow geo-tiles-12 to geo-tiles-final", "command": null, "values": {}, "switches": []}
+{"request": "argo submit dry-run media-pack.yaml with entrypoint transcode", "command": "argo submit", "values": {"FILE": "media-pack.yaml", "ENTRYPOINT": "transcode"}, "switches": ["dry-run"]}
+{"request": "what happened in that old run b6e0-17? it's only in the argo archive now", "command": "argo archive get", "values": {"WORKFLOW": "b6e0-17"}, "switches": []}
+{"request": "which argo workflows in namespace vision-prod are still going and were created in the last 6h?", "command": "argo list", "values": {"NAMESPACE": "vision-prod", "SINCE": "6h"}, "switches": ["running"]}
+{"request": "argo archive delete 7c1e4b52-93fa-4d0e-a6b8-2f5d81c3e907", "command": "argo archive delete", "values": {"WORKFLOW": "7c1e4b52-93fa-4d0e-a6b8-2f5d81c3e907"}, "switches": []}
+{"request": "argo list completed workflows in all namespaces with prefix ingest- older than 2d, output json", "command": "argo list", "values": {"PREFIX": "ingest-", "OLDER": "2d", "OUTPUT": "json"}, "switches": ["all-namespaces", "completed"]}
+{"request": "i edited pytest-shard.yaml and coverage.yaml, push the changes to the existing cluster-wide templates in argo", "command": "argo cluster-template update", "values": {"FILE": ["pytest-shard.yaml", "coverage.yaml"]}, "switches": []}
+{"request": "argo ingest-orders-7 pls handle", "command": null, "values": {}, "switches": []}
+{"request": "argo is a mess in staging, clean it up asap", "command": null, "values": {}, "switches": []}
+{"request": "rename the argo workflow template img-resize to thumbnail-maker", "command": null, "values": {}, "switches": []}
+{"request": "argo: delete the workflow template geo-tiles and then suspend the cron invoice-export", "command": null, "values": {}, "switches": []}
+{"request": "have argo post to the #ml-alerts slack channel whenever fraud-model-22 fails", "command": null, "values": {}, "switches": []}
+{"request": "Undo the deletion of argo cron workflow ledger-sync, I removed it by mistake", "command": null, "values": {}, "switches": []}
+{"request": "need to roll back the payments thing in argo right now!!", "command": null, "values": {}, "switches": []}
+{"request": "kill argo workflow video-transcode-9qwlz right now, dont bother with exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "video-transcode-9qwlz"}, "switches": []}
+{"request": "what's the current argo sync limit for key gpu-pool/slots? it's the database type", "command": "argo sync get", "values": {"KEY": "gpu-pool/slots", "TYPE": "database"}, "switches": []}
+{"request": "argo delete all workflows with prefix smoke-eu-, for real", "command": "argo delete", "values": {"PREFIX": "smoke-eu-"}, "switches": []}
+{"request": "get rid of the workflow template img-resize in argo, namespace media", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "img-resize", "NAMESPACE": "media"}, "switches": []}
+{"request": "purge 3e9a7d52-61bc-4f08-a2d4-90c5b7e81f36 from the argo archive, thats the uid", "command": "argo archive delete", "values": {"WORKFLOW": "3e9a7d52-61bc-4f08-a2d4-90c5b7e81f36"}, "switches": ["uid"]}
+{"request": "argo cron delete stale-cache-sweep in namespace platform", "command": "argo cron delete", "values": {"CRON_WORKFLOW": "stale-cache-sweep", "NAMESPACE": "platform"}, "switches": []}
+{"request": "argo retry fraud-features-m4t8c, pick up from the failed steps", "command": "argo retry", "values": {"WORKFLOW": "fraud-features-m4t8c"}, "switches": []}
+{"request": "argo stop etl-orders-k9x2, exit handlers still need to run", "command": "argo stop", "values": {"WORKFLOW": "etl-orders-k9x2"}, "switches": []}
+{"request": "argo: let the cron workflow hourly-geosync start firing again", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "hourly-geosync"}, "switches": []}
+{"request": "argo workflow model-eval-r8d3f is paused at the approval step, let it carry on", "command": "argo resume", "values": {"WORKFLOW": "model-eval-r8d3f"}, "switches": []}
+{"request": "which argo workflows would go away if I cleared out everything starting with loadtest-? just show me, don't remove anything", "command": "argo delete", "values": {"PREFIX": "loadtest-"}, "switches": ["dry-run"]}
+{"request": "argo sync: lower the existing limit for key db-writers to 2 in configmap shared-locks", "command": "argo sync update", "values": {"KEY": "db-writers", "CM_NAME": "shared-locks", "LIMIT": "2", "TYPE": "configmap"}, "switches": []}
+{"request": "argo stop geo-tiles-x7k2p but let its exit handlers run", "command": "argo stop", "values": {"WORKFLOW": "geo-tiles-x7k2p"}, "switches": []}
+{"request": "argo delete the live workflow pdf-render-h2j5s, its archived copy can stay", "command": "argo delete", "values": {"WORKFLOW": "pdf-render-h2j5s"}, "switches": []}
+{"request": "argo retry train-bert-4mzl from where it failed, same workflow", "command": "argo retry", "values": {"WORKFLOW": "train-bert-4mzl"}, "switches": []}
+{"request": "the cluster-wide argo template from git-clone.yaml already exists, push my edits to it", "command": "argo cluster-template update", "values": {"FILE": "git-clone.yaml"}, "switches": []}
+{"request": "wipe every argo workflow template in the namespace sandbox-kim", "command": "argo template delete", "values": {"NAMESPACE": "sandbox-kim"}, "switches": ["all"]}
+{"request": "can argo tell me which workflows labelled team=fraud would be stopped, without actualy stopping them?", "command": "argo stop", "values": {"SELECTOR": "team=fraud"}, "switches": ["dry-run"]}
+{"request": "argo sync: drop the limit for key gpu-pool in configmap team-semaphores", "command": "argo sync delete", "values": {"KEY": "gpu-pool", "CM_NAME": "team-semaphores", "TYPE": "configmap"}, "switches": []}
+{"request": "argo delete all workflows with prefix loadgen-", "command": "argo delete", "values": {"PREFIX": "loadgen-"}, "switches": []}
+{"request": "kill argo workflow render-farm-7tq immediately, don't bother with exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "render-farm-7tq"}, "switches": []}
+{"request": "argo: put the cron workflow ledger-rollup on hold, no new runs until i say so", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "ledger-rollup"}, "switches": []}
+{"request": "can you pause the running argo workflow dna-align-w5c9g? i want to continue it later", "command": "argo suspend", "values": {"WORKFLOW": "dna-align-w5c9g"}, "switches": []}
+{"request": "wipe out every last cron workflow in the argo namespace staging-eu", "command": "argo cron delete", "values": {"NAMESPACE": "staging-eu"}, "switches": ["all"]}
+{"request": "freeze the running argo workflow db-migrate-v6h, I'll pick it back up later", "command": "argo suspend", "values": {"WORKFLOW": "db-migrate-v6h"}, "switches": []}
+{"request": "argo stop every workflow with label app=pricing", "command": "argo stop", "values": {"SELECTOR": "app=pricing"}, "switches": []}
+{"request": "which argo workflows would get removed if I cleared out everything starting with smoke-? just show me, don't remove any", "command": "argo delete", "values": {"PREFIX": "smoke-"}, "switches": ["dry-run"]}
+{"request": "argo resubmit genome-align-p8w as a new run", "command": "argo resubmit", "values": {"WORKFLOW": "genome-align-p8w"}, "switches": []}
+{"request": "argo: let the cron workflow invoice-sweep start firing on its schedule again", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "invoice-sweep"}, "switches": []}
+{"request": "put the cron workflow nightly-ledger on hold in argo, it shouldn't fire for now", "command": "argo cron suspend", "values": {"CRON_WORKFLOW": "nightly-ledger"}, "switches": []}
+{"request": "argo workflow canary-rollout-j3n is paused, let it carry on", "command": "argo resume", "values": {"WORKFLOW": "canary-rollout-j3n"}, "switches": []}
+{"request": "get rid of the argo workflow template spark-compact in namespace lakehouse", "command": "argo template delete", "values": {"WORKFLOW_TEMPLATE": "spark-compact", "NAMESPACE": "lakehouse"}, "switches": []}
+{"request": "check what the argo server would make of tax-export.yaml with a server side dry run, nothing should get created", "command": "argo submit", "values": {"FILE": "tax-export.yaml"}, "switches": ["server-dry-run"]}
+{"request": "remove the argo sync limit on key warehouse/writers, type database", "command": "argo sync delete", "values": {"KEY": "warehouse/writers", "TYPE": "database"}, "switches": []}
+{"request": "kick off payroll-merge.yaml on argo and block until its finished", "command": "argo submit", "values": {"FILE": "payroll-merge.yaml"}, "switches": ["wait"]}
+{"request": "get rid of the cluster-wide workflow template slack-notify in argo", "command": "argo cluster-template delete", "values": {"WORKFLOW_TEMPLATE": "slack-notify"}, "switches": []}
+{"request": "argo: check out fraud-scoring", "command": null, "values": {}, "switches": []}
+{"request": "update the argo configmap sync limit for key gpu-pool to 8, configmap is called semaphore-limits", "command": "argo sync update", "values": {"KEY": "gpu-pool", "CM_NAME": "semaphore-limits", "LIMIT": "8", "TYPE": "configmap"}, "switches": []}
+{"request": "clean up ml-feature-build in argo", "command": null, "values": {}, "switches": []}
+{"request": "can you update nightly-ledger on argo", "command": null, "values": {}, "switches": []}
+{"request": "clean up argo workflows in namespace staging-etl: delete the completed ones that finished more than 3d ago", "command": "argo delete", "values": {"OLDER": "3d", "NAMESPACE": "staging-etl"}, "switches": []}
+{"request": "argo take down geo-tiles", "command": null, "values": {}, "switches": []}
+{"request": "bring back customer-export in argo pls", "command": null, "values": {}, "switches": []}
+{"request": "take down the running argo workflow load-test-9qz4 right now, terminate it immediately, dont run the exit handlers", "command": "argo terminate", "values": {"WORKFLOW": "load-test-9qz4"}, "switches": []}
+{"request": "Bring back the suspended argo cron workflows hourly-dedupe and weekly-digest so they start scheduling again", "command": "argo cron resume", "values": {"CRON_WORKFLOW": ["hourly-dedupe", "weekly-digest"]}, "switches": []}
+{"request": "argo reset invoice-rollup", "command": null, "values": {}, "switches": []}
+{"request": "reset the failed argo workflow parquet-merge-x7k2p by retrying it, and also restart the successful nodes matching templateName=compact", "command": "argo retry", "values": {"WORKFLOW": "parquet-merge-x7k2p", "NODE_FIELD_SELECTOR": "templateName=compact"}, "switches": ["restart-successful"]}
