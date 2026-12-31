@@ -37,3 +37,25 @@
 {"request": "argo cp the model artifact of template train in wf ml-22 to ./out", "command": "argo cp", "values": {"WORKFLOW": "ml-22", "OUTPUT_DIRECTORY": "./out", "ARTIFACT_NAME": "model", "TEMPLATE_NAME": "train"}, "switches": []}
 {"request": "argo wait on the workflow in ns batch, id to follow", "command": "argo wait", "values": {"WORKFLOW": "<workflow>", "NAMESPACE": "batch"}, "switches": []}
 {"request": "argo, the workflow, again", "command": null, "values": {}, "switches": []}
+{"request": "the live argo workfow template is stale, overwrite it with the version in /srv/manifests/audio-transcode.json", "command": "argo template update", "values": {"FILE": "/srv/manifests/audio-transcode.json"}, "switches": []}
+{"request": "un-pause the argo cron weekly-churn-report", "command": "argo cron resume", "values": {"CRON_WORKFLOW": "weekly-churn-report"}, "switches": []}
+{"request": "which workflow templates do we have in argo across the whole cluster?", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "show every argo wf template no matter which team's namepsace it sits in", "command": "argo template list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "argo cron wokflows in every namespace, list them", "command": "argo cron list", "values": {}, "switches": ["all-namespaces"]}
+{"request": "Retry these archived Argo workflows: 6d1b-31, 6d1b-32, f420-9, 08ce-14", "command": "argo archive retry", "values": {"WORKFLOW": ["6d1b-31", "6d1b-32", "f420-9", "08ce-14"]}, "switches": []}
+{"request": "put the argo workflow crawl-9qd4z on hold for now", "command": "argo suspend", "values": {"WORKFLOW": "crawl-9qd4z"}, "switches": []}
+{"request": "put the running argo workflow genome-align-41 on hold, i'll resume it later", "command": "argo suspend", "values": {"WORKFLOW": "genome-align-41"}, "switches": []}
+{"request": "how do i submit image-scan.yaml in argo so it starts from the quick-scan template instead, tagged cost-center=4410?", "command": "argo submit", "values": {"FILE": "image-scan.yaml", "ENTRYPOINT": "quick-scan", "LABELS": "cost-center=4410"}, "switches": []}
+{"request": "argo delete --all with --older 7d", "command": "argo delete", "values": {"OLDER": "7d"}, "switches": ["all"]}
+{"request": "add the new template in platform/kaniko-build.yml to argo so every namespace can use it", "command": "argo cluster-template create", "values": {"FILE": "platform/kaniko-build.yml"}, "switches": []}
+{"request": "argo cp from workflow train-resnet-x4k to ./models, artifact name checkpoint", "command": "argo cp", "values": {"WORKFLOW": "train-resnet-x4k", "OUTPUT_DIRECTORY": "./models", "ARTIFACT_NAME": "checkpoint"}, "switches": []}
+{"request": "update the argo cron workflow from backup-schedule.yaml", "command": "argo cron update", "values": {"FILE": "backup-schedule.yaml"}, "switches": []}
+{"request": "argo submit dry run of invoice-ocr.yaml with parameter file ocr-params.yaml, output yaml", "command": "argo submit", "values": {"FILE": "invoice-ocr.yaml", "PARAMETER_FILE": "ocr-params.yaml", "OUTPUT": "yaml"}, "switches": ["dry-run"]}
+{"request": "argo: stop etl-orders-7xk2 but let its exit handlers run", "command": "argo stop", "values": {"WORKFLOW": "etl-orders-7xk2"}, "switches": []}
+{"request": "permanently get rid of the stored argo run e20b9d74-5a16-4c83-b7f1-0d6e4a98c25b, it's in the archive", "command": "argo archive delete", "values": {"WORKFLOW": "e20b9d74-5a16-4c83-b7f1-0d6e4a98c25b"}, "switches": []}
+{"request": "can you do something about those argo cron workflows from last week", "command": null, "values": {}, "switches": []}
+{"request": "run argo workflow catalog-sync-b6vnd again as a brand new workflow, from scratch", "command": "argo resubmit", "values": {"WORKFLOW": "catalog-sync-b6vnd"}, "switches": []}
+{"request": "purge 91c4e7b2-ab30 from the argo archive, that's its uid", "command": "argo archive delete", "values": {"WORKFLOW": "91c4e7b2-ab30"}, "switches": ["uid"]}
+{"request": "drop the live argo workflow invoice-export-r5d from the cluster, leave its archived copy alone", "command": "argo delete", "values": {"WORKFLOW": "invoice-export-r5d"}, "switches": []}
+{"request": "add the new cluster-wide argo template in slack-notify.yaml, it's not on the cluster yet", "command": "argo cluster-template create", "values": {"FILE": "slack-notify.yaml"}, "switches": []}
+{"request": "check out the last 200 log lines of argo workflow video-transcode-m3f8, with timestamps", "command": "argo logs", "values": {"WORKFLOW": "video-transcode-m3f8", "TAIL": "200"}, "switches": ["timestamps"]}

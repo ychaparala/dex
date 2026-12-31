@@ -13,3 +13,22 @@
 {"request": "run dbt against target prod, project dir later", "command": "dbt run", "values": {"TARGET": "prod", "PROJECT_DIR": "<project-dir>"}, "switches": []}
 {"request": "dbt show 50 rows from a model, ill paste the name", "command": "dbt show", "values": {"LIMIT": "50", "SELECT": "<select>"}, "switches": []}
 {"request": "serve dbt docs on host 0.0.0.0 port 8081, dont open a browser", "command": "dbt docs serve", "values": {"HOST_VALUE": "0.0.0.0", "PORT": "8081"}, "switches": ["no-browser"]}
+{"request": "let me see a few rows of data from int_ledger, dbt", "command": "dbt show", "values": {"SELECT": "int_ledger"}, "switches": []}
+{"request": "dbt build with 12 threads and vars '{\"region\": \"emea\"}'", "command": "dbt build", "values": {"THREADS": "12", "VARS": "{\"region\": \"emea\"}"}, "switches": []}
+{"request": "What does int_shift_hours look like in dbt if cutoff_date is 2026-03-01 instead of what the project file says? Just a quick preview.", "command": "dbt show", "values": {"SELECT": "int_shift_hours", "VARS": "{\"cutoff_date\": \"2026-03-01\"}"}, "switches": []}
+{"request": "dbt build everything except tag:deprecated and path:models/sandbox, and keep a table of the records that break tests", "command": "dbt build", "values": {"EXCLUDE": ["tag:deprecated", "path:models/sandbox"]}, "switches": ["store-failures"]}
+{"request": "snapshot everything under the folder snapshots/crm with dbt, using path:", "command": "dbt snapshot", "values": {"SELECT": "path:snapshots/crm"}, "switches": []}
+{"request": "see how stale the dbt sources are, ignoring whatever has the tag archived, and save the results as artifacts/sources_weekly.json", "command": "dbt source freshness", "values": {"EXCLUDE": "tag:archived", "OUTPUT": "artifacts/sources_weekly.json"}, "switches": []}
+{"request": "No macro for this one: have dbt fire off \"grant select on analytics.fct_invoices to role bi_reader\" directly on the prod target.", "command": "dbt run-operation", "values": {"SQL": "grant select on analytics.fct_invoices to role bi_reader", "TARGET": "prod"}, "switches": []}
+{"request": "serve dbt docs on host 0.0.0.0 with no browser", "command": "dbt docs serve", "values": {"HOST_VALUE": "0.0.0.0"}, "switches": ["no-browser"]}
+{"request": "dbt docs generate with no compile, static page and empty catalog, output to target path build/docs_site", "command": "dbt docs generate", "values": {"TARGET_PATH": "build/docs_site"}, "switches": ["no-compile", "empty-catalog", "static"]}
+{"request": "dbt show stg_invoices, limit 20, var lookback_days 14", "command": "dbt show", "values": {"SELECT": "stg_invoices", "LIMIT": "20", "VARS": "{\"lookback_days\": 14}"}, "switches": []}
+{"request": "dbt init harbor_analytics, skip profile setup", "command": "dbt init", "values": {"PROJECT_NAME": "harbor_analytics"}, "switches": ["skip-profile-setup"]}
+{"request": "can dbt show me country and count(*) from {{ ref('stg_visitors') }} where country != 'New Zealand', group by country? machine-readable json pls", "command": "dbt show", "values": {"INLINE": "select country, count(*) from {{ ref('stg_visitors') }} where country != 'New Zealand' group by country", "OUTPUT": "json"}, "switches": []}
+{"request": "Make the dbt docs without querying the warehouse for column info, just leave that catalog file blank, and also give me the single self-contained html page.", "command": "dbt docs generate", "values": {}, "switches": ["empty-catalog", "static"]}
+{"request": "write out the dbt documentation site for the project, no need to host it", "command": "dbt docs generate", "values": {}, "switches": []}
+{"request": "dbt clone --full-refresh for dim_carriers and everything downstream, dim_carriers+", "command": "dbt clone", "values": {"STATE": "<state>", "SELECT": "dim_carriers+"}, "switches": ["full-refresh"]}
+{"request": "dbt staging is a mess, clean it up asap", "command": null, "values": {}, "switches": []}
+{"request": "write the dbt package lock file but dont install anything yet", "command": "dbt deps", "values": {}, "switches": ["lock"]}
+{"request": "dbt: just add the new rows to fct_refunds, the normal incremental way, keep the history", "command": "dbt run", "values": {"SELECT": "fct_refunds"}, "switches": []}
+{"request": "check out stg_invoices w/ dbt", "command": null, "values": {}, "switches": []}

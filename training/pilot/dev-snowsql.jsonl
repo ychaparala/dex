@@ -17,3 +17,25 @@
 {"request": "snowsql with mfa on account xy98765, passcode to follow", "command": "snowsql", "values": {"ACCOUNTNAME": "xy98765", "MFA_PASSCODE": "<mfa-passcode>"}, "switches": []}
 {"request": "snowsql: select * from EVENTS limit 10, user and account TBD", "command": "snowsql", "values": {"QUERY": "select * from EVENTS limit 10", "USERNAME": "<username>", "ACCOUNTNAME": "<accountname>"}, "switches": []}
 {"request": "snowsql apply migrate.sql all-or-nothing in a single transaction", "command": "snowsql", "values": {"FILENAME": "migrate.sql"}, "switches": ["single-transaction"]}
+{"request": "snowsql drop the view V_OLD_LEADS but only if it exists", "command": "snowsql", "values": {"QUERY": "drop view if exists V_OLD_LEADS"}, "switches": []}
+{"request": "snowsql prompt pls, usual warehouse and role are fine", "command": "snowsql", "values": {}, "switches": []}
+{"request": "snowsql churn.sql, output_format should be json", "command": "snowsql", "values": {"OPTION": "output_format=json", "FILENAME": "churn.sql"}, "switches": []}
+{"request": "snowsql as svc_airbyte, private key ~/.ssh/airbyte_snow.p8, query tags airbyte_sync", "command": "snowsql", "values": {"USERNAME": "svc_airbyte", "PRIVATE_KEY_PATH": "~/.ssh/airbyte_snow.p8", "QUERY_TAGS": "airbyte_sync"}, "switches": []}
+{"request": "snowsql run kpi_weekly.sql every monday at 6", "command": null, "values": {}, "switches": []}
+{"request": "prod is on fire, roll back whatever went out last night with snowsql", "command": null, "values": {}, "switches": []}
+{"request": "can snowsql just run backfill_prices.sql? no wrapping transaction please", "command": "snowsql", "values": {"FILENAME": "backfill_prices.sql"}, "switches": []}
+{"request": "with snowsql, purge rows from AUDIT_TRAIL where CREATED_AT is before 2024-03-01", "command": "snowsql", "values": {"QUERY": "delete from AUDIT_TRAIL where CREATED_AT < '2024-03-01'"}, "switches": []}
+{"request": "can snowsql undo loyalty_points?", "command": null, "values": {}, "switches": []}
+{"request": "run nightly_rollup.sql through snowsql on BATCH_WH", "command": "snowsql", "values": {"WAREHOUSE": "BATCH_WH", "FILENAME": "nightly_rollup.sql"}, "switches": []}
+{"request": "snowsql: remove the column fax_number from a table, I'll tell you which table in a sec", "command": "snowsql", "values": {"QUERY": "alter table <table> drop column fax_number"}, "switches": []}
+{"request": "get rid of the warehouse OLD_BI_WH using snowsql, no error if its already gone", "command": "snowsql", "values": {"QUERY": "drop warehouse if exists OLD_BI_WH"}, "switches": []}
+{"request": "dump the list of all our snowflake warehouses to wh_inventory.csv as csv with snowsql", "command": "snowsql", "values": {"OPTION": ["output_format=csv", "output_file=wh_inventory.csv"], "QUERY": "show warehouses"}, "switches": []}
+{"request": "Use SnowSQL to let the role BI_READER read every table that exists today in the schema SALES.MARTS", "command": "snowsql", "values": {"QUERY": "grant select on all tables in schema SALES.MARTS to role BI_READER"}, "switches": []}
+{"request": "new medium warehouse DBT_CI_WH via snowsql, should start out paused, shut off after 60 seconds idle and come back on its own when queried", "command": "snowsql", "values": {"QUERY": "create warehouse DBT_CI_WH warehouse_size = 'medium' auto_suspend = 60 auto_resume = true initially_suspended = true"}, "switches": []}
+{"request": "someone dropped the table loyalty_points by accident, bring it back with snowsql", "command": "snowsql", "values": {"QUERY": "undrop table loyalty_points"}, "switches": []}
+{"request": "snowsql guess the column names and types of the files in @landing/devices using the format PQ_FMT", "command": "snowsql", "values": {"QUERY": "select * from table(infer_schema(location => '@landing/devices', file_format => 'PQ_FMT'))"}, "switches": []}
+{"request": "snowsql: dump every row of CUSTOMER_DIM as csv into customers_dump.csv", "command": "snowsql", "values": {"OPTION": ["output_format=csv", "output_file=customers_dump.csv"], "QUERY": "select * from CUSTOMER_DIM"}, "switches": []}
+{"request": "can snowsql run migrate_v12.sql so that if any statement fails none of it sticks? connection is billing_prod", "command": "snowsql", "values": {"FILENAME": "migrate_v12.sql", "CONNECTION": "billing_prod"}, "switches": ["single-transaction"]}
+{"request": "use snowsql to get the distinct COUNTRY values in SUPPLIERS, skip the hello/goodbye messages, and save it to suppliers_geo.txt", "command": "snowsql", "values": {"OPTION": ["friendly=false", "output_file=suppliers_geo.txt"], "QUERY": "select distinct COUNTRY from SUPPLIERS"}, "switches": []}
+{"request": "snowsql: empty out a staging table in schema LANDING but keep its structure, i'll tell you which table later", "command": "snowsql", "values": {"SCHEMANAME": "LANDING", "QUERY": "truncate table <table>"}, "switches": []}
+{"request": "with snowsql, load only refunds_a.csv and refunds_b.csv from @finance_stage into REFUNDS", "command": "snowsql", "values": {"QUERY": "copy into REFUNDS from @finance_stage files = ('refunds_a.csv', 'refunds_b.csv')"}, "switches": []}

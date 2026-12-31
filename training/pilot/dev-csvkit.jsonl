@@ -52,3 +52,24 @@
 {"request": "csvkit pls, the usual", "command": null, "values": {}, "switches": []}
 {"request": "csvsort prices.csv by price, cheapest first", "command": "csvsort", "values": {"FILE": "prices.csv", "COLUMNS_VALUE": "price"}, "switches": []}
 {"request": "csvstack the monthly csvs, filenames as the group, group column named month, file list to follow", "command": "csvstack", "values": {"FILE": "<file>", "GROUP_NAME": "month"}, "switches": ["filenames"]}
+{"request": "csvstat just the min for every column, freight_rates.csv", "command": "csvstat", "values": {"FILE": "freight_rates.csv"}, "switches": ["min"]}
+{"request": "get the standard deviaton of voltage from batteries.csv w/ csvkit", "command": "csvstat", "values": {"FILE": "batteries.csv", "COLUMNS_VALUE": "voltage"}, "switches": ["stdev"]}
+{"request": "csvstat medians only for rents.csv, delimiter :", "command": "csvstat", "values": {"FILE": "rents.csv", "DELIMITER": ":"}, "switches": ["median"]}
+{"request": "csvstat on invoices.csv, delimiter ; and output as csv", "command": "csvstat", "values": {"FILE": "invoices.csv", "DELIMITER": ";"}, "switches": ["csv"]}
+{"request": "Can csvgrep just tell me which headers claims_eu.csv has and their positions? Fields are split by ;", "command": "csvgrep", "values": {"FILE": "claims_eu.csv", "DELIMITER": ";"}, "switches": ["names"]}
+{"request": "csvkit split clicks_2022.csv into separate files of 5000 rows each", "command": null, "values": {}, "switches": []}
+{"request": "in2csv --tabs for clickstream.csv", "command": "in2csv", "values": {"FILE": "clickstream.csv"}, "switches": ["tabs"]}
+{"request": "insert rates.csv in the database using csvsql, delimiter |, before insert run \"DROP VIEW IF EXISTS latest_rates\". db url to follow", "command": "csvsql", "values": {"FILE": "rates.csv", "DB": "<db>", "DELIMITER": "|", "BEFORE_INSERT": "DROP VIEW IF EXISTS latest_rates"}, "switches": ["insert"]}
+{"request": "csvsql postgresql create table for zipcodes.csv, no inference, unique constraint on zip", "command": "csvsql", "values": {"FILE": "zipcodes.csv", "DIALECT": "postgresql", "UNIQUE_CONSTRAINT": "zip"}, "switches": ["no-inference"]}
+{"request": "csvgrep --names on proteome.tsv with tabs", "command": "csvgrep", "values": {"FILE": "proteome.tsv"}, "switches": ["tabs", "names"]}
+{"request": "in2csv bank_export.csv delimiter ; and skip 3 lines", "command": "in2csv", "values": {"FILE": "bank_export.csv", "DELIMITER": ";", "SKIP_LINES": "3"}, "switches": []}
+{"request": "peek at census_blocks.csv w/ csvlook, its super wide so only fit ten columns on screen, and number the lines", "command": "csvlook", "values": {"FILE": "census_blocks.csv", "MAX_COLUMNS": "10"}, "switches": ["linenumbers"]}
+{"request": "sql2csv against postgresql://ledger-db/billing but on port 6432, run select * from invoices", "command": "sql2csv", "values": {"DB": "postgresql://ledger-db:6432/billing", "QUERY": "select * from invoices"}, "switches": []}
+{"request": "csvkit remove the broken rows from meter_reads.csv, i.e. those longer or shorter than the header", "command": "csvclean", "values": {"FILE": "meter_reads.csv"}, "switches": ["length-mismatch", "omit-error-rows"]}
+{"request": "what columns are in sensor_export.tsv? it's tab separated and the header only starts after 6 lines of comments, use csvcut", "command": "csvcut", "values": {"FILE": "sensor_export.tsv", "SKIP_LINES": "6"}, "switches": ["tabs", "names"]}
+{"request": "use csvsql to load payroll_nov.csv into sqlite:///hr.db, the table is already there so don't make it, and keep every column as plain text instead of guessing types", "command": "csvsql", "values": {"FILE": "payroll_nov.csv", "DB": "sqlite:///hr.db"}, "switches": ["insert", "no-create", "no-inference"]}
+{"request": "csvstat non-null counts for signups.csv", "command": "csvstat", "values": {"FILE": "signups.csv"}, "switches": ["non-nulls"]}
+{"request": "have csvkit email ops-team whenever sensors.csv gets new rows", "command": null, "values": {}, "switches": []}
+{"request": "use csvgrep to throw out every row of subscribers.csv whose state has unsubscribed in it, I want the rest", "command": "csvgrep", "values": {"FILE": "subscribers.csv", "COLUMNS_VALUE": "state", "MATCH": "unsubscribed"}, "switches": ["invert-match"]}
+{"request": "csvsql insert prices.csv into sqlite:///shop.db, create the table only if it's missing, and overwrite rows that already exist (OR REPLACE)", "command": "csvsql", "values": {"FILE": "prices.csv", "DB": "sqlite:///shop.db", "PREFIX": "OR REPLACE"}, "switches": ["insert", "create-if-not-exists"]}
+{"request": "update suppliers with csvkit", "command": null, "values": {}, "switches": []}

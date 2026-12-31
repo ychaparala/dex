@@ -10,3 +10,15 @@
 {"request": "pg_dump?? help", "command": null, "values": {}, "switches": []}
 {"request": "pg_restore crm.dump into crm for real", "command": "pg_restore", "values": {"FILE": "crm.dump", "DBNAME": "crm"}, "switches": []}
 {"request": "pg_restore: just print the toc of crm.dump, dont load it", "command": "pg_restore", "values": {"FILE": "crm.dump"}, "switches": ["list"]}
+{"request": "pg_restore only the rows from telemetry.dir into telemetry_dev, tables are already there, run 6 workers side by side", "command": "pg_restore", "values": {"FILE": "telemetry.dir", "DBNAME": "telemetry_dev", "JOBS": "6"}, "switches": ["data-only"]}
+{"request": "pg_dump only the schema finance from erp_main, --inserts, into finance.sql", "command": "pg_dump", "values": {"DBNAME": "erp_main", "SCHEMA": "finance", "FILE": "finance.sql"}, "switches": ["inserts"]}
+{"request": "dump every database on the postgres server to cluster_nightly.sql", "command": "pg_dumpall", "values": {"FILE": "cluster_nightly.sql"}, "switches": []}
+{"request": "pg_restore --exit-on-error bookings.dump, clean the old objects first, i'll give you the db name in a sec", "command": "pg_restore", "values": {"FILE": "bookings.dump", "DBNAME": "<dbname>"}, "switches": ["exit-on-error", "clean"]}
+{"request": "pg_dump recipes, exclude table thumbnails, no owner", "command": "pg_dump", "values": {"DBNAME": "recipes", "EXCLUDE_TABLE": "thumbnails"}, "switches": ["no-owner"]}
+{"request": "pg_dump chessclub with create and inserts", "command": "pg_dump", "values": {"DBNAME": "chessclub"}, "switches": ["create", "inserts"]}
+{"request": "Use pg_dumpall to write just the server-wide stuff (roles and tablespaces, none of the databases) to shared_objs.sql, and have the script drop things before making them again", "command": "pg_dumpall", "values": {"FILE": "shared_objs.sql"}, "switches": ["clean", "globals-only"]}
+{"request": "the db doesnt exist yet so pg_restore should set it up from recipes.dump while connected to maintenance, loading only the entries kept in picked.txt", "command": "pg_restore", "values": {"FILE": "recipes.dump", "DBNAME": "maintenance", "USE_LIST": "picked.txt"}, "switches": ["create"]}
+{"request": "can you deal with the pg_dumpall stuff on db-staging-7?", "command": null, "values": {}, "switches": []}
+{"request": "pg_dumpall only the tablespaces to spaces_node7.sql, no users in there pls", "command": "pg_dumpall", "values": {"FILE": "spaces_node7.sql"}, "switches": ["tablespaces-only"]}
+{"request": "pg_restore only the finance schema from erp_full.dump into erp_dev", "command": "pg_restore", "values": {"FILE": "erp_full.dump", "DBNAME": "erp_dev", "SCHEMA": "finance"}, "switches": []}
+{"request": "refresh my backup file ledger_latest.tar with a new pg_dump of db ledger_prod, tar format", "command": "pg_dump", "values": {"DBNAME": "ledger_prod", "FILE": "ledger_latest.tar", "FORMAT": "tar"}, "switches": []}

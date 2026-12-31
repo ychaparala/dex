@@ -36,3 +36,13 @@
 {"request": "psql drop index idx_old in shop", "command": "psql", "values": {"DBNAME": "shop", "COMMAND": "drop index idx_old"}, "switches": []}
 {"request": "psql sort out the data thing from yesterday", "command": null, "values": {}, "switches": []}
 {"request": "psql disable trigger audit on accounts, db bank", "command": "psql", "values": {"DBNAME": "bank", "COMMAND": "alter table accounts disable trigger audit"}, "switches": []}
+{"request": "psql run views.sql on museum, echoing all the script input as it goes", "command": "psql", "values": {"DBNAME": "museum", "FILE": "views.sql"}, "switches": ["echo-all"]}
+{"request": "open psql on the quiet_hours database", "command": "psql", "values": {"DBNAME": "quiet_hours"}, "switches": []}
+{"request": "start psql on the museum database signed in as curator, server listens on 5433", "command": "psql", "values": {"DBNAME": "museum", "USERNAME": "curator", "PORT": "5433"}, "switches": []}
+{"request": "psql run purge.sql against telemetry, variable cutoff is 2024-01-01", "command": "psql", "values": {"DBNAME": "telemetry", "FILE": "purge.sql", "SET": "cutoff=2024-01-01"}, "switches": []}
+{"request": "psql html output for select * from invoices in billing, pset border=2", "command": "psql", "values": {"DBNAME": "billing", "COMMAND": "select * from invoices", "PSET": "border=2"}, "switches": ["html"]}
+{"request": "need to roll back that thing in postgres on clinic before anyone notices", "command": null, "values": {}, "switches": []}
+{"request": "in postgres db billing_eu, kick pid 30977 off entirely, connection and all", "command": "psql", "values": {"DBNAME": "billing_eu", "COMMAND": "select pg_terminate_backend(30977)"}, "switches": []}
+{"request": "refresh marlin in psql pls", "command": null, "values": {}, "switches": []}
+{"request": "psql as user deployer on db fleet, run a script in a single transaction and keep a session log in deploy.log. script path still to be decided", "command": "psql", "values": {"DBNAME": "fleet", "FILE": "<file>", "LOG_FILE": "deploy.log", "USERNAME_VALUE": "deployer"}, "switches": ["single-transaction"]}
+{"request": "run migrate_0042.sql on the orchard db with psql, all or nothing", "command": "psql", "values": {"DBNAME": "orchard", "FILE": "migrate_0042.sql"}, "switches": ["single-transaction"]}

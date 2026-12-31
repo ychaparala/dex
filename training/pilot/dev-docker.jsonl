@@ -18,3 +18,26 @@
 {"request": "run postgres:16 with a bind mount, host path later", "command": "docker run", "values": {"IMAGE": "postgres:16", "VOLUME": "<volume>"}, "switches": []}
 {"request": "docker start batch7", "command": "docker start", "values": {"CONTAINER": "batch7"}, "switches": []}
 {"request": "ok now bring the compose stack up for real, in the background", "command": "docker compose up", "values": {}, "switches": ["detach"]}
+{"request": "full docker logs of tailscale-relay pls", "command": "docker logs", "values": {"CONTAINER": "tailscale-relay"}, "switches": []}
+{"request": "pull quay.io/orchard/scheduler:nightly, set the docker platform to linux/s390x", "command": "docker pull", "values": {"NAME_TAG_DIGEST": "quay.io/orchard/scheduler:nightly", "PLATFORM": "linux/s390x"}, "switches": []}
+{"request": "docker inspect, format '{{.HostConfig.Memory}}', forgot to say which container, I'll fill it in", "command": "docker inspect", "values": {"NAME_ID": "<name-id>", "FORMAT": "{{.HostConfig.Memory}}"}, "switches": []}
+{"request": "docker inspect billing-worker with format {{.State.Status}}", "command": "docker inspect", "values": {"NAME_ID": "billing-worker", "FORMAT": "{{.State.Status}}"}, "switches": []}
+{"request": "docker exec composer dump-autoload, user nginx, working directory /app/legacy, env COMPOSER_MEMORY_LIMIT=-1. container is php-fpm-7", "command": "docker exec", "values": {"CONTAINER": "php-fpm-7", "COMMAND": "composer", "ARG": "dump-autoload", "USER_VALUE": "nginx", "WORKDIR": "/app/legacy", "ENV_VALUE": "COMPOSER_MEMORY_LIMIT=-1"}, "switches": []}
+{"request": "prune the docker system incl. anonymous volumes", "command": "docker system prune", "values": {}, "switches": ["volumes"]}
+{"request": "Can docker build ./agent for linux on arm64?", "command": "docker build", "values": {"PATH_VALUE": "./agent", "PLATFORM": "linux/arm64"}, "switches": []}
+{"request": "compose: list containers for mailer and thumbnailer, including exited ones", "command": "docker compose ps", "values": {"SERVICE": ["mailer", "thumbnailer"]}, "switches": ["all"]}
+{"request": "ci runner disk is full, get rid of all the docker images nothing is using, nobody's there to type yes", "command": "docker image prune", "values": {}, "switches": ["all", "force"]}
+{"request": "Run ledger-worker:7 in docker in the background, cap it at 512m of RAM and always bring it back up if it dies.", "command": "docker run", "values": {"IMAGE": "ledger-worker:7", "MEMORY": "512m", "RESTART": "always"}, "switches": ["detach"]}
+{"request": "docker build no cache, file Dockerfile.worker, build args RUBY_VERSION=3.3 and BUNDLE_JOBS=4, context ./worker", "command": "docker build", "values": {"PATH_VALUE": "./worker", "FILE": "Dockerfile.worker", "BUILD_ARG": ["RUBY_VERSION=3.3", "BUNDLE_JOBS=4"]}, "switches": ["no-cache"]}
+{"request": "show just the last 50 lines each that notifier and webhooks printed, docker compose", "command": "docker compose logs", "values": {"SERVICE": ["notifier", "webhooks"], "TAIL": "50"}, "switches": []}
+{"request": "docker rmi storefront:rc3, force it", "command": "docker rmi", "values": {"IMAGE": "storefront:rc3"}, "switches": ["force"]}
+{"request": "docker run --rm style throwaway container from node:20-alpine, entrypoint env, command node, args server.js and verbose, env-file ./config/dev.env, cpus 0.5", "command": "docker run", "values": {"IMAGE": "node:20-alpine", "COMMAND": "node", "ARG": ["server.js", "verbose"], "CPUS": "0.5", "ENTRYPOINT": "env", "ENV_FILE": "./config/dev.env"}, "switches": ["rm"]}
+{"request": "delete the docker network qa-bridge altogether", "command": "docker network rm", "values": {"NETWORK": "qa-bridge"}, "switches": []}
+{"request": "bring up the compose service ledger-api in the background, with a brand new container even if nothing about it changed", "command": "docker compose up", "values": {"SERVICE": "ledger-api"}, "switches": ["detach", "force-recreate"]}
+{"request": "which docker images match before=redis:7.2? include the intermediate layers that are normally hidden", "command": "docker images", "values": {"FILTER": "before=redis:7.2"}, "switches": ["all"]}
+{"request": "have docker restart the container mailrelay every night at 3am", "command": null, "values": {}, "switches": []}
+{"request": "tear down the docker stack promo-spring and wait till it's really gone", "command": "docker stack rm", "values": {"STACK": "promo-spring"}, "switches": ["no-detach"]}
+{"request": "write the docker image parser:2.1 to a tarball parser.tar", "command": "docker save", "values": {"IMAGE": "parser:2.1", "OUTPUT": "parser.tar"}, "switches": []}
+{"request": "clear out every docker image no container is using, tagged ones too", "command": "docker image prune", "values": {}, "switches": ["all"]}
+{"request": "sign me in to harbor.kestrel.net with docker as ci-bot, password comes in on stdin", "command": "docker login", "values": {"SERVER": "harbor.kestrel.net", "USERNAME": "ci-bot"}, "switches": ["password-stdin"]}
+{"request": "docker: bring back mailhog-qa", "command": null, "values": {}, "switches": []}

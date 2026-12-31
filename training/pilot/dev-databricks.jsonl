@@ -43,3 +43,27 @@
 {"request": "terminate databricks cluster 0612-090909-reed4 and permanently delete it after", "command": null, "values": {}, "switches": []}
 {"request": "cat a dbfs file on databricks, path later", "command": "databricks fs cat", "values": {"FILE_PATH": "<file-path>"}, "switches": []}
 {"request": "start databricks sql warehouse 4f2a9c", "command": "databricks warehouses start", "values": {"ID": "4f2a9c"}, "switches": []}
+{"request": "give oskar@nordbyte.io WRITE access to the secrets in crm-sync on databricks", "command": "databricks secrets put-acl", "values": {"SCOPE": "crm-sync", "PRINCIPAL": "oskar@nordbyte.io", "PERMISSION": "WRITE"}, "switches": []}
+{"request": "remove the single file dbfs:/scratch/recursive_test/out.csv with databricks fs", "command": "databricks fs rm", "values": {"PATH_VALUE": "dbfs:/scratch/recursive_test/out.csv"}, "switches": []}
+{"request": "databricks volumes create for model_artifacts, volume type MANAGED, catalog ml_lab and schema churn", "command": "databricks volumes create", "values": {"CATALOG_NAME": "ml_lab", "SCHEMA_NAME": "churn", "NAME": "model_artifacts", "VOLUME_TYPE": "MANAGED"}, "switches": []}
+{"request": "bring 1127-175529-lark31 back up on databricks, it got terminated overnight", "command": "databricks clusters start", "values": {"CLUSTER_ID": "1127-175529-lark31"}, "switches": []}
+{"request": "databricks feels slow today, can you sort it out?", "command": null, "values": {}, "switches": []}
+{"request": "We rotated away from stripe-token-old, get rid of it from the payments-kv secrets in Databricks.", "command": "databricks secrets delete-secret", "values": {"SCOPE": "payments-kv", "KEY": "stripe-token-old"}, "switches": []}
+{"request": "Fetch what Databricks run 55820963 returned as its output.", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "55820963"}, "switches": []}
+{"request": "Wake up the Databricks SQL warehouse e2b90d6617fa4c35, people are about to run reports.", "command": "databricks warehouses start", "values": {"ID": "e2b90d6617fa4c35"}, "switches": []}
+{"request": "What would change if I deployed the Databricks bundle to prod-eu? Just show me.", "command": "databricks bundle plan", "values": {"TARGET": "prod-eu"}, "switches": []}
+{"request": "wipe /Shared/hackathon-2023 in our databricks workspace, subfolders and notebooks included", "command": "databricks workspace delete", "values": {"PATH_VALUE": "/Shared/hackathon-2023"}, "switches": ["recursive"]}
+{"request": "terminate databricks cluster 0417-093112-fjord8, we'll start it again tomorrow", "command": "databricks clusters delete", "values": {"CLUSTER_ID": "0417-093112-fjord8"}, "switches": []}
+{"request": "create a databricks warehouse with name bi-dashboards and cluster size Medium", "command": "databricks warehouses create", "values": {"NAME": "bi-dashboards", "CLUSTER_SIZE": "Medium"}, "switches": []}
+{"request": "databricks run output for run 5520913", "command": "databricks jobs get-run-output", "values": {"RUN_ID": "5520913"}, "switches": []}
+{"request": "scale databricks cluster 0526-092314-birch75 to 12 machines doing the work", "command": "databricks clusters resize", "values": {"CLUSTER_ID": "0526-092314-birch75", "NUM_WORKERS": "12"}, "switches": []}
+{"request": "what's been happening on the databricks cluster 1015-083059-wisp04 lately?", "command": "databricks clusters events", "values": {"CLUSTER_ID": "1015-083059-wisp04"}, "switches": []}
+{"request": "databricks warehouse stop, id is 50be4af7d8126c9e", "command": "databricks warehouses stop", "values": {"ID": "50be4af7d8126c9e"}, "switches": []}
+{"request": "restart databricks cluster 1203-134001-sable20", "command": "databricks clusters restart", "values": {"CLUSTER_ID": "1203-134001-sable20"}, "switches": []}
+{"request": "Pull everything in /Teams/marketing/notebooks off Databricks and onto my laptop under ~/work/marketing-nb", "command": "databricks workspace export-dir", "values": {"SOURCE_PATH": "/Teams/marketing/notebooks", "TARGET_PATH": "~/work/marketing-nb"}, "switches": []}
+{"request": "databricks warehouse finance-bi", "command": null, "values": {}, "switches": []}
+{"request": "in databricks patch user 660184 with just the changes in title_fix.json", "command": "databricks users patch", "values": {"ID": "660184", "JSON": "@title_fix.json"}, "switches": []}
+{"request": "sign me out of the databricks profile analytics-eu but leave it in my config file", "command": "databricks auth logout", "values": {"PROFILE": "analytics-eu"}, "switches": []}
+{"request": "databricks: add the grants in viewers.json to pipeline 51fa-e2c0, keep whatever access is already there", "command": "databricks pipelines update-permissions", "values": {"PIPELINE_ID": "51fa-e2c0", "JSON": "@viewers.json"}, "switches": []}
+{"request": "databricks job 48210067 has a bunch of runs going, kill every one of them", "command": "databricks jobs cancel-all-runs", "values": {"JOB_ID": "48210067"}, "switches": []}
+{"request": "can you fix the databricks nightly-ledger thing", "command": null, "values": {}, "switches": []}

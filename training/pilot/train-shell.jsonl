@@ -380,3 +380,166 @@
 {"request": "compress data.json, keep the original", "command": "gzip", "values": {"FILE": "data.json"}, "switches": ["keep"]}
 {"request": "shell: do the thing with the files", "command": null, "values": {}, "switches": []}
 {"request": "kill the stuck process, i'll paste the pid", "command": "kill", "values": {"PID": "<pid>"}, "switches": []}
+{"request": "sort hosts.txt with separator ; and key 2,2, unique only", "command": "sort", "values": {"FILE": "hosts.txt", "KEY": "2,2", "FIELD_SEPARATOR": ";"}, "switches": ["unique"]}
+{"request": "recursively grep useLegacyAuth in ./frontend but stay out of node_modules, and show 2 lines around each match", "command": "grep", "values": {"PATTERN": "useLegacyAuth", "FILE": "./frontend", "EXCLUDE_DIR": "node_modules", "CONTEXT": "2"}, "switches": ["recursive"]}
+{"request": "sort shard_sizes.txt by the number in 2,2, cells are divided by = , drop rows that repeat that number, save to shards_clean.txt", "command": "sort", "values": {"FILE": "shard_sizes.txt", "KEY": "2,2", "FIELD_SEPARATOR": "=", "OUTPUT": "shards_clean.txt"}, "switches": ["numeric-sort", "unique"]}
+{"request": "find whatever in /var/www belongs to deploybot, has mode 664 and sits on a path like */uploads/*", "command": "find", "values": {"PATH_VALUE": "/var/www", "USER_VALUE": "deploybot", "PERM": "664", "PATH_VALUE_VALUE": "*/uploads/*"}, "switches": []}
+{"request": "mkdir tmp/cache and tmp/sessions, don't complain if they're already there", "command": "mkdir", "values": {"DIRECTORY": ["tmp/cache", "tmp/sessions"]}, "switches": ["parents"]}
+{"request": "use sed to print only the lines of gateway.log that match /ERROR|FATAL/, in the regex flavour where | needs no backslash", "command": "sed", "values": {"SCRIPT": "/ERROR|FATAL/p", "FILE": "gateway.log"}, "switches": ["quiet", "regexp-extended"]}
+{"request": "extract the xz archive weights.tar.xz with tar into directory /srv/models, exclude *.ckpt, verbose", "command": "tar", "values": {"FILE_VALUE": "weights.tar.xz", "DIRECTORY": "/srv/models", "EXCLUDE": "*.ckpt"}, "switches": ["extract", "xz", "verbose"]}
+{"request": "sed s/v[0-9]+/v7/ over chart.yaml, the + should mean one or more without me escaping it", "command": "sed", "values": {"SCRIPT": "s/v[0-9]+/v7/", "FILE": "chart.yaml"}, "switches": ["regexp-extended"]}
+{"request": "gunzip the big dump orders.sql.gz", "command": "gunzip", "values": {"FILE": "orders.sql.gz"}, "switches": []}
+{"request": "use chmod to put o-rwx on vault_exports, all the way down through its subfolders", "command": "chmod", "values": {"MODE": "o-rwx", "FILE": "vault_exports"}, "switches": ["recursive"]}
+{"request": "can you diff settings_old.toml and settings_new.toml for all changes", "command": "diff", "values": {"FILE": ["settings_old.toml", "settings_new.toml"]}, "switches": []}
+{"request": "df for /var/lib/docker, human readable: how full is that disk?", "command": "df", "values": {"FILE": "/var/lib/docker"}, "switches": ["human-readable"]}
+{"request": "ls /opt/runner/work from oldest to newest and dont leave out the hidden stuff", "command": "ls", "values": {"FILE": "/opt/runner/work"}, "switches": ["all", "reverse", "t"]}
+{"request": "pgrep for ingest_worker.py, look at the arguments too and not only the program name", "command": "pgrep", "values": {"PATTERN": "ingest_worker.py"}, "switches": ["full"]}
+{"request": "tar up webapp into webapp.tgz, gzipped, leave out node_modules and print each file name as it goes", "command": "tar", "values": {"FILE": "webapp", "FILE_VALUE": "webapp.tgz", "EXCLUDE": "node_modules"}, "switches": ["create", "gzip", "verbose"]}
+{"request": "sed with extended regex: s/(staging|preprod)/qa/g on routes.txt", "command": "sed", "values": {"SCRIPT": "s/(staging|preprod)/qa/g", "FILE": "routes.txt"}, "switches": ["regexp-extended"]}
+{"request": "shell command to change the owner of /srv/uploads to deploy", "command": null, "values": {}, "switches": []}
+{"request": "which pids have kafka.properties anywhere in their command line? pgrep pls", "command": "pgrep", "values": {"PATTERN": "kafka.properties"}, "switches": ["full"]}
+{"request": "tar: list whats inside vendor-libs.tar, dont unpack", "command": "tar", "values": {"FILE_VALUE": "vendor-libs.tar"}, "switches": ["list"]}
+{"request": "grep every occurence of the plain string $.ajax( in legacy.js, printing the match by itself", "command": "grep", "values": {"PATTERN": "$.ajax(", "FILE": "legacy.js"}, "switches": ["fixed-strings", "only-matching"]}
+{"request": "Find files over 200M in /scratch that user tobias owns with mode 644, print0 please.", "command": "find", "values": {"PATH_VALUE": "/scratch", "TYPE": "f", "SIZE": "+200M", "USER_VALUE": "tobias", "PERM": "644"}, "switches": ["print0"]}
+{"request": "undo the gzip on firmware.img.gz, the compressed one has to stay on disk too", "command": "gzip", "values": {"FILE": "firmware.img.gz"}, "switches": ["decompress", "keep"]}
+{"request": "disk usage of node_modules and vendor with du, stop the totals three folders deep", "command": "du", "values": {"FILE": ["node_modules", "vendor"], "MAX_DEPTH": "3"}, "switches": []}
+{"request": "shasum check release-4.2.sums", "command": "shasum", "values": {"FILE": "release-4.2.sums"}, "switches": ["check"]}
+{"request": "grep boot.log for watchdog in any letter case and show the 6 lines that follow each hit", "command": "grep", "values": {"PATTERN": "watchdog", "FILE": "boot.log", "AFTER_CONTEXT": "6"}, "switches": ["ignore-case"]}
+{"request": "shasum, the 384 bit kind: make sure nothing listed in firmware.manifest has changed", "command": "shasum", "values": {"FILE": "firmware.manifest", "ALGORITHM": "384"}, "switches": ["check"]}
+{"request": "sort invoices.csv numerically by key 3, field separator ,", "command": "sort", "values": {"FILE": "invoices.csv", "KEY": "3", "FIELD_SEPARATOR": ","}, "switches": ["numeric-sort"]}
+{"request": "delete lines 3 to 8 of hosts.txt with sed, right in the file, and save the old version as .old", "command": "sed", "values": {"SCRIPT": "3,8d", "FILE": "hosts.txt", "IN_PLACE": ".old"}, "switches": []}
+{"request": "Create etl.tar from pipelines and configs with tar, verbose, excluding __pycache__ and *.tmp", "command": "tar", "values": {"FILE": ["pipelines", "configs"], "FILE_VALUE": "etl.tar", "EXCLUDE": ["__pycache__", "*.tmp"]}, "switches": ["create", "verbose"]}
+{"request": "sed in place on settings.ini: replace staging with production, backup suffix .orig", "command": "sed", "values": {"SCRIPT": "s/staging/production/g", "FILE": "settings.ini", "IN_PLACE": ".orig"}, "switches": []}
+{"request": "unpack orders.sql.gz and refunds.sql.gz with gunzip, don't delete the archives", "command": "gunzip", "values": {"FILE": ["orders.sql.gz", "refunds.sql.gz"]}, "switches": ["keep"]}
+{"request": "find /etc with path */conf.d/* newer than /root/baseline.stamp, print0", "command": "find", "values": {"PATH_VALUE": "/etc", "PATH_VALUE_VALUE": "*/conf.d/*", "NEWER": "/root/baseline.stamp"}, "switches": ["print0"]}
+{"request": "grep access-0412.log and drop every line that has healthz or readyz, as two patterns", "command": "grep", "values": {"REGEXP": ["healthz", "readyz"], "FILE": "access-0412.log"}, "switches": ["invert-match"]}
+{"request": "which files anywhere under services/ mention STRIPE_KEY? grep, names only, and don't descend into vendor", "command": "grep", "values": {"PATTERN": "STRIPE_KEY", "FILE": "services/", "EXCLUDE_DIR": "vendor"}, "switches": ["recursive", "files-with-matches"]}
+{"request": "chmod recursive u+rwX for ~/builds/kestrel and ~/builds/osprey", "command": "chmod", "values": {"MODE": "u+rwX", "FILE": ["~/builds/kestrel", "~/builds/osprey"]}, "switches": ["recursive"]}
+{"request": "stop every process that has sync_inventory.rb somewhere in its arguments, pkill", "command": "pkill", "values": {"PATTERN": "sync_inventory.rb"}, "switches": ["full"]}
+{"request": "grep -r through infra/ listing the files with matches for us-west-2, include only *.tf", "command": "grep", "values": {"PATTERN": "us-west-2", "FILE": "infra/", "INCLUDE": "*.tf"}, "switches": ["recursive", "files-with-matches"]}
+{"request": "Extract fixtures.tar into /tmp/fixtures with tar", "command": "tar", "values": {"FILE_VALUE": "fixtures.tar", "DIRECTORY": "/tmp/fixtures"}, "switches": ["extract"]}
+{"request": "Sort tickets.psv from z to a on 5,5 where | sits between the columns, and keep just one row for each value there.", "command": "sort", "values": {"FILE": "tickets.psv", "KEY": "5,5", "FIELD_SEPARATOR": "|"}, "switches": ["reverse", "unique"]}
+{"request": "case-insensitive grep for segfault in dmesg.txt with 4 lines of before context", "command": "grep", "values": {"PATTERN": "segfault", "FILE": "dmesg.txt", "BEFORE_CONTEXT": "4"}, "switches": ["ignore-case"]}
+{"request": "cut field 3 out of shipments.csv, columns are split on ; not tabs", "command": "cut", "values": {"FILE": "shipments.csv", "DELIMITER": ";", "FIELDS": "3"}, "switches": []}
+{"request": "what led up to the first rollback in deploy-eu.log? grep it, just one hit, plus the 20 lines above", "command": "grep", "values": {"PATTERN": "rollback", "FILE": "deploy-eu.log", "MAX_COUNT": "1", "BEFORE_CONTEXT": "20"}, "switches": []}
+{"request": "Use grep to find return nil in handler.go, number the lines, and include the 5 lines preceding each match.", "command": "grep", "values": {"PATTERN": "return nil", "FILE": "handler.go", "BEFORE_CONTEXT": "5"}, "switches": ["line-number"]}
+{"request": "find readme* ignoring case in ./packages, go no more than 2 levels down, null-separated so I can feed xargs -0", "command": "find", "values": {"PATH_VALUE": "./packages", "MAXDEPTH": "2", "INAME": "readme*"}, "switches": ["print0"]}
+{"request": "create the folder /srv/media/2025/raw, the levels above it don't exist yet", "command": "mkdir", "values": {"DIRECTORY": "/srv/media/2025/raw"}, "switches": ["parents"]}
+{"request": "gunzip /var/backups/ldap.ldif.gz, I still need the packed copy afterwards", "command": "gunzip", "values": {"FILE": "/var/backups/ldap.ldif.gz"}, "switches": ["keep"]}
+{"request": "turn catalog.xml.gz back into the plain file using gzip", "command": "gzip", "values": {"FILE": "catalog.xml.gz"}, "switches": ["decompress"]}
+{"request": "show pid,rss,comm for user airflow with ps, largest rss at the top", "command": "ps", "values": {"USER_VALUE": "airflow", "COLUMNS_VALUE": "pid,rss,comm", "SORT": "-rss"}, "switches": []}
+{"request": "Can grep give me just the ticket ids from commits.txt and not the rest of the line? Extended syntax, (OPS|NET)-[0-9]+", "command": "grep", "values": {"PATTERN": "(OPS|NET)-[0-9]+", "FILE": "commits.txt"}, "switches": ["extended-regexp", "only-matching"]}
+{"request": "can sed do s/(ab){2,}/X/g on barcodes.txt? parens and braces are special there, not literal", "command": "sed", "values": {"SCRIPT": "s/(ab){2,}/X/g", "FILE": "barcodes.txt"}, "switches": ["regexp-extended"]}
+{"request": "gzip trace.out and then mv it to /mnt/archive", "command": null, "values": {}, "switches": []}
+{"request": "can cp duplicate the directory site-theme with everything inside it?", "command": "cp", "values": {"SOURCE": "site-theme", "DEST": "<dest>"}, "switches": ["recursive"]}
+{"request": "use wc to tell me how many rows glossary.tsv has and how many words", "command": "wc", "values": {"FILE": "glossary.tsv"}, "switches": ["lines", "words"]}
+{"request": "wc word count for thesis.md", "command": "wc", "values": {"FILE": "thesis.md"}, "switches": ["words"]}
+{"request": "gzip: decompres both mail1.mbox.gz and mail2.mbox.gz", "command": "gzip", "values": {"FILE": ["mail1.mbox.gz", "mail2.mbox.gz"]}, "switches": ["decompress"]}
+{"request": "cp the whole terraform/modules folder, contents and all, to /mnt/backup/modules", "command": "cp", "values": {"SOURCE": "terraform/modules", "DEST": "/mnt/backup/modules"}, "switches": ["recursive"]}
+{"request": "how wordy are intro.txt and outro.txt? just that count from wc", "command": "wc", "values": {"FILE": ["intro.txt", "outro.txt"]}, "switches": ["words"]}
+{"request": "find files under /usr/local/share with perm 777 and iname *.sh, print0 output", "command": "find", "values": {"PATH_VALUE": "/usr/local/share", "TYPE": "f", "INAME": "*.sh", "PERM": "777"}, "switches": ["print0"]}
+{"request": "grep for def migrate in schema.py with line numbers and 12 lines of after context", "command": "grep", "values": {"PATTERN": "def migrate", "FILE": "schema.py", "AFTER_CONTEXT": "12"}, "switches": ["line-number"]}
+{"request": "du on /home with max depth 1, human readable pls", "command": "du", "values": {"FILE": "/home", "MAX_DEPTH": "1"}, "switches": ["human-readable"]}
+{"request": "keep running free every 5 seconds, with units that are easy to read", "command": "free", "values": {"SECONDS_VALUE": "5"}, "switches": ["human"]}
+{"request": "recursively chmod g+w shared/designs", "command": "chmod", "values": {"MODE": "g+w", "FILE": "shared/designs"}, "switches": ["recursive"]}
+{"request": "wc lines and words of CHANGELOG.rst", "command": "wc", "values": {"FILE": "CHANGELOG.rst"}, "switches": ["lines", "words"]}
+{"request": "use find on ~/photos for *.jpg, capitals or not, whose path matches */iceland/* and that changed after import.log did", "command": "find", "values": {"PATH_VALUE": "~/photos", "INAME": "*.jpg", "PATH_VALUE_VALUE": "*/iceland/*", "NEWER": "import.log"}, "switches": []}
+{"request": "use pkill to end the java job started with reporting.jar, the process name alone only says java so check the whole command", "command": "pkill", "values": {"PATTERN": "reporting.jar"}, "switches": ["full"]}
+{"request": "grep fixed string [mysqld] in /etc/mysql/my.cnf, trailing context 8", "command": "grep", "values": {"PATTERN": "[mysqld]", "FILE": "/etc/mysql/my.cnf", "AFTER_CONTEXT": "8"}, "switches": ["fixed-strings"]}
+{"request": "tail the end of the long migration.log", "command": "tail", "values": {"FILE": "migration.log"}, "switches": []}
+{"request": "head of payments.csv, just the top 25 rows", "command": "head", "values": {"FILE": "payments.csv", "LINES_VALUE": "25"}, "switches": []}
+{"request": "show sshd_config minus the comments and blank lines, grep with the extended pattern ^(#|$)", "command": "grep", "values": {"PATTERN": "^(#|$)", "FILE": "sshd_config"}, "switches": ["extended-regexp", "invert-match"]}
+{"request": "chmod 750 on /opt/billing-api and everything underneath it", "command": "chmod", "values": {"MODE": "750", "FILE": "/opt/billing-api"}, "switches": ["recursive"]}
+{"request": "pkill anything whose full command line matches webpack-dev-server", "command": "pkill", "values": {"PATTERN": "webpack-dev-server"}, "switches": ["full"]}
+{"request": "can gunzip extract a file and leave the original where it is?", "command": "gunzip", "values": {"FILE": "<file>"}, "switches": ["keep"]}
+{"request": "whats inside media.tar? tar, with owners and sizes too, but skip anything like *.png", "command": "tar", "values": {"FILE_VALUE": "media.tar", "EXCLUDE": "*.png"}, "switches": ["list", "verbose"]}
+{"request": "with gzip, unpack geo_tiles.tar.gz without removing the gz", "command": "gzip", "values": {"FILE": "geo_tiles.tar.gz"}, "switches": ["decompress", "keep"]}
+{"request": "sed: swap every 8080 for 9090 in docker-compose.yml itself, previous copy ending in .prev", "command": "sed", "values": {"SCRIPT": "s/8080/9090/g", "FILE": "docker-compose.yml", "IN_PLACE": ".prev"}, "switches": []}
+{"request": "sort accounts.db on column 4, columns are split by : and I want the biggest number at the top", "command": "sort", "values": {"FILE": "accounts.db", "KEY": "4", "FIELD_SEPARATOR": ":"}, "switches": ["numeric-sort", "reverse"]}
+{"request": "grep certificate in nginx-error.log, upper or lower case doesnt matter, with 5 lines either side", "command": "grep", "values": {"PATTERN": "certificate", "FILE": "nginx-error.log", "CONTEXT": "5"}, "switches": ["ignore-case"]}
+{"request": "from trace.out have grep spit out just the matched bits, not whole lines, for the patterns span=[a-f0-9]* and parent=[a-f0-9]*", "command": "grep", "values": {"REGEXP": ["span=[a-f0-9]*", "parent=[a-f0-9]*"], "FILE": "trace.out"}, "switches": ["only-matching"]}
+{"request": "find files in /backup/nightly with perm 600, mmin over 90, newer than last-sync.marker", "command": "find", "values": {"PATH_VALUE": "/backup/nightly", "TYPE": "f", "PERM": "600", "MMIN": "+90", "NEWER": "last-sync.marker"}, "switches": []}
+{"request": "du of /data/warehouse but dont list anything more than 2 levels down", "command": "du", "values": {"FILE": "/data/warehouse", "MAX_DEPTH": "2"}, "switches": []}
+{"request": "grep checksum in rsync-nightly.log, max count 3, context 1", "command": "grep", "values": {"PATTERN": "checksum", "FILE": "rsync-nightly.log", "MAX_COUNT": "3", "CONTEXT": "1"}, "switches": []}
+{"request": "pkill -- full match on jupyter-lab", "command": "pkill", "values": {"PATTERN": "jupyter-lab"}, "switches": ["full"]}
+{"request": "ps -f style listing for www-data sorted by etime", "command": "ps", "values": {"USER_VALUE": "www-data", "SORT": "etime"}, "switches": ["f"]}
+{"request": "do the downloads still match the hashes recorded in mirror.sha1? use shasum", "command": "shasum", "values": {"FILE": "mirror.sha1"}, "switches": ["check"]}
+{"request": "tail: last 50 lines of payments.log, then keep showing new ones as they come in", "command": "tail", "values": {"FILE": "payments.log", "LINES_VALUE": "50"}, "switches": ["follow"]}
+{"request": "grep extended regex 'timeout|deadlock' in postgres-main.log with 3 lines of context", "command": "grep", "values": {"PATTERN": "timeout|deadlock", "FILE": "postgres-main.log", "CONTEXT": "3"}, "switches": ["extended-regexp"]}
+{"request": "ps full format for user jenkins, sort by %mem descending", "command": "ps", "values": {"USER_VALUE": "jenkins", "SORT": "-%mem"}, "switches": ["f"]}
+{"request": "ps of what postgres is running, with parent, start time and whole command, ordered by pid", "command": "ps", "values": {"USER_VALUE": "postgres", "SORT": "pid"}, "switches": ["f"]}
+{"request": "free with human output", "command": "free", "values": {}, "switches": ["human"]}
+{"request": "ps for every process on the machine, hungriest %cpu first", "command": "ps", "values": {"SORT": "-%cpu"}, "switches": ["A"]}
+{"request": "grep inverted match for noqa with line numbers", "command": "grep", "values": {"PATTERN": "noqa", "FILE": "<file>"}, "switches": ["invert-match", "line-number"]}
+{"request": "with grep, find Traceback in celery-beat.log, quit after the first 2 hits, and print the 15 lines below each", "command": "grep", "values": {"PATTERN": "Traceback", "FILE": "celery-beat.log", "MAX_COUNT": "2", "AFTER_CONTEXT": "15"}, "switches": []}
+{"request": "grep OOMKilled in kubelet.log, i want 3 lines ahead of it and 7 lines past it", "command": "grep", "values": {"PATTERN": "OOMKilled", "FILE": "kubelet.log", "BEFORE_CONTEXT": "3", "AFTER_CONTEXT": "7"}, "switches": []}
+{"request": "grep for a[0].price in cart.js taken literally, not as a regex, and give me 4 lines on both sides", "command": "grep", "values": {"PATTERN": "a[0].price", "FILE": "cart.js", "CONTEXT": "4"}, "switches": ["fixed-strings"]}
+{"request": "ls sorted by time, reversed, all files incl. dotfiles, folder is infra/terraform", "command": "ls", "values": {"FILE": "infra/terraform"}, "switches": ["all", "reverse", "t"]}
+{"request": "unified diff of nginx.conf.orig and nginx.conf", "command": "diff", "values": {"FILE": ["nginx.conf.orig", "nginx.conf"]}, "switches": ["unified"]}
+{"request": "tail worker-3.log and follow it", "command": "tail", "values": {"FILE": "worker-3.log"}, "switches": ["follow"]}
+{"request": "pkill the sidekiq workers", "command": "pkill", "values": {"PATTERN": "sidekiq"}, "switches": []}
+{"request": "what did jenkins own that changed less than 15 minutes ago in /ci/workspace? find it, only where the whole path is like */artifacts/*", "command": "find", "values": {"PATH_VALUE": "/ci/workspace", "USER_VALUE": "jenkins", "MMIN": "-15", "PATH_VALUE_VALUE": "*/artifacts/*"}, "switches": []}
+{"request": "df for /var/lib/postgresql in human-readable sizes", "command": "df", "values": {"FILE": "/var/lib/postgresql"}, "switches": ["human-readable"]}
+{"request": "show ram usage using free, human-readable, every 2 seconds, 10 times then quit", "command": "free", "values": {"SECONDS_VALUE": "2", "COUNT": "10"}, "switches": ["human"]}
+{"request": "mkdir services/billing/src/handlers and any missing parents", "command": "mkdir", "values": {"DIRECTORY": "services/billing/src/handlers"}, "switches": ["parents"]}
+{"request": "gunzip customers_2024.csv.gz but keep the .gz", "command": "gunzip", "values": {"FILE": "customers_2024.csv.gz"}, "switches": ["keep"]}
+{"request": "find anything named *invoice* in any mix of upper and lower case under /srv/docs, where the full path looks like */2023/*, names ended with a zero byte", "command": "find", "values": {"PATH_VALUE": "/srv/docs", "INAME": "*invoice*", "PATH_VALUE_VALUE": "*/2023/*"}, "switches": ["print0"]}
+{"request": "send signal HUP to pid 48213", "command": "kill", "values": {"PID": "48213", "SIGNAL": "HUP"}, "switches": []}
+{"request": "verbose tar list of nightly.tar", "command": "tar", "values": {"FILE_VALUE": "nightly.tar"}, "switches": ["list", "verbose"]}
+{"request": "grep -E 'v[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md, print only the matching text", "command": "grep", "values": {"PATTERN": "v[0-9]+\\.[0-9]+\\.[0-9]+", "FILE": "CHANGELOG.md"}, "switches": ["extended-regexp", "only-matching"]}
+{"request": "Swap key and value in pairs.env using sed and extended regular expressions: s/([a-z]+)=([0-9]+)/\\2=\\1/", "command": "sed", "values": {"SCRIPT": "s/([a-z]+)=([0-9]+)/\\2=\\1/", "FILE": "pairs.env"}, "switches": ["regexp-extended"]}
+{"request": "du total for /opt/builds, human readable, one number only", "command": "du", "values": {"FILE": "/opt/builds"}, "switches": ["human-readable", "summarize"]}
+{"request": "check dist.sha512 with shasum, algorithm 512", "command": "shasum", "values": {"FILE": "dist.sha512", "ALGORITHM": "512"}, "switches": ["check"]}
+{"request": "pgrep celery_beat against the full command line", "command": "pgrep", "values": {"PATTERN": "celery_beat"}, "switches": ["full"]}
+{"request": "find in /var/spool/reports: iname *.pdf, user marta, newer than cutoff.txt", "command": "find", "values": {"PATH_VALUE": "/var/spool/reports", "INAME": "*.pdf", "USER_VALUE": "marta", "NEWER": "cutoff.txt"}, "switches": []}
+{"request": "find files in /opt/plugins matching path */bin/* with permissions 755, modified more recently than manifest.json, and end every name with a NUL", "command": "find", "values": {"PATH_VALUE": "/opt/plugins", "TYPE": "f", "PATH_VALUE_VALUE": "*/bin/*", "PERM": "755", "NEWER": "manifest.json"}, "switches": ["print0"]}
+{"request": "grep ignore case with patterns warn, error and fatal over gateway.log", "command": "grep", "values": {"REGEXP": ["warn", "error", "fatal"], "FILE": "gateway.log"}, "switches": ["ignore-case"]}
+{"request": "pull only the ip addresses out of firewall.log w/ grep, extended regex ([0-9]{1,3}\\.){3}[0-9]{1,3}", "command": "grep", "values": {"PATTERN": "([0-9]{1,3}\\.){3}[0-9]{1,3}", "FILE": "firewall.log"}, "switches": ["extended-regexp", "only-matching"]}
+{"request": "recursive cp of fixtures and snapshots into tests/legacy", "command": "cp", "values": {"SOURCE": ["fixtures", "snapshots"], "DEST": "tests/legacy"}, "switches": ["recursive"]}
+{"request": "use shell to change the owner of /srv/uploads to the deploy user", "command": null, "values": {}, "switches": []}
+{"request": "shell do the tarball from yesterday", "command": null, "values": {}, "switches": []}
+{"request": "shell: rename draft_notes.md to final_notes.md", "command": null, "values": {}, "switches": []}
+{"request": "schedule nightly_sync.sh to run every day at 3am in shell", "command": null, "values": {}, "switches": []}
+{"request": "can shell deal with those worker processes?", "command": null, "values": {}, "switches": []}
+{"request": "need the shell to roll back that permissions thing from this morning, urgent", "command": null, "values": {}, "switches": []}
+{"request": "shell clean up the build server asap, it's a mess", "command": null, "values": {}, "switches": []}
+{"request": "tar: unpack invoices_june.tar into /home/mira/inbox", "command": "tar", "values": {"DIRECTORY": "/home/mira/inbox", "FILE_VALUE": "invoices_june.tar"}, "switches": ["extract"]}
+{"request": "cp the invoices folder and all thats in it to /mnt/nas/finance, ask me before replacing anything", "command": "cp", "values": {"SOURCE": "invoices", "DEST": "/mnt/nas/finance"}, "switches": ["interactive", "recursive"]}
+{"request": "use find to get rid of every *.dmp file under /data/crash that's older than 14 days", "command": "find", "values": {"PATH_VALUE": "/data/crash", "TYPE": "f", "NAME": "*.dmp", "MTIME": "+14"}, "switches": ["delete"]}
+{"request": "sort hostnames.txt and print it to the screen, no duplicates", "command": "sort", "values": {"FILE": "hostnames.txt"}, "switches": ["unique"]}
+{"request": "unpack events_2024.csv.gz with gunzip but leave the gz where it is", "command": "gunzip", "values": {"FILE": "events_2024.csv.gz"}, "switches": ["keep"]}
+{"request": "pkill only the celery process thats been running the longest", "command": "pkill", "values": {"PATTERN": "celery"}, "switches": ["oldest"]}
+{"request": "tar up the folder notebooks into a brand new archive research.tar", "command": "tar", "values": {"FILE": "notebooks", "FILE_VALUE": "research.tar"}, "switches": ["create"]}
+{"request": "pkill only the most recently started celery process", "command": "pkill", "values": {"PATTERN": "celery"}, "switches": ["newest"]}
+{"request": "pkill just the gunicorn that came up last", "command": "pkill", "values": {"PATTERN": "gunicorn"}, "switches": ["newest"]}
+{"request": "tar: put everything from site-assets.tar.gz into /var/www/static", "command": "tar", "values": {"DIRECTORY": "/var/www/static", "FILE_VALUE": "site-assets.tar.gz"}, "switches": ["extract", "gzip"]}
+{"request": "whats inside nightly-backup.tar.gz? use tar, dont unpack anything", "command": "tar", "values": {"FILE_VALUE": "nightly-backup.tar.gz"}, "switches": ["list", "gzip"]}
+{"request": "sed: show nginx.conf with worker_old swapped for worker_new everywhere, dont touch the file", "command": "sed", "values": {"SCRIPT": "s/worker_old/worker_new/g", "FILE": "nginx.conf"}, "switches": []}
+{"request": "sed: change staging-eu to staging-us everywhere in deploy.yaml, just show me the result", "command": "sed", "values": {"SCRIPT": "s/staging-eu/staging-us/g", "FILE": "deploy.yaml"}, "switches": []}
+{"request": "is ledger_q3.sql.gz corrupt? have gunzip check it, don't unpack anything", "command": "gunzip", "values": {"FILE": "ledger_q3.sql.gz"}, "switches": ["test"]}
+{"request": "find: get rid of all *.bak files in /srv/exports not touched for more than 30 days", "command": "find", "values": {"PATH_VALUE": "/srv/exports", "TYPE": "f", "NAME": "*.bak", "MTIME": "+30"}, "switches": ["delete"]}
+{"request": "let others read banner.txt too, with chmod", "command": "chmod", "values": {"MODE": "o+r", "FILE": "banner.txt"}, "switches": []}
+{"request": "cp report.docx to /mnt/share/report.docx and ask me first if it would overwrite something", "command": "cp", "values": {"SOURCE": "report.docx", "DEST": "/mnt/share/report.docx"}, "switches": ["interactive"]}
+{"request": "find *.bak files under /srv/exports older than 30 days and just show me them", "command": "find", "values": {"PATH_VALUE": "/srv/exports", "TYPE": "f", "NAME": "*.bak", "MTIME": "+30"}, "switches": []}
+{"request": "sed replace db-east with db-west everywhere in settings.ini, in the file itself, old copy kept as .orig", "command": "sed", "values": {"SCRIPT": "s/db-east/db-west/g", "FILE": "settings.ini", "IN_PLACE": ".orig"}, "switches": []}
+{"request": "tar, put minutes.txt into the existing board.tar as well, keeping what's already in there", "command": "tar", "values": {"FILE": "minutes.txt", "FILE_VALUE": "board.tar"}, "switches": ["append"]}
+{"request": "kill 48213, a normal terminate is fine", "command": "kill", "values": {"PID": "48213"}, "switches": []}
+{"request": "what's inside photos_may.tar? tar should only show the names", "command": "tar", "values": {"FILE_VALUE": "photos_may.tar"}, "switches": ["list"]}
+{"request": "use sed to turn every old_bucket into new_bucket right in service.conf, old copy kept as .orig", "command": "sed", "values": {"SCRIPT": "s/old_bucket/new_bucket/g", "FILE": "service.conf", "IN_PLACE": ".orig"}, "switches": []}
+{"request": "sort allowlist.txt without the repeated lines and save the result back over allowlist.txt", "command": "sort", "values": {"FILE": "allowlist.txt", "OUTPUT": "allowlist.txt"}, "switches": ["unique"]}
+{"request": "find which *.tmp files under /var/spool/render are more than 14 days old, only list them", "command": "find", "values": {"PATH_VALUE": "/var/spool/render", "TYPE": "f", "NAME": "*.tmp", "MTIME": "+14"}, "switches": []}
+{"request": "gunzip clicks_march.tsv.gz, dont need the compressed one afterwards", "command": "gunzip", "values": {"FILE": "clicks_march.tsv.gz"}, "switches": []}
+{"request": "with pkill, take down the gunicorn that's been running longest, leave the others alone", "command": "pkill", "values": {"PATTERN": "gunicorn"}, "switches": ["oldest"]}
+{"request": "cp the reports folder into /mnt/archive, silently skip any file thats already there", "command": "cp", "values": {"SOURCE": "reports", "DEST": "/mnt/archive"}, "switches": ["no-clobber", "recursive"]}
+{"request": "put subscribers.txt in alphabetical order w/o repeated lines and save it back to subscribers.txt, using sort", "command": "sort", "values": {"FILE": "subscribers.txt", "OUTPUT": "subscribers.txt"}, "switches": ["unique"]}
+{"request": "sort hosts.txt and drop the duplicates, on screen only pls", "command": "sort", "values": {"FILE": "hosts.txt"}, "switches": ["unique"]}
+{"request": "shell fix deploy_hooks", "command": null, "values": {}, "switches": []}
+{"request": "check out nightly_export in shell pls", "command": null, "values": {}, "switches": []}
+{"request": "Bring back just the grafana_conf folder out of a gzipped tar archive, I'll tell you which archive later", "command": "tar", "values": {"FILE": "grafana_conf", "FILE_VALUE": "<archive>"}, "switches": ["extract", "gzip"]}
+{"request": "can you bring back ledger_2023 from the shell?", "command": null, "values": {}, "switches": []}
+{"request": "shell clean up thumbnails", "command": null, "values": {}, "switches": []}
+{"request": "ln: refresh the symlink current_release so it points at /srv/releases/v48, overwrite the old link itself and don't follow it into the dir", "command": "ln", "values": {"TARGET": "/srv/releases/v48", "LINK_NAME": "current_release"}, "switches": ["force", "no-dereference", "symbolic"]}
+{"request": "clean up /var/spool/renders with find: delete all *.tmp files last changed more than 14 days ago", "command": "find", "values": {"PATH_VALUE": "/var/spool/renders", "TYPE": "f", "NAME": "*.tmp", "MTIME": "+14"}, "switches": ["delete"]}
+{"request": "pkill to take down every process with celery_beat anywhere in its full command line", "command": "pkill", "values": {"PATTERN": "celery_beat"}, "switches": ["full"]}
+{"request": "check out the last 200 lines of payments-gw.log w/ tail and keep following as it grows", "command": "tail", "values": {"FILE": "payments-gw.log", "LINES_VALUE": "200"}, "switches": ["follow"]}
+{"request": "fix the permisions on rotate_certs.sh with chmod, should be 750", "command": "chmod", "values": {"MODE": "750", "FILE": "rotate_certs.sh"}, "switches": []}

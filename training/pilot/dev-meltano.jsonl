@@ -43,3 +43,23 @@
 {"request": "meltano clear state crm-dev and rerun the job right after", "command": null, "values": {}, "switches": []}
 {"request": "meltano job set weekly-load, tasks to follow", "command": "meltano job set", "values": {"JOB_NAME": "weekly-load", "TASKS": "<tasks>"}, "switches": []}
 {"request": "meltano add an extractor, plugin name TBD", "command": "meltano add", "values": {"PLUGIN": "<plugin>", "PLUGIN_TYPE": "extractor"}, "switches": []}
+{"request": "what state ids does meltano have that look like *-to-target-bigquery", "command": "meltano state list", "values": {"PATTERN": "*-to-target-bigquery"}, "switches": []}
+{"request": "I exported all our Meltano state to old_server_dump.json, how do I load it back in on this box?", "command": "meltano state import", "values": {"INPUT_FILE": "old_server_dump.json"}, "switches": []}
+{"request": "meltano add --custom extractor tap-fleetops with python 3.11", "command": "meltano add", "values": {"PLUGIN": "tap-fleetops", "PLUGIN_TYPE": "extractor", "PYTHON": "3.11"}, "switches": ["custom"]}
+{"request": "the meltano schedule payroll-sync should fire @weekly from now on and kick off hr-export instead", "command": "meltano schedule set", "values": {"NAME": "payroll-sync", "INTERVAL": "@weekly", "JOB": "hr-export"}, "switches": []}
+{"request": "Can meltano elt reload everything from tap-mysql to target-bigquery as if it had never run before? Identify the job as orders-reload-q3", "command": "meltano elt", "values": {"EXTRACTOR": "tap-mysql", "LOADER": "target-bigquery", "STATE_ID": "orders-reload-q3"}, "switches": ["full-refresh"]}
+{"request": "set up a new meltano schedule called ledger-pull that takes data from tap-xero and drops it in target-mssql, @hourly", "command": "meltano schedule add", "values": {"NAME": "ledger-pull", "EXTRACTOR": "tap-xero", "LOADER": "target-mssql", "INTERVAL": "@hourly"}, "switches": []}
+{"request": "which were the last 3 meltano runs? list them with their log info", "command": "meltano logs list", "values": {"LIMIT": "3"}, "switches": []}
+{"request": "full refresh meltano elt from tap-intercom, state id intercom_eu", "command": "meltano elt", "values": {"EXTRACTOR": "tap-intercom", "LOADER": "<loader>", "STATE_ID": "intercom_eu"}, "switches": ["full-refresh"]}
+{"request": "can meltano add tap-shopify-outlet based on the tap-shopify we already have, only write it to the project and don't set up the package yet", "command": "meltano add", "values": {"PLUGIN": "tap-shopify-outlet", "INHERIT_FROM": "tap-shopify"}, "switches": ["no-install"]}
+{"request": "how do I get meltano to lock target-elasticsearch again, pulling in the newest definition over the one already saved?", "command": "meltano lock", "values": {"PLUGIN_NAME": "target-elasticsearch"}, "switches": ["update"]}
+{"request": "meltano make batch_size_rows 5000 for target-redshift and keep that in the db, not in a file", "command": "meltano config set", "values": {"PLUGIN_NAME": "target-redshift", "SETTING_NAME": "batch_size_rows", "VALUE": "5000", "STORE": "db"}, "switches": []}
+{"request": "can meltano rename the environment qa to preprod?", "command": null, "values": {}, "switches": []}
+{"request": "for tap-gitlab in meltano, exclude every property matching author_* on the commits stream", "command": "meltano select", "values": {"EXTRACTOR": "tap-gitlab", "STREAMS_FILTER": "commits", "PROPERTIES_FILTER": "author_*"}, "switches": ["exclude"]}
+{"request": "meltano show me the log of run 7f3c91ae", "command": "meltano logs show", "values": {"LOG_ID": "7f3c91ae"}, "switches": []}
+{"request": "need to roll back meltano in prod right now", "command": null, "values": {}, "switches": []}
+{"request": "meltano: delete the job called ads-rollup", "command": "meltano job remove", "values": {"JOB_NAME": "ads-rollup"}, "switches": []}
+{"request": "print the meltano config of target-mssql with the passwords masked", "command": "meltano config print", "values": {"PLUGIN_NAME": "target-mssql"}, "switches": ["safe"]}
+{"request": "in meltano get rid of just the start_date setting on tap-stripe", "command": "meltano config unset", "values": {"PLUGIN_NAME": "tap-stripe", "SETTING_NAME": "start_date"}, "switches": []}
+{"request": "put everything configured for target-bigquery back to defaults in meltano, no need to ask me", "command": "meltano config reset", "values": {"PLUGIN_NAME": "target-bigquery"}, "switches": ["yes"]}
+{"request": "meltano reset tap-zendesk", "command": null, "values": {}, "switches": []}

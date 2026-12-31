@@ -39,3 +39,18 @@
 {"request": "mysql connect via dns srv _mysql._tcp.example.com", "command": "mysql", "values": {"DNS_SRV_NAME": "_mysql._tcp.example.com"}, "switches": []}
 {"request": "open mysql on inventory as the app user, i'll paste the username", "command": "mysql", "values": {"DATABASE": "inventory", "USER_VALUE": "<user-value>"}, "switches": []}
 {"request": "open the mysql prompt, host and db both to be decided", "command": "mysql", "values": {"DATABASE": "<database>", "HOST_VALUE": "<host-value>"}, "switches": []}
+{"request": "Count rows in passengers, MySQL database ferry, and print it with the ascii borders around it.", "command": "mysql", "values": {"DATABASE": "ferry", "EXECUTE": "select count(*) from passengers"}, "switches": ["table"]}
+{"request": "mysql batch and raw, select body from templates on mailer", "command": "mysql", "values": {"DATABASE": "mailer", "EXECUTE": "select body from templates"}, "switches": ["batch", "raw"]}
+{"request": "open mysql on payroll and log everything to \"night shift.log\"", "command": "mysql", "values": {"DATABASE": "payroll", "TEE": "night shift.log"}, "switches": []}
+{"request": "select * from clicks in mysql db adserver, its a huge table so dont cache the result, and keep the output minimal with just tabs between fields", "command": "mysql", "values": {"DATABASE": "adserver", "EXECUTE": "select * from clicks"}, "switches": ["quick", "silent"]}
+{"request": "mysql verbose, run show processlist", "command": "mysql", "values": {"EXECUTE": "show processlist"}, "switches": ["verbose"]}
+{"request": "mysql --database clinic with less -S as the pager", "command": "mysql", "values": {"DATABASE_VALUE": "clinic", "PAGER_VALUE": "less -S"}, "switches": []}
+{"request": "seeding a replica: mysqldump all databases, source data 1, gtid purged ON, save to seed.sql", "command": "mysqldump", "values": {"SOURCE_DATA": "1", "SET_GTID_PURGED": "ON", "RESULT_FILE": "seed.sql"}, "switches": ["all-databases"]}
+{"request": "mysqldump the exchange_rates table of treasury with replace statements", "command": "mysqldump", "values": {"DATABASE": "treasury", "TABLES": "exchange_rates"}, "switches": ["replace"]}
+{"request": "mysqldump recipes from host db-kestrel port 3377, gtid purged set to AUTO", "command": "mysqldump", "values": {"DATABASE": "recipes", "HOST_VALUE": "db-kestrel", "PORT": "3377", "SET_GTID_PURGED": "AUTO"}, "switches": []}
+{"request": "mysqldump all databases with source-data 2 and flush-logs", "command": "mysqldump", "values": {"SOURCE_DATA": "2"}, "switches": ["all-databases", "flush-logs"]}
+{"request": "mysql on the billing box is a mess, clean it up asap", "command": null, "values": {}, "switches": []}
+{"request": "mysqldump the readings table in sensorhub, only rows where taken_on is 2024-06-01 or later", "command": "mysqldump", "values": {"DATABASE": "sensorhub", "TABLES": "readings", "WHERE": "taken_on >= '2024-06-01'"}, "switches": []}
+{"request": "can you fix warehouse on mysql", "command": null, "values": {}, "switches": []}
+{"request": "take away insert and delete rights on the payroll database from intern@localhost in mysql", "command": "mysql", "values": {"EXECUTE": "revoke insert, delete on payroll.* from 'intern'@'localhost'"}, "switches": []}
+{"request": "full mysqldump of evry database on db7.internal, with stored routines and scheduled events, in one transaction", "command": "mysqldump", "values": {"HOST_VALUE": "db7.internal"}, "switches": ["all-databases", "events", "routines", "single-transaction"]}

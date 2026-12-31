@@ -39,3 +39,21 @@
 {"request": "shell, handle the logs like last time", "command": null, "values": {}, "switches": []}
 {"request": "copy config.yaml to the backup folder, path later", "command": "cp", "values": {"SOURCE": "config.yaml", "DEST": "<dest>"}, "switches": []}
 {"request": "ok now extract backup.tar.gz", "command": "tar", "values": {"FILE_VALUE": "backup.tar.gz"}, "switches": ["extract"]}
+{"request": "run /^(#|;)/d on php.ini in place with sed, extended regexp, keep the old file as .orig", "command": "sed", "values": {"SCRIPT": "/^(#|;)/d", "FILE": "php.ini", "IN_PLACE": ".orig"}, "switches": ["regexp-extended"]}
+{"request": "pgrep for gunicorn, i only need the pids", "command": "pgrep", "values": {"PATTERN": "gunicorn"}, "switches": []}
+{"request": "grep -- count the lines in payments.csv that contain REFUNDED", "command": "grep", "values": {"PATTERN": "REFUNDED", "FILE": "payments.csv"}, "switches": ["count"]}
+{"request": "recursive diff of /etc/nginx and /backup/nginx, just tell me which files differ", "command": "diff", "values": {"FILE": ["/etc/nginx", "/backup/nginx"]}, "switches": ["brief", "recursive"]}
+{"request": "gzip decompress sensor-dump.json.gz", "command": "gzip", "values": {"FILE": "sensor-dump.json.gz"}, "switches": ["decompress"]}
+{"request": "grep -e refused -e unreachable in haproxy.log, leading context of 2 lines", "command": "grep", "values": {"REGEXP": ["refused", "unreachable"], "FILE": "haproxy.log", "BEFORE_CONTEXT": "2"}, "switches": []}
+{"request": "use gzip to decompress trace_0417.log.gz and keep the input file", "command": "gzip", "values": {"FILE": "trace_0417.log.gz"}, "switches": ["decompress", "keep"]}
+{"request": "grep order-[0-9]* in checkout.log, only the matching part, and stop after 10 matching lines", "command": "grep", "values": {"PATTERN": "order-[0-9]*", "FILE": "checkout.log", "MAX_COUNT": "10"}, "switches": ["only-matching"]}
+{"request": "restart the postgresql service from the shell", "command": null, "values": {}, "switches": []}
+{"request": "how full are all the disks? run df with sizes like 20G rather than raw block counts", "command": "df", "values": {}, "switches": ["human-readable"]}
+{"request": "diff config.old.yaml and config.new.yaml in unified format", "command": "diff", "values": {"FILE": ["config.old.yaml", "config.new.yaml"]}, "switches": ["unified"]}
+{"request": "diff schema_v1.sql against schema_v2.sql, git style with the surrounding lines", "command": "diff", "values": {"FILE": ["schema_v1.sql", "schema_v2.sql"]}, "switches": ["unified"]}
+{"request": "how many lines of sshd.log have either Failed or Invalid? use grep with two separate patterns", "command": "grep", "values": {"REGEXP": ["Failed", "Invalid"], "FILE": "sshd.log"}, "switches": ["count"]}
+{"request": "gzip trace.log and then kill proccess 4410", "command": null, "values": {}, "switches": []}
+{"request": "process 7731 ignores TERM, force it down with a KILL signal", "command": "kill", "values": {"PID": "7731", "SIGNAL": "KILL"}, "switches": []}
+{"request": "kill with HUP on 48213 so it rereads its config", "command": "kill", "values": {"PID": "48213", "SIGNAL": "HUP"}, "switches": []}
+{"request": "gunzip orders_2023.csv.gz but leave the .gz where it is", "command": "gunzip", "values": {"FILE": "orders_2023.csv.gz"}, "switches": ["keep"]}
+{"request": "shell: refresh vendor_assets", "command": null, "values": {}, "switches": []}

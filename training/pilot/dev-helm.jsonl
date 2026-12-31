@@ -13,3 +13,24 @@
 {"request": "helm push mychart-0.1.0.tgz, some registry, will fill in", "command": "helm push", "values": {"CHART": "mychart-0.1.0.tgz", "REMOTE": "<remote>"}, "switches": []}
 {"request": "sign out of registry.gitlab.com in helm", "command": "helm registry logout", "values": {"HOST_VALUE": "registry.gitlab.com"}, "switches": []}
 {"request": "helm registry login as deploybot, host TBD", "command": "helm registry login", "values": {"HOST_VALUE": "<host-value>", "USERNAME": "deploybot"}, "switches": []}
+{"request": "use helm to put grafana/loki in as logstore in the observability namespace, make that namespace if it's missing, config from loki-small.yaml, and give each operation up to 8m", "command": "helm install", "values": {"NAME": "logstore", "CHART": "grafana/loki", "NAMESPACE": "observability", "VALUES": "loki-small.yaml", "TIMEOUT": "8m"}, "switches": ["create-namespace"]}
+{"request": "rename the helm release billing-old to billing-core", "command": null, "values": {}, "switches": []}
+{"request": "Which custom resource definitions ship with strimzi/strimzi-kafka-operator 0.40.0? Ask Helm.", "command": "helm show crds", "values": {"CHART": "strimzi/strimzi-kafka-operator", "VERSION": "0.40.0"}, "switches": []}
+{"request": "What would happen if I moved the helm release tempo to grafana/tempo 1.9.0 using tempo-qa.yaml? Don't change anything for real.", "command": "helm upgrade", "values": {"RELEASE": "tempo", "CHART": "grafana/tempo", "VERSION": "1.9.0", "VALUES": "tempo-qa.yaml"}, "switches": ["dry-run"]}
+{"request": "Dry-run a helm install of acme/seatmap version 3.8.1 as seatmap in the ticketing namespace, with create namespace on.", "command": "helm install", "values": {"NAME": "seatmap", "CHART": "acme/seatmap", "VERSION": "3.8.1", "NAMESPACE": "ticketing"}, "switches": ["create-namespace", "dry-run"]}
+{"request": "helm: what custom resource types would i get from istio/base if i took 1.21.0", "command": "helm show crds", "values": {"CHART": "istio/base", "VERSION": "1.21.0"}, "switches": []}
+{"request": "How was the loyalty release doing back on its 11 rollout? Check with Helm, namespace retail.", "command": "helm status", "values": {"RELEASE_NAME": "loyalty", "REVISION": "11", "NAMESPACE": "retail"}, "switches": []}
+{"request": "helm registry login to harbor.finch.io, username ci-bot password Tr4verse9", "command": "helm registry login", "values": {"HOST_VALUE": "harbor.finch.io", "USERNAME": "ci-bot", "PASSWORD": "Tr4verse9"}, "switches": []}
+{"request": "helm template bitnami/redis at version 18.6.1, just print the manifests", "command": "helm template", "values": {"CHART": "bitnami/redis", "VERSION": "18.6.1"}, "switches": []}
+{"request": "reindex the chart folder out/tgz with helm, combining it with what's in prev-index.yaml. people will download from https://dl.cobaltreef.com", "command": "helm repo index", "values": {"DIR": "out/tgz", "MERGE": "prev-index.yaml", "URL": "https://dl.cobaltreef.com"}, "switches": []}
+{"request": "what would happen if I took the notifier release back to revision 12 with helm? just simulate it", "command": "helm rollback", "values": {"RELEASE": "notifier", "REVISION": "12"}, "switches": ["dry-run"]}
+{"request": "helm search repo for rabbitmq, version ^12.0.0, list all versions", "command": "helm search repo", "values": {"KEYWORD": "rabbitmq", "VERSION": "^12.0.0"}, "switches": ["versions"]}
+{"request": "refresh what helm knows about the charts in elmwood and basalt, nothing else", "command": "helm repo update", "values": {"REPO": ["elmwood", "basalt"]}, "switches": []}
+{"request": "upgrade rabbit to bitnami/rabbitmq in helm, carry over the values it already has, undo it automaticaly if it fails, and give each operation up to 20m", "command": "helm upgrade", "values": {"RELEASE": "rabbit", "CHART": "bitnami/rabbitmq", "TIMEOUT": "20m"}, "switches": ["reuse-values", "rollback-on-failure"]}
+{"request": "Can you remove the unittest extension from Helm?", "command": "helm plugin uninstall", "values": {"PLUGIN": "unittest"}, "switches": []}
+{"request": "need to reset helm on the billing cluster, its all broken", "command": null, "values": {}, "switches": []}
+{"request": "add https://charts.fernhill.dev/stable to helm as fernhill, and if that name's already taken just overwrite it", "command": "helm repo add", "values": {"NAME": "fernhill", "URL": "https://charts.fernhill.dev/stable"}, "switches": ["force-update"]}
+{"request": "refresh just the lumencharts repo in helm", "command": "helm repo update", "values": {"REPO": "lumencharts"}, "switches": []}
+{"request": "drop helm's saved credentials for oci.basalt.example", "command": "helm registry logout", "values": {"HOST_VALUE": "oci.basalt.example"}, "switches": []}
+{"request": "helm repo remove tidepool", "command": "helm repo remove", "values": {"REPO": "tidepool"}, "switches": []}
+{"request": "sync orchard in helm pls", "command": null, "values": {}, "switches": []}

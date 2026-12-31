@@ -162,3 +162,93 @@
 {"request": "show the dlt trace, pipeline name later", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "<pipeline-name>"}, "switches": []}
 {"request": "handle the dlt logs like last time", "command": null, "values": {}, "switches": []}
 {"request": "dlt failed jobs, pipeline id to follow", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "<pipeline-name>"}, "switches": []}
+{"request": "show me the stripe_billing pipeline's schema in dlt as json, but leave out hints that are just the stock values", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "stripe_billing", "FORMAT": "json"}, "switches": ["remove-defaults"]}
+{"request": "show the failed jobs of dlt pipeline iot_sensors and then abort its pending packages", "command": null, "values": {}, "switches": []}
+{"request": "open the dlt dashboard in edit mode", "command": "dlt dashboard", "values": {}, "switches": ["edit"]}
+{"request": "I want my own copy of the dlt dashboard code that I can change, for the pipelines in /srv/dlt/work", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "/srv/dlt/work"}, "switches": ["edit"]}
+{"request": "trace of the last run of dlt pipeline shopify_orders, need to see how long the load took", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "shopify_orders"}, "switches": []}
+{"request": "did anything break while loading in the dlt pipeline library_loans? show the jobs that didn't make it", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "library_loans"}, "switches": []}
+{"request": "show availble dlt init templates and their descriptions", "command": "dlt init", "values": {}, "switches": ["list-init-templates"]}
+{"request": "dlt: abort the pending pacakges of pipeline seismic_events", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "seismic_events"}, "switches": []}
+{"request": "Before I write my own connector, what can dlt already pull data from? Both the built-in core ones and the verified ones please.", "command": "dlt init", "values": {}, "switches": ["list-sources"]}
+{"request": "can dlt give me the dashboard as source I can customize?", "command": "dlt dashboard", "values": {}, "switches": ["edit"]}
+{"request": "Sync dlt pipeline iot_sensors from destination postgres using dataset telemetry_v2.", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "iot_sensors", "DESTINATION": "postgres", "DATASET_NAME": "telemetry_v2"}, "switches": []}
+{"request": "dlt github action for shipments.py on cron '15 2 * * *', run manually and run on push both enabled", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "shipments.py", "SCHEDULE": "15 2 * * *"}, "switches": ["run-manually", "run-on-push"]}
+{"request": "new laptop, no local state for the dlt pipeline zendesk_tickets. pull it back down from snowflake, the tables live in support_landing", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "zendesk_tickets", "DESTINATION": "snowflake", "DATASET_NAME": "support_landing"}, "switches": []}
+{"request": "rename the dlt pipeline salesforce_raw to salesforce_bronze", "command": null, "values": {}, "switches": []}
+{"request": "Where does the dlt pipeline named museum_catalog keep its data? Show its dataset name, destination and working dir contents.", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "museum_catalog"}, "switches": []}
+{"request": "List the init templates that dlt has.", "command": "dlt init", "values": {}, "switches": ["list-init-templates"]}
+{"request": "what places can dlt load data into? just show me the names of all the core ones", "command": "dlt init", "values": {}, "switches": ["list-destinations"]}
+{"request": "resync the dlt pipeline jira_export, dataset name is jira_prod if the local state is missing", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "jira_export", "DATASET_NAME": "jira_prod"}, "switches": []}
+{"request": "dlt pipeline sync payroll_eu, destination bigquery, dataset name payroll_raw", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "payroll_eu", "DESTINATION": "bigquery", "DATASET_NAME": "payroll_raw"}, "switches": []}
+{"request": "dlt init list destinations", "command": "dlt init", "values": {}, "switches": ["list-destinations"]}
+{"request": "start a dlt project from rest_api into duckdb, and put the source's code in my folder so i can hack on it", "command": "dlt init", "values": {"SOURCE": "rest_api", "DESTINATION": "duckdb"}, "switches": ["eject"]}
+{"request": "Can dlt draw the hubspot_crm pipeline schema in mermaid and only include hints we actually changed?", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "hubspot_crm", "FORMAT": "mermaid"}, "switches": ["remove-defaults"]}
+{"request": "dlt deploy github-action churn_scores.py, schedule '*/45 * * * *', with run-manually and run-on-push", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "churn_scores.py", "SCHEDULE": "*/45 * * * *"}, "switches": ["run-manually", "run-on-push"]}
+{"request": "my dlt copy of the notion source is old, bring it up to date (we load into postgres)", "command": "dlt init", "values": {"SOURCE": "notion", "DESTINATION": "postgres"}, "switches": ["update"]}
+{"request": "eject the filesystem core source with dlt init, destination databricks", "command": "dlt init", "values": {"SOURCE": "filesystem", "DESTINATION": "databricks"}, "switches": ["eject"]}
+{"request": "show me the default schema of my dlt pipeline zendesk_tickets as mermaid", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "zendesk_tickets", "FORMAT": "mermaid"}, "switches": []}
+{"request": "drop state paths $.sources.crawl and etag_cache from schema web_pages in dlt pipeline sitemap_bot", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "sitemap_bot", "SCHEMA": "web_pages", "STATE_PATHS": ["$.sources.crawl", "etag_cache"]}, "switches": []}
+{"request": "launch an editable dlt dashboard over ./var/dlt_pipelines", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "./var/dlt_pipelines"}, "switches": ["edit"]}
+{"request": "Deploy etl/tickets.py to Cloud Composer with dlt, secrets format toml.", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "etl/tickets.py", "SECRETS_FORMAT": "toml"}, "switches": []}
+{"request": "dlt pause the scheduled runs of pipeline payroll_export until monday", "command": null, "values": {}, "switches": []}
+{"request": "row-counts for load package 1718923441.77 of dlt pipeline adspend", "command": "dlt pipeline load-package", "values": {"PIPELINE_NAME": "adspend", "LOAD_ID": "1718923441.77", "ACTION": "row-counts"}, "switches": []}
+{"request": "which jobs failed in dlt pipeline hubspot_sync?", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "hubspot_sync"}, "switches": []}
+{"request": "someone wiped the working dir of my dlt pipeline ga4_events, rebuild it from what we have in redshift under marketing_bronze", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "ga4_events", "DESTINATION": "redshift", "DATASET_NAME": "marketing_bronze"}, "switches": []}
+{"request": "Scaffold a dlt pipeline from sql_database to clickhouse, but I need to be able to modify the built-in source's own files.", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "clickhouse"}, "switches": ["eject"]}
+{"request": "abort whatever packages are stuck in the dlt pipeline stripe_billing", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "stripe_billing"}, "switches": []}
+{"request": "The dlt load for warehouse_feed is wedged, throw away whatever is still pending.", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "warehouse_feed"}, "switches": []}
+{"request": "Launch the dlt workspace dashboard to inspect the pipeline marketing_ads", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "marketing_ads"}, "switches": []}
+{"request": "which dlt pipelines do I have on this machine?", "command": "dlt pipeline", "values": {}, "switches": ["list-pipelines"]}
+{"request": "Schedule donations.py with dlt on GitHub Actions at '30 22 * * 5', and let people trigger it themselves from the UI.", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "donations.py", "SCHEDULE": "30 22 * * 5"}, "switches": ["run-manually"]}
+{"request": "dlt pipeline warehouse_iot: wipe state of resources sensors and gateways without touching their tables, also clear the saved keys device_offset and backfill_done, all in schema telemetry_v3", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "warehouse_iot", "RESOURCES": ["sensors", "gateways"], "STATE_PATHS": ["device_offset", "backfill_done"], "SCHEMA": "telemetry_v3"}, "switches": ["state-only"]}
+{"request": "open the dlt workspace dashboard so I can poke around in weather_hourly", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "weather_hourly"}, "switches": []}
+{"request": "in dlt pipeline hubspot_sync, schema crm_raw, drop state only for the contacts resource plus the state path contacts_cursor", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "hubspot_sync", "RESOURCES": "contacts", "SCHEMA": "crm_raw", "STATE_PATHS": "contacts_cursor"}, "switches": ["state-only"]}
+{"request": "update verified source stripe_analytics with dlt init, destination motherduck, from branch hotfix-charges", "command": "dlt init", "values": {"SOURCE": "stripe_analytics", "DESTINATION": "motherduck", "BRANCH": "hotfix-charges"}, "switches": ["update"]}
+{"request": "dlt: convert the schema file warehouse.schema.yaml to dbml", "command": "dlt schema", "values": {"FILE": "warehouse.schema.yaml", "FORMAT": "dbml"}, "switches": []}
+{"request": "dlt dashboard --edit but with pipelines dir ~/scratch/pipelines", "command": "dlt dashboard", "values": {"PIPELINES_DIR": "~/scratch/pipelines"}, "switches": ["edit"]}
+{"request": "list the local dlt pipelines", "command": "dlt pipeline", "values": {}, "switches": ["list-pipelines"]}
+{"request": "abort packages in the dlt pipeline fleet_gps", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "fleet_gps"}, "switches": []}
+{"request": "drop the tickets resource with its tables from dlt pipeline zendesk_daily, schema support, and the state paths next_page and sync_token too", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "zendesk_daily", "RESOURCES": "tickets", "SCHEMA": "support", "STATE_PATHS": ["next_page", "sync_token"]}, "switches": []}
+{"request": "dlt composer deploy for flights/arrivals.py, secrets-format env pls", "command": "dlt deploy airflow-composer", "values": {"PIPELINE_SCRIPT_PATH": "flights/arrivals.py", "SECRETS_FORMAT": "env"}, "switches": []}
+{"request": "dlt pipeline podcast_stats is stuck halfway through a load, discard the unfinished packages", "command": "dlt pipeline abort-packages", "values": {"PIPELINE_NAME": "podcast_stats"}, "switches": []}
+{"request": "is dlt telemetry disabled or still on here?", "command": "dlt telemetry", "values": {}, "switches": []}
+{"request": "which single-file starter scripts does dlt ship with, with a short blurb for each?", "command": "dlt init", "values": {}, "switches": ["list-init-templates"]}
+{"request": "how many files and rows, and what sizes, did each step of the last run of dlt pipeline shopify_orders handle? need the metrics", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "shopify_orders", "ACTION": "metrics"}, "switches": []}
+{"request": "Get me the newest version of the hubspot verified source in my dlt project, it loads to redshift.", "command": "dlt init", "values": {"SOURCE": "hubspot", "DESTINATION": "redshift"}, "switches": ["update"]}
+{"request": "dlt pipeline github_issues trace metrics, only the normalize and load steps", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "github_issues", "ACTION": "metrics", "STEPS": ["normalize", "load"]}, "switches": []}
+{"request": "Show the trace metrics of dlt pipeline clickstream for steps extract and normalize.", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "clickstream", "ACTION": "metrics", "STEPS": ["extract", "normalize"]}, "switches": []}
+{"request": "dlt trace metrics for shopify_orders", "command": "dlt pipeline trace", "values": {"PIPELINE_NAME": "shopify_orders", "ACTION": "metrics"}, "switches": []}
+{"request": "Make the dlt pipeline billing_eu forget what it remembers about invoices and also the key last_invoice_id, but leave the tables alone. It's under stripe_events, not the default schema.", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "billing_eu", "RESOURCES": "invoices", "STATE_PATHS": "last_invoice_id", "SCHEMA": "stripe_events"}, "switches": ["state-only"]}
+{"request": "dlt failed jobs for pipeline clickstream", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "clickstream"}, "switches": []}
+{"request": "init dlt with sql_database to snowflake and eject the source", "command": "dlt init", "values": {"SOURCE": "sql_database", "DESTINATION": "snowflake"}, "switches": ["eject"]}
+{"request": "need a dbml dump of the dlt pipeline warehouse_stock schema with defaults removed", "command": "dlt pipeline schema", "values": {"PIPELINE_NAME": "warehouse_stock", "FORMAT": "dbml"}, "switches": ["remove-defaults"]}
+{"request": "Set up GitHub Actions through dlt for payroll.py at '0 5 * * 1'. I need a button in the Actions UI to start it myself, and it should fire whenever someone pushes.", "command": "dlt deploy github-action", "values": {"PIPELINE_SCRIPT_PATH": "payroll.py", "SCHEDULE": "0 5 * * 1"}, "switches": ["run-manually", "run-on-push"]}
+{"request": "rename the dlt pipeline ga4_raw to ga4_landing", "command": null, "values": {}, "switches": []}
+{"request": "can dlt get rid of the bad stuff from last night's shopify load?", "command": null, "values": {}, "switches": []}
+{"request": "drop the invoices resource from dlt pipeline netsuite_fin, then deploy netsuite_fin.py as a github action", "command": null, "values": {}, "switches": []}
+{"request": "Have dlt post to our slack channel #data-alerts whenever the pipeline payroll_sync fails.", "command": null, "values": {}, "switches": []}
+{"request": "urgent!! clean up dlt for hubspot_crm before the 9am run", "command": null, "values": {}, "switches": []}
+{"request": "do the usual with the zendesk_tickets pipeline in dlt", "command": null, "values": {}, "switches": []}
+{"request": "dlt stripe_billing is messed up, just reset it", "command": null, "values": {}, "switches": []}
+{"request": "I want my own editable copy of the workspace dashboard in this folder, launched on dlt pipeline intercom_chats", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "intercom_chats"}, "switches": ["edit"]}
+{"request": "which jobs went wrong in the dlt pipeline jira_export? just want to see them", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "jira_export"}, "switches": []}
+{"request": "dlt: drop just contacts and deals from pipeline pipedrive_daily", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "pipedrive_daily", "RESOURCES": ["contacts", "deals"]}, "switches": []}
+{"request": "show me the working dir contents of dlt pipeline salesforce_core, dataset name, destination and so on", "command": "dlt pipeline info", "values": {"PIPELINE_NAME": "salesforce_core"}, "switches": []}
+{"request": "list the local dlt pipelines under /srv/dlt_work, with telemetry turned off for that call", "command": null, "values": {}, "switches": []}
+{"request": "dlt pipeline shopify_eu: wipe the incremental state for orders but leave its table in the warehouse alone", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "shopify_eu", "RESOURCES": "orders"}, "switches": ["state-only"]}
+{"request": "dlt: throw out the local working directory of pipeline netsuite_gl and restore its state from the destination", "command": "dlt pipeline sync", "values": {"PIPELINE_NAME": "netsuite_gl"}, "switches": []}
+{"request": "get rid of the invoices resource in dlt pipeline stripe_raw, tables and state both", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "stripe_raw", "RESOURCES": "invoices"}, "switches": []}
+{"request": "is dlt telemetry on or off at the moment?", "command": "dlt telemetry", "values": {}, "switches": []}
+{"request": "open the dlt dashboard for pipeline mailchimp_lists, just to look around", "command": "dlt pipeline show", "values": {"PIPELINE_NAME": "mailchimp_lists"}, "switches": []}
+{"request": "overwrite all files of the dlt source google_sheets with the newest version, even if the version is the same. my edits can go", "command": "dlt init", "values": {"SOURCE": "google_sheets"}, "switches": ["reinstall"]}
+{"request": "in the dlt pipeline hubspot_sync drop every resource there is in the schema", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "hubspot_sync"}, "switches": ["drop-all"]}
+{"request": "reset only the state of resource invoices in dlt pipeline netsuite_sync, leave its tables in place", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "netsuite_sync", "RESOURCES": "invoices"}, "switches": ["state-only"]}
+{"request": "undo what dlt pipeline ads_spend loaded for resource campaigns: drop its tables and reset its state, no confirmation prompts pls", "command": "dlt pipeline drop", "values": {"PIPELINE_NAME": "ads_spend", "RESOURCES": "campaigns"}, "switches": ["yes"]}
+{"request": "check out ga4_sessions in dlt", "command": null, "values": {}, "switches": []}
+{"request": "dlt update salesforce", "command": null, "values": {}, "switches": []}
+{"request": "can you fix the dlt pipeline stripe_events", "command": null, "values": {}, "switches": []}
+{"request": "dlt reset shopify_orders", "command": null, "values": {}, "switches": []}
+{"request": "trying to fix dlt pipeline kafka_clicks, list its failed jobs with the error messages", "command": "dlt pipeline failed-jobs", "values": {"PIPELINE_NAME": "kafka_clicks"}, "switches": []}
+{"request": "need to undo jira_issues, dlt", "command": null, "values": {}, "switches": []}
+{"request": "clear zendesk_tickets in dlt", "command": null, "values": {}, "switches": []}

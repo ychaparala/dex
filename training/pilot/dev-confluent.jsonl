@@ -35,3 +35,25 @@
 {"request": "confluent help w/ the topic", "command": null, "values": {}, "switches": []}
 {"request": "somethings wrong with schemas in confluent", "command": null, "values": {}, "switches": []}
 {"request": "confluent, sort out the cluster thing", "command": null, "values": {}, "switches": []}
+{"request": "check confluent for the access rules sa-w65uhy has on invoice-lines over in lkc-k4j9mc", "command": "confluent kafka acl list", "values": {"TOPIC": "invoice-lines", "CLUSTER": "lkc-k4j9mc", "SERVICE_ACCOUNT": "sa-w65uhy"}, "switches": []}
+{"request": "Could you drop the Confluent environment with id env-l7n4gd?", "command": "confluent environment delete", "values": {"ID": "env-l7n4gd"}, "switches": []}
+{"request": "confluent describe schema subject telemetry-value version 7", "command": "confluent schema-registry schema describe", "values": {"SUBJECT": "telemetry-value", "VERSION": "7"}, "switches": []}
+{"request": "delete confluent kafka cluster lkc-7m2qx", "command": "confluent kafka cluster delete", "values": {"ID": "lkc-7m2qx"}, "switches": []}
+{"request": "Please remove the Confluent connector with ID lcc-j7m0xc.", "command": "confluent connect cluster delete", "values": {"ID": "lcc-j7m0xc"}, "switches": []}
+{"request": "can confluent tail the avro topic cart-updates and show me each message's key as well?", "command": "confluent kafka topic consume", "values": {"TOPIC": "cart-updates", "VALUE_FORMAT": "avro"}, "switches": ["print-key"]}
+{"request": "delete confluent environment env-6wk3rz", "command": "confluent environment delete", "values": {"ID": "env-6wk3rz"}, "switches": []}
+{"request": "Show me every Kafka cluster living inside env-p5wdj on Confluent Cloud.", "command": "confluent kafka cluster list", "values": {"ENVIRONMENT": "env-p5wdj"}, "switches": []}
+{"request": "show all the kafka topics that lkc-d9x5c holds, using confluent", "command": "confluent kafka topic list", "values": {"CLUSTER": "lkc-d9x5c"}, "switches": []}
+{"request": "maintenance is over, get the paused confluent connector lcc-d9p3yh moving again", "command": "confluent connect cluster resume", "values": {"ID": "lcc-d9p3yh"}, "switches": []}
+{"request": "tail user-signups in confluent as consumer group qa-peek, messages are jsonschema and i want to see each key too", "command": "confluent kafka topic consume", "values": {"TOPIC": "user-signups", "GROUP": "qa-peek", "VALUE_FORMAT": "jsonschema"}, "switches": ["print-key"]}
+{"request": "can confluent run this flink sql for me: DROP TABLE stale_carts; label it cart-cleanup and resolve table names in lkc-4gm9ps", "command": "confluent flink statement create", "values": {"NAME": "cart-cleanup", "SQL": "DROP TABLE stale_carts", "DATABASE": "lkc-4gm9ps"}, "switches": []}
+{"request": "delete version 4 of the schema subject invoices-key in confluent", "command": "confluent schema-registry schema delete", "values": {"SUBJECT": "invoices-key", "VERSION": "4"}, "switches": []}
+{"request": "what kafka clusters do we have under env-3vnq0 in confluent?", "command": "confluent kafka cluster list", "values": {"ENVIRONMENT": "env-3vnq0"}, "switches": []}
+{"request": "read messages from the confluent cloud topic door-sensors", "command": "confluent kafka topic consume", "values": {"TOPIC": "door-sensors"}, "switches": []}
+{"request": "Need a Confluent Kafka cluster sandbox-lynx in azure westeurope, keeping it all in one place is fine so single-zone", "command": "confluent kafka cluster create", "values": {"NAME": "sandbox-lynx", "CLOUD": "azure", "REGION": "westeurope", "AVAILABILITY": "single-zone"}, "switches": []}
+{"request": "schedule the confluent flink statement nightly-rollup to run every day at 2am", "command": null, "values": {}, "switches": []}
+{"request": "we're done with env-8yc2nf, remove that whole environment from confluent", "command": "confluent environment delete", "values": {"ID": "env-8yc2nf"}, "switches": []}
+{"request": "get rid of the topic scratch-events on my confluent local kafka", "command": "confluent local kafka topic delete", "values": {"TOPIC": "scratch-events"}, "switches": []}
+{"request": "get rid of connector lcc-q95xvd in confluent, it's on cluster lkc-m41hjs", "command": "confluent connect cluster delete", "values": {"ID": "lcc-q95xvd", "CLUSTER": "lkc-m41hjs"}, "switches": []}
+{"request": "drop the flink connection claude-gateway in confluent, aws eu-west-1", "command": "confluent flink connection delete", "values": {"NAME": "claude-gateway", "CLOUD": "aws", "REGION": "eu-west-1"}, "switches": []}
+{"request": "confluent clean up payments-dlq", "command": null, "values": {}, "switches": []}

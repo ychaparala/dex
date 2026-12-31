@@ -21,3 +21,15 @@
 {"request": "can u fix flink", "command": null, "values": {}, "switches": []}
 {"request": "somethings off with flink, sort it out", "command": null, "values": {}, "switches": []}
 {"request": "cancel flink job e5f0 on target kubernetes-session, the cluster-id setting comes later", "command": "flink cancel", "values": {"JOB_ID": "e5f0", "TARGET": "kubernetes-session", "PROPERTY_VALUE": "<property-value>"}, "switches": []}
+{"request": "run inventory.jar on flink, classpath file:///srv/jars/mysql-cdc.jar and file:///srv/jars/avro.jar, jobmanager flink-wh:8081", "command": "flink run", "values": {"JAR_FILE": "inventory.jar", "CLASSPATH": ["file:///srv/jars/mysql-cdc.jar", "file:///srv/jars/avro.jar"], "JOBMANAGER": "flink-wh:8081"}, "switches": []}
+{"request": "flink run payments.jar from savepoint s3://sp-prod/pay-77 with claim mode claim on jobmanager jm-pay:8081", "command": "flink run", "values": {"JAR_FILE": "payments.jar", "FROMSAVEPOINT": "s3://sp-prod/pay-77", "CLAIMMODE": "claim", "JOBMANAGER": "jm-pay:8081"}, "switches": []}
+{"request": "flink savepoint for job a3f19c075be24d8190c7e6f21b48da35, jobmanager flink-jm01.prod:8081, type canonical", "command": "flink savepoint", "values": {"JOB_ID": "a3f19c075be24d8190c7e6f21b48da35", "JOBMANAGER": "flink-jm01.prod:8081", "TYPE": "canonical"}, "switches": []}
+{"request": "flink: checkpoint 6ab04d9f on jm-east:8081, everything in it rather than only the changes", "command": "flink checkpoint", "values": {"JOB_ID": "6ab04d9f", "JOBMANAGER": "jm-east:8081"}, "switches": ["full"]}
+{"request": "tail the taskmanager logs for flink job aa31c9d4", "command": null, "values": {}, "switches": []}
+{"request": "show me the flink plan for geo-join.jar when the program gets --region \"North America\"", "command": "flink info", "values": {"JAR_FILE": "geo-join.jar", "ARGUMENTS": ["--region", "North America"]}, "switches": []}
+{"request": "open an interactive flink sql shell", "command": "sql-client.sh", "values": {}, "switches": []}
+{"request": "Run sensor_agg.py on Flink with the requirements file conf/sensor_requirements.txt and parallelism 6", "command": "flink run", "values": {"PYTHON": "sensor_agg.py", "PYREQUIREMENTS": "conf/sensor_requirements.txt", "PARALLELISM": "6"}, "switches": []}
+{"request": "delete the old flink savepoint at hdfs:///backups/savepoint-c2f8", "command": "flink savepoint", "values": {"DISPOSE": "hdfs:///backups/savepoint-c2f8"}, "switches": []}
+{"request": "rename the running flink job 5d0c77 to clickstream-dedupe", "command": null, "values": {}, "switches": []}
+{"request": "execute nightly_rollup.sql with the flink sql client and exit", "command": "sql-client.sh", "values": {"FILE": "nightly_rollup.sql"}, "switches": []}
+{"request": "flink reset shipment-tracker", "command": null, "values": {}, "switches": []}

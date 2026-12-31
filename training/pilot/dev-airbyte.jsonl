@@ -15,3 +15,11 @@
 {"request": "abctl images manifest using values.dev.yaml", "command": "abctl images manifest", "values": {"VALUES": "values.dev.yaml"}, "switches": []}
 {"request": "airbyte is acting weird again", "command": null, "values": {}, "switches": []}
 {"request": "abctl local install with auth disabled", "command": "abctl local install", "values": {}, "switches": ["disable-auth"]}
+{"request": "trigger a sync of the postgres connection in airbyte", "command": null, "values": {}, "switches": []}
+{"request": "list the images airbyte chart version 1.6.0-rc3 uses with my overrides in staging-values.yml", "command": "abctl images manifest", "values": {"CHART_VERSION": "1.6.0-rc3", "VALUES": "staging-values.yml"}, "switches": []}
+{"request": "restart airbyte-abctl-server, one of the abctl deployments", "command": "abctl local deployments", "values": {"RESTART": "airbyte-abctl-server"}, "switches": []}
+{"request": "airbyte local install answering on both etl.quarrystone.io and etl-backup.quarrystone.io", "command": "abctl local install", "values": {"HOST_VALUE": ["etl.quarrystone.io", "etl-backup.quarrystone.io"]}, "switches": []}
+{"request": "Delete the Hubspot source from the marketing-eu workspace in Airbyte.", "command": null, "values": {}, "switches": []}
+{"request": "set up airbyte locally on port 8143 with no login required, it's a throwaway sandbox", "command": "abctl local install", "values": {"PORT": "8143"}, "switches": ["disable-auth"]}
+{"request": "is my local airbyte up? give me the detailed output", "command": "abctl local status", "values": {}, "switches": ["verbose"]}
+{"request": "bring back tundra-sync in airbyte", "command": null, "values": {}, "switches": []}

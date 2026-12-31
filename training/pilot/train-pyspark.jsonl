@@ -91,3 +91,67 @@
 {"request": "pyspark, upgrade spark to 3.5", "command": null, "values": {}, "switches": []}
 {"request": "pyspark on k8s, master to follow, jar path later too", "command": "pyspark", "values": {"MASTER": "<master>", "JARS": "<jars>"}, "switches": []}
 {"request": "pyspark with jars a.jar,b.jar on spark://m1:7077", "command": "pyspark", "values": {"JARS": "a.jar,b.jar", "MASTER": "spark://m1:7077"}, "switches": []}
+{"request": "kill the pyspark session that's still hogging the etl_night queue", "command": null, "values": {}, "switches": []}
+{"request": "Print the pyspark version, then start spark-shell on k8s://https://kube-lynx:6443", "command": null, "values": {}, "switches": []}
+{"request": "spark-sql --define owner=mkessler --hiveconf hive.cli.print.header=true", "command": "spark-sql", "values": {"DEFINE": "owner=mkessler", "HIVECONF": "hive.cli.print.header=true"}, "switches": []}
+{"request": "spark-sql w/ hivevars src=clicks_v2 and dst=clicks_clean, and process create_views.sql before the shell opens", "command": "spark-sql", "values": {"HIVEVAR": ["src=clicks_v2", "dst=clicks_clean"], "I": "create_views.sql"}, "switches": []}
+{"request": "I want a quiet spark-sql prompt without the extra chatter, and define region=emea plus tier=gold", "command": "spark-sql", "values": {"DEFINE": ["region=emea", "tier=gold"]}, "switches": ["silent"]}
+{"request": "execute the queries in churn_monthly.sql with spark-sql against the subscribers db, hivevar month=2024-09", "command": "spark-sql", "values": {"F": "churn_monthly.sql", "DATABASE": "subscribers", "HIVEVAR": "month=2024-09"}, "switches": []}
+{"request": "list the jars my running pyspark shell has loaded", "command": null, "values": {}, "switches": []}
+{"request": "Start the Spark SQL shell with the Hive setting hive.exec.scratchdir=/scratch/hive9 and a hive variable called batch equal to 118.", "command": "spark-sql", "values": {"HIVECONF": "hive.exec.scratchdir=/scratch/hive9", "HIVEVAR": "batch=118"}, "switches": []}
+{"request": "spark-sql on local[3], no extra shell output pls, run tmp_tables.hql up front and set the hive property hive.exec.parallel to true", "command": "spark-sql", "values": {"MASTER": "local[3]", "I": "tmp_tables.hql", "HIVECONF": "hive.exec.parallel=true"}, "switches": ["silent"]}
+{"request": "spark-sql silent shell, database claims_mart", "command": "spark-sql", "values": {"DATABASE": "claims_mart"}, "switches": ["silent"]}
+{"request": "Open spark-sql already inside the telemetry schema, run warmup.sql before the prompt, and set the hive variable site=oslo.", "command": "spark-sql", "values": {"DATABASE": "telemetry", "I": "warmup.sql", "HIVEVAR": "site=oslo"}, "switches": []}
+{"request": "spark-sql shell with define env=staging and init file session_setup.sql", "command": "spark-sql", "values": {"DEFINE": "env=staging", "I": "session_setup.sql"}, "switches": []}
+{"request": "which spark release does my pyspark come with?", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "spark-shell against spark://forge7:7077, load /opt/jobs/preload_events.scala first", "command": "spark-shell", "values": {"MASTER": "spark://forge7:7077", "I": "/opt/jobs/preload_events.scala"}, "switches": []}
+{"request": "pyspark print version", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "Can I get an interactive Spark SQL prompt on yarn?", "command": "spark-sql", "values": {"MASTER": "yarn"}, "switches": []}
+{"request": "spark-shell -i with bootstrap.scala", "command": "spark-shell", "values": {"I": "bootstrap.scala"}, "switches": []}
+{"request": "open the spark-sql shell, ill type the querys myself", "command": "spark-sql", "values": {}, "switches": []}
+{"request": "which version of spark does pyspark ship with here", "command": "pyspark", "values": {}, "switches": ["version"]}
+{"request": "can spark-shell kick off with a scala script of mine already executed? havent picked the file yet", "command": "spark-shell", "values": {"I": "<i>"}, "switches": []}
+{"request": "Launch spark-shell so I can try the Scala version of my udf", "command": "spark-shell", "values": {}, "switches": []}
+{"request": "Open the Scala shell of Spark on yarn and run helpers/udfs.scala before I get the prompt.", "command": "spark-shell", "values": {"MASTER": "yarn", "I": "helpers/udfs.scala"}, "switches": []}
+{"request": "spark-sql in silent mode, hiveconf hive.metastore.uris=thrift://meta3:9083", "command": "spark-sql", "values": {"HIVECONF": "hive.metastore.uris=thrift://meta3:9083"}, "switches": ["silent"]}
+{"request": "start spark-shell in local[6] with init file imports.sc", "command": "spark-shell", "values": {"MASTER": "local[6]", "I": "imports.sc"}, "switches": []}
+{"request": "launch spark-sql on yarn, define cutoff=20240315, and give the hive property hive.exec.max.dynamic.partitions the value 5000", "command": "spark-sql", "values": {"MASTER": "yarn", "DEFINE": "cutoff=20240315", "HIVECONF": "hive.exec.max.dynamic.partitions=5000"}, "switches": []}
+{"request": "use spark-sql to run show tables in warehouse_raw", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "show tables in warehouse_raw"}, "switches": []}
+{"request": "get me an interactive spark-sql that keeps the noise down, runs macros/finance.sql at startup and has hive variable fy=2023", "command": "spark-sql", "values": {"I": "macros/finance.sql", "HIVEVAR": "fy=2023"}, "switches": ["silent"]}
+{"request": "spark-sql: in database payroll run \"select * from ${tbl} limit 20\", define tbl=bonuses", "command": "spark-sql", "values": {"DATABASE": "payroll", "QUOTED_QUERY_STRING": "select * from ${tbl} limit 20", "DEFINE": "tbl=bonuses"}, "switches": []}
+{"request": "spark-sql: execute the statements in churn_report.sql", "command": "spark-sql", "values": {"F": "churn_report.sql"}, "switches": []}
+{"request": "need the python spark shell attached to spark://basalt:7077, not the scala one", "command": "pyspark", "values": {"MASTER": "spark://basalt:7077"}, "switches": []}
+{"request": "spark-sql using database freight_raw with hiveconf hive.exec.dynamic.partition.mode=nonstrict", "command": "spark-sql", "values": {"DATABASE": "freight_raw", "HIVECONF": "hive.exec.dynamic.partition.mode=nonstrict"}, "switches": []}
+{"request": "Schedule nightly_rollup.py to run through pyspark every day at 2am.", "command": null, "values": {}, "switches": []}
+{"request": "pyspark clean up the leftovers from last night asap", "command": null, "values": {}, "switches": []}
+{"request": "rename my running pyspark app from churn_fit to churn_fit_v2 without restarting it", "command": null, "values": {}, "switches": []}
+{"request": "kill the spark-shell session on node worker-17 and delete its checkpoint folder /data/ckpt/fraud", "command": null, "values": {}, "switches": []}
+{"request": "pyspark same as before but for the other team", "command": null, "values": {}, "switches": []}
+{"request": "pyspark: post to #data-eng on slack when application_1718_0042 finsihes", "command": null, "values": {}, "switches": []}
+{"request": "can you sort the spark-shell setup on the staging box?", "command": null, "values": {}, "switches": []}
+{"request": "with spark-sql tack all rows of clicks_today onto the end of clicks_all, whats already there stays", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "INSERT INTO clicks_all SELECT * FROM clicks_today"}, "switches": []}
+{"request": "spark-sql: take the column legacy_code out of table products, leave the rest alone", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "ALTER TABLE products DROP COLUMN legacy_code"}, "switches": []}
+{"request": "run nightly_cleanup.sql through spark-sql on yarn and exit when its done", "command": "spark-sql", "values": {"F": "nightly_cleanup.sql", "MASTER": "yarn"}, "switches": []}
+{"request": "pyspark on the standalone cluster, master is spark://hdp-master3:7077", "command": "pyspark", "values": {"MASTER": "spark://hdp-master3:7077"}, "switches": []}
+{"request": "spark-sql on yarn, load session_setup.sql first and then leave me at the prompt", "command": "spark-sql", "values": {"I": "session_setup.sql", "MASTER": "yarn"}, "switches": []}
+{"request": "want a python spark shell on yarn, queue research, every executor using 5 cores", "command": "pyspark", "values": {"MASTER": "yarn", "EXECUTOR_CORES": "5", "QUEUE": "research"}, "switches": []}
+{"request": "open the spark-sql prompt on database finance_ro and keep the chatter down, silent mode pls", "command": "spark-sql", "values": {"DATABASE": "finance_ro"}, "switches": ["silent"]}
+{"request": "hook pyspark up to the spark connect server at sc://connect-dev:15002", "command": "pyspark", "values": {"REMOTE": "sc://connect-dev:15002"}, "switches": []}
+{"request": "use spark-sql to empty out tmp_shipments but keep the table itself", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "TRUNCATE TABLE tmp_shipments"}, "switches": []}
+{"request": "can spark-sql print each statement as it runs? file is backfill_q3.sql", "command": "spark-sql", "values": {"F": "backfill_q3.sql"}, "switches": ["verbose"]}
+{"request": "my collect() keeps dying, start pyspark on yarn with 10G for the driver", "command": "pyspark", "values": {"MASTER": "yarn", "DRIVER_MEMORY": "10G"}, "switches": []}
+{"request": "how many rows in audit_log have event_date before 2022-01-01? just count them, spark-sql", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "SELECT COUNT(*) FROM audit_log WHERE event_date < '2022-01-01'"}, "switches": []}
+{"request": "pyspark on yarn, give each executor 6G of memory", "command": "pyspark", "values": {"MASTER": "yarn", "EXECUTOR_MEMORY": "6G"}, "switches": []}
+{"request": "spark-sql delete rows from sensor_raw where reading_day is before 2021-06-30", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "DELETE FROM sensor_raw WHERE reading_day < '2021-06-30'"}, "switches": []}
+{"request": "wipe out database poc_retail along with every table inside, via spark-sql", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "DROP DATABASE poc_retail CASCADE"}, "switches": []}
+{"request": "drop the database sandbox_kim in spark-sql, but only if theres nothing left in it", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "DROP DATABASE sandbox_kim RESTRICT"}, "switches": []}
+{"request": "in spark-sql add a string column called region_tag to the table stores", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "ALTER TABLE stores ADD COLUMNS (region_tag STRING)"}, "switches": []}
+{"request": "spark-sql: refresh the cached metadata of table warehouse.pallet_moves so it sees the new files", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "REFRESH TABLE warehouse.pallet_moves"}, "switches": []}
+{"request": "pyspark refresh shipments", "command": null, "values": {}, "switches": []}
+{"request": "clear every row out of table stg_clicks with spark sql but keep the table itself, database is marketing_raw", "command": "spark-sql", "values": {"DATABASE": "marketing_raw", "QUOTED_QUERY_STRING": "TRUNCATE TABLE stg_clicks"}, "switches": []}
+{"request": "need to sync ad_impressions w/ spark", "command": null, "values": {}, "switches": []}
+{"request": "Use spark-sql to reset the retry_count column to 0 for all rows in the delta table webhook_jobs.", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "UPDATE webhook_jobs SET retry_count = 0"}, "switches": []}
+{"request": "spark sql, sync the partitions of table cdn_logs in the metastore with whats on storage, add new ones and drop the missing ones", "command": "spark-sql", "values": {"QUOTED_QUERY_STRING": "MSCK REPAIR TABLE cdn_logs SYNC PARTITIONS"}, "switches": []}
+{"request": "clear loyalty_points in spark", "command": null, "values": {}, "switches": []}
+{"request": "undo the payroll_runs thing in spark sql", "command": null, "values": {}, "switches": []}
+{"request": "spark-sql update vendor_dim", "command": null, "values": {}, "switches": []}

@@ -13,3 +13,27 @@
 {"request": "rpk set some cluster property, key and value come later", "command": "rpk cluster config set", "values": {"KEY": "<key>", "VALUE": "<value>"}, "switches": []}
 {"request": "rpk debug bundle and upload it too, will fill in the url", "command": "rpk debug bundle", "values": {"UPLOAD_URL": "<upload-url>"}, "switches": []}
 {"request": "rpk clean it up", "command": null, "values": {}, "switches": []}
+{"request": "rpk cluster selftest, only network test please", "command": "rpk cluster self-test start", "values": {}, "switches": ["only-network-test"]}
+{"request": "rpk trim topic gps-trace so everything before offset 48000 is gone", "command": "rpk topic trim-prefix", "values": {"TOPIC": "gps-trace", "OFFSET": "48000"}, "switches": []}
+{"request": "drop the kafka topic legacy-coupons entirely, bootstrap mq3:9092", "command": "kafka-topics.sh", "values": {"TOPIC": "legacy-coupons", "BOOTSTRAP_SERVER": "mq3:9092"}, "switches": ["delete"]}
+{"request": "produce to shipments with rpk, format '%k %v\\n', header origin:warehouse", "command": "rpk topic produce", "values": {"TOPIC": "shipments", "FORMAT": "%k %v\\n", "HEADER": "origin:warehouse"}, "switches": []}
+{"request": "Read 15 records from the claims topic with rpk, keys and values are both avro so look up their schemas to decode them", "command": "rpk topic consume", "values": {"TOPIC": "claims", "NUM": "15"}, "switches": ["use-schema-registry"]}
+{"request": "What has User:checkout-svc been given access to on the carts topic in Redpanda?", "command": "rpk security acl list", "values": {"ALLOW_PRINCIPAL": "User:checkout-svc", "TOPIC": "carts"}, "switches": []}
+{"request": "how far along is the decommission of redpanda broker 7", "command": "rpk cluster brokers decommission-status", "values": {"BROKER_ID": "7"}, "switches": []}
+{"request": "The rpk profile I'm on should be called dr-site from now on", "command": "rpk profile rename-to", "values": {"NAME": "dr-site"}, "switches": []}
+{"request": "rpk transform init in currency-fixer, language rust", "command": "rpk transform init", "values": {"DIRECTORY": "currency-fixer", "LANGUAGE": "rust"}, "switches": []}
+{"request": "read topic chat-messages from the beginning with the kafka console consumer, dev-kafka:29092", "command": "kafka-console-consumer.sh", "values": {"TOPIC": "chat-messages", "BOOTSTRAP_SERVER": "dev-kafka:29092"}, "switches": ["from-beginning"]}
+{"request": "Bump kafka topic ad-impressions to 24 partitions total, bootstrap server is ads-kfk:9092", "command": "kafka-topics.sh", "values": {"TOPIC": "ad-impressions", "PARTITIONS": "24", "BOOTSTRAP_SERVER": "ads-kfk:9092"}, "switches": ["alter"]}
+{"request": "stream the logs of redpanda transform normalize-phones startng from the latest 15 entries", "command": "rpk transform logs", "values": {"NAME": "normalize-phones", "TAIL": "15"}, "switches": ["follow"]}
+{"request": "rpk transform deploy with file geo.wasm, name geo-enrich, input topic raw-visits, output topic visits-geo", "command": "rpk transform deploy", "values": {"FILE": "geo.wasm", "NAME": "geo-enrich", "INPUT_TOPIC": "raw-visits", "OUTPUT_TOPIC": "visits-geo"}, "switches": []}
+{"request": "tail warehouse-moves from the end with rpk, output format '%p %o %v\\n', use-schema-registry on", "command": "rpk topic consume", "values": {"TOPIC": "warehouse-moves", "OFFSET": "end", "FORMAT": "%p %o %v\\n"}, "switches": ["use-schema-registry"]}
+{"request": "is the cloud upload keeping up for meter-readings in redpanda? give me times and sizes I can actually read at a glance", "command": "rpk topic describe-storage", "values": {"TOPIC": "meter-readings"}, "switches": ["human-readable"]}
+{"request": "delete schema version 3 of subject coupon-value from the registry w/ rpk", "command": "rpk registry schema delete", "values": {"SUBJECT": "coupon-value", "SCHEMA_VERSION": "3"}, "switches": []}
+{"request": "rpk disable partitions 2 and 6 of topic loyalty-points", "command": "rpk cluster partitions disable", "values": {"TOPIC": "loyalty-points", "PARTITIONS": ["2", "6"]}, "switches": []}
+{"request": "What settings does the cart-events topic have in Redpanda? Just that section please", "command": "rpk topic describe", "values": {"TOPIC": "cart-events"}, "switches": ["print-configs"]}
+{"request": "rpk rename the topic invoices-raw to invoices-landing", "command": null, "values": {}, "switches": []}
+{"request": "node 15 is patched, rpk take it back out of maintenance", "command": "rpk cluster maintenance disable", "values": {"BROKER_ID": "15"}, "switches": []}
+{"request": "rpk force delete the shadow link dr-lisbon even though it still has active shadow topics", "command": "rpk shadow delete", "values": {"LINK_NAME": "dr-lisbon"}, "switches": ["force"]}
+{"request": "rpk mount topic freight-ledger from object storage", "command": "rpk cluster storage mount", "values": {"TOPIC": "freight-ledger"}, "switches": []}
+{"request": "get rid of the topic beta-clicks altogether using rpk", "command": "rpk topic delete", "values": {"TOPIC": "beta-clicks"}, "switches": []}
+{"request": "clear shipment-updates in rpk", "command": null, "values": {}, "switches": []}

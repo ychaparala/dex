@@ -26,3 +26,38 @@
 {"request": "rotate an astro workspace token, ill paste the token id", "command": "astro workspace token rotate", "values": {"TOKEN_ID": "<token-id>"}, "switches": []}
 {"request": "restore the astro deployment I deleted yesterday", "command": null, "values": {}, "switches": []}
 {"request": "something's off with astro, handle it", "command": null, "values": {}, "switches": []}
+{"request": "add an airflow variable to astro deployment orders-prod: key s3_landing, value tern-landing-eu", "command": "astro deployment airflow-variable create", "values": {"DEPLOYMENT_NAME": "orders-prod", "KEY": "s3_landing", "VALUE": "tern-landing-eu"}, "switches": []}
+{"request": "how do I tear down the Astro deployment cly9rb55n for good?", "command": "astro deployment delete", "values": {"DEPLOYMENT_ID": "cly9rb55n"}, "switches": []}
+{"request": "check every dag in this astro project for parse errors", "command": "astro dev parse", "values": {}, "switches": []}
+{"request": "rename the astro context cobalt.example.org to cobalt-old", "command": null, "values": {}, "switches": []}
+{"request": "what have the web UI container and the task scheduling container been logging in local astro?", "command": "astro dev logs", "values": {}, "switches": ["scheduler", "webserver"]}
+{"request": "astro: refresh my local airflow conns, reading them from warehouse_conns.yml", "command": "astro dev object import", "values": {"SETTINGS_FILE": "warehouse_conns.yml"}, "switches": ["connections"]}
+{"request": "Make an Astro workspace API token named 'GitHub Actions nightly'", "command": "astro workspace token create", "values": {"NAME": "GitHub Actions nightly"}, "switches": []}
+{"request": "astro config set --global page_size 50", "command": "astro config set", "values": {"SETTING_NAME": "page_size", "VALUE": "50"}, "switches": ["global"]}
+{"request": "We're still on Airflow 2.7.2, so set up a fresh Astro project that matches it and copy the ready-made sales-reporting layout.", "command": "astro dev init", "values": {"AIRFLOW_VERSION": "2.7.2", "FROM_TEMPLATE": "sales-reporting"}, "switches": []}
+{"request": "did load_invoices blow up on astro deployment clz6ew17a? get me up to 20 error entries mentioning it", "command": "astro deployment logs", "values": {"DEPLOYMENT_ID": "clz6ew17a", "KEYWORD": "load_invoices", "LOG_COUNT": "20"}, "switches": ["error"]}
+{"request": "send only the container image to astro deployment clw6gs09d, but not if a dag has import errors or a test fails", "command": "astro deploy", "values": {"DEPLOYMENT_ID": "clw6gs09d"}, "switches": ["image", "parse", "pytest"]}
+{"request": "Tail the output of the part of local Astro that queues up tasks, and leave it running live.", "command": "astro dev logs", "values": {}, "switches": ["follow", "scheduler"]}
+{"request": "Search the scheduler logs of the Astro deployment named payroll-nightly for heartbeat and stop at 1000 entries.", "command": "astro deployment logs", "values": {"DEPLOYMENT_NAME": "payroll-nightly", "KEYWORD": "heartbeat", "LOG_COUNT": "1000"}, "switches": []}
+{"request": "list all astro deployments across all workspaces", "command": "astro deployment list", "values": {}, "switches": ["all"]}
+{"request": "keep streaming what the airflow UI server prints in my local astro env", "command": "astro dev logs", "values": {}, "switches": ["follow", "webserver"]}
+{"request": "Start a new Astro project here on Airflow 2.10.4, using the learning-airflow starter as the base.", "command": "astro dev init", "values": {"AIRFLOW_VERSION": "2.10.4", "FROM_TEMPLATE": "learning-airflow"}, "switches": []}
+{"request": "somethings off with the astro worker queue on ledger-prod, handle it", "command": null, "values": {}, "switches": []}
+{"request": "make postgres.port 5439 in astro for every project on this machine", "command": "astro config set", "values": {"SETTING_NAME": "postgres.port", "VALUE": "5439"}, "switches": ["global"]}
+{"request": "the org api token called nightly-sync shouldn't have access to astro deployment clr51mwk7 anymore, take it off there but keep the token itself", "command": "astro deployment token organization-token remove", "values": {"ORG_TOKEN_NAME": "nightly-sync", "DEPLOYMENT_ID": "clr51mwk7"}, "switches": []}
+{"request": "astro dbt deploy to cm4gypsum7, mount it at /usr/local/airflow/dbt/payroll", "command": "astro dbt deploy", "values": {"DEPLOYMENT_ID": "cm4gypsum7", "MOUNT_PATH": "/usr/local/airflow/dbt/payroll"}, "switches": []}
+{"request": "astro: remove team cltm61onyx from the workspace, the team itself has to stay", "command": "astro workspace team remove", "values": {"ID": "cltm61onyx"}, "switches": []}
+{"request": "take down fraud-scoring on astro", "command": null, "values": {}, "switches": []}
+{"request": "in one astro command, make a workspace called fraud-signals and also invite dana@pinecrestpay.com to the org as a regular member", "command": null, "values": {}, "switches": []}
+{"request": "put astro deployment sandbox-mira to sleep until 2027-01-04T07:00:00Z, dont ask me to confirm", "command": "astro deployment hibernate", "values": {"DEPLOYMENT_NAME": "sandbox-mira", "UNTIL": "2027-01-04T07:00:00Z"}, "switches": ["force"]}
+{"request": "whcih astronomer domains does my astro cli know about?", "command": "astro context list", "values": {}, "switches": []}
+{"request": "with astro, invite dana@pebbleworks.dev to the org as a regular member and also create a workspace called pebble-dev for them", "command": null, "values": {}, "switches": []}
+{"request": "execute the dag churn_scores once on my machine via astro as if it were 2025-03-14, and show me the task logs too", "command": "astro run", "values": {"DAG_ID": "churn_scores", "EXECUTION_DATE": "2025-03-14"}, "switches": ["verbose"]}
+{"request": "log into astro on apc.larkfreight.net but skip the local username/password question, we're sso only", "command": "astro login", "values": {"BASEDOMAIN": "apc.larkfreight.net"}, "switches": ["oauth"]}
+{"request": "bounce local astro but wipe the metadata db and everything else first, and have the UI come back on 8097", "command": "astro dev restart", "values": {"PORT": "8097"}, "switches": ["kill"]}
+{"request": "can astro make the supply-chain-eu workspace my active one?", "command": "astro workspace switch", "values": {"WORKSPACE_NAME_ID": "supply-chain-eu"}, "switches": []}
+{"request": "who's in astro workspace clwfinz61? want it machine readable, json pls", "command": "astro workspace user list", "values": {"WORKSPACE_ID": "clwfinz61"}, "switches": ["json"]}
+{"request": "we decomissioned oldhub.tarnwick.com, take that context out of astro", "command": "astro context delete", "values": {"DOMAIN": "oldhub.tarnwick.com"}, "switches": []}
+{"request": "whats running in my local astro environment rn? need it machine readable for a script", "command": "astro dev ps", "values": {}, "switches": ["json"]}
+{"request": "Nuke the docker-free Astro environment on my machine, data included.", "command": "astro dev kill", "values": {}, "switches": ["standalone"]}
+{"request": "can astro put the sandbox-ml deployment to sleep till 2027-01-04T06:00:00Z?", "command": "astro deployment hibernate", "values": {"DEPLOYMENT_NAME": "sandbox-ml", "UNTIL": "2027-01-04T06:00:00Z"}, "switches": []}
